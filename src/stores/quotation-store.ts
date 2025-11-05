@@ -17,6 +17,7 @@ import { ServiceItem } from '@/types/membership';
 interface QuotationStore extends QuotationModalState {
   // Actions
   openModal: (membership: MembershipPlan) => void;
+  openServicesModal: () => void;
   closeModal: () => void;
   setActiveTab: (tab: QuotationModalState['activeTab']) => void;
   setSelectedMembership: (membership: MembershipPlan) => void;
@@ -66,6 +67,19 @@ export const useQuotationStore = create<QuotationStore>()(
           activeTab: 'membership', // Siempre empezar en la primera pestaña
           selectedMembership: membership,
           selectedContractPlan: null,
+          selectedProducts: [],
+          selectedServices: [],
+          isAuthenticated: false,
+          clientData: null
+        });
+      },
+
+      openServicesModal: () => {
+        set({
+          isOpen: true,
+          activeTab: 'services', // Abrir directamente en pestaña de servicios
+          selectedMembership: null, // Sin membresía
+          selectedContractPlan: null, // Sin plan de contrato
           selectedProducts: [],
           selectedServices: [],
           isAuthenticated: false,
@@ -153,16 +167,28 @@ export const useQuotationStore = create<QuotationStore>()(
       getPricing: () => {
         const { selectedMembership, selectedContractPlan, selectedProducts, selectedServices } = get();
         
+        // Si no hay membresía, calcular solo precios de servicios
         if (!selectedMembership) {
+          const serviceSubtotal = selectedServices.reduce((sum, service) => {
+            const quantity = service.quantity || 1;
+            return sum + (service.price * quantity);
+          }, 0);
+          
+          const taxRate = 0.19;
+          const taxes = serviceSubtotal * taxRate;
+          const grandTotal = serviceSubtotal + taxes;
+
           return {
-            subtotal: 0,
+            subtotal: serviceSubtotal,
+            serviceSubtotal: serviceSubtotal,
+            productSubtotal: 0,
             membershipDiscount: 0,
             contractDiscount: 0,
             totalDiscount: 0,
-            finalTotal: 0,
-            taxes: 0,
-            subtotalWithTaxes: 0,
-            grandTotal: 0
+            finalTotal: serviceSubtotal,
+            taxes,
+            subtotalWithTaxes: grandTotal,
+            grandTotal
           };
         }
 
@@ -175,7 +201,7 @@ export const useQuotationStore = create<QuotationStore>()(
       },
 
       canProceedToNext: () => {
-        const { activeTab, selectedMembership, selectedContractPlan, selectedProducts, isAuthenticated } = get();
+        const { activeTab, selectedMembership, selectedContractPlan, selectedProducts, selectedServices, isAuthenticated } = get();
         
         // Permitir navegación libre entre pestañas
         // Solo validar al intentar generar cotización
@@ -186,7 +212,15 @@ export const useQuotationStore = create<QuotationStore>()(
             return !!selectedContractPlan;
           case 'products':
             return selectedProducts.length > 0;
+          case 'services':
+            // Permitir continuar si hay servicios seleccionados (con o sin membresía)
+            return selectedServices.length > 0;
           case 'quotation':
+            // Si no hay membresía, solo requiere servicios y autenticación
+            if (!selectedMembership) {
+              return isAuthenticated && selectedServices.length > 0;
+            }
+            // Si hay membresía, requiere contrato, productos y autenticación
             return isAuthenticated && !!selectedMembership && !!selectedContractPlan && selectedProducts.length > 0;
           default:
             return false;

@@ -63,6 +63,19 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({
 
   // Validar si se puede acceder a una pestaña
   const canAccessTab = (tab: string) => {
+    // Si no hay membresía, solo permitir acceso a servicios y cotización
+    if (!selectedPlan) {
+      switch (tab) {
+        case 'services':
+          return true; // Siempre accesible sin membresía
+        case 'quotation':
+          return selectedServices.length > 0; // Requiere servicios seleccionados
+        default:
+          return false; // Ocultar otras pestañas
+      }
+    }
+    
+    // Flujo con membresía (comportamiento original)
     switch (tab) {
       case 'membership':
         return true; // Siempre accesible
@@ -86,7 +99,8 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({
     }
   };
 
-  if (!selectedPlan) return null;
+  // Permitir que el modal se abra sin membresía (para flujo de servicios)
+  // if (!selectedPlan) return null; // Removido para permitir flujo sin membresía
 
   return (
     <AnimatePresence>
@@ -101,10 +115,13 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({
           <div className="sticky top-0 bg-white/95 backdrop-blur-sm border-b border-slate-200 p-6 flex justify-between items-center rounded-t-3xl flex-shrink-0">
             <div>
               <h2 className="text-3xl font-bold text-slate-800">
-                Configura tu Cotización
+                {selectedPlan ? 'Configura tu Cotización' : 'Selecciona tus Servicios'}
               </h2>
               <p className="text-slate-600 mt-1">
-                Selecciona tu membresía, plan de contrato y productos
+                {selectedPlan 
+                  ? 'Selecciona tu membresía, plan de contrato y productos'
+                  : 'Elige los servicios profesionales que necesitas para tu empresa'
+                }
               </p>
             </div>
             <button 
@@ -118,14 +135,15 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({
           {/* Pestañas de Navegación */}
           <div className="px-6 py-4 border-b border-slate-200 flex-shrink-0">
             <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-              <TabsList className="grid w-full grid-cols-5 bg-slate-100">
-                <TabsTrigger 
-                  value="membership" 
-                  className={`flex items-center space-x-2 ${
-                    !canAccessTab('membership') ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
-                  disabled={!canAccessTab('membership')}
-                >
+              <TabsList className={`grid w-full ${selectedPlan ? 'grid-cols-5' : 'grid-cols-2'} bg-slate-100`}>
+                {selectedPlan && (
+                  <TabsTrigger 
+                    value="membership" 
+                    className={`flex items-center space-x-2 ${
+                      !canAccessTab('membership') ? 'opacity-50 cursor-not-allowed' : ''
+                    }`}
+                    disabled={!canAccessTab('membership')}
+                  >
                   {selectedPlan.name === 'PRO' || selectedPlan.name.includes('PRO') ? (
                     <OptimizedImage src="/optimized/estrella_sm.webp" alt="Icono Pro" width={16} height={16} className="w-4 h-4 object-contain" style={{ filter: 'brightness(0)' }} />
                   ) : selectedPlan.name === 'PLUS' || selectedPlan.name.includes('PLUS') ? (
@@ -142,39 +160,44 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({
                       <Check className="w-4 h-4 text-green-600" />
                     </div>
                   )}
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="contract" 
-                  className={`flex items-center space-x-2 ${
-                    !canAccessTab('contract') ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
-                  disabled={!canAccessTab('contract')}
-                >
-                  <Calendar className="w-4 h-4" />
-                  <span>Planes</span>
-                  {selectedContractPlan && (
-                    <div className="flex items-center space-x-1">
-                      <span className="text-xs text-green-600 font-semibold">
-                        {selectedContractPlan.discount}%
-                      </span>
-                      <span className="text-xs text-green-600">
-                        {selectedContractPlan.duration}m
-                      </span>
-                      <Check className="w-4 h-4 text-green-600" />
-                    </div>
-                  )}
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="products" 
-                  className={`flex items-center space-x-2 ${
-                    !canAccessTab('products') ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
-                  disabled={!canAccessTab('products')}
-                >
-                  <Package className="w-4 h-4" />
-                  <span>Productos</span>
-                  {selectedProducts.length > 0 && <Check className="w-4 h-4 text-green-600" />}
-                </TabsTrigger>
+                  </TabsTrigger>
+                )}
+                {selectedPlan && (
+                  <TabsTrigger 
+                    value="contract" 
+                    className={`flex items-center space-x-2 ${
+                      !canAccessTab('contract') ? 'opacity-50 cursor-not-allowed' : ''
+                    }`}
+                    disabled={!canAccessTab('contract')}
+                  >
+                    <Calendar className="w-4 h-4" />
+                    <span>Planes</span>
+                    {selectedContractPlan && (
+                      <div className="flex items-center space-x-1">
+                        <span className="text-xs text-green-600 font-semibold">
+                          {selectedContractPlan.discount}%
+                        </span>
+                        <span className="text-xs text-green-600">
+                          {selectedContractPlan.duration}m
+                        </span>
+                        <Check className="w-4 h-4 text-green-600" />
+                      </div>
+                    )}
+                  </TabsTrigger>
+                )}
+                {selectedPlan && (
+                  <TabsTrigger 
+                    value="products" 
+                    className={`flex items-center space-x-2 ${
+                      !canAccessTab('products') ? 'opacity-50 cursor-not-allowed' : ''
+                    }`}
+                    disabled={!canAccessTab('products')}
+                  >
+                    <Package className="w-4 h-4" />
+                    <span>Productos</span>
+                    {selectedProducts.length > 0 && <Check className="w-4 h-4 text-green-600" />}
+                  </TabsTrigger>
+                )}
                 <TabsTrigger 
                   value="services" 
                   className={`flex items-center space-x-2 ${
@@ -195,7 +218,9 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({
                 >
                   <FileText className="w-4 h-4" />
                   <span>Cotización</span>
-                  {selectedPlan && selectedContractPlan && <Check className="w-4 h-4 text-green-600" />}
+                  {(selectedPlan && selectedContractPlan) || (!selectedPlan && selectedServices.length > 0) ? (
+                    <Check className="w-4 h-4 text-green-600" />
+                  ) : null}
                 </TabsTrigger>
               </TabsList>
             </Tabs>
@@ -204,31 +229,35 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({
           {/* Contenido del Modal con Scroll */}
           <div className="flex-1 overflow-y-auto">
             <Tabs value={activeTab} className="h-full">
-              <TabsContent value="membership" className="h-full m-0">
-                <MembershipTab 
-                  selectedPlan={selectedPlan}
-                  onContinue={handleContinueToContract}
-                />
-              </TabsContent>
-              
-              <TabsContent value="contract" className="h-full m-0">
-                <ContractTab 
-                  onContinue={handleContinueToProducts}
-                  selectedPlanColor={selectedPlan.color}
-                />
-              </TabsContent>
+              {selectedPlan && (
+                <>
+                  <TabsContent value="membership" className="h-full m-0">
+                    <MembershipTab 
+                      selectedPlan={selectedPlan}
+                      onContinue={handleContinueToContract}
+                    />
+                  </TabsContent>
+                  
+                  <TabsContent value="contract" className="h-full m-0">
+                    <ContractTab 
+                      onContinue={handleContinueToProducts}
+                      selectedPlanColor={selectedPlan.color}
+                    />
+                  </TabsContent>
 
-              <TabsContent value="products" className="h-full m-0">
-                <ProductsTab 
-                  onContinue={handleContinueToServices}
-                  selectedPlanColor={selectedPlan.color}
-                />
-              </TabsContent>
+                  <TabsContent value="products" className="h-full m-0">
+                    <ProductsTab 
+                      onContinue={handleContinueToServices}
+                      selectedPlanColor={selectedPlan.color}
+                    />
+                  </TabsContent>
+                </>
+              )}
 
               <TabsContent value="services" className="h-full m-0">
                 <ServicesTab 
                   onContinue={handleContinueToQuotation}
-                  selectedPlanColor={selectedPlan.color}
+                  selectedPlanColor={selectedPlan?.color || '#166099'}
                 />
               </TabsContent>
 

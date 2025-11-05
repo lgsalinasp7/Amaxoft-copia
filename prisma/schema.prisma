@@ -733,8 +733,8 @@ model DiscountCode {
 model Quotation {
   id                 String                   @id @default(cuid())
   userId             String
-  membershipId       String
-  contractPlanId     String
+  membershipId       String?
+  contractPlanId    String?
   subtotal           Decimal                  @db.Decimal(10, 2)
   membershipDiscount Decimal                  @db.Decimal(10, 2)
   contractDiscount   Decimal                  @db.Decimal(10, 2)
@@ -762,9 +762,9 @@ model Quotation {
   quotationItems     QuotationItem[]
   statusHistory      QuotationStatusHistory[]
   pins               QuotationPin[]
-  contractPlan       ContractPlan             @relation(fields: [contractPlanId], references: [id])
+  contractPlan       ContractPlan?            @relation(fields: [contractPlanId], references: [id])
   discountCode       DiscountCode?            @relation(fields: [discountCodeId], references: [id])
-  membership         Membership               @relation(fields: [membershipId], references: [id])
+  membership         Membership?              @relation(fields: [membershipId], references: [id])
   user               User                     @relation(fields: [userId], references: [id])
 
   @@index([status, userId, createdAt])

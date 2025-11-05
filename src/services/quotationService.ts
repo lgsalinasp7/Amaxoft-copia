@@ -6,8 +6,8 @@ const prisma = new PrismaClient();
 
 export interface CreateQuotationData {
   userId: string;
-  membershipId: string;
-  contractPlanId: string;
+  membershipId?: string | null;
+  contractPlanId?: string | null;
   products: {
     productId: string;
     quantity: number;
@@ -77,29 +77,65 @@ export class QuotationService {
   // Calcular precios de cotización
   async calculatePricing(
     products: { productId: string; quantity: number; unitPrice: number }[],
-    membershipId: string,
-    contractPlanId: string,
+    membershipId?: string | null,
+    contractPlanId?: string | null,
     discountCodeId?: string
   ): Promise<QuotationPricing> {
     console.log('🔧 quotationService.calculatePricing - Iniciando cálculo');
-    console.log('📝 membershipId:', membershipId);
-    console.log('📝 contractPlanId:', contractPlanId);
+    console.log('📝 membershipId:', membershipId || 'NO HAY MEMBRESÍA');
+    console.log('📝 contractPlanId:', contractPlanId || 'NO HAY PLAN');
     console.log('📝 products:', JSON.stringify(products, null, 2));
     
-    // Obtener membresía y plan de contrato
+    // Si no hay membresía, calcular solo precios de servicios sin descuentos
+    if (!membershipId) {
+      console.log('📝 Calculando precios sin membresía (solo servicios)');
+      
+      // Calcular subtotal de servicios (sin descuentos)
+      const subtotal = products.reduce((sum, product) => sum + (product.unitPrice * product.quantity), 0);
+      
+      // Sin descuentos para servicios
+      const membershipDiscount = 0;
+      const contractDiscount = 0;
+      const totalDiscount = 0;
+      const finalTotal = subtotal;
+
+      // Calcular impuestos (IVA 19%) solo sobre servicios
+      const taxRate = 0.19;
+      const taxes = finalTotal * taxRate;
+      const subtotalWithTaxes = finalTotal + taxes;
+
+      // Gran total (solo servicios con IVA)
+      const grandTotal = subtotalWithTaxes;
+
+      return {
+        subtotal,
+        membershipDiscount,
+        contractDiscount,
+        totalDiscount,
+        finalTotal,
+        taxes,
+        subtotalWithTaxes,
+        grandTotal
+      };
+    }
+
+    // Flujo con membresía (comportamiento original)
     const [membership, contractPlan] = await Promise.all([
       prisma.membership.findUnique({ where: { id: membershipId } }),
-      prisma.contractPlan.findUnique({ where: { id: contractPlanId } })
+      contractPlanId ? prisma.contractPlan.findUnique({ where: { id: contractPlanId } }) : Promise.resolve(null)
     ]);
 
     console.log('📝 membership encontrada:', membership ? membership.name : 'NO ENCONTRADA');
     console.log('📝 contractPlan encontrado:', contractPlan ? contractPlan.name : 'NO ENCONTRADO');
 
-    if (!membership || !contractPlan) {
-      console.error('❌ Membresía o plan de contrato no encontrado');
-      console.error('❌ membership:', membership);
-      console.error('❌ contractPlan:', contractPlan);
-      throw new Error('Membresía o plan de contrato no encontrado');
+    if (!membership) {
+      console.error('❌ Membresía no encontrada');
+      throw new Error('Membresía no encontrada');
+    }
+
+    if (membershipId && !contractPlan) {
+      console.error('❌ Plan de contrato no encontrado (requerido cuando hay membresía)');
+      throw new Error('Plan de contrato no encontrado');
     }
 
     // Calcular subtotal
@@ -107,7 +143,7 @@ export class QuotationService {
 
     // Calcular descuentos
     const membershipDiscount = subtotal * (membership.discount / 100);
-    const contractDiscount = subtotal * (contractPlan.discount / 100);
+    const contractDiscount = contractPlan ? subtotal * (contractPlan.discount / 100) : 0;
 
     // Descuento por código (si aplica)
     let codeDiscount = 0;
@@ -164,8 +200,8 @@ export class QuotationService {
     console.log('🔄 Calculando precios...');
     const pricing = await this.calculatePricing(
       data.products,
-      data.membershipId,
-      data.contractPlanId,
+      data.membershipId || null,
+      data.contractPlanId || null,
       data.discountCodeId
     );
     console.log('✅ Precios calculados:', JSON.stringify(pricing, null, 2));
@@ -176,8 +212,8 @@ export class QuotationService {
     const quotation = await prisma.quotation.create({
       data: {
         userId: data.userId,
-        membershipId: data.membershipId,
-        contractPlanId: data.contractPlanId,
+        membershipId: data.membershipId || null,
+        contractPlanId: data.contractPlanId || null,
         subtotal: pricing.subtotal,
         membershipDiscount: pricing.membershipDiscount,
         contractDiscount: pricing.contractDiscount,

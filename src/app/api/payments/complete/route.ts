@@ -83,8 +83,10 @@ export async function POST(request: NextRequest) {
       data: {
         hasCompletedPurchase: true,
         purchaseDate: new Date(),
-        membershipId: quotation.membershipId,
-        currentMembershipId: quotation.membershipId
+        ...(quotation.membershipId && {
+          membershipId: quotation.membershipId,
+          currentMembershipId: quotation.membershipId
+        })
       }
     });
 
@@ -97,19 +99,21 @@ export async function POST(request: NextRequest) {
       }
     });
 
-    // Crear historial de membresía
-    await prisma.membershipHistory.create({
-      data: {
-        userId: user.id,
-        membershipId: quotation.membershipId,
-        startDate: new Date(),
-        endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 año
-        price: quotation.membership.price,
-        status: 'ACTIVE',
-        authorizedBy: user.id,
-        changeReason: 'Pago completado automáticamente'
-      }
-    });
+    // Crear historial de membresía solo si hay membresía
+    if (quotation.membershipId && quotation.membership) {
+      await prisma.membershipHistory.create({
+        data: {
+          userId: user.id,
+          membershipId: quotation.membershipId,
+          startDate: new Date(),
+          endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 año
+          price: quotation.membership.price,
+          status: 'ACTIVE',
+          authorizedBy: user.id,
+          changeReason: 'Pago completado automáticamente'
+        }
+      });
+    }
 
     console.log(`✅ [PAYMENT-COMPLETE] Pago completado para usuario ${user.email}`);
 

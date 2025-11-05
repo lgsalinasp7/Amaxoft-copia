@@ -24,8 +24,8 @@ const getQuotationsQuerySchema = z.object({
 
 const createQuotationSchema = z.object({
   userId: z.string().min(1),
-  membershipId: z.string().min(1),
-  contractPlanId: z.string().min(1),
+  membershipId: z.string().min(1).optional(),
+  contractPlanId: z.string().min(1).optional(),
   products: z.array(z.object({
     productId: z.string().min(1),
     quantity: z.number().min(1),
@@ -36,6 +36,18 @@ const createQuotationSchema = z.object({
   clientPhone: z.string().min(1),
   clientCompany: z.string().optional(),
   discountCodeId: z.string().optional()
+}).refine((data) => {
+  // Si no hay membershipId, debe haber al menos un producto (servicio)
+  if (!data.membershipId) {
+    return data.products.length >= 1;
+  }
+  // Si hay membershipId, contractPlanId es requerido
+  if (data.membershipId && !data.contractPlanId) {
+    return false;
+  }
+  return true;
+}, {
+  message: "Si no hay membresía, se requieren servicios. Si hay membresía, se requiere plan de contrato."
 });
 
 /**

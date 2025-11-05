@@ -24,6 +24,8 @@ import MembershipManagement from "./MembershipManagement";
 import { ServiceInfoModal } from "./ServiceInfoModal";
 import { SERVICE_CATEGORIES } from "@/constants/services";
 import { ServiceCategory } from "@/types/membership";
+import { MembershipModal } from "./MembershipModal";
+import { useQuotationStore } from "@/stores/quotation-store";
 
 export interface AmaxoftLandingPageProps {
   onLoginClick?: () => void;
@@ -34,6 +36,7 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({
 }) => {
   const [activeSection, setActiveSection] = useState<string>("inicio");
   const [selectedServiceCategory, setSelectedServiceCategory] = useState<ServiceCategory | null>(null);
+  const { isOpen, openServicesModal, closeModal, selectedMembership } = useQuotationStore();
 
   // Scroll Spy: Detectar sección activa
   useEffect(() => {
@@ -128,23 +131,8 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({
   };
 
   const handleServiceClick = (serviceTitle: string) => {
-    // Mapear los títulos de las tarjetas a los nombres de las categorías
-    const titleMapping: { [key: string]: string } = {
-      "Servicios / Soporte": "Soporte",
-      "Servicios / Profesionales": "Servicios Profesionales", 
-      "Capacitaciones": "Servicios de Capacitación (Certificada)"
-    };
-    
-    const mappedTitle = titleMapping[serviceTitle] || serviceTitle;
-    
-    // Buscar la categoría por el título mapeado
-    const category = SERVICE_CATEGORIES.find(cat => 
-      cat.name === mappedTitle
-    );
-    
-    if (category) {
-      setSelectedServiceCategory(category);
-    }
+    // Abrir modal de cotización directamente en pestaña de servicios (sin membresía)
+    openServicesModal();
   };
 
   const closeServiceModal = () => {
@@ -375,6 +363,14 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({
         onClose={closeServiceModal}
         onGoToMembership={handleGoToMembershipFromModal}
       />
+
+      {/* Modal de Cotización (para servicios sin membresía) */}
+      {isOpen && (
+        <MembershipModal
+          selectedPlan={selectedMembership}
+          onClose={closeModal}
+        />
+      )}
     </div>
   );
 };

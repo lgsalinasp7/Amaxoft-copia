@@ -14,7 +14,7 @@ import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 
 interface QuotationTabProps {
-  selectedPlan: MembershipPlan;
+  selectedPlan: MembershipPlan | null;
   onClose?: () => void;
 }
 
@@ -189,34 +189,73 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
       }
 
       // Validar que tenemos los datos necesarios para la cotización
-      if (!selectedMembership?.id || !selectedContractPlan?.id) {
-        console.error('❌ [QUOTATION-REGISTER] Datos de cotización incompletos');
-        toast.error('Datos incompletos', {
-          description: 'Por favor selecciona una membresía y un plan de contrato',
-          duration: 5000
-        });
-        return;
+      // Si no hay membresía, solo requerir servicios
+      if (!selectedMembership) {
+        if (selectedServices.length === 0) {
+          console.error('❌ [QUOTATION-REGISTER] No hay servicios seleccionados');
+          toast.error('Servicios requeridos', {
+            description: 'Por favor selecciona al menos un servicio',
+            duration: 5000
+          });
+          return;
+        }
+      } else {
+        // Si hay membresía, requerir plan de contrato
+        if (!selectedContractPlan?.id) {
+          console.error('❌ [QUOTATION-REGISTER] Plan de contrato requerido');
+          toast.error('Datos incompletos', {
+            description: 'Por favor selecciona un plan de contrato',
+            duration: 5000
+          });
+          return;
+        }
       }
 
-      // Preparar productos - el endpoint requiere al menos un producto
-      const productsArray = selectedProducts.length > 0 
-        ? selectedProducts.map(product => ({
+      // Preparar productos/servicios
+      let productsArray: { productId: string; quantity: number; unitPrice: number }[] = [];
+      
+      if (!selectedMembership) {
+        // Flujo sin membresía: solo servicios
+        productsArray = selectedServices.map(service => ({
+          productId: service.id,
+          quantity: service.quantity || 1,
+          unitPrice: service.price
+        }));
+      } else {
+        // Flujo con membresía: productos + servicios
+        if (selectedProducts.length > 0) {
+          productsArray = selectedProducts.map(product => ({
             productId: product.id,
             quantity: 1,
             unitPrice: product.basePrice || 0
-          }))
-        : [{
-            // Si no hay productos, crear un producto dummy con la membresía
-            productId: selectedMembership.id, // Usar el ID de la membresía como producto
+          }));
+        }
+        
+        // Agregar servicios si hay
+        if (selectedServices.length > 0) {
+          const servicesArray = selectedServices.map(service => ({
+            productId: service.id,
+            quantity: service.quantity || 1,
+            unitPrice: service.price
+          }));
+          productsArray = [...productsArray, ...servicesArray];
+        }
+        
+        // Si no hay productos ni servicios, crear un producto dummy con la membresía
+        if (productsArray.length === 0) {
+          productsArray = [{
+            productId: selectedMembership.id,
             quantity: 1,
             unitPrice: selectedMembership.price || 0
           }];
+        }
+      }
 
       // Preparar datos de la cotización
       const quotationData = {
         userId: currentUser.id,
-        membershipId: selectedMembership.id,
-        contractPlanId: selectedContractPlan.id,
+        membershipId: selectedMembership?.id || null,
+        contractPlanId: selectedContractPlan?.id || null,
         products: productsArray,
         clientName: formData.fullName || formData.companyName || currentUser.name || '',
         clientEmail: currentUser.email,
@@ -315,12 +354,16 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
     setSelectedProducts
   } = useQuotationStore();
 
-  // Sincronizar con la membresía seleccionada
+  // Sincronizar con la membresía seleccionada (solo si hay selectedPlan)
   useEffect(() => {
     if (selectedPlan && selectedPlan.id !== selectedMembership?.id) {
       setSelectedMembership(selectedPlan);
       // NO cargar datos del LocalStorage automáticamente
       // Los datos se cargarán solo cuando el usuario navegue dentro de la membresía
+    }
+    // Si selectedPlan es null y hay selectedMembership, limpiar (flujo sin membresía)
+    if (!selectedPlan && selectedMembership) {
+      // No limpiar automáticamente, permitir que el usuario continúe
     }
   }, [selectedPlan, selectedMembership?.id, setSelectedMembership]);
 

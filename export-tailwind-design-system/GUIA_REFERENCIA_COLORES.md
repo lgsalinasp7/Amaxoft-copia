@@ -241,3 +241,4 @@ Para cambiar los colores corporativos, edita las variables en `globals.css`:
 
 
 
+
