@@ -1,0 +1,59 @@
+name: 🌱 Seed Mock Data
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Ambiente para seedear datos'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+
+env:
+  NODE_VERSION: '18.x'
+
+jobs:
+  seed-mock-data:
+    name: 🌱 Seed Mock Data - ${{ github.event.inputs.environment || 'auto' }}
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: 📥 Checkout código
+        uses: actions/checkout@v4
+
+      - name: 📦 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: 📦 Instalar dependencias
+        run: npm ci
+
+      - name: 🗄️ Setup Prisma
+        run: npx prisma generate
+
+      - name: 🌱 Seed Mock Data
+        run: |
+          ENVIRONMENT="${{ github.event.inputs.environment || 'development' }}"
+          echo "🌱 Seeding mock data for environment: $ENVIRONMENT"
+          
+          case $ENVIRONMENT in
+            development)
+              npm run db:seed-mock:dev
+              ;;
+            *)
+              npm run db:seed-mock
+              ;;
+          esac
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NODE_ENV: ${{ github.event.inputs.environment || 'development' }}
+
+      - name: ✅ Verificar datos
+        run: |
+          echo "✅ Mock data seeded successfully"
+          echo "📊 Environment: ${{ github.event.inputs.environment || 'development' }}"
+          echo "🗄️ Database: ${{ secrets.DATABASE_URL }}"

@@ -1,0 +1,747 @@
+import { PrismaClient, QuotationStatus, UserRole } from '@prisma/client';
+import { ExtendedUser } from '@/types/auth-extended';
+import { EmailService } from './emailService';
+
+const prisma = new PrismaClient();
+
+export interface CreateQuotationData {
+  userId: string;
+  membershipId: string;
+  contractPlanId: string;
+  products: {
+    productId: string;
+    quantity: number;
+    unitPrice: number;
+  }[];
+  clientName: string;
+  clientEmail: string;
+  clientPhone: string;
+  clientCompany: string;
+  discountCodeId?: string;
+}
+
+export interface UpdateQuotationData {
+  status?: QuotationStatus;
+  dismissalReason?: string;
+  discountCodeId?: string;
+}
+
+export interface QuotationFilters {
+  userId?: string;
+  status?: QuotationStatus;
+  membershipId?: string;
+  contractPlanId?: string;
+  advisorId?: string;
+  search?: string;
+  dateFrom?: Date;
+  dateTo?: Date;
+  page?: number;
+  limit?: number;
+}
+
+export interface QuotationListResponse {
+  quotations: any[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface QuotationPricing {
+  subtotal: number;
+  membershipDiscount: number;
+  contractDiscount: number;
+  totalDiscount: number;
+  finalTotal: number;
+  taxes: number;
+  subtotalWithTaxes: number;
+  grandTotal: number;
+}
+
+export class QuotationService {
+  // Generar número consecutivo de cotización
+  async generateConsecutiveNumber(): Promise<string> {
+    const lastQuotation = await prisma.quotation.findFirst({
+      orderBy: { consecutiveNumber: 'desc' }
+    });
+
+    let nextNumber = 1;
+    if (lastQuotation) {
+      const lastNumber = parseInt(lastQuotation.consecutiveNumber.split('-')[1]);
+      nextNumber = lastNumber + 1;
+    }
+
+    return `COT-${nextNumber.toString().padStart(6, '0')}`;
+  }
+
+  // Calcular precios de cotización
+  async calculatePricing(
+    products: { productId: string; quantity: number; unitPrice: number }[],
+    membershipId: string,
+    contractPlanId: string,
+    discountCodeId?: string
+  ): Promise<QuotationPricing> {
+    console.log('🔧 quotationService.calculatePricing - Iniciando cálculo');
+    console.log('📝 membershipId:', membershipId);
+    console.log('📝 contractPlanId:', contractPlanId);
+    console.log('📝 products:', JSON.stringify(products, null, 2));
+    
+    // Obtener membresía y plan de contrato
+    const [membership, contractPlan] = await Promise.all([
+      prisma.membership.findUnique({ where: { id: membershipId } }),
+      prisma.contractPlan.findUnique({ where: { id: contractPlanId } })
+    ]);
+
+    console.log('📝 membership encontrada:', membership ? membership.name : 'NO ENCONTRADA');
+    console.log('📝 contractPlan encontrado:', contractPlan ? contractPlan.name : 'NO ENCONTRADO');
+
+    if (!membership || !contractPlan) {
+      console.error('❌ Membresía o plan de contrato no encontrado');
+      console.error('❌ membership:', membership);
+      console.error('❌ contractPlan:', contractPlan);
+      throw new Error('Membresía o plan de contrato no encontrado');
+    }
+
+    // Calcular subtotal
+    const subtotal = products.reduce((sum, product) => sum + (product.unitPrice * product.quantity), 0);
+
+    // Calcular descuentos
+    const membershipDiscount = subtotal * (membership.discount / 100);
+    const contractDiscount = subtotal * (contractPlan.discount / 100);
+
+    // Descuento por código (si aplica)
+    let codeDiscount = 0;
+    if (discountCodeId) {
+      const discountCode = await prisma.discountCode.findUnique({
+        where: { id: discountCodeId }
+      });
+
+      if (discountCode && discountCode.isActive && 
+          discountCode.validFrom <= new Date() && 
+          discountCode.validUntil >= new Date()) {
+        
+        if (discountCode.discountType === 'PERCENTAGE') {
+          codeDiscount = subtotal * (Number(discountCode.discountValue) / 100);
+        } else {
+          codeDiscount = Number(discountCode.discountValue);
+        }
+      }
+    }
+
+    const totalDiscount = membershipDiscount + contractDiscount + codeDiscount;
+    const finalTotal = subtotal - totalDiscount;
+
+    // Calcular impuestos (IVA 19%) sobre membresía + productos
+    const taxRate = 0.19;
+    const baseForTax = Number(membership.price) + finalTotal; // Membresía + productos con descuentos
+    const taxes = baseForTax * taxRate;
+    const subtotalWithTaxes = baseForTax + taxes;
+
+    // Gran total (ya incluye membresía)
+    const grandTotal = subtotalWithTaxes;
+
+    return {
+      subtotal,
+      membershipDiscount,
+      contractDiscount,
+      totalDiscount,
+      finalTotal,
+      taxes,
+      subtotalWithTaxes,
+      grandTotal
+    };
+  }
+
+  // Crear cotización
+  async createQuotation(data: CreateQuotationData): Promise<any> {
+    console.log('🔧 quotationService.createQuotation - Iniciando creación');
+    console.log('📝 data recibida:', JSON.stringify(data, null, 2));
+    
+    console.log('🔄 Generando número consecutivo...');
+    const consecutiveNumber = await this.generateConsecutiveNumber();
+    console.log('✅ Número consecutivo generado:', consecutiveNumber);
+    
+    console.log('🔄 Calculando precios...');
+    const pricing = await this.calculatePricing(
+      data.products,
+      data.membershipId,
+      data.contractPlanId,
+      data.discountCodeId
+    );
+    console.log('✅ Precios calculados:', JSON.stringify(pricing, null, 2));
+
+    const validity = new Date();
+    validity.setDate(validity.getDate() + 30); // 30 días de validez
+
+    const quotation = await prisma.quotation.create({
+      data: {
+        userId: data.userId,
+        membershipId: data.membershipId,
+        contractPlanId: data.contractPlanId,
+        subtotal: pricing.subtotal,
+        membershipDiscount: pricing.membershipDiscount,
+        contractDiscount: pricing.contractDiscount,
+        totalDiscount: pricing.totalDiscount,
+        finalTotal: pricing.finalTotal,
+        status: QuotationStatus.OPEN,
+        validity,
+        clientName: data.clientName,
+        clientEmail: data.clientEmail,
+        clientPhone: data.clientPhone,
+        clientCompany: data.clientCompany,
+        consecutiveNumber,
+        discountCodeId: data.discountCodeId,
+        quotationItems: {
+          create: data.products.map(product => ({
+            productId: product.productId,
+            quantity: product.quantity,
+            unitPrice: product.unitPrice,
+            totalPrice: product.unitPrice * product.quantity
+          }))
+        }
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            customId: true,
+            email: true
+          }
+        },
+        membership: true,
+        contractPlan: true,
+        discountCode: true,
+        quotationItems: {
+          include: {
+            product: true
+          }
+        }
+      }
+    });
+
+    // Crear historial de estado
+    await prisma.quotationStatusHistory.create({
+      data: {
+        quotationId: quotation.id,
+        status: QuotationStatus.OPEN,
+        changedBy: data.userId,
+        reason: 'Cotización creada'
+      }
+    });
+
+    // Enviar email de notificación de cotización creada
+    console.log('📧 [QUOTATION] Enviando email de notificación...');
+    try {
+      await EmailService.sendQuotationCreated({
+        id: quotation.id,
+        consecutiveNumber: quotation.consecutiveNumber,
+        clientName: quotation.clientName,
+        clientEmail: quotation.clientEmail,
+        finalTotal: Number(quotation.finalTotal),
+        status: quotation.status,
+        createdAt: quotation.createdAt
+      });
+      console.log('✅ [QUOTATION] Email de notificación enviado');
+    } catch (emailError) {
+      console.error('⚠️ [QUOTATION] Error enviando email de notificación:', emailError);
+      // No fallar la creación si el email falla
+    }
+
+    return quotation;
+  }
+
+  // Obtener cotización por ID
+  async getQuotationById(id: string): Promise<any | null> {
+    const quotation = await prisma.quotation.findUnique({
+      where: { id },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            customId: true,
+            email: true
+          }
+        },
+        membership: true,
+        contractPlan: true,
+        discountCode: true,
+        quotationItems: {
+          include: {
+            product: true
+          }
+        },
+        statusHistory: {
+          include: {
+            quotation: {
+              select: {
+                user: {
+                  select: {
+                    name: true,
+                    customId: true
+                  }
+                }
+              }
+            }
+          },
+          orderBy: { changedAt: 'desc' }
+        },
+        advisorQuotations: {
+          include: {
+            advisor: {
+              include: {
+                user: {
+                  select: {
+                    name: true,
+                    customId: true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+
+    return quotation;
+  }
+
+  // Listar cotizaciones con filtros
+  async getQuotations(filters: QuotationFilters = {}): Promise<QuotationListResponse> {
+    const {
+      userId,
+      status,
+      membershipId,
+      contractPlanId,
+      advisorId,
+      search,
+      dateFrom,
+      dateTo,
+      page = 1,
+      limit = 10
+    } = filters;
+
+    const skip = (page - 1) * limit;
+
+    const where: any = {};
+
+    if (userId) where.userId = userId;
+    if (status) where.status = status;
+    if (membershipId) where.membershipId = membershipId;
+    if (contractPlanId) where.contractPlanId = contractPlanId;
+    if (search) {
+      where.OR = [
+        { consecutiveNumber: { contains: search, mode: 'insensitive' } },
+        { clientName: { contains: search, mode: 'insensitive' } },
+        { clientEmail: { contains: search, mode: 'insensitive' } },
+        { clientCompany: { contains: search, mode: 'insensitive' } }
+      ];
+    }
+    if (dateFrom || dateTo) {
+      where.createdAt = {};
+      if (dateFrom) where.createdAt.gte = dateFrom;
+      if (dateTo) where.createdAt.lte = dateTo;
+    }
+
+    if (advisorId) {
+      where.advisorQuotations = {
+        some: {
+          advisorId
+        }
+      };
+    }
+
+    const [quotations, total] = await Promise.all([
+      prisma.quotation.findMany({
+        where,
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              customId: true,
+              email: true
+            }
+          },
+          membership: true,
+          contractPlan: true,
+          discountCode: true,
+          quotationItems: {
+            include: {
+              product: true
+            }
+          }
+        },
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' }
+      }),
+      prisma.quotation.count({ where })
+    ]);
+
+    return {
+      quotations,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit)
+    };
+  }
+
+  // Actualizar cotización
+  async updateQuotation(id: string, data: UpdateQuotationData, updatedBy: string): Promise<any> {
+    const quotation = await prisma.quotation.findUnique({
+      where: { id },
+      include: {
+        quotationItems: true
+      }
+    });
+
+    if (!quotation) {
+      throw new Error('Cotización no encontrada');
+    }
+
+    // Si se está cerrando la cotización, verificar permisos
+    if (data.status === QuotationStatus.CLOSED && quotation.status !== QuotationStatus.CLOSED) {
+      // Solo administradores pueden cerrar cotizaciones
+      const user = await prisma.user.findUnique({
+        where: { id: updatedBy }
+      });
+
+      if (!user || !['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM'].includes(user.role)) {
+        throw new Error('No tienes permisos para cerrar cotizaciones');
+      }
+    }
+
+    const updatedQuotation = await prisma.quotation.update({
+      where: { id },
+      data: {
+        ...data,
+        ...(data.discountCodeId && {
+          // Recalcular precios si se cambia el código de descuento
+          ...(await this.recalculatePricing(id, data.discountCodeId))
+        })
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            customId: true,
+            email: true
+          }
+        },
+        membership: true,
+        contractPlan: true,
+        discountCode: true,
+        quotationItems: {
+          include: {
+            product: true
+          }
+        }
+      }
+    });
+
+    // Crear historial de estado si cambió el estado
+    if (data.status && data.status !== quotation.status) {
+      await prisma.quotationStatusHistory.create({
+        data: {
+          quotationId: id,
+          status: data.status,
+          changedBy: updatedBy,
+          reason: data.dismissalReason || `Estado cambiado a ${data.status}`
+        }
+      });
+    }
+
+    return updatedQuotation;
+  }
+
+  // Reabrir cotización (requiere autorización)
+  async reopenQuotation(id: string, reopenedBy: string, reason: string): Promise<any> {
+    const quotation = await prisma.quotation.findUnique({
+      where: { id }
+    });
+
+    if (!quotation) {
+      throw new Error('Cotización no encontrada');
+    }
+
+    if (quotation.status !== QuotationStatus.CLOSED) {
+      throw new Error('Solo se pueden reabrir cotizaciones cerradas');
+    }
+
+    // Verificar permisos (solo ADM1+)
+    const user = await prisma.user.findUnique({
+      where: { id: reopenedBy }
+    });
+
+    if (!user || !['ADM1', 'CEO1', 'CEO2', 'CEO3', 'CEOM'].includes(user.role)) {
+      throw new Error('No tienes permisos para reabrir cotizaciones');
+    }
+
+    const updatedQuotation = await prisma.quotation.update({
+      where: { id },
+      data: {
+        status: QuotationStatus.OPEN,
+        reopenedBy,
+        reopenedAt: new Date()
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            customId: true,
+            email: true
+          }
+        },
+        membership: true,
+        contractPlan: true,
+        discountCode: true,
+        quotationItems: {
+          include: {
+            product: true
+          }
+        }
+      }
+    });
+
+    // Crear historial de estado
+    await prisma.quotationStatusHistory.create({
+      data: {
+        quotationId: id,
+        status: QuotationStatus.OPEN,
+        changedBy: reopenedBy,
+        reason: `Reabierta: ${reason}`
+      }
+    });
+
+    return updatedQuotation;
+  }
+
+  // Autorizar cotización
+  async authorizeQuotation(id: string, authorizedBy: string): Promise<any> {
+    const quotation = await prisma.quotation.findUnique({
+      where: { id }
+    });
+
+    if (!quotation) {
+      throw new Error('Cotización no encontrada');
+    }
+
+    if (quotation.status !== QuotationStatus.PENDING_AUTHORIZATION) {
+      throw new Error('La cotización no está pendiente de autorización');
+    }
+
+    const updatedQuotation = await prisma.quotation.update({
+      where: { id },
+      data: {
+        status: QuotationStatus.AUTHORIZED,
+        authorizedBy,
+        authorizedAt: new Date()
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            customId: true,
+            email: true
+          }
+        },
+        membership: true,
+        contractPlan: true,
+        discountCode: true,
+        quotationItems: {
+          include: {
+            product: true
+          }
+        }
+      }
+    });
+
+    // Crear historial de estado
+    await prisma.quotationStatusHistory.create({
+      data: {
+        quotationId: id,
+        status: QuotationStatus.AUTHORIZED,
+        changedBy: authorizedBy,
+        reason: 'Cotización autorizada'
+      }
+    });
+
+    return updatedQuotation;
+  }
+
+  // Marcar como pagada
+  async markAsPaid(id: string, paidBy: string): Promise<any> {
+    const quotation = await prisma.quotation.findUnique({
+      where: { id }
+    });
+
+    if (!quotation) {
+      throw new Error('Cotización no encontrada');
+    }
+
+    const updatedQuotation = await prisma.quotation.update({
+      where: { id },
+      data: {
+        status: QuotationStatus.PAID,
+        paidAt: new Date()
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            customId: true,
+            email: true
+          }
+        },
+        membership: true,
+        contractPlan: true,
+        discountCode: true,
+        quotationItems: {
+          include: {
+            product: true
+          }
+        }
+      }
+    });
+
+    // Crear historial de estado
+    await prisma.quotationStatusHistory.create({
+      data: {
+        quotationId: id,
+        status: QuotationStatus.PAID,
+        changedBy: paidBy,
+        reason: 'Cotización marcada como pagada'
+      }
+    });
+
+    return updatedQuotation;
+  }
+
+  // Obtener historial de estados
+  async getQuotationHistory(id: string) {
+    return await prisma.quotationStatusHistory.findMany({
+      where: { quotationId: id },
+      include: {
+        quotation: {
+          select: {
+            user: {
+              select: {
+                name: true,
+                customId: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: { changedAt: 'desc' }
+    });
+  }
+
+  // Recalcular precios
+  private async recalculatePricing(quotationId: string, discountCodeId?: string): Promise<Partial<any>> {
+    const quotation = await prisma.quotation.findUnique({
+      where: { id: quotationId },
+      include: {
+        quotationItems: true
+      }
+    });
+
+    if (!quotation) {
+      throw new Error('Cotización no encontrada');
+    }
+
+    const products = quotation.quotationItems.map(item => ({
+      productId: item.productId,
+      quantity: item.quantity,
+      unitPrice: Number(item.unitPrice)
+    }));
+
+    const pricing = await this.calculatePricing(
+      products,
+      quotation.membershipId,
+      quotation.contractPlanId,
+      discountCodeId
+    );
+
+    return {
+      subtotal: pricing.subtotal,
+      membershipDiscount: pricing.membershipDiscount,
+      contractDiscount: pricing.contractDiscount,
+      totalDiscount: pricing.totalDiscount,
+      finalTotal: pricing.finalTotal
+    };
+  }
+
+  // Obtener estadísticas de cotizaciones
+  async getQuotationStats() {
+    const [
+      totalQuotations,
+      quotationsByStatus,
+      quotationsByMonth,
+      totalValue,
+      averageValue
+    ] = await Promise.all([
+      prisma.quotation.count(),
+      prisma.quotation.groupBy({
+        by: ['status'],
+        _count: { status: true }
+      }),
+      prisma.quotation.groupBy({
+        by: ['createdAt'],
+        _count: { createdAt: true },
+        _sum: { finalTotal: true },
+        where: {
+          createdAt: {
+            gte: new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1)
+          }
+        }
+      }),
+      prisma.quotation.aggregate({
+        _sum: { finalTotal: true }
+      }),
+      prisma.quotation.aggregate({
+        _avg: { finalTotal: true }
+      })
+    ]);
+
+    return {
+      totalQuotations,
+      quotationsByStatus: quotationsByStatus.reduce((acc, item) => {
+        acc[item.status] = item._count.status;
+        return acc;
+      }, {} as Record<string, number>),
+      quotationsByMonth,
+      totalValue: Number(totalValue._sum.finalTotal || 0),
+      averageValue: Number(averageValue._avg.finalTotal || 0)
+    };
+  }
+
+  // Eliminar cotización
+  async deleteQuotation(id: string, deletedBy: string): Promise<void> {
+    const quotation = await prisma.quotation.findUnique({
+      where: { id }
+    });
+
+    if (!quotation) {
+      throw new Error('Cotización no encontrada');
+    }
+
+    // Solo se pueden eliminar cotizaciones abiertas
+    if (quotation.status !== QuotationStatus.OPEN) {
+      throw new Error('Solo se pueden eliminar cotizaciones abiertas');
+    }
+
+    await prisma.quotation.delete({
+      where: { id }
+    });
+  }
+}
+
+export const quotationService = new QuotationService();

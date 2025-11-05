@@ -1,0 +1,347 @@
+# Seguridad y Deployment
+
+> **Última Actualización:** 25 de Octubre de 2025
+
+## 🔐 ESTADO DE SEGURIDAD
+
+### ✅ Migración de Seguridad Completada (25 Oct 2025)
+
+**Problemas Resueltos:**
+- ✅ Credenciales hardcodeadas eliminadas de package.json
+- ✅ Nueva base de datos segura: `amaxoft-admin-secure`
+- ✅ Nuevos secrets criptográficos generados (128 caracteres)
+- ✅ Archivos .env y .env.local configurados y protegidos
+- ✅ Servidor local funcionando al 100%
+
+**Pendiente:**
+- ⏳ Configurar Vercel en producción con nuevas credenciales
+
+**Ver detalles:** [.claude/MIGRACION-COMPLETADA.md](../.claude/MIGRACION-COMPLETADA.md)
+
+---
+
+## 🔐 Variables de Entorno
+
+### IMPORTANTE: Configurar AMBOS archivos
+- `.env.local` - Usado por Next.js runtime
+- `.env` - Requerido por Prisma CLI
+
+**Contenido requerido (idéntico en ambos archivos):**
+
+```bash
+# Base de datos (Neon PostgreSQL)
+DATABASE_URL="postgresql://user:password@host/database?sslmode=require"
+
+# Autenticación (generar con comando abajo)
+JWT_SECRET="[128 caracteres hexadecimales]"
+NEXTAUTH_SECRET="[128 caracteres hexadecimales diferentes]"
+NEXTAUTH_URL="http://localhost:3000"  # Desarrollo
+# NEXTAUTH_URL="https://amaxoft.com"  # Producción
+
+# Email (Resend)
+RESEND_API_KEY="re_..."
+RESEND_FROM_EMAIL="onboarding@resend.dev"
+RESEND_FROM_NAME="Amaxoft"
+
+# Node Environment
+NODE_ENV="development"
+```
+
+### Generar Secrets Criptográficos
+
+```bash
+# Generar JWT_SECRET
+node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+
+# Generar NEXTAUTH_SECRET (diferente al anterior)
+node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+```
+
+---
+
+## 🛡️ Checklist de Seguridad
+
+### ✅ Implementado
+- [x] Variables de entorno en .env.local (no en código)
+- [x] .env y .env.local en .gitignore
+- [x] JWT_SECRET generado criptográficamente (128 chars)
+- [x] NEXTAUTH_SECRET diferente de JWT_SECRET
+- [x] Credenciales hardcodeadas eliminadas de package.json
+- [x] Base de datos migrada a instancia segura
+- [x] Passwords hasheadas con bcrypt (cost 12)
+- [x] Validación de inputs con Zod
+- [x] Protección contra SQL injection (Prisma)
+
+### ⏳ Pendiente
+- [ ] HTTPS forzado en producción (pendiente Vercel)
+- [ ] Rate limiting habilitado
+- [ ] CORS configurado correctamente
+- [ ] Tokens con expiración apropiada (actual: 30 días)
+- [ ] Audit logs para acciones críticas
+- [ ] Headers de seguridad configurados
+- [ ] Refresh tokens implementados
+- [ ] 2FA implementado
+
+---
+
+## 🚀 Deployment
+
+### Entornos
+
+| Entorno | URL | Branch | Auto-deploy |
+|---|---|---|---|
+| **Desarrollo** | localhost:3000 | `dev` | ❌ |
+| **Staging** | staging.amaxoft.com | `staging` | ✅ |
+| **Producción** | amaxoft.com | `main` | ✅ |
+
+### Pipeline de Deployment
+
+```
+Developer
+  ↓ git push
+GitHub Repository
+  ↓ webhook
+Vercel
+  ↓
+1. Build (next build)
+2. Run tests (jest)
+3. Lint (eslint)
+4. Type check (tsc --noEmit)
+  ↓
+Success? → Deploy
+  ↓
+Neon Database (PostgreSQL)
+```
+
+### Comandos de Deployment
+
+```bash
+# Build de producción
+npm run build
+
+# Iniciar servidor de producción
+npm run start
+
+# Validación pre-deploy
+npm run validate:prepush
+
+# Deployment manual (solo emergencias)
+vercel --prod
+```
+
+### Migración de Base de Datos
+
+```bash
+# Sincronizar esquema (desarrollo)
+npx prisma db push
+
+# Crear migración (producción)
+npm run db:migrate
+
+# Verificar estado
+npx prisma migrate status
+```
+
+### Rollback
+
+En caso de problemas en producción:
+
+```bash
+# 1. Revertir deployment en Vercel UI
+# O desde CLI:
+vercel rollback
+
+# 2. Si hay cambios en BD:
+# - Restaurar snapshot de Neon
+# - O ejecutar migration inversa
+npx prisma migrate rollback
+```
+
+---
+
+## 📧 Configuración de Email (Resend)
+
+### Variables Requeridas
+```bash
+RESEND_API_KEY="re_..."
+RESEND_FROM_EMAIL="onboarding@resend.dev"
+RESEND_FROM_NAME="Amaxoft"
+```
+
+### Emails Transaccionales
+
+El sistema envía los siguientes emails:
+
+1. **Confirmación de Cuenta** - Al registrarse
+2. **Cotización Creada** - Al generar cotización
+3. **PIN de Autorización** - Para aprobar cotización
+4. **Confirmación de Pago** - Al completar pago
+5. **Alertas de Escalamiento** - Timer de cotizaciones
+
+Ver: [src/services/emailService.ts](../src/services/emailService.ts)
+
+---
+
+## 🔒 Autenticación JWT
+
+### Estructura del Token
+
+```typescript
+{
+  // Header
+  alg: "HS256",
+  typ: "JWT"
+
+  // Payload
+  userId: "clx123...",
+  email: "usuario@empresa.com",
+  role: "USST",
+  customId: "USST-000001",
+  hasCompletedPurchase: false,
+  purchaseDate: null,
+  membershipId: null,
+  iat: 1698765432,  // Issued at
+  exp: 1701357432   // Expires in 30 days
+}
+```
+
+### Middleware de Autenticación
+
+Ubicación: `src/middleware.ts`
+
+```typescript
+// Flujo del Middleware
+1. Verificar si es ruta pública
+2. Obtener token (header o cookie)
+3. Si no hay token → redirect a login
+4. Decodificar JWT
+5. Verificaciones de seguridad
+6. CONTROL DE ACCESO AL DASHBOARD
+   - Si pathname.startsWith('/dashboard')
+   - Si hasCompletedPurchase = false → redirect a landing
+7. Agregar headers para APIs
+```
+
+### Headers Agregados por Middleware
+
+```typescript
+'x-user-id': payload.userId
+'x-user-email': payload.email
+'x-user-role': payload.role
+'x-user-has-purchase': payload.hasCompletedPurchase
+```
+
+---
+
+## 📊 Monitoreo y Logs
+
+### Ver Logs de Vercel
+```bash
+vercel logs <deployment-url>
+```
+
+### Monitorear Base de Datos
+- Neon Dashboard: https://console.neon.tech
+
+### Verificar Emails
+- Resend Dashboard: https://resend.com/dashboard
+
+### Logs Locales
+
+El proyecto usa logs con emojis para facilitar debugging:
+
+```typescript
+console.log('🔐 [AUTH] Usuario autenticado');
+console.log('✅ [SUCCESS] Operación exitosa');
+console.log('❌ [ERROR] Error crítico');
+console.log('⚠️ [WARNING] Advertencia');
+console.log('🔍 [DEBUG] Información de debug');
+console.log('📧 [EMAIL] Email enviado');
+console.log('💳 [PAYMENT] Pago procesado');
+```
+
+---
+
+## 🎯 Control de Acceso
+
+### Matriz de Acceso
+
+**Usuario no autenticado:**
+- ✅ Landing page
+- ✅ Login
+- ✅ Register
+- ❌ Dashboard
+- ❌ Pago en Línea
+- ❌ Mis Cotizaciones
+
+**Usuario autenticado sin compra (USST):**
+- ✅ Landing page
+- ✅ Pago en Línea
+- ✅ Generar Cotizaciones
+- ✅ Ver Mis Cotizaciones
+- ✅ Perfil
+- ❌ Dashboard
+- ❌ Funciones Premium
+
+**Usuario con compra completada (USPR/USPL):**
+- ✅ Dashboard completo
+- ✅ Gestión de Proyectos
+- ✅ Facturación
+- ✅ Reportes
+- ✅ Todas las funciones
+
+---
+
+## 📝 Cumplimiento Legal
+
+### Ley 1581/2012 (Protección de Datos - Colombia)
+
+**Campos implementados en modelo User:**
+```typescript
+acceptedDataPolicy    Boolean   @default(false)
+acceptedTerms         Boolean   @default(false)
+acceptedMarketing     Boolean   @default(false)
+dataConsentDate       DateTime?
+termsConsentDate      DateTime?
+```
+
+**Políticas requeridas:**
+- ✅ Política de tratamiento de datos
+- ✅ Términos y condiciones
+- ✅ Opt-in para marketing
+- ✅ Fecha de consentimiento registrada
+
+---
+
+## 🔧 Solución de Problemas
+
+### Problemas Comunes
+
+1. **Prisma no encuentra archivo .env**
+   - Solución: Crear archivo `.env` (no solo `.env.local`)
+   - Ambos archivos deben tener contenido idéntico
+
+2. **Error de conexión a base de datos**
+   - Verificar DATABASE_URL en ambos archivos (.env y .env.local)
+   - Verificar conexión en Neon Dashboard
+
+3. **Emails no se envían**
+   - Verificar RESEND_API_KEY
+   - Verificar resend dashboard para logs
+
+4. **Middleware bloquea acceso incorrectamente**
+   - Verificar JWT_SECRET es correcto
+   - Verificar token en localStorage
+   - Ver logs en consola del navegador
+
+---
+
+## 📚 Recursos Adicionales
+
+- **Documentación Completa**: [.claude/README.md](../.claude/README.md)
+- **Arquitectura**: [.claude/01-ARQUITECTURA-COMPLETA.md](../.claude/01-ARQUITECTURA-COMPLETA.md)
+- **Migración de Seguridad**: [.claude/MIGRACION-COMPLETADA.md](../.claude/MIGRACION-COMPLETADA.md)
+- **Configuración Email**: [CONFIGURACION_EMAIL_RESEND.md](../CONFIGURACION_EMAIL_RESEND.md)
+- **Variables Vercel**: [CONFIGURACION_VARIABLES_VERCEL.md](../CONFIGURACION_VARIABLES_VERCEL.md)
+alwaysApply: true
+---

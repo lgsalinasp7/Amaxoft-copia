@@ -1,0 +1,117 @@
+---
+description: Guías de UI/UX para componentes
+globs: *.tsx,*.ts
+---
+
+# Guías de UI/UX
+
+## Sistema de Diseño
+
+### Paleta de Colores
+
+- **Primario**: Tonos de azul (#166099, blue-600, blue-700)
+- **Secundario**: Grises para texto y fondos
+- **Estados**:
+  - Success: green-500
+  - Error/Destructive: red-500/red-600
+  - Warning: yellow-500
+  - Info: blue-500
+
+### Componentes ShadCN UI
+
+Usar exclusivamente componentes de ShadCN UI:
+- `Button`, `Input`, `Label`
+- `Card`, `CardHeader`, `CardContent`
+- `Avatar`, `Badge`
+- `DropdownMenu`, `Select`, `Tabs`
+- `Dialog`, `Alert`
+
+### Iconos
+
+Usar `lucide-react` para todos los iconos:
+```typescript
+import { User, Settings, LogOut, Bell } from 'lucide-react';
+```
+
+## Reglas de UI
+
+### Formularios
+
+1. **Validación en tiempo real** con mensajes claros
+2. **Estados de loading** en botones durante acciones async
+3. **Mostrar/ocultar contraseña** con toggle de ojo
+4. **Campos requeridos** marcados con asterisco (*)
+5. **Errores** en color rojo, debajo del campo afectado
+
+### Feedback al Usuario
+
+1. **Loading states**: Usar `<Loader2>` con animación spin
+2. **Mensajes de error**: Usar `<Alert variant="destructive">`
+3. **Mensajes de éxito**: Toast o Alert verde
+4. **Empty states**: Mensaje claro cuando no hay datos
+
+### Responsive
+
+1. **Mobile first**: Diseñar primero para móvil
+2. **Breakpoints**: sm, md, lg, xl, 2xl de Tailwind
+3. **Menú lateral**: Colapsable en móvil con overlay
+4. **Header**: Adaptativo con información según espacio
+
+### Accesibilidad
+
+1. **Labels** para todos los inputs
+2. **Alt text** para imágenes
+3. **ARIA labels** cuando sea necesario
+4. **Focus states** visibles
+5. **Contraste** adecuado para lectura
+
+## Animaciones
+
+Usar `framer-motion` para animaciones complejas:
+- Transiciones suaves entre estados
+- Animaciones de entrada/salida
+- No abusar: solo donde mejore la UX
+
+## Tamaños Legibles
+
+- **Títulos**: text-2xl o mayor
+- **Subtítulos**: text-lg
+- **Cuerpo**: text-sm o text-base
+- **Notas**: text-xs
+
+## Botones
+
+### Variantes
+
+- `default`: Acción primaria (azul)
+- `secondary`: Acción secundaria (gris)
+- `destructive`: Acción destructiva (rojo)
+- `ghost`: Acción terciaria (transparente)
+- `outline`: Acción con borde
+
+### Tamaños
+
+- `sm`: Botones pequeños
+- `default`: Tamaño normal
+- `lg`: Botones grandes
+- `icon`: Solo icono
+
+### Estados
+
+- Siempre incluir `disabled` state
+- Mostrar loading con `<Loader2 className="animate-spin">`
+- Cambiar texto durante loading: "Guardando..." vs "Guardar"
+
+## Colores de Estado
+
+Para badges y estados de cotizaciones/pagos:
+
+```typescript
+const statusColors = {
+  OPEN: 'bg-blue-100 text-blue-800',
+  CLOSED: 'bg-gray-100 text-gray-800',
+  AUTHORIZED: 'bg-green-100 text-green-800',
+  PAID: 'bg-emerald-100 text-emerald-800',
+  DISMISSED: 'bg-red-100 text-red-800',
+};
+```

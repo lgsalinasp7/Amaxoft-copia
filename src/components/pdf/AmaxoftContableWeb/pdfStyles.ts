@@ -1,0 +1,106 @@
+import { StyleSheet } from '@react-pdf/renderer';
+
+// Estilos compartidos para AmaxoftContableWebPDF
+export const pdfStyles = StyleSheet.create({
+  page: {
+    flexDirection: 'column',
+    backgroundColor: '#ffffff',
+    padding: 30,
+    fontFamily: 'Helvetica',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 40,
+    paddingBottom: 20,
+    borderBottomWidth: 2,
+    borderBottomColor: '#166099',
+  },
+  logo: {
+    width: 60,
+    height: 24,
+    marginRight: 15,
+  },
+  companyName: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#166099',
+  },
+  section: {
+    marginBottom: 30,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#166099',
+    marginBottom: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e2e8f0',
+    paddingBottom: 5,
+  },
+  paragraph: {
+    fontSize: 12,
+    color: '#475569',
+    lineHeight: 1.6,
+    marginBottom: 15,
+  },
+  benefitBox: {
+    backgroundColor: '#f1f5f9',
+    padding: 15,
+    borderRadius: 8,
+    marginBottom: 15,
+    borderLeftWidth: 4,
+    borderLeftColor: '#166099',
+  },
+  benefitTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#166099',
+    marginBottom: 8,
+  },
+  benefitText: {
+    fontSize: 12,
+    color: '#475569',
+    lineHeight: 1.5,
+  },
+  contactSection: {
+    backgroundColor: '#166099',
+    color: '#ffffff',
+    padding: 20,
+    borderRadius: 8,
+    marginTop: 20,
+  },
+  contactTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#ffffff',
+    marginBottom: 15,
+  },
+  contactInfo: {
+    fontSize: 12,
+    color: '#ffffff',
+    marginBottom: 8,
+  },
+  ctaButton: {
+    backgroundColor: '#cc131c',
+    color: '#ffffff',
+    padding: 12,
+    borderRadius: 6,
+    textAlign: 'center',
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginTop: 15,
+  },
+  footer: {
+    position: 'absolute',
+    bottom: 30,
+    left: 30,
+    right: 30,
+    textAlign: 'center',
+    fontSize: 10,
+    color: '#64748b',
+    borderTopWidth: 1,
+    borderTopColor: '#e2e8f0',
+    paddingTop: 10,
+  },
+});

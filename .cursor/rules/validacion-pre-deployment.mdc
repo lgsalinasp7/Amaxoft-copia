@@ -1,0 +1,40 @@
+---
+alwaysApply: true
+description: Reglas de validación antes de cada push o deployment
+---
+
+# Validación Obligatoria Pre-Deployment
+
+Esta regla se aplica SIEMPRE antes de realizar cualquier `git push` o deployment a Vercel.
+
+## Pasos Obligatorios
+
+1. **Ejecutar build local** y NO continuar si falla:
+   ```bash
+   npm run build
+   ```
+
+2. Si el build falla, corregir errores y volver a ejecutar hasta ver "Compiled successfully" y todas las fases completadas.
+
+3. **Opcional pero recomendado**:
+   ```bash
+   npm run lint
+   npx tsc --noEmit
+   ```
+
+## Errores Comunes y Soluciones
+
+- **Zod**: Usar `.issues` en lugar de `.errors` para reportar detalles de validación
+- **Prisma**: Si el schema requiere campos no nulos (ejemplo: `color`, `bgGradient` en `Membership`), proveer valores por defecto en el `data` del create/update si no vienen en la petición
+- **Imports**: Verificar que todos los imports usen las rutas correctas (@/ para src/)
+- **TypeScript**: Asegurar que todos los tipos estén correctamente definidos
+
+## Flujo Recomendado
+
+1. Desarrollo → `npm run dev`
+2. Pre-commit → `npm run lint` y `npm run build`
+3. Pre-push → `npm run build` (debe pasar) → `git push`
+
+## Referencias
+
+Consulta la guía completa: [GUIA_VALIDACION_PRE_DEPLOYMENT.md](mdc:GUIA_VALIDACION_PRE_DEPLOYMENT.md)

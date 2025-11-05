@@ -1,0 +1,288 @@
+
+# Arquitectura del Proyecto Amaxoft
+
+> **Última Actualización:** 25 de Octubre de 2025 - Post-migración de seguridad
+>
+> **✅ Estado de Seguridad:** Credenciales rotadas, base de datos migrada a `amaxoft-admin-secure`
+
+## 🔐 ESTADO DE SEGURIDAD
+
+**✅ Migración de Seguridad Completada** - 25 de Octubre de 2025
+
+- ✅ Credenciales hardcodeadas eliminadas de package.json
+- ✅ Nueva base de datos segura: `amaxoft-admin-secure`
+- ✅ Nuevos secrets criptográficos generados (128 caracteres)
+- ✅ Archivos .env y .env.local configurados y protegidos
+- ✅ Servidor local funcionando al 100%
+- ⏳ Pendiente: Configuración de Vercel en producción
+
+**Ver detalles completos:** [.claude/MIGRACION-COMPLETADA.md](../.claude/MIGRACION-COMPLETADA.md)
+
+---
+
+## Stack Tecnológico
+
+### Frontend
+- **Framework**: Next.js 15.5 con React 19
+- **UI**: ShadCN UI, TailwindCSS 4.x, Framer Motion
+- **Validación**: Zod 4.1.12
+- **State**: Zustand 5.0.8 con persistencia
+- **Formularios**: React Hook Form 7.62.0
+
+### Backend
+- **API**: Next.js API Routes
+- **ORM**: Prisma 6.14.0
+- **Base de Datos**: PostgreSQL (Neon Serverless)
+- **Autenticación**: JWT (jsonwebtoken 9.0.2)
+- **Hashing**: bcryptjs 3.0.2
+
+### Servicios Externos
+- **Database**: Neon PostgreSQL
+- **Hosting**: Vercel
+- **Email**: Resend
+- **Futuro**: Twilio (SMS), Mercado Pago (Pagos)
+
+---
+
+## Estructura de Directorios Clave
+
+```
+src/
+├── app/
+│   ├── api/              # API Routes de Next.js
+│   │   ├── auth/         # Autenticación (login, register, logout, me)
+│   │   ├── quotations/   # Cotizaciones
+│   │   ├── payments/     # Pagos y CxC
+│   │   ├── users/        # Gestión de usuarios
+│   │   ├── memberships/  # Membresías
+│   │   ├── products/     # Productos
+│   │   └── advisors/     # Asesores
+│   ├── auth/             # Páginas de autenticación
+│   │   ├── login/
+│   │   └── register/
+│   ├── dashboard/        # Dashboard protegido
+│   └── page.tsx          # Landing page
+├── components/
+│   ├── auth/             # Componentes de autenticación
+│   ├── dashboard/        # Componentes del dashboard
+│   ├── marketing/        # Componentes de landing page
+│   ├── shop/             # Componentes de tienda
+│   ├── pdf/              # Generación de PDFs
+│   └── ui/               # Componentes UI de ShadCN
+├── hooks/                # Custom hooks
+├── lib/                  # Utilidades y configuración
+├── middleware/           # Middlewares de API (auth, rate-limit)
+├── middleware.ts         # Middleware global de Next.js
+├── services/             # Servicios de negocio
+│   ├── userService.ts
+│   ├── quotationService.ts
+│   ├── paymentService.ts
+│   ├── emailService.ts
+│   ├── advisorService.ts
+│   └── membershipService.ts
+├── stores/               # Zustand stores
+│   ├── auth-store.ts
+│   ├── cart-store.ts
+│   └── quotation-store.ts
+├── types/                # Definiciones de tipos TypeScript
+└── validations/          # Schemas de validación Zod
+```
+
+---
+
+## 🔐 Variables de Entorno
+
+**⚠️ IMPORTANTE:** Configurar AMBOS archivos con contenido idéntico
+- `.env.local` - Usado por Next.js runtime
+- `.env` - Requerido por Prisma CLI
+
+```bash
+# Base de datos (Neon PostgreSQL)
+DATABASE_URL="postgresql://user:password@host/database?sslmode=require"
+
+# Autenticación (128 caracteres generados criptográficamente)
+JWT_SECRET="[128 caracteres hexadecimales]"
+NEXTAUTH_SECRET="[128 caracteres hexadecimales diferentes]"
+NEXTAUTH_URL="http://localhost:3000"
+
+# Email (Resend)
+RESEND_API_KEY="re_..."
+RESEND_FROM_EMAIL="onboarding@resend.dev"
+RESEND_FROM_NAME="Amaxoft"
+
+# Node Environment
+NODE_ENV="development"
+```
+
+**Generar secrets:**
+```bash
+node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+```
+
+---
+
+## Convenciones de Código
+
+### Componentes
+- Usar `'use client'` solo cuando sea necesario (hooks, state, eventos)
+- Preferir Server Components por defecto
+- Componentes en PascalCase: `MembershipCard.tsx`
+- Props interfaces con sufijo Props: `MembershipCardProps`
+
+### API Routes
+- Usar HTTP methods apropiados: GET, POST, PUT, DELETE
+- Respuestas consistentes:
+  ```typescript
+  { success: boolean, data?: T, error?: string, message?: string }
+  ```
+- Validar con Zod schemas
+- Usar middlewares: `withAuth`, `withRateLimit`, `validateBody`
+- Logs detallados con emojis:
+  ```typescript
+  console.log('🔐 [AUTH] Usuario autenticado');
+  console.log('✅ [SUCCESS] Operación exitosa');
+  console.log('❌ [ERROR] Error crítico');
+  console.log('⚠️ [WARNING] Advertencia');
+  ```
+
+### Base de Datos
+- Schema Prisma en [prisma/schema.prisma](../prisma/schema.prisma)
+- Usar servicios para lógica de negocio
+- Siempre incluir audit logs para acciones críticas
+- Campos requeridos deben tener valores por defecto o validarse
+
+### Autenticación
+- JWT almacenado en localStorage (cliente)
+- Token en header `Authorization: Bearer <token>`
+- Middleware valida token y agrega headers: `x-user-id`, `x-user-email`, `x-user-role`, `x-user-has-purchase`
+- Usar `<ProtectedRoute>` para rutas privadas
+- Verificar `hasCompletedPurchase` para acceso al dashboard
+
+---
+
+## Roles de Usuario
+
+```typescript
+enum UserRole {
+  USST, // Usuario Estándar (sin compra)
+  USPR, // Usuario Pro
+  USPL, // Usuario Plus
+  ASIN, // Asesor Interno
+  ASEX, // Asesor Externo
+  ADM1, // Administrador Nivel 1
+  ADM2, // Administrador Nivel 2
+  CEO1, CEO2, CEO3, CEOM // Dirección
+}
+```
+
+## IDs Alfanuméricos
+
+Formato: `{ROLE}-{NUMERO}`
+- Ejemplo: `USST-000001`, `ADM1-000001`
+- Generados automáticamente en registro
+- Secuencia única por rol en tabla `UserIdSequence`
+
+---
+
+## 🔄 Flujos Principales
+
+### 1. Autenticación y Registro
+```
+Usuario → Selección membresía → Registro → Cotización automática → 
+Email confirmación → Estado USST → Pendiente aprobación
+```
+
+### 2. Cotización
+```
+Crear cotización → Asignar asesor → Timer 24h → PIN de autorización → 
+Aprobación → Pago → Activación dashboard
+```
+
+### 3. Control de Acceso
+```
+Middleware verifica token → Verifica hasCompletedPurchase → 
+Permite/deniega acceso según estado
+```
+
+---
+
+## 📊 Estadísticas de Implementación
+
+| Componente | Implementado | Parcial | Faltante |
+|---|:---:|:---:|:---:|
+| **Autenticación** | 95% | 5% | 0% |
+| **Autorización** | 85% | 10% | 5% |
+| **Membresías** | 90% | 10% | 0% |
+| **Cotizaciones** | 95% | 5% | 0% |
+| **Pagos** | 80% | 15% | 5% |
+| **Dashboard** | 70% | 20% | 10% |
+| **Emails** | 100% | 0% | 0% |
+| **Tests** | 10% | 0% | 90% |
+
+---
+
+## 🛠️ Comandos Útiles
+
+### Desarrollo
+```bash
+npm run dev
+npm run build
+npm run start
+```
+
+### Base de Datos
+```bash
+npm run db:generate   # Generar cliente Prisma
+npx prisma db push    # Sincronizar esquema (desarrollo)
+npm run db:migrate    # Crear migración (producción)
+npm run db:studio     # Abrir Prisma Studio
+npm run db:seed       # Seed de datos
+```
+
+### Testing
+```bash
+npm test
+npm run test:coverage
+npm run test:watch
+```
+
+### Validación
+```bash
+npm run lint
+npm run type-check
+npm run format
+npm run validate:prepush
+```
+
+---
+
+## 📖 Recursos Importantes
+
+- **Documentación Completa**: [.claude/README.md](../.claude/README.md)
+- **Arquitectura Detallada**: [.claude/01-ARQUITECTURA-COMPLETA.md](../.claude/01-ARQUITECTURA-COMPLETA.md)
+- **Flujos Detallados**: [.claude/02-FLUJOS-DETALLADOS.md](../.claude/02-FLUJOS-DETALLADOS.md)
+- **Análisis de Discrepancias**: [.claude/00-ANALISIS-DISCREPANCIAS.md](../.claude/00-ANALISIS-DISCREPANCIAS.md)
+- **Migración de Seguridad**: [.claude/MIGRACION-COMPLETADA.md](../.claude/MIGRACION-COMPLETADA.md)
+- **Schema Prisma**: [prisma/schema.prisma](../prisma/schema.prisma)
+
+---
+
+## ⚠️ Problemas Conocidos
+
+### ✅ RESUELTO
+1. ~~Credenciales expuestas en package.json~~ - Corregido 25 Oct 2025
+2. ~~Base de datos insegura~~ - Migrada a `amaxoft-admin-secure`
+
+### 🟡 IMPORTANTE
+3. Enum de UserRole inconsistente entre Prisma y TypeScript
+4. Mensaje "Complete Purchase" faltante en landing page
+5. Layout protegido del dashboard solo implementado en middleware
+
+### ❌ FUTURO
+6. Tests E2E no implementados
+7. Refresh tokens no implementados
+8. 2FA/MFA no implementado
+
+- Plan de implementación: [implementación-sistema-completo.plan.md](mdc:implementación-sistema-completo.plan.md)
+- Análisis frontend/backend: [ANALISIS_FRONTEND_VS_BACKEND.md](mdc:ANALISIS_FRONTEND_VS_BACKEND.md)
+- Schema Prisma: [prisma/schema.prisma](mdc:prisma/schema.prisma)

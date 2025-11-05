@@ -1,0 +1,80 @@
+---
+alwaysApply: true
+description: Actualizaciones al plan principal del sistema
+---
+
+# Plan Principal - Actualizaciones
+
+## 🎯 FLUJO PRINCIPAL ACTUALIZADO
+
+### **Nuevo Flujo de Usuario:**
+```
+Usuario nuevo → Selección de membresía → Email de confirmación → 
+Aparece autenticado/activo en landing pero SIN acceso al dashboard → 
+Estado: USST (Usuario Estándar) - Pendiente de aprobación
+```
+
+## 📋 TAREAS AGREGADAS AL PLAN
+
+### **Fase 1: Modificaciones de UI (INMEDIATO)**
+- ✅ **Remover botón "Registrar"** de landing page
+- ✅ **Remover opciones de registro** de login page
+- ✅ **Modificar modal de membresía** - cambiar botones
+- ✅ **Crear WarningCard** para advertencia de registro
+- ✅ **Crear RegistrationModal** integrado con cotización
+
+### **Fase 2: Integración de Flujo (INMEDIATO)**
+- ✅ **Modificar endpoint de registro** para generar cotización
+- ✅ **Integrar selección de membresía** con registro
+- ✅ **Generar cotización automática** post-registro
+- ✅ **Mantener sistema de emails** existente
+
+### **Fase 3: Estados de Usuario (COMPLETADO)**
+- ✅ **USST (Usuario Estándar)** - Pendiente de aprobación
+- ✅ **Sin acceso al dashboard** hasta aprobación
+- ✅ **Aparece autenticado** en landing page
+- ✅ **Email de confirmación** automático
+
+## 🔧 IMPLEMENTACIÓN TÉCNICA
+
+### **Archivos a Modificar:**
+- [src/components/marketing/Header.tsx](mdc:src/components/marketing/Header.tsx)
+- [src/app/(marketing)/page.tsx](mdc:src/app/(marketing)/page.tsx)
+- [src/components/shop/QuotationModal.tsx](mdc:src/components/shop/QuotationModal.tsx)
+- [src/app/api/auth/register/route.ts](mdc:src/app/api/auth/register/route.ts)
+
+### **Componentes Nuevos:**
+- [src/components/ui/WarningCard.tsx](mdc:src/components/ui/WarningCard.tsx)
+- [src/components/auth/RegistrationModal.tsx](mdc:src/components/auth/RegistrationModal.tsx)
+
+## 🎯 FLUJO DE DATOS ACTUALIZADO
+
+### **Proceso Completo:**
+```
+1. Usuario visita landing (sin registro)
+2. Selecciona membresía y productos
+3. Hace clic en "Generar Cotización"
+4. Aparece WarningCard con mensaje formal
+5. Se despliega RegistrationModal
+6. Usuario completa registro con datos de ley
+7. Se genera cotización automáticamente
+8. Email de confirmación enviado
+9. Usuario aparece autenticado (USST)
+10. Sin acceso al dashboard hasta aprobación
+```
+
+## ✅ SISTEMA MANTENIDO
+
+### **Funcionalidades Existentes:**
+- ✅ **Sistema de emails** con Resend
+- ✅ **Timer de 24 horas** para cotizaciones
+- ✅ **Sistema de PIN** para autorización
+- ✅ **Asignación de asesores** híbrida
+- ✅ **Escalamiento automático**
+- ✅ **Dashboard diferenciado** por rol
+
+### **Nuevas Funcionalidades:**
+- ✅ **Flujo sin registro previo**
+- ✅ **Generación automática de cotización**
+- ✅ **Estados de usuario mejorados**
+- ✅ **Integración completa** con sistema existente

@@ -1,0 +1,137 @@
+name: 🚀 CI/CD Pipeline - AMAXOFT Admin
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  NODE_VERSION: '18.x'
+  PNPM_VERSION: '8'
+
+jobs:
+  # ===========================================
+  # JOB 1: LINTING Y VALIDACIÓN
+  # ===========================================
+  lint-and-validate:
+    name: 🔍 Linting y Validación
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: 📥 Checkout código
+        uses: actions/checkout@v4
+
+      - name: 📦 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: 📦 Instalar dependencias
+        run: npm ci
+
+      - name: 🔍 ESLint
+        run: npm run lint
+
+      - name: 🎨 Prettier Check
+        run: npm run format:check
+
+      - name: 📝 TypeScript Check
+        run: npm run type-check
+
+  # ===========================================
+  # JOB 2: BUILD Y TESTS
+  # ===========================================
+  build-and-test:
+    name: 🏗️ Build y Tests
+    runs-on: ubuntu-latest
+    needs: lint-and-validate
+    
+    steps:
+      - name: 📥 Checkout código
+        uses: actions/checkout@v4
+
+      - name: 📦 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: 📦 Instalar dependencias
+        run: npm ci
+
+      - name: 🏗️ Build aplicación
+        run: npm run build
+        env:
+          NODE_ENV: production
+
+      - name: 🧪 Ejecutar tests
+        run: npm run test
+        env:
+          NODE_ENV: test
+
+  # ===========================================
+  # JOB 3: DEPLOYMENT POR AMBIENTE
+  # ===========================================
+  deploy:
+    name: 🚀 Deploy
+    runs-on: ubuntu-latest
+    needs: [lint-and-validate, build-and-test]
+    if: github.event_name == 'push'
+    
+    strategy:
+      matrix:
+        include:
+          - branch: main
+            environment: production
+            vercel_env: production
+    
+    steps:
+      - name: 📥 Checkout código
+        uses: actions/checkout@v4
+
+      - name: 📦 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: 📦 Instalar dependencias
+        run: npm ci
+
+      - name: 🏗️ Build para ${{ matrix.environment }}
+        run: npm run build
+        env:
+          NODE_ENV: ${{ matrix.environment }}
+
+      - name: 🚀 Deploy a Vercel
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          vercel-args: '--prod' # Solo para main branch
+          working-directory: ./
+
+  # ===========================================
+  # JOB 4: NOTIFICACIONES
+  # ===========================================
+  notify:
+    name: 📢 Notificaciones
+    runs-on: ubuntu-latest
+    needs: [lint-and-validate, build-and-test, deploy]
+    if: always()
+    
+    steps:
+      - name: 📢 Notificación de éxito
+        if: needs.deploy.result == 'success'
+        run: |
+          echo "✅ Deployment exitoso para ${{ github.ref_name }}"
+          echo "🌐 URL: https://amaxoft-admin-${{ github.ref_name }}.vercel.app"
+
+      - name: 📢 Notificación de fallo
+        if: needs.deploy.result == 'failure'
+        run: |
+          echo "❌ Deployment falló para ${{ github.ref_name }}"
+          echo "🔍 Revisar logs para más detalles"

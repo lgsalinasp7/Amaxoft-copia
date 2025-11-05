@@ -1,0 +1,79 @@
+---
+alwaysApply: true
+description: Landing page como centro de operaciones para usuarios autenticados
+---
+
+# Landing Page como Hub Central - Gestión de Membresías
+
+## Concepto de Hub Central
+
+### La Landing Page como Centro de Operaciones
+La landing page no es solo un punto de entrada, sino el **centro de operaciones** para usuarios autenticados:
+
+1. **Usuarios Nuevos:** Proceso de membresía + registro
+2. **Usuarios con Membresía:** Acceso al dashboard + compras adicionales  
+3. **Usuarios Existentes:** Gestión de membresías + nuevos productos
+
+## Componentes Implementados
+
+### Header Dinámico
+- **Botón Dashboard:** Solo para usuarios con compra completada
+- **Botón Pago en Línea:** Para todos los usuarios autenticados
+- **Navegación Contextual:** Según estado de compra del usuario
+
+### Sección de Gestión de Membresía
+- **Estado Actual:** Muestra membresía activa/inactiva
+- **Beneficios Incluidos:** Lista de características de la membresía
+- **Acciones Rápidas:** Dashboard, Pagos, Productos, Actualizaciones
+
+### Flujo de Usuario Optimizado
+
+#### Usuario Sin Membresía
+```
+Landing Page → Sección Membresía → Registro → Pago → Dashboard
+```
+
+#### Usuario Con Membresía
+```
+Landing Page → Dashboard (acceso directo) + Compras Adicionales
+```
+
+#### Usuario Existente
+```
+Landing Page → Gestión de Membresía → Actualizaciones + Nuevos Productos
+```
+
+## Funcionalidades por Estado
+
+### Sin Membresía
+- ✅ Proceso de compra + registro
+- ✅ Generación de cotizaciones
+- ❌ Acceso al dashboard
+- ✅ Gestión de pagos
+
+### Con Membresía
+- ✅ Acceso completo al dashboard
+- ✅ Todas las funcionalidades
+- ✅ Compras adicionales
+- ✅ Gestión de membresía
+
+### Gestión Continua
+- ✅ Actualización de membresía
+- ✅ Compra de nuevos productos
+- ✅ Gestión de pagos
+- ✅ Soporte técnico
+
+## Archivos Clave
+
+- [src/components/marketing/Header.tsx](mdc:src/components/marketing/Header.tsx) - Header dinámico
+- [src/components/marketing/MembershipManagement.tsx](mdc:src/components/marketing/MembershipManagement.tsx) - Gestión de membresía
+- [src/components/marketing/PaymentSection.tsx](mdc:src/components/marketing/PaymentSection.tsx) - Gestión de pagos
+- [src/components/marketing/UserAvatar.tsx](mdc:src/components/marketing/UserAvatar.tsx) - Menú contextual
+
+## Reglas de Negocio
+
+1. **Landing Page siempre accesible** para usuarios autenticados
+2. **Dashboard solo para usuarios con compra** completada
+3. **Gestión de membresía** disponible para todos los usuarios autenticados
+4. **Compras adicionales** siempre disponibles desde la landing page
+5. **Navegación contextual** según estado de compra del usuario

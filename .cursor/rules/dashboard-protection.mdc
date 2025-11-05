@@ -1,0 +1,193 @@
+---
+globs: src/app/dashboard/**/*,src/middleware.ts,src/lib/auth.ts
+description: Protección del dashboard basada en estado de compra del usuario
+---
+
+# Protección del Dashboard - Control de Acceso
+
+## Lógica de Protección
+
+### Verificación de Estado de Compra
+```typescript
+// En src/lib/auth.ts
+export interface UserWithPurchaseStatus {
+  id: string;
+  email: string;
+  name: string;
+  hasCompletedPurchase: boolean;
+  purchaseDate?: Date;
+  membershipId?: string;
+}
+
+export function checkUserPurchaseStatus(user: User): boolean {
+  // Verificar si usuario tiene compra completada
+  return user.hasCompletedPurchase || 
+         user.purchaseDate !== null ||
+         user.membershipId !== null;
+}
+```
+
+### Middleware de Protección
+```typescript
+// En src/middleware.ts
+import { NextRequest, NextResponse } from 'next/server';
+import { getCurrentUser } from '@/lib/auth';
+
+export function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  
+  // Proteger todas las rutas del dashboard
+  if (pathname.startsWith('/dashboard')) {
+    const user = getCurrentUser(request);
+    
+    // 1. Verificar autenticación
+    if (!user) {
+      return NextResponse.redirect(new URL('/login', request.url));
+    }
+    
+    // 2. Verificar estado de compra
+    if (!user.hasCompletedPurchase) {
+      // Redirigir a landing page con mensaje
+      const url = new URL('/', request.url);
+      url.searchParams.set('message', 'complete-purchase');
+      return NextResponse.redirect(url);
+    }
+  }
+  
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ['/dashboard/:path*']
+};
+```
+
+### Layout de Dashboard Protegido
+```typescript
+// En src/app/dashboard/layout.tsx
+'use client';
+
+import { useAuthStore } from '@/stores/auth-store';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+
+export default function DashboardLayout({ children }) {
+  const { user, isAuthenticated } = useAuthStore();
+  const router = useRouter();
+  
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      // Verificar estado de compra
+      if (!user.hasCompletedPurchase) {
+        router.push('/?message=complete-purchase');
+        return;
+      }
+    } else {
+      router.push('/login');
+    }
+  }, [user, isAuthenticated, router]);
+  
+  if (!isAuthenticated || !user?.hasCompletedPurchase) {
+    return <div>Cargando...</div>;
+  }
+  
+  return <>{children}</>;
+}
+```
+
+## Componentes de Control
+
+### Avatar con Estado de Acceso
+```typescript
+// En UserAvatar.tsx
+const renderUserOptions = () => {
+  if (user.hasCompletedPurchase) {
+    return (
+      <DropdownMenuItem onClick={() => router.push('/dashboard')}>
+        <User className="w-4 h-4" />
+        Ir al Dashboard
+      </DropdownMenuItem>
+    );
+  } else {
+    return (
+      <DropdownMenuItem onClick={() => router.push('/#pago-en-linea')}>
+        <CreditCard className="w-4 h-4" />
+        Completar Pago
+      </DropdownMenuItem>
+    );
+  }
+};
+```
+
+### Mensaje de Estado en Landing
+```typescript
+// En AmaxoftLandingPage.tsx
+const showPurchaseMessage = searchParams.get('message') === 'complete-purchase';
+
+return (
+  <div>
+    {showPurchaseMessage && (
+      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+        <p className="text-yellow-800">
+          Para acceder al dashboard, completa tu proceso de compra en la sección "Pago en Línea".
+        </p>
+      </div>
+    )}
+    {/* Resto del contenido */}
+  </div>
+);
+```
+
+## Base de Datos
+
+### Campos Necesarios en User
+```sql
+-- En prisma/schema.prisma
+model User {
+  id                    String    @id @default(cuid())
+  email                 String    @unique
+  name                 String?
+  password             String
+  role                 UserRole   @default(USST)
+  customId             String    @unique
+  emailVerified        DateTime?
+  
+  // Campos de control de acceso
+  hasCompletedPurchase Boolean   @default(false)
+  purchaseDate         DateTime?
+  membershipId         String?
+  
+  // Relaciones
+  profile              UserProfile?
+  quotations          Quotation[]
+  purchases            Purchase[]
+}
+```
+
+### Actualización de Estado
+```typescript
+// En src/app/api/payments/complete/route.ts
+export async function POST(request: Request) {
+  const { userId, quotationId } = await request.json();
+  
+  // Actualizar estado de compra
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      hasCompletedPurchase: true,
+      purchaseDate: new Date(),
+      membershipId: quotation.membershipId
+    }
+  });
+  
+  return NextResponse.json({ success: true });
+}
+```
+
+## Reglas de Implementación
+
+1. **NUNCA permitir acceso al dashboard sin compra completada**
+2. **SIEMPRE verificar estado de compra en middleware**
+3. **REDIRIGIR a landing page con mensaje explicativo**
+4. **MOSTRAR opciones apropiadas en el avatar según estado**
+5. **ACTUALIZAR estado de compra al completar pago**

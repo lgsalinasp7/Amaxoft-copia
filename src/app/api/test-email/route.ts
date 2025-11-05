@@ -1,0 +1,90 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { EmailService } from '@/services/emailService';
+
+/**
+ * @swagger
+ * /api/test-email:
+ *   post:
+ *     summary: Probar sistema de emails
+ *     description: Envía un email de prueba para verificar la configuración de Resend
+ *     tags: [Testing]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: "test@example.com"
+ *     responses:
+ *       200:
+ *         description: Email de prueba enviado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: "Email de prueba enviado exitosamente"
+ *       400:
+ *         description: Email no proporcionado
+ *       500:
+ *         description: Error enviando email
+ */
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { email } = body;
+
+    if (!email) {
+      return NextResponse.json(
+        { success: false, error: 'Email es requerido' },
+        { status: 400 }
+      );
+    }
+
+    // Validar formato de email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return NextResponse.json(
+        { success: false, error: 'Formato de email inválido' },
+        { status: 400 }
+      );
+    }
+
+    // Enviar email de prueba
+    const result = await EmailService.sendTestEmail(email);
+
+    if (result) {
+      return NextResponse.json({
+        success: true,
+        message: 'Email de prueba enviado exitosamente',
+        data: {
+          email: email,
+          timestamp: new Date().toISOString()
+        }
+      });
+    } else {
+      return NextResponse.json(
+        { success: false, error: 'Error enviando email de prueba' },
+        { status: 500 }
+      );
+    }
+
+  } catch (error) {
+    console.error('Error en POST /api/test-email:', error);
+    return NextResponse.json(
+      { success: false, error: 'Error interno del servidor' },
+      { status: 500 }
+    );
+  }
+}

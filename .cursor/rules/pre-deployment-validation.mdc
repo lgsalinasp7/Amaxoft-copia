@@ -1,0 +1,27 @@
+---
+alwaysApply: true
+---
+# Regla: Validación obligatoria antes de push/deploy
+
+Esta regla se aplica SIEMPRE. Antes de realizar cualquier `git push` o deployment a Vercel:
+
+## Pasos obligatorios
+1. Ejecutar build local y no continuar si falla:
+   - `npm run build`
+2. Si el build falla, corregir errores y volver a ejecutar hasta ver "Compiled successfully" y fases completadas.
+3. Opcional (recomendado):
+   - `npm run lint`
+   - `npx tsc --noEmit`
+
+## Errores comunes y soluciones rápidas
+- Zod: usar `.issues` en lugar de `.errors` para reportar detalles de validación.
+- Prisma: si el schema requiere campos no nulos (por ejemplo `color`, `bgGradient` en `Membership`), proveer valores por defecto en el `data` del create/update si no vienen en la petición.
+
+## Flujo recomendado
+1) Desarrollo → `npm run dev`
+2) Pre-commit → `npm run lint` y `npm run build`
+3) Pre-push → `npm run build` (debe pasar) → `git push`
+
+## Referencia ampliada
+Consulta la guía completa: [GUIA_VALIDACION_PRE_DEPLOYMENT.md](mdc:GUIA_VALIDACION_PRE_DEPLOYMENT.md)
+

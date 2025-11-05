@@ -1,0 +1,188 @@
+---
+globs: src/components/marketing/UserAvatar.tsx
+description: Especificaciones del componente UserAvatar y funcionalidad de cerrar sesión
+---
+
+# UserAvatar - Especificaciones y Funcionalidad
+
+## Componente UserAvatar
+
+### Ubicación
+- **Archivo**: `src/components/marketing/UserAvatar.tsx`
+- **Uso**: Header de la landing page para usuarios autenticados
+
+## Estructura del Componente
+
+### Botón Principal (Avatar)
+```typescript
+// Muestra:
+- Avatar circular con iniciales del usuario (gradiente Amaxoft)
+- Nombre del usuario
+- Custom ID o rol del usuario
+- Icono de flecha (ChevronDown) que rota al abrir
+```
+
+### Información del Usuario en Dropdown
+```typescript
+// Header del dropdown muestra:
+- Avatar grande (mismo gradiente)
+- Nombre completo del usuario
+- Email del usuario
+- Custom ID del usuario (en color amaxoft-blue)
+```
+
+## Menú Dropdown - Opciones según Estado
+
+### Usuario CON Compra Completada (`hasCompletedPurchase = true`)
+```typescript
+1. "Ir al Dashboard" 
+   - Icono: User
+   - Acción: router.push('/dashboard')
+   - Visible: Solo si hasCompletedPurchase = true
+
+2. "Pago en Línea"
+   - Icono: CreditCard
+   - Acción: router.push('/dashboard/payments')
+   - Visible: Solo si hasCompletedPurchase = true
+
+3. "Mi Perfil"
+   - Icono: User
+   - Acción: router.push('/dashboard/profile')
+   - Visible: Siempre
+
+4. "Configuración"
+   - Icono: Settings
+   - Acción: router.push('/dashboard/settings')
+   - Visible: Solo si hasCompletedPurchase = true
+```
+
+### Usuario SIN Compra Completada (`hasCompletedPurchase = false`)
+```typescript
+1. "Completar Pago" (con badge "NUEVO")
+   - Icono: CreditCard
+   - Acción: router.push('/#pago-en-linea')
+   - Visible: Solo si hasCompletedPurchase = false
+   - Badge: "NUEVO" en azul
+
+2. "Mi Perfil"
+   - Icono: User
+   - Acción: router.push('/dashboard/profile')
+   - Visible: Siempre
+
+3. "🧪 Simular Compra (Test)" (Solo desarrollo)
+   - Icono: CreditCard
+   - Acción: POST /api/test/complete-purchase
+   - Visible: Solo en desarrollo, si hasCompletedPurchase = false
+```
+
+## Botón Cerrar Sesión
+
+### Ubicación
+- **Siempre al final del dropdown**
+- **Separado por un borde** (`border-t border-gray-100`)
+- **Color de texto**: Rojo (`text-red-600`)
+- **Hover**: Fondo rojo claro (`hover:bg-red-50`)
+
+### Implementación
+```typescript
+// En UserAvatar.tsx
+const handleLogout = async () => {
+  await logout(); // Llama a logout del auth-store
+  setIsDropdownOpen(false); // Cierra el dropdown
+};
+
+// En el dropdown:
+<motion.button
+  whileHover={{ backgroundColor: '#fef2f2' }}
+  onClick={handleLogout}
+  className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50 transition-colors"
+>
+  <LogOut className="w-4 h-4" />
+  <span>Cerrar Sesión</span>
+</motion.button>
+```
+
+### Funcionalidad de Logout
+```typescript
+// En auth-store.ts
+logout: async () => {
+  set({ isLoading: true });
+  
+  try {
+    await AuthService.logout(); // Llama al endpoint de logout
+    set({ 
+      user: null, 
+      isAuthenticated: false, 
+      isLoading: false 
+    });
+  } catch (error) {
+    console.error('Error during logout:', error);
+    set({ isLoading: false });
+  }
+}
+```
+
+## Estilos y Diseño
+
+### Avatar Circular
+- **Gradiente**: `linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)`
+- **Tamaño**: `w-9 h-9` (botón) / `w-10 h-10` (dropdown)
+- **Iniciales**: Primera letra de cada palabra del nombre (máximo 2 letras)
+- **Ring**: `ring-2 ring-white/30` con hover `ring-amaxoft-blue/20`
+
+### Botón Principal
+- **Fondo**: Blanco con borde `border-2 border-slate-200`
+- **Hover**: Borde azul `hover:border-amaxoft-blue/50` y sombra
+- **Padding**: `px-4 py-2`
+- **Border radius**: `rounded-xl`
+
+### Dropdown Menu
+- **Ancho**: `w-64` (256px)
+- **Fondo**: Blanco
+- **Sombra**: `shadow-xl`
+- **Borde**: `border border-gray-200`
+- **Border radius**: `rounded-xl`
+- **Z-index**: `z-20` (sobre backdrop `z-10`)
+
+### Animaciones
+- **Entrada**: Fade in + slide down + scale
+- **Salida**: Fade out + slide up + scale
+- **Duración**: 200ms
+- **Backdrop**: Fade in/out con opacity
+
+## Reglas de Implementación
+
+1. **SIEMPRE mostrar botón "Cerrar Sesión"** al final del dropdown
+2. **Separar con borde** visual del resto de opciones
+3. **Usar color rojo** para indicar acción destructiva
+4. **Cerrar dropdown** automáticamente al hacer clic
+5. **Llamar a logout del store** que maneja limpieza de estado
+6. **Redirigir** a landing page después del logout (manejado por el store)
+
+## Estados del Usuario
+
+### No Autenticado
+- Muestra botón "Iniciar Sesión" en lugar del avatar
+- No muestra dropdown
+
+### Autenticado SIN Compra
+- Muestra avatar con dropdown
+- Opciones: "Completar Pago", "Mi Perfil", "Simular Compra (Test)", "Cerrar Sesión"
+
+### Autenticado CON Compra
+- Muestra avatar con dropdown
+- Opciones: "Ir al Dashboard", "Pago en Línea", "Mi Perfil", "Configuración", "Cerrar Sesión"
+
+## Archivos Relacionados
+
+- [src/components/marketing/UserAvatar.tsx](mdc:src/components/marketing/UserAvatar.tsx) - Componente principal
+- [src/stores/auth-store.ts](mdc:src/stores/auth-store.ts) - Store con función logout
+- [src/lib/auth.ts](mdc:src/lib/auth.ts) - AuthService.logout()
+
+## Notas Importantes
+
+- El botón "Cerrar Sesión" **SIEMPRE debe estar presente** en el dropdown
+- Debe estar **visualmente separado** del resto de opciones
+- Debe usar **colores de advertencia** (rojo) para indicar acción destructiva
+- El logout debe **limpiar todo el estado** de autenticación
+- Después del logout, el usuario debe ver el **botón "Iniciar Sesión"** en lugar del avatar

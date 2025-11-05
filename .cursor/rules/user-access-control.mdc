@@ -1,0 +1,76 @@
+---
+alwaysApply: true
+description: Control de acceso de usuarios basado en estado de compra y membresía
+---
+
+# Control de Acceso de Usuarios - Sistema de Membresías
+
+## Flujo de Usuario y Control de Acceso
+
+### Estados del Usuario
+
+1. **USUARIO NO AUTENTICADO**
+   - Acceso: Solo landing page pública
+   - Restricciones: No puede acceder a dashboard ni funciones premium
+
+2. **USUARIO AUTENTICADO SIN COMPRA**
+   - Acceso: Landing page con avatar + sección "Pago en Línea"
+   - Restricciones: NO puede acceder al dashboard
+   - Funcionalidades: Puede ver cotizaciones, generar cotizaciones, pagar
+
+3. **USUARIO CON COMPRA COMPLETADA**
+   - Acceso: Dashboard completo + todas las funcionalidades
+   - Funcionalidades: Acceso total al sistema
+
+### Implementación Técnica
+
+#### Middleware de Autenticación
+```typescript
+// En [src/middleware/auth.ts](mdc:src/middleware/auth.ts)
+// Verificar estado de compra del usuario antes de permitir acceso al dashboard
+```
+
+#### Componentes de Control
+- [src/components/marketing/UserAvatar.tsx](mdc:src/components/marketing/UserAvatar.tsx) - Avatar con estado de acceso y botón de cerrar sesión
+- [src/components/marketing/PaymentSection.tsx](mdc:src/components/marketing/PaymentSection.tsx) - Sección de pagos para usuarios sin compra
+- [src/app/dashboard](mdc:src/app/dashboard) - Dashboard protegido por estado de compra
+
+#### Funcionalidad de Cerrar Sesión
+- **Ubicación**: Siempre al final del dropdown del UserAvatar
+- **Estilo**: Botón rojo con hover rojo claro, separado visualmente del resto
+- **Acción**: Limpia localStorage, cookies y estado de autenticación
+- **Redirección**: Después del logout, redirige a la landing page (/)
+- Ver detalles en: [user-avatar-specifications.mdc](mdc:.cursor/rules/user-avatar-specifications.mdc)
+
+#### Lógica de Redirección
+```typescript
+// Si usuario autenticado pero sin compra → Landing page con "Pago en Línea"
+// Si usuario autenticado con compra → Dashboard
+// Si usuario no autenticado → Landing page pública
+```
+
+### Reglas de Negocio
+
+1. **Registro de Usuario**
+   - Usuario se registra → Landing page con avatar
+   - NO acceso automático al dashboard
+   - Debe completar proceso de compra
+
+2. **Proceso de Compra**
+   - Usuario genera cotización
+   - Asesor asigna cotización
+   - Usuario autoriza con PIN
+   - Usuario realiza pago
+   - Sistema habilita acceso al dashboard
+
+3. **Control de Acceso al Dashboard**
+   - Verificar estado de compra en middleware
+   - Redirigir a landing page si no ha comprado
+   - Mostrar mensaje explicativo si es necesario
+
+### Archivos Clave para Implementar
+
+- [src/middleware.ts](mdc:src/middleware.ts) - Middleware de control de acceso
+- [src/lib/auth.ts](mdc:src/lib/auth.ts) - Lógica de autenticación y autorización
+- [src/stores/auth-store.ts](mdc:src/stores/auth-store.ts) - Estado de autenticación
+- [src/app/dashboard/layout.tsx](mdc:src/app/dashboard/layout.tsx) - Layout protegido del dashboard

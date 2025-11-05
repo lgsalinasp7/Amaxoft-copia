@@ -1,0 +1,957 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                    String              @id @default(cuid())
+  email                 String              @unique
+  name                  String?
+  password              String?
+  role                  UserRole            @default(USST)
+  customId              String              @unique
+  isActive              Boolean             @default(true)
+  emailVerified         DateTime?
+  image                 String?
+  profilePhoto          String?
+  companyName           String?
+  currentMembershipId   String?
+  // Campos de control de acceso
+  hasCompletedPurchase  Boolean             @default(false)
+  purchaseDate          DateTime?
+  membershipId          String?
+  // Campos de consentimiento legal (Ley 1581/2012)
+  acceptedDataPolicy    Boolean             @default(false)
+  acceptedTerms         Boolean             @default(false)
+  acceptedMarketing     Boolean             @default(false)
+  dataConsentDate       DateTime?
+  termsConsentDate      DateTime?
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+  accountsReceivable    AccountReceivable[]
+  verifiedCxC           AccountReceivable[] @relation("VerifiedCxC")
+  addresses             Address[]
+  assignedQuotations    AdvisorQuotation[]  @relation("AssignedQuotations")
+  advisor               Advisor?
+  auditLogs             AuditLog[]
+  cart                  Cart?
+  authorizedDiscounts   DiscountCode[]      @relation("AuthorizedDiscounts")
+  createdDiscounts      DiscountCode[]      @relation("CreatedDiscounts")
+  verifiedDocuments     Document[]          @relation("VerifiedDocuments")
+  invoices              ElectronicInvoice[]
+  authorizedMemberships MembershipHistory[] @relation("AuthorizedMemberships")
+  membershipHistories   MembershipHistory[]
+  notifications         Notification[]
+  orders                Order[]
+  uploadedProofs        PaymentProof[]      @relation("UploadedProofs")
+  verifiedProofs        PaymentProof[]      @relation("VerifiedProofs")
+  profile               Profile?
+  projects              Project[]
+  quotations            Quotation[]
+  reviews               Review[]
+  verificationCodes     VerificationCode[]
+
+  @@map("users")
+}
+
+model UserIdSequence {
+  id         String   @id @default(cuid())
+  rolePrefix String   @unique
+  lastNumber Int      @default(0)
+  updatedAt  DateTime @updatedAt
+
+  @@map("user_id_sequences")
+}
+
+model Profile {
+  id                          String            @id @default(cuid())
+  userId                      String            @unique
+  userType                    UserType          @default(NATURAL)
+  email                       String
+  phone                       String
+  address                     String
+  city                        String
+  department                  String
+  fullName                    String?
+  documentType                DocumentType?
+  documentNumber              String?
+  taxRegime                   TaxRegime?
+  rutNumber                   String?
+  companyName                 String?
+  nit                         String?
+  companyTaxRegime            CompanyTaxRegime?
+  legalRepresentativeName     String?
+  legalRepresentativeDocument String?
+  createdAt                   DateTime          @default(now())
+  updatedAt                   DateTime          @updatedAt
+  user                        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  userId     String
+  street     String
+  city       String
+  state      String
+  postalCode String
+  country    String   @default("México")
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders     Order[]
+
+  @@map("addresses")
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  description String?
+  image       String?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id             String          @id @default(cuid())
+  name           String                                // Nombre del producto (ej: "Gestión Empresarial ADM")
+  sku            String          @unique               // Código único del producto (SKU)
+  categoryId     String                                // ID de la categoría a la que pertenece
+  
+  // === CAMPOS LEGACY (Mantener compatibilidad con datos existentes) ===
+  price               Float?                           // LEGACY: Se reemplaza por basePrice (mantener temporalmente)
+  images              String?                          // LEGACY: Se reemplaza por imageThumbnail (mantener temporalmente)
+  
+  // === CAMPOS PARA TARJETA PRINCIPAL (Landing Page Card) ===
+  description         String                           // Descripción corta para la tarjeta principal
+  basePrice           Float?                           // Precio base del producto (antes de descuentos) - NUEVO
+  imageThumbnail      String?                          // Imagen principal para la tarjeta (URL o path) - NUEVO
+  cardFeatures        String?            @db.Text      // JSON array con características cortas ["Feature 1", "Feature 2", ...]
+  
+  // === CAMPOS PARA DISEÑO VISUAL (Landing Page Styling) ===
+  primaryColor        String?                          // Color principal del producto (hex: #166099)
+  gradientStart       String?                          // Color inicial del gradiente (tailwind: from-blue-500)
+  gradientEnd         String?                          // Color final del gradiente (tailwind: to-blue-700)
+  cardBackgroundStyle String?                          // Estilo de fondo para la tarjeta (tailwind classes)
+  
+  // === CAMPOS PARA MODAL DE DETALLES (Popup con información extendida) ===
+  modalTitle              String?                      // Título personalizado para el modal (puede diferir del name)
+  modalDescription        String?        @db.Text      // Descripción extendida y detallada del producto
+  modalDetailedFeatures   String?        @db.Text      // JSON array con características detalladas y completas
+  modalBenefits           String?        @db.Text      // JSON array con beneficios específicos del producto
+  modalImageLarge         String?                      // Imagen grande para el modal (puede ser diferente a la thumbnail)
+  modalImageGallery       String?        @db.Text      // JSON array con URLs de galería de imágenes ["/img1.jpg", "/img2.jpg"]
+  
+  // === CAMPOS PARA GENERACIÓN DE PDF (Configuración dinámica) ===
+  pdfEnabled              Boolean        @default(true) // Si el producto tiene PDF disponible para descarga
+  pdfType                 String?                       // Tipo de PDF: "CANVA" (imágenes) | "TEMPLATE" (programático) | "HYBRID" (mixto)
+  pdfCanvaPages           String?        @db.Text       // JSON con rutas de imágenes PNG para PDF tipo CANVA
+  pdfTemplate             String?                       // Nombre del template a usar para PDF programático
+  pdfSections             String?        @db.Text       // JSON con configuración de secciones modulares del PDF
+  pdfCustomContent        String?        @db.Text       // HTML rich text para contenido personalizado del PDF
+  
+  // === CAMPOS PARA GESTIÓN DE INVENTARIO ===
+  stock          Int             @default(0)           // Cantidad en inventario
+  
+  // === METADATOS DEL SISTEMA ===
+  isActive       Boolean         @default(true)        // Si el producto está activo/visible
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  
+  // === RELACIONES ===
+  category       Category        @relation(fields: [categoryId], references: [id])
+  cartItems      CartItem[]
+  invoiceLines   InvoiceLine[]
+  orderItems     OrderItem[]
+  quotationItems QuotationItem[]
+  reviews        Review[]
+
+  @@map("products")
+}
+
+model Order {
+  id                 String               @id @default(cuid())
+  userId             String
+  addressId          String
+  status             OrderStatus          @default(PENDING)
+  total              Decimal              @db.Decimal(10, 2)
+  paymentStatus      PaymentStatus        @default(PENDING)
+  paymentMethod      PaymentMethod?
+  notes              String?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  accountsReceivable AccountReceivable[]
+  invoices           ElectronicInvoice[]
+  orderItems         OrderItem[]
+  statusHistory      OrderStatusHistory[]
+  address            Address              @relation(fields: [addressId], references: [id])
+  user               User                 @relation(fields: [userId], references: [id])
+  payment            Payment?
+  projects           Project[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Decimal  @db.Decimal(10, 2)
+  createdAt DateTime @default(now())
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id])
+
+  @@map("order_items")
+}
+
+model Payment {
+  id                 String              @id @default(cuid())
+  orderId            String              @unique
+  amount             Decimal             @db.Decimal(10, 2)
+  currency           String              @default("COP")
+  status             PaymentStatus       @default(PENDING)
+  provider           PaymentProvider
+  transactionId      String?
+  metadata           Json?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  accountsReceivable AccountReceivable[]
+  invoices           ElectronicInvoice[]
+  paymentProofs      PaymentProof[]
+  order              Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+model PaymentProof {
+  id              String      @id @default(cuid())
+  paymentId       String
+  fileUrl         String
+  fileName        String
+  fileType        String
+  fileSize        Int
+  uploadedBy      String
+  uploadedAt      DateTime    @default(now())
+  status          ProofStatus @default(PENDING_VERIFICATION)
+  verifiedBy      String?
+  verifiedAt      DateTime?
+  rejectionReason String?
+  createdAt       DateTime    @default(now())
+  payment         Payment     @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  uploader        User        @relation("UploadedProofs", fields: [uploadedBy], references: [id])
+  verifier        User?       @relation("VerifiedProofs", fields: [verifiedBy], references: [id])
+
+  @@map("payment_proofs")
+}
+
+model AccountReceivable {
+  id                String     @id @default(cuid())
+  userId            String
+  orderId           String?
+  membershipId      String
+  amount            Decimal    @db.Decimal(10, 2)
+  dueDate           DateTime
+  status            CxCStatus  @default(PENDING)
+  generatedDate     DateTime   @default(now())
+  paidDate          DateTime?
+  paymentId         String?
+  verifiedBy        String?
+  verifiedAt        DateTime?
+  consecutiveNumber String     @unique
+  notes             String?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  membership        Membership @relation(fields: [membershipId], references: [id])
+  order             Order?     @relation(fields: [orderId], references: [id])
+  payment           Payment?   @relation(fields: [paymentId], references: [id])
+  user              User       @relation(fields: [userId], references: [id])
+  verifier          User?      @relation("VerifiedCxC", fields: [verifiedBy], references: [id])
+
+  @@map("accounts_receivable")
+}
+
+model BankAccountConfig {
+  id                   String   @id @default(cuid())
+  bankName             String
+  accountType          String
+  accountNumber        String
+  accountHolder        String
+  identificationType   String
+  identificationNumber String
+  isActive             Boolean  @default(true)
+  displayOrder         Int      @default(0)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@map("bank_account_configs")
+}
+
+model ElectronicInvoice {
+  id                   String        @id @default(cuid())
+  invoiceNumber        String        @unique
+  consecutiveNumber    Int           @unique
+  cufe                 String        @unique
+  qrCode               String?
+  issueDate            DateTime      @default(now())
+  dueDate              DateTime
+  orderId              String?
+  paymentId            String?
+  userId               String
+  invoiceTypeCode      String        @default("01")
+  documentCurrencyCode String        @default("COP")
+  lineExtensionAmount  Decimal       @db.Decimal(10, 2)
+  taxExclusiveAmount   Decimal       @db.Decimal(10, 2)
+  taxInclusiveAmount   Decimal       @db.Decimal(10, 2)
+  payableAmount        Decimal       @db.Decimal(10, 2)
+  xmlContent           String
+  xmlUrl               String?
+  pdfUrl               String?
+  status               InvoiceStatus @default(DRAFT)
+  dianStatus           String?
+  dianResponse         Json?
+  dianProcessedAt      DateTime?
+  notes                String?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  order                Order?        @relation(fields: [orderId], references: [id])
+  payment              Payment?      @relation(fields: [paymentId], references: [id])
+  user                 User          @relation(fields: [userId], references: [id])
+  invoiceLines         InvoiceLine[]
+
+  @@map("electronic_invoices")
+}
+
+model InvoiceLine {
+  id                  String            @id @default(cuid())
+  invoiceId           String
+  lineNumber          Int
+  productId           String?
+  description         String
+  quantity            Decimal           @db.Decimal(10, 2)
+  unitPrice           Decimal           @db.Decimal(10, 2)
+  lineExtensionAmount Decimal           @db.Decimal(10, 2)
+  taxAmount           Decimal           @db.Decimal(10, 2)
+  taxPercentage       Decimal           @db.Decimal(10, 2)
+  invoice             ElectronicInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  product             Product?          @relation(fields: [productId], references: [id])
+
+  @@map("invoice_lines")
+}
+
+model Advisor {
+  id               String             @id @default(cuid())
+  userId           String             @unique
+  customId         String             @unique
+  advisorType      AdvisorType
+  specialization   String[]
+  region           String?
+  territory        String[]
+  commissionRate   Decimal            @db.Decimal(10, 2)
+  isActive         Boolean            @default(true)
+  hireDate         DateTime
+  terminationDate  DateTime?
+  performanceScore Decimal            @db.Decimal(10, 2)
+  notes            String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  quotations       AdvisorQuotation[]
+  user             User               @relation(fields: [userId], references: [id])
+
+  @@map("advisors")
+}
+
+model AdvisorQuotation {
+  id             String    @id @default(cuid())
+  advisorId      String
+  quotationId    String
+  assignedAt     DateTime  @default(now())
+  assignedBy     String?
+  status         String    @default("ASSIGNED")
+  notes          String?
+  timerExpiresAt DateTime?
+  advisor        Advisor   @relation(fields: [advisorId], references: [id])
+  assigner       User?     @relation("AssignedQuotations", fields: [assignedBy], references: [id])
+  quotation      Quotation @relation(fields: [quotationId], references: [id])
+
+  @@unique([advisorId, quotationId])
+  @@map("advisor_quotations")
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  rating    Int
+  comment   String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@map("reviews")
+}
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  items     CartItem[]
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("carts")
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  productId String
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id])
+
+  @@map("cart_items")
+}
+
+model QuotationStatusHistory {
+  id          String          @id @default(cuid())
+  quotationId String
+  status      QuotationStatus
+  changedBy   String
+  reason      String?
+  changedAt   DateTime        @default(now())
+  quotation   Quotation       @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  @@map("quotation_status_history")
+}
+
+model QuotationPin {
+  id           String    @id @default(cuid())
+  quotationId  String
+  pin          String
+  expiresAt    DateTime
+  attempts     Int       @default(0)
+  maxAttempts  Int       @default(3)
+  isBlocked    Boolean   @default(false)
+  blockedUntil DateTime?
+  createdBy    String
+  createdAt    DateTime  @default(now())
+  quotation    Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  @@map("quotation_pins")
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(cuid())
+  orderId   String
+  status    OrderStatus
+  changedBy String
+  reason    String?
+  createdAt DateTime    @default(now())
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("order_status_history")
+}
+
+model VerificationCode {
+  id          String              @id @default(cuid())
+  userId      String
+  code        String              @unique
+  purpose     String
+  expiresAt   DateTime
+  used        Boolean             @default(false)
+  sentVia     NotificationChannel
+  attempts    Int                 @default(0)
+  maxAttempts Int                 @default(3)
+  verifiedAt  DateTime?
+  ipAddress   String?
+  createdAt   DateTime            @default(now())
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([code, used])
+  @@map("verification_codes")
+}
+
+model Project {
+  id          String             @id @default(cuid())
+  userId      String
+  quotationId String?
+  orderId     String?
+  name        String
+  description String?
+  status      ProjectStatus      @default(PLANNING)
+  startDate   DateTime?
+  endDate     DateTime?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  documents   Document[]
+  meetings    Meeting[]
+  milestones  ProjectMilestone[]
+  order       Order?             @relation(fields: [orderId], references: [id])
+  quotation   Quotation?         @relation(fields: [quotationId], references: [id])
+  user        User               @relation(fields: [userId], references: [id])
+
+  @@map("projects")
+}
+
+model ProjectMilestone {
+  id          String          @id @default(cuid())
+  projectId   String
+  name        String
+  description String?
+  status      MilestoneStatus @default(PENDING)
+  dueDate     DateTime?
+  completedAt DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  project     Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("project_milestones")
+}
+
+model Meeting {
+  id          String        @id @default(cuid())
+  projectId   String
+  title       String
+  description String?
+  scheduledAt DateTime
+  duration    Int
+  status      MeetingStatus @default(SCHEDULED)
+  meetingUrl  String?
+  notes       String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("meetings")
+}
+
+model Document {
+  id               String           @id @default(cuid())
+  projectId        String
+  name             String
+  type             DocumentFileType
+  url              String
+  size             Int?
+  documentCategory DocumentCategory
+  status           DocumentStatus   @default(PENDING)
+  verifiedBy       String?
+  verifiedAt       DateTime?
+  rejectionReason  String?
+  expirationDate   DateTime?
+  createdAt        DateTime         @default(now())
+  project          Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  verifier         User?            @relation("VerifiedDocuments", fields: [verifiedBy], references: [id])
+
+  @@map("documents")
+}
+
+model Contract {
+  id          String         @id @default(cuid())
+  quotationId String
+  orderId     String
+  status      ContractStatus @default(DRAFT)
+  content     String
+  signedAt    DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  quotation   Quotation      @relation(fields: [quotationId], references: [id])
+
+  @@map("contracts")
+}
+
+model Notification {
+  id        String              @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  channel   NotificationChannel
+  sent      Boolean             @default(false)
+  sentAt    DateTime?
+  createdAt DateTime            @default(now())
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String
+  entityId   String?
+  oldValue   Json?
+  newValue   Json?
+  ipAddress  String?
+  userAgent  String?
+  metadata   Json?
+  timestamp  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId, timestamp])
+  @@index([entityType, entityId])
+  @@index([timestamp])
+  @@map("audit_logs")
+}
+
+model Membership {
+  id                 String              @id @default(cuid())
+  name               String              @unique
+  price              Decimal             @db.Decimal(10, 2)
+  period             String
+  discount           Int                 @default(0)
+  
+  // === CAMPOS PARA TARJETA PRINCIPAL (Landing Page Card) ===
+  features           String[]                              // Lista de características cortas para mostrar en la tarjeta
+  color              String                                // Color principal del plan (hex: #166099)
+  bgGradient         String                                // Gradiente de fondo (tailwind: from-blue-500 to-blue-700)
+  popular            Boolean             @default(false)   // Indica si es el plan destacado/recomendado
+  imageThumbnail     String?                               // Imagen pequeña para la tarjeta principal (opcional)
+  
+  // === CAMPOS PARA MODAL DE DETALLES (Popup con información extendida) ===
+  modalTitle              String?                          // Título personalizado para el modal (ej: "Membresía PRO - Ideal para Pymes")
+  modalDescription        String?            @db.Text      // Descripción extendida del plan para el modal
+  modalDetailedFeatures   String?            @db.Text      // JSON array con características detalladas ["Feature 1", "Feature 2"]
+  modalBenefits           String?            @db.Text      // JSON array con beneficios específicos ["Beneficio 1", "Beneficio 2"]
+  modalImage              String?                          // Imagen grande para mostrar en el modal
+  
+  // === METADATOS DEL SISTEMA ===
+  isActive           Boolean             @default(true)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  
+  // === RELACIONES ===
+  accountsReceivable AccountReceivable[]
+  histories          MembershipHistory[]
+  quotations         Quotation[]
+
+  @@map("memberships")
+}
+
+model MembershipHistory {
+  id           String           @id @default(cuid())
+  userId       String
+  membershipId String
+  startDate    DateTime
+  endDate      DateTime?
+  price        Decimal          @db.Decimal(10, 2)
+  status       MembershipStatus @default(ACTIVE)
+  changeReason String?
+  authorizedBy String?
+  authorizedAt DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  authorizer   User?            @relation("AuthorizedMemberships", fields: [authorizedBy], references: [id])
+  membership   Membership       @relation(fields: [membershipId], references: [id])
+  user         User             @relation(fields: [userId], references: [id])
+
+  @@map("membership_histories")
+}
+
+model ContractPlan {
+  id          String      @id @default(cuid())
+  name        String      @unique
+  duration    Int
+  discount    Int         @default(0)
+  description String?
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  quotations  Quotation[]
+
+  @@map("contract_plans")
+}
+
+model DiscountCode {
+  id                String       @id @default(cuid())
+  code              String       @unique
+  description       String?
+  discountType      DiscountType
+  discountValue     Decimal      @db.Decimal(10, 2)
+  validFrom         DateTime
+  validUntil        DateTime
+  usageLimit        Int?
+  timesUsed         Int          @default(0)
+  isActive          Boolean      @default(true)
+  createdBy         String
+  authorizedBy      String
+  authorizedAt      DateTime
+  financialApproval String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  authorizer        User         @relation("AuthorizedDiscounts", fields: [authorizedBy], references: [id])
+  creator           User         @relation("CreatedDiscounts", fields: [createdBy], references: [id])
+  quotations        Quotation[]
+
+  @@map("discount_codes")
+}
+
+model Quotation {
+  id                 String                   @id @default(cuid())
+  userId             String
+  membershipId       String
+  contractPlanId     String
+  subtotal           Decimal                  @db.Decimal(10, 2)
+  membershipDiscount Decimal                  @db.Decimal(10, 2)
+  contractDiscount   Decimal                  @db.Decimal(10, 2)
+  totalDiscount      Decimal                  @db.Decimal(10, 2)
+  finalTotal         Decimal                  @db.Decimal(10, 2)
+  status             QuotationStatus          @default(OPEN)
+  validity           DateTime
+  clientName         String
+  clientEmail        String
+  clientPhone        String
+  clientCompany      String
+  consecutiveNumber  String                   @unique
+  discountCodeId     String?
+  dismissalReason    String?
+  reopenedBy         String?
+  reopenedAt         DateTime?
+  authorizedBy       String?
+  authorizedAt       DateTime?
+  paidAt             DateTime?
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+  advisorQuotations  AdvisorQuotation[]
+  contracts          Contract[]
+  projects           Project[]
+  quotationItems     QuotationItem[]
+  statusHistory      QuotationStatusHistory[]
+  pins               QuotationPin[]
+  contractPlan       ContractPlan             @relation(fields: [contractPlanId], references: [id])
+  discountCode       DiscountCode?            @relation(fields: [discountCodeId], references: [id])
+  membership         Membership               @relation(fields: [membershipId], references: [id])
+  user               User                     @relation(fields: [userId], references: [id])
+
+  @@map("quotations")
+}
+
+model QuotationItem {
+  id          String    @id @default(cuid())
+  quotationId String
+  productId   String
+  quantity    Int       @default(1)
+  unitPrice   Decimal   @db.Decimal(10, 2)
+  totalPrice  Decimal   @db.Decimal(10, 2)
+  createdAt   DateTime  @default(now())
+  product     Product   @relation(fields: [productId], references: [id])
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  @@map("quotation_items")
+}
+
+enum UserRole {
+  USST
+  USPR
+  USPL
+  ASIN
+  ASEX
+  ADM1
+  ADM2
+  CEO1
+  CEO2
+  CEO3
+  CEOM
+}
+
+enum UserType {
+  NATURAL
+  JURIDICA
+}
+
+enum DocumentType {
+  CEDULA_CIUDADANIA
+  CEDULA_EXTRANJERIA
+  PASAPORTE
+  NIT
+}
+
+enum TaxRegime {
+  SIMPLIFICADO
+  COMUN
+}
+
+enum CompanyTaxRegime {
+  RESPONSABLE_IVA
+  NO_RESPONSABLE_IVA
+  GRAN_CONTRIBUYENTE
+}
+
+enum ProjectStatus {
+  PLANNING
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum MilestoneStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum MeetingStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum DocumentFileType {
+  CONTRACT
+  PROPOSAL
+  REPORT
+  INVOICE
+  OTHER
+}
+
+enum ContractStatus {
+  DRAFT
+  SENT
+  SIGNED
+  EXPIRED
+}
+
+enum NotificationType {
+  QUOTATION_CREATED
+  QUOTATION_APPROVED
+  ORDER_CREATED
+  PAYMENT_RECEIVED
+  PROJECT_STARTED
+  MEETING_SCHEDULED
+  MILESTONE_COMPLETED
+  GENERAL
+}
+
+enum NotificationChannel {
+  EMAIL
+  WHATSAPP
+  SMS
+  IN_APP
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CREDIT_CARD
+  DEBIT_CARD
+  PAYPAL
+  BANK_TRANSFER
+  CASH
+}
+
+enum PaymentProvider {
+  STRIPE
+  PAYPAL
+  MERCADOPAGO
+  OXXO
+}
+
+enum QuotationStatus {
+  OPEN
+  CLOSED
+  DISMISSED
+  PENDING_AUTHORIZATION
+  AUTHORIZED
+  PAID
+  DOCUMENTATION
+  VALIDATION
+  PROJECT_GENERATION
+  SENT
+  VIEWED
+  CONTACTED
+  ACCEPTED
+  REJECTED
+  ASSIGNED
+  EXPIRED
+}
+
+enum MembershipStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+  PENDING_CHANGE
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+}
+
+enum CxCStatus {
+  PENDING
+  PARTIAL_PAID
+  PAID
+  VERIFIED
+  OVERDUE
+  CANCELLED
+}
+
+enum ProofStatus {
+  PENDING_VERIFICATION
+  VERIFIED
+  REJECTED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  PENDING_DIAN
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum AdvisorType {
+  INTERNAL
+  EXTERNAL
+}
+
+enum DocumentCategory {
+  RUT
+  COMMERCE_CHAMBER
+  ID_CARD
+  LEGAL_REP_ID
+  SIGNED_CONTRACT
+  PAYMENT_PROOF
+  OTHER
+}
+
+enum DocumentStatus {
+  PENDING
+  UNDER_REVIEW
+  VERIFIED
+  REJECTED
+  EXPIRED
+}

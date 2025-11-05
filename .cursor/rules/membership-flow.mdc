@@ -1,0 +1,126 @@
+---
+globs: *.tsx,*.ts
+description: Flujo de membresías y control de acceso basado en estado de compra
+---
+
+# Flujo de Membresías - Control de Acceso
+
+## Estados de Usuario y Acceso
+
+### 1. Usuario No Autenticado
+```typescript
+// Acceso permitido:
+- Landing page pública
+- Sección de membresías
+- Formulario de registro
+
+// Acceso denegado:
+- Dashboard
+- Funciones premium
+- Sección "Pago en Línea"
+```
+
+### 2. Usuario Autenticado SIN Compra
+```typescript
+// Acceso permitido:
+- Landing page con avatar
+- Sección "Pago en Línea" 
+- Generar cotizaciones
+- Ver cotizaciones pendientes
+- Proceso de pago
+
+// Acceso denegado:
+- Dashboard completo
+- Funciones administrativas
+- Gestión de proyectos
+```
+
+### 3. Usuario Autenticado CON Compra
+```typescript
+// Acceso permitido:
+- Dashboard completo
+- Todas las funcionalidades
+- Gestión de proyectos
+- Funciones administrativas
+```
+
+## Implementación de Control de Acceso
+
+### Middleware de Protección
+```typescript
+// En src/middleware.ts
+export function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  
+  // Rutas protegidas del dashboard
+  if (pathname.startsWith('/dashboard')) {
+    const user = getCurrentUser(request);
+    
+    if (!user) {
+      return NextResponse.redirect(new URL('/login', request.url));
+    }
+    
+    // Verificar si usuario ha completado compra
+    if (!user.hasCompletedPurchase) {
+      return NextResponse.redirect(new URL('/', request.url));
+    }
+  }
+}
+```
+
+### Componente de Avatar con Estado
+```typescript
+// En UserAvatar.tsx
+const { user, isAuthenticated } = useAuthStore();
+
+// Mostrar diferentes opciones según estado
+if (isAuthenticated && user) {
+  if (user.hasCompletedPurchase) {
+    // Mostrar opción "Ir al Dashboard"
+  } else {
+    // Mostrar solo "Pago en Línea"
+  }
+}
+```
+
+### Redirección Inteligente
+```typescript
+// En src/lib/auth.ts
+export function getRedirectUrl(user: User) {
+  if (!user) return '/login';
+  
+  if (user.hasCompletedPurchase) {
+    return '/dashboard';
+  }
+  
+  return '/'; // Landing page con sección de pagos
+}
+```
+
+## Reglas de Negocio
+
+1. **Registro → Landing con Avatar**
+   - Usuario se registra exitosamente
+   - Redirigir a landing page
+   - Mostrar avatar y menú "Pago en Línea"
+   - NO permitir acceso al dashboard
+
+2. **Proceso de Compra**
+   - Usuario genera cotización
+   - Asesor asigna y autoriza
+   - Usuario paga
+   - Sistema actualiza estado de compra
+   - Habilitar acceso al dashboard
+
+3. **Control de Acceso al Dashboard**
+   - Verificar `user.hasCompletedPurchase`
+   - Si es `false` → Redirigir a landing page
+   - Mostrar mensaje explicativo si es necesario
+
+## Archivos a Modificar
+
+- [src/middleware.ts](mdc:src/middleware.ts) - Middleware de control
+- [src/lib/auth.ts](mdc:src/lib/auth.ts) - Lógica de redirección
+- [src/stores/auth-store.ts](mdc:src/stores/auth-store.ts) - Estado de usuario
+- [src/components/marketing/UserAvatar.tsx](mdc:src/components/marketing/UserAvatar.tsx) - Avatar con estado
+- [src/app/dashboard/layout.tsx](mdc:src/app/dashboard/layout.tsx) - Layout protegido

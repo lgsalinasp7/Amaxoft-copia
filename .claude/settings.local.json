@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run:*)",
+      "Bash(node test-failing-endpoints.js)",
+      "Bash(node:*)",
+      "Bash(npx dotenv:*)",
+      "Bash(cp:*)",
+      "Bash(npx prisma:*)",
+      "Bash(curl:*)",
+      "Bash(test:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$(cat <<''EOF''\nfix: eliminar credenciales hardcodeadas y mejorar seguridad del proyecto\n\nCAMBIOS CRÍTICOS DE SEGURIDAD:\n\n1. package.json - Eliminadas 6 líneas con credenciales expuestas:\n   - dev:env (DATABASE_URL, JWT_SECRET, NEXTAUTH_SECRET)\n   - dev:setup\n   - db:generate:env\n   - db:migrate:env\n   - db:seed:env\n   - db:seed-complete:env\n\n2. Nuevas credenciales rotadas:\n   - Base de datos migrada a: amaxoft-admin-secure\n   - JWT_SECRET: generado con crypto.randomBytes(64) - 128 chars\n   - NEXTAUTH_SECRET: generado con crypto.randomBytes(64) - 128 chars\n   - Credenciales anteriores comprometidas y eliminadas\n\n3. Archivos de configuración:\n   - .env.example: Template para nuevos desarrolladores\n   - .env: Requerido por Prisma CLI (protegido por .gitignore)\n   - .env.local: Usado por Next.js runtime (protegido por .gitignore)\n\n4. Documentación completa en .claude/:\n   - 00-ANALISIS-DISCREPANCIAS.md: Análisis de gaps (75% implementado)\n   - 01-ARQUITECTURA-COMPLETA.md: Arquitectura completa del sistema\n   - 02-FLUJOS-DETALLADOS.md: Flujos de autenticación y pagos\n   - SEGURIDAD-CORREGIDA.md: Remedación de seguridad\n   - MIGRACION-COMPLETADA.md: Resumen de migración\n   - README.md: Índice maestro de documentación\n\nVERIFICACIÓN:\n✅ package.json limpio (sin credenciales)\n✅ .gitignore protege .env y .env.local\n✅ Servidor funcionando con nuevas credenciales\n✅ Health check: database healthy, 36 tables\n✅ Prisma CLI funcionando correctamente\n\nPENDIENTE:\n- Configurar Vercel con nuevas credenciales\n- Eliminar base de datos anterior después de 1 semana\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(git commit:*)",
+      "Bash(awk:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

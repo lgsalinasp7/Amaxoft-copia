@@ -1,0 +1,223 @@
+---
+globs: src/components/dashboard/**/*,src/app/(dashboard)/dashboard/**/*
+description: Arquitectura y estructura del nuevo dashboard modular
+---
+
+# Nuevo Dashboard - Arquitectura Modular
+
+## Estructura de Carpetas
+
+### Organización por Responsabilidades
+```
+src/components/dashboard/
+├── layout/              # Componentes de layout (sidebar, header)
+│   ├── DashboardSidebar.tsx
+│   └── DashboardHeader.tsx
+├── cards/              # Cards específicas por rol
+│   ├── ClientDashboardCards.tsx
+│   ├── AsesorDashboardCards.tsx
+│   ├── AdminDashboardCards.tsx
+│   └── CEODashboardCards.tsx
+├── shared/              # Componentes reutilizables
+│   ├── KPICard.tsx      # Card de KPI genérica
+│   ├── StatCard.tsx     # Card de estadística simple
+│   └── AlertCard.tsx    # Card de alerta/acción
+├── hooks/               # Hooks personalizados
+│   └── useDashboardStats.ts  # Hook para datos mock/estadísticas
+└── AmaxoftDashboard.tsx # Componente principal del dashboard
+```
+
+## Componente Principal
+
+### AmaxoftDashboard
+```typescript
+// src/components/dashboard/AmaxoftDashboard.tsx
+import { UserRole } from '@/types/auth-extended';
+
+interface AmaxoftDashboardProps {
+  role: UserRole;
+  userName: string;
+  userAvatar?: string;
+}
+
+// Renderiza diferentes cards según el rol del usuario
+// Roles soportados: USST, USPR, USPL, ASIN, ASEX, ADM1, ADM2, CEO1-3, CEOM
+```
+
+### Mapeo de Roles
+```typescript
+// Roles del sistema se mapean a roles del dashboard:
+USST, USPR, USPL → ClientDashboardCards
+ASIN, ASEX → AsesorDashboardCards
+ADM1, ADM2 → AdminDashboardCards
+CEO1, CEO2, CEO3, CEOM → CEODashboardCards
+```
+
+## Componentes de Layout
+
+### DashboardSidebar
+- **Responsive**: Menú hamburguesa en mobile, sidebar fijo en desktop
+- **Navegación**: Filtrada por rol del usuario
+- **Rutas disponibles**:
+  - Dashboard (todos los roles)
+  - Membresías (todos)
+  - Cotizaciones (todos)
+  - Pagos (todos)
+  - Proyectos (todos)
+  - Productos (solo ADM1, ADM2, CEO)
+  - Clientes (solo ASIN, ASEX, ADM, CEO)
+  - Configuración (todos)
+
+### DashboardHeader
+- **Responsive**: Layout adaptativo con breakpoints
+- **Funcionalidades**:
+  - Título dinámico según rol
+  - Selector de período (30 días)
+  - Botón de exportar reporte
+
+## Componentes de Cards
+
+### KPICard (Componente Compartido)
+```typescript
+interface KPICardProps {
+  title: string;
+  value: string | number;
+  icon: LucideIcon;
+  iconColor?: string;
+  iconBgColor?: string;
+  trend?: 'up' | 'down' | 'neutral';
+  trendValue?: string;
+  badge?: string;
+  footer?: { label: string; value: string; color?: string };
+  gradient?: boolean;  // Para cards CEO con gradientes
+  alert?: boolean;     // Para destacar urgencia
+}
+```
+
+### Cards por Rol
+
+#### ClientDashboardCards
+- Cotizaciones Activas
+- Pagos Pendientes
+- Proyectos en Curso
+- Membresía Actual
+
+#### AsesorDashboardCards
+- Clientes Asignados
+- Cotizaciones Pendientes (con timer)
+- Recaudos del Mes
+- Comisiones Generadas
+- AlertCard: Cotizaciones Disponibles para Tomar
+
+#### AdminDashboardCards
+- Total Usuarios Activos
+- Usuarios Pendientes Aprobación
+- Cotizaciones Sin Asignar
+- Cotizaciones Expiradas
+- Recaudos del Mes
+- CxC Pendientes
+- Proyectos Activos
+- Documentos Pendientes
+
+#### CEODashboardCards
+- Ingresos Totales (gradiente azul)
+- Crecimiento MoM (gradiente verde)
+- Usuarios Activos (gradiente púrpura)
+- Tasa de Conversión (gradiente ámbar)
+- AlertCard: Autorizaciones Pendientes
+
+## Hook de Datos
+
+### useDashboardStats
+```typescript
+// src/components/dashboard/hooks/useDashboardStats.ts
+export function useDashboardStats(role: UserRole): DashboardStats
+
+// Retorna datos mock según el rol:
+// - Cliente: cotizaciones, pagos, proyectos, membresía
+// - Asesor: clientes, cotizaciones, recaudos, comisiones
+// - Admin: usuarios, cotizaciones, recaudos, proyectos
+// - CEO: ingresos, crecimiento, usuarios, conversión, autorizaciones
+```
+
+### Mapeo de Roles
+```typescript
+export function mapUserRoleToDashboardRole(role: UserRole): 
+  'USST' | 'USPR' | 'USPL' | 'ASIN' | 'ASEX' | 'ADM1' | 'ADM2' | 'CEO'
+```
+
+## Integración con Next.js
+
+### Página del Dashboard
+```typescript
+// src/app/(dashboard)/dashboard/page.tsx
+export default function DashboardPage() {
+  const { user, isLoading } = useAuthStore();
+  
+  // Usa el nuevo AmaxoftDashboard
+  return <AmaxoftDashboard role={user.role} userName={userName} />;
+}
+```
+
+### Layout del Dashboard
+```typescript
+// src/app/(dashboard)/layout.tsx
+// El layout solo maneja autenticación
+// El dashboard incluye su propio layout (sidebar + header)
+```
+
+## Diseño Responsive
+
+### Breakpoints
+- **Mobile**: < 640px (1 columna)
+- **Tablet**: 640px - 1024px (2 columnas)
+- **Desktop**: > 1024px (4 columnas)
+
+### Sidebar Mobile
+- Menú hamburguesa fijo en top-left
+- Overlay oscuro al abrir
+- Cierra automáticamente al navegar
+- Transiciones suaves
+
+### Cards Responsive
+- Grid adaptativo: `grid-cols-1 md:grid-cols-2 lg:grid-cols-4`
+- Espaciado: `gap-4 md:gap-6`
+- Padding: `p-4 md:p-6 lg:p-8`
+
+## Reglas de Implementación
+
+1. **Siempre usar componentes compartidos** (KPICard, StatCard, AlertCard) cuando sea posible
+2. **Mantener consistencia** en colores y estilos según el rol
+3. **Responsive first**: Mobile-first approach
+4. **Tipos seguros**: Usar `UserRole` de `@/types/auth-extended`
+5. **Mapeo de roles**: Usar `mapUserRoleToDashboardRole` para convertir roles
+6. **Datos mock**: Usar `useDashboardStats` para datos de prueba
+7. **Navegación**: Sidebar filtra rutas según permisos del rol
+8. **Layout integrado**: El dashboard incluye su propio layout, no duplicar en page.tsx
+
+## Archivos Clave
+
+- [src/components/dashboard/AmaxoftDashboard.tsx](mdc:src/components/dashboard/AmaxoftDashboard.tsx) - Componente principal
+- [src/components/dashboard/layout/DashboardSidebar.tsx](mdc:src/components/dashboard/layout/DashboardSidebar.tsx) - Sidebar responsive
+- [src/components/dashboard/layout/DashboardHeader.tsx](mdc:src/components/dashboard/layout/DashboardHeader.tsx) - Header del dashboard
+- [src/components/dashboard/shared/KPICard.tsx](mdc:src/components/dashboard/shared/KPICard.tsx) - Card reutilizable de KPI
+- [src/components/dashboard/hooks/useDashboardStats.ts](mdc:src/components/dashboard/hooks/useDashboardStats.ts) - Hook de datos mock
+- [src/app/(dashboard)/dashboard/page.tsx](mdc:src/app/(dashboard)/dashboard/page.tsx) - Página del dashboard
+
+## Colores y Estilos
+
+### Colores Principales
+- **Amaxoft Blue**: `#166099` (principal)
+- **Amaxoft Red**: `#cc131c` (alertas, urgencias)
+- **Gradientes**: Usados en cards CEO
+
+### Estados de Cards
+- **Normal**: Fondo blanco, borde gris
+- **Alerta**: Borde rojo/anaranjado, fondo destacado
+- **Gradiente**: Para CEO (azul, verde, púrpura, ámbar)
+
+## Notas de Migración
+
+- **Componentes antiguos eliminados**: `DashboardHeader.tsx` y `DashboardSidebar.tsx` antiguos fueron removidos
+- **Layout simplificado**: El layout actual solo maneja autenticación, el dashboard incluye su propio layout
+- **Rutas**: Mantener compatibilidad con rutas existentes del dashboard

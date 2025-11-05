@@ -1,0 +1,39 @@
+# Dependencias
+node_modules/
+
+# Build outputs
+.next/
+out/
+dist/
+build/
+
+# Coverage
+coverage/
+
+# Archivos de configuración
+*.config.js
+*.config.ts
+next-env.d.ts
+
+# Archivos de test generados
+.jest/
+
+# Logs
+*.log
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Vercel
+.vercel/
+
+# Environment
+.env
+.env.local
+.env.production.local
+.env.development.local
+
+# TypeScript
+*.tsbuildinfo
+

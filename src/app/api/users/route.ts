@@ -1,0 +1,359 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
+import { withAuth } from '@/middleware/auth';
+import { validateQuery } from '@/middleware/validation';
+import { logDataChange } from '@/middleware/audit';
+import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
+import { userService } from '@/services/userService';
+import { UserRole } from '@prisma/client';
+
+// Esquemas de validación
+const getUsersQuerySchema = z.object({
+  role: z.nativeEnum(UserRole).optional(),
+  isActive: z.string().transform(val => val === 'true').optional(),
+  city: z.string().optional(),
+  department: z.string().optional(),
+  search: z.string().optional(),
+  page: z.string().transform(val => parseInt(val) || 1).optional(),
+  limit: z.string().transform(val => parseInt(val) || 10).optional()
+});
+
+const createUserSchema = z.object({
+  email: z.string().email(),
+  name: z.string().min(1),
+  role: z.nativeEnum(UserRole),
+  userType: z.enum(['NATURAL', 'JURIDICA']),
+  fullName: z.string().optional(),
+  documentType: z.enum(['CEDULA_CIUDADANIA', 'CEDULA_EXTRANJERIA', 'PASAPORTE', 'NIT']).optional(),
+  documentNumber: z.string().optional(),
+  taxRegime: z.enum(['SIMPLIFICADO', 'COMUN']).optional(),
+  rutNumber: z.string().optional(),
+  companyName: z.string().optional(),
+  nit: z.string().optional(),
+  companyTaxRegime: z.enum(['RESPONSABLE_IVA', 'NO_RESPONSABLE_IVA', 'GRAN_CONTRIBUYENTE']).optional(),
+  legalRepresentativeName: z.string().optional(),
+  legalRepresentativeDocument: z.string().optional(),
+  phone: z.string().min(1),
+  address: z.string().min(1),
+  city: z.string().min(1),
+  department: z.string().min(1),
+  profilePhoto: z.string().url().optional()
+});
+
+/**
+ * @swagger
+ * /api/users:
+ *   get:
+ *     summary: Listar usuarios
+ *     description: Obtiene una lista paginada de usuarios con filtros opcionales
+ *     tags: [Usuarios]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: role
+ *         schema:
+ *           type: string
+ *           enum: [USST, USPR, USPL, ASIN, ASEX, ADM1, ADM2, CEO1, CEO2, CEO3, CEOM]
+ *         description: Filtrar por rol de usuario
+ *       - in: query
+ *         name: isActive
+ *         schema:
+ *           type: boolean
+ *         description: Filtrar por estado activo
+ *       - in: query
+ *         name: city
+ *         schema:
+ *           type: string
+ *         description: Filtrar por ciudad
+ *       - in: query
+ *         name: department
+ *         schema:
+ *           type: string
+ *         description: Filtrar por departamento
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Buscar por nombre o email
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *         description: Número de página
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *         description: Elementos por página
+ *     responses:
+ *       200:
+ *         description: Lista de usuarios obtenida exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     users:
+ *                       type: array
+ *                       items:
+ *                         $ref: '#/components/schemas/User'
+ *                     pagination:
+ *                       type: object
+ *                       properties:
+ *                         page:
+ *                           type: integer
+ *                         limit:
+ *                           type: integer
+ *                         total:
+ *                           type: integer
+ *                         totalPages:
+ *                           type: integer
+ *       401:
+ *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+export async function GET(request: NextRequest) {
+  try {
+    // Rate limiting
+    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
+    if (!rateLimitResult.success) {
+      return rateLimitResult.response!;
+    }
+
+    // Autenticación y autorización
+    const authResult = await withAuth(request, {
+      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+    });
+    if (!authResult.success) {
+      return authResult.response!;
+    }
+
+    // Validación de query parameters
+    const queryResult = await validateQuery(request, getUsersQuerySchema);
+    if (!queryResult.success) {
+      return queryResult.response!;
+    }
+
+    const filters = queryResult.data!;
+    const users = await userService.getUsers(filters);
+
+    return NextResponse.json({
+      success: true,
+      data: users
+    });
+
+  } catch (error) {
+    console.error('Error en GET /api/users:', error);
+    return NextResponse.json(
+      { success: false, error: 'Error interno del servidor' },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * @swagger
+ * /api/users:
+ *   post:
+ *     summary: Crear usuario
+ *     description: Crea un nuevo usuario en el sistema
+ *     tags: [Usuarios]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - name
+ *               - role
+ *               - userType
+ *               - phone
+ *               - address
+ *               - city
+ *               - department
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: "usuario@empresa.com"
+ *               name:
+ *                 type: string
+ *                 example: "Juan Pérez"
+ *               role:
+ *                 type: string
+ *                 enum: [USST, USPR, USPL, ASIN, ASEX, ADM1, ADM2, CEO1, CEO2, CEO3, CEOM]
+ *                 example: "USST"
+ *               userType:
+ *                 type: string
+ *                 enum: [NATURAL, JURIDICA]
+ *                 example: "NATURAL"
+ *               fullName:
+ *                 type: string
+ *                 example: "Juan Carlos Pérez García"
+ *               documentType:
+ *                 type: string
+ *                 enum: [CEDULA_CIUDADANIA, CEDULA_EXTRANJERIA, PASAPORTE, NIT]
+ *                 example: "CEDULA_CIUDADANIA"
+ *               documentNumber:
+ *                 type: string
+ *                 example: "12345678"
+ *               taxRegime:
+ *                 type: string
+ *                 enum: [SIMPLIFICADO, COMUN]
+ *                 example: "SIMPLIFICADO"
+ *               rutNumber:
+ *                 type: string
+ *                 example: "12345678-9"
+ *               companyName:
+ *                 type: string
+ *                 example: "Empresa S.A.S"
+ *               nit:
+ *                 type: string
+ *                 example: "900123456-7"
+ *               companyTaxRegime:
+ *                 type: string
+ *                 enum: [RESPONSABLE_IVA, NO_RESPONSABLE_IVA, GRAN_CONTRIBUYENTE]
+ *                 example: "COMUN"
+ *               legalRepresentativeName:
+ *                 type: string
+ *                 example: "María García"
+ *               legalRepresentativeDocument:
+ *                 type: string
+ *                 example: "87654321"
+ *               phone:
+ *                 type: string
+ *                 example: "+57 300 123 4567"
+ *               address:
+ *                 type: string
+ *                 example: "Calle 123 #45-67"
+ *               city:
+ *                 type: string
+ *                 example: "Cartagena"
+ *               department:
+ *                 type: string
+ *                 example: "Bolívar"
+ *               profilePhoto:
+ *                 type: string
+ *                 format: uri
+ *                 example: "https://example.com/photo.jpg"
+ *     responses:
+ *       201:
+ *         description: Usuario creado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   $ref: '#/components/schemas/User'
+ *       400:
+ *         description: Datos de entrada inválidos o email ya existe
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+export async function POST(request: NextRequest) {
+  try {
+    // Rate limiting
+    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.CREATE);
+    if (!rateLimitResult.success) {
+      return rateLimitResult.response!;
+    }
+
+    // Autenticación y autorización
+    const authResult = await withAuth(request, {
+      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+    });
+    if (!authResult.success) {
+      return authResult.response!;
+    }
+
+    // Validación del body
+    const body = await request.json();
+    const validatedData = createUserSchema.parse(body);
+
+    // Verificar que el email no exista
+    const emailExists = await userService.emailExists(validatedData.email);
+    if (emailExists) {
+      return NextResponse.json(
+        { success: false, error: 'El email ya está registrado' },
+        { status: 400 }
+      );
+    }
+
+    // Crear usuario
+    const user = await userService.createUser(validatedData);
+
+    // Log de auditoría
+    await logDataChange(
+      request,
+      authResult.context!,
+      'User',
+      user.id,
+      'CREATE',
+      null,
+      { email: user.email, role: user.role, customId: user.customId }
+    );
+
+    return NextResponse.json({
+      success: true,
+      data: user
+    }, { status: 201 });
+
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Datos de entrada inválidos',
+          details: error.issues
+        },
+        { status: 400 }
+      );
+    }
+
+    console.error('Error en POST /api/users:', error);
+    return NextResponse.json(
+      { success: false, error: 'Error interno del servidor' },
+      { status: 500 }
+    );
+  }
+}

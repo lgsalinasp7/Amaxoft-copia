@@ -1,0 +1,136 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { AuthUser, LoginCredentials, RegisterCredentials } from '@/types/auth';
+import { AuthService } from '@/lib/auth';
+
+interface AuthState {
+  user: AuthUser | null;
+  isLoading: boolean;
+  isAuthenticated: boolean;
+  
+  // Actions
+  login: (credentials: LoginCredentials) => Promise<{ success: boolean; error?: string }>;
+  register: (credentials: RegisterCredentials) => Promise<{ success: boolean; error?: string }>;
+  logout: () => Promise<void>;
+  setUser: (user: AuthUser | null) => void;
+  setLoading: (loading: boolean) => void;
+  checkAuth: () => Promise<void>;
+}
+
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set, get) => ({
+      user: null,
+      isLoading: false,
+      isAuthenticated: false,
+
+      login: async (credentials: LoginCredentials) => {
+        set({ isLoading: true });
+        
+        try {
+          const response = await AuthService.login(credentials);
+          
+          if (response.error) {
+            set({ isLoading: false });
+            return { success: false, error: response.error };
+          }
+
+          set({ 
+            user: response.user, 
+            isAuthenticated: true, 
+            isLoading: false 
+          });
+          
+          return { success: true };
+        } catch (error) {
+          set({ isLoading: false });
+          return { 
+            success: false, 
+            error: error instanceof Error ? error.message : 'Error desconocido' 
+          };
+        }
+      },
+
+      register: async (credentials: RegisterCredentials) => {
+        set({ isLoading: true });
+        
+        try {
+          const response = await AuthService.register(credentials);
+          
+          if (response.error) {
+            set({ isLoading: false });
+            return { success: false, error: response.error };
+          }
+
+          set({ 
+            user: response.user, 
+            isAuthenticated: true, 
+            isLoading: false 
+          });
+          
+          return { success: true };
+        } catch (error) {
+          set({ isLoading: false });
+          return { 
+            success: false, 
+            error: error instanceof Error ? error.message : 'Error desconocido' 
+          };
+        }
+      },
+
+      logout: async () => {
+        set({ isLoading: true });
+        
+        try {
+          await AuthService.logout();
+          set({ 
+            user: null, 
+            isAuthenticated: false, 
+            isLoading: false 
+          });
+        } catch (error) {
+          console.error('Error during logout:', error);
+          set({ isLoading: false });
+        }
+      },
+
+      setUser: (user: AuthUser | null) => {
+        set({ 
+          user, 
+          isAuthenticated: !!user 
+        });
+      },
+
+      setLoading: (loading: boolean) => {
+        set({ isLoading: loading });
+      },
+
+      checkAuth: async () => {
+        set({ isLoading: true });
+        
+        try {
+          const user = await AuthService.getCurrentUser();
+          set({ 
+            user, 
+            isAuthenticated: !!user, 
+            isLoading: false 
+          });
+        } catch (error) {
+          console.error('Error checking auth:', error);
+          set({ 
+            user: null, 
+            isAuthenticated: false, 
+            isLoading: false 
+          });
+        }
+      }
+    }),
+    {
+      name: 'auth-storage',
+      partialize: (state) => ({ 
+        user: state.user, 
+        isAuthenticated: state.isAuthenticated 
+      }),
+    }
+  )
+);

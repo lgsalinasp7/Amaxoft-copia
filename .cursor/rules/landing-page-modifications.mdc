@@ -1,0 +1,65 @@
+---
+globs: src/components/marketing/*.tsx,src/app/(marketing)/*.tsx
+description: Modificaciones en landing page para flujo de usuario
+---
+
+# Modificaciones Landing Page - Flujo de Usuario
+
+## 🚫 BOTONES REMOVIDOS
+
+### **Header Component:**
+- ❌ **Botón "Registrarse"** - Completamente eliminado
+- ✅ **Solo "Iniciar Sesión"** para usuarios no autenticados
+- ✅ **UserAvatar** para usuarios autenticados
+
+### **Landing Page Principal:**
+- ❌ **Sección de registro** removida
+- ❌ **Botones de "Registrarse"** eliminados
+- ✅ **Solo botón "Iniciar Sesión"** en header
+
+## 🔄 FLUJO DE COTIZACIÓN
+
+### **Proceso en Modal de Membresía:**
+1. **Usuario selecciona membresía** (Básica/Plus/Pro)
+2. **Hace clic en "Generar Cotización"** (nuevo botón)
+3. **Aparece WarningCard** con mensaje formal y amigable
+4. **Se despliega RegistrationModal** automáticamente
+5. **Usuario completa registro** con datos de ley
+6. **Cotización se genera** automáticamente
+
+## 📋 COMPONENTES NUEVOS
+
+### **WarningCard Component:**
+```typescript
+interface WarningCardProps {
+  onContinue: () => void;
+  onCancel: () => void;
+}
+```
+
+**Mensaje:**
+> "Para generar tu cotización, necesitamos algunos datos personales requeridos por la ley. 
+> Este proceso es rápido y seguro, y te permitirá acceder a tu cotización personalizada."
+
+### **RegistrationModal Component:**
+```typescript
+interface RegistrationModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSuccess: (user: User) => void;
+  preselectedMembership?: string;
+}
+```
+
+## 🎯 INTEGRACIÓN CON SISTEMA
+
+### **Flujo de Datos:**
+```
+Selección membresía → WarningCard → RegistrationModal → 
+Registro completo → Generación cotización → Email confirmación
+```
+
+### **Estados de Usuario:**
+- **No autenticado:** Solo botón "Iniciar Sesión"
+- **Autenticado USST:** UserAvatar con "Pago en Línea"
+- **Autenticado aprobado:** Acceso completo al dashboard

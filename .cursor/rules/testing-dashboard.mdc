@@ -1,0 +1,265 @@
+---
+globs: src/app/(dashboard)/dashboard/**/*,src/components/dashboard/**/*
+description: Guía para probar el nuevo dashboard con usuarios de prueba
+---
+
+# Guía de Testing del Dashboard
+
+## Usuarios de Prueba Disponibles
+
+### Usuarios Cliente (USST, USPR, USPL)
+
+#### Usuario Estándar - USST
+- **Email**: `juan.perez@email.com`
+- **Password**: `password123` (si no tiene password hasheado)
+- **Rol**: USST (Usuario Estándar)
+- **Membresía**: BÁSICA
+- **Dashboard**: Verá `ClientDashboardCards`
+
+#### Usuario Premium - USPR
+- **Email**: `ana.martinez@laterraza.com`
+- **Password**: `password123`
+- **Rol**: USPR (Usuario Premium)
+- **Membresía**: PRO
+- **Dashboard**: Verá `ClientDashboardCards`
+
+#### Usuario Platinum - USPL
+- **Email**: `laura.sanchez@saludtotal.com`
+- **Password**: `password123`
+- **Rol**: USPL (Usuario Platinum)
+- **Membresía**: PLUS
+- **Dashboard**: Verá `ClientDashboardCards`
+
+### Usuarios Asesor (ASIN, ASEX)
+
+#### Asesor Interno - ASIN
+- **Email**: `sofia.ramirez@amaxoft.com`
+- **Password**: `password123`
+- **Rol**: ASIN (Asesor Interno)
+- **Dashboard**: Verá `AsesorDashboardCards`
+
+#### Asesor Externo - ASEX
+- **Email**: `roberto.mendoza@freelance.com`
+- **Password**: `password123`
+- **Rol**: ASEX (Asesor Externo)
+- **Dashboard**: Verá `AsesorDashboardCards`
+
+### Usuarios Administrador (ADM1, ADM2)
+
+#### Administrador General - ADM1
+- **Email**: `admin.general@amaxoft.com`
+- **Password**: `password123`
+- **Rol**: ADM1 (Administrador)
+- **Dashboard**: Verá `AdminDashboardCards`
+
+#### Administrador Comercial - ADM2
+- **Email**: `admin.comercial@amaxoft.com`
+- **Password**: `password123`
+- **Rol**: ADM2 (Administrador Senior)
+- **Dashboard**: Verá `AdminDashboardCards`
+
+### Usuarios CEO
+
+#### CEO General - CEO1
+- **Email**: `director.general@amaxoft.com`
+- **Password**: `password123`
+- **Rol**: CEO1 (Director General)
+- **Dashboard**: Verá `CEODashboardCards`
+
+#### CEO Financiero - CEO2
+- **Email**: `director.financiero@amaxoft.com`
+- **Password**: `password123`
+- **Rol**: CEO2 (Director Financiero)
+- **Dashboard**: Verá `CEODashboardCards`
+
+#### CEO Master - CEOM
+- **Email**: `gerente.general@amaxoft.com`
+- **Password**: `password123`
+- **Rol**: CEOM (Gerente General / CEO Master)
+- **Dashboard**: Verá `CEODashboardCards`
+
+## Configuración Inicial
+
+### 1. Ejecutar Seed de Base de Datos
+
+```bash
+# Ejecutar seed completo para crear usuarios y datos de prueba
+npx prisma db seed
+```
+
+O si está configurado en package.json:
+```bash
+npm run seed
+```
+
+### 2. Activar Acceso al Dashboard
+
+**IMPORTANTE**: Los usuarios creados por el seed NO tienen `hasCompletedPurchase = true` por defecto. Para acceder al dashboard, necesitas activar esta opción.
+
+#### Opción A: Usando el endpoint de prueba
+
+```bash
+# Hacer POST a /api/test/complete-purchase
+curl -X POST http://localhost:3000/api/test/complete-purchase \
+  -H "Content-Type: application/json" \
+  -d '{"email": "juan.perez@email.com"}'
+```
+
+O desde el navegador/Postman:
+- URL: `http://localhost:3000/api/test/complete-purchase`
+- Method: POST
+- Body: `{"email": "admin.general@amaxoft.com"}`
+
+#### Opción B: Directamente en la base de datos
+
+```sql
+-- Actualizar usuario para permitir acceso al dashboard
+UPDATE "User" 
+SET "hasCompletedPurchase" = true, 
+    "purchaseDate" = NOW(),
+    "membershipId" = 'BASICO'
+WHERE email = 'admin.general@amaxoft.com';
+```
+
+#### Opción C: Usando Prisma Studio
+
+```bash
+npx prisma studio
+```
+
+1. Abrir la tabla `User`
+2. Buscar el usuario por email
+3. Editar:
+   - `hasCompletedPurchase`: true
+   - `purchaseDate`: fecha actual
+   - `membershipId`: 'BASICO' (o el ID de la membresía)
+
+## Pasos para Probar
+
+### 1. Preparar Base de Datos
+
+```bash
+# Resetear y poblar base de datos
+npx prisma migrate reset
+# O si ya tienes datos:
+npx prisma db seed
+```
+
+### 2. Activar Usuario para Dashboard
+
+```bash
+# Activar usuario admin para probar
+curl -X POST http://localhost:3000/api/test/complete-purchase \
+  -H "Content-Type: application/json" \
+  -d '{"email": "admin.general@amaxoft.com"}'
+```
+
+### 3. Iniciar Servidor de Desarrollo
+
+```bash
+npm run dev
+```
+
+### 4. Hacer Login
+
+1. Ir a `http://localhost:3000/login`
+2. Usar credenciales:
+   - Email: `admin.general@amaxoft.com`
+   - Password: `password123`
+3. Serás redirigido al dashboard
+
+### 5. Verificar Dashboard
+
+- **Sidebar**: Debe mostrar menú según el rol
+- **Header**: Debe mostrar "Dashboard [Nombre del Rol]"
+- **Cards**: Debe mostrar las cards correspondientes al rol
+- **Responsive**: Probar en mobile, tablet y desktop
+
+## Probar Diferentes Roles
+
+### Para probar cada rol:
+
+1. **Activar usuario del rol deseado**:
+```bash
+curl -X POST http://localhost:3000/api/test/complete-purchase \
+  -H "Content-Type: application/json" \
+  -d '{"email": "EMAIL_DEL_USUARIO"}'
+```
+
+2. **Hacer logout** y login con el nuevo usuario
+
+3. **Verificar** que el dashboard muestra las cards correctas
+
+## Cards Esperadas por Rol
+
+### Cliente (USST, USPR, USPL)
+- ✅ Cotizaciones Activas
+- ✅ Pagos Pendientes
+- ✅ Proyectos en Curso
+- ✅ Membresía Actual
+
+### Asesor (ASIN, ASEX)
+- ✅ Clientes Asignados
+- ✅ Cotizaciones Pendientes (con timer)
+- ✅ Recaudos del Mes
+- ✅ Comisiones Generadas
+- ✅ AlertCard: Cotizaciones Disponibles
+
+### Administrador (ADM1, ADM2)
+- ✅ Usuarios Activos
+- ✅ Usuarios Pendientes Aprobación
+- ✅ Cotizaciones Sin Asignar
+- ✅ Cotizaciones Expiradas
+- ✅ Recaudos del Mes
+- ✅ CxC Pendientes
+- ✅ Proyectos Activos
+- ✅ Documentos Pendientes
+
+### CEO (CEO1, CEO2, CEO3, CEOM)
+- ✅ Ingresos Totales (gradiente azul)
+- ✅ Crecimiento MoM (gradiente verde)
+- ✅ Usuarios Activos (gradiente púrpura)
+- ✅ Tasa de Conversión (gradiente ámbar)
+- ✅ AlertCard: Autorizaciones Pendientes
+
+## Testing Responsive
+
+### Mobile (< 640px)
+- Sidebar debe estar oculto con menú hamburguesa
+- Cards en 1 columna
+- Header con layout compacto
+
+### Tablet (640px - 1024px)
+- Sidebar fijo en desktop
+- Cards en 2 columnas
+- Header con layout normal
+
+### Desktop (> 1024px)
+- Sidebar visible y fijo
+- Cards en 4 columnas
+- Header completo con todas las opciones
+
+## Troubleshooting
+
+### No puedo acceder al dashboard
+- **Verificar**: `hasCompletedPurchase = true` en la BD
+- **Solución**: Usar endpoint `/api/test/complete-purchase`
+
+### Dashboard muestra datos incorrectos
+- **Verificar**: Rol del usuario en la BD
+- **Solución**: Verificar que el rol esté en el enum UserRole
+
+### Sidebar no se muestra en mobile
+- **Verificar**: Clases responsive aplicadas
+- **Solución**: Verificar que el menú hamburguesa esté visible
+
+### Cards no se muestran
+- **Verificar**: El rol del usuario está mapeado correctamente
+- **Solución**: Verificar `mapUserRoleToDashboardRole` en `useDashboardStats.ts`
+
+## Archivos de Referencia
+
+- [src/components/dashboard/AmaxoftDashboard.tsx](mdc:src/components/dashboard/AmaxoftDashboard.tsx)
+- [src/app/(dashboard)/dashboard/page.tsx](mdc:src/app/(dashboard)/dashboard/page.tsx)
+- [src/app/api/test/complete-purchase/route.ts](mdc:src/app/api/test/complete-purchase/route.ts)
+- [prisma/seed-complete.ts](mdc:prisma/seed-complete.ts)

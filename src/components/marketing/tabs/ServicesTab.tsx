@@ -1,0 +1,402 @@
+"use client";
+
+import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { Check, Headphones, Briefcase, GraduationCap, Plus, Minus } from 'lucide-react';
+import Image from 'next/image';
+import { ServiceItem, ServiceCategory } from '@/types/membership';
+import { useQuotationStore } from '@/stores/quotation-store';
+import { SERVICE_CATEGORIES, formatServicePrice } from '@/constants/services';
+
+interface ServicesTabProps {
+  onContinue: () => void;
+  selectedPlanColor?: string;
+}
+
+interface ServiceCategoryCardProps {
+  category: ServiceCategory;
+  onClick: () => void;
+  selectedCount: number;
+}
+
+const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
+  category,
+  onClick,
+  selectedCount
+}) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={{ scale: 1.02, y: -5 }}
+      className="relative cursor-pointer transition-all duration-300"
+      onClick={onClick}
+    >
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 p-6 shadow-lg hover:shadow-xl transition-all duration-300 border-[3px] border-slate-300 hover:border-amaxoft-blue/70">
+        {/* Badge de conteo */}
+        {selectedCount > 0 && (
+          <div className="absolute top-3 right-3 z-10">
+            <div className="w-6 h-6 rounded-full bg-amaxoft-blue text-white flex items-center justify-center text-xs font-bold shadow-lg">
+              {selectedCount}
+            </div>
+          </div>
+        )}
+
+        {/* Imagen de la categoría */}
+        <div className="flex justify-center mb-4">
+          <div className="relative w-32 h-32 rounded-xl overflow-hidden shadow-lg group-hover:scale-110 transition-transform duration-300">
+            <Image
+              src={category.image}
+              alt={category.name}
+              fill
+              className="object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+          </div>
+        </div>
+
+        {/* Contenido */}
+        <div className="text-center">
+          <h4 className="text-lg font-bold text-slate-800 mb-2">
+            {category.name}
+          </h4>
+          <p className="text-slate-600 text-sm leading-relaxed">
+            {category.description}
+          </p>
+          <p className="text-xs text-slate-500 mt-2">
+            {category.items.length} servicios disponibles
+          </p>
+          <div className="mt-4">
+            <span className="inline-flex items-center gap-1 px-3 py-1.5 bg-amaxoft-blue/10 text-amaxoft-blue rounded-lg text-sm font-semibold">
+              Ver servicios →
+            </span>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+interface ServiceModalProps {
+  category: ServiceCategory;
+  isOpen: boolean;
+  onClose: () => void;
+  onAddServices: (services: ServiceItem[]) => void;
+  selectedServices: ServiceItem[];
+  selectedPlanColor: string;
+}
+
+const ServiceModal: React.FC<ServiceModalProps> = ({
+  category,
+  isOpen,
+  onClose,
+  onAddServices,
+  selectedServices,
+  selectedPlanColor
+}) => {
+  // Inicializar con los servicios ya seleccionados de esta categoría
+  const [localSelections, setLocalSelections] = useState<ServiceItem[]>([]);
+  const [tempServices, setTempServices] = useState<ServiceItem[]>(
+    category.items.map(item => {
+      const existing = selectedServices.find(s => s.id === item.id);
+      return { ...item, quantity: existing?.quantity || 1 };
+    })
+  );
+
+  useEffect(() => {
+    if (isOpen) {
+      // Cargar servicios ya seleccionados al abrir el modal
+      const categorySelections = selectedServices.filter(s => 
+        category.items.some(item => item.id === s.id)
+      );
+      setLocalSelections(categorySelections);
+    }
+  }, [isOpen, category, selectedServices]);
+
+  const handleToggleService = (service: ServiceItem) => {
+    const isSelected = localSelections.some(s => s.id === service.id);
+    if (isSelected) {
+      setLocalSelections(localSelections.filter(s => s.id !== service.id));
+    } else {
+      setLocalSelections([...localSelections, service]);
+    }
+  };
+
+  const handleQuantityChange = (serviceId: string, change: number) => {
+    setTempServices(prev => prev.map(service => {
+      if (service.id === serviceId) {
+        const newQuantity = Math.max(1, (service.quantity || 1) + change);
+        return { ...service, quantity: newQuantity };
+      }
+      return service;
+    }));
+  };
+
+  const handleConfirm = () => {
+    // Mantener las cantidades actualizadas de los servicios seleccionados
+    const servicesWithQuantity = localSelections.map(service => {
+      const tempService = tempServices.find(s => s.id === service.id);
+      return { ...service, quantity: tempService?.quantity || 1 };
+    });
+    onAddServices(servicesWithQuantity);
+    onClose();
+  };
+
+  const calculateTotal = () => {
+    return localSelections.reduce((total, service) => {
+      const basePrice = service.price;
+      const quantity = service.quantity || 1;
+      return total + (basePrice * quantity);
+    }, 0);
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="bg-white rounded-3xl w-full max-w-4xl max-h-[85vh] overflow-hidden shadow-2xl flex flex-col"
+      >
+        {/* Header */}
+        <div className="sticky top-0 bg-white border-b border-slate-200 p-4 flex-shrink-0">
+          <div className="flex justify-between items-center">
+            <div>
+              <h3 className="text-xl font-bold text-slate-800">{category.name}</h3>
+              <p className="text-slate-600 text-xs mt-1">{category.description}</p>
+            </div>
+            <button
+              onClick={onClose}
+              className="px-3 py-1.5 text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+            >
+              <span className="text-xl">×</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="p-4 overflow-y-auto max-h-[50vh]">
+          <div className="space-y-3">
+            {category.items.map((service) => {
+              const isSelected = localSelections.some(s => s.id === service.id);
+              const currentService = tempServices.find(s => s.id === service.id) || service;
+              
+              return (
+                <div
+                  key={service.id}
+                  className={`border rounded-xl p-3 transition-all ${
+                    isSelected 
+                      ? 'border-amaxoft-blue bg-blue-50' 
+                      : 'border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    {/* Checkbox */}
+                    <button
+                      onClick={() => handleToggleService(service)}
+                      className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all mt-0.5 flex-shrink-0 ${
+                        isSelected 
+                          ? 'border-amaxoft-blue bg-amaxoft-blue' 
+                          : 'border-slate-300'
+                      }`}
+                    >
+                      {isSelected && <Check className="w-2.5 h-2.5 text-white" />}
+                    </button>
+
+                    {/* Contenido */}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1 min-w-0">
+                          <h5 className="font-bold text-slate-800 mb-0.5 text-sm">{service.name}</h5>
+                          <p className="text-xs text-slate-600 mb-1.5 line-clamp-2">{service.description}</p>
+                          <div className="flex items-center gap-3">
+                            <span className="text-sm font-bold text-amaxoft-blue">
+                              {formatServicePrice(service)}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Contador de cantidad */}
+                        {isSelected && service.pricingType === 'PER_HOUR' && (
+                          <div className="flex items-center gap-1 border border-slate-300 rounded-lg flex-shrink-0">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleQuantityChange(service.id, -1);
+                              }}
+                              className="p-1.5 hover:bg-slate-100"
+                            >
+                              <Minus className="w-3.5 h-3.5" />
+                            </button>
+                            <span className="px-2 py-1 font-semibold min-w-[2.5rem] text-center text-sm">
+                              {currentService.quantity || 1}
+                            </span>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleQuantityChange(service.id, 1);
+                              }}
+                              className="p-1.5 hover:bg-slate-100"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="border-t border-slate-200 p-4 bg-slate-50 flex-shrink-0">
+          <div className="flex justify-between items-center mb-3">
+            <span className="text-slate-600 text-sm">Total seleccionado:</span>
+            <span className="text-xl font-bold text-slate-800">
+              ${calculateTotal().toLocaleString('es-CO')} COP
+            </span>
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={onClose}
+              className="flex-1 px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-semibold transition-colors text-sm"
+            >
+              Cancelar
+            </button>
+            <button
+              onClick={handleConfirm}
+              className="flex-1 px-4 py-2.5 text-white rounded-lg font-semibold transition-colors text-sm"
+              style={{ backgroundColor: selectedPlanColor }}
+            >
+              Añadir a Cotización
+            </button>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
+export const ServicesTab: React.FC<ServicesTabProps> = ({
+  onContinue,
+  selectedPlanColor = '#166099'
+}) => {
+  const { selectedServices, setSelectedServices } = useQuotationStore();
+  const [openModal, setOpenModal] = useState<string | null>(null);
+
+  // Icon mapping
+  const iconMap: { [key: string]: any } = {
+    Headphones,
+    Briefcase,
+    GraduationCap
+  };
+
+  const handleCategoryClick = (categoryId: string) => {
+    setOpenModal(categoryId);
+  };
+
+  const handleAddServices = (services: ServiceItem[]) => {
+    // Remover servicios de esta categoría de la selección actual
+    const category = SERVICE_CATEGORIES.find(c => c.id === openModal);
+    if (category) {
+      // Filtrar servicios que NO pertenecen a esta categoría
+      const updatedServices = selectedServices.filter(s => 
+        !category.items.some(item => item.id === s.id)
+      );
+      
+      // Agregar los nuevos servicios de esta categoría
+      const finalServices = [...updatedServices, ...services];
+      setSelectedServices(finalServices);
+    }
+    setOpenModal(null);
+  };
+
+  const getSelectedCountForCategory = (categoryId: string): number => {
+    const category = SERVICE_CATEGORIES.find(c => c.id === categoryId);
+    if (!category) return 0;
+    return selectedServices.filter(s => 
+      category.items.some(item => item.id === s.id)
+    ).length;
+  };
+
+  const formatPrice = (price: number) => {
+    return `$${price.toLocaleString('es-CO')}`;
+  };
+
+  return (
+    <>
+      <div className="h-full flex flex-col">
+        <div className="flex-1 overflow-y-auto p-4">
+          <div className="space-y-3">
+            <div className="text-center">
+              <h3 className="text-xl font-bold text-slate-800 mb-1">Selecciona tus Servicios</h3>
+              <p className="text-slate-600 text-sm max-w-2xl mx-auto">
+                Elige los servicios profesionales que necesitas para tu empresa
+              </p>
+            </div>
+
+            {/* Grid de categorías de servicios */}
+            <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+              {SERVICE_CATEGORIES.map((category, index) => {
+                const selectedCount = getSelectedCountForCategory(category.id);
+
+                return (
+                  <ServiceCategoryCard
+                    key={category.id}
+                    category={category}
+                    onClick={() => handleCategoryClick(category.id)}
+                    selectedCount={selectedCount}
+                  />
+                );
+              })}
+            </div>
+
+            {/* Info sobre servicios seleccionados */}
+            {selectedServices.length > 0 && (
+              <div className="mt-6 max-w-6xl mx-auto">
+                <div className="bg-green-50 border border-green-200 rounded-xl p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Check className="w-5 h-5 text-green-600" />
+                    <h4 className="font-bold text-green-800">
+                      {selectedServices.length} servicio{selectedServices.length > 1 ? 's' : ''} seleccionado{selectedServices.length > 1 ? 's' : ''}
+                    </h4>
+                  </div>
+                  <p className="text-sm text-green-700">
+                    Haz clic en las tarjetas para agregar o modificar servicios
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="text-center pt-2 border-t border-slate-200 bg-white p-3">
+          <button 
+            onClick={onContinue}
+          className="px-6 py-3 text-sm rounded-lg font-semibold text-white transition-all shadow-lg hover:shadow-xl"
+            style={{ backgroundColor: selectedPlanColor }}
+          >
+            Siguiente: Ver Cotización
+          </button>
+        </div>
+      </div>
+
+      {/* Modal para seleccionar servicios dentro de una categoría */}
+      {openModal && (
+        <ServiceModal
+          category={SERVICE_CATEGORIES.find(c => c.id === openModal)!}
+          isOpen={true}
+          onClose={() => setOpenModal(null)}
+          onAddServices={handleAddServices}
+          selectedServices={selectedServices}
+          selectedPlanColor={selectedPlanColor}
+        />
+      )}
+    </>
+  );
+};
+

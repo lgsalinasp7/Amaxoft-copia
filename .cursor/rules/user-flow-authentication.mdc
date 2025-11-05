@@ -1,0 +1,339 @@
+
+# Flujo de Usuario - Autenticación y Registro
+
+> **Última Actualización:** 25 de Octubre de 2025
+
+---
+
+## 🎯 FLUJO PRINCIPAL IMPLEMENTADO
+
+### **Flujo Correcto del Usuario:**
+```
+Usuario nuevo → Selección de membresía → Registro → Email de confirmación → 
+Estado: USST (Usuario Estándar) - Sin compra → Generar cotización → 
+Autorizar con PIN → Pago → Acceso al dashboard
+```
+
+---
+
+## 🔄 FLUJOS DE AUTENTICACIÓN
+
+### 1. Login (Usuario Existente)
+
+```typescript
+// Flujo de Login
+1. Usuario ingresa email + password
+2. Validación local (Zod)
+3. POST /api/auth/login
+4. Servidor verifica:
+   - Email existe
+   - Password correcto (bcrypt)
+5. Genera JWT token
+6. Retorna { user, accessToken }
+7. Cliente guarda en localStorage + cookies
+8. Actualiza Zustand store
+9. Redirección según hasCompletedPurchase
+```
+
+**Estado después del login:**
+- Si `hasCompletedPurchase = true` → Redirigir a `/dashboard`
+- Si `hasCompletedPurchase = false` → Redirigir a `/` (landing)
+
+### 2. Registro (Usuario Nuevo)
+
+```typescript
+// Flujo de Registro
+1. Usuario selecciona membresía
+2. Click "Generar Cotización"
+3. Modal de registro aparece (si no autenticado)
+4. Completar formulario:
+   - Email, Password
+   - Tipo de usuario (Natural/Jurídica)
+   - Datos de perfil
+   - Consentimientos legales
+5. POST /api/auth/register
+6. Servidor crea:
+   - Usuario (rol USST)
+   - Profile
+   - CustomId (USST-000001)
+   - Genera JWT token
+7. Envía email de confirmación
+8. Retorna { user, accessToken }
+9. Continúa con cotización
+```
+
+---
+
+## 🚫 ELEMENTOS REMOVIDOS
+
+### **Botones de Registro Eliminados:**
+- ❌ **Landing page:** Sin botón "Registrar" 
+- ❌ **Login page:** Sin opciones de registro
+- ❌ **Header:** Solo botón "Iniciar Sesión" para usuarios no autenticados
+
+### **Modal de Membresía - Botones Removidos:**
+- ❌ **"Generar PDF"** - Eliminado
+- ❌ **"Enviar por Email"** - Eliminado
+- ✅ **"Generar Cotización"** - Nuevo botón principal
+
+---
+
+## 📋 TIPOS DE USUARIO Y DATOS
+
+### Persona Natural
+```typescript
+{
+  // Datos básicos
+  email: string
+  password: string
+
+  // Datos de perfil
+  userType: 'NATURAL'
+  fullName: string
+  documentType: 'CEDULA_CIUDADANIA' | 'CEDULA_EXTRANJERIA' | 'PASAPORTE'
+  documentNumber: string
+  phone: string
+  address: string
+  city: string
+  department: string
+
+  // Opcional
+  taxRegime?: 'SIMPLIFICADO' | 'COMUN'
+  rutNumber?: string
+
+  // Consentimientos legales (obligatorios)
+  acceptDataPolicy: true
+  acceptTerms: true
+  acceptMarketing: boolean  // opcional
+}
+```
+
+### Persona Jurídica
+```typescript
+{
+  // Datos básicos
+  email: string
+  password: string
+
+  // Datos de empresa
+  userType: 'JURIDICA'
+  companyName: string
+  nit: string
+  companyTaxRegime: 'RESPONSABLE_IVA' | 'NO_RESPONSABLE_IVA' | 'GRAN_CONTRIBUYENTE'
+  phone: string
+  address: string
+  city: string
+  department: string
+
+  // Representante legal
+  legalRepresentativeName: string
+  legalRepresentativeDocument: string
+
+  // Consentimientos legales (obligatorios)
+  acceptDataPolicy: true
+  acceptTerms: true
+  acceptMarketing: boolean  // opcional
+}
+```
+
+---
+
+## 🎯 ESTADOS DE USUARIO
+
+### **USST (Usuario Estándar - Sin Compra)**
+```typescript
+{
+  role: 'USST'
+  hasCompletedPurchase: false
+  purchaseDate: null
+  membershipId: null
+  
+  // Accesos permitidos:
+  - ✅ Landing page
+  - ✅ Generar cotizaciones
+  - ✅ Ver mis cotizaciones
+  - ✅ Perfil
+  - ❌ Dashboard
+  - ❌ Funciones premium
+}
+```
+
+### **USPR/USPL (Usuario con Compra)**
+```typescript
+{
+  role: 'USPR' | 'USPL'
+  hasCompletedPurchase: true
+  purchaseDate: Date
+  membershipId: string
+  
+  // Accesos permitidos:
+  - ✅ Dashboard completo
+  - ✅ Gestión de proyectos
+  - ✅ Facturación
+  - ✅ Reportes
+  - ✅ Todas las funciones
+}
+```
+
+---
+
+## 🔄 FLUJO DE COTIZACIÓN
+
+### **Proceso de Generación de Cotización:**
+1. **Usuario selecciona membresía** (sin estar registrado)
+2. **Hace clic en "Generar Cotización"**
+3. **Aparece card de advertencia** formal y amigable
+4. **Se despliega ventana de registro** automáticamente
+5. **Usuario completa registro** con datos requeridos por ley
+6. **Se genera cotización** con valores seleccionados
+7. **Email de confirmación** automático
+
+---
+
+## 🔒 AUTENTICACIÓN JWT
+
+### Estructura del Token
+
+```typescript
+{
+  // Header
+  alg: "HS256",
+  typ: "JWT"
+
+  // Payload
+  userId: "clx123...",
+  email: "usuario@empresa.com",
+  role: "USST",
+  customId: "USST-000001",
+  hasCompletedPurchase: false,
+  purchaseDate: null,
+  membershipId: null,
+  iat: 1698765432,  // Issued at
+  exp: 1701357432   // Expires in 30 days
+}
+```
+
+### Verificación en Middleware
+
+```typescript
+// Flujo del Middleware (src/middleware.ts)
+1. Obtener token (header o cookie)
+2. Decodificar JWT
+3. Verificar expiración
+4. Verificar payload completo
+5. CONTROL DE ACCESO AL DASHBOARD
+   if (pathname.startsWith('/dashboard')) {
+     if (!payload.hasCompletedPurchase) {
+       return redirect('/?message=complete-purchase')
+     }
+   }
+6. Agregar headers para APIs
+```
+
+---
+
+## 📧 INTEGRACIÓN CON EMAILS
+
+### Emails Transaccionales
+
+El sistema envía automáticamente:
+
+1. **Confirmación de Cuenta** - Al registrarse
+2. **Cotización Creada** - Al generar cotización  
+3. **PIN de Autorización** - Para aprobar cotización
+4. **Confirmación de Pago** - Al completar pago
+5. **Alertas de Escalamiento** - Timer de cotizaciones
+
+Ver: [src/services/emailService.ts](../src/services/emailService.ts)
+
+---
+
+## 🔧 IMPLEMENTACIÓN TÉCNICA
+
+### **Archivos Modificados:**
+- [src/components/marketing/Header.tsx](../src/components/marketing/Header.tsx) - Remover botón registrar
+- [src/app/(marketing)/page.tsx](../src/app/(marketing)/page.tsx) - Remover botón registrar
+- [src/components/shop/QuotationModal.tsx](../src/components/shop/QuotationModal.tsx) - Cambiar botones
+- [src/app/api/auth/register/route.ts](../src/app/api/auth/register/route.ts) - Integrar con cotización
+- [src/middleware.ts](../src/middleware.ts) - Control de acceso al dashboard
+
+### **Componentes Nuevos:**
+- **WarningCard** - Card de advertencia para registro
+- **RegistrationModal** - Modal de registro integrado
+- **QuotationGenerator** - Generador de cotización post-registro
+
+---
+
+## 🔄 TRANSICIÓN DE ESTADOS
+
+### Flujo Completo
+
+```
+┌─────────────────────────┐
+│  Usuario No Autenticado │
+│                         │
+│  Acceso: Landing page   │
+└───────────┬─────────────┘
+            │
+            │ Registro
+            ↓
+┌─────────────────────────┐
+│  USST (Sin Compra)      │
+│                         │
+│  hasCompletedPurchase:  │
+│  false                  │
+│                         │
+│  Acceso: Landing,       │
+│         Cotizaciones    │
+└───────────┬─────────────┘
+            │
+            │ Pago Completo
+            ↓
+┌─────────────────────────┐
+│  USPR/USPL (Con Compra) │
+│                         │
+│  hasCompletedPurchase:  │
+│  true                   │
+│                         │
+│  Acceso: Dashboard,     │
+│         Todas funciones │
+└─────────────────────────┘
+```
+
+---
+
+## 🛡️ SEGURIDAD
+
+### Medidas Implementadas
+
+- ✅ Passwords hasheadas con bcrypt (cost 12)
+- ✅ JWT con firma HMAC-SHA256
+- ✅ Tokens expiran en 30 días
+- ✅ Middleware verifica todas las rutas protegidas
+- ✅ Control de acceso basado en `hasCompletedPurchase`
+- ✅ Validación de inputs con Zod
+- ✅ Sanitización de datos
+
+### Headers del Middleware
+
+Cada request a API protegida incluye:
+
+```typescript
+'x-user-id': userId
+'x-user-email': email
+'x-user-role': role
+'x-user-has-purchase': hasCompletedPurchase
+```
+
+---
+
+## 📚 RECURSOS
+
+- **Flujos Detallados**: [.claude/02-FLUJOS-DETALLADOS.md](../.claude/02-FLUJOS-DETALLADOS.md)
+- **Arquitectura Completa**: [.claude/01-ARQUITECTURA-COMPLETA.md](../.claude/01-ARQUITECTURA-COMPLETA.md)
+- **Middleware**: [src/middleware.ts](../src/middleware.ts)
+- **Servicio de Email**: [src/services/emailService.ts](../src/services/emailService.ts)
+```
+Selección membresía → Registro → Cotización automática → 
+Email confirmación → Estado USST → Pendiente aprobación
+```
