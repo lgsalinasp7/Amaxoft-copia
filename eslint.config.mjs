@@ -21,6 +21,28 @@ const eslintConfig = [
       // Ignorar utilidades y scripts Node (CommonJS con require)
       "scripts/**",
       "jest.config.js",
+      "jest.config.vercel.js",
+      "jest.config.vercel.alt.js",
+      "jest.setup.js",
+      "jest.setup.vercel.js",
+      "jest.setup.vercel.alt.js",
+      // Archivos de configuración y temporales
+      "coverage/**",
+      "temp/**",
+      "backup-original-images/**",
+      "export-tailwind-design-system/**",
+      // Archivos de prueba y scripts
+      "*.test.js",
+      "*.test.ts",
+      "*.spec.js",
+      "*.spec.ts",
+      "test-*.js",
+      "test-*.mjs",
+      "create-test-user.js",
+      "debug-*.js",
+      // Otros
+      "*.config.tsbuildinfo",
+      "nul",
     ],
   },
   {
