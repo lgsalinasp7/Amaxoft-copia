@@ -1,16 +1,16 @@
-import CredentialsProvider from 'next-auth/providers/credentials';
-import { PrismaClient } from '@prisma/client';
-import bcrypt from 'bcryptjs';
+import CredentialsProvider from "next-auth/providers/credentials";
+import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
 export const authOptions: any = {
   providers: [
     CredentialsProvider({
-      name: 'credentials',
+      name: "credentials",
       credentials: {
-        email: { label: 'Email', type: 'email' },
-        password: { label: 'Password', type: 'password' }
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" },
       },
       async authorize(credentials: any) {
         if (!credentials?.email || !credentials?.password) {
@@ -22,8 +22,8 @@ export const authOptions: any = {
             where: { email: credentials.email },
             include: {
               profile: true,
-              advisor: true
-            }
+              advisor: true,
+            },
           });
 
           if (!user || !user.isActive) {
@@ -32,7 +32,7 @@ export const authOptions: any = {
 
           // En un entorno real, aquí verificarías la contraseña hasheada
           // Por ahora, para desarrollo, usamos una contraseña simple
-          const isValidPassword = credentials.password === 'password123';
+          const isValidPassword = credentials.password === "password123";
 
           if (!isValidPassword) {
             return null;
@@ -41,23 +41,23 @@ export const authOptions: any = {
           return {
             id: user.id,
             email: user.email,
-            name: user.name || '',
+            name: user.name || "",
             role: user.role,
             customId: user.customId,
             currentMembershipId: user.currentMembershipId,
             companyName: user.companyName,
-            profilePhoto: user.profilePhoto
+            profilePhoto: user.profilePhoto,
           };
         } catch (error) {
-          console.error('Error en authorize:', error);
+          console.error("Error en authorize:", error);
           return null;
         }
-      }
-    })
+      },
+    }),
   ],
   pages: {
-    signIn: '/login',
-    signUp: '/register'
+    signIn: "/login",
+    signUp: "/register",
   },
   callbacks: {
     async jwt({ token, user }: any) {
@@ -80,10 +80,10 @@ export const authOptions: any = {
         session.user.profilePhoto = token.profilePhoto;
       }
       return session;
-    }
+    },
   },
   session: {
-    strategy: 'jwt'
+    strategy: "jwt",
   },
-  secret: process.env.NEXTAUTH_SECRET
+  secret: process.env.NEXTAUTH_SECRET,
 };

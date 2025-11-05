@@ -1,15 +1,15 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { withAuth } from '@/middleware/auth';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { userService } from '@/services/userService';
-import { quotationService } from '@/services/quotationService';
-import { paymentService } from '@/services/paymentService';
-import { invoiceService } from '@/services/invoiceService';
-import { accountReceivableService } from '@/services/accountReceivableService';
-import { advisorService } from '@/services/advisorService';
-import { projectService } from '@/services/projectService';
-import { notificationService } from '@/services/notificationService';
-import { PinService } from '@/services/pinService';
+import { NextRequest, NextResponse } from "next/server";
+import { withAuth } from "@/middleware/auth";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { userService } from "@/services/userService";
+import { quotationService } from "@/services/quotationService";
+import { paymentService } from "@/services/paymentService";
+import { invoiceService } from "@/services/invoiceService";
+import { accountReceivableService } from "@/services/accountReceivableService";
+import { advisorService } from "@/services/advisorService";
+import { projectService } from "@/services/projectService";
+import { notificationService } from "@/services/notificationService";
+import { PinService } from "@/services/pinService";
 
 /**
  * @swagger
@@ -198,7 +198,7 @@ export async function GET(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -214,7 +214,7 @@ export async function GET(request: NextRequest) {
       advisorStats,
       projectStats,
       notificationStats,
-      pinStats
+      pinStats,
     ] = await Promise.all([
       userService.getUserStats(),
       quotationService.getQuotationStats(),
@@ -224,7 +224,7 @@ export async function GET(request: NextRequest) {
       advisorService.getAdvisorStats(),
       projectService.getProjectStats(),
       notificationService.getNotificationStats(),
-      PinService.getPinStatus('')
+      PinService.getPinStatus(""),
     ]);
 
     const stats = {
@@ -248,19 +248,18 @@ export async function GET(request: NextRequest) {
         totalNotifications: notificationStats.totalNotifications,
         totalPINs: 0,
         totalRevenue: paymentStats.totalAmount,
-        pendingCxCs: cxCStats.totalAmount - cxCStats.overdueAmount
-      }
+        pendingCxCs: cxCStats.totalAmount - cxCStats.overdueAmount,
+      },
     };
 
     return NextResponse.json({
       success: true,
-      data: stats
+      data: stats,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/stats:', error);
+    console.error("Error en GET /api/stats:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

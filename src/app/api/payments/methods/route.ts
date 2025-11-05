@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { withAuth } from '@/middleware/auth';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { paymentService } from '@/services/paymentService';
+import { NextRequest, NextResponse } from "next/server";
+import { withAuth } from "@/middleware/auth";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { paymentService } from "@/services/paymentService";
 
 // GET /api/payments/methods - Obtener métodos de pago disponibles
 export async function GET(request: NextRequest) {
@@ -14,7 +14,19 @@ export async function GET(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['USST', 'USPR', 'USPL', 'ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: [
+        "USST",
+        "USPR",
+        "USPL",
+        "ASIN",
+        "ASEX",
+        "ADM1",
+        "ADM2",
+        "CEO1",
+        "CEO2",
+        "CEO3",
+        "CEOM",
+      ],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -25,13 +37,12 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: paymentMethods
+      data: paymentMethods,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/payments/methods:', error);
+    console.error("Error en GET /api/payments/methods:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

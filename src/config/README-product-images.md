@@ -52,9 +52,9 @@ public/
 
 ```typescript
 export interface ProductImageConfig {
-  productId: string;        // ID del producto
-  images: string[];         // Array de rutas de imágenes
-  hasCarousel: boolean;    // Si tiene carrusel (true si images.length > 1)
+  productId: string; // ID del producto
+  images: string[]; // Array de rutas de imágenes
+  hasCarousel: boolean; // Si tiene carrusel (true si images.length > 1)
 }
 ```
 

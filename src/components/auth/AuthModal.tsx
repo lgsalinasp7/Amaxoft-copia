@@ -1,59 +1,50 @@
 "use client";
 
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, Eye, EyeOff, Mail, Lock, User, Building, Phone } from 'lucide-react';
-import { useAuth } from '@/hooks/useAuth';
-import { UserType } from '@/types/auth';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, Eye, EyeOff, Mail, Lock, User, Building, Phone } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { UserType } from "@/types/auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: (userData: {
-    name: string;
-    email: string;
-    phone: string;
-    company: string;
-  }) => void;
+  onSuccess: (userData: { name: string; email: string; phone: string; company: string }) => void;
 }
 
-export const AuthModal: React.FC<AuthModalProps> = ({
-  isOpen,
-  onClose,
-  onSuccess
-}) => {
+export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess }) => {
   const { signIn, signUp, loading, error, clearError } = useAuth();
-  const [activeTab, setActiveTab] = useState<'login' | 'register'>('login');
+  const [activeTab, setActiveTab] = useState<"login" | "register">("login");
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-    name: '',
-    phone: '',
-    company: ''
+    email: "",
+    password: "",
+    name: "",
+    phone: "",
+    company: "",
   });
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
     if (error) clearError();
   };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     const result = await signIn(formData.email, formData.password);
-    
+
     if (result.success) {
       // Obtener datos del usuario autenticado
       onSuccess({
-        name: formData.name || 'Usuario',
+        name: formData.name || "Usuario",
         email: formData.email,
-        phone: formData.phone || '',
-        company: formData.company || ''
+        phone: formData.phone || "",
+        company: formData.company || "",
       });
       onClose();
     }
@@ -68,20 +59,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       userType: UserType.JURIDICA,
       companyName: formData.company,
       phone: formData.phone,
-      address: '',
-      city: '',
-      department: '',
+      address: "",
+      city: "",
+      department: "",
       fullName: formData.name,
       acceptDataPolicy: true, // Usuario acepta al registrarse
       acceptTerms: true, // Usuario acepta al registrarse
     });
-    
+
     if (result.success) {
       onSuccess({
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
-        company: formData.company
+        company: formData.company,
       });
       onClose();
     }
@@ -89,11 +80,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const resetForm = () => {
     setFormData({
-      email: '',
-      password: '',
-      name: '',
-      phone: '',
-      company: ''
+      email: "",
+      password: "",
+      name: "",
+      phone: "",
+      company: "",
     });
     clearError();
   };
@@ -134,7 +125,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </CardHeader>
 
             <CardContent>
-              <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'login' | 'register')}>
+              <Tabs
+                value={activeTab}
+                onValueChange={(value) => setActiveTab(value as "login" | "register")}
+              >
                 <TabsList className="grid w-full grid-cols-2">
                   <TabsTrigger value="login">Iniciar Sesión</TabsTrigger>
                   <TabsTrigger value="register">Registrarse</TabsTrigger>
@@ -151,7 +145,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           type="email"
                           placeholder="tu@empresa.com"
                           value={formData.email}
-                          onChange={(e) => handleInputChange('email', e.target.value)}
+                          onChange={(e) => handleInputChange("email", e.target.value)}
                           className="pl-10"
                           required
                         />
@@ -164,10 +158,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                         <Input
                           id="login-password"
-                          type={showPassword ? 'text' : 'password'}
+                          type={showPassword ? "text" : "password"}
                           placeholder="••••••••"
                           value={formData.password}
-                          onChange={(e) => handleInputChange('password', e.target.value)}
+                          onChange={(e) => handleInputChange("password", e.target.value)}
                           className="pl-10 pr-10"
                           required
                         />
@@ -178,7 +172,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           onClick={() => setShowPassword(!showPassword)}
                           className="absolute right-0 top-0 h-full px-3"
                         >
-                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          {showPassword ? (
+                            <EyeOff className="h-4 w-4" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
                         </Button>
                       </div>
                     </div>
@@ -194,7 +192,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       className="w-full bg-blue-600 hover:bg-blue-700"
                       disabled={loading}
                     >
-                      {loading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
+                      {loading ? "Iniciando sesión..." : "Iniciar Sesión"}
                     </Button>
                   </form>
                 </TabsContent>
@@ -210,7 +208,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           type="text"
                           placeholder="Tu nombre completo"
                           value={formData.name}
-                          onChange={(e) => handleInputChange('name', e.target.value)}
+                          onChange={(e) => handleInputChange("name", e.target.value)}
                           className="pl-10"
                           required
                         />
@@ -226,7 +224,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           type="email"
                           placeholder="tu@empresa.com"
                           value={formData.email}
-                          onChange={(e) => handleInputChange('email', e.target.value)}
+                          onChange={(e) => handleInputChange("email", e.target.value)}
                           className="pl-10"
                           required
                         />
@@ -242,7 +240,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           type="tel"
                           placeholder="+57 300 123 4567"
                           value={formData.phone}
-                          onChange={(e) => handleInputChange('phone', e.target.value)}
+                          onChange={(e) => handleInputChange("phone", e.target.value)}
                           className="pl-10"
                           required
                         />
@@ -258,7 +256,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           type="text"
                           placeholder="Nombre de tu empresa"
                           value={formData.company}
-                          onChange={(e) => handleInputChange('company', e.target.value)}
+                          onChange={(e) => handleInputChange("company", e.target.value)}
                           className="pl-10"
                           required
                         />
@@ -271,10 +269,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                         <Input
                           id="register-password"
-                          type={showPassword ? 'text' : 'password'}
+                          type={showPassword ? "text" : "password"}
                           placeholder="••••••••"
                           value={formData.password}
-                          onChange={(e) => handleInputChange('password', e.target.value)}
+                          onChange={(e) => handleInputChange("password", e.target.value)}
                           className="pl-10 pr-10"
                           required
                           minLength={6}
@@ -286,12 +284,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           onClick={() => setShowPassword(!showPassword)}
                           className="absolute right-0 top-0 h-full px-3"
                         >
-                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          {showPassword ? (
+                            <EyeOff className="h-4 w-4" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
                         </Button>
                       </div>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Mínimo 6 caracteres
-                      </p>
+                      <p className="text-xs text-slate-500 mt-1">Mínimo 6 caracteres</p>
                     </div>
 
                     {error && (
@@ -305,7 +305,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       className="w-full bg-blue-600 hover:bg-blue-700"
                       disabled={loading}
                     >
-                      {loading ? 'Registrando...' : 'Registrarse'}
+                      {loading ? "Registrando..." : "Registrarse"}
                     </Button>
                   </form>
                 </TabsContent>
@@ -323,4 +323,3 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     </AnimatePresence>
   );
 };
-

@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { withAuth } from '@/middleware/auth';
-import { prisma } from '@/lib/prisma';
+import { NextRequest, NextResponse } from "next/server";
+import { withAuth } from "@/middleware/auth";
+import { prisma } from "@/lib/prisma";
 
 /**
  * @swagger
@@ -32,8 +32,8 @@ import { prisma } from '@/lib/prisma';
  *         description: Error interno del servidor
  */
 export async function POST(request: NextRequest) {
-  console.log('💳 [PAYMENT-COMPLETE] Iniciando proceso de completar pago');
-  
+  console.log("💳 [PAYMENT-COMPLETE] Iniciando proceso de completar pago");
+
   try {
     const authResult = await withAuth(request);
     if (!authResult.success) {
@@ -46,25 +46,27 @@ export async function POST(request: NextRequest) {
 
     if (!quotationId) {
       return NextResponse.json(
-        { success: false, error: 'ID de cotización requerido' },
+        { success: false, error: "ID de cotización requerido" },
         { status: 400 }
       );
     }
 
-    console.log(`💳 [PAYMENT-COMPLETE] Completando pago para usuario ${user.email}, cotización ${quotationId}`);
+    console.log(
+      `💳 [PAYMENT-COMPLETE] Completando pago para usuario ${user.email}, cotización ${quotationId}`
+    );
 
     // Buscar la cotización
     const quotation = await prisma.quotation.findUnique({
       where: { id: quotationId },
       include: {
         membership: true,
-        quotationItems: true
-      }
+        quotationItems: true,
+      },
     });
 
     if (!quotation) {
       return NextResponse.json(
-        { success: false, error: 'Cotización no encontrada' },
+        { success: false, error: "Cotización no encontrada" },
         { status: 404 }
       );
     }
@@ -72,7 +74,7 @@ export async function POST(request: NextRequest) {
     // Verificar que la cotización pertenece al usuario
     if (quotation.userId !== user.id) {
       return NextResponse.json(
-        { success: false, error: 'No tienes permisos para esta cotización' },
+        { success: false, error: "No tienes permisos para esta cotización" },
         { status: 403 }
       );
     }
@@ -85,18 +87,18 @@ export async function POST(request: NextRequest) {
         purchaseDate: new Date(),
         ...(quotation.membershipId && {
           membershipId: quotation.membershipId,
-          currentMembershipId: quotation.membershipId
-        })
-      }
+          currentMembershipId: quotation.membershipId,
+        }),
+      },
     });
 
     // Actualizar estado de la cotización
     await prisma.quotation.update({
       where: { id: quotationId },
       data: {
-        status: 'PAID',
-        paidAt: new Date()
-      }
+        status: "PAID",
+        paidAt: new Date(),
+      },
     });
 
     // Crear historial de membresía solo si hay membresía
@@ -108,10 +110,10 @@ export async function POST(request: NextRequest) {
           startDate: new Date(),
           endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 año
           price: quotation.membership.price,
-          status: 'ACTIVE',
+          status: "ACTIVE",
           authorizedBy: user.id,
-          changeReason: 'Pago completado automáticamente'
-        }
+          changeReason: "Pago completado automáticamente",
+        },
       });
     }
 
@@ -119,18 +121,17 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: 'Pago completado exitosamente. Acceso al dashboard habilitado.',
+      message: "Pago completado exitosamente. Acceso al dashboard habilitado.",
       data: {
         hasCompletedPurchase: true,
         purchaseDate: updatedUser.purchaseDate,
-        membershipId: updatedUser.membershipId
-      }
+        membershipId: updatedUser.membershipId,
+      },
     });
-
   } catch (error) {
-    console.error('❌ [PAYMENT-COMPLETE] Error completando pago:', error);
+    console.error("❌ [PAYMENT-COMPLETE] Error completando pago:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

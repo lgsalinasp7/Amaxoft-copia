@@ -1,11 +1,11 @@
 "use client";
 
-import React from 'react';
-import { Building } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
-import { formatPrice } from '@/constants/membership';
+import React from "react";
+import { Building } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { formatPrice } from "@/constants/membership";
 
 interface QuotationMembershipPlanProps {
   selectedMembership: {
@@ -21,9 +21,9 @@ interface QuotationMembershipPlanProps {
   };
 }
 
-export const QuotationMembershipPlan: React.FC<QuotationMembershipPlanProps> = ({ 
-  selectedMembership, 
-  selectedContractPlan 
+export const QuotationMembershipPlan: React.FC<QuotationMembershipPlanProps> = ({
+  selectedMembership,
+  selectedContractPlan,
 }) => {
   return (
     <Card>

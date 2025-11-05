@@ -1,12 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { withAuth } from '@/middleware/auth';
-import { z } from 'zod';
-import { prisma } from '@/lib/prisma';
+import { NextRequest, NextResponse } from "next/server";
+import { withAuth } from "@/middleware/auth";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
 
 const assignQuotationSchema = z.object({
-  quotationId: z.string().min(1, 'ID de cotización requerido'),
-  advisorId: z.string().min(1, 'ID de asesor requerido'),
-  reason: z.string().optional()
+  quotationId: z.string().min(1, "ID de cotización requerido"),
+  advisorId: z.string().min(1, "ID de asesor requerido"),
+  reason: z.string().optional(),
 });
 
 /**
@@ -98,32 +98,32 @@ export async function POST(request: NextRequest) {
   try {
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
     }
 
     const user = authResult.context!.user;
-    
+
     // Verificar que el usuario tenga permisos para asignar cotizaciones
-    const allowedRoles = ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM'];
+    const allowedRoles = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
     if (!allowedRoles.includes(user.role)) {
       return NextResponse.json(
-        { success: false, error: 'No tienes permisos para asignar cotizaciones' },
+        { success: false, error: "No tienes permisos para asignar cotizaciones" },
         { status: 403 }
       );
     }
 
     const body = await request.json();
     const validation = assignQuotationSchema.safeParse(body);
-    
+
     if (!validation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: validation.error.issues
+          error: "Datos de entrada inválidos",
+          details: validation.error.issues,
         },
         { status: 400 }
       );
@@ -142,27 +142,27 @@ export async function POST(request: NextRequest) {
                 user: {
                   select: {
                     name: true,
-                    customId: true
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
+                    customId: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
     });
 
     if (!quotation) {
       return NextResponse.json(
-        { success: false, error: 'Cotización no encontrada' },
+        { success: false, error: "Cotización no encontrada" },
         { status: 404 }
       );
     }
 
     // Verificar que la cotización esté disponible para asignación
-    if (quotation.status !== 'OPEN') {
+    if (quotation.status !== "OPEN") {
       return NextResponse.json(
-        { success: false, error: 'La cotización no está disponible para asignación' },
+        { success: false, error: "La cotización no está disponible para asignación" },
         { status: 409 }
       );
     }
@@ -171,9 +171,9 @@ export async function POST(request: NextRequest) {
     if (quotation.advisorQuotations.length > 0) {
       const assignedAdvisor = quotation.advisorQuotations[0].advisor.user;
       return NextResponse.json(
-        { 
-          success: false, 
-          error: `La cotización ya está asignada a ${assignedAdvisor.name} (${assignedAdvisor.customId})` 
+        {
+          success: false,
+          error: `La cotización ya está asignada a ${assignedAdvisor.name} (${assignedAdvisor.customId})`,
         },
         { status: 409 }
       );
@@ -186,22 +186,19 @@ export async function POST(request: NextRequest) {
         user: {
           select: {
             name: true,
-            customId: true
-          }
-        }
-      }
+            customId: true,
+          },
+        },
+      },
     });
 
     if (!advisor) {
-      return NextResponse.json(
-        { success: false, error: 'Asesor no encontrado' },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "Asesor no encontrado" }, { status: 404 });
     }
 
     if (!advisor.isActive) {
       return NextResponse.json(
-        { success: false, error: 'El asesor está inactivo' },
+        { success: false, error: "El asesor está inactivo" },
         { status: 409 }
       );
     }
@@ -216,10 +213,10 @@ export async function POST(request: NextRequest) {
         advisorId: advisorId,
         quotationId: quotationId,
         assignedBy: user.id,
-        status: 'ASSIGNED' as any,
+        status: "ASSIGNED" as any,
         assignedAt: new Date(),
         timerExpiresAt: timerExpiresAt,
-        notes: reason || 'Asignación manual por administrador'
+        notes: reason || "Asignación manual por administrador",
       },
       include: {
         advisor: {
@@ -227,48 +224,50 @@ export async function POST(request: NextRequest) {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
+                customId: true,
+              },
+            },
+          },
         },
         quotation: {
           select: {
             consecutiveNumber: true,
             clientName: true,
-            finalTotal: true
-          }
+            finalTotal: true,
+          },
         },
         assigner: {
           select: {
             name: true,
-            customId: true
-          }
-        }
-      }
+            customId: true,
+          },
+        },
+      },
     });
 
     // Actualizar el estado de la cotización
     await prisma.quotation.update({
       where: { id: quotationId },
-      data: { 
-        status: 'ASSIGNED' as any,
-        updatedAt: new Date()
-      }
+      data: {
+        status: "ASSIGNED" as any,
+        updatedAt: new Date(),
+      },
     });
 
     // Crear historial de estado
     await prisma.quotationStatusHistory.create({
       data: {
         quotationId: quotationId,
-        status: 'ASSIGNED' as any,
+        status: "ASSIGNED" as any,
         changedBy: user.id,
-        reason: `Asignada manualmente a ${advisor.user.name} (${advisor.user.customId}) por ${user.customId}${reason ? ` - ${reason}` : ''}`,
-        changedAt: new Date()
-      }
+        reason: `Asignada manualmente a ${advisor.user.name} (${advisor.user.customId}) por ${user.customId}${reason ? ` - ${reason}` : ""}`,
+        changedAt: new Date(),
+      },
     });
 
-    console.log(`✅ [COTIZACIÓN ASIGNADA] ${quotation.consecutiveNumber} asignada a ${advisor.user.name} por ${user.customId}`);
+    console.log(
+      `✅ [COTIZACIÓN ASIGNADA] ${quotation.consecutiveNumber} asignada a ${advisor.user.name} por ${user.customId}`
+    );
 
     return NextResponse.json({
       success: true,
@@ -276,17 +275,17 @@ export async function POST(request: NextRequest) {
         assignmentId: assignment.id,
         quotationId: quotationId,
         advisorId: advisorId,
-        status: 'ASSIGNED' as any,
+        status: "ASSIGNED" as any,
         assignedAt: assignment.assignedAt,
         timerExpiresAt: timerExpiresAt,
-        assignedBy: assignment.assignedBy
+        assignedBy: assignment.assignedBy,
       },
-      message: 'Cotización asignada exitosamente'
+      message: "Cotización asignada exitosamente",
     });
   } catch (error) {
-    console.error('Error en POST /api/quotations/assign:', error);
+    console.error("Error en POST /api/quotations/assign:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

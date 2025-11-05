@@ -15,26 +15,31 @@ src/stores/__tests__/
 ## 🚀 CÓMO EJECUTAR LOS TESTS
 
 ### Ejecutar todos los tests:
+
 ```bash
 npm test
 ```
 
 ### Ejecutar tests en modo watch (se re-ejecutan al hacer cambios):
+
 ```bash
 npm run test:watch
 ```
 
 ### Ejecutar tests con coverage (cobertura):
+
 ```bash
 npm run test:coverage
 ```
 
 ### Ejecutar solo tests de stores:
+
 ```bash
 npm test -- src/stores/__tests__
 ```
 
 ### Ejecutar un archivo específico:
+
 ```bash
 npm test -- auth-store.test.ts
 npm test -- cart-store.test.ts
@@ -46,10 +51,12 @@ npm test -- quotation-store.test.ts
 ## 📊 COBERTURA DE TESTS
 
 ### Auth Store (auth-store.test.ts)
+
 - ✅ **15 tests** implementados
 - ✅ Cobertura: ~100%
 
 **Tests incluidos:**
+
 - Estado inicial
 - Login exitoso
 - Login con errores
@@ -61,10 +68,12 @@ npm test -- quotation-store.test.ts
 - Setters (setUser, setLoading)
 
 ### Cart Store (cart-store.test.ts)
+
 - ✅ **23 tests** implementados
 - ✅ Cobertura: ~100%
 
 **Tests incluidos:**
+
 - Estado inicial
 - Agregar productos
 - Eliminar productos
@@ -76,10 +85,12 @@ npm test -- quotation-store.test.ts
 - Casos edge (precios 0, grandes cantidades)
 
 ### Quotation Store (quotation-store.test.ts)
+
 - ✅ **20 tests** implementados
 - ✅ Cobertura: ~100%
 
 **Tests incluidos:**
+
 - Estado inicial
 - Abrir/cerrar modal
 - Cambio de pestañas
@@ -131,15 +142,17 @@ All files           |   100   |   100    |   100   |   100   |
 Todos los tests siguen la misma estructura:
 
 ```typescript
-describe('Nombre del Store', () => {
+describe("Nombre del Store", () => {
   beforeEach(() => {
     // Limpiar estado antes de cada test
-    useStore.setState({ /* valores iniciales */ });
+    useStore.setState({
+      /* valores iniciales */
+    });
     localStorage.clear();
   });
 
-  describe('Grupo de Tests', () => {
-    it('debe hacer algo específico', () => {
+  describe("Grupo de Tests", () => {
+    it("debe hacer algo específico", () => {
       // 1. Setup (preparación)
       const { result } = renderHook(() => useStore());
 
@@ -160,16 +173,19 @@ describe('Nombre del Store', () => {
 ## 📝 CONVENCIONES
 
 ### Nombres de Tests
+
 - Usar "debe" al inicio: `debe hacer login exitosamente`
 - Ser descriptivo y específico
 - Un comportamiento por test
 
 ### Organización
+
 - Agrupar tests relacionados con `describe()`
 - Usar `beforeEach()` para setup común
 - Limpiar estado entre tests
 
 ### Assertions
+
 - Usar matchers de Jest/Testing Library
 - Verificar comportamiento, no implementación
 - Probar casos felices y casos error
@@ -179,7 +195,9 @@ describe('Nombre del Store', () => {
 ## 🐛 SOLUCIÓN DE PROBLEMAS
 
 ### Error: "Cannot find module '@/types'"
+
 **Solución:** El path mapping está configurado en `jest.config.js`
+
 ```javascript
 moduleNameMapping: {
   '^@/(.*)$': '<rootDir>/src/$1',
@@ -187,13 +205,17 @@ moduleNameMapping: {
 ```
 
 ### Error: Tests fallan por localStorage
+
 **Solución:** Los tests limpian localStorage en `beforeEach()`. Si persiste, verifica que estés usando `localStorage.clear()`.
 
 ### Error: "ReferenceError: fetch is not defined"
+
 **Solución:** Jest usa jsdom que no incluye fetch. Los tests mockean AuthService directamente, evitando llamadas reales.
 
 ### Tests pasan localmente pero fallan en CI
+
 **Solución:** Asegúrate de que las dependencias de testing estén en package.json:
+
 ```bash
 npm install --save-dev @testing-library/react @testing-library/jest-dom
 ```
@@ -203,11 +225,13 @@ npm install --save-dev @testing-library/react @testing-library/jest-dom
 ## 📚 RECURSOS
 
 ### Testing Library
+
 - [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/)
 - [Jest Matchers](https://jestjs.io/docs/expect)
 - [Testing Zustand](https://docs.pmnd.rs/zustand/guides/testing)
 
 ### Mejores Prácticas
+
 - [Common Testing Mistakes](https://kentcdodds.com/blog/common-mistakes-with-react-testing-library)
 - [React Hooks Testing](https://react-hooks-testing-library.com/)
 
@@ -231,16 +255,19 @@ Al crear tests para una nueva store:
 ## 🎯 PRÓXIMOS PASOS
 
 1. **Ejecutar los tests:**
+
    ```bash
    npm test
    ```
 
 2. **Ver cobertura:**
+
    ```bash
    npm run test:coverage
    ```
 
 3. **En desarrollo, usar watch mode:**
+
    ```bash
    npm run test:watch
    ```
@@ -256,5 +283,3 @@ Al crear tests para una nueva store:
 **Total de tests:** 58  
 **Cobertura esperada:** ~100%  
 **Estado:** ✅ Listo para usar
-
-

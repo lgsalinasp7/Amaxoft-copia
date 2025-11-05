@@ -2,13 +2,13 @@ name: 🚀 CI/CD Pipeline - AMAXOFT Admin
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 env:
-  NODE_VERSION: '18.x'
-  PNPM_VERSION: '8'
+  NODE_VERSION: "18.x"
+  PNPM_VERSION: "8"
 
 jobs:
   # ===========================================
@@ -17,7 +17,7 @@ jobs:
   lint-and-validate:
     name: 🔍 Linting y Validación
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: 📥 Checkout código
         uses: actions/checkout@v4
@@ -26,7 +26,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          cache: "npm"
 
       - name: 📦 Instalar dependencias
         run: npm ci
@@ -47,7 +47,7 @@ jobs:
     name: 🏗️ Build y Tests
     runs-on: ubuntu-latest
     needs: lint-and-validate
-    
+
     steps:
       - name: 📥 Checkout código
         uses: actions/checkout@v4
@@ -56,7 +56,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          cache: "npm"
 
       - name: 📦 Instalar dependencias
         run: npm ci
@@ -79,14 +79,14 @@ jobs:
     runs-on: ubuntu-latest
     needs: [lint-and-validate, build-and-test]
     if: github.event_name == 'push'
-    
+
     strategy:
       matrix:
         include:
           - branch: main
             environment: production
             vercel_env: production
-    
+
     steps:
       - name: 📥 Checkout código
         uses: actions/checkout@v4
@@ -95,7 +95,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          cache: "npm"
 
       - name: 📦 Instalar dependencias
         run: npm ci
@@ -111,7 +111,7 @@ jobs:
           vercel-token: ${{ secrets.VERCEL_TOKEN }}
           vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
           vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-          vercel-args: '--prod' # Solo para main branch
+          vercel-args: "--prod" # Solo para main branch
           working-directory: ./
 
   # ===========================================
@@ -122,7 +122,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [lint-and-validate, build-and-test, deploy]
     if: always()
-    
+
     steps:
       - name: 📢 Notificación de éxito
         if: needs.deploy.result == 'success'

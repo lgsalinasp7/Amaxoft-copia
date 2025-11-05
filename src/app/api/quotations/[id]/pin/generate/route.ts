@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { withAuth } from '@/middleware/auth';
-import { z } from 'zod';
-import { PinService } from '@/services/pinService';
+import { NextRequest, NextResponse } from "next/server";
+import { withAuth } from "@/middleware/auth";
+import { z } from "zod";
+import { PinService } from "@/services/pinService";
 
 const quotationIdParamsSchema = z.object({
-  id: z.string().min(1)
+  id: z.string().min(1),
 });
 
 /**
@@ -68,87 +68,77 @@ const quotationIdParamsSchema = z.object({
  *       500:
  *         description: Error interno del servidor
  */
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
     }
 
     const user = authResult.context!.user;
-    
+
     // Verificar que el usuario tenga permisos para generar PINs
-    const allowedRoles = ['ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM'];
+    const allowedRoles = ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
     if (!allowedRoles.includes(user.role)) {
-        return NextResponse.json(
-          { success: false, error: 'No tienes permisos para generar PINs' },
-          { status: 403 }
-        );
-      }
+      return NextResponse.json(
+        { success: false, error: "No tienes permisos para generar PINs" },
+        { status: 403 }
+      );
+    }
 
-      // Obtener parámetros
-      const resolvedParams = await params;
-      
-      // Validación de parámetros
-      const paramsValidation = quotationIdParamsSchema.safeParse(resolvedParams);
-      if (!paramsValidation.success) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: 'Parámetros inválidos',
-            details: paramsValidation.error.issues
-          },
-          { status: 400 }
-        );
-      }
+    // Obtener parámetros
+    const resolvedParams = await params;
 
-      const { id: quotationId } = paramsValidation.data;
-
-      // Generar PIN
-      const pinData = await PinService.createPin(quotationId, user.id);
-
-      // Calcular minutos restantes
-      const now = new Date();
-      const expiresInMinutes = Math.ceil((pinData.expiresAt.getTime() - now.getTime()) / (1000 * 60));
-
-      return NextResponse.json({
-        success: true,
-        data: {
-          quotationId: pinData.quotationId,
-          pin: pinData.pin,
-          expiresAt: pinData.expiresAt,
-          expiresInMinutes,
-          maxAttempts: pinData.maxAttempts
+    // Validación de parámetros
+    const paramsValidation = quotationIdParamsSchema.safeParse(resolvedParams);
+    if (!paramsValidation.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
-        message: 'PIN generado exitosamente. Válido por 15 minutos'
-      });
+        { status: 400 }
+      );
+    }
 
-    } catch (error) {
-      console.error('Error en POST /api/quotations/[id]/pin/generate:', error);
-      
-      if (error instanceof Error) {
-        if (error.message === 'Cotización no encontrada') {
-          return NextResponse.json(
-            { success: false, error: error.message },
-            { status: 404 }
-          );
-        }
-        if (error.message === 'La cotización no está en estado válido para generar PIN') {
-          return NextResponse.json(
-            { success: false, error: error.message },
-            { status: 409 }
-          );
-        }
+    const { id: quotationId } = paramsValidation.data;
+
+    // Generar PIN
+    const pinData = await PinService.createPin(quotationId, user.id);
+
+    // Calcular minutos restantes
+    const now = new Date();
+    const expiresInMinutes = Math.ceil((pinData.expiresAt.getTime() - now.getTime()) / (1000 * 60));
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        quotationId: pinData.quotationId,
+        pin: pinData.pin,
+        expiresAt: pinData.expiresAt,
+        expiresInMinutes,
+        maxAttempts: pinData.maxAttempts,
+      },
+      message: "PIN generado exitosamente. Válido por 15 minutos",
+    });
+  } catch (error) {
+    console.error("Error en POST /api/quotations/[id]/pin/generate:", error);
+
+    if (error instanceof Error) {
+      if (error.message === "Cotización no encontrada") {
+        return NextResponse.json({ success: false, error: error.message }, { status: 404 });
       }
+      if (error.message === "La cotización no está en estado válido para generar PIN") {
+        return NextResponse.json({ success: false, error: error.message }, { status: 409 });
+      }
+    }
 
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

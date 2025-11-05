@@ -3,11 +3,6 @@
  * Layout simple sin navbar/sidebar - solo contenido limpio
  */
 
-export default function AuthLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
-

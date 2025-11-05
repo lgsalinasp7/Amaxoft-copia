@@ -1,14 +1,14 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { logDataChange } from '@/middleware/audit';
-import { advisorService } from '@/services/advisorService';
-import { AdvisorType } from '@prisma/client';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { logDataChange } from "@/middleware/audit";
+import { advisorService } from "@/services/advisorService";
+import { AdvisorType } from "@prisma/client";
 
 // Esquemas de validación
 const advisorIdParamsSchema = z.object({
-  id: z.string().min(1)
+  id: z.string().min(1),
 });
 
 const updateAdvisorSchema = z.object({
@@ -18,7 +18,7 @@ const updateAdvisorSchema = z.object({
   territory: z.array(z.string()).optional(),
   commissionRate: z.number().min(0).max(100).optional(),
   notes: z.string().optional(),
-  isActive: z.boolean().optional()
+  isActive: z.boolean().optional(),
 });
 
 /**
@@ -75,10 +75,7 @@ const updateAdvisorSchema = z.object({
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // Rate limiting
     const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
@@ -88,8 +85,8 @@ export async function GET(
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM'],
-      allowSelfAccess: true
+      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+      allowSelfAccess: true,
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -97,41 +94,37 @@ export async function GET(
 
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = advisorIdParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
     }
 
     const { id } = paramsValidation.data;
-    
+
     // Obtener asesor usando el servicio
     const advisor = await advisorService.getAdvisorById(id);
-    
+
     if (!advisor) {
-      return NextResponse.json(
-        { success: false, error: 'Asesor no encontrado' },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "Asesor no encontrado" }, { status: 404 });
     }
 
     return NextResponse.json({
       success: true,
-      data: advisor
+      data: advisor,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/advisors/[id]:', error);
+    console.error("Error en GET /api/advisors/[id]:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
@@ -229,10 +222,7 @@ export async function GET(
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // Rate limiting
     const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
@@ -242,7 +232,7 @@ export async function PUT(
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -250,15 +240,15 @@ export async function PUT(
 
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = advisorIdParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
@@ -271,8 +261,8 @@ export async function PUT(
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: bodyValidation.error.issues
+          error: "Datos de entrada inválidos",
+          details: bodyValidation.error.issues,
         },
         { status: 400 }
       );
@@ -280,16 +270,13 @@ export async function PUT(
 
     const { id } = paramsValidation.data;
     const updateData = bodyValidation.data;
-    
+
     // Obtener asesor actual para auditoría
     const currentAdvisor = await advisorService.getAdvisorById(id);
     if (!currentAdvisor) {
-      return NextResponse.json(
-        { success: false, error: 'Asesor no encontrado' },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "Asesor no encontrado" }, { status: 404 });
     }
-    
+
     // Actualizar asesor usando el servicio
     const updatedAdvisor = await advisorService.updateAdvisor(id, updateData);
 
@@ -297,9 +284,9 @@ export async function PUT(
     await logDataChange(
       request,
       authResult.context!,
-      'Advisor',
+      "Advisor",
       id,
-      'UPDATE',
+      "UPDATE",
       currentAdvisor,
       updatedAdvisor
     );
@@ -307,23 +294,22 @@ export async function PUT(
     return NextResponse.json({
       success: true,
       data: updatedAdvisor,
-      message: 'Asesor actualizado exitosamente'
+      message: "Asesor actualizado exitosamente",
     });
-
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: error.issues
+          error: "Datos de entrada inválidos",
+          details: error.issues,
         },
         { status: 400 }
       );
     }
-    console.error('Error en PUT /api/advisors/[id]:', error);
+    console.error("Error en PUT /api/advisors/[id]:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
@@ -397,7 +383,7 @@ export async function DELETE(
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -405,54 +391,45 @@ export async function DELETE(
 
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = advisorIdParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
     }
 
     const { id } = paramsValidation.data;
-    
+
     // Obtener asesor actual para auditoría
     const currentAdvisor = await advisorService.getAdvisorById(id);
     if (!currentAdvisor) {
-      return NextResponse.json(
-        { success: false, error: 'Asesor no encontrado' },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "Asesor no encontrado" }, { status: 404 });
     }
 
     // Eliminar asesor (soft delete)
     await advisorService.deleteAdvisor(id);
 
     // Log de auditoría
-    await logDataChange(
-      request,
-      authResult.context!,
-      'Advisor',
-      id,
-      'DELETE',
-      currentAdvisor,
-      { isActive: false, deletedAt: new Date().toISOString() }
-    );
+    await logDataChange(request, authResult.context!, "Advisor", id, "DELETE", currentAdvisor, {
+      isActive: false,
+      deletedAt: new Date().toISOString(),
+    });
 
     return NextResponse.json({
       success: true,
-      message: 'Asesor desactivado exitosamente'
+      message: "Asesor desactivado exitosamente",
     });
-
   } catch (error) {
-    console.error('Error en DELETE /api/advisors/[id]:', error);
+    console.error("Error en DELETE /api/advisors/[id]:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

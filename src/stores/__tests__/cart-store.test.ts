@@ -1,36 +1,36 @@
-import { renderHook, act } from '@testing-library/react';
-import { useCartStore } from '../cart-store';
-import { Product } from '@/types';
+import { renderHook, act } from "@testing-library/react";
+import { useCartStore } from "../cart-store";
+import { Product } from "@/types";
 
 const mockProduct1: Product = {
-  id: '1',
-  name: 'Producto 1',
-  description: 'Descripción del producto 1',
+  id: "1",
+  name: "Producto 1",
+  description: "Descripción del producto 1",
   price: 100000,
   stock: 100,
-  sku: 'PROD001',
-  images: ['/product1.jpg'],
+  sku: "PROD001",
+  images: ["/product1.jpg"],
   isActive: true,
-  categoryId: 'cat1',
+  categoryId: "cat1",
   createdAt: new Date(),
   updatedAt: new Date(),
 };
 
 const mockProduct2: Product = {
-  id: '2',
-  name: 'Producto 2',
-  description: 'Descripción del producto 2',
+  id: "2",
+  name: "Producto 2",
+  description: "Descripción del producto 2",
   price: 200000,
   stock: 50,
-  sku: 'PROD002',
-  images: ['/product2.jpg'],
+  sku: "PROD002",
+  images: ["/product2.jpg"],
   isActive: true,
-  categoryId: 'cat2',
+  categoryId: "cat2",
   createdAt: new Date(),
   updatedAt: new Date(),
 };
 
-describe('Cart Store', () => {
+describe("Cart Store", () => {
   beforeEach(() => {
     // Limpiar el store antes de cada test
     useCartStore.setState({
@@ -43,8 +43,8 @@ describe('Cart Store', () => {
     localStorage.clear();
   });
 
-  describe('Estado Inicial', () => {
-    it('debe tener valores iniciales correctos', () => {
+  describe("Estado Inicial", () => {
+    it("debe tener valores iniciales correctos", () => {
       const { result } = renderHook(() => useCartStore());
 
       expect(result.current.items).toEqual([]);
@@ -53,8 +53,8 @@ describe('Cart Store', () => {
     });
   });
 
-  describe('addItem', () => {
-    it('debe agregar un producto nuevo al carrito', () => {
+  describe("addItem", () => {
+    it("debe agregar un producto nuevo al carrito", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -68,7 +68,7 @@ describe('Cart Store', () => {
       expect(result.current.itemCount).toBe(1);
     });
 
-    it('debe agregar múltiples unidades de un producto', () => {
+    it("debe agregar múltiples unidades de un producto", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -81,7 +81,7 @@ describe('Cart Store', () => {
       expect(result.current.itemCount).toBe(3);
     });
 
-    it('debe incrementar cantidad si el producto ya existe', () => {
+    it("debe incrementar cantidad si el producto ya existe", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -98,7 +98,7 @@ describe('Cart Store', () => {
       expect(result.current.itemCount).toBe(3);
     });
 
-    it('debe manejar múltiples productos diferentes', () => {
+    it("debe manejar múltiples productos diferentes", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -111,7 +111,7 @@ describe('Cart Store', () => {
       expect(result.current.itemCount).toBe(3);
     });
 
-    it('debe usar cantidad por defecto de 1 si no se especifica', () => {
+    it("debe usar cantidad por defecto de 1 si no se especifica", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -122,8 +122,8 @@ describe('Cart Store', () => {
     });
   });
 
-  describe('removeItem', () => {
-    it('debe eliminar un producto del carrito', () => {
+  describe("removeItem", () => {
+    it("debe eliminar un producto del carrito", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -132,16 +132,16 @@ describe('Cart Store', () => {
       });
 
       act(() => {
-        result.current.removeItem('1');
+        result.current.removeItem("1");
       });
 
       expect(result.current.items).toHaveLength(1);
-      expect(result.current.items[0].product.id).toBe('2');
+      expect(result.current.items[0].product.id).toBe("2");
       expect(result.current.total).toBe(200000);
       expect(result.current.itemCount).toBe(1);
     });
 
-    it('debe recalcular totales después de eliminar', () => {
+    it("debe recalcular totales después de eliminar", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -151,14 +151,14 @@ describe('Cart Store', () => {
       expect(result.current.total).toBe(300000);
 
       act(() => {
-        result.current.removeItem('1');
+        result.current.removeItem("1");
       });
 
       expect(result.current.total).toBe(0);
       expect(result.current.itemCount).toBe(0);
     });
 
-    it('no debe hacer nada si el producto no existe', () => {
+    it("no debe hacer nada si el producto no existe", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -168,15 +168,15 @@ describe('Cart Store', () => {
       const initialLength = result.current.items.length;
 
       act(() => {
-        result.current.removeItem('999');
+        result.current.removeItem("999");
       });
 
       expect(result.current.items).toHaveLength(initialLength);
     });
   });
 
-  describe('updateQuantity', () => {
-    it('debe actualizar la cantidad de un producto', () => {
+  describe("updateQuantity", () => {
+    it("debe actualizar la cantidad de un producto", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -184,7 +184,7 @@ describe('Cart Store', () => {
       });
 
       act(() => {
-        result.current.updateQuantity('1', 5);
+        result.current.updateQuantity("1", 5);
       });
 
       expect(result.current.items[0].quantity).toBe(5);
@@ -192,7 +192,7 @@ describe('Cart Store', () => {
       expect(result.current.itemCount).toBe(5);
     });
 
-    it('debe eliminar el producto si la cantidad es 0', () => {
+    it("debe eliminar el producto si la cantidad es 0", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -200,7 +200,7 @@ describe('Cart Store', () => {
       });
 
       act(() => {
-        result.current.updateQuantity('1', 0);
+        result.current.updateQuantity("1", 0);
       });
 
       expect(result.current.items).toHaveLength(0);
@@ -208,7 +208,7 @@ describe('Cart Store', () => {
       expect(result.current.itemCount).toBe(0);
     });
 
-    it('debe eliminar el producto si la cantidad es negativa', () => {
+    it("debe eliminar el producto si la cantidad es negativa", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -216,13 +216,13 @@ describe('Cart Store', () => {
       });
 
       act(() => {
-        result.current.updateQuantity('1', -1);
+        result.current.updateQuantity("1", -1);
       });
 
       expect(result.current.items).toHaveLength(0);
     });
 
-    it('debe recalcular totales correctamente', () => {
+    it("debe recalcular totales correctamente", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -233,7 +233,7 @@ describe('Cart Store', () => {
       expect(result.current.total).toBe(400000); // 200000 + 200000
 
       act(() => {
-        result.current.updateQuantity('1', 5);
+        result.current.updateQuantity("1", 5);
       });
 
       expect(result.current.total).toBe(700000); // 500000 + 200000
@@ -241,8 +241,8 @@ describe('Cart Store', () => {
     });
   });
 
-  describe('clearCart', () => {
-    it('debe vaciar el carrito completamente', () => {
+  describe("clearCart", () => {
+    it("debe vaciar el carrito completamente", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -261,7 +261,7 @@ describe('Cart Store', () => {
       expect(result.current.itemCount).toBe(0);
     });
 
-    it('debe funcionar correctamente si el carrito ya está vacío', () => {
+    it("debe funcionar correctamente si el carrito ya está vacío", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -274,44 +274,44 @@ describe('Cart Store', () => {
     });
   });
 
-  describe('getItemQuantity', () => {
-    it('debe retornar la cantidad correcta de un producto', () => {
+  describe("getItemQuantity", () => {
+    it("debe retornar la cantidad correcta de un producto", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
         result.current.addItem(mockProduct1, 3);
       });
 
-      const quantity = result.current.getItemQuantity('1');
+      const quantity = result.current.getItemQuantity("1");
       expect(quantity).toBe(3);
     });
 
-    it('debe retornar 0 si el producto no está en el carrito', () => {
+    it("debe retornar 0 si el producto no está en el carrito", () => {
       const { result } = renderHook(() => useCartStore());
 
-      const quantity = result.current.getItemQuantity('999');
+      const quantity = result.current.getItemQuantity("999");
       expect(quantity).toBe(0);
     });
 
-    it('debe retornar cantidad actualizada después de modificar', () => {
+    it("debe retornar cantidad actualizada después de modificar", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
         result.current.addItem(mockProduct1, 2);
       });
 
-      expect(result.current.getItemQuantity('1')).toBe(2);
+      expect(result.current.getItemQuantity("1")).toBe(2);
 
       act(() => {
-        result.current.updateQuantity('1', 5);
+        result.current.updateQuantity("1", 5);
       });
 
-      expect(result.current.getItemQuantity('1')).toBe(5);
+      expect(result.current.getItemQuantity("1")).toBe(5);
     });
   });
 
-  describe('calculateTotal', () => {
-    it('debe calcular el total correctamente con un producto', () => {
+  describe("calculateTotal", () => {
+    it("debe calcular el total correctamente con un producto", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -322,7 +322,7 @@ describe('Cart Store', () => {
       expect(result.current.itemCount).toBe(2);
     });
 
-    it('debe calcular el total correctamente con múltiples productos', () => {
+    it("debe calcular el total correctamente con múltiples productos", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -334,7 +334,7 @@ describe('Cart Store', () => {
       expect(result.current.itemCount).toBe(5);
     });
 
-    it('debe recalcular automáticamente al agregar productos', () => {
+    it("debe recalcular automáticamente al agregar productos", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -348,7 +348,7 @@ describe('Cart Store', () => {
       expect(result.current.total).toBe(200000);
     });
 
-    it('debe recalcular automáticamente al eliminar productos', () => {
+    it("debe recalcular automáticamente al eliminar productos", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -358,21 +358,21 @@ describe('Cart Store', () => {
       expect(result.current.total).toBe(300000);
 
       act(() => {
-        result.current.removeItem('1');
+        result.current.removeItem("1");
       });
       expect(result.current.total).toBe(200000);
     });
   });
 
-  describe('Persistencia', () => {
-    it('debe persistir items en localStorage', () => {
+  describe("Persistencia", () => {
+    it("debe persistir items en localStorage", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
         result.current.addItem(mockProduct1, 2);
       });
 
-      const stored = localStorage.getItem('cart-storage');
+      const stored = localStorage.getItem("cart-storage");
       expect(stored).toBeTruthy();
 
       const parsed = JSON.parse(stored!);
@@ -381,7 +381,7 @@ describe('Cart Store', () => {
       expect(parsed.state.itemCount).toBe(2);
     });
 
-    it('debe restaurar el carrito desde localStorage', () => {
+    it("debe restaurar el carrito desde localStorage", () => {
       // Simular datos existentes en localStorage
       const mockData = {
         state: {
@@ -397,7 +397,7 @@ describe('Cart Store', () => {
         version: 0,
       };
 
-      localStorage.setItem('cart-storage', JSON.stringify(mockData));
+      localStorage.setItem("cart-storage", JSON.stringify(mockData));
 
       // Crear una nueva instancia del hook
       const { result } = renderHook(() => useCartStore());
@@ -413,8 +413,8 @@ describe('Cart Store', () => {
     });
   });
 
-  describe('Casos Edge', () => {
-    it('debe manejar productos con precio 0', () => {
+  describe("Casos Edge", () => {
+    it("debe manejar productos con precio 0", () => {
       const freeProduct: Product = {
         ...mockProduct1,
         price: 0,
@@ -430,7 +430,7 @@ describe('Cart Store', () => {
       expect(result.current.itemCount).toBe(5);
     });
 
-    it('debe manejar grandes cantidades', () => {
+    it("debe manejar grandes cantidades", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
@@ -441,14 +441,14 @@ describe('Cart Store', () => {
       expect(result.current.itemCount).toBe(1000);
     });
 
-    it('debe manejar múltiples operaciones consecutivas', () => {
+    it("debe manejar múltiples operaciones consecutivas", () => {
       const { result } = renderHook(() => useCartStore());
 
       act(() => {
         result.current.addItem(mockProduct1, 1);
         result.current.addItem(mockProduct2, 2);
-        result.current.updateQuantity('1', 5);
-        result.current.removeItem('2');
+        result.current.updateQuantity("1", 5);
+        result.current.removeItem("2");
         result.current.addItem(mockProduct2, 1);
       });
 
@@ -457,4 +457,3 @@ describe('Cart Store', () => {
     });
   });
 });
-

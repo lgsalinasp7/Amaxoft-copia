@@ -1,43 +1,54 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { validateQuery } from '@/middleware/validation';
-import { logDataChange } from '@/middleware/audit';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { userService } from '@/services/userService';
-import { UserRole } from '@prisma/client';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { validateQuery } from "@/middleware/validation";
+import { logDataChange } from "@/middleware/audit";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { userService } from "@/services/userService";
+import { UserRole } from "@prisma/client";
 
 // Esquemas de validación
 const getUsersQuerySchema = z.object({
   role: z.nativeEnum(UserRole).optional(),
-  isActive: z.string().transform(val => val === 'true').optional(),
+  isActive: z
+    .string()
+    .transform((val) => val === "true")
+    .optional(),
   city: z.string().optional(),
   department: z.string().optional(),
   search: z.string().optional(),
-  page: z.string().transform(val => parseInt(val) || 1).optional(),
-  limit: z.string().transform(val => parseInt(val) || 10).optional()
+  page: z
+    .string()
+    .transform((val) => parseInt(val) || 1)
+    .optional(),
+  limit: z
+    .string()
+    .transform((val) => parseInt(val) || 10)
+    .optional(),
 });
 
 const createUserSchema = z.object({
   email: z.string().email(),
   name: z.string().min(1),
   role: z.nativeEnum(UserRole),
-  userType: z.enum(['NATURAL', 'JURIDICA']),
+  userType: z.enum(["NATURAL", "JURIDICA"]),
   fullName: z.string().optional(),
-  documentType: z.enum(['CEDULA_CIUDADANIA', 'CEDULA_EXTRANJERIA', 'PASAPORTE', 'NIT']).optional(),
+  documentType: z.enum(["CEDULA_CIUDADANIA", "CEDULA_EXTRANJERIA", "PASAPORTE", "NIT"]).optional(),
   documentNumber: z.string().optional(),
-  taxRegime: z.enum(['SIMPLIFICADO', 'COMUN']).optional(),
+  taxRegime: z.enum(["SIMPLIFICADO", "COMUN"]).optional(),
   rutNumber: z.string().optional(),
   companyName: z.string().optional(),
   nit: z.string().optional(),
-  companyTaxRegime: z.enum(['RESPONSABLE_IVA', 'NO_RESPONSABLE_IVA', 'GRAN_CONTRIBUYENTE']).optional(),
+  companyTaxRegime: z
+    .enum(["RESPONSABLE_IVA", "NO_RESPONSABLE_IVA", "GRAN_CONTRIBUYENTE"])
+    .optional(),
   legalRepresentativeName: z.string().optional(),
   legalRepresentativeDocument: z.string().optional(),
   phone: z.string().min(1),
   address: z.string().min(1),
   city: z.string().min(1),
   department: z.string().min(1),
-  profilePhoto: z.string().url().optional()
+  profilePhoto: z.string().url().optional(),
 });
 
 /**
@@ -140,7 +151,7 @@ export async function GET(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -157,13 +168,12 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: users
+      data: users,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/users:', error);
+    console.error("Error en GET /api/users:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
@@ -300,7 +310,7 @@ export async function POST(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -314,7 +324,7 @@ export async function POST(request: NextRequest) {
     const emailExists = await userService.emailExists(validatedData.email);
     if (emailExists) {
       return NextResponse.json(
-        { success: false, error: 'El email ya está registrado' },
+        { success: false, error: "El email ya está registrado" },
         { status: 400 }
       );
     }
@@ -323,36 +333,34 @@ export async function POST(request: NextRequest) {
     const user = await userService.createUser(validatedData);
 
     // Log de auditoría
-    await logDataChange(
-      request,
-      authResult.context!,
-      'User',
-      user.id,
-      'CREATE',
-      null,
-      { email: user.email, role: user.role, customId: user.customId }
+    await logDataChange(request, authResult.context!, "User", user.id, "CREATE", null, {
+      email: user.email,
+      role: user.role,
+      customId: user.customId,
+    });
+
+    return NextResponse.json(
+      {
+        success: true,
+        data: user,
+      },
+      { status: 201 }
     );
-
-    return NextResponse.json({
-      success: true,
-      data: user
-    }, { status: 201 });
-
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: error.issues
+          error: "Datos de entrada inválidos",
+          details: error.issues,
         },
         { status: 400 }
       );
     }
 
-    console.error('Error en POST /api/users:', error);
+    console.error("Error en POST /api/users:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

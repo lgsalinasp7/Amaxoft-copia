@@ -24,7 +24,7 @@ interface ErrorModalProps {
 
 /**
  * Modal para mostrar errores críticos
- * 
+ *
  * Se usa para errores que requieren atención especial:
  * - Errores 500 (servidor)
  * - Errores de servicios externos
@@ -42,13 +42,9 @@ export function ErrorModal({ open, onClose, error, onRetry }: ErrorModalProps) {
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/20">
               <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
             </div>
-            <DialogTitle className="text-red-900 dark:text-red-100">
-              {title}
-            </DialogTitle>
+            <DialogTitle className="text-red-900 dark:text-red-100">{title}</DialogTitle>
           </div>
-          <DialogDescription className="pt-2 text-base">
-            {error.error}
-          </DialogDescription>
+          <DialogDescription className="pt-2 text-base">{error.error}</DialogDescription>
         </DialogHeader>
 
         {details && (
@@ -72,11 +68,7 @@ export function ErrorModal({ open, onClose, error, onRetry }: ErrorModalProps) {
 
         <DialogFooter>
           {onRetry && (
-            <Button
-              variant="outline"
-              onClick={onRetry}
-              className="mr-2"
-            >
+            <Button variant="outline" onClick={onRetry} className="mr-2">
               Reintentar
             </Button>
           )}
@@ -88,4 +80,3 @@ export function ErrorModal({ open, onClose, error, onRetry }: ErrorModalProps) {
     </Dialog>
   );
 }
-

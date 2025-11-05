@@ -1,6 +1,7 @@
 # 👥 Listado de Usuarios para Probar el Dashboard
 
 ## 🔑 Credenciales de Acceso
+
 **Password para TODOS los usuarios**: `password123`
 
 ---
@@ -8,6 +9,7 @@
 ## 📊 Usuarios Cliente (USST, USPR, USPL)
 
 ### 👤 Usuario Estándar 1 - USST
+
 - **Email**: `juan.perez@email.com`
 - **Password**: `password123`
 - **Rol**: USST (Usuario Estándar)
@@ -20,6 +22,7 @@
   - ✅ Membresía Actual
 
 ### 👤 Usuario Estándar 2 - USST
+
 - **Email**: `maria.garcia@email.com`
 - **Password**: `password123`
 - **Rol**: USST (Usuario Estándar)
@@ -28,6 +31,7 @@
 - **Dashboard**: Verá **ClientDashboardCards** (4 cards)
 
 ### 👤 Usuario Estándar 3 - USST
+
 - **Email**: `carlos.lopez@tiendaelsol.com`
 - **Password**: `password123`
 - **Rol**: USST (Usuario Estándar)
@@ -36,6 +40,7 @@
 - **Dashboard**: Verá **ClientDashboardCards** (4 cards)
 
 ### 👤 Usuario Premium 1 - USPR
+
 - **Email**: `ana.martinez@laterraza.com`
 - **Password**: `password123`
 - **Rol**: USPR (Usuario Premium)
@@ -44,6 +49,7 @@
 - **Dashboard**: Verá **ClientDashboardCards** (4 cards)
 
 ### 👤 Usuario Premium 2 - USPR
+
 - **Email**: `pedro.rodriguez@hotelvistamar.com`
 - **Password**: `password123`
 - **Rol**: USPR (Usuario Premium)
@@ -52,6 +58,7 @@
 - **Dashboard**: Verá **ClientDashboardCards** (4 cards)
 
 ### 👤 Usuario Platinum 1 - USPL
+
 - **Email**: `laura.sanchez@saludtotal.com`
 - **Password**: `password123`
 - **Rol**: USPL (Usuario Platinum)
@@ -60,6 +67,7 @@
 - **Dashboard**: Verá **ClientDashboardCards** (4 cards)
 
 ### 👤 Usuario Platinum 2 - USPL
+
 - **Email**: `diego.torres@grupodt.com`
 - **Password**: `password123`
 - **Rol**: USPL (Usuario Platinum)
@@ -72,6 +80,7 @@
 ## 👔 Usuarios Asesor (ASIN, ASEX)
 
 ### 👔 Asesor Interno 1 - ASIN
+
 - **Email**: `sofia.ramirez@amaxoft.com`
 - **Password**: `password123`
 - **Rol**: ASIN (Asesor Interno)
@@ -84,6 +93,7 @@
   - ✅ AlertCard: Cotizaciones Disponibles para Tomar
 
 ### 👔 Asesor Interno 2 - ASIN
+
 - **Email**: `miguel.rojas@amaxoft.com`
 - **Password**: `password123`
 - **Rol**: ASIN (Asesor Interno)
@@ -91,6 +101,7 @@
 - **Dashboard**: Verá **AsesorDashboardCards**
 
 ### 👔 Asesor Interno 3 - ASIN
+
 - **Email**: `valentina.castro@amaxoft.com`
 - **Password**: `password123`
 - **Rol**: ASIN (Asesor Interno)
@@ -98,6 +109,7 @@
 - **Dashboard**: Verá **AsesorDashboardCards**
 
 ### 👔 Asesor Externo 1 - ASEX
+
 - **Email**: `roberto.mendoza@freelance.com`
 - **Password**: `password123`
 - **Rol**: ASEX (Asesor Externo)
@@ -105,6 +117,7 @@
 - **Dashboard**: Verá **AsesorDashboardCards**
 
 ### 👔 Asesor Externo 2 - ASEX
+
 - **Email**: `carolina.vargas@retail.com`
 - **Password**: `password123`
 - **Rol**: ASEX (Asesor Externo)
@@ -116,6 +129,7 @@
 ## 🛡️ Usuarios Administrador (ADM1, ADM2)
 
 ### 🛡️ Administrador General - ADM1 ⭐ **RECOMENDADO**
+
 - **Email**: `admin.general@amaxoft.com`
 - **Password**: `password123`
 - **Rol**: ADM1 (Administrador)
@@ -131,6 +145,7 @@
   - ✅ Documentos Pendientes
 
 ### 🛡️ Administrador Comercial - ADM2
+
 - **Email**: `admin.comercial@amaxoft.com`
 - **Password**: `password123`
 - **Rol**: ADM2 (Administrador Senior)
@@ -142,6 +157,7 @@
 ## 👑 Usuarios CEO (CEO1, CEO2, CEO3, CEOM)
 
 ### 👑 Director General - CEO1 ⭐ **RECOMENDADO PARA VER GRADIENTES**
+
 - **Email**: `director.general@amaxoft.com`
 - **Password**: `password123`
 - **Rol**: CEO1 (Director General)
@@ -154,6 +170,7 @@
   - ✅ AlertCard: Autorizaciones Pendientes
 
 ### 👑 Director Financiero - CEO2
+
 - **Email**: `director.financiero@amaxoft.com`
 - **Password**: `password123`
 - **Rol**: CEO2 (Director Financiero)
@@ -161,6 +178,7 @@
 - **Dashboard**: Verá **CEODashboardCards**
 
 ### 👑 Gerente General - CEOM
+
 - **Email**: `gerente.general@amaxoft.com`
 - **Password**: `password123`
 - **Rol**: CEOM (Gerente General / CEO Master)
@@ -172,6 +190,7 @@
 ## 📝 Guía Rápida de Prueba
 
 ### 1. Iniciar Sesión
+
 ```
 URL: http://localhost:3000/login
 ```
@@ -179,21 +198,25 @@ URL: http://localhost:3000/login
 ### 2. Usuarios Recomendados para Probar
 
 #### Para ver todas las funcionalidades:
+
 - **Admin General** (`admin.general@amaxoft.com`)
   - 8 cards completas
   - Todas las métricas administrativas
 
 #### Para ver diseño con gradientes:
+
 - **Director General** (`director.general@amaxoft.com`)
   - Cards con gradientes de colores
   - Alertas de autorizaciones
 
 #### Para ver timer y cotizaciones:
+
 - **Sofía Ramírez** (`sofia.ramirez@amaxoft.com`)
   - Timer de cotizaciones pendientes
   - AlertCard de cotizaciones disponibles
 
 #### Para ver dashboard básico:
+
 - **Juan Pérez** (`juan.perez@email.com`)
   - 4 cards básicas de cliente
   - Vista simple y limpia
@@ -215,6 +238,7 @@ URL: http://localhost:3000/login
 ## ✅ Estado de Usuarios
 
 **Todos los usuarios listados tienen**:
+
 - ✅ `hasCompletedPurchase = true`
 - ✅ Acceso al dashboard habilitado
 - ✅ Password configurado: `password123`
@@ -247,4 +271,3 @@ Body: {"email": "EMAIL_DEL_USUARIO"}
 ---
 
 **¡Listo para probar!** 🚀
-

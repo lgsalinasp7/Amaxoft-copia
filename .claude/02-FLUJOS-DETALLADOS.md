@@ -5,6 +5,7 @@
 > **✅ Estado:** Base de datos migrada a `amaxoft-admin-secure`, credenciales rotadas
 
 ## 📋 ÍNDICE
+
 1. [Flujo de Autenticación](#1-flujo-de-autenticación)
 2. [Flujo de Registro](#2-flujo-de-registro)
 3. [Flujo de Membresías y Cotizaciones](#3-flujo-de-membresías-y-cotizaciones)
@@ -180,6 +181,7 @@ sequenceDiagram
 ### 2.2 Datos de Registro Según Tipo de Usuario
 
 #### Persona Natural
+
 ```typescript
 {
   // Datos básicos
@@ -208,30 +210,31 @@ sequenceDiagram
 ```
 
 #### Persona Jurídica
+
 ```typescript
 {
   // Datos básicos
-  email: string
-  password: string
+  email: string;
+  password: string;
 
   // Datos de empresa
-  userType: 'JURIDICA'
-  companyName: string
-  nit: string
-  companyTaxRegime: 'RESPONSABLE_IVA' | 'NO_RESPONSABLE_IVA' | 'GRAN_CONTRIBUYENTE'
-  phone: string
-  address: string
-  city: string
-  department: string
+  userType: "JURIDICA";
+  companyName: string;
+  nit: string;
+  companyTaxRegime: "RESPONSABLE_IVA" | "NO_RESPONSABLE_IVA" | "GRAN_CONTRIBUYENTE";
+  phone: string;
+  address: string;
+  city: string;
+  department: string;
 
   // Representante legal
-  legalRepresentativeName: string
-  legalRepresentativeDocument: string
+  legalRepresentativeName: string;
+  legalRepresentativeDocument: string;
 
   // Consentimientos legales (obligatorios)
-  acceptDataPolicy: true
-  acceptTerms: true
-  acceptMarketing: boolean  // opcional
+  acceptDataPolicy: true;
+  acceptTerms: true;
+  acceptMarketing: boolean; // opcional
 }
 ```
 
@@ -318,7 +321,7 @@ function calculateTotals(
   // 4. Descuento por código (si aplica)
   let codeDiscount = 0;
   if (discountCode) {
-    if (discountCode.discountType === 'PERCENTAGE') {
+    if (discountCode.discountType === "PERCENTAGE") {
       codeDiscount = subtotal * (discountCode.discountValue / 100);
     } else {
       codeDiscount = discountCode.discountValue;
@@ -326,10 +329,7 @@ function calculateTotals(
   }
 
   // 5. Total de descuentos
-  const totalDiscount =
-    membershipDiscount +
-    contractDiscount +
-    codeDiscount;
+  const totalDiscount = membershipDiscount + contractDiscount + codeDiscount;
 
   // 6. Total final
   const finalTotal = subtotal - totalDiscount;
@@ -340,7 +340,7 @@ function calculateTotals(
     contractDiscount,
     codeDiscount,
     totalDiscount,
-    finalTotal
+    finalTotal,
   };
 }
 ```
@@ -364,36 +364,36 @@ async function checkQuotationTimers() {
   const yellowQuotations = await prisma.quotation.findMany({
     where: {
       createdAt: { lt: yellowZone, gte: redZone },
-      status: { in: ['OPEN', 'ASSIGNED'] }
-    }
+      status: { in: ["OPEN", "ASSIGNED"] },
+    },
   });
 
   for (const quotation of yellowQuotations) {
-    await emailService.sendEscalationAlert(quotation, 'YELLOW');
+    await emailService.sendEscalationAlert(quotation, "YELLOW");
   }
 
   // 2. Cotizaciones en zona roja (20-24h)
   const redQuotations = await prisma.quotation.findMany({
     where: {
       createdAt: { lt: redZone, gte: expiredZone },
-      status: { in: ['OPEN', 'ASSIGNED', 'PENDING_AUTHORIZATION'] }
-    }
+      status: { in: ["OPEN", "ASSIGNED", "PENDING_AUTHORIZATION"] },
+    },
   });
 
   for (const quotation of redQuotations) {
-    await emailService.sendEscalationAlert(quotation, 'RED');
+    await emailService.sendEscalationAlert(quotation, "RED");
   }
 
   // 3. Cotizaciones expiradas (>24h)
   const expiredQuotations = await prisma.quotation.findMany({
     where: {
       createdAt: { lt: expiredZone },
-      status: { in: ['OPEN', 'ASSIGNED', 'PENDING_AUTHORIZATION'] }
-    }
+      status: { in: ["OPEN", "ASSIGNED", "PENDING_AUTHORIZATION"] },
+    },
   });
 
   for (const quotation of expiredQuotations) {
-    await emailService.sendEscalationAlert(quotation, 'CRITICAL');
+    await emailService.sendEscalationAlert(quotation, "CRITICAL");
     await quotationService.markAsExpired(quotation.id);
   }
 }
@@ -473,16 +473,16 @@ sequenceDiagram
 
 ```typescript
 interface QuotationPin {
-  id: string
-  quotationId: string
-  pin: string              // '123456' (6 dígitos)
-  expiresAt: Date          // now() + 15 minutos
-  attempts: number         // Intentos actuales
-  maxAttempts: number      // 3
-  isBlocked: boolean       // true si attempts >= maxAttempts
-  blockedUntil?: Date      // Opcional: desbloqueo automático
-  createdBy: string        // userId del que generó
-  createdAt: Date
+  id: string;
+  quotationId: string;
+  pin: string; // '123456' (6 dígitos)
+  expiresAt: Date; // now() + 15 minutos
+  attempts: number; // Intentos actuales
+  maxAttempts: number; // 3
+  isBlocked: boolean; // true si attempts >= maxAttempts
+  blockedUntil?: Date; // Opcional: desbloqueo automático
+  createdBy: string; // userId del que generó
+  createdAt: Date;
 }
 ```
 
@@ -548,17 +548,14 @@ sequenceDiagram
 ### 5.2 Actualización de Estado de Usuario
 
 ```typescript
-async function completePurchase(
-  userId: string,
-  quotationId: string
-): Promise<void> {
+async function completePurchase(userId: string, quotationId: string): Promise<void> {
   const quotation = await prisma.quotation.findUnique({
     where: { id: quotationId },
-    include: { membership: true }
+    include: { membership: true },
   });
 
   if (!quotation) {
-    throw new Error('Cotización no encontrada');
+    throw new Error("Cotización no encontrada");
   }
 
   // 1. Actualizar usuario
@@ -568,17 +565,17 @@ async function completePurchase(
       hasCompletedPurchase: true,
       purchaseDate: new Date(),
       membershipId: quotation.membershipId,
-      currentMembershipId: quotation.membershipId
-    }
+      currentMembershipId: quotation.membershipId,
+    },
   });
 
   // 2. Actualizar cotización
   await prisma.quotation.update({
     where: { id: quotationId },
     data: {
-      status: 'PAID',
-      paidAt: new Date()
-    }
+      status: "PAID",
+      paidAt: new Date(),
+    },
   });
 
   // 3. Crear historial de membresía
@@ -589,10 +586,10 @@ async function completePurchase(
       startDate: new Date(),
       endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // +1 año
       price: quotation.finalTotal,
-      status: 'ACTIVE',
+      status: "ACTIVE",
       authorizedBy: userId,
-      authorizedAt: new Date()
-    }
+      authorizedAt: new Date(),
+    },
   });
 
   // 4. Generar CxC (Cuenta por Cobrar)
@@ -605,11 +602,11 @@ async function completePurchase(
   await prisma.auditLog.create({
     data: {
       userId,
-      action: 'PURCHASE_COMPLETED',
-      entityType: 'Quotation',
+      action: "PURCHASE_COMPLETED",
+      entityType: "Quotation",
       entityId: quotationId,
-      newValue: { status: 'PAID', membershipId: quotation.membershipId }
-    }
+      newValue: { status: "PAID", membershipId: quotation.membershipId },
+    },
   });
 }
 ```
@@ -660,46 +657,34 @@ sequenceDiagram
 interface UserAccessMatrix {
   // Usuario no autenticado
   NOT_AUTHENTICATED: {
-    canAccess: [
-      'Landing page',
-      'Login',
-      'Register'
-    ],
-    cannotAccess: [
-      'Dashboard',
-      'Pago en Línea',
-      'Mis Cotizaciones'
-    ]
-  },
+    canAccess: ["Landing page", "Login", "Register"];
+    cannotAccess: ["Dashboard", "Pago en Línea", "Mis Cotizaciones"];
+  };
 
   // Usuario autenticado sin compra
   AUTHENTICATED_NO_PURCHASE: {
     canAccess: [
-      'Landing page',
-      'Pago en Línea',
-      'Generar Cotizaciones',
-      'Ver Mis Cotizaciones',
-      'Perfil'
-    ],
-    cannotAccess: [
-      'Dashboard',
-      'Funciones Premium',
-      'Gestión de Proyectos'
-    ]
-  },
+      "Landing page",
+      "Pago en Línea",
+      "Generar Cotizaciones",
+      "Ver Mis Cotizaciones",
+      "Perfil",
+    ];
+    cannotAccess: ["Dashboard", "Funciones Premium", "Gestión de Proyectos"];
+  };
 
   // Usuario con compra completada
   AUTHENTICATED_WITH_PURCHASE: {
     canAccess: [
-      'Landing page',
-      'Dashboard completo',
-      'Pago en Línea',
-      'Gestión de Proyectos',
-      'Facturación',
-      'Reportes',
-      'Todas las funciones'
-    ]
-  }
+      "Landing page",
+      "Dashboard completo",
+      "Pago en Línea",
+      "Gestión de Proyectos",
+      "Facturación",
+      "Reportes",
+      "Todas las funciones",
+    ];
+  };
 }
 ```
 
@@ -747,32 +732,32 @@ sequenceDiagram
 ```typescript
 interface AdvisorDashboard {
   // Cotizaciones asignadas
-  assignedQuotations: Quotation[]
+  assignedQuotations: Quotation[];
 
   // Estadísticas
   stats: {
-    total: number
-    pending: number          // OPEN, ASSIGNED
-    inProgress: number       // PENDING_AUTHORIZATION
-    completed: number        // AUTHORIZED, PAID
-    expired: number          // EXPIRED
-    conversionRate: number   // % de PAID sobre total
-  }
+    total: number;
+    pending: number; // OPEN, ASSIGNED
+    inProgress: number; // PENDING_AUTHORIZATION
+    completed: number; // AUTHORIZED, PAID
+    expired: number; // EXPIRED
+    conversionRate: number; // % de PAID sobre total
+  };
 
   // Alertas
   alerts: {
-    yellowZone: Quotation[]  // 18-20 horas
-    redZone: Quotation[]     // 20-24 horas
-    expired: Quotation[]     // >24 horas
-  }
+    yellowZone: Quotation[]; // 18-20 horas
+    redZone: Quotation[]; // 20-24 horas
+    expired: Quotation[]; // >24 horas
+  };
 
   // Comisiones
   commissions: {
-    thisMonth: Decimal
-    lastMonth: Decimal
-    pending: Decimal
-    paid: Decimal
-  }
+    thisMonth: Decimal;
+    lastMonth: Decimal;
+    pending: Decimal;
+    paid: Decimal;
+  };
 }
 ```
 
@@ -787,32 +772,41 @@ interface AdvisorDashboard {
 try {
   // Lógica de negocio
 } catch (error) {
-  console.error('[API] Error:', error);
+  console.error("[API] Error:", error);
 
   // Errores de validación (Zod)
   if (error instanceof z.ZodError) {
-    return NextResponse.json({
-      success: false,
-      error: 'Datos de entrada inválidos',
-      details: error.issues
-    }, { status: 400 });
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Datos de entrada inválidos",
+        details: error.issues,
+      },
+      { status: 400 }
+    );
   }
 
   // Errores de Prisma
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
-    if (error.code === 'P2002') {
-      return NextResponse.json({
-        success: false,
-        error: 'Este registro ya existe'
-      }, { status: 409 });
+    if (error.code === "P2002") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Este registro ya existe",
+        },
+        { status: 409 }
+      );
     }
   }
 
   // Error genérico
-  return NextResponse.json({
-    success: false,
-    error: 'Error interno del servidor'
-  }, { status: 500 });
+  return NextResponse.json(
+    {
+      success: false,
+      error: "Error interno del servidor",
+    },
+    { status: 500 }
+  );
 }
 ```
 
@@ -860,19 +854,15 @@ async function retryWithExponentialBackoff<T>(
 
       // Exponential backoff: 1s, 2s, 4s, ...
       const delay = baseDelay * Math.pow(2, i);
-      await new Promise(resolve => setTimeout(resolve, delay));
+      await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
 
-  throw new Error('Max retries exceeded');
+  throw new Error("Max retries exceeded");
 }
 
 // Uso
-const data = await retryWithExponentialBackoff(
-  () => fetchDataFromAPI(),
-  3,
-  1000
-);
+const data = await retryWithExponentialBackoff(() => fetchDataFromAPI(), 3, 1000);
 ```
 
 ---

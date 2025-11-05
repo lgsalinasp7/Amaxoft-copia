@@ -1,9 +1,9 @@
 "use client";
 
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Calendar, Check } from 'lucide-react';
-import { useQuotationStore } from '@/stores/quotation-store';
+import React from "react";
+import { motion } from "framer-motion";
+import { Calendar, Check } from "lucide-react";
+import { useQuotationStore } from "@/stores/quotation-store";
 
 interface ContractTabProps {
   onContinue: () => void;
@@ -12,15 +12,43 @@ interface ContractTabProps {
 
 export const ContractTab: React.FC<ContractTabProps> = ({
   onContinue,
-  selectedPlanColor = '#166099'
+  selectedPlanColor = "#166099",
 }) => {
   // Usar el store directamente
   const { selectedContractPlan, setSelectedContractPlan } = useQuotationStore();
   const contractPlans = [
-    { id: 'plan-1', name: 'Plan 1', duration: 3, discount: 0, description: 'Ideal para pruebas o proyectos cortos', isActive: true },
-    { id: 'plan-2', name: 'Plan 2', duration: 6, discount: 3, description: 'Ahorro moderado con proyección media', isActive: true },
-    { id: 'plan-3', name: 'Plan 3', duration: 12, discount: 5, description: 'Mejor relación costo-beneficio', isActive: true },
-    { id: 'plan-4', name: 'Plan 4', duration: 24, discount: 10, description: 'Máximo ahorro y estabilidad a largo plazo', isActive: true }
+    {
+      id: "plan-1",
+      name: "Plan 1",
+      duration: 3,
+      discount: 0,
+      description: "Ideal para pruebas o proyectos cortos",
+      isActive: true,
+    },
+    {
+      id: "plan-2",
+      name: "Plan 2",
+      duration: 6,
+      discount: 3,
+      description: "Ahorro moderado con proyección media",
+      isActive: true,
+    },
+    {
+      id: "plan-3",
+      name: "Plan 3",
+      duration: 12,
+      discount: 5,
+      description: "Mejor relación costo-beneficio",
+      isActive: true,
+    },
+    {
+      id: "plan-4",
+      name: "Plan 4",
+      duration: 24,
+      discount: 10,
+      description: "Máximo ahorro y estabilidad a largo plazo",
+      isActive: true,
+    },
   ];
 
   return (
@@ -28,9 +56,11 @@ export const ContractTab: React.FC<ContractTabProps> = ({
       <div className="flex-1 overflow-y-auto p-6">
         <div className="space-y-4">
           <div className="text-center">
-            <h3 className="text-2xl font-bold text-slate-800 mb-2">Selecciona tu Plan de Contrato</h3>
+            <h3 className="text-2xl font-bold text-slate-800 mb-2">
+              Selecciona tu Plan de Contrato
+            </h3>
             <p className="text-slate-600 text-base max-w-2xl mx-auto">
-            Elige el período que más se adapte a tu proyección y presupuesto.
+              Elige el período que más se adapte a tu proyección y presupuesto.
             </p>
           </div>
 
@@ -44,27 +74,35 @@ export const ContractTab: React.FC<ContractTabProps> = ({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, delay: index * 0.1 }}
                   className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 hover:shadow-lg ${
-                    isSelected 
-                      ? 'shadow-lg' 
-                      : 'border-slate-200 bg-white'
+                    isSelected ? "shadow-lg" : "border-slate-200 bg-white"
                   }`}
-                  style={isSelected ? {
-                    borderColor: selectedPlanColor,
-                    backgroundColor: `${selectedPlanColor}10`
-                  } : {
-                    borderColor: 'rgb(226 232 240)',
-                    '--hover-border-color': selectedPlanColor
-                  } as React.CSSProperties}
+                  style={
+                    isSelected
+                      ? {
+                          borderColor: selectedPlanColor,
+                          backgroundColor: `${selectedPlanColor}10`,
+                        }
+                      : ({
+                          borderColor: "rgb(226 232 240)",
+                          "--hover-border-color": selectedPlanColor,
+                        } as React.CSSProperties)
+                  }
                   onClick={() => setSelectedContractPlan(plan)}
                 >
                   <div className="text-center">
                     {/* Indicador de selección */}
                     {isSelected && (
-                      <div className="absolute top-4 right-4 w-6 h-6 rounded-full flex items-center justify-center" style={{ backgroundColor: selectedPlanColor }}>
+                      <div
+                        className="absolute top-4 right-4 w-6 h-6 rounded-full flex items-center justify-center"
+                        style={{ backgroundColor: selectedPlanColor }}
+                      >
                         <Check className="w-4 h-4 text-white" />
                       </div>
                     )}
-                    <Calendar className="w-10 h-10 mx-auto mb-3" style={{ color: selectedPlanColor }} />
+                    <Calendar
+                      className="w-10 h-10 mx-auto mb-3"
+                      style={{ color: selectedPlanColor }}
+                    />
                     <h4 className="text-lg font-bold text-slate-800 mb-2">{plan.name}</h4>
                     <div className="mb-3">
                       <span className="text-2xl font-bold text-slate-800">{plan.duration}</span>
@@ -96,18 +134,20 @@ export const ContractTab: React.FC<ContractTabProps> = ({
             </p>
           </div>
         )}
-        <button 
+        <button
           onClick={onContinue}
           disabled={!selectedContractPlan}
           className={`px-6 py-2 text-base rounded-lg font-semibold transition-all ${
-            selectedContractPlan 
-              ? 'text-white' 
-              : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+            selectedContractPlan ? "text-white" : "bg-gray-300 text-gray-500 cursor-not-allowed"
           }`}
-          style={selectedContractPlan ? {
-            backgroundColor: selectedPlanColor,
-            '--hover-bg': `${selectedPlanColor}dd`
-          } as React.CSSProperties : {}}
+          style={
+            selectedContractPlan
+              ? ({
+                  backgroundColor: selectedPlanColor,
+                  "--hover-bg": `${selectedPlanColor}dd`,
+                } as React.CSSProperties)
+              : {}
+          }
         >
           Siguiente: Seleccionar Productos
         </button>

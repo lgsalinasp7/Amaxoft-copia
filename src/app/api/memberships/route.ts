@@ -1,14 +1,14 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { z } from 'zod';
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { z } from "zod";
 
 // Schema de validación para crear/actualizar membresía
 const membershipSchema = z.object({
-  name: z.string().min(1, 'El nombre es requerido'),
-  price: z.number().positive('El precio debe ser positivo'),
-  period: z.string().min(1, 'El periodo es requerido'),
+  name: z.string().min(1, "El nombre es requerido"),
+  price: z.number().positive("El precio debe ser positivo"),
+  period: z.string().min(1, "El periodo es requerido"),
   discount: z.number().min(0).max(100).default(0),
-  features: z.array(z.string()).min(1, 'Debe tener al menos una característica'),
+  features: z.array(z.string()).min(1, "Debe tener al menos una característica"),
   color: z.string().optional(),
   bgGradient: z.string().optional(),
   popular: z.boolean().default(false),
@@ -79,17 +79,17 @@ const membershipSchema = z.object({
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const popularFilter = searchParams.get('popular');
-    
+    const popularFilter = searchParams.get("popular");
+
     const where: any = {
-      isActive: true
+      isActive: true,
     };
-    
+
     // Filtrar solo membresías populares si se solicita
-    if (popularFilter === 'true') {
+    if (popularFilter === "true") {
       where.popular = true;
     }
-    
+
     const memberships = await prisma.membership.findMany({
       where,
       select: {
@@ -107,32 +107,31 @@ export async function GET(request: NextRequest) {
         modalDescription: true,
         modalDetailedFeatures: true,
         modalBenefits: true,
-        modalImage: true
+        modalImage: true,
       },
       orderBy: [
-        { popular: 'desc' }, // Primero las populares
-        { price: 'asc' }     // Luego por precio ascendente
-      ]
+        { popular: "desc" }, // Primero las populares
+        { price: "asc" }, // Luego por precio ascendente
+      ],
     });
 
     // Convertir Decimal a string para serialización JSON
-    const serializedMemberships = memberships.map(membership => ({
+    const serializedMemberships = memberships.map((membership) => ({
       ...membership,
-      price: membership.price.toString() // Convertir Decimal a string
+      price: membership.price.toString(), // Convertir Decimal a string
     }));
 
     return NextResponse.json({
       success: true,
-      data: serializedMemberships
+      data: serializedMemberships,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/memberships:', error);
+    console.error("Error en GET /api/memberships:", error);
     return NextResponse.json(
-      { 
-        success: false, 
-        error: 'Error al obtener membresías',
-        details: error instanceof Error ? error.message : 'Unknown error'
+      {
+        success: false,
+        error: "Error al obtener membresías",
+        details: error instanceof Error ? error.message : "Unknown error",
       },
       { status: 500 }
     );
@@ -218,46 +217,44 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const validation = membershipSchema.safeParse(body);
-    
+
     if (!validation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos inválidos',
-          details: validation.error.issues
+          error: "Datos inválidos",
+          details: validation.error.issues,
         },
         { status: 400 }
       );
     }
-    
+
     const membership = await prisma.membership.create({
       data: {
         ...validation.data,
         isActive: true,
         // Valores por defecto para campos requeridos en Prisma
-        color: validation.data.color || '#166099',
-        bgGradient: validation.data.bgGradient || 'from-blue-500 to-blue-700'
-      }
+        color: validation.data.color || "#166099",
+        bgGradient: validation.data.bgGradient || "from-blue-500 to-blue-700",
+      },
     });
 
     return NextResponse.json(
       {
         success: true,
-        data: membership
+        data: membership,
       },
       { status: 201 }
     );
-
   } catch (error) {
-    console.error('Error en POST /api/memberships:', error);
+    console.error("Error en POST /api/memberships:", error);
     return NextResponse.json(
-      { 
-        success: false, 
-        error: 'Error al crear membresía',
-        details: error instanceof Error ? error.message : 'Unknown error'
+      {
+        success: false,
+        error: "Error al crear membresía",
+        details: error instanceof Error ? error.message : "Unknown error",
       },
       { status: 500 }
     );
   }
 }
-

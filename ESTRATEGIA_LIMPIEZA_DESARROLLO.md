@@ -1,6 +1,7 @@
 # 🎯 Estrategia de Limpieza para Desarrollo
 
 ## 📌 Contexto
+
 - **Fase**: Desarrollo y pruebas
 - **Estado**: Aún no en producción
 - **Objetivo**: Limpiar historial de Git sin interrumpir el desarrollo
@@ -13,6 +14,7 @@
 ### **OPCIÓN RECOMENDADA: Limpiar Solo el Historial de Git**
 
 **Ventajas:**
+
 - ✅ No requiere revocar credenciales (estás en desarrollo)
 - ✅ No pierdes datos de prueba
 - ✅ Puedes seguir trabajando normalmente
@@ -20,6 +22,7 @@
 - ✅ Cuando vayas a producción, ahí cambias todo
 
 **Desventajas:**
+
 - ⚠️ Las credenciales antiguas siguen funcionando (pero están solo en tu .env.local)
 - ⚠️ Si alguien clona el repo antiguo, verá las credenciales en el historial
 
@@ -130,6 +133,7 @@ git log --all -p | Select-String -Pattern "npg_5Duv4nORzILK|re_7ja6J9XK"
 ### **OPCIÓN MÁS SIMPLE: Nueva Branch Limpia**
 
 **Ventajas:**
+
 - ✅ No requiere instalar nada
 - ✅ No requiere reescribir todo el historial
 - ✅ Puedes seguir trabajando inmediatamente
@@ -144,6 +148,7 @@ git log --all -p | Select-String -Pattern "npg_5Duv4nORzILK|re_7ja6J9XK"
 4. **Listo** - Puedes seguir trabajando
 
 **Nota:** El historial antiguo con credenciales seguirá existiendo técnicamente, pero:
+
 - No estará en la branch principal
 - No será visible en GitHub (si haces force push)
 - No afectará tu trabajo diario
@@ -164,12 +169,14 @@ git log --all -p | Select-String -Pattern "npg_5Duv4nORzILK|re_7ja6J9XK"
 ## ⚠️ IMPORTANTE
 
 **Para producción (cuando llegue el momento):**
+
 1. Cambiar todas las credenciales (BD, Resend, JWT)
 2. Actualizar variables en Vercel
 3. Hacer un reseteo completo de seguridad
 4. Implementar pre-commit hooks para prevenir esto
 
 **Por ahora (desarrollo):**
+
 - ✅ Limpiar el historial de Git
 - ✅ Continuar desarrollando
 - ✅ No perder datos de prueba
@@ -179,9 +186,9 @@ git log --all -p | Select-String -Pattern "npg_5Duv4nORzILK|re_7ja6J9XK"
 ## 🚀 ¿Listo para Proceder?
 
 Si estás de acuerdo, puedo ayudarte a:
+
 1. Commitear los archivos limpiados
 2. Crear la nueva branch limpia
 3. Hacerla la principal
 
 ¿Procedemos con la Opción C (Nueva Branch Limpia)?
-

@@ -1,21 +1,24 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { logDataChange } from '@/middleware/audit';
-import { accountReceivableService } from '@/services/accountReceivableService';
-import { CxCStatus } from '@prisma/client';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { logDataChange } from "@/middleware/audit";
+import { accountReceivableService } from "@/services/accountReceivableService";
+import { CxCStatus } from "@prisma/client";
 
 // Esquemas de validación
 const cxCIdParamsSchema = z.object({
-  id: z.string().min(1)
+  id: z.string().min(1),
 });
 
 const updateCxCSchema = z.object({
   status: z.nativeEnum(CxCStatus).optional(),
   amount: z.number().min(0).optional(),
-  dueDate: z.string().transform(val => new Date(val)).optional(),
-  notes: z.string().optional()
+  dueDate: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  notes: z.string().optional(),
 });
 
 /**
@@ -72,10 +75,7 @@ const updateCxCSchema = z.object({
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // Rate limiting
     const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
@@ -85,8 +85,20 @@ export async function GET(
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['USST', 'USPR', 'USPL', 'ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM'],
-      allowSelfAccess: true
+      requiredRoles: [
+        "USST",
+        "USPR",
+        "USPL",
+        "ASIN",
+        "ASEX",
+        "ADM1",
+        "ADM2",
+        "CEO1",
+        "CEO2",
+        "CEO3",
+        "CEOM",
+      ],
+      allowSelfAccess: true,
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -94,41 +106,40 @@ export async function GET(
 
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = cxCIdParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
     }
 
     const { id } = paramsValidation.data;
-    
+
     // Obtener cuenta por cobrar usando el servicio
     const cxC = await accountReceivableService.getCxCById(id);
-    
+
     if (!cxC) {
       return NextResponse.json(
-        { success: false, error: 'Cuenta por cobrar no encontrada' },
+        { success: false, error: "Cuenta por cobrar no encontrada" },
         { status: 404 }
       );
     }
 
     return NextResponse.json({
       success: true,
-      data: cxC
+      data: cxC,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/accounts-receivable/[id]:', error);
+    console.error("Error en GET /api/accounts-receivable/[id]:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
@@ -213,10 +224,7 @@ export async function GET(
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // Rate limiting
     const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.CRITICAL);
@@ -226,7 +234,7 @@ export async function PUT(
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -234,15 +242,15 @@ export async function PUT(
 
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = cxCIdParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
@@ -255,8 +263,8 @@ export async function PUT(
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: bodyValidation.error.issues
+          error: "Datos de entrada inválidos",
+          details: bodyValidation.error.issues,
         },
         { status: 400 }
       );
@@ -264,16 +272,16 @@ export async function PUT(
 
     const { id } = paramsValidation.data;
     const updateData = bodyValidation.data;
-    
+
     // Obtener cuenta por cobrar actual para auditoría
     const currentCxC = await accountReceivableService.getCxCById(id);
     if (!currentCxC) {
       return NextResponse.json(
-        { success: false, error: 'Cuenta por cobrar no encontrada' },
+        { success: false, error: "Cuenta por cobrar no encontrada" },
         { status: 404 }
       );
     }
-    
+
     // Actualizar cuenta por cobrar usando el servicio
     const updatedCxC = await accountReceivableService.updateCxC(id, updateData);
 
@@ -281,9 +289,9 @@ export async function PUT(
     await logDataChange(
       request,
       authResult.context!,
-      'AccountReceivable',
+      "AccountReceivable",
       id,
-      'UPDATE',
+      "UPDATE",
       currentCxC,
       updatedCxC
     );
@@ -291,23 +299,22 @@ export async function PUT(
     return NextResponse.json({
       success: true,
       data: updatedCxC,
-      message: 'Cuenta por cobrar actualizada exitosamente'
+      message: "Cuenta por cobrar actualizada exitosamente",
     });
-
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: error.issues
+          error: "Datos de entrada inválidos",
+          details: error.issues,
         },
         { status: 400 }
       );
     }
-    console.error('Error en PUT /api/accounts-receivable/[id]:', error);
+    console.error("Error en PUT /api/accounts-receivable/[id]:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
@@ -381,7 +388,7 @@ export async function DELETE(
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -389,27 +396,27 @@ export async function DELETE(
 
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = cxCIdParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
     }
 
     const { id } = paramsValidation.data;
-    
+
     // Obtener cuenta por cobrar actual para auditoría
     const currentCxC = await accountReceivableService.getCxCById(id);
     if (!currentCxC) {
       return NextResponse.json(
-        { success: false, error: 'Cuenta por cobrar no encontrada' },
+        { success: false, error: "Cuenta por cobrar no encontrada" },
         { status: 404 }
       );
     }
@@ -421,22 +428,21 @@ export async function DELETE(
     await logDataChange(
       request,
       authResult.context!,
-      'AccountReceivable',
+      "AccountReceivable",
       id,
-      'DELETE',
+      "DELETE",
       currentCxC,
-      { status: 'CANCELLED', deletedAt: new Date().toISOString() }
+      { status: "CANCELLED", deletedAt: new Date().toISOString() }
     );
 
     return NextResponse.json({
       success: true,
-      message: 'Cuenta por cobrar desactivada exitosamente'
+      message: "Cuenta por cobrar desactivada exitosamente",
     });
-
   } catch (error) {
-    console.error('Error en DELETE /api/accounts-receivable/[id]:', error);
+    console.error("Error en DELETE /api/accounts-receivable/[id]:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

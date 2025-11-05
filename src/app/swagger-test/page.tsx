@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
 export default function SwaggerTestPage() {
   const [swaggerSpec, setSwaggerSpec] = useState<any>(null);
@@ -8,14 +8,14 @@ export default function SwaggerTestPage() {
 
   useEffect(() => {
     // Cargar la especificación de Swagger
-    fetch('/api/swagger.json')
-      .then(response => response.json())
-      .then(data => {
+    fetch("/api/swagger.json")
+      .then((response) => response.json())
+      .then((data) => {
         setSwaggerSpec(data);
         setIsLoading(false);
       })
-      .catch(error => {
-        console.error('Error cargando Swagger spec:', error);
+      .catch((error) => {
+        console.error("Error cargando Swagger spec:", error);
         setIsLoading(false);
       });
   }, []);
@@ -41,20 +41,20 @@ export default function SwaggerTestPage() {
           </p>
         </div>
       </div>
-      
+
       <div className="max-w-7xl mx-auto p-4">
         <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
           <h3 className="text-lg font-medium text-green-800 mb-2">Información de Debug</h3>
           <p className="text-green-700">
-            <strong>Endpoints en JSON:</strong> {swaggerSpec?.paths ? Object.keys(swaggerSpec.paths).length : 0}
+            <strong>Endpoints en JSON:</strong>{" "}
+            {swaggerSpec?.paths ? Object.keys(swaggerSpec.paths).length : 0}
           </p>
           <p className="text-green-700">
             <strong>Endpoints encontrados:</strong>
           </p>
           <ul className="text-green-600 mt-2">
-            {swaggerSpec?.paths && Object.keys(swaggerSpec.paths).map((path, index) => (
-              <li key={index}>• {path}</li>
-            ))}
+            {swaggerSpec?.paths &&
+              Object.keys(swaggerSpec.paths).map((path, index) => <li key={index}>• {path}</li>)}
           </ul>
         </div>
 

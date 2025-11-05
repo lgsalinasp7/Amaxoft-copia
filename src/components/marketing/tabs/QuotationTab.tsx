@@ -1,119 +1,122 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { CheckCircle, Calendar, Package, Wrench } from 'lucide-react';
-import { MembershipPlan, Product, ServiceItem } from '@/types/membership';
-import OptimizedImage from '@/components/ui/OptimizedImage';
-import WarningCard from '@/components/ui/WarningCard';
+import React, { useState, useEffect } from "react";
+import { CheckCircle, Calendar, Package, Wrench } from "lucide-react";
+import { MembershipPlan, Product, ServiceItem } from "@/types/membership";
+import OptimizedImage from "@/components/ui/OptimizedImage";
+import WarningCard from "@/components/ui/WarningCard";
 // RegistrationForm integrado directamente
-import { useQuotationStore } from '@/stores/quotation-store';
-import { useAuth } from '@/hooks/useAuth';
-import { useAuthStore } from '@/stores/auth-store';
-import { RegisterCredentials, UserType, DocumentType, TaxRegime, CompanyTaxRegime } from '@/types/auth';
-import { toast } from 'sonner';
-import { useRouter } from 'next/navigation';
+import { useQuotationStore } from "@/stores/quotation-store";
+import { useAuth } from "@/hooks/useAuth";
+import { useAuthStore } from "@/stores/auth-store";
+import {
+  RegisterCredentials,
+  UserType,
+  DocumentType,
+  TaxRegime,
+  CompanyTaxRegime,
+} from "@/types/auth";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 interface QuotationTabProps {
   selectedPlan: MembershipPlan | null;
   onClose?: () => void;
 }
 
-export const QuotationTab: React.FC<QuotationTabProps> = ({
-  selectedPlan,
-  onClose
-}) => {
+export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClose }) => {
   const router = useRouter();
   const { setUser, checkAuth, user } = useAuthStore();
   const [showWarningCard, setShowWarningCard] = useState(false);
   const [showRegistrationForm, setShowRegistrationForm] = useState(false);
-  
+
   // Estado del formulario de registro
   const [userType, setUserType] = useState<UserType>(UserType.NATURAL);
   const [formData, setFormData] = useState<Partial<RegisterCredentials>>({
-    email: '',
-    password: '',
-    confirmPassword: '',
-    phone: '',
-    address: '',
-    city: '',
-    department: '',
+    email: "",
+    password: "",
+    confirmPassword: "",
+    phone: "",
+    address: "",
+    city: "",
+    department: "",
     // Natural
-    fullName: '',
+    fullName: "",
     documentType: DocumentType.CEDULA_CIUDADANIA,
-    documentNumber: '',
+    documentNumber: "",
     taxRegime: TaxRegime.SIMPLIFICADO,
-    rutNumber: '',
+    rutNumber: "",
     // Juridica
-    companyName: '',
-    nit: '',
+    companyName: "",
+    nit: "",
     companyTaxRegime: CompanyTaxRegime.NO_RESPONSABLE_IVA,
-    legalRepresentativeName: '',
-    legalRepresentativeDocument: '',
+    legalRepresentativeName: "",
+    legalRepresentativeDocument: "",
     // Consentimientos legales (Ley 1581/2012)
     acceptDataPolicy: false,
     acceptTerms: false,
-    acceptMarketing: false
+    acceptMarketing: false,
   });
-  
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  
+
   const { signUp, loading: isLoading } = useAuth();
-  
+
   // Funciones del formulario
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
-    if (type === 'checkbox') {
+    if (type === "checkbox") {
       const checked = (e.target as HTMLInputElement).checked;
-      setFormData(prev => ({ ...prev, [name]: checked }));
+      setFormData((prev) => ({ ...prev, [name]: checked }));
     } else {
-      setFormData(prev => ({ ...prev, [name]: value }));
+      setFormData((prev) => ({ ...prev, [name]: value }));
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    console.log('🔵 [QUOTATION-REGISTER] Iniciando proceso de registro desde cotización');
+
+    console.log("🔵 [QUOTATION-REGISTER] Iniciando proceso de registro desde cotización");
 
     // Validar aceptación de políticas (Ley 1581/2012)
     if (!formData.acceptDataPolicy) {
-      console.log('❌ [QUOTATION-REGISTER] Política de datos no aceptada');
-      toast.error('Políticas requeridas', {
-        description: 'Debes aceptar la Política de Tratamiento de Datos Personales para continuar'
+      console.log("❌ [QUOTATION-REGISTER] Política de datos no aceptada");
+      toast.error("Políticas requeridas", {
+        description: "Debes aceptar la Política de Tratamiento de Datos Personales para continuar",
       });
       return;
     }
 
     if (!formData.acceptTerms) {
-      console.log('❌ [QUOTATION-REGISTER] Términos no aceptados');
-      toast.error('Términos requeridos', {
-        description: 'Debes aceptar los Términos y Condiciones para continuar'
+      console.log("❌ [QUOTATION-REGISTER] Términos no aceptados");
+      toast.error("Términos requeridos", {
+        description: "Debes aceptar los Términos y Condiciones para continuar",
       });
       return;
     }
 
     // Validaciones básicas
     if (!formData.email || !formData.password || !formData.confirmPassword) {
-      console.log('❌ [QUOTATION-REGISTER] Campos obligatorios faltantes');
-      toast.error('Campos incompletos', {
-        description: 'Por favor completa todos los campos obligatorios'
+      console.log("❌ [QUOTATION-REGISTER] Campos obligatorios faltantes");
+      toast.error("Campos incompletos", {
+        description: "Por favor completa todos los campos obligatorios",
       });
       return;
     }
 
     if (formData.password !== formData.confirmPassword) {
-      console.log('❌ [QUOTATION-REGISTER] Contraseñas no coinciden');
-      toast.error('Error en contraseñas', {
-        description: 'Las contraseñas no coinciden'
+      console.log("❌ [QUOTATION-REGISTER] Contraseñas no coinciden");
+      toast.error("Error en contraseñas", {
+        description: "Las contraseñas no coinciden",
       });
       return;
     }
 
     if (formData.password.length < 8) {
-      console.log('❌ [QUOTATION-REGISTER] Contraseña muy corta');
-      toast.error('Contraseña insegura', {
-        description: 'La contraseña debe tener al menos 8 caracteres'
+      console.log("❌ [QUOTATION-REGISTER] Contraseña muy corta");
+      toast.error("Contraseña insegura", {
+        description: "La contraseña debe tener al menos 8 caracteres",
       });
       return;
     }
@@ -121,28 +124,28 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
     // Validar campos según tipo de persona
     if (userType === UserType.NATURAL) {
       if (!formData.fullName || !formData.documentNumber) {
-        console.log('❌ [QUOTATION-REGISTER] Datos de persona natural incompletos');
-        toast.error('Datos incompletos', {
-          description: 'Por favor completa nombre completo y número de documento'
+        console.log("❌ [QUOTATION-REGISTER] Datos de persona natural incompletos");
+        toast.error("Datos incompletos", {
+          description: "Por favor completa nombre completo y número de documento",
         });
         return;
       }
     } else {
       if (!formData.companyName || !formData.nit || !formData.legalRepresentativeName) {
-        console.log('❌ [QUOTATION-REGISTER] Datos de persona jurídica incompletos');
-        toast.error('Datos de empresa incompletos', {
-          description: 'Por favor completa los datos de la empresa'
+        console.log("❌ [QUOTATION-REGISTER] Datos de persona jurídica incompletos");
+        toast.error("Datos de empresa incompletos", {
+          description: "Por favor completa los datos de la empresa",
         });
         return;
       }
     }
 
     const credentials: RegisterCredentials = {
-      ...formData as RegisterCredentials,
-      userType
+      ...(formData as RegisterCredentials),
+      userType,
     };
 
-    console.log('✅ [QUOTATION-REGISTER] Validaciones pasadas, datos completos:', {
+    console.log("✅ [QUOTATION-REGISTER] Validaciones pasadas, datos completos:", {
       email: credentials.email,
       userType: credentials.userType,
       fullName: credentials.fullName,
@@ -152,33 +155,36 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
       city: credentials.city,
       department: credentials.department,
       acceptDataPolicy: credentials.acceptDataPolicy,
-      acceptTerms: credentials.acceptTerms
+      acceptTerms: credentials.acceptTerms,
     });
 
-    console.log('🔍 [QUOTATION-REGISTER] Datos completos del formulario:', JSON.stringify(credentials, null, 2));
+    console.log(
+      "🔍 [QUOTATION-REGISTER] Datos completos del formulario:",
+      JSON.stringify(credentials, null, 2)
+    );
 
-    console.log('🔵 [QUOTATION-REGISTER] Llamando a signUp...');
-    
+    console.log("🔵 [QUOTATION-REGISTER] Llamando a signUp...");
+
     // Mostrar toast de loading
-    const loadingToast = toast.loading('Creando tu cuenta y generando cotización...', {
-      description: 'Por favor espera un momento'
+    const loadingToast = toast.loading("Creando tu cuenta y generando cotización...", {
+      description: "Por favor espera un momento",
     });
-    
+
     const result = await signUp(credentials);
-    console.log('🔵 [QUOTATION-REGISTER] Resultado de signUp:', result);
-    
+    console.log("🔵 [QUOTATION-REGISTER] Resultado de signUp:", result);
+
     // Dismiss loading toast
     toast.dismiss(loadingToast);
-    
+
     if (result.success) {
-      console.log('✅ [QUOTATION-REGISTER] Registro exitoso, generando cotización');
-      
+      console.log("✅ [QUOTATION-REGISTER] Registro exitoso, generando cotización");
+
       // Actualizar estado de autenticación - solo una vez, sin re-renderizar
       // Esperar un poco para que el servidor procese la cookie
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
       let currentUser = useAuthStore.getState().user;
-      
+
       // Si no hay usuario, intentar verificar autenticación
       if (!currentUser) {
         try {
@@ -187,26 +193,26 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
         } catch (error: any) {
           // Si es un 401, es normal - el usuario acaba de registrarse y la cookie puede no estar lista aún
           if (error?.statusCode === 401) {
-            console.log('⚠️ [QUOTATION-REGISTER] Cookie aún no disponible, continuando...');
+            console.log("⚠️ [QUOTATION-REGISTER] Cookie aún no disponible, continuando...");
           } else {
-            console.warn('⚠️ [QUOTATION-REGISTER] Advertencia al verificar autenticación:', error);
+            console.warn("⚠️ [QUOTATION-REGISTER] Advertencia al verificar autenticación:", error);
           }
-          
+
           // Intentar obtener el usuario desde el resultado del registro
           // El registro exitoso debería haber devuelto el usuario
-          if (result && 'user' in result && result.user) {
+          if (result && "user" in result && result.user) {
             currentUser = result.user as any;
             setUser(currentUser);
           }
         }
       }
-      
+
       // Si aún no hay usuario, mostrar error
       if (!currentUser) {
-        console.error('❌ [QUOTATION-REGISTER] Usuario no encontrado después del registro');
-        toast.error('Error', {
-          description: 'No se pudo obtener la información del usuario. Por favor, inicia sesión.',
-          duration: 5000
+        console.error("❌ [QUOTATION-REGISTER] Usuario no encontrado después del registro");
+        toast.error("Error", {
+          description: "No se pudo obtener la información del usuario. Por favor, inicia sesión.",
+          duration: 5000,
         });
         return;
       }
@@ -215,20 +221,20 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
       // Si no hay membresía, solo requerir servicios
       if (!selectedMembership) {
         if (selectedServices.length === 0) {
-          console.error('❌ [QUOTATION-REGISTER] No hay servicios seleccionados');
-          toast.error('Servicios requeridos', {
-            description: 'Por favor selecciona al menos un servicio',
-            duration: 5000
+          console.error("❌ [QUOTATION-REGISTER] No hay servicios seleccionados");
+          toast.error("Servicios requeridos", {
+            description: "Por favor selecciona al menos un servicio",
+            duration: 5000,
           });
           return;
         }
       } else {
         // Si hay membresía, requerir plan de contrato
         if (!selectedContractPlan?.id) {
-          console.error('❌ [QUOTATION-REGISTER] Plan de contrato requerido');
-          toast.error('Datos incompletos', {
-            description: 'Por favor selecciona un plan de contrato',
-            duration: 5000
+          console.error("❌ [QUOTATION-REGISTER] Plan de contrato requerido");
+          toast.error("Datos incompletos", {
+            description: "Por favor selecciona un plan de contrato",
+            duration: 5000,
           });
           return;
         }
@@ -236,41 +242,43 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
 
       // Preparar productos/servicios
       let productsArray: { productId: string; quantity: number; unitPrice: number }[] = [];
-      
+
       if (!selectedMembership) {
         // Flujo sin membresía: solo servicios
-        productsArray = selectedServices.map(service => ({
+        productsArray = selectedServices.map((service) => ({
           productId: service.id,
           quantity: service.quantity || 1,
-          unitPrice: service.price
+          unitPrice: service.price,
         }));
       } else {
         // Flujo con membresía: productos + servicios
         if (selectedProducts.length > 0) {
-          productsArray = selectedProducts.map(product => ({
+          productsArray = selectedProducts.map((product) => ({
             productId: product.id,
             quantity: 1,
-            unitPrice: product.basePrice || 0
+            unitPrice: product.basePrice || 0,
           }));
         }
-        
+
         // Agregar servicios si hay
         if (selectedServices.length > 0) {
-          const servicesArray = selectedServices.map(service => ({
+          const servicesArray = selectedServices.map((service) => ({
             productId: service.id,
             quantity: service.quantity || 1,
-            unitPrice: service.price
+            unitPrice: service.price,
           }));
           productsArray = [...productsArray, ...servicesArray];
         }
-        
+
         // Si no hay productos ni servicios, crear un producto dummy con la membresía
         if (productsArray.length === 0) {
-          productsArray = [{
-            productId: selectedMembership.id,
-            quantity: 1,
-            unitPrice: selectedMembership.price || 0
-          }];
+          productsArray = [
+            {
+              productId: selectedMembership.id,
+              quantity: 1,
+              unitPrice: selectedMembership.price || 0,
+            },
+          ];
         }
       }
 
@@ -280,59 +288,65 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
         membershipId: selectedMembership?.id || null,
         contractPlanId: selectedContractPlan?.id || null,
         products: productsArray,
-        clientName: formData.fullName || formData.companyName || currentUser.name || '',
+        clientName: formData.fullName || formData.companyName || currentUser.name || "",
         clientEmail: currentUser.email,
-        clientPhone: (formData.phone || '').replace(/^:\s*/, '').trim(), // Limpiar formato si tiene ":" al inicio
-        clientCompany: formData.companyName || undefined
+        clientPhone: (formData.phone || "").replace(/^:\s*/, "").trim(), // Limpiar formato si tiene ":" al inicio
+        clientCompany: formData.companyName || undefined,
       };
 
-      console.log('🔵 [QUOTATION-REGISTER] Datos preparados para cotización:', {
+      console.log("🔵 [QUOTATION-REGISTER] Datos preparados para cotización:", {
         ...quotationData,
-        productsCount: quotationData.products.length
+        productsCount: quotationData.products.length,
       });
 
-      console.log('🔵 [QUOTATION-REGISTER] Generando cotización con datos:', quotationData);
+      console.log("🔵 [QUOTATION-REGISTER] Generando cotización con datos:", quotationData);
 
       try {
         // El token se envía automáticamente desde cookies HttpOnly
         // No necesitamos leerlo desde localStorage
 
-        console.log('🔵 [QUOTATION-REGISTER] Llamando a /api/quotations');
+        console.log("🔵 [QUOTATION-REGISTER] Llamando a /api/quotations");
 
         // Llamar al endpoint de creación de cotización
         // El token se envía automáticamente desde cookies HttpOnly
-        const quotationResponse = await fetch('/api/quotations', {
-          method: 'POST',
+        const quotationResponse = await fetch("/api/quotations", {
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
-          credentials: 'include', // Incluir cookies automáticamente
-          body: JSON.stringify(quotationData)
+          credentials: "include", // Incluir cookies automáticamente
+          body: JSON.stringify(quotationData),
         });
 
-        console.log('🔵 [QUOTATION-REGISTER] Respuesta del servidor:', {
+        console.log("🔵 [QUOTATION-REGISTER] Respuesta del servidor:", {
           status: quotationResponse.status,
           statusText: quotationResponse.statusText,
-          ok: quotationResponse.ok
+          ok: quotationResponse.ok,
         });
 
         const quotationResult = await quotationResponse.json();
 
         if (!quotationResponse.ok || !quotationResult.success) {
-          console.error('❌ [QUOTATION-REGISTER] Error generando cotización:', quotationResult.error);
-          toast.error('Error al generar cotización', {
-            description: quotationResult.error || 'No se pudo generar la cotización',
-            duration: 5000
+          console.error(
+            "❌ [QUOTATION-REGISTER] Error generando cotización:",
+            quotationResult.error
+          );
+          toast.error("Error al generar cotización", {
+            description: quotationResult.error || "No se pudo generar la cotización",
+            duration: 5000,
           });
           return;
         }
 
-        console.log('✅ [QUOTATION-REGISTER] Cotización generada exitosamente:', quotationResult.data);
+        console.log(
+          "✅ [QUOTATION-REGISTER] Cotización generada exitosamente:",
+          quotationResult.data
+        );
 
         // Toast de éxito
-        toast.success('¡Cuenta creada y cotización generada!', {
+        toast.success("¡Cuenta creada y cotización generada!", {
           description: `Bienvenido a Amaxoft. Tu cotización está lista.`,
-          duration: 3000
+          duration: 3000,
         });
 
         // Cerrar el modal después de un breve delay
@@ -341,40 +355,38 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
             onClose();
           }
           // Redirigir a la landing page o recargar para mostrar el avatar
-          router.push('/');
+          router.push("/");
           window.location.reload();
         }, 2000);
-
       } catch (error) {
-        console.error('❌ [QUOTATION-REGISTER] Excepción al generar cotización:', error);
-        toast.error('Error al generar cotización', {
-          description: 'Ocurrió un error inesperado',
-          duration: 5000
+        console.error("❌ [QUOTATION-REGISTER] Excepción al generar cotización:", error);
+        toast.error("Error al generar cotización", {
+          description: "Ocurrió un error inesperado",
+          duration: 5000,
         });
       }
-      
     } else {
-      console.log('❌ [QUOTATION-REGISTER] Error en registro:', result.error);
-      
+      console.log("❌ [QUOTATION-REGISTER] Error en registro:", result.error);
+
       // Toast de error
-      toast.error('Error al crear cuenta', {
-        description: result.error || 'Ocurrió un error al registrarse',
-        duration: 5000
+      toast.error("Error al crear cuenta", {
+        description: result.error || "Ocurrió un error al registrarse",
+        duration: 5000,
       });
     }
   };
-  
+
   // Usar el store directamente para manejar el estado
-  const { 
+  const {
     selectedMembership,
-    selectedContractPlan, 
+    selectedContractPlan,
     selectedProducts,
     selectedServices,
-    saveCurrentMembershipData, 
+    saveCurrentMembershipData,
     loadMembershipData,
     setSelectedMembership,
     setSelectedContractPlan,
-    setSelectedProducts
+    setSelectedProducts,
   } = useQuotationStore();
 
   // Sincronizar con la membresía seleccionada (solo si hay selectedPlan)
@@ -400,76 +412,81 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
   }, [selectedMembership?.id, selectedContractPlan?.id, selectedProducts.length]);
   const formatCOP = (value: number) => {
     try {
-      return `$${value.toLocaleString('es-CO')}`;
+      return `$${value.toLocaleString("es-CO")}`;
     } catch {
       return `$${String(value)}`;
     }
   };
-
 
   // Calcular precios con descuentos - SIGUIENDO EL FORMATO DE LA IMAGEN
   const calculatePricing = () => {
     // Validar que selectedProducts y selectedServices sean arrays válidos
     const hasProducts = Array.isArray(selectedProducts) && selectedProducts.length > 0;
     const hasServices = Array.isArray(selectedServices) && selectedServices.length > 0;
-    
+
     // 1. Membresía
     const membershipPrice = selectedMembership?.price || 0;
     const membershipDiscountPercent = selectedMembership?.discount || 0;
-    
+
     // 2. Plan de Contrato (si existe)
     const contractDiscountPercent = selectedContractPlan?.discount || 0;
-    
+
     // 3. Productos y Servicios (combinados)
-    const subtotalProducts = hasProducts ? selectedProducts.reduce((sum, product) => {
-      return sum + (product?.basePrice || 0);
-    }, 0) : 0;
-    
-    const subtotalServices = hasServices ? selectedServices.reduce((sum, service) => {
-      const servicePrice = service?.price || 0;
-      const quantity = service?.quantity || 1;
-      return sum + (servicePrice * quantity);
-    }, 0) : 0;
-    
+    const subtotalProducts = hasProducts
+      ? selectedProducts.reduce((sum, product) => {
+          return sum + (product?.basePrice || 0);
+        }, 0)
+      : 0;
+
+    const subtotalServices = hasServices
+      ? selectedServices.reduce((sum, service) => {
+          const servicePrice = service?.price || 0;
+          const quantity = service?.quantity || 1;
+          return sum + servicePrice * quantity;
+        }, 0)
+      : 0;
+
     const totalProductsAndServices = subtotalProducts + subtotalServices;
-    
+
     // 4. Descuentos aplicados a Productos y Servicios
     const membershipDiscount = totalProductsAndServices * (membershipDiscountPercent / 100);
-    const contractDiscount = selectedContractPlan ? totalProductsAndServices * (contractDiscountPercent / 100) : 0;
+    const contractDiscount = selectedContractPlan
+      ? totalProductsAndServices * (contractDiscountPercent / 100)
+      : 0;
     const totalDiscounts = membershipDiscount + contractDiscount;
-    
+
     // 5. Total Base de Impuesto = Membresía + (Productos + Servicios) - Descuentos
     const totalBaseImpuesto = membershipPrice + totalProductsAndServices - totalDiscounts;
-    
+
     // 6. IVA (19%) sobre Total Base de Impuesto
     const taxRate = 0.19;
     const ivaAmount = totalBaseImpuesto * taxRate;
-    
+
     // 7. Total a Pagar = Total Base + IVA
     const totalToPay = totalBaseImpuesto + ivaAmount;
-    
+
     return {
       // Básicos
       membershipPrice,
       membershipDiscountPercent,
       contractDiscountPercent,
-      
+
       // Productos y Servicios
       subtotalProducts,
       subtotalServices,
       totalProductsAndServices,
-      
+
       // Descuentos
       membershipDiscount,
       contractDiscount,
       totalDiscounts,
-      
+
       // Impuestos
       totalBaseImpuesto,
       ivaAmount,
-      
+
       // Final
-      totalToPay
+      totalToPay,
     };
   };
 
@@ -490,10 +507,23 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
             {/* Resumen de Membresía */}
             <div className="bg-white rounded-xl p-4 shadow-lg border border-slate-200">
               <h4 className="text-lg font-bold text-slate-800 mb-3 flex items-center">
-                {selectedMembership?.name === 'PRO' || selectedMembership?.name?.includes('PRO') ? (
-                  <OptimizedImage src="/optimized/estrella_sm.webp" alt="Icono Pro" width={20} height={20} className="w-5 h-5 mr-2 object-contain" />
-                ) : selectedMembership?.name === 'PLUS' || selectedMembership?.name?.includes('PLUS') ? (
-                  <OptimizedImage src="/optimized/diamondPlus_sm.webp" alt="Icono Plus" width={20} height={20} className="w-5 h-5 mr-2 object-contain" />
+                {selectedMembership?.name === "PRO" || selectedMembership?.name?.includes("PRO") ? (
+                  <OptimizedImage
+                    src="/optimized/estrella_sm.webp"
+                    alt="Icono Pro"
+                    width={20}
+                    height={20}
+                    className="w-5 h-5 mr-2 object-contain"
+                  />
+                ) : selectedMembership?.name === "PLUS" ||
+                  selectedMembership?.name?.includes("PLUS") ? (
+                  <OptimizedImage
+                    src="/optimized/diamondPlus_sm.webp"
+                    alt="Icono Plus"
+                    width={20}
+                    height={20}
+                    className="w-5 h-5 mr-2 object-contain"
+                  />
                 ) : (
                   <CheckCircle className="w-5 h-5 mr-2 text-blue-600" />
                 )}
@@ -501,11 +531,20 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
               </h4>
               <div className="flex justify-between items-center">
                 <div>
-                  <p className="text-base font-semibold text-slate-800">{selectedMembership?.name || 'Membresía'}</p>
-                  <p className="text-slate-600 text-sm">{formatCOP(selectedMembership?.price || 0)} {selectedMembership?.period || ''}</p>
+                  <p className="text-base font-semibold text-slate-800">
+                    {selectedMembership?.name || "Membresía"}
+                  </p>
+                  <p className="text-slate-600 text-sm">
+                    {formatCOP(selectedMembership?.price || 0)} {selectedMembership?.period || ""}
+                  </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xl font-bold" style={{ color: selectedMembership?.color || '#166099' }}>{formatCOP(selectedMembership?.price || 0)}</p>
+                  <p
+                    className="text-xl font-bold"
+                    style={{ color: selectedMembership?.color || "#166099" }}
+                  >
+                    {formatCOP(selectedMembership?.price || 0)}
+                  </p>
                 </div>
               </div>
             </div>
@@ -514,13 +553,20 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
             {selectedContractPlan && (
               <div className="bg-white rounded-xl p-4 shadow-lg border border-slate-200">
                 <h4 className="text-lg font-bold text-slate-800 mb-3 flex items-center">
-                  <Calendar className="w-5 h-5 mr-2" style={{ color: selectedMembership?.color || '#166099' }} />
+                  <Calendar
+                    className="w-5 h-5 mr-2"
+                    style={{ color: selectedMembership?.color || "#166099" }}
+                  />
                   Plan de Contrato Seleccionado
                 </h4>
                 <div className="flex justify-between items-center">
                   <div>
-                    <p className="text-base font-semibold text-slate-800">{selectedContractPlan.name}</p>
-                    <p className="text-slate-600 text-sm">{selectedContractPlan.duration} meses de duración</p>
+                    <p className="text-base font-semibold text-slate-800">
+                      {selectedContractPlan.name}
+                    </p>
+                    <p className="text-slate-600 text-sm">
+                      {selectedContractPlan.duration} meses de duración
+                    </p>
                     {selectedContractPlan.discount > 0 && (
                       <span className="inline-block bg-green-100 text-green-600 px-2 py-0.5 rounded-full text-xs font-semibold mt-1">
                         {selectedContractPlan.discount}% Descuento
@@ -534,22 +580,33 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
             {/* Resumen de Productos */}
             <div className="bg-white rounded-xl p-4 shadow-lg border border-slate-200">
               <h4 className="text-lg font-bold text-slate-800 mb-3 flex items-center">
-                <Package className="w-5 h-5 mr-2" style={{ color: selectedMembership?.color || '#166099' }} />
+                <Package
+                  className="w-5 h-5 mr-2"
+                  style={{ color: selectedMembership?.color || "#166099" }}
+                />
                 Productos Seleccionados ({selectedProducts.length})
               </h4>
               {selectedProducts && selectedProducts.length > 0 ? (
                 <div className="space-y-2">
                   {selectedProducts.map((product, index) => {
                     // Validar que el producto sea válido
-                    if (!product || !product.name || typeof product.basePrice !== 'number') {
+                    if (!product || !product.name || typeof product.basePrice !== "number") {
                       return null;
                     }
-                    
+
                     return (
-                        <div key={product.id || index} className="flex justify-between items-center p-2 bg-slate-50 rounded-lg">
-                          <span className="font-medium text-slate-800 text-sm">{product.name}</span>
-                          <span className="font-semibold text-sm" style={{ color: selectedMembership?.color || '#166099' }}>{formatCOP(product.basePrice)} COP/mes</span>
-                        </div>
+                      <div
+                        key={product.id || index}
+                        className="flex justify-between items-center p-2 bg-slate-50 rounded-lg"
+                      >
+                        <span className="font-medium text-slate-800 text-sm">{product.name}</span>
+                        <span
+                          className="font-semibold text-sm"
+                          style={{ color: selectedMembership?.color || "#166099" }}
+                        >
+                          {formatCOP(product.basePrice)} COP/mes
+                        </span>
+                      </div>
                     );
                   })}
                 </div>
@@ -561,31 +618,42 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
             {/* Resumen de Servicios */}
             <div className="bg-white rounded-xl p-4 shadow-lg border border-slate-200">
               <h4 className="text-lg font-bold text-slate-800 mb-3 flex items-center">
-                <Wrench className="w-5 h-5 mr-2" style={{ color: selectedMembership?.color || '#166099' }} />
+                <Wrench
+                  className="w-5 h-5 mr-2"
+                  style={{ color: selectedMembership?.color || "#166099" }}
+                />
                 Servicios Seleccionados ({selectedServices.length})
               </h4>
               {selectedServices && selectedServices.length > 0 ? (
                 <div className="space-y-2">
                   {selectedServices.map((service, index) => {
                     // Validar que el servicio sea válido
-                    if (!service || !service.name || typeof service.price !== 'number') {
+                    if (!service || !service.name || typeof service.price !== "number") {
                       return null;
                     }
-                    
+
                     const serviceTotal = (service.price || 0) * (service.quantity || 1);
-                    
+
                     return (
-                        <div key={service.id || index} className="flex justify-between items-center p-2 bg-slate-50 rounded-lg">
-                          <div className="flex-1">
-                            <span className="font-medium text-slate-800 text-sm">{service.name}</span>
-                            {service.quantity && service.quantity > 1 && (
-                              <span className="text-xs text-slate-500 ml-2">(Cantidad: {service.quantity})</span>
-                            )}
-                          </div>
-                          <span className="font-semibold text-sm" style={{ color: selectedMembership?.color || '#166099' }}>
-                            {formatCOP(serviceTotal)}
-                          </span>
+                      <div
+                        key={service.id || index}
+                        className="flex justify-between items-center p-2 bg-slate-50 rounded-lg"
+                      >
+                        <div className="flex-1">
+                          <span className="font-medium text-slate-800 text-sm">{service.name}</span>
+                          {service.quantity && service.quantity > 1 && (
+                            <span className="text-xs text-slate-500 ml-2">
+                              (Cantidad: {service.quantity})
+                            </span>
+                          )}
                         </div>
+                        <span
+                          className="font-semibold text-sm"
+                          style={{ color: selectedMembership?.color || "#166099" }}
+                        >
+                          {formatCOP(serviceTotal)}
+                        </span>
+                      </div>
                     );
                   })}
                 </div>
@@ -597,47 +665,51 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
             {/* Total - Estilo Tabla Excel */}
             <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200">
               <h4 className="text-xl font-bold text-slate-800 mb-4">Resumen de Precios</h4>
-              
+
               {/* Tabla tipo Excel con alineación perfecta */}
               <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
                 {/* Header de la tabla */}
                 <div className="grid grid-cols-2 bg-slate-50 border-b border-slate-200">
                   <div className="px-4 py-3 font-semibold text-slate-700 text-sm">Concepto</div>
-                  <div className="px-4 py-3 font-semibold text-slate-700 text-sm text-right">Valor</div>
+                  <div className="px-4 py-3 font-semibold text-slate-700 text-sm text-right">
+                    Valor
+                  </div>
                 </div>
-                
+
                 {/* 1. Membresía */}
                 <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
                   <div className="px-4 py-3 text-slate-700 text-sm">
-                    Membresía {selectedMembership?.name || 'Membresía'}
+                    Membresía {selectedMembership?.name || "Membresía"}
                   </div>
                   <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
                     {formatCOP(pricing.membershipPrice)}
                   </div>
                 </div>
-                
+
                 {/* 2. Plan de Contrato (solo si existe) */}
                 {selectedContractPlan && (
                   <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
                     <div className="px-4 py-3 text-slate-700 text-sm">
-                      Plan: {selectedContractPlan.duration} meses (Desc. {pricing.contractDiscountPercent}%)
+                      Plan: {selectedContractPlan.duration} meses (Desc.{" "}
+                      {pricing.contractDiscountPercent}%)
                     </div>
-                    <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
-                      -
-                    </div>
+                    <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">-</div>
                   </div>
                 )}
-                
+
                 {/* 3. Productos */}
                 {selectedProducts && selectedProducts.length > 0 && (
                   <>
                     {selectedProducts.map((product, index) => {
-                      if (!product || !product.name || typeof product.basePrice !== 'number') {
+                      if (!product || !product.name || typeof product.basePrice !== "number") {
                         return null;
                       }
-                      
+
                       return (
-                        <div key={product.id || index} className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
+                        <div
+                          key={product.id || index}
+                          className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50"
+                        >
                           <div className="px-4 py-3 text-slate-600 text-sm pl-6">
                             • Producto: {product.name}
                           </div>
@@ -657,23 +729,28 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                     </div>
                   </>
                 )}
-                
+
                 {/* Servicios */}
                 {selectedServices && selectedServices.length > 0 && (
                   <>
                     {selectedServices.map((service, index) => {
-                      if (!service || !service.name || typeof service.price !== 'number') {
+                      if (!service || !service.name || typeof service.price !== "number") {
                         return null;
                       }
-                      
+
                       const serviceTotal = (service.price || 0) * (service.quantity || 1);
-                      
+
                       return (
-                        <div key={service.id || index} className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
+                        <div
+                          key={service.id || index}
+                          className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50"
+                        >
                           <div className="px-4 py-3 text-slate-600 text-sm pl-6">
                             • Servicio: {service.name}
                             {service.quantity && service.quantity > 1 && (
-                              <span className="text-xs text-slate-400 ml-2">x{service.quantity}</span>
+                              <span className="text-xs text-slate-400 ml-2">
+                                x{service.quantity}
+                              </span>
                             )}
                           </div>
                           <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
@@ -692,9 +769,9 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                     </div>
                   </>
                 )}
-                
+
                 {/* Total Productos y Servicios */}
-                {(pricing.totalProductsAndServices > 0) && (
+                {pricing.totalProductsAndServices > 0 && (
                   <div className="grid grid-cols-2 border-b-2 border-slate-300 bg-blue-50">
                     <div className="px-4 py-3 text-slate-800 text-sm font-bold">
                       Total Productos y Servicios
@@ -704,7 +781,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                     </div>
                   </div>
                 )}
-                
+
                 {/* Descuentos */}
                 {(pricing.membershipDiscount > 0 || pricing.contractDiscount > 0) && (
                   <>
@@ -718,7 +795,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                         </div>
                       </div>
                     )}
-                    
+
                     {pricing.contractDiscount > 0 && selectedContractPlan && (
                       <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-green-50">
                         <div className="px-4 py-3 text-slate-600 text-sm pl-6">
@@ -729,7 +806,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                         </div>
                       </div>
                     )}
-                    
+
                     <div className="grid grid-cols-2 border-b-2 border-slate-300 bg-green-50">
                       <div className="px-4 py-3 text-green-700 text-sm font-bold">
                         Total Descuentos
@@ -740,7 +817,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                     </div>
                   </>
                 )}
-                
+
                 {/* Total Base de Impuesto */}
                 <div className="grid grid-cols-2 border-b-2 border-slate-300 bg-blue-50">
                   <div className="px-4 py-3 text-slate-800 text-sm font-bold">
@@ -750,36 +827,36 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                     {formatCOP(pricing.totalBaseImpuesto)}
                   </div>
                 </div>
-                
+
                 {/* IVA 19% */}
                 <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
-                  <div className="px-4 py-3 text-slate-600 text-sm">
-                    IVA 19%
-                  </div>
+                  <div className="px-4 py-3 text-slate-600 text-sm">IVA 19%</div>
                   <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
                     {formatCOP(pricing.ivaAmount)}
                   </div>
                 </div>
-                
+
                 {/* Total a Pagar */}
                 <div className="grid grid-cols-2 bg-gradient-to-r from-blue-100 to-indigo-100 border-t-2 border-blue-300">
-                  <div className="px-4 py-4 text-slate-800 text-lg font-bold">
-                    Total a Pagar
-                  </div>
+                  <div className="px-4 py-4 text-slate-800 text-lg font-bold">Total a Pagar</div>
                   <div className="px-4 py-4 text-right">
-                    <span className="text-lg font-bold font-mono" style={{ color: selectedMembership?.color || '#166099' }}>
+                    <span
+                      className="text-lg font-bold font-mono"
+                      style={{ color: selectedMembership?.color || "#166099" }}
+                    >
                       {formatCOP(pricing.totalToPay)}
                     </span>
                   </div>
                 </div>
               </div>
-              
+
               {/* Nota informativa */}
               <div className="mt-3 text-center">
                 <p className="text-slate-600 text-xs">
-                  * Total Base de Impuesto = Membresía + (Productos + Servicios) - Descuentos<br/>
-                  * IVA 19% aplicado sobre Total Base de Impuesto<br/>
-                  * Total a Pagar = Total Base + IVA
+                  * Total Base de Impuesto = Membresía + (Productos + Servicios) - Descuentos
+                  <br />
+                  * IVA 19% aplicado sobre Total Base de Impuesto
+                  <br />* Total a Pagar = Total Base + IVA
                 </p>
               </div>
             </div>
@@ -790,12 +867,17 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
       <div className="text-center pt-3 border-t border-slate-200 bg-white p-4">
         {!showWarningCard && !showRegistrationForm ? (
           <div className="flex justify-center">
-            <button 
+            <button
               onClick={() => setShowWarningCard(true)}
               className="px-8 py-3 text-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center space-x-2"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
               </svg>
               <span>Generar Cotización</span>
             </button>
@@ -813,16 +895,24 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h3 className="text-xl font-bold text-gray-900">Completar Registro</h3>
-                <p className="text-gray-600 text-sm mt-1">
-                  Último paso para generar tu cotización
-                </p>
+                <p className="text-gray-600 text-sm mt-1">Último paso para generar tu cotización</p>
               </div>
               <button
                 onClick={() => setShowRegistrationForm(false)}
                 className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <svg
+                  className="w-5 h-5 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               </button>
             </div>
@@ -834,7 +924,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                 <span className="font-medium text-blue-800">Cotización Preseleccionada</span>
               </div>
               <p className="text-blue-700 text-sm">
-                Membresía: <strong>{selectedMembership?.name || 'Membresía'}</strong>
+                Membresía: <strong>{selectedMembership?.name || "Membresía"}</strong>
                 {selectedProducts.length > 0 && (
                   <span> • {selectedProducts.length} productos seleccionados</span>
                 )}
@@ -852,32 +942,52 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                   <button
                     type="button"
                     className={`p-4 rounded-lg border-2 transition-all ${
-                      userType === UserType.NATURAL 
-                        ? 'border-blue-500 bg-blue-50 text-blue-700' 
-                        : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
+                      userType === UserType.NATURAL
+                        ? "border-blue-500 bg-blue-50 text-blue-700"
+                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
                     }`}
                     onClick={() => setUserType(UserType.NATURAL)}
                   >
                     <div className="flex items-center space-x-2">
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      <svg
+                        className="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                        />
                       </svg>
                       <span className="font-medium">Persona Natural</span>
                     </div>
                   </button>
-                  
+
                   <button
                     type="button"
                     className={`p-4 rounded-lg border-2 transition-all ${
-                      userType === UserType.JURIDICA 
-                        ? 'border-blue-500 bg-blue-50 text-blue-700' 
-                        : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
+                      userType === UserType.JURIDICA
+                        ? "border-blue-500 bg-blue-50 text-blue-700"
+                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
                     }`}
                     onClick={() => setUserType(UserType.JURIDICA)}
                   >
                     <div className="flex items-center space-x-2">
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                      <svg
+                        className="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                        />
                       </svg>
                       <span className="font-medium">Persona Jurídica</span>
                     </div>
@@ -893,8 +1003,18 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                       Correo electrónico *
                     </label>
                     <div className="relative">
-                      <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      <svg
+                        className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                        />
                       </svg>
                       <input
                         type="email"
@@ -909,15 +1029,23 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                   </div>
 
                   <div className="space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">
-                      Contraseña *
-                    </label>
+                    <label className="block text-sm font-medium text-gray-700">Contraseña *</label>
                     <div className="relative">
-                      <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                      <svg
+                        className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                        />
                       </svg>
                       <input
-                        type={showPassword ? 'text' : 'password'}
+                        type={showPassword ? "text" : "password"}
                         name="password"
                         value={formData.password}
                         onChange={handleInputChange}
@@ -931,13 +1059,38 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                         onClick={() => setShowPassword(!showPassword)}
                       >
                         {showPassword ? (
-                          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
+                          <svg
+                            className="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"
+                            />
                           </svg>
                         ) : (
-                          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          <svg
+                            className="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                            />
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                            />
                           </svg>
                         )}
                       </button>
@@ -949,11 +1102,21 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                       Confirmar contraseña *
                     </label>
                     <div className="relative">
-                      <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                      <svg
+                        className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                        />
                       </svg>
                       <input
-                        type={showConfirmPassword ? 'text' : 'password'}
+                        type={showConfirmPassword ? "text" : "password"}
                         name="confirmPassword"
                         value={formData.confirmPassword}
                         onChange={handleInputChange}
@@ -967,13 +1130,38 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                       >
                         {showConfirmPassword ? (
-                          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
+                          <svg
+                            className="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"
+                            />
                           </svg>
                         ) : (
-                          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          <svg
+                            className="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                            />
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                            />
                           </svg>
                         )}
                       </button>
@@ -981,12 +1169,20 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                   </div>
 
                   <div className="space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">
-                      Teléfono *
-                    </label>
+                    <label className="block text-sm font-medium text-gray-700">Teléfono *</label>
                     <div className="relative">
-                      <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                      <svg
+                        className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                        />
                       </svg>
                       <input
                         type="tel"
@@ -1001,13 +1197,26 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                   </div>
 
                   <div className="space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">
-                      Ciudad *
-                    </label>
+                    <label className="block text-sm font-medium text-gray-700">Ciudad *</label>
                     <div className="relative">
-                      <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <svg
+                        className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                        />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                        />
                       </svg>
                       <input
                         type="text"
@@ -1026,9 +1235,24 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                       Departamento *
                     </label>
                     <div className="relative">
-                      <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <svg
+                        className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                        />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                        />
                       </svg>
                       <input
                         type="text"
@@ -1043,12 +1267,20 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                   </div>
 
                   <div className="col-span-2 space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">
-                      Dirección *
-                    </label>
+                    <label className="block text-sm font-medium text-gray-700">Dirección *</label>
                     <div className="relative">
-                      <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                      <svg
+                        className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                        />
                       </svg>
                       <input
                         type="text"
@@ -1076,8 +1308,18 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                         Nombre completo *
                       </label>
                       <div className="relative">
-                        <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        <svg
+                          className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                          />
                         </svg>
                         <input
                           type="text"
@@ -1113,8 +1355,18 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                         Número de documento *
                       </label>
                       <div className="relative">
-                        <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        <svg
+                          className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                          />
                         </svg>
                         <input
                           type="text"
@@ -1148,8 +1400,18 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                         Número RUT (opcional)
                       </label>
                       <div className="relative">
-                        <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        <svg
+                          className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                          />
                         </svg>
                         <input
                           type="text"
@@ -1177,8 +1439,18 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                         Razón social *
                       </label>
                       <div className="relative">
-                        <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                        <svg
+                          className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                          />
                         </svg>
                         <input
                           type="text"
@@ -1193,12 +1465,20 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                     </div>
 
                     <div className="space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        NIT *
-                      </label>
+                      <label className="block text-sm font-medium text-gray-700">NIT *</label>
                       <div className="relative">
-                        <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        <svg
+                          className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                          />
                         </svg>
                         <input
                           type="text"
@@ -1234,8 +1514,18 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                         Nombre del representante legal *
                       </label>
                       <div className="relative">
-                        <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        <svg
+                          className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                          />
                         </svg>
                         <input
                           type="text"
@@ -1254,8 +1544,18 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                         Cédula del representante legal *
                       </label>
                       <div className="relative">
-                        <svg className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        <svg
+                          className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                          />
                         </svg>
                         <input
                           type="text"
@@ -1275,27 +1575,47 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
               {/* Consentimientos Legales */}
               <div className="space-y-4 pt-6 border-t border-gray-200">
                 <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-                  <svg className="h-4 w-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  <svg
+                    className="h-4 w-4 text-blue-600"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                    />
                   </svg>
                   Consentimientos y Políticas
                 </h4>
-                
+
                 <div className="space-y-3">
                   <div className="flex items-start">
                     <input
                       type="checkbox"
                       id="acceptDataPolicy"
                       checked={formData.acceptDataPolicy}
-                      onChange={(e) => setFormData(prev => ({ ...prev, acceptDataPolicy: e.target.checked }))}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, acceptDataPolicy: e.target.checked }))
+                      }
                       className="mt-1 mr-3"
                     />
-                    <label htmlFor="acceptDataPolicy" className="text-sm text-gray-700 leading-relaxed">
-                      He leído y acepto la{' '}
-                      <a href="/politica-datos-personales" target="_blank" className="text-blue-600 hover:text-blue-700 underline font-medium">
+                    <label
+                      htmlFor="acceptDataPolicy"
+                      className="text-sm text-gray-700 leading-relaxed"
+                    >
+                      He leído y acepto la{" "}
+                      <a
+                        href="/politica-datos-personales"
+                        target="_blank"
+                        className="text-blue-600 hover:text-blue-700 underline font-medium"
+                      >
                         Política de Tratamiento de Datos Personales
-                      </a>
-                      {' '}y autorizo a Amaxoft a recolectar, almacenar, usar, circular y tratar mis datos personales conforme a la Ley 1581 de 2012 de Colombia. *
+                      </a>{" "}
+                      y autorizo a Amaxoft a recolectar, almacenar, usar, circular y tratar mis
+                      datos personales conforme a la Ley 1581 de 2012 de Colombia. *
                     </label>
                   </div>
 
@@ -1304,15 +1624,21 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                       type="checkbox"
                       id="acceptTerms"
                       checked={formData.acceptTerms}
-                      onChange={(e) => setFormData(prev => ({ ...prev, acceptTerms: e.target.checked }))}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, acceptTerms: e.target.checked }))
+                      }
                       className="mt-1 mr-3"
                     />
                     <label htmlFor="acceptTerms" className="text-sm text-gray-700 leading-relaxed">
-                      He leído y acepto los{' '}
-                      <a href="/terminos-condiciones" target="_blank" className="text-blue-600 hover:text-blue-700 underline font-medium">
+                      He leído y acepto los{" "}
+                      <a
+                        href="/terminos-condiciones"
+                        target="_blank"
+                        className="text-blue-600 hover:text-blue-700 underline font-medium"
+                      >
                         Términos y Condiciones
-                      </a>
-                      {' '}de uso de la plataforma. *
+                      </a>{" "}
+                      de uso de la plataforma. *
                     </label>
                   </div>
 
@@ -1321,23 +1647,45 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
                       type="checkbox"
                       id="acceptMarketing"
                       checked={formData.acceptMarketing}
-                      onChange={(e) => setFormData(prev => ({ ...prev, acceptMarketing: e.target.checked }))}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, acceptMarketing: e.target.checked }))
+                      }
                       className="mt-1 mr-3"
                     />
-                    <label htmlFor="acceptMarketing" className="text-sm text-gray-600 leading-relaxed">
-                      Deseo recibir comunicaciones comerciales, promociones y novedades de Amaxoft (Opcional)
+                    <label
+                      htmlFor="acceptMarketing"
+                      className="text-sm text-gray-600 leading-relaxed"
+                    >
+                      Deseo recibir comunicaciones comerciales, promociones y novedades de Amaxoft
+                      (Opcional)
                     </label>
                   </div>
                 </div>
 
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                   <div className="flex items-start">
-                    <svg className="h-4 w-4 text-blue-600 mt-0.5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    <svg
+                      className="h-4 w-4 text-blue-600 mt-0.5 mr-2 flex-shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                      />
                     </svg>
                     <div className="text-xs text-gray-600 leading-relaxed">
-                      <strong>Protección de datos:</strong> Tus datos personales serán tratados conforme a la Ley 1581 de 2012. Tienes derecho a conocer, actualizar, rectificar y suprimir tu información. Para ejercer estos derechos, contáctanos en{' '}
-                      <a href="mailto:datospersonales@amaxoft.com" className="text-blue-600 hover:text-blue-700 underline font-medium">
+                      <strong>Protección de datos:</strong> Tus datos personales serán tratados
+                      conforme a la Ley 1581 de 2012. Tienes derecho a conocer, actualizar,
+                      rectificar y suprimir tu información. Para ejercer estos derechos, contáctanos
+                      en{" "}
+                      <a
+                        href="mailto:datospersonales@amaxoft.com"
+                        className="text-blue-600 hover:text-blue-700 underline font-medium"
+                      >
                         datospersonales@amaxoft.com
                       </a>
                     </div>

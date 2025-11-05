@@ -33,7 +33,14 @@ export interface Product {
   name: string;
   description: string;
   basePrice: number;
-  category: 'contable' | 'pos-restaurante' | 'gestion-adm' | 'pos-almacen' | 'pos-hostal' | 'pos-comandero' | string;
+  category:
+    | "contable"
+    | "pos-restaurante"
+    | "gestion-adm"
+    | "pos-almacen"
+    | "pos-hostal"
+    | "pos-comandero"
+    | string;
   features: string[];
   isActive: boolean;
   image: string;
@@ -79,7 +86,7 @@ export interface Quotation {
   contractPlanId: string;
   products: QuotationItem[];
   pricing: QuotationPricing;
-  status: 'pending' | 'sent' | 'viewed' | 'contacted' | 'accepted' | 'rejected';
+  status: "pending" | "sent" | "viewed" | "contacted" | "accepted" | "rejected";
   validity: Date; // Fecha de vencimiento (30 días)
   createdAt: Date;
   updatedAt: Date;
@@ -104,7 +111,7 @@ export interface ServiceItem {
   name: string;
   description: string;
   price: number;
-  pricingType: 'FIXED' | 'PER_HOUR' | 'PER_MONTH' | 'PER_MODULE';
+  pricingType: "FIXED" | "PER_HOUR" | "PER_MONTH" | "PER_MODULE";
   quantity?: number; // Para servicios con cantidades (horas, etc)
   minQuantity?: number;
   maxQuantity?: number;
@@ -123,7 +130,7 @@ export interface ServiceCategory {
 // Estados del modal de cotización
 export interface QuotationModalState {
   isOpen: boolean;
-  activeTab: 'membership' | 'contract' | 'products' | 'services' | 'quotation';
+  activeTab: "membership" | "contract" | "products" | "services" | "quotation";
   selectedMembership: MembershipPlan | null;
   selectedContractPlan: ContractPlan | null;
   selectedProducts: Product[];

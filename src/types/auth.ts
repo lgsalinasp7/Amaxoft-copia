@@ -15,60 +15,60 @@ export interface Profile {
   id: string;
   userId: string;
   userType: UserType;
-  
+
   // Datos comunes
   email: string;
   phone: string;
   address: string;
   city: string;
   department: string;
-  
+
   // Datos persona natural
   fullName?: string;
   documentType?: DocumentType;
   documentNumber?: string;
   taxRegime?: TaxRegime;
   rutNumber?: string;
-  
+
   // Datos persona jurídica
   companyName?: string;
   nit?: string;
   companyTaxRegime?: CompanyTaxRegime;
   legalRepresentativeName?: string;
   legalRepresentativeDocument?: string;
-  
+
   createdAt: Date;
   updatedAt: Date;
 }
 
 export enum UserRole {
-  USER = 'USER',
-  ADVISOR = 'ADVISOR',
-  ADMIN = 'ADMIN',
-  SUPERADMIN = 'SUPERADMIN'
+  USER = "USER",
+  ADVISOR = "ADVISOR",
+  ADMIN = "ADMIN",
+  SUPERADMIN = "SUPERADMIN",
 }
 
 export enum UserType {
-  NATURAL = 'NATURAL',
-  JURIDICA = 'JURIDICA'
+  NATURAL = "NATURAL",
+  JURIDICA = "JURIDICA",
 }
 
 export enum DocumentType {
-  CEDULA_CIUDADANIA = 'CEDULA_CIUDADANIA',
-  CEDULA_EXTRANJERIA = 'CEDULA_EXTRANJERIA',
-  PASAPORTE = 'PASAPORTE',
-  NIT = 'NIT'
+  CEDULA_CIUDADANIA = "CEDULA_CIUDADANIA",
+  CEDULA_EXTRANJERIA = "CEDULA_EXTRANJERIA",
+  PASAPORTE = "PASAPORTE",
+  NIT = "NIT",
 }
 
 export enum TaxRegime {
-  SIMPLIFICADO = 'SIMPLIFICADO',
-  COMUN = 'COMUN'
+  SIMPLIFICADO = "SIMPLIFICADO",
+  COMUN = "COMUN",
 }
 
 export enum CompanyTaxRegime {
-  RESPONSABLE_IVA = 'RESPONSABLE_IVA',
-  NO_RESPONSABLE_IVA = 'NO_RESPONSABLE_IVA',
-  GRAN_CONTRIBUYENTE = 'GRAN_CONTRIBUYENTE'
+  RESPONSABLE_IVA = "RESPONSABLE_IVA",
+  NO_RESPONSABLE_IVA = "NO_RESPONSABLE_IVA",
+  GRAN_CONTRIBUYENTE = "GRAN_CONTRIBUYENTE",
 }
 
 export interface AuthUser {

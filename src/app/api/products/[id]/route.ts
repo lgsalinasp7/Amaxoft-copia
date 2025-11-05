@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { z } from 'zod';
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { z } from "zod";
 
 const productIdSchema = z.object({
-  id: z.string().min(1)
+  id: z.string().min(1),
 });
 
 const productUpdateSchema = z.object({
@@ -63,26 +63,23 @@ const productUpdateSchema = z.object({
  *       500:
  *         description: Error interno del servidor
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const resolvedParams = await params;
     const validation = productIdSchema.safeParse(resolvedParams);
-    
+
     if (!validation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'ID de producto inválido'
+          error: "ID de producto inválido",
         },
         { status: 400 }
       );
     }
-    
+
     const { id } = validation.data;
-    
+
     const product = await prisma.product.findUnique({
       where: { id },
       include: {
@@ -90,8 +87,8 @@ export async function GET(
           select: {
             id: true,
             name: true,
-            description: true
-          }
+            description: true,
+          },
         },
         reviews: {
           where: { isActive: true },
@@ -99,21 +96,21 @@ export async function GET(
             user: {
               select: {
                 name: true,
-                profilePhoto: true
-              }
-            }
+                profilePhoto: true,
+              },
+            },
           },
-          orderBy: { createdAt: 'desc' },
-          take: 10
-        }
-      }
+          orderBy: { createdAt: "desc" },
+          take: 10,
+        },
+      },
     });
-    
+
     if (!product || !product.isActive) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Producto no encontrado'
+          error: "Producto no encontrado",
         },
         { status: 404 }
       );
@@ -121,16 +118,15 @@ export async function GET(
 
     return NextResponse.json({
       success: true,
-      data: product
+      data: product,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/products/[id]:', error);
+    console.error("Error en GET /api/products/[id]:", error);
     return NextResponse.json(
-      { 
-        success: false, 
-        error: 'Error al obtener producto',
-        details: error instanceof Error ? error.message : 'Unknown error'
+      {
+        success: false,
+        error: "Error al obtener producto",
+        details: error instanceof Error ? error.message : "Unknown error",
       },
       { status: 500 }
     );
@@ -180,62 +176,59 @@ export async function GET(
  *       500:
  *         description: Error interno del servidor
  */
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const resolvedParams = await params;
     const validation = productIdSchema.safeParse(resolvedParams);
-    
+
     if (!validation.success) {
       return NextResponse.json(
-        { success: false, error: 'ID de producto inválido' },
+        { success: false, error: "ID de producto inválido" },
         { status: 400 }
       );
     }
-    
+
     const { id } = validation.data;
     const body = await request.json();
     const dataValidation = productUpdateSchema.safeParse(body);
-    
+
     if (!dataValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos inválidos',
-          details: dataValidation.error.issues
+          error: "Datos inválidos",
+          details: dataValidation.error.issues,
         },
         { status: 400 }
       );
     }
-    
+
     // Verificar que existe
     const exists = await prisma.product.findUnique({
-      where: { id }
+      where: { id },
     });
-    
+
     if (!exists) {
       return NextResponse.json(
-        { success: false, error: 'Producto no encontrado' },
+        { success: false, error: "Producto no encontrado" },
         { status: 404 }
       );
     }
-    
+
     // Si se está cambiando la categoría, verificar que existe
     if (dataValidation.data.categoryId) {
       const category = await prisma.category.findUnique({
-        where: { id: dataValidation.data.categoryId }
+        where: { id: dataValidation.data.categoryId },
       });
-      
+
       if (!category) {
         return NextResponse.json(
-          { success: false, error: 'Categoría no encontrada' },
+          { success: false, error: "Categoría no encontrada" },
           { status: 404 }
         );
       }
     }
-    
+
     const product = await prisma.product.update({
       where: { id },
       data: dataValidation.data,
@@ -243,24 +236,23 @@ export async function PUT(
         category: {
           select: {
             id: true,
-            name: true
-          }
-        }
-      }
+            name: true,
+          },
+        },
+      },
     });
 
     return NextResponse.json({
       success: true,
-      data: product
+      data: product,
     });
-
   } catch (error) {
-    console.error('Error en PUT /api/products/[id]:', error);
+    console.error("Error en PUT /api/products/[id]:", error);
     return NextResponse.json(
-      { 
-        success: false, 
-        error: 'Error al actualizar producto',
-        details: error instanceof Error ? error.message : 'Unknown error'
+      {
+        success: false,
+        error: "Error al actualizar producto",
+        details: error instanceof Error ? error.message : "Unknown error",
       },
       { status: 500 }
     );
@@ -298,49 +290,47 @@ export async function DELETE(
   try {
     const resolvedParams = await params;
     const validation = productIdSchema.safeParse(resolvedParams);
-    
+
     if (!validation.success) {
       return NextResponse.json(
-        { success: false, error: 'ID de producto inválido' },
+        { success: false, error: "ID de producto inválido" },
         { status: 400 }
       );
     }
-    
+
     const { id } = validation.data;
-    
+
     // Verificar que existe
     const exists = await prisma.product.findUnique({
-      where: { id }
+      where: { id },
     });
-    
+
     if (!exists) {
       return NextResponse.json(
-        { success: false, error: 'Producto no encontrado' },
+        { success: false, error: "Producto no encontrado" },
         { status: 404 }
       );
     }
-    
+
     // Soft delete (marcar como inactivo)
     await prisma.product.update({
       where: { id },
-      data: { isActive: false }
+      data: { isActive: false },
     });
 
     return NextResponse.json({
       success: true,
-      message: 'Producto eliminado exitosamente'
+      message: "Producto eliminado exitosamente",
     });
-
   } catch (error) {
-    console.error('Error en DELETE /api/products/[id]:', error);
+    console.error("Error en DELETE /api/products/[id]:", error);
     return NextResponse.json(
-      { 
-        success: false, 
-        error: 'Error al eliminar producto',
-        details: error instanceof Error ? error.message : 'Unknown error'
+      {
+        success: false,
+        error: "Error al eliminar producto",
+        details: error instanceof Error ? error.message : "Unknown error",
       },
       { status: 500 }
     );
   }
 }
-

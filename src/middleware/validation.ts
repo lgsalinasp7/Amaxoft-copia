@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { ZodSchema, ZodError } from 'zod';
-import { handleApiError } from '@/lib/error-handler';
+import { NextRequest, NextResponse } from "next/server";
+import { ZodSchema, ZodError } from "zod";
+import { handleApiError } from "@/lib/error-handler";
 
 export interface ValidationError {
   field: string;
@@ -24,29 +24,26 @@ export class ValidationMiddleware {
     return ValidationMiddleware.instance;
   }
 
-  async validateBody<T>(
-    request: NextRequest,
-    schema: ZodSchema<T>
-  ): Promise<ValidationResult> {
+  async validateBody<T>(request: NextRequest, schema: ZodSchema<T>): Promise<ValidationResult> {
     try {
       const body = await request.json();
       const validatedData = schema.parse(body);
-      
+
       return {
         success: true,
-        data: validatedData
+        data: validatedData,
       };
     } catch (error) {
       if (error instanceof ZodError) {
-        const errors: ValidationError[] = error.issues.map(err => ({
-          field: err.path.join('.'),
+        const errors: ValidationError[] = error.issues.map((err) => ({
+          field: err.path.join("."),
           message: err.message,
-          code: err.code
+          code: err.code,
         }));
 
         return {
           success: false,
-          errors
+          errors,
         };
       }
 
@@ -54,132 +51,134 @@ export class ValidationMiddleware {
       if (error instanceof SyntaxError) {
         return {
           success: false,
-          errors: [{
-            field: 'body',
-            message: 'Formato JSON inválido',
-            code: 'invalid_json'
-          }]
+          errors: [
+            {
+              field: "body",
+              message: "Formato JSON inválido",
+              code: "invalid_json",
+            },
+          ],
         };
       }
 
       return {
         success: false,
-        errors: [{
-          field: 'body',
-          message: 'Error al procesar el cuerpo de la petición',
-          code: 'parse_error'
-        }]
+        errors: [
+          {
+            field: "body",
+            message: "Error al procesar el cuerpo de la petición",
+            code: "parse_error",
+          },
+        ],
       };
     }
   }
 
-  async validateQuery<T>(
-    request: NextRequest,
-    schema: ZodSchema<T>
-  ): Promise<ValidationResult> {
+  async validateQuery<T>(request: NextRequest, schema: ZodSchema<T>): Promise<ValidationResult> {
     try {
       const url = new URL(request.url);
       const queryParams = Object.fromEntries(url.searchParams);
-      
+
       const validatedData = schema.parse(queryParams);
-      
+
       return {
         success: true,
-        data: validatedData
+        data: validatedData,
       };
     } catch (error) {
       if (error instanceof ZodError) {
-        const errors: ValidationError[] = error.issues.map(err => ({
-          field: err.path.join('.'),
+        const errors: ValidationError[] = error.issues.map((err) => ({
+          field: err.path.join("."),
           message: err.message,
-          code: err.code
+          code: err.code,
         }));
 
         return {
           success: false,
-          errors
+          errors,
         };
       }
 
       return {
         success: false,
-        errors: [{
-          field: 'query',
-          message: 'Invalid query parameters',
-          code: 'invalid_query'
-        }]
+        errors: [
+          {
+            field: "query",
+            message: "Invalid query parameters",
+            code: "invalid_query",
+          },
+        ],
       };
     }
   }
 
-  async validateParams<T>(
-    request: NextRequest,
-    schema: ZodSchema<T>
-  ): Promise<ValidationResult> {
+  async validateParams<T>(request: NextRequest, schema: ZodSchema<T>): Promise<ValidationResult> {
     try {
       const url = new URL(request.url);
-      const pathSegments = url.pathname.split('/');
-      
+      const pathSegments = url.pathname.split("/");
+
       // Extraer parámetros de la URL (ej: /api/users/[id] -> { id: "123" })
       const params: Record<string, string> = {};
-      const pathParts = url.pathname.split('/');
-      
+      const pathParts = url.pathname.split("/");
+
       // Buscar patrones como [id], [userId], etc.
       for (let i = 0; i < pathParts.length; i++) {
         const part = pathParts[i];
-        if (part.startsWith('[') && part.endsWith(']')) {
+        if (part.startsWith("[") && part.endsWith("]")) {
           const paramName = part.slice(1, -1);
           if (pathSegments[i]) {
             params[paramName] = pathSegments[i];
           }
         }
       }
-      
+
       const validatedData = schema.parse(params);
-      
+
       return {
         success: true,
-        data: validatedData
+        data: validatedData,
       };
     } catch (error) {
       if (error instanceof ZodError) {
-        const errors: ValidationError[] = error.issues.map(err => ({
-          field: err.path.join('.'),
+        const errors: ValidationError[] = error.issues.map((err) => ({
+          field: err.path.join("."),
           message: err.message,
-          code: err.code
+          code: err.code,
         }));
 
         return {
           success: false,
-          errors
+          errors,
         };
       }
 
       return {
         success: false,
-        errors: [{
-          field: 'params',
-          message: 'Invalid URL parameters',
-          code: 'invalid_params'
-        }]
+        errors: [
+          {
+            field: "params",
+            message: "Invalid URL parameters",
+            code: "invalid_params",
+          },
+        ],
       };
     }
   }
 
   createValidationErrorResponse(errors: ValidationError[]): NextResponse {
     // Usar el error handler centralizado para mantener consistencia
-    const zodError = new ZodError(errors.map(err => ({
-      code: err.code as any,
-      path: err.field.split('.'),
-      message: err.message,
-    })));
+    const zodError = new ZodError(
+      errors.map((err) => ({
+        code: err.code as any,
+        path: err.field.split("."),
+        message: err.message,
+      }))
+    );
     return handleApiError(zodError);
   }
 
   createInvalidJSONResponse(): NextResponse {
-    return handleApiError(
-      new Error('Formato JSON inválido')
-    );
+    return handleApiError(new Error("Formato JSON inválido"));
   }
 }
 
@@ -195,13 +194,13 @@ export async function validateBody<T>(
     const response = validationMiddleware.createValidationErrorResponse(result.errors!);
     return {
       success: false,
-      response
+      response,
     };
   }
 
   return {
     success: true,
-    data: result.data
+    data: result.data,
   };
 }
 
@@ -217,13 +216,13 @@ export async function validateQuery<T>(
     const response = validationMiddleware.createValidationErrorResponse(result.errors!);
     return {
       success: false,
-      response
+      response,
     };
   }
 
   return {
     success: true,
-    data: result.data
+    data: result.data,
   };
 }
 
@@ -239,13 +238,13 @@ export async function validateParams<T>(
     const response = validationMiddleware.createValidationErrorResponse(result.errors!);
     return {
       success: false,
-      response
+      response,
     };
   }
 
   return {
     success: true,
-    data: result.data
+    data: result.data,
   };
 }
 

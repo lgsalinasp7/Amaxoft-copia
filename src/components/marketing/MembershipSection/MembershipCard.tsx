@@ -3,7 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle } from "lucide-react";
 
 interface MembershipCardProps {
   id: string;
@@ -45,7 +45,7 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
   popular = false,
   color,
   bgGradient,
-  onClick
+  onClick,
 }) => {
   return (
     <motion.div
@@ -73,13 +73,16 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
       )}
 
       {/* Tarjeta principal - Clickable */}
-      <div 
+      <div
         onClick={onClick}
         className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 pt-[105px] pb-4 px-12 flex flex-col h-[460px] relative z-10 border-[3px] border-slate-300 group-hover:border-amaxoft-blue/70 cursor-pointer"
       >
         {/* Icono */}
         <div className="absolute top-[-35px] left-1/2 transform -translate-x-1/2 z-20">
-          <div className="border-2 shadow-lg group-hover:shadow-xl transition-shadow duration-300 relative" style={{ borderColor: color }}>
+          <div
+            className="border-2 shadow-lg group-hover:shadow-xl transition-shadow duration-300 relative"
+            style={{ borderColor: color }}
+          >
             <div className="relative h-28 w-56 overflow-hidden">
               <Image
                 src={iconImage}
@@ -95,13 +98,30 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
 
         {/* Logo específico de la membresía */}
         <div className="flex items-center justify-center mb-1 -mt-4">
-          <div 
-            className="rounded-2xl flex items-center justify-center shadow-lg w-14 h-14 bg-white/90"
-          >
-            {title === 'PRO' || title.includes('PRO') ? (
-              <Image src="/optimized/estrella_sm.webp" alt="Icono Pro" width={56} height={56} className="w-14 h-14 object-contain" style={{ width: 'auto', height: 'auto' }} />
-            ) : title === 'PLUS' || title.includes('PLUS') ? (
-              <Image src="/optimized/diamondPlus_sm.webp" alt="Icono Plus" width={56} height={56} className="w-14 h-14 object-contain" style={{ width: 'auto', height: 'auto', filter: 'brightness(0) saturate(100%) invert(52%) sepia(98%) saturate(3180%) hue-rotate(197deg) brightness(98%) contrast(93%)' }} />
+          <div className="rounded-2xl flex items-center justify-center shadow-lg w-14 h-14 bg-white/90">
+            {title === "PRO" || title.includes("PRO") ? (
+              <Image
+                src="/optimized/estrella_sm.webp"
+                alt="Icono Pro"
+                width={56}
+                height={56}
+                className="w-14 h-14 object-contain"
+                style={{ width: "auto", height: "auto" }}
+              />
+            ) : title === "PLUS" || title.includes("PLUS") ? (
+              <Image
+                src="/optimized/diamondPlus_sm.webp"
+                alt="Icono Plus"
+                width={56}
+                height={56}
+                className="w-14 h-14 object-contain"
+                style={{
+                  width: "auto",
+                  height: "auto",
+                  filter:
+                    "brightness(0) saturate(100%) invert(52%) sepia(98%) saturate(3180%) hue-rotate(197deg) brightness(98%) contrast(93%)",
+                }}
+              />
             ) : (
               <CheckCircle className="w-8 h-8" style={{ color: color }} />
             )}
@@ -115,14 +135,9 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
 
         {/* Precio */}
         <div className="text-center mb-3">
-          <span className={`text-2xl font-bold ${textColor}`}>
-            {price}
-          </span>
-          <span className="text-slate-600 text-sm ml-2">
-            {period}
-          </span>
+          <span className={`text-2xl font-bold ${textColor}`}>{price}</span>
+          <span className="text-slate-600 text-sm ml-2">{period}</span>
         </div>
-
 
         {/* Características */}
         <ul className="space-y-1.5 mb-0 flex-grow">
@@ -136,7 +151,9 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
 
         {/* Botón integrado en la tarjeta - Posicionado para que la mitad quede fuera */}
         <div className="mt-auto -mb-9">
-          <div className={`w-full py-3 rounded-lg text-white font-semibold text-base transition-colors duration-300 shadow-lg hover:shadow-xl ${buttonColor} text-center`}>
+          <div
+            className={`w-full py-3 rounded-lg text-white font-semibold text-base transition-colors duration-300 shadow-lg hover:shadow-xl ${buttonColor} text-center`}
+          >
             {buttonText}
           </div>
         </div>

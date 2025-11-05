@@ -1,21 +1,21 @@
-import React from 'react';
-import { Document, Page, Text, View, Image, StyleSheet } from '@react-pdf/renderer';
+import React from "react";
+import { Document, Page, Text, View, Image, StyleSheet } from "@react-pdf/renderer";
 
 // Estilos para el PDF
 const styles = StyleSheet.create({
   page: {
-    flexDirection: 'column',
-    backgroundColor: '#ffffff',
+    flexDirection: "column",
+    backgroundColor: "#ffffff",
     padding: 30,
-    fontFamily: 'Helvetica',
+    fontFamily: "Helvetica",
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginBottom: 30,
     paddingBottom: 20,
     borderBottomWidth: 2,
-    borderBottomColor: '#dc2626',
+    borderBottomColor: "#dc2626",
   },
   logo: {
     width: 80,
@@ -27,30 +27,30 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontWeight: 'bold',
-    color: '#dc2626',
+    fontWeight: "bold",
+    color: "#dc2626",
     marginBottom: 5,
   },
   subtitle: {
     fontSize: 14,
-    color: '#666666',
+    color: "#666666",
   },
   section: {
     marginBottom: 25,
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: 'bold',
-    color: '#dc2626',
+    fontWeight: "bold",
+    color: "#dc2626",
     marginBottom: 15,
-    backgroundColor: '#fef2f2',
+    backgroundColor: "#fef2f2",
     padding: 10,
     borderRadius: 5,
   },
   text: {
     fontSize: 12,
     lineHeight: 1.6,
-    color: '#333333',
+    color: "#333333",
     marginBottom: 10,
   },
   featureList: {
@@ -59,38 +59,38 @@ const styles = StyleSheet.create({
   featureItem: {
     fontSize: 12,
     lineHeight: 1.5,
-    color: '#333333',
+    color: "#333333",
     marginBottom: 8,
   },
   highlight: {
-    backgroundColor: '#fef2f2',
+    backgroundColor: "#fef2f2",
     padding: 15,
     borderRadius: 5,
     marginVertical: 10,
   },
   highlightText: {
     fontSize: 12,
-    fontWeight: 'bold',
-    color: '#dc2626',
+    fontWeight: "bold",
+    color: "#dc2626",
   },
   footer: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 30,
     left: 30,
     right: 30,
-    textAlign: 'center',
+    textAlign: "center",
     fontSize: 10,
-    color: '#666666',
+    color: "#666666",
     borderTopWidth: 1,
-    borderTopColor: '#cccccc',
+    borderTopColor: "#cccccc",
     paddingTop: 10,
   },
   pageNumber: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 20,
     right: 30,
     fontSize: 10,
-    color: '#666666',
+    color: "#666666",
   },
 });
 
@@ -110,16 +110,16 @@ export const POSAlmacenPDF: React.FC = () => {
 
         <View style={styles.section}>
           <Text style={styles.text}>
-            Optimice las ventas de su almacén o tienda con nuestro sistema POS especializado. 
-            Diseñado para maximizar la eficiencia operativa, controlar inventarios en tiempo real 
-            y brindar una experiencia excepcional a sus clientes.
+            Optimice las ventas de su almacén o tienda con nuestro sistema POS especializado.
+            Diseñado para maximizar la eficiencia operativa, controlar inventarios en tiempo real y
+            brindar una experiencia excepcional a sus clientes.
           </Text>
         </View>
 
         <View style={styles.highlight}>
           <Text style={styles.highlightText}>
-            ¿Por qué elegir POS Almacén? Aumente sus ventas, controle su inventario y 
-            mejore la experiencia del cliente con nuestra solución integral.
+            ¿Por qué elegir POS Almacén? Aumente sus ventas, controle su inventario y mejore la
+            experiencia del cliente con nuestra solución integral.
           </Text>
         </View>
 
@@ -153,36 +153,36 @@ export const POSAlmacenPDF: React.FC = () => {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>1. Punto de Venta Intuitivo</Text>
           <Text style={styles.text}>
-            Interfaz diseñada para la rapidez y facilidad de uso. Búsqueda rápida de productos, 
-            cálculo automático de impuestos, múltiples formas de pago y generación instantánea 
-            de facturas. Optimizado para operaciones de alta velocidad.
+            Interfaz diseñada para la rapidez y facilidad de uso. Búsqueda rápida de productos,
+            cálculo automático de impuestos, múltiples formas de pago y generación instantánea de
+            facturas. Optimizado para operaciones de alta velocidad.
           </Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>2. Control de Inventario Avanzado</Text>
           <Text style={styles.text}>
-            Gestión completa del inventario con alertas de stock bajo, control de lotes, 
-            fechas de vencimiento, traslados entre bodegas y reportes de rotación. 
-            Sincronización automática con las ventas en tiempo real.
+            Gestión completa del inventario con alertas de stock bajo, control de lotes, fechas de
+            vencimiento, traslados entre bodegas y reportes de rotación. Sincronización automática
+            con las ventas en tiempo real.
           </Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>3. Sistema de Códigos de Barras</Text>
           <Text style={styles.text}>
-            Lectura rápida y precisa de códigos de barras con lectores compatibles. 
-            Búsqueda por código, nombre o categoría. Generación automática de códigos 
-            para productos sin código de barras.
+            Lectura rápida y precisa de códigos de barras con lectores compatibles. Búsqueda por
+            código, nombre o categoría. Generación automática de códigos para productos sin código
+            de barras.
           </Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>4. Promociones y Descuentos</Text>
           <Text style={styles.text}>
-            Sistema flexible de promociones: descuentos por cantidad, porcentaje, 
-            productos combinados, clientes frecuentes y fechas especiales. 
-            Aplicación automática según reglas predefinidas.
+            Sistema flexible de promociones: descuentos por cantidad, porcentaje, productos
+            combinados, clientes frecuentes y fechas especiales. Aplicación automática según reglas
+            predefinidas.
           </Text>
         </View>
 
@@ -202,43 +202,42 @@ export const POSAlmacenPDF: React.FC = () => {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>1. Programa de Clientes Frecuentes</Text>
           <Text style={styles.text}>
-            Sistema de fidelización con puntos, descuentos automáticos y seguimiento 
-            de compras. Historial completo de compras, preferencias y datos de contacto. 
-            Campañas de marketing dirigidas y personalizadas.
+            Sistema de fidelización con puntos, descuentos automáticos y seguimiento de compras.
+            Historial completo de compras, preferencias y datos de contacto. Campañas de marketing
+            dirigidas y personalizadas.
           </Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>2. Reportes de Ventas</Text>
           <Text style={styles.text}>
-            Reportes detallados de ventas por período, vendedor, producto y cliente. 
-            Análisis de tendencias, productos más vendidos, horarios pico y 
-            rendimiento por categorías. Exportación a Excel y PDF.
+            Reportes detallados de ventas por período, vendedor, producto y cliente. Análisis de
+            tendencias, productos más vendidos, horarios pico y rendimiento por categorías.
+            Exportación a Excel y PDF.
           </Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>3. Gestión de Proveedores</Text>
           <Text style={styles.text}>
-            Control completo de proveedores con historial de compras, términos de pago, 
-            contactos y evaluación de rendimiento. Órdenes de compra automáticas 
-            basadas en stock mínimo.
+            Control completo de proveedores con historial de compras, términos de pago, contactos y
+            evaluación de rendimiento. Órdenes de compra automáticas basadas en stock mínimo.
           </Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>4. Control de Precios</Text>
           <Text style={styles.text}>
-            Gestión dinámica de precios con márgenes configurables, precios por cliente, 
-            descuentos por volumen y actualizaciones masivas. Control de costos 
-            y análisis de rentabilidad por producto.
+            Gestión dinámica de precios con márgenes configurables, precios por cliente, descuentos
+            por volumen y actualizaciones masivas. Control de costos y análisis de rentabilidad por
+            producto.
           </Text>
         </View>
 
         <View style={styles.highlight}>
           <Text style={styles.highlightText}>
-            Beneficio: Reducción del 40% en tiempo de procesamiento de ventas y 
-            aumento del 25% en la satisfacción del cliente.
+            Beneficio: Reducción del 40% en tiempo de procesamiento de ventas y aumento del 25% en
+            la satisfacción del cliente.
           </Text>
         </View>
 
@@ -257,12 +256,14 @@ export const POSAlmacenPDF: React.FC = () => {
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Integración con Sistemas AMAXOFT</Text>
-          <Text style={styles.text}>
-            Integración nativa con todos los módulos AMAXOFT:
-          </Text>
+          <Text style={styles.text}>Integración nativa con todos los módulos AMAXOFT:</Text>
           <View style={styles.featureList}>
-            <Text style={styles.featureItem}>• Amaxoft Contable Web - Contabilización automática</Text>
-            <Text style={styles.featureItem}>• ADM Gestión Empresarial - Sincronización de datos</Text>
+            <Text style={styles.featureItem}>
+              • Amaxoft Contable Web - Contabilización automática
+            </Text>
+            <Text style={styles.featureItem}>
+              • ADM Gestión Empresarial - Sincronización de datos
+            </Text>
             <Text style={styles.featureItem}>• POS Bar-Restaurante - Gestión unificada</Text>
             <Text style={styles.featureItem}>• POS Hostal - Control integral</Text>
           </View>
@@ -270,9 +271,7 @@ export const POSAlmacenPDF: React.FC = () => {
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Hardware Compatible</Text>
-          <Text style={styles.text}>
-            Compatible con una amplia gama de hardware:
-          </Text>
+          <Text style={styles.text}>Compatible con una amplia gama de hardware:</Text>
           <View style={styles.featureList}>
             <Text style={styles.featureItem}>• Lectores de códigos de barras USB y Bluetooth</Text>
             <Text style={styles.featureItem}>• Impresoras térmicas de recibos</Text>
@@ -285,18 +284,18 @@ export const POSAlmacenPDF: React.FC = () => {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Soporte Técnico</Text>
           <Text style={styles.text}>
-            Soporte técnico especializado con respuesta rápida y soluciones efectivas. 
-            Capacitación del personal incluida con seguimiento continuo. 
-            Actualizaciones automáticas y mejoras constantes.
+            Soporte técnico especializado con respuesta rápida y soluciones efectivas. Capacitación
+            del personal incluida con seguimiento continuo. Actualizaciones automáticas y mejoras
+            constantes.
           </Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Implementación Rápida</Text>
           <Text style={styles.text}>
-            Implementación en 1-2 semanas con migración de datos existentes. 
-            Configuración personalizada según las necesidades específicas de su negocio. 
-            Capacitación intensiva del personal operativo.
+            Implementación en 1-2 semanas con migración de datos existentes. Configuración
+            personalizada según las necesidades específicas de su negocio. Capacitación intensiva
+            del personal operativo.
           </Text>
         </View>
 

@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
-import Image from 'next/image';
-import { Product } from '@/types/membership';
-import { useProducts } from '@/hooks/useProducts';
-import { useQuotationStore } from '@/stores/quotation-store';
+import React, { useState, useMemo, useEffect } from "react";
+import { motion } from "framer-motion";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import Image from "next/image";
+import { Product } from "@/types/membership";
+import { useProducts } from "@/hooks/useProducts";
+import { useQuotationStore } from "@/stores/quotation-store";
 
 interface ProductsTabProps {
   onContinue: () => void;
@@ -15,41 +15,45 @@ interface ProductsTabProps {
 
 export const ProductsTab: React.FC<ProductsTabProps> = ({
   onContinue,
-  selectedPlanColor = '#166099'
+  selectedPlanColor = "#166099",
 }) => {
   // Usar el store directamente
   const { selectedProducts, toggleProduct, selectedMembership } = useQuotationStore();
-  
+
   // Debug: Log cuando cambian los productos seleccionados
   useEffect(() => {
-    console.log('ProductsTab - selectedProducts changed:', selectedProducts);
-    console.log('ProductsTab - selectedMembership:', selectedMembership?.name);
+    console.log("ProductsTab - selectedProducts changed:", selectedProducts);
+    console.log("ProductsTab - selectedMembership:", selectedMembership?.name);
   }, [selectedProducts, selectedMembership]);
-  
+
   // ⭐ Cargar productos dinámicamente desde la API (MISMO HOOK que ProductsSection)
   const { products, isLoading, error } = useProducts();
-  
+
   // ⭐ Ordenamiento especial de productos
   const sortedProducts = useMemo(() => {
     return products.sort((a, b) => {
       // Prioridad 1: Gestión Empresarial ADM
-      if (a.name.toLowerCase().includes('gestión empresarial adm') || 
-          a.name.toLowerCase().includes('gestion empresarial adm')) {
+      if (
+        a.name.toLowerCase().includes("gestión empresarial adm") ||
+        a.name.toLowerCase().includes("gestion empresarial adm")
+      ) {
         return -1;
       }
-      if (b.name.toLowerCase().includes('gestión empresarial adm') || 
-          b.name.toLowerCase().includes('gestion empresarial adm')) {
+      if (
+        b.name.toLowerCase().includes("gestión empresarial adm") ||
+        b.name.toLowerCase().includes("gestion empresarial adm")
+      ) {
         return 1;
       }
-      
+
       // Prioridad 2: Amaxoft Contable Web
-      if (a.name.toLowerCase().includes('amaxoft contable web')) {
+      if (a.name.toLowerCase().includes("amaxoft contable web")) {
         return -1;
       }
-      if (b.name.toLowerCase().includes('amaxoft contable web')) {
+      if (b.name.toLowerCase().includes("amaxoft contable web")) {
         return 1;
       }
-      
+
       // Resto de productos en orden alfabético
       return a.name.localeCompare(b.name);
     });
@@ -64,7 +68,7 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
   const currentProducts = sortedProducts.slice(startIndex, endIndex);
 
   const formatPrice = (price: number) => {
-    return `$${price.toLocaleString('es-CO')}`;
+    return `$${price.toLocaleString("es-CO")}`;
   };
 
   const handlePageChange = (page: number) => {
@@ -98,85 +102,100 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
 
           {!isLoading && !error && sortedProducts.length > 0 && (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3 max-w-5xl mx-auto">
-            {currentProducts.map((product, index) => {
-              const isSelected = selectedProducts.some(p => p.id === product.id);
-              return (
-                <motion.div
-                  key={product.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.1 }}
-                  whileHover={{ scale: 1.02, y: -5 }}
-                  className={`relative group cursor-pointer transition-all duration-300 ${
-                    isSelected
-                      ? 'ring-offset-2'
-                      : 'hover:ring-offset-2'
-                  }`}
-                  style={isSelected ? {
-                    outline: `2px solid ${selectedPlanColor}`,
-                    outlineOffset: '2px'
-                  } : {}}
-                  onClick={() => toggleProduct(product)}
-                >
-                  <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 p-3 shadow-lg hover:shadow-xl transition-all duration-300 border-[3px] ${
-                    isSelected ? 'scale-105 border-amaxoft-blue' : 'border-slate-300'
-                  }`}>
-                    {/* Checkbox de selección */}
-                    <div className="absolute top-3 right-3 z-10">
-                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all duration-200 ${
-                        isSelected 
-                          ? 'border-white bg-white shadow-lg' 
-                          : 'border-white/50 bg-white/20'
-                      }`}>
-                        {isSelected && <Check className="w-3 h-3" style={{ color: selectedPlanColor }} />}
+              {currentProducts.map((product, index) => {
+                const isSelected = selectedProducts.some((p) => p.id === product.id);
+                return (
+                  <motion.div
+                    key={product.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: index * 0.1 }}
+                    whileHover={{ scale: 1.02, y: -5 }}
+                    className={`relative group cursor-pointer transition-all duration-300 ${
+                      isSelected ? "ring-offset-2" : "hover:ring-offset-2"
+                    }`}
+                    style={
+                      isSelected
+                        ? {
+                            outline: `2px solid ${selectedPlanColor}`,
+                            outlineOffset: "2px",
+                          }
+                        : {}
+                    }
+                    onClick={() => toggleProduct(product)}
+                  >
+                    <div
+                      className={`relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 p-3 shadow-lg hover:shadow-xl transition-all duration-300 border-[3px] ${
+                        isSelected ? "scale-105 border-amaxoft-blue" : "border-slate-300"
+                      }`}
+                    >
+                      {/* Checkbox de selección */}
+                      <div className="absolute top-3 right-3 z-10">
+                        <div
+                          className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all duration-200 ${
+                            isSelected
+                              ? "border-white bg-white shadow-lg"
+                              : "border-white/50 bg-white/20"
+                          }`}
+                        >
+                          {isSelected && (
+                            <Check className="w-3 h-3" style={{ color: selectedPlanColor }} />
+                          )}
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Imagen del producto */}
-                    <div className="flex justify-center mb-3">
-                      <div className="relative w-24 h-24 rounded-lg overflow-hidden shadow-lg group-hover:scale-110 transition-transform duration-300">
-                        <Image
-                          src={product.image}
-                          alt={product.name}
-                          fill
-                          className="object-cover"
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      {/* Imagen del producto */}
+                      <div className="flex justify-center mb-3">
+                        <div className="relative w-24 h-24 rounded-lg overflow-hidden shadow-lg group-hover:scale-110 transition-transform duration-300">
+                          <Image
+                            src={product.image}
+                            alt={product.name}
+                            fill
+                            className="object-cover"
+                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                          />
+                          {/* Overlay sutil para mejor contraste */}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
+                        </div>
+                      </div>
+
+                      {/* Contenido del producto */}
+                      <div className="text-center">
+                        <h4 className="text-base font-bold text-slate-800 mb-1 group-hover:text-slate-900 transition-colors">
+                          {product.name}
+                        </h4>
+                        <p className="text-slate-600 text-xs mb-2 leading-relaxed">
+                          {product.description}
+                        </p>
+
+                        {/* Precio */}
+                        <div className="flex items-center justify-center space-x-1">
+                          <span
+                            className={`text-lg font-bold ${
+                              product.color.includes("amaxoft-blue")
+                                ? "text-amaxoft-blue"
+                                : "text-amaxoft-red"
+                            }`}
+                          >
+                            {formatPrice(product.basePrice)}
+                          </span>
+                          <span className="text-slate-600 text-xs">COP/mes</span>
+                        </div>
+                      </div>
+
+                      {/* Efecto de overlay al seleccionar */}
+                      {isSelected && (
+                        <div
+                          className="absolute inset-0 rounded-2xl"
+                          style={{
+                            background: `linear-gradient(135deg, ${selectedPlanColor}20, ${selectedPlanColor}10)`,
+                          }}
                         />
-                        {/* Overlay sutil para mejor contraste */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
-                      </div>
+                      )}
                     </div>
-
-                    {/* Contenido del producto */}
-                    <div className="text-center">
-                      <h4 className="text-base font-bold text-slate-800 mb-1 group-hover:text-slate-900 transition-colors">
-                        {product.name}
-                      </h4>
-                      <p className="text-slate-600 text-xs mb-2 leading-relaxed">
-                        {product.description}
-                      </p>
-                      
-                      {/* Precio */}
-                      <div className="flex items-center justify-center space-x-1">
-                        <span className={`text-lg font-bold ${
-                          product.color.includes('amaxoft-blue') ? 'text-amaxoft-blue' : 'text-amaxoft-red'
-                        }`}>
-                          {formatPrice(product.basePrice)}
-                        </span>
-                        <span className="text-slate-600 text-xs">COP/mes</span>
-                      </div>
-                    </div>
-
-                    {/* Efecto de overlay al seleccionar */}
-                    {isSelected && (
-                      <div className="absolute inset-0 rounded-2xl" style={{ 
-                        background: `linear-gradient(135deg, ${selectedPlanColor}20, ${selectedPlanColor}10)` 
-                      }} />
-                    )}
-                  </div>
-                </motion.div>
-              );
-            })}
+                  </motion.div>
+                );
+              })}
             </div>
           )}
 
@@ -197,8 +216,8 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                     disabled={currentPage === 1}
                     className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium transition-all duration-200 ${
                       currentPage === 1
-                        ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        ? "bg-slate-100 text-slate-400 cursor-not-allowed"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     }`}
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -213,8 +232,8 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                         onClick={() => handlePageChange(page)}
                         className={`w-6 h-6 rounded-lg text-xs font-medium transition-all duration-200 ${
                           currentPage === page
-                            ? 'bg-amaxoft-blue text-white shadow-lg'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                            ? "bg-amaxoft-blue text-white shadow-lg"
+                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                         }`}
                       >
                         {page}
@@ -228,8 +247,8 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                     disabled={currentPage === totalPages}
                     className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium transition-all duration-200 ${
                       currentPage === totalPages
-                        ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        ? "bg-slate-100 text-slate-400 cursor-not-allowed"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     }`}
                   >
                     Siguiente
@@ -250,17 +269,21 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
             </p>
           </div>
         )}
-        <button 
+        <button
           onClick={onContinue}
           disabled={selectedProducts.length === 0}
           className={`px-4 py-1.5 text-sm rounded-lg font-semibold transition-all ${
-            selectedProducts.length > 0 
-              ? 'text-white' 
-              : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+            selectedProducts.length > 0
+              ? "text-white"
+              : "bg-gray-300 text-gray-500 cursor-not-allowed"
           }`}
-          style={selectedProducts.length > 0 ? {
-            backgroundColor: selectedPlanColor
-          } : {}}
+          style={
+            selectedProducts.length > 0
+              ? {
+                  backgroundColor: selectedPlanColor,
+                }
+              : {}
+          }
         >
           Siguiente: Ver Cotización ({selectedProducts.length} seleccionados)
         </button>

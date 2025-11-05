@@ -1,37 +1,49 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { validateQuery, validateBody } from '@/middleware/validation';
-import { logDataChange } from '@/middleware/audit';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { paymentService } from '@/services/paymentService';
-import { PaymentStatus, PaymentProvider, PaymentMethod } from '@prisma/client';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { validateQuery, validateBody } from "@/middleware/validation";
+import { logDataChange } from "@/middleware/audit";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { paymentService } from "@/services/paymentService";
+import { PaymentStatus, PaymentProvider, PaymentMethod } from "@prisma/client";
 
 // Esquemas de validación
 const getPaymentsQuerySchema = z.object({
   orderId: z.string().optional(),
   status: z.nativeEnum(PaymentStatus).optional(),
   provider: z.nativeEnum(PaymentProvider).optional(),
-  dateFrom: z.string().transform(val => new Date(val)).optional(),
-  dateTo: z.string().transform(val => new Date(val)).optional(),
-  page: z.string().transform(val => parseInt(val) || 1).optional(),
-  limit: z.string().transform(val => parseInt(val) || 10).optional()
+  dateFrom: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  dateTo: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  page: z
+    .string()
+    .transform((val) => parseInt(val) || 1)
+    .optional(),
+  limit: z
+    .string()
+    .transform((val) => parseInt(val) || 10)
+    .optional(),
 });
 
 const createPaymentSchema = z.object({
   orderId: z.string().min(1),
   amount: z.number().min(0),
-  currency: z.string().default('COP'),
+  currency: z.string().default("COP"),
   provider: z.nativeEnum(PaymentProvider),
   paymentMethod: z.nativeEnum(PaymentMethod),
   description: z.string().min(1),
   payerEmail: z.string().email(),
   payerIdentification: z.object({
     type: z.string(),
-    number: z.string()
+    number: z.string(),
   }),
   payerName: z.string().optional(),
-  metadata: z.record(z.string(), z.any()).optional()
+  metadata: z.record(z.string(), z.any()).optional(),
 });
 
 /**
@@ -281,7 +293,19 @@ export async function GET(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['USST', 'USPR', 'USPL', 'ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: [
+        "USST",
+        "USPR",
+        "USPL",
+        "ASIN",
+        "ASEX",
+        "ADM1",
+        "ADM2",
+        "CEO1",
+        "CEO2",
+        "CEO3",
+        "CEOM",
+      ],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -298,13 +322,12 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: payments
+      data: payments,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/payments:', error);
+    console.error("Error en GET /api/payments:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
@@ -321,7 +344,19 @@ export async function POST(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['USST', 'USPR', 'USPL', 'ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: [
+        "USST",
+        "USPR",
+        "USPL",
+        "ASIN",
+        "ASEX",
+        "ADM1",
+        "ADM2",
+        "CEO1",
+        "CEO2",
+        "CEO3",
+        "CEOM",
+      ],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -334,46 +369,43 @@ export async function POST(request: NextRequest) {
     }
 
     const paymentData = bodyResult.data!;
-    
+
     // Crear intención de pago
     const payment = await paymentService.createPayment(paymentData);
 
     // Log de auditoría
-    await logDataChange(
-      request,
-      authResult.context!,
-      'Payment',
-      payment.id,
-      'CREATE',
-      null,
-      { 
-        orderId: payment.orderId,
-        amount: payment.amount,
-        provider: payment.provider
-      }
+    await logDataChange(request, authResult.context!, "Payment", payment.id, "CREATE", null, {
+      orderId: payment.orderId,
+      amount: payment.amount,
+      provider: payment.provider,
+    });
+
+    return NextResponse.json(
+      {
+        success: true,
+        data: payment,
+        message: "Intención de pago creada exitosamente",
+      },
+      { status: 201 }
     );
-
-    return NextResponse.json({
-      success: true,
-      data: payment,
-      message: 'Intención de pago creada exitosamente'
-    }, { status: 201 });
-
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: error.issues
+          error: "Datos de entrada inválidos",
+          details: error.issues,
         },
         { status: 400 }
       );
     }
 
-    console.error('Error en POST /api/payments:', error);
+    console.error("Error en POST /api/payments:", error);
     return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : 'Error interno del servidor' },
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Error interno del servidor",
+      },
       { status: 500 }
     );
   }

@@ -1,22 +1,40 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { validateQuery, validateBody } from '@/middleware/validation';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { notificationService } from '@/services/notificationService';
-import { NotificationType, NotificationChannel } from '@prisma/client';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { validateQuery, validateBody } from "@/middleware/validation";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { notificationService } from "@/services/notificationService";
+import { NotificationType, NotificationChannel } from "@prisma/client";
 
 // Esquemas de validación
 const getNotificationsQuerySchema = z.object({
   userId: z.string().optional(),
   type: z.nativeEnum(NotificationType).optional(),
   channel: z.nativeEnum(NotificationChannel).optional(),
-  sent: z.string().transform(val => val === 'true').optional(),
-  read: z.string().transform(val => val === 'true').optional(),
-  dateFrom: z.string().transform(val => new Date(val)).optional(),
-  dateTo: z.string().transform(val => new Date(val)).optional(),
-  page: z.string().transform(val => parseInt(val) || 1).optional(),
-  limit: z.string().transform(val => parseInt(val) || 10).optional()
+  sent: z
+    .string()
+    .transform((val) => val === "true")
+    .optional(),
+  read: z
+    .string()
+    .transform((val) => val === "true")
+    .optional(),
+  dateFrom: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  dateTo: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  page: z
+    .string()
+    .transform((val) => parseInt(val) || 1)
+    .optional(),
+  limit: z
+    .string()
+    .transform((val) => parseInt(val) || 10)
+    .optional(),
 });
 
 const createNotificationSchema = z.object({
@@ -25,7 +43,7 @@ const createNotificationSchema = z.object({
   title: z.string().min(1),
   message: z.string().min(1),
   channel: z.nativeEnum(NotificationChannel),
-  metadata: z.record(z.string(), z.any()).optional()
+  metadata: z.record(z.string(), z.any()).optional(),
 });
 
 /**
@@ -280,7 +298,19 @@ export async function GET(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['USST', 'USPR', 'USPL', 'ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: [
+        "USST",
+        "USPR",
+        "USPL",
+        "ASIN",
+        "ASEX",
+        "ADM1",
+        "ADM2",
+        "CEO1",
+        "CEO2",
+        "CEO3",
+        "CEOM",
+      ],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -297,13 +327,12 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: notifications
+      data: notifications,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/notifications:', error);
+    console.error("Error en GET /api/notifications:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
@@ -320,7 +349,7 @@ export async function POST(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -333,35 +362,37 @@ export async function POST(request: NextRequest) {
     }
 
     const notificationData = bodyResult.data!;
-    
+
     // Crear notificación
     const notification = await notificationService.createNotification(notificationData);
 
     // Enviar notificación
     const sendResult = await notificationService.sendNotification(notification.id);
 
-    return NextResponse.json({
-      success: true,
-      data: notification,
-      sent: sendResult.success,
-      message: 'Notificación creada exitosamente'
-    }, { status: 201 });
-
+    return NextResponse.json(
+      {
+        success: true,
+        data: notification,
+        sent: sendResult.success,
+        message: "Notificación creada exitosamente",
+      },
+      { status: 201 }
+    );
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: error.issues
+          error: "Datos de entrada inválidos",
+          details: error.issues,
         },
         { status: 400 }
       );
     }
 
-    console.error('Error en POST /api/notifications:', error);
+    console.error("Error en POST /api/notifications:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

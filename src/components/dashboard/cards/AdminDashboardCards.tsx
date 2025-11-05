@@ -1,8 +1,20 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { Users, UserPlus, ClipboardList, XCircle, DollarSign, CreditCard, FolderOpen, FileText, AlertCircle, ArrowUpRight, Hourglass } from 'lucide-react';
-import KPICard from '../shared/KPICard';
+import React from "react";
+import {
+  Users,
+  UserPlus,
+  ClipboardList,
+  XCircle,
+  DollarSign,
+  CreditCard,
+  FolderOpen,
+  FileText,
+  AlertCircle,
+  ArrowUpRight,
+  Hourglass,
+} from "lucide-react";
+import KPICard from "../shared/KPICard";
 
 export default function AdminDashboardCards() {
   return (
@@ -17,9 +29,9 @@ export default function AdminDashboardCards() {
         trend="up"
         trendValue="+12%"
         footer={{
-          label: 'Nuevos este mes',
-          value: '89',
-          color: 'text-[#166099]'
+          label: "Nuevos este mes",
+          value: "89",
+          color: "text-[#166099]",
         }}
       />
 
@@ -33,9 +45,9 @@ export default function AdminDashboardCards() {
         alert={true}
         borderColor="border-red-200"
         footer={{
-          label: 'Últimas 24 horas',
-          value: '15',
-          color: 'text-[#cc131c]'
+          label: "Últimas 24 horas",
+          value: "15",
+          color: "text-[#cc131c]",
         }}
       />
 
@@ -49,9 +61,9 @@ export default function AdminDashboardCards() {
         alert={true}
         borderColor="border-amber-200"
         footer={{
-          label: 'Más antigua',
-          value: '18h',
-          color: 'text-amber-600'
+          label: "Más antigua",
+          value: "18h",
+          color: "text-amber-600",
         }}
       />
 
@@ -65,9 +77,9 @@ export default function AdminDashboardCards() {
         alert={true}
         borderColor="border-red-300"
         footer={{
-          label: '>24 horas',
-          value: 'Resolver',
-          color: 'text-[#cc131c]'
+          label: ">24 horas",
+          value: "Resolver",
+          color: "text-[#cc131c]",
         }}
       />
 
@@ -81,9 +93,9 @@ export default function AdminDashboardCards() {
         trend="up"
         trendValue="+22%"
         footer={{
-          label: 'vs. mes anterior',
-          value: '+$8.7M',
-          color: 'text-green-600'
+          label: "vs. mes anterior",
+          value: "+$8.7M",
+          color: "text-green-600",
         }}
       />
 
@@ -96,9 +108,9 @@ export default function AdminDashboardCards() {
         iconBgColor="bg-orange-50"
         alert={true}
         footer={{
-          label: 'Vencidas',
-          value: '$850K',
-          color: 'text-[#cc131c]'
+          label: "Vencidas",
+          value: "$850K",
+          color: "text-[#cc131c]",
         }}
       />
 
@@ -112,9 +124,9 @@ export default function AdminDashboardCards() {
         trend="up"
         trendValue="+8"
         footer={{
-          label: 'Completados',
-          value: '89',
-          color: 'text-purple-600'
+          label: "Completados",
+          value: "89",
+          color: "text-purple-600",
         }}
       />
 
@@ -128,12 +140,11 @@ export default function AdminDashboardCards() {
         alert={true}
         borderColor="border-blue-200"
         footer={{
-          label: 'Últimas 48 horas',
-          value: '8',
-          color: 'text-[#166099]'
+          label: "Últimas 48 horas",
+          value: "8",
+          color: "text-[#166099]",
         }}
       />
     </div>
   );
 }
-

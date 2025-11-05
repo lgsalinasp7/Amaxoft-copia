@@ -1,28 +1,26 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { AboutUsHeader } from './AboutUsHeader';
-import { AboutUsBackground } from './AboutUsBackground';
-import { AboutUsContent } from './AboutUsContent';
-import { AboutUsVisual } from './AboutUsVisual';
-import { AboutUsNavigation } from './AboutUsNavigation';
-import { timelineStages, TimelineStage } from './timelineData';
+import React, { useState, useEffect } from "react";
+import { AboutUsHeader } from "./AboutUsHeader";
+import { AboutUsBackground } from "./AboutUsBackground";
+import { AboutUsContent } from "./AboutUsContent";
+import { AboutUsVisual } from "./AboutUsVisual";
+import { AboutUsNavigation } from "./AboutUsNavigation";
+import { timelineStages, TimelineStage } from "./timelineData";
 
 export interface AboutUsSectionProps {
   className?: string;
 }
 
-const AboutUsSection: React.FC<AboutUsSectionProps> = ({
-  className = ""
-}) => {
+const AboutUsSection: React.FC<AboutUsSectionProps> = ({ className = "" }) => {
   const [activeStage, setActiveStage] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
-  
+
   // Auto-play functionality
   useEffect(() => {
     if (!isAutoPlaying) return;
     const interval = setInterval(() => {
-      setActiveStage(prev => (prev + 1) % timelineStages.length);
+      setActiveStage((prev) => (prev + 1) % timelineStages.length);
     }, 5000);
     return () => clearInterval(interval);
   }, [isAutoPlaying]);
@@ -33,12 +31,12 @@ const AboutUsSection: React.FC<AboutUsSectionProps> = ({
   };
 
   const handlePrevious = () => {
-    setActiveStage(prev => (prev - 1 + timelineStages.length) % timelineStages.length);
+    setActiveStage((prev) => (prev - 1 + timelineStages.length) % timelineStages.length);
     setIsAutoPlaying(false);
   };
 
   const handleNext = () => {
-    setActiveStage(prev => (prev + 1) % timelineStages.length);
+    setActiveStage((prev) => (prev + 1) % timelineStages.length);
     setIsAutoPlaying(false);
   };
 
@@ -49,7 +47,10 @@ const AboutUsSection: React.FC<AboutUsSectionProps> = ({
   const currentStage = timelineStages[activeStage];
 
   return (
-    <section id="nuestra-evolucion" className={`pt-8 pb-4 bg-gradient-to-br from-amaxoft-blue/5 via-slate-50 to-slate-100 relative overflow-hidden ${className}`}>
+    <section
+      id="nuestra-evolucion"
+      className={`pt-8 pb-4 bg-gradient-to-br from-amaxoft-blue/5 via-slate-50 to-slate-100 relative overflow-hidden ${className}`}
+    >
       {/* Header */}
       <AboutUsHeader />
 

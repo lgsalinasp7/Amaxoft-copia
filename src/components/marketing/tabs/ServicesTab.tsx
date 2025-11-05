@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Check, Headphones, Briefcase, GraduationCap, Plus, Minus } from 'lucide-react';
-import Image from 'next/image';
-import { ServiceItem, ServiceCategory } from '@/types/membership';
-import { useQuotationStore } from '@/stores/quotation-store';
-import { SERVICE_CATEGORIES, formatServicePrice } from '@/constants/services';
+import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import { Check, Headphones, Briefcase, GraduationCap, Plus, Minus } from "lucide-react";
+import Image from "next/image";
+import { ServiceItem, ServiceCategory } from "@/types/membership";
+import { useQuotationStore } from "@/stores/quotation-store";
+import { SERVICE_CATEGORIES, formatServicePrice } from "@/constants/services";
 
 interface ServicesTabProps {
   onContinue: () => void;
@@ -22,7 +22,7 @@ interface ServiceCategoryCardProps {
 const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
   category,
   onClick,
-  selectedCount
+  selectedCount,
 }) => {
   return (
     <motion.div
@@ -45,24 +45,15 @@ const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
         {/* Imagen de la categoría */}
         <div className="flex justify-center mb-4">
           <div className="relative w-32 h-32 rounded-xl overflow-hidden shadow-lg group-hover:scale-110 transition-transform duration-300">
-            <Image
-              src={category.image}
-              alt={category.name}
-              fill
-              className="object-cover"
-            />
+            <Image src={category.image} alt={category.name} fill className="object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
           </div>
         </div>
 
         {/* Contenido */}
         <div className="text-center">
-          <h4 className="text-lg font-bold text-slate-800 mb-2">
-            {category.name}
-          </h4>
-          <p className="text-slate-600 text-sm leading-relaxed">
-            {category.description}
-          </p>
+          <h4 className="text-lg font-bold text-slate-800 mb-2">{category.name}</h4>
+          <p className="text-slate-600 text-sm leading-relaxed">{category.description}</p>
           <p className="text-xs text-slate-500 mt-2">
             {category.items.length} servicios disponibles
           </p>
@@ -92,13 +83,13 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
   onClose,
   onAddServices,
   selectedServices,
-  selectedPlanColor
+  selectedPlanColor,
 }) => {
   // Inicializar con los servicios ya seleccionados de esta categoría
   const [localSelections, setLocalSelections] = useState<ServiceItem[]>([]);
   const [tempServices, setTempServices] = useState<ServiceItem[]>(
-    category.items.map(item => {
-      const existing = selectedServices.find(s => s.id === item.id);
+    category.items.map((item) => {
+      const existing = selectedServices.find((s) => s.id === item.id);
       return { ...item, quantity: existing?.quantity || 1 };
     })
   );
@@ -106,36 +97,38 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       // Cargar servicios ya seleccionados al abrir el modal
-      const categorySelections = selectedServices.filter(s => 
-        category.items.some(item => item.id === s.id)
+      const categorySelections = selectedServices.filter((s) =>
+        category.items.some((item) => item.id === s.id)
       );
       setLocalSelections(categorySelections);
     }
   }, [isOpen, category, selectedServices]);
 
   const handleToggleService = (service: ServiceItem) => {
-    const isSelected = localSelections.some(s => s.id === service.id);
+    const isSelected = localSelections.some((s) => s.id === service.id);
     if (isSelected) {
-      setLocalSelections(localSelections.filter(s => s.id !== service.id));
+      setLocalSelections(localSelections.filter((s) => s.id !== service.id));
     } else {
       setLocalSelections([...localSelections, service]);
     }
   };
 
   const handleQuantityChange = (serviceId: string, change: number) => {
-    setTempServices(prev => prev.map(service => {
-      if (service.id === serviceId) {
-        const newQuantity = Math.max(1, (service.quantity || 1) + change);
-        return { ...service, quantity: newQuantity };
-      }
-      return service;
-    }));
+    setTempServices((prev) =>
+      prev.map((service) => {
+        if (service.id === serviceId) {
+          const newQuantity = Math.max(1, (service.quantity || 1) + change);
+          return { ...service, quantity: newQuantity };
+        }
+        return service;
+      })
+    );
   };
 
   const handleConfirm = () => {
     // Mantener las cantidades actualizadas de los servicios seleccionados
-    const servicesWithQuantity = localSelections.map(service => {
-      const tempService = tempServices.find(s => s.id === service.id);
+    const servicesWithQuantity = localSelections.map((service) => {
+      const tempService = tempServices.find((s) => s.id === service.id);
       return { ...service, quantity: tempService?.quantity || 1 };
     });
     onAddServices(servicesWithQuantity);
@@ -146,7 +139,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
     return localSelections.reduce((total, service) => {
       const basePrice = service.price;
       const quantity = service.quantity || 1;
-      return total + (basePrice * quantity);
+      return total + basePrice * quantity;
     }, 0);
   };
 
@@ -179,16 +172,16 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
         <div className="p-4 overflow-y-auto max-h-[50vh]">
           <div className="space-y-3">
             {category.items.map((service) => {
-              const isSelected = localSelections.some(s => s.id === service.id);
-              const currentService = tempServices.find(s => s.id === service.id) || service;
-              
+              const isSelected = localSelections.some((s) => s.id === service.id);
+              const currentService = tempServices.find((s) => s.id === service.id) || service;
+
               return (
                 <div
                   key={service.id}
                   className={`border rounded-xl p-3 transition-all ${
-                    isSelected 
-                      ? 'border-amaxoft-blue bg-blue-50' 
-                      : 'border-slate-200 hover:border-slate-300'
+                    isSelected
+                      ? "border-amaxoft-blue bg-blue-50"
+                      : "border-slate-200 hover:border-slate-300"
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -196,9 +189,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                     <button
                       onClick={() => handleToggleService(service)}
                       className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all mt-0.5 flex-shrink-0 ${
-                        isSelected 
-                          ? 'border-amaxoft-blue bg-amaxoft-blue' 
-                          : 'border-slate-300'
+                        isSelected ? "border-amaxoft-blue bg-amaxoft-blue" : "border-slate-300"
                       }`}
                     >
                       {isSelected && <Check className="w-2.5 h-2.5 text-white" />}
@@ -208,8 +199,12 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
-                          <h5 className="font-bold text-slate-800 mb-0.5 text-sm">{service.name}</h5>
-                          <p className="text-xs text-slate-600 mb-1.5 line-clamp-2">{service.description}</p>
+                          <h5 className="font-bold text-slate-800 mb-0.5 text-sm">
+                            {service.name}
+                          </h5>
+                          <p className="text-xs text-slate-600 mb-1.5 line-clamp-2">
+                            {service.description}
+                          </p>
                           <div className="flex items-center gap-3">
                             <span className="text-sm font-bold text-amaxoft-blue">
                               {formatServicePrice(service)}
@@ -218,7 +213,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                         </div>
 
                         {/* Contador de cantidad */}
-                        {isSelected && service.pricingType === 'PER_HOUR' && (
+                        {isSelected && service.pricingType === "PER_HOUR" && (
                           <div className="flex items-center gap-1 border border-slate-300 rounded-lg flex-shrink-0">
                             <button
                               onClick={(e) => {
@@ -257,7 +252,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
           <div className="flex justify-between items-center mb-3">
             <span className="text-slate-600 text-sm">Total seleccionado:</span>
             <span className="text-xl font-bold text-slate-800">
-              ${calculateTotal().toLocaleString('es-CO')} COP
+              ${calculateTotal().toLocaleString("es-CO")} COP
             </span>
           </div>
           <div className="flex gap-2">
@@ -283,7 +278,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
 
 export const ServicesTab: React.FC<ServicesTabProps> = ({
   onContinue,
-  selectedPlanColor = '#166099'
+  selectedPlanColor = "#166099",
 }) => {
   const { selectedServices, setSelectedServices } = useQuotationStore();
   const [openModal, setOpenModal] = useState<string | null>(null);
@@ -292,7 +287,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
   const iconMap: { [key: string]: any } = {
     Headphones,
     Briefcase,
-    GraduationCap
+    GraduationCap,
   };
 
   const handleCategoryClick = (categoryId: string) => {
@@ -301,13 +296,13 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
 
   const handleAddServices = (services: ServiceItem[]) => {
     // Remover servicios de esta categoría de la selección actual
-    const category = SERVICE_CATEGORIES.find(c => c.id === openModal);
+    const category = SERVICE_CATEGORIES.find((c) => c.id === openModal);
     if (category) {
       // Filtrar servicios que NO pertenecen a esta categoría
-      const updatedServices = selectedServices.filter(s => 
-        !category.items.some(item => item.id === s.id)
+      const updatedServices = selectedServices.filter(
+        (s) => !category.items.some((item) => item.id === s.id)
       );
-      
+
       // Agregar los nuevos servicios de esta categoría
       const finalServices = [...updatedServices, ...services];
       setSelectedServices(finalServices);
@@ -316,15 +311,13 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
   };
 
   const getSelectedCountForCategory = (categoryId: string): number => {
-    const category = SERVICE_CATEGORIES.find(c => c.id === categoryId);
+    const category = SERVICE_CATEGORIES.find((c) => c.id === categoryId);
     if (!category) return 0;
-    return selectedServices.filter(s => 
-      category.items.some(item => item.id === s.id)
-    ).length;
+    return selectedServices.filter((s) => category.items.some((item) => item.id === s.id)).length;
   };
 
   const formatPrice = (price: number) => {
-    return `$${price.toLocaleString('es-CO')}`;
+    return `$${price.toLocaleString("es-CO")}`;
   };
 
   return (
@@ -362,7 +355,8 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                   <div className="flex items-center gap-2 mb-2">
                     <Check className="w-5 h-5 text-green-600" />
                     <h4 className="font-bold text-green-800">
-                      {selectedServices.length} servicio{selectedServices.length > 1 ? 's' : ''} seleccionado{selectedServices.length > 1 ? 's' : ''}
+                      {selectedServices.length} servicio{selectedServices.length > 1 ? "s" : ""}{" "}
+                      seleccionado{selectedServices.length > 1 ? "s" : ""}
                     </h4>
                   </div>
                   <p className="text-sm text-green-700">
@@ -375,9 +369,9 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
         </div>
 
         <div className="text-center pt-2 border-t border-slate-200 bg-white p-3">
-          <button 
+          <button
             onClick={onContinue}
-          className="px-6 py-3 text-sm rounded-lg font-semibold text-white transition-all shadow-lg hover:shadow-xl"
+            className="px-6 py-3 text-sm rounded-lg font-semibold text-white transition-all shadow-lg hover:shadow-xl"
             style={{ backgroundColor: selectedPlanColor }}
           >
             Siguiente: Ver Cotización
@@ -388,7 +382,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
       {/* Modal para seleccionar servicios dentro de una categoría */}
       {openModal && (
         <ServiceModal
-          category={SERVICE_CATEGORIES.find(c => c.id === openModal)!}
+          category={SERVICE_CATEGORIES.find((c) => c.id === openModal)!}
           isOpen={true}
           onClose={() => setOpenModal(null)}
           onAddServices={handleAddServices}
@@ -399,4 +393,3 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
     </>
   );
 };
-

@@ -1,15 +1,21 @@
-import { PrismaClient, UserRole as PrismaUserRole } from '@prisma/client';
-import { AuthUser, LoginCredentials, RegisterCredentials, AuthResponse, UserRole } from '@/types/auth';
-import { MockAuthService } from './auth-mock';
-import { httpService } from './http';
-import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import { PrismaClient, UserRole as PrismaUserRole } from "@prisma/client";
+import {
+  AuthUser,
+  LoginCredentials,
+  RegisterCredentials,
+  AuthResponse,
+  UserRole,
+} from "@/types/auth";
+import { MockAuthService } from "./auth-mock";
+import { httpService } from "./http";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 
 const prisma = new PrismaClient();
 
 // En el cliente, siempre usar los endpoints reales (no mock)
 // El mock solo se usa en tests o cuando explícitamente se configura
-const isDatabaseConfigured = typeof window !== 'undefined' ? true : !!process.env.DATABASE_URL;
+const isDatabaseConfigured = typeof window !== "undefined" ? true : !!process.env.DATABASE_URL;
 
 export class AuthService {
   // Obtener usuario actual
@@ -21,9 +27,9 @@ export class AuthService {
     try {
       // Verificar autenticación llamando al endpoint /api/auth/me
       // El token se lee automáticamente desde cookies HttpOnly por el servidor
-      if (typeof window !== 'undefined') {
-        const response = await httpService.get('/api/auth/me', { requireAuth: true });
-        
+      if (typeof window !== "undefined") {
+        const response = await httpService.get("/api/auth/me", { requireAuth: true });
+
         if (response.success && response.data) {
           const user = response.data;
           return {
@@ -33,7 +39,7 @@ export class AuthService {
             profile: undefined,
             hasCompletedPurchase: user.hasCompletedPurchase || false,
             purchaseDate: user.purchaseDate,
-            membershipId: user.membershipId
+            membershipId: user.membershipId,
           };
         }
       }
@@ -43,7 +49,7 @@ export class AuthService {
       if (error?.statusCode === 401) {
         return null; // Usuario no autenticado, retornar null silenciosamente
       }
-      console.error('Error getting current user:', error);
+      console.error("Error getting current user:", error);
       return null;
     }
   }
@@ -56,13 +62,13 @@ export class AuthService {
 
     try {
       // Llamar al endpoint de login usando el servicio HTTP
-      const data = await httpService.post('/api/auth/login', credentials, { requireAuth: false });
+      const data = await httpService.post("/api/auth/login", credentials, { requireAuth: false });
 
       if (!data.success) {
-        return { 
-          user: null as any, 
-          session: null, 
-          error: data.error || 'Error al iniciar sesión' 
+        return {
+          user: null as any,
+          session: null,
+          error: data.error || "Error al iniciar sesión",
         };
       }
 
@@ -76,58 +82,60 @@ export class AuthService {
         profile: undefined,
         hasCompletedPurchase: data.data.user.hasCompletedPurchase || false,
         purchaseDate: data.data.user.purchaseDate,
-        membershipId: data.data.user.membershipId
+        membershipId: data.data.user.membershipId,
       };
 
-      return { 
-        user: authUser, 
-        session: { access_token: 'stored-in-http-only-cookie' } 
+      return {
+        user: authUser,
+        session: { access_token: "stored-in-http-only-cookie" },
       };
     } catch (error) {
-      return { 
-        user: null as any, 
-        session: null, 
-        error: error instanceof Error ? error.message : 'Error desconocido' 
+      return {
+        user: null as any,
+        session: null,
+        error: error instanceof Error ? error.message : "Error desconocido",
       };
     }
   }
 
   // Registro
   static async register(credentials: RegisterCredentials): Promise<AuthResponse> {
-    console.log('🟡 [AUTH-SERVICE] register llamado con:', {
+    console.log("🟡 [AUTH-SERVICE] register llamado con:", {
       email: credentials.email,
-      userType: credentials.userType
+      userType: credentials.userType,
     });
 
     if (!isDatabaseConfigured) {
-      console.log('⚠️ [AUTH-SERVICE] Base de datos no configurada, usando mock');
+      console.log("⚠️ [AUTH-SERVICE] Base de datos no configurada, usando mock");
       return MockAuthService.register(credentials);
     }
 
     try {
-      console.log('🟡 [AUTH-SERVICE] Llamando a httpService.post /api/auth/register...');
-      console.log('🟡 [AUTH-SERVICE] Datos completos:', JSON.stringify(credentials, null, 2));
-      
-      const data = await httpService.post('/api/auth/register', credentials, { requireAuth: false });
-      
-      console.log('🟡 [AUTH-SERVICE] Respuesta del servidor:', {
+      console.log("🟡 [AUTH-SERVICE] Llamando a httpService.post /api/auth/register...");
+      console.log("🟡 [AUTH-SERVICE] Datos completos:", JSON.stringify(credentials, null, 2));
+
+      const data = await httpService.post("/api/auth/register", credentials, {
+        requireAuth: false,
+      });
+
+      console.log("🟡 [AUTH-SERVICE] Respuesta del servidor:", {
         success: data.success,
         hasData: !!data.data,
-        error: data.error
+        error: data.error,
       });
 
       if (!data.success) {
-        console.log('❌ [AUTH-SERVICE] Error en respuesta del servidor:', data.error);
-        return { 
-          user: null as any, 
-          session: null, 
-          error: data.error || 'Error al registrarse' 
+        console.log("❌ [AUTH-SERVICE] Error en respuesta del servidor:", data.error);
+        return {
+          user: null as any,
+          session: null,
+          error: data.error || "Error al registrarse",
         };
       }
 
       // El token se guarda automáticamente en cookie HttpOnly por el servidor
       // No necesitamos guardar nada en localStorage
-      console.log('✅ [AUTH-SERVICE] Token guardado en cookie HttpOnly por el servidor');
+      console.log("✅ [AUTH-SERVICE] Token guardado en cookie HttpOnly por el servidor");
 
       const authUser: AuthUser = {
         id: data.data.user.id,
@@ -136,21 +144,21 @@ export class AuthService {
         profile: undefined,
         hasCompletedPurchase: data.data.user.hasCompletedPurchase || false,
         purchaseDate: data.data.user.purchaseDate,
-        membershipId: data.data.user.membershipId
+        membershipId: data.data.user.membershipId,
       };
 
-      console.log('✅ [AUTH-SERVICE] Registro completado exitosamente');
+      console.log("✅ [AUTH-SERVICE] Registro completado exitosamente");
 
-      return { 
-        user: authUser, 
-        session: { access_token: data.data.accessToken } 
+      return {
+        user: authUser,
+        session: { access_token: data.data.accessToken },
       };
     } catch (error) {
-      console.error('❌ [AUTH-SERVICE] Excepción en register:', error);
-      return { 
-        user: null as any, 
-        session: null, 
-        error: error instanceof Error ? error.message : 'Error desconocido' 
+      console.error("❌ [AUTH-SERVICE] Excepción en register:", error);
+      return {
+        user: null as any,
+        session: null,
+        error: error instanceof Error ? error.message : "Error desconocido",
       };
     }
   }
@@ -163,22 +171,22 @@ export class AuthService {
 
     try {
       // Llamar al endpoint de logout para limpiar la cookie HttpOnly en el servidor
-      if (typeof window !== 'undefined') {
+      if (typeof window !== "undefined") {
         try {
-          await httpService.post('/api/auth/logout', {}, { requireAuth: true });
+          await httpService.post("/api/auth/logout", {}, { requireAuth: true });
         } catch (error) {
           // Si falla, continuar con la limpieza local
-          console.warn('Error al llamar endpoint de logout:', error);
+          console.warn("Error al llamar endpoint de logout:", error);
         }
-        
+
         // Limpiar cualquier dato local que pueda quedar
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('user');
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("user");
       }
 
       return {};
     } catch (error) {
-      return { error: error instanceof Error ? error.message : 'Error desconocido' };
+      return { error: error instanceof Error ? error.message : "Error desconocido" };
     }
   }
 
@@ -213,7 +221,7 @@ export class AuthService {
   // Generar ID personalizado
   private static async generateCustomId(role: UserRole): Promise<string> {
     const sequence = await prisma.userIdSequence.findUnique({
-      where: { rolePrefix: role }
+      where: { rolePrefix: role },
     });
 
     if (!sequence) {
@@ -221,11 +229,11 @@ export class AuthService {
     }
 
     const newNumber = sequence.lastNumber + 1;
-    const customId = `${role}-${newNumber.toString().padStart(6, '0')}`;
+    const customId = `${role}-${newNumber.toString().padStart(6, "0")}`;
 
     await prisma.userIdSequence.update({
       where: { rolePrefix: role },
-      data: { lastNumber: newNumber }
+      data: { lastNumber: newNumber },
     });
 
     return customId;

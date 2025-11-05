@@ -1,21 +1,33 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { validateQuery, validateBody } from '@/middleware/validation';
-import { logDataChange } from '@/middleware/audit';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { invoiceService } from '@/services/invoiceService';
-import { InvoiceStatus } from '@prisma/client';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { validateQuery, validateBody } from "@/middleware/validation";
+import { logDataChange } from "@/middleware/audit";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { invoiceService } from "@/services/invoiceService";
+import { InvoiceStatus } from "@prisma/client";
 
 // Esquemas de validación
 const getInvoicesQuerySchema = z.object({
   userId: z.string().optional(),
   status: z.nativeEnum(InvoiceStatus).optional(),
-  dateFrom: z.string().transform(val => new Date(val)).optional(),
-  dateTo: z.string().transform(val => new Date(val)).optional(),
+  dateFrom: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  dateTo: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
   search: z.string().optional(),
-  page: z.string().transform(val => parseInt(val) || 1).optional(),
-  limit: z.string().transform(val => parseInt(val) || 10).optional()
+  page: z
+    .string()
+    .transform((val) => parseInt(val) || 1)
+    .optional(),
+  limit: z
+    .string()
+    .transform((val) => parseInt(val) || 10)
+    .optional(),
 });
 
 const createInvoiceSchema = z.object({
@@ -30,19 +42,23 @@ const createInvoiceSchema = z.object({
     address: z.string(),
     city: z.string(),
     department: z.string(),
-    phone: z.string().optional()
+    phone: z.string().optional(),
   }),
-  items: z.array(z.object({
-    productId: z.string().optional(),
-    description: z.string(),
-    quantity: z.number().min(1),
-    unitPrice: z.number().min(0),
-    taxPercentage: z.number().min(0).max(100)
-  })).min(1),
+  items: z
+    .array(
+      z.object({
+        productId: z.string().optional(),
+        description: z.string(),
+        quantity: z.number().min(1),
+        unitPrice: z.number().min(0),
+        taxPercentage: z.number().min(0).max(100),
+      })
+    )
+    .min(1),
   subtotal: z.number().min(0),
   taxAmount: z.number().min(0),
   total: z.number().min(0),
-  notes: z.string().optional()
+  notes: z.string().optional(),
 });
 
 /**
@@ -148,7 +164,19 @@ export async function GET(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['USST', 'USPR', 'USPL', 'ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: [
+        "USST",
+        "USPR",
+        "USPL",
+        "ASIN",
+        "ASEX",
+        "ADM1",
+        "ADM2",
+        "CEO1",
+        "CEO2",
+        "CEO3",
+        "CEOM",
+      ],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -165,13 +193,12 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: invoices
+      data: invoices,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/invoices:', error);
+    console.error("Error en GET /api/invoices:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
@@ -335,7 +362,7 @@ export async function POST(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -348,7 +375,7 @@ export async function POST(request: NextRequest) {
     }
 
     const invoiceData = bodyResult.data!;
-    
+
     // Crear factura
     const invoice = await invoiceService.createInvoice(invoiceData);
 
@@ -356,38 +383,43 @@ export async function POST(request: NextRequest) {
     await logDataChange(
       request,
       authResult.context!,
-      'ElectronicInvoice',
+      "ElectronicInvoice",
       invoice.id,
-      'CREATE',
+      "CREATE",
       null,
-      { 
+      {
         invoiceNumber: invoice.invoiceNumber,
         cufe: invoice.cufe,
-        total: invoice.payableAmount
+        total: invoice.payableAmount,
       }
     );
 
-    return NextResponse.json({
-      success: true,
-      data: invoice,
-      message: 'Factura electrónica creada exitosamente'
-    }, { status: 201 });
-
+    return NextResponse.json(
+      {
+        success: true,
+        data: invoice,
+        message: "Factura electrónica creada exitosamente",
+      },
+      { status: 201 }
+    );
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: error.issues
+          error: "Datos de entrada inválidos",
+          details: error.issues,
         },
         { status: 400 }
       );
     }
 
-    console.error('Error en POST /api/invoices:', error);
+    console.error("Error en POST /api/invoices:", error);
     return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : 'Error interno del servidor' },
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Error interno del servidor",
+      },
       { status: 500 }
     );
   }

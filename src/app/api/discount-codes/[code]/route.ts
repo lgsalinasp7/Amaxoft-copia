@@ -1,26 +1,32 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { logDataChange } from '@/middleware/audit';
-import { discountCodeService } from '@/services/discountCodeService';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { logDataChange } from "@/middleware/audit";
+import { discountCodeService } from "@/services/discountCodeService";
 
 // Esquemas de validación
 const discountCodeParamsSchema = z.object({
-  code: z.string().min(1)
+  code: z.string().min(1),
 });
 
 const validateDiscountCodeSchema = z.object({
-  subtotal: z.number().min(0)
+  subtotal: z.number().min(0),
 });
 
 const updateDiscountCodeSchema = z.object({
-  discountType: z.enum(['PERCENTAGE', 'FIXED']).optional(),
+  discountType: z.enum(["PERCENTAGE", "FIXED"]).optional(),
   discountValue: z.number().min(0).optional(),
   description: z.string().optional(),
   isActive: z.boolean().optional(),
-  validFrom: z.string().transform(val => new Date(val)).optional(),
-  validUntil: z.string().transform(val => new Date(val)).optional()
+  validFrom: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  validUntil: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
 });
 
 /**
@@ -135,46 +141,42 @@ const updateDiscountCodeSchema = z.object({
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ code: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ code: string }> }) {
   try {
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = discountCodeParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
     }
 
     const { code } = paramsValidation.data;
-    
+
     // Simular validación de código de descuento
     const discountData = {
       code,
       discount: 0.1,
       valid: true,
-      description: 'Descuento del 10%'
+      description: "Descuento del 10%",
     };
 
     return NextResponse.json({
       success: true,
-      data: discountData
+      data: discountData,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/discount-codes/[code]:', error);
+    console.error("Error en GET /api/discount-codes/[code]:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
@@ -187,15 +189,15 @@ export async function POST(
   try {
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = discountCodeParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
@@ -208,8 +210,8 @@ export async function POST(
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: bodyValidation.error.issues
+          error: "Datos de entrada inválidos",
+          details: bodyValidation.error.issues,
         },
         { status: 400 }
       );
@@ -217,7 +219,7 @@ export async function POST(
 
     const { code } = paramsValidation.data;
     const { subtotal } = bodyValidation.data;
-    
+
     // Simular aplicación de descuento
     const discount = subtotal * 0.1;
     const finalTotal = subtotal - discount;
@@ -227,23 +229,19 @@ export async function POST(
       data: {
         originalSubtotal: subtotal,
         discount,
-        finalTotal
-      }
+        finalTotal,
+      },
     });
-
   } catch (error) {
-    console.error('Error en POST /api/discount-codes/[code]:', error);
+    console.error("Error en POST /api/discount-codes/[code]:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
 }
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ code: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ code: string }> }) {
   try {
     // Rate limiting
     const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
@@ -253,7 +251,7 @@ export async function PUT(
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -261,15 +259,15 @@ export async function PUT(
 
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = discountCodeParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
@@ -282,8 +280,8 @@ export async function PUT(
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: bodyValidation.error.issues
+          error: "Datos de entrada inválidos",
+          details: bodyValidation.error.issues,
         },
         { status: 400 }
       );
@@ -291,20 +289,20 @@ export async function PUT(
 
     const { code } = paramsValidation.data;
     const updateData = bodyValidation.data;
-    
+
     // Obtener el código de descuento por código para obtener el ID
     const existingCode = await discountCodeService.getDiscountCodeByCode(code);
     if (!existingCode) {
       return NextResponse.json(
-        { success: false, error: 'Código de descuento no encontrado' },
+        { success: false, error: "Código de descuento no encontrado" },
         { status: 404 }
       );
     }
-    
+
     // Actualizar código de descuento usando el servicio
     const updatedCode = await discountCodeService.updateDiscountCode(
-      existingCode.id, 
-      updateData, 
+      existingCode.id,
+      updateData,
       authResult.context!.user.id
     );
 
@@ -312,9 +310,9 @@ export async function PUT(
     await logDataChange(
       request,
       authResult.context!,
-      'DiscountCode',
+      "DiscountCode",
       updatedCode.id,
-      'UPDATE',
+      "UPDATE",
       { code },
       updateData
     );
@@ -322,13 +320,12 @@ export async function PUT(
     return NextResponse.json({
       success: true,
       data: updatedCode,
-      message: 'Código de descuento actualizado exitosamente'
+      message: "Código de descuento actualizado exitosamente",
     });
-
   } catch (error) {
-    console.error('Error en PUT /api/discount-codes/[code]:', error);
+    console.error("Error en PUT /api/discount-codes/[code]:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
@@ -347,7 +344,7 @@ export async function DELETE(
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -355,34 +352,34 @@ export async function DELETE(
 
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = discountCodeParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
     }
 
     const { code } = paramsValidation.data;
-    
+
     // Obtener código actual para auditoría
     const currentCode = await discountCodeService.getDiscountCodeByCode(code);
     if (!currentCode) {
       return NextResponse.json(
-        { success: false, error: 'Código de descuento no encontrado' },
+        { success: false, error: "Código de descuento no encontrado" },
         { status: 404 }
       );
     }
 
     // Desactivar código de descuento (soft delete)
     const deactivatedCode = await discountCodeService.deactivateDiscountCode(
-      currentCode.id, 
+      currentCode.id,
       authResult.context!.user.id
     );
 
@@ -390,22 +387,21 @@ export async function DELETE(
     await logDataChange(
       request,
       authResult.context!,
-      'DiscountCode',
+      "DiscountCode",
       deactivatedCode.id,
-      'DELETE',
+      "DELETE",
       currentCode,
       deactivatedCode
     );
 
     return NextResponse.json({
       success: true,
-      message: 'Código de descuento desactivado exitosamente'
+      message: "Código de descuento desactivado exitosamente",
     });
-
   } catch (error) {
-    console.error('Error en DELETE /api/discount-codes/[code]:', error);
+    console.error("Error en DELETE /api/discount-codes/[code]:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

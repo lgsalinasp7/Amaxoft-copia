@@ -1,21 +1,21 @@
-import React from 'react';
-import { Document, Page, Text, View, Image, StyleSheet } from '@react-pdf/renderer';
+import React from "react";
+import { Document, Page, Text, View, Image, StyleSheet } from "@react-pdf/renderer";
 
 // Estilos para el PDF
 const styles = StyleSheet.create({
   page: {
-    flexDirection: 'column',
-    backgroundColor: '#ffffff',
+    flexDirection: "column",
+    backgroundColor: "#ffffff",
     padding: 30,
-    fontFamily: 'Helvetica',
+    fontFamily: "Helvetica",
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginBottom: 30,
     paddingBottom: 20,
     borderBottomWidth: 2,
-    borderBottomColor: '#dc2626',
+    borderBottomColor: "#dc2626",
   },
   logo: {
     width: 80,
@@ -27,30 +27,30 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontWeight: 'bold',
-    color: '#dc2626',
+    fontWeight: "bold",
+    color: "#dc2626",
     marginBottom: 5,
   },
   subtitle: {
     fontSize: 14,
-    color: '#666666',
+    color: "#666666",
   },
   section: {
     marginBottom: 25,
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: 'bold',
-    color: '#dc2626',
+    fontWeight: "bold",
+    color: "#dc2626",
     marginBottom: 15,
-    backgroundColor: '#fef2f2',
+    backgroundColor: "#fef2f2",
     padding: 10,
     borderRadius: 5,
   },
   text: {
     fontSize: 12,
     lineHeight: 1.6,
-    color: '#333333',
+    color: "#333333",
     marginBottom: 10,
   },
   featureList: {
@@ -59,38 +59,38 @@ const styles = StyleSheet.create({
   featureItem: {
     fontSize: 12,
     lineHeight: 1.5,
-    color: '#333333',
+    color: "#333333",
     marginBottom: 8,
   },
   highlight: {
-    backgroundColor: '#fef2f2',
+    backgroundColor: "#fef2f2",
     padding: 15,
     borderRadius: 5,
     marginVertical: 10,
   },
   highlightText: {
     fontSize: 12,
-    fontWeight: 'bold',
-    color: '#dc2626',
+    fontWeight: "bold",
+    color: "#dc2626",
   },
   footer: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 30,
     left: 30,
     right: 30,
-    textAlign: 'center',
+    textAlign: "center",
     fontSize: 10,
-    color: '#666666',
+    color: "#666666",
     borderTopWidth: 1,
-    borderTopColor: '#cccccc',
+    borderTopColor: "#cccccc",
     paddingTop: 10,
   },
   pageNumber: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 20,
     right: 30,
     fontSize: 10,
-    color: '#666666',
+    color: "#666666",
   },
 });
 
@@ -110,16 +110,16 @@ export const POSComanderoPDF: React.FC = () => {
 
         <View style={styles.section}>
           <Text style={styles.text}>
-            Revolucione la comunicación entre cocina y sala con nuestro sistema de comandas digitales. 
-            Elimine los errores de pedidos, reduzca los tiempos de espera y mejore la experiencia 
-            tanto de sus clientes como de su personal.
+            Revolucione la comunicación entre cocina y sala con nuestro sistema de comandas
+            digitales. Elimine los errores de pedidos, reduzca los tiempos de espera y mejore la
+            experiencia tanto de sus clientes como de su personal.
           </Text>
         </View>
 
         <View style={styles.highlight}>
           <Text style={styles.highlightText}>
-            ¿Por qué elegir POS Comandero? Elimine errores, reduzca tiempos y mejore 
-            la comunicación en su restaurante con tecnología de vanguardia.
+            ¿Por qué elegir POS Comandero? Elimine errores, reduzca tiempos y mejore la comunicación
+            en su restaurante con tecnología de vanguardia.
           </Text>
         </View>
 
@@ -153,36 +153,36 @@ export const POSComanderoPDF: React.FC = () => {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>1. Toma de Pedidos Intuitiva</Text>
           <Text style={styles.text}>
-            Interfaz táctil diseñada para la rapidez y precisión. Categorización clara de platos, 
-            modificaciones especiales, notas para la cocina y confirmación automática. 
-            Reducción del 90% en errores de pedidos.
+            Interfaz táctil diseñada para la rapidez y precisión. Categorización clara de platos,
+            modificaciones especiales, notas para la cocina y confirmación automática. Reducción del
+            90% en errores de pedidos.
           </Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>2. Comunicación Cocina-Sala</Text>
           <Text style={styles.text}>
-            Las comandas se envían instantáneamente a la cocina a través de pantallas digitales. 
-            Notificaciones automáticas, priorización de pedidos y seguimiento en tiempo real 
-            del estado de cada plato.
+            Las comandas se envían instantáneamente a la cocina a través de pantallas digitales.
+            Notificaciones automáticas, priorización de pedidos y seguimiento en tiempo real del
+            estado de cada plato.
           </Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>3. Control de Tiempos</Text>
           <Text style={styles.text}>
-            Seguimiento automático de tiempos de preparación, alertas cuando los platos 
-            están listos y control de tiempos de espera. Análisis de eficiencia y 
-            identificación de cuellos de botella.
+            Seguimiento automático de tiempos de preparación, alertas cuando los platos están listos
+            y control de tiempos de espera. Análisis de eficiencia y identificación de cuellos de
+            botella.
           </Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>4. Estados de Pedidos</Text>
           <Text style={styles.text}>
-            Estados visuales claros: recibido, en preparación, listo para servir, servido. 
-            Notificaciones automáticas a meseros cuando los platos están listos. 
-            Historial completo de cada pedido.
+            Estados visuales claros: recibido, en preparación, listo para servir, servido.
+            Notificaciones automáticas a meseros cuando los platos están listos. Historial completo
+            de cada pedido.
           </Text>
         </View>
 
@@ -202,43 +202,42 @@ export const POSComanderoPDF: React.FC = () => {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>1. Menús Dinámicos</Text>
           <Text style={styles.text}>
-            Actualización en tiempo real de menús, precios y disponibilidad. Categorización 
-            por tipo de comida, horarios de servicio y promociones especiales. 
-            Control de ingredientes y alérgenos.
+            Actualización en tiempo real de menús, precios y disponibilidad. Categorización por tipo
+            de comida, horarios de servicio y promociones especiales. Control de ingredientes y
+            alérgenos.
           </Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>2. Control de Ingredientes</Text>
           <Text style={styles.text}>
-            Descuento automático de ingredientes al procesar pedidos, alertas de stock bajo 
-            y control de fechas de vencimiento. Integración con sistemas de inventario 
-            y compras.
+            Descuento automático de ingredientes al procesar pedidos, alertas de stock bajo y
+            control de fechas de vencimiento. Integración con sistemas de inventario y compras.
           </Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>3. Reportes de Productividad</Text>
           <Text style={styles.text}>
-            Análisis detallado de productividad por mesero, cocinero y turno. Tiempos promedio 
-            de preparación, platos más pedidos y eficiencia operativa. 
-            Identificación de oportunidades de mejora.
+            Análisis detallado de productividad por mesero, cocinero y turno. Tiempos promedio de
+            preparación, platos más pedidos y eficiencia operativa. Identificación de oportunidades
+            de mejora.
           </Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>4. Gestión de Personal</Text>
           <Text style={styles.text}>
-            Control de turnos, asignación de responsabilidades y seguimiento de rendimiento. 
-            Comisiones automáticas, reportes de asistencia y gestión de horarios. 
-            Integración con sistemas de nómina.
+            Control de turnos, asignación de responsabilidades y seguimiento de rendimiento.
+            Comisiones automáticas, reportes de asistencia y gestión de horarios. Integración con
+            sistemas de nómina.
           </Text>
         </View>
 
         <View style={styles.highlight}>
           <Text style={styles.highlightText}>
-            Beneficio: Reducción del 50% en errores de pedidos y aumento del 30% 
-            en la eficiencia operativa.
+            Beneficio: Reducción del 50% en errores de pedidos y aumento del 30% en la eficiencia
+            operativa.
           </Text>
         </View>
 
@@ -258,57 +257,49 @@ export const POSComanderoPDF: React.FC = () => {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Integración con Sistemas de Pago</Text>
           <Text style={styles.text}>
-            Integración nativa con terminales de pago, procesadores de tarjetas y 
-            sistemas de facturación. Cálculo automático de propinas, división de cuentas 
-            y múltiples formas de pago.
+            Integración nativa con terminales de pago, procesadores de tarjetas y sistemas de
+            facturación. Cálculo automático de propinas, división de cuentas y múltiples formas de
+            pago.
           </Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Integración AMAXOFT</Text>
-          <Text style={styles.text}>
-            Integración completa con todos los módulos AMAXOFT:
-          </Text>
+          <Text style={styles.text}>Integración completa con todos los módulos AMAXOFT:</Text>
           <View style={styles.featureList}>
             <Text style={styles.featureItem}>• POS Bar-Restaurante - Gestión unificada</Text>
-            <Text style={styles.featureItem}>• Amaxoft Contable Web - Contabilización automática</Text>
-            <Text style={styles.featureItem}>• ADM Gestión Empresarial - Sincronización de datos</Text>
+            <Text style={styles.featureItem}>
+              • Amaxoft Contable Web - Contabilización automática
+            </Text>
+            <Text style={styles.featureItem}>
+              • ADM Gestión Empresarial - Sincronización de datos
+            </Text>
             <Text style={styles.featureItem}>• POS Hostal - Control integral</Text>
           </View>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Beneficios Operativos</Text>
-          <Text style={styles.text}>
-            • Eliminación de errores en pedidos y comunicación
-          </Text>
-          <Text style={styles.text}>
-            • Reducción significativa en tiempos de espera
-          </Text>
-          <Text style={styles.text}>
-            • Mejora en la experiencia del cliente
-          </Text>
-          <Text style={styles.text}>
-            • Aumento en la productividad del personal
-          </Text>
-          <Text style={styles.text}>
-            • Control preciso de inventarios y costos
-          </Text>
+          <Text style={styles.text}>• Eliminación de errores en pedidos y comunicación</Text>
+          <Text style={styles.text}>• Reducción significativa en tiempos de espera</Text>
+          <Text style={styles.text}>• Mejora en la experiencia del cliente</Text>
+          <Text style={styles.text}>• Aumento en la productividad del personal</Text>
+          <Text style={styles.text}>• Control preciso de inventarios y costos</Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Implementación Rápida</Text>
           <Text style={styles.text}>
-            Implementación en 1-2 semanas con capacitación intensiva del personal. 
-            Configuración personalizada según las necesidades específicas de su restaurante. 
-            Soporte técnico especializado incluido.
+            Implementación en 1-2 semanas con capacitación intensiva del personal. Configuración
+            personalizada según las necesidades específicas de su restaurante. Soporte técnico
+            especializado incluido.
           </Text>
         </View>
 
         <View style={styles.highlight}>
           <Text style={styles.highlightText}>
-            ROI: Nuestros clientes reportan un aumento del 40% en la satisfacción del cliente 
-            y reducción del 35% en costos operativos.
+            ROI: Nuestros clientes reportan un aumento del 40% en la satisfacción del cliente y
+            reducción del 35% en costos operativos.
           </Text>
         </View>
 

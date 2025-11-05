@@ -1,29 +1,37 @@
 "use client";
 
-import React from 'react';
-import { motion } from 'framer-motion';
-import Image from 'next/image';
+import React from "react";
+import { motion } from "framer-motion";
+import Image from "next/image";
 
 interface DiamondDecorationProps {
-  position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  position: "top-left" | "top-right" | "bottom-left" | "bottom-right";
 }
 
 const DiamondDecoration: React.FC<DiamondDecorationProps> = ({ position }) => {
   const getPositionClasses = () => {
     switch (position) {
-      case 'top-left': return 'top-0 left-0 -translate-x-1/2 -translate-y-1/2';
-      case 'top-right': return 'top-0 right-0 translate-x-1/2 -translate-y-1/2';
-      case 'bottom-left': return 'bottom-0 left-0 translate-x-8 translate-y-8';
-      case 'bottom-right': return 'bottom-0 right-0 -translate-x-8 translate-y-8';
-      default: return '';
+      case "top-left":
+        return "top-0 left-0 -translate-x-1/2 -translate-y-1/2";
+      case "top-right":
+        return "top-0 right-0 translate-x-1/2 -translate-y-1/2";
+      case "bottom-left":
+        return "bottom-0 left-0 translate-x-8 translate-y-8";
+      case "bottom-right":
+        return "bottom-0 right-0 -translate-x-8 translate-y-8";
+      default:
+        return "";
     }
   };
 
   const getImageClasses = () => {
     switch (position) {
-      case 'bottom-left': return 'scale-100';
-      case 'bottom-right': return 'scale-100 scale-x-[-1]'; // Flip horizontalmente para la derecha
-      default: return 'scale-100';
+      case "bottom-left":
+        return "scale-100";
+      case "bottom-right":
+        return "scale-100 scale-x-[-1]"; // Flip horizontalmente para la derecha
+      default:
+        return "scale-100";
     }
   };
 
@@ -45,7 +53,7 @@ const DiamondDecoration: React.FC<DiamondDecorationProps> = ({ position }) => {
           priority={false}
         />
       </div>
-      
+
       {/* Capa adicional de formas geométricas muy sutiles */}
       <div className="absolute inset-0 pointer-events-none">
         {/* Formas adicionales dispersas - muy sutiles */}

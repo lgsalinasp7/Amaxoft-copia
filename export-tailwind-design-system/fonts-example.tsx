@@ -1,6 +1,6 @@
 /**
  * Ejemplo de configuración de fuentes para Next.js
- * 
+ *
  * Para otras frameworks, ajusta la importación de fuentes según corresponda
  */
 
@@ -22,7 +22,7 @@ const geistMono = Geist_Mono({
 
 /**
  * Alternativa: Usar fuentes del sistema
- * 
+ *
  * Si no quieres usar Google Fonts, puedes definir las variables directamente:
  */
 
@@ -48,13 +48,3 @@ const geistMono = Geist_Mono({
 // }
 
 export { geistSans, geistMono };
-
-
-
-
-
-
-
-
-
-

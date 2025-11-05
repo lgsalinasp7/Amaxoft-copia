@@ -4,20 +4,20 @@
 
 ### Colores Principales
 
-| Color | Hex | Variable CSS | Clase Tailwind | Uso |
-|-------|-----|--------------|----------------|-----|
-| **Azul Corporativo** | `#166099` | `--amaxoft-blue` | `bg-amaxoft-blue` `text-amaxoft-blue` `border-amaxoft-blue` | Color principal, botones, enlaces |
-| **Rojo Corporativo** | `#cc131c` | `--amaxoft-red` | `bg-amaxoft-red` `text-amaxoft-red` `border-amaxoft-red` | Acciones, alertas, destacados |
-| **Azul Claro** | `#3698d0` | `--amaxoft-blue-light` | `bg-amaxoft-blue-light` `text-amaxoft-blue-light` | Variantes, hover states |
-| **Rojo Oscuro** | `#7c1424` | `--amaxoft-red-dark` | - | Modo oscuro, variantes |
+| Color                | Hex       | Variable CSS           | Clase Tailwind                                              | Uso                               |
+| -------------------- | --------- | ---------------------- | ----------------------------------------------------------- | --------------------------------- |
+| **Azul Corporativo** | `#166099` | `--amaxoft-blue`       | `bg-amaxoft-blue` `text-amaxoft-blue` `border-amaxoft-blue` | Color principal, botones, enlaces |
+| **Rojo Corporativo** | `#cc131c` | `--amaxoft-red`        | `bg-amaxoft-red` `text-amaxoft-red` `border-amaxoft-red`    | Acciones, alertas, destacados     |
+| **Azul Claro**       | `#3698d0` | `--amaxoft-blue-light` | `bg-amaxoft-blue-light` `text-amaxoft-blue-light`           | Variantes, hover states           |
+| **Rojo Oscuro**      | `#7c1424` | `--amaxoft-red-dark`   | -                                                           | Modo oscuro, variantes            |
 
 ### Grises
 
-| Color | Hex | Variable CSS | Uso |
-|-------|-----|--------------|-----|
-| **Gris Neutro** | `#6b7280` | `--amaxoft-gray` | Texto secundario, bordes |
-| **Gris Claro** | `#f3f4f6` | `--amaxoft-gray-light` | Fondos sutiles |
-| **Gris Oscuro** | `#374151` | `--amaxoft-gray-dark` | Texto en fondos claros |
+| Color           | Hex       | Variable CSS           | Uso                      |
+| --------------- | --------- | ---------------------- | ------------------------ |
+| **Gris Neutro** | `#6b7280` | `--amaxoft-gray`       | Texto secundario, bordes |
+| **Gris Claro**  | `#f3f4f6` | `--amaxoft-gray-light` | Fondos sutiles           |
+| **Gris Oscuro** | `#374151` | `--amaxoft-gray-dark`  | Texto en fondos claros   |
 
 ---
 
@@ -27,19 +27,13 @@
 
 ```html
 <!-- Gradiente Primario (Azul) -->
-<div class="amaxoft-gradient-primary">
-  #166099 → #3698d0
-</div>
+<div class="amaxoft-gradient-primary">#166099 → #3698d0</div>
 
 <!-- Gradiente Secundario (Rojo) -->
-<div class="amaxoft-gradient-secondary">
-  #cc131c → #7c1424
-</div>
+<div class="amaxoft-gradient-secondary">#cc131c → #7c1424</div>
 
 <!-- Gradiente Hero (Completo) -->
-<div class="amaxoft-gradient-hero">
-  #166099 → #3698d0 → #cc131c
-</div>
+<div class="amaxoft-gradient-hero">#166099 → #3698d0 → #cc131c</div>
 ```
 
 ### Fondos Limpios/Minimalistas
@@ -70,25 +64,25 @@
 
 ### Modo Claro
 
-| Propósito | Variable | Valor | Clase Tailwind |
-|-----------|----------|-------|----------------|
-| **Primario** | `--primary` | `#166099` | `bg-primary` `text-primary` |
-| **Secundario** | `--secondary` | `#cc131c` | `bg-secondary` `text-secondary` |
-| **Acento** | `--accent` | `#3698d0` | `bg-accent` `text-accent` |
-| **Destructivo** | `--destructive` | `#cc131c` | `bg-destructive` `text-destructive` |
-| **Fondo** | `--background` | Blanco | `bg-background` |
-| **Texto** | `--foreground` | Casi negro | `text-foreground` |
+| Propósito       | Variable        | Valor      | Clase Tailwind                      |
+| --------------- | --------------- | ---------- | ----------------------------------- |
+| **Primario**    | `--primary`     | `#166099`  | `bg-primary` `text-primary`         |
+| **Secundario**  | `--secondary`   | `#cc131c`  | `bg-secondary` `text-secondary`     |
+| **Acento**      | `--accent`      | `#3698d0`  | `bg-accent` `text-accent`           |
+| **Destructivo** | `--destructive` | `#cc131c`  | `bg-destructive` `text-destructive` |
+| **Fondo**       | `--background`  | Blanco     | `bg-background`                     |
+| **Texto**       | `--foreground`  | Casi negro | `text-foreground`                   |
 
 ### Modo Oscuro
 
-| Propósito | Variable | Valor | Clase Tailwind |
-|-----------|----------|-------|----------------|
-| **Primario** | `--primary` | `#3698d0` | `bg-primary` `text-primary` |
-| **Secundario** | `--secondary` | `#7c1424` | `bg-secondary` `text-secondary` |
-| **Acento** | `--accent` | `#3698d0` | `bg-accent` `text-accent` |
-| **Destructivo** | `--destructive` | `#cc131c` | `bg-destructive` `text-destructive` |
-| **Fondo** | `--background` | Casi negro | `bg-background` |
-| **Texto** | `--foreground` | Casi blanco | `text-foreground` |
+| Propósito       | Variable        | Valor       | Clase Tailwind                      |
+| --------------- | --------------- | ----------- | ----------------------------------- |
+| **Primario**    | `--primary`     | `#3698d0`   | `bg-primary` `text-primary`         |
+| **Secundario**  | `--secondary`   | `#7c1424`   | `bg-secondary` `text-secondary`     |
+| **Acento**      | `--accent`      | `#3698d0`   | `bg-accent` `text-accent`           |
+| **Destructivo** | `--destructive` | `#cc131c`   | `bg-destructive` `text-destructive` |
+| **Fondo**       | `--background`  | Casi negro  | `bg-background`                     |
+| **Texto**       | `--foreground`  | Casi blanco | `text-foreground`                   |
 
 ---
 
@@ -96,23 +90,23 @@
 
 ### Modo Claro
 
-| Color | Hex | Variable | Uso |
-|-------|-----|----------|-----|
+| Color   | Hex       | Variable    | Uso                    |
+| ------- | --------- | ----------- | ---------------------- |
 | Chart 1 | `#166099` | `--chart-1` | Primera serie de datos |
 | Chart 2 | `#cc131c` | `--chart-2` | Segunda serie de datos |
 | Chart 3 | `#3698d0` | `--chart-3` | Tercera serie de datos |
-| Chart 4 | `#7c1424` | `--chart-4` | Cuarta serie de datos |
-| Chart 5 | `#6b7280` | `--chart-5` | Quinta serie de datos |
+| Chart 4 | `#7c1424` | `--chart-4` | Cuarta serie de datos  |
+| Chart 5 | `#6b7280` | `--chart-5` | Quinta serie de datos  |
 
 ### Modo Oscuro
 
-| Color | Hex | Variable | Uso |
-|-------|-----|----------|-----|
+| Color   | Hex       | Variable    | Uso                    |
+| ------- | --------- | ----------- | ---------------------- |
 | Chart 1 | `#3698d0` | `--chart-1` | Primera serie de datos |
 | Chart 2 | `#cc131c` | `--chart-2` | Segunda serie de datos |
 | Chart 3 | `#166099` | `--chart-3` | Tercera serie de datos |
-| Chart 4 | `#7c1424` | `--chart-4` | Cuarta serie de datos |
-| Chart 5 | `#6b7280` | `--chart-5` | Quinta serie de datos |
+| Chart 4 | `#7c1424` | `--chart-4` | Cuarta serie de datos  |
+| Chart 5 | `#6b7280` | `--chart-5` | Quinta serie de datos  |
 
 ---
 
@@ -122,19 +116,13 @@
 
 ```html
 <!-- Botón primario -->
-<button class="bg-amaxoft-blue text-white hover:bg-amaxoft-blue-light">
-  Botón Principal
-</button>
+<button class="bg-amaxoft-blue text-white hover:bg-amaxoft-blue-light">Botón Principal</button>
 
 <!-- Botón secundario -->
-<button class="bg-amaxoft-red text-white hover:bg-amaxoft-red-dark">
-  Acción Secundaria
-</button>
+<button class="bg-amaxoft-red text-white hover:bg-amaxoft-red-dark">Acción Secundaria</button>
 
 <!-- Botón con gradiente -->
-<button class="amaxoft-gradient-primary text-white">
-  Botón con Gradiente
-</button>
+<button class="amaxoft-gradient-primary text-white">Botón con Gradiente</button>
 ```
 
 ### Cards
@@ -147,9 +135,7 @@
 </div>
 
 <!-- Card con borde -->
-<div class="border-amaxoft-blue border-2 rounded-lg p-6">
-  Card con borde azul
-</div>
+<div class="border-amaxoft-blue border-2 rounded-lg p-6">Card con borde azul</div>
 ```
 
 ### Texto
@@ -166,14 +152,10 @@
 
 ```html
 <!-- Sección con gradiente hero -->
-<section class="amaxoft-gradient-hero text-white p-12">
-  Sección Hero
-</section>
+<section class="amaxoft-gradient-hero text-white p-12">Sección Hero</section>
 
 <!-- Fondo minimalista -->
-<section class="amaxoft-minimal p-8">
-  Contenido con fondo minimalista
-</section>
+<section class="amaxoft-minimal p-8">Contenido con fondo minimalista</section>
 ```
 
 ---
@@ -233,12 +215,3 @@ Para cambiar los colores corporativos, edita las variables en `globals.css`:
 ---
 
 **Nota**: Todos los colores están optimizados para uso en pantallas digitales y cumplen con las mejores prácticas de diseño web moderno.
-
-
-
-
-
-
-
-
-

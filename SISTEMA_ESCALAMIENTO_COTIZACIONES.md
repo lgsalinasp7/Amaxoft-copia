@@ -1,4 +1,5 @@
 # ⏰ SISTEMA DE ESCALAMIENTO DE COTIZACIONES
+
 ## Control de Tiempo y Alertas - Amaxoft
 
 **Versión:** 1.0  
@@ -101,6 +102,7 @@ HORA +48: CRÍTICO (Nivel 2 expirado)
 ## 🎨 **ALERTAS VISUALES POR TIEMPO**
 
 ### **🟢 VERDE - Todo Normal**
+
 ```
 ┌─────────────────────────────────────────────────┐
 │  ✅ Cotización COT-12345                       │
@@ -117,6 +119,7 @@ Condiciones: > 12 horas restantes
 ```
 
 ### **🟡 AMARILLO - Atención Requerida**
+
 ```
 ┌─────────────────────────────────────────────────┐
 │  ⚠️ Cotización COT-12345                       │
@@ -133,6 +136,7 @@ Condiciones: 6-12 horas restantes
 ```
 
 ### **🔴 ROJO - Urgente**
+
 ```
 ┌─────────────────────────────────────────────────┐
 │  🚨 Cotización COT-12345  [PARPADEANDO]       │
@@ -150,6 +154,7 @@ Condiciones: < 6 horas restantes
 ```
 
 ### **⛔ EXPIRADA - Nivel 1 (Admin debe resolver)**
+
 ```
 ┌─────────────────────────────────────────────────┐
 │  ⛔ Cotización COT-12345  [EXPIRADA]          │
@@ -168,6 +173,7 @@ Condiciones: > 24 horas desde asignación
 ```
 
 ### **🔥 CRÍTICA - Nivel 2 (CEO debe resolver)**
+
 ```
 ┌─────────────────────────────────────────────────┐
 │  🔥 Cotización COT-12345  [CRÍTICA]  🔥       │
@@ -194,6 +200,7 @@ Condiciones: > 48 horas sin resolución
 ### **Nivel 1: Asesor (0-24h)**
 
 #### **Al Asignar (Hora 0):**
+
 ```
 Para: asesor@amaxoft.com
 Asunto: Nueva cotización asignada - Empresa ABC
@@ -214,6 +221,7 @@ Sistema Amaxoft
 ```
 
 #### **A las 18 horas (6h restantes):**
+
 ```
 Para: asesor@amaxoft.com
 Asunto: ⚠️ Recordatorio: Cotización expira en 6 horas
@@ -235,6 +243,7 @@ Sistema Amaxoft
 ```
 
 #### **A las 22 horas (2h restantes):**
+
 ```
 Para: asesor@amaxoft.com
 Asunto: 🚨 URGENTE: Cotización expira en 2 horas
@@ -260,6 +269,7 @@ Sistema Amaxoft
 ### **Nivel 2: Administrador (24-48h)**
 
 #### **A las 24 horas (Expiración Nivel 1):**
+
 ```
 Para: admin@amaxoft.com
 Asunto: ⛔ Cotización EXPIRADA requiere tu intervención
@@ -287,6 +297,7 @@ Sistema Amaxoft
 ```
 
 #### **A las 42 horas (6h antes del límite):**
+
 ```
 Para: admin@amaxoft.com, ceo@amaxoft.com
 Asunto: 🔴 URGENTE: Cotización sin resolver hace 18 horas
@@ -314,6 +325,7 @@ Sistema Amaxoft
 ### **Nivel 3: CEO (>48h)**
 
 #### **A las 48 horas (Escalamiento Crítico):**
+
 ```
 Para: ceo@amaxoft.com
 Asunto: 🔥 CRÍTICO: Cotización sin resolver hace 48 horas
@@ -449,32 +461,32 @@ Asesores con más expiraciones (último mes):
 
 ```javascript
 // 1. Actualizar estados de cotizaciones (cada 5 minutos)
-cron.schedule('*/5 * * * *', async () => {
+cron.schedule("*/5 * * * *", async () => {
   await checkQuotationTimeouts();
 });
 
 // 2. Enviar notificaciones de 6h restantes (cada hora)
-cron.schedule('0 * * * *', async () => {
+cron.schedule("0 * * * *", async () => {
   await sendSixHourReminders();
 });
 
 // 3. Enviar notificaciones de 2h restantes (cada 30 min)
-cron.schedule('*/30 * * * *', async () => {
+cron.schedule("*/30 * * * *", async () => {
   await sendTwoHourUrgentAlerts();
 });
 
 // 4. Marcar como EXPIRADA (cada 10 minutos)
-cron.schedule('*/10 * * * *', async () => {
+cron.schedule("*/10 * * * *", async () => {
   await markExpiredQuotations();
 });
 
 // 5. Escalar a CEO (cada hora)
-cron.schedule('0 * * * *', async () => {
+cron.schedule("0 * * * *", async () => {
   await escalateToCEO();
 });
 
 // 6. Reporte diario de métricas (9:00 AM)
-cron.schedule('0 9 * * *', async () => {
+cron.schedule("0 9 * * *", async () => {
   await sendDailyMetricsReport();
 });
 ```
@@ -509,6 +521,7 @@ cron.schedule('0 9 * * *', async () => {
 ## ✅ **CHECKLIST DE VALIDACIÓN**
 
 ### **Para Desarrolladores:**
+
 - [ ] CRON jobs configurados y funcionando
 - [ ] Notificaciones por email operativas
 - [ ] Notificaciones in-app con badges
@@ -518,6 +531,7 @@ cron.schedule('0 9 * * *', async () => {
 - [ ] Logs de auditoría completos
 
 ### **Para QA:**
+
 - [ ] Crear cotización y asignar asesor
 - [ ] Verificar countdown de 24h funciona
 - [ ] Verificar colores cambian correctamente (verde → amarillo → rojo)
@@ -532,4 +546,3 @@ cron.schedule('0 9 * * *', async () => {
 **📅 Última actualización:** 21 de Octubre de 2025  
 **✅ Estado:** Confirmado con cliente - Listo para implementación  
 **👨‍💻 Responsable:** Equipo de Desarrollo Amaxoft
-

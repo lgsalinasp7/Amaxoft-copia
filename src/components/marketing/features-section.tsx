@@ -4,37 +4,37 @@
 // Sección que muestra las características principales del sistema.
 // Incluye iconos, títulos, descripciones y enlaces opcionales.
 
-'use client'
+"use client";
 
-import { motion } from 'framer-motion'
-import { Feature } from '@/types'
-import { LANDING_FEATURES, ANIMATION_CONFIG } from '@/constants'
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { motion } from "framer-motion";
+import { Feature } from "@/types";
+import { LANDING_FEATURES, ANIMATION_CONFIG } from "@/constants";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 interface FeaturesSectionProps {
-  className?: string
-  features?: Feature[]
-  showCTA?: boolean
+  className?: string;
+  features?: Feature[];
+  showCTA?: boolean;
 }
 
 interface FeatureCardProps {
-  feature: Feature
-  index: number
+  feature: Feature;
+  index: number;
 }
 
 // Componente individual para cada característica
 function FeatureCard({ feature, index }: FeatureCardProps) {
-  const Icon = feature.icon
-  
+  const Icon = feature.icon;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-100px" }}
-      transition={{ 
-        duration: ANIMATION_CONFIG.durations.normal, 
-        delay: index * 0.1 
+      transition={{
+        duration: ANIMATION_CONFIG.durations.normal,
+        delay: index * 0.1,
       }}
     >
       <Card className="p-6 h-full hover:shadow-lg transition-shadow duration-300 group">
@@ -44,21 +44,17 @@ function FeatureCard({ feature, index }: FeatureCardProps) {
             <Icon className="h-6 w-6 text-blue-600" />
           </div>
         </div>
-        
+
         {/* Contenido */}
         <div className="space-y-3">
-          <h3 className="text-xl font-semibold text-gray-900">
-            {feature.title}
-          </h3>
-          
-          <p className="text-gray-600 leading-relaxed">
-            {feature.description}
-          </p>
-          
+          <h3 className="text-xl font-semibold text-gray-900">{feature.title}</h3>
+
+          <p className="text-gray-600 leading-relaxed">{feature.description}</p>
+
           {/* Enlace opcional */}
           {feature.href && (
-            <Button 
-              variant="ghost" 
+            <Button
+              variant="ghost"
               size="sm"
               className="p-0 h-auto text-blue-600 hover:text-blue-700"
             >
@@ -68,18 +64,17 @@ function FeatureCard({ feature, index }: FeatureCardProps) {
         </div>
       </Card>
     </motion.div>
-  )
+  );
 }
 
-export function FeaturesSection({ 
-  className, 
+export function FeaturesSection({
+  className,
   features = LANDING_FEATURES,
-  showCTA = true 
+  showCTA = true,
 }: FeaturesSectionProps) {
   return (
     <section className={`py-20 ${className}`}>
       <div className="container mx-auto px-4">
-        
         {/* Header */}
         <motion.div
           initial={ANIMATION_CONFIG.variants.fadeIn.initial}
@@ -90,15 +85,15 @@ export function FeaturesSection({
         >
           <div className="space-y-4">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900">
-              Todo lo que necesitas para{' '}
+              Todo lo que necesitas para{" "}
               <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                 triunfar online
               </span>
             </h2>
-            
+
             <p className="max-w-3xl mx-auto text-lg text-gray-600">
-              Descubre las funcionalidades que harán crecer tu negocio. 
-              Desde e-commerce hasta analytics avanzado, todo integrado en una plataforma.
+              Descubre las funcionalidades que harán crecer tu negocio. Desde e-commerce hasta
+              analytics avanzado, todo integrado en una plataforma.
             </p>
           </div>
         </motion.div>
@@ -106,11 +101,7 @@ export function FeaturesSection({
         {/* Features grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
           {features.map((feature, index) => (
-            <FeatureCard 
-              key={feature.id} 
-              feature={feature} 
-              index={index} 
-            />
+            <FeatureCard key={feature.id} feature={feature} index={index} />
           ))}
         </div>
 
@@ -125,28 +116,19 @@ export function FeaturesSection({
           >
             <Card className="p-8 bg-gradient-to-r from-blue-50 to-purple-50 border-none">
               <div className="space-y-4">
-                <h3 className="text-2xl font-bold text-gray-900">
-                  ¿Listo para comenzar?
-                </h3>
-                
+                <h3 className="text-2xl font-bold text-gray-900">¿Listo para comenzar?</h3>
+
                 <p className="text-gray-600 max-w-2xl mx-auto">
-                  Únete a miles de empresas que ya están transformando 
-                  su presencia digital con Amaxoft.
+                  Únete a miles de empresas que ya están transformando su presencia digital con
+                  Amaxoft.
                 </p>
-                
+
                 <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
-                  <Button 
-                    size="lg" 
-                    className="px-8 py-3 bg-blue-600 hover:bg-blue-700"
-                  >
+                  <Button size="lg" className="px-8 py-3 bg-blue-600 hover:bg-blue-700">
                     Empezar Gratis
                   </Button>
-                  
-                  <Button 
-                    variant="outline" 
-                    size="lg"
-                    className="px-8 py-3"
-                  >
+
+                  <Button variant="outline" size="lg" className="px-8 py-3">
                     Solicitar Demo
                   </Button>
                 </div>
@@ -156,7 +138,7 @@ export function FeaturesSection({
         )}
       </div>
     </section>
-  )
+  );
 }
 
 // Variante alternativa con diseño horizontal
@@ -166,9 +148,9 @@ export function FeaturesHorizontal({ features = LANDING_FEATURES }: { features?:
       <div className="container mx-auto px-4">
         <div className="space-y-16">
           {features.slice(0, 3).map((feature, index) => {
-            const Icon = feature.icon
-            const isEven = index % 2 === 0
-            
+            const Icon = feature.icon;
+            const isEven = index % 2 === 0;
+
             return (
               <motion.div
                 key={feature.id}
@@ -177,7 +159,7 @@ export function FeaturesHorizontal({ features = LANDING_FEATURES }: { features?:
                 viewport={{ once: true, margin: "-100px" }}
                 transition={{ duration: 0.6, delay: index * 0.2 }}
                 className={`flex flex-col lg:flex-row items-center gap-12 ${
-                  isEven ? 'lg:flex-row' : 'lg:flex-row-reverse'
+                  isEven ? "lg:flex-row" : "lg:flex-row-reverse"
                 }`}
               >
                 {/* Content */}
@@ -185,24 +167,20 @@ export function FeaturesHorizontal({ features = LANDING_FEATURES }: { features?:
                   <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-xl">
                     <Icon className="h-8 w-8 text-blue-600" />
                   </div>
-                  
+
                   <div className="space-y-4">
-                    <h3 className="text-3xl font-bold text-gray-900">
-                      {feature.title}
-                    </h3>
-                    
-                    <p className="text-lg text-gray-600 leading-relaxed">
-                      {feature.description}
-                    </p>
+                    <h3 className="text-3xl font-bold text-gray-900">{feature.title}</h3>
+
+                    <p className="text-lg text-gray-600 leading-relaxed">{feature.description}</p>
                   </div>
-                  
+
                   {feature.href && (
                     <Button variant="outline" className="mt-4">
                       Explorar Característica →
                     </Button>
                   )}
                 </div>
-                
+
                 {/* Visual placeholder */}
                 <div className="flex-1">
                   <div className="aspect-video bg-gradient-to-br from-blue-100 to-purple-100 rounded-2xl flex items-center justify-center">
@@ -213,10 +191,10 @@ export function FeaturesHorizontal({ features = LANDING_FEATURES }: { features?:
                   </div>
                 </div>
               </motion.div>
-            )
+            );
           })}
         </div>
       </div>
     </section>
-  )
+  );
 }

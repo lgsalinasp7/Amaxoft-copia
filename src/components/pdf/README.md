@@ -17,12 +17,14 @@ Este directorio contiene los componentes para la generación de PDFs de producto
 ## Productos Implementados
 
 ### PDFs Programáticos (Completos):
+
 - ✅ **POS Almacén-Tiendas** - Sistema de punto de venta para almacenes
 - ✅ **POS Bar-Restaurante** - Sistema especializado para bares y restaurantes
 - ✅ **POS Comandero** - Sistema de comandas digitales
 - ✅ **POS Hostal-Hotel** - Sistema especializado para hoteles y hostales
 
 ### PDFs de Canva (Imágenes):
+
 - ✅ **Amaxoft Contable Web** - Usa imágenes de Canva desde `public/pdf-pages/amaxoft-web/`
 - ✅ **Gestión Empresarial ADM** - Usa imágenes de Canva desde `public/pdf-pages/ADM/`
 
@@ -55,6 +57,7 @@ import { ProductPDF } from '@/components/pdf/ProductPDF';
 ## Características de los PDFs
 
 Cada PDF incluye:
+
 - **Portada** con logo y descripción del producto
 - **Características principales** detalladas
 - **Módulos específicos** del sistema

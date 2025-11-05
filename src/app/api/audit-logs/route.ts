@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { validateQuery, validateBody } from '@/middleware/validation';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { PrismaClient } from '@prisma/client';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { validateQuery, validateBody } from "@/middleware/validation";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
@@ -13,10 +13,22 @@ const getAuditLogsQuerySchema = z.object({
   entityType: z.string().optional(),
   entityId: z.string().optional(),
   action: z.string().optional(),
-  dateFrom: z.string().transform(val => new Date(val)).optional(),
-  dateTo: z.string().transform(val => new Date(val)).optional(),
-  page: z.string().transform(val => parseInt(val) || 1).optional(),
-  limit: z.string().transform(val => parseInt(val) || 10).optional()
+  dateFrom: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  dateTo: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  page: z
+    .string()
+    .transform((val) => parseInt(val) || 1)
+    .optional(),
+  limit: z
+    .string()
+    .transform((val) => parseInt(val) || 10)
+    .optional(),
 });
 
 const createAuditLogSchema = z.object({
@@ -28,7 +40,7 @@ const createAuditLogSchema = z.object({
   newValues: z.any().optional(),
   ipAddress: z.string().optional(),
   userAgent: z.string().optional(),
-  notes: z.string().optional()
+  notes: z.string().optional(),
 });
 
 /**
@@ -158,7 +170,7 @@ export async function GET(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -178,7 +190,7 @@ export async function GET(request: NextRequest) {
       dateFrom,
       dateTo,
       page = 1,
-      limit = 10
+      limit = 10,
     } = queryResult.data!;
 
     const skip = (page - 1) * limit;
@@ -204,15 +216,15 @@ export async function GET(request: NextRequest) {
               id: true,
               name: true,
               customId: true,
-              email: true
-            }
-          }
+              email: true,
+            },
+          },
         },
         skip,
         take: limit,
-        orderBy: { timestamp: 'desc' }
+        orderBy: { timestamp: "desc" },
       }),
-      prisma.auditLog.count({ where })
+      prisma.auditLog.count({ where }),
     ]);
 
     return NextResponse.json({
@@ -222,14 +234,13 @@ export async function GET(request: NextRequest) {
         total,
         page,
         limit,
-        totalPages: Math.ceil(total / limit)
-      }
+        totalPages: Math.ceil(total / limit),
+      },
     });
-
   } catch (error) {
-    console.error('Error en GET /api/audit-logs:', error);
+    console.error("Error en GET /api/audit-logs:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
@@ -342,7 +353,7 @@ export async function POST(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -355,12 +366,12 @@ export async function POST(request: NextRequest) {
     }
 
     const auditLogData = bodyResult.data!;
-    
+
     // Crear log de auditoría
     const auditLog = await prisma.auditLog.create({
       data: {
         ...auditLogData,
-        timestamp: new Date()
+        timestamp: new Date(),
       },
       include: {
         user: {
@@ -368,33 +379,38 @@ export async function POST(request: NextRequest) {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
-        }
-      }
+            email: true,
+          },
+        },
+      },
     });
 
-    return NextResponse.json({
-      success: true,
-      data: auditLog,
-      message: 'Log de auditoría creado exitosamente'
-    }, { status: 201 });
-
+    return NextResponse.json(
+      {
+        success: true,
+        data: auditLog,
+        message: "Log de auditoría creado exitosamente",
+      },
+      { status: 201 }
+    );
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: error.issues
+          error: "Datos de entrada inválidos",
+          details: error.issues,
         },
         { status: 400 }
       );
     }
 
-    console.error('Error en POST /api/audit-logs:', error);
+    console.error("Error en POST /api/audit-logs:", error);
     return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : 'Error interno del servidor' },
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Error interno del servidor",
+      },
       { status: 500 }
     );
   }

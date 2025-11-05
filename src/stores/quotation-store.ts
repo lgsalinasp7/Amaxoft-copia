@@ -1,25 +1,25 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import { 
-  MembershipPlan, 
-  ContractPlan, 
-  Product, 
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import {
+  MembershipPlan,
+  ContractPlan,
+  Product,
   QuotationModalState,
   ClientData,
-  QuotationPricing
-} from '@/types/membership';
-import { calculateQuotationPricing } from '@/constants/membership';
-import { useAuth } from '@/hooks/useAuth';
-import { hybridStorageService } from '@/services/hybridStorageService';
+  QuotationPricing,
+} from "@/types/membership";
+import { calculateQuotationPricing } from "@/constants/membership";
+import { useAuth } from "@/hooks/useAuth";
+import { hybridStorageService } from "@/services/hybridStorageService";
 
-import { ServiceItem } from '@/types/membership';
+import { ServiceItem } from "@/types/membership";
 
 interface QuotationStore extends QuotationModalState {
   // Actions
   openModal: (membership: MembershipPlan) => void;
   openServicesModal: () => void;
   closeModal: () => void;
-  setActiveTab: (tab: QuotationModalState['activeTab']) => void;
+  setActiveTab: (tab: QuotationModalState["activeTab"]) => void;
   setSelectedMembership: (membership: MembershipPlan) => void;
   setSelectedContractPlan: (plan: ContractPlan | null) => void;
   setSelectedProducts: (products: Product[]) => void;
@@ -29,14 +29,14 @@ interface QuotationStore extends QuotationModalState {
   setAuthenticated: (isAuth: boolean) => void;
   setClientData: (client: ClientData | null) => void;
   resetQuotation: () => void;
-  
+
   // Hybrid Storage Actions
   saveCurrentMembershipData: () => void;
   loadMembershipData: (membershipId: string) => void;
   clearMembershipData: (membershipId: string) => void;
   switchMembership: (membership: MembershipPlan) => void;
   selectNewMembership: (membership: MembershipPlan) => void;
-  
+
   // Computed values
   getPricing: () => QuotationPricing;
   canProceedToNext: () => boolean;
@@ -46,13 +46,13 @@ interface QuotationStore extends QuotationModalState {
 
 const initialState: QuotationModalState = {
   isOpen: false, // Siempre empezar con el modal cerrado
-  activeTab: 'membership',
+  activeTab: "membership",
   selectedMembership: null,
   selectedContractPlan: null,
   selectedProducts: [],
   selectedServices: [],
   isAuthenticated: false,
-  clientData: null
+  clientData: null,
 };
 
 export const useQuotationStore = create<QuotationStore>()(
@@ -64,26 +64,26 @@ export const useQuotationStore = create<QuotationStore>()(
       openModal: (membership: MembershipPlan) => {
         set({
           isOpen: true,
-          activeTab: 'membership', // Siempre empezar en la primera pestaña
+          activeTab: "membership", // Siempre empezar en la primera pestaña
           selectedMembership: membership,
           selectedContractPlan: null,
           selectedProducts: [],
           selectedServices: [],
           isAuthenticated: false,
-          clientData: null
+          clientData: null,
         });
       },
 
       openServicesModal: () => {
         set({
           isOpen: true,
-          activeTab: 'services', // Abrir directamente en pestaña de servicios
+          activeTab: "services", // Abrir directamente en pestaña de servicios
           selectedMembership: null, // Sin membresía
           selectedContractPlan: null, // Sin plan de contrato
           selectedProducts: [],
           selectedServices: [],
           isAuthenticated: false,
-          clientData: null
+          clientData: null,
         });
       },
 
@@ -91,7 +91,7 @@ export const useQuotationStore = create<QuotationStore>()(
         set(initialState);
       },
 
-      setActiveTab: (tab: QuotationModalState['activeTab']) => {
+      setActiveTab: (tab: QuotationModalState["activeTab"]) => {
         set({ activeTab: tab });
       },
 
@@ -109,15 +109,15 @@ export const useQuotationStore = create<QuotationStore>()(
 
       toggleProduct: (product: Product) => {
         const { selectedProducts } = get();
-        const isSelected = selectedProducts.some(p => p.id === product.id);
-        
+        const isSelected = selectedProducts.some((p) => p.id === product.id);
+
         if (isSelected) {
           set({
-            selectedProducts: selectedProducts.filter(p => p.id !== product.id)
+            selectedProducts: selectedProducts.filter((p) => p.id !== product.id),
           });
         } else {
           set({
-            selectedProducts: [...selectedProducts, product]
+            selectedProducts: [...selectedProducts, product],
           });
         }
       },
@@ -128,15 +128,15 @@ export const useQuotationStore = create<QuotationStore>()(
 
       toggleService: (service: ServiceItem) => {
         const { selectedServices } = get();
-        const isSelected = selectedServices.some(s => s.id === service.id);
-        
+        const isSelected = selectedServices.some((s) => s.id === service.id);
+
         if (isSelected) {
           set({
-            selectedServices: selectedServices.filter(s => s.id !== service.id)
+            selectedServices: selectedServices.filter((s) => s.id !== service.id),
           });
         } else {
           set({
-            selectedServices: [...selectedServices, service]
+            selectedServices: [...selectedServices, service],
           });
         }
       },
@@ -153,10 +153,10 @@ export const useQuotationStore = create<QuotationStore>()(
         // Limpiar el estado del store
         set(initialState);
         // Limpiar el almacenamiento híbrido
-        if (typeof window !== 'undefined') {
+        if (typeof window !== "undefined") {
           // Limpiar todos los datos de cotización del LocalStorage
-          Object.keys(localStorage).forEach(key => {
-            if (key.startsWith('quotation_membership_')) {
+          Object.keys(localStorage).forEach((key) => {
+            if (key.startsWith("quotation_membership_")) {
               localStorage.removeItem(key);
             }
           });
@@ -165,15 +165,16 @@ export const useQuotationStore = create<QuotationStore>()(
 
       // Computed values
       getPricing: () => {
-        const { selectedMembership, selectedContractPlan, selectedProducts, selectedServices } = get();
-        
+        const { selectedMembership, selectedContractPlan, selectedProducts, selectedServices } =
+          get();
+
         // Si no hay membresía, calcular solo precios de servicios
         if (!selectedMembership) {
           const serviceSubtotal = selectedServices.reduce((sum, service) => {
             const quantity = service.quantity || 1;
-            return sum + (service.price * quantity);
+            return sum + service.price * quantity;
           }, 0);
-          
+
           const taxRate = 0.19;
           const taxes = serviceSubtotal * taxRate;
           const grandTotal = serviceSubtotal + taxes;
@@ -188,7 +189,7 @@ export const useQuotationStore = create<QuotationStore>()(
             finalTotal: serviceSubtotal,
             taxes,
             subtotalWithTaxes: grandTotal,
-            grandTotal
+            grandTotal,
           };
         }
 
@@ -201,27 +202,39 @@ export const useQuotationStore = create<QuotationStore>()(
       },
 
       canProceedToNext: () => {
-        const { activeTab, selectedMembership, selectedContractPlan, selectedProducts, selectedServices, isAuthenticated } = get();
-        
+        const {
+          activeTab,
+          selectedMembership,
+          selectedContractPlan,
+          selectedProducts,
+          selectedServices,
+          isAuthenticated,
+        } = get();
+
         // Permitir navegación libre entre pestañas
         // Solo validar al intentar generar cotización
         switch (activeTab) {
-          case 'membership':
+          case "membership":
             return !!selectedMembership;
-          case 'contract':
+          case "contract":
             return !!selectedContractPlan;
-          case 'products':
+          case "products":
             return selectedProducts.length > 0;
-          case 'services':
+          case "services":
             // Permitir continuar si hay servicios seleccionados (con o sin membresía)
             return selectedServices.length > 0;
-          case 'quotation':
+          case "quotation":
             // Si no hay membresía, solo requiere servicios y autenticación
             if (!selectedMembership) {
               return isAuthenticated && selectedServices.length > 0;
             }
             // Si hay membresía, requiere contrato, productos y autenticación
-            return isAuthenticated && !!selectedMembership && !!selectedContractPlan && selectedProducts.length > 0;
+            return (
+              isAuthenticated &&
+              !!selectedMembership &&
+              !!selectedContractPlan &&
+              selectedProducts.length > 0
+            );
           default:
             return false;
         }
@@ -239,7 +252,7 @@ export const useQuotationStore = create<QuotationStore>()(
           hybridStorageService.saveMembershipData(state.selectedMembership.id, {
             selectedProducts: state.selectedProducts,
             selectedContractPlan: state.selectedContractPlan,
-            clientData: state.clientData
+            clientData: state.clientData,
           });
         }
       },
@@ -250,7 +263,7 @@ export const useQuotationStore = create<QuotationStore>()(
           set({
             selectedProducts: savedData.selectedProducts,
             selectedContractPlan: savedData.selectedContractPlan,
-            clientData: savedData.clientData
+            clientData: savedData.clientData,
           });
         }
       },
@@ -261,16 +274,16 @@ export const useQuotationStore = create<QuotationStore>()(
 
       switchMembership: (membership: MembershipPlan) => {
         const state = get();
-        
+
         // Guardar datos de la membresía actual antes de cambiar
         if (state.selectedMembership) {
           state.saveCurrentMembershipData();
         }
 
         // Cambiar a la nueva membresía y resetear a la primera pestaña
-        set({ 
+        set({
           selectedMembership: membership,
-          activeTab: 'membership'
+          activeTab: "membership",
         });
 
         // Cargar datos guardados de la nueva membresía
@@ -284,13 +297,13 @@ export const useQuotationStore = create<QuotationStore>()(
           selectedContractPlan: null,
           selectedProducts: [],
           selectedServices: [],
-          activeTab: 'membership'
+          activeTab: "membership",
         });
-        
+
         // Limpiar el almacenamiento híbrido
-        if (typeof window !== 'undefined') {
-          Object.keys(localStorage).forEach(key => {
-            if (key.startsWith('quotation_membership_')) {
+        if (typeof window !== "undefined") {
+          Object.keys(localStorage).forEach((key) => {
+            if (key.startsWith("quotation_membership_")) {
               localStorage.removeItem(key);
             }
           });
@@ -300,14 +313,14 @@ export const useQuotationStore = create<QuotationStore>()(
       getTotalSelectedServices: () => {
         const { selectedServices } = get();
         return selectedServices.length;
-      }
+      },
     }),
     {
-      name: 'quotation-store',
+      name: "quotation-store",
       partialize: (state) => ({
         // Solo persistir datos del cliente, no el estado del modal
         clientData: state.clientData,
-        isAuthenticated: state.isAuthenticated
+        isAuthenticated: state.isAuthenticated,
       }),
       skipHydration: true,
       // Asegurar que el modal esté cerrado al inicializar/rehidratar
@@ -316,7 +329,7 @@ export const useQuotationStore = create<QuotationStore>()(
           // Solo cerrar el modal, mantener otros datos si existen
           state.isOpen = false;
         }
-      }
+      },
     }
   )
 );

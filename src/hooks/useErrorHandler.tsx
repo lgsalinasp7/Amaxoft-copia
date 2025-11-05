@@ -43,7 +43,7 @@ interface ErrorDisplayOptions {
 
 /**
  * Hook para manejo de errores en el frontend
- * 
+ *
  * Determina automáticamente si mostrar error como toast (simple) o modal (crítico)
  * y maneja la visualización según el tipo de error.
  */
@@ -54,46 +54,41 @@ export function useErrorHandler() {
   /**
    * Muestra un error según su tipo y severidad
    */
-  const showError = useCallback(
-    (error: unknown, options: ErrorDisplayOptions = {}) => {
-      // Extraer información del error
-      const message = options.customMessage || extractErrorMessage(error);
-      const errorCode = extractErrorCode(error) || ErrorCode.INTERNAL_ERROR;
-      const statusCode = extractStatusCode(error);
+  const showError = useCallback((error: unknown, options: ErrorDisplayOptions = {}) => {
+    // Extraer información del error
+    const message = options.customMessage || extractErrorMessage(error);
+    const errorCode = extractErrorCode(error) || ErrorCode.INTERNAL_ERROR;
+    const statusCode = extractStatusCode(error);
 
-      // Construir objeto ApiError
-      const apiError: ApiError = {
-        success: false,
-        error: message,
-        errorCode,
-        statusCode,
-        details: error && typeof error === "object" && "details" in error ? error.details : undefined,
-      };
+    // Construir objeto ApiError
+    const apiError: ApiError = {
+      success: false,
+      error: message,
+      errorCode,
+      statusCode,
+      details: error && typeof error === "object" && "details" in error ? error.details : undefined,
+    };
 
-      // Determinar cómo mostrar el error
-      const shouldShowModal =
-        options.forceModal ||
-        (!options.forceToast && isCriticalError(statusCode, errorCode));
+    // Determinar cómo mostrar el error
+    const shouldShowModal =
+      options.forceModal || (!options.forceToast && isCriticalError(statusCode, errorCode));
 
-      const shouldShowToast =
-        options.forceToast ||
-        (!options.forceModal && isSimpleError(statusCode, errorCode));
+    const shouldShowToast =
+      options.forceToast || (!options.forceModal && isSimpleError(statusCode, errorCode));
 
-      if (shouldShowModal) {
-        // Mostrar modal para errores críticos
-        setCriticalError(apiError);
-        setIsModalOpen(true);
-      } else if (shouldShowToast) {
-        // Mostrar toast para errores simples
-        const title = options.customTitle || getErrorTitle(errorCode);
-        toast.error(title, {
-          description: message,
-          duration: statusCode >= 400 && statusCode < 500 ? 5000 : 7000,
-        });
-      }
-    },
-    []
-  );
+    if (shouldShowModal) {
+      // Mostrar modal para errores críticos
+      setCriticalError(apiError);
+      setIsModalOpen(true);
+    } else if (shouldShowToast) {
+      // Mostrar toast para errores simples
+      const title = options.customTitle || getErrorTitle(errorCode);
+      toast.error(title, {
+        description: message,
+        duration: statusCode >= 400 && statusCode < 500 ? 5000 : 7000,
+      });
+    }
+  }, []);
 
   /**
    * Muestra un error simple (toast)
@@ -109,10 +104,7 @@ export function useErrorHandler() {
    * Muestra un error crítico (modal)
    */
   const showCriticalError = useCallback(
-    (
-      error: unknown,
-      options: Omit<ErrorDisplayOptions, "forceModal" | "forceToast"> = {}
-    ) => {
+    (error: unknown, options: Omit<ErrorDisplayOptions, "forceModal" | "forceToast"> = {}) => {
       showError(error, { ...options, forceModal: true });
     },
     [showError]
@@ -172,4 +164,3 @@ export function useErrorHandler() {
     ) : null,
   };
 }
-

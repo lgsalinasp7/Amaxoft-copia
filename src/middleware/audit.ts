@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
-import { AuthContext } from './auth';
+import { NextRequest, NextResponse } from "next/server";
+import { PrismaClient } from "@prisma/client";
+import { AuthContext } from "./auth";
 
 const prisma = new PrismaClient();
 
@@ -33,7 +33,7 @@ export class AuditMiddleware {
   ): Promise<void> {
     try {
       const ipAddress = this.getClientIP(request);
-      const userAgent = request.headers.get('user-agent') || 'Unknown';
+      const userAgent = request.headers.get("user-agent") || "Unknown";
 
       await prisma.auditLog.create({
         data: {
@@ -46,11 +46,11 @@ export class AuditMiddleware {
           ipAddress: data.ipAddress || ipAddress,
           userAgent: data.userAgent || userAgent,
           metadata: data.metadata ? JSON.stringify(data.metadata) : undefined,
-          timestamp: new Date()
-        }
+          timestamp: new Date(),
+        },
       });
     } catch (error) {
-      console.error('Error registrando auditoría:', error);
+      console.error("Error registrando auditoría:", error);
       // No lanzar error para no interrumpir el flujo principal
     }
   }
@@ -67,20 +67,20 @@ export class AuditMiddleware {
     // Solo registrar accesos importantes o errores
     if (statusCode >= 400 || this.isImportantEndpoint(url.pathname)) {
       await this.logAction(request, authContext, {
-        action: 'API_ACCESS',
-        entityType: 'API',
+        action: "API_ACCESS",
+        entityType: "API",
         entityId: `${method} ${url.pathname}`,
         newValue: {
           method,
           path: url.pathname,
           statusCode,
-          query: Object.fromEntries(url.searchParams)
+          query: Object.fromEntries(url.searchParams),
         },
         metadata: {
           endpoint: url.pathname,
           method,
-          statusCode
-        }
+          statusCode,
+        },
       });
     }
   }
@@ -90,7 +90,7 @@ export class AuditMiddleware {
     authContext: AuthContext | null,
     entityType: string,
     entityId: string,
-    action: 'CREATE' | 'UPDATE' | 'DELETE',
+    action: "CREATE" | "UPDATE" | "DELETE",
     oldValue?: any,
     newValue?: any
   ): Promise<void> {
@@ -102,8 +102,8 @@ export class AuditMiddleware {
       newValue,
       metadata: {
         timestamp: new Date().toISOString(),
-        actionType: action
-      }
+        actionType: action,
+      },
     });
   }
 
@@ -114,18 +114,18 @@ export class AuditMiddleware {
     error?: string
   ): Promise<void> {
     await this.logAction(request, null, {
-      action: 'LOGIN_ATTEMPT',
-      entityType: 'User',
+      action: "LOGIN_ATTEMPT",
+      entityType: "User",
       newValue: {
         email,
         success,
-        error
+        error,
       },
       metadata: {
         loginAttempt: true,
         success,
-        timestamp: new Date().toISOString()
-      }
+        timestamp: new Date().toISOString(),
+      },
     });
   }
 
@@ -139,20 +139,20 @@ export class AuditMiddleware {
   ): Promise<void> {
     await this.logAction(request, authContext, {
       action: `PAYMENT_${action}`,
-      entityType: 'Payment',
+      entityType: "Payment",
       entityId: paymentId,
       newValue: {
         paymentId,
         action,
         amount,
-        status
+        status,
       },
       metadata: {
         paymentActivity: true,
         amount,
         status,
-        timestamp: new Date().toISOString()
-      }
+        timestamp: new Date().toISOString(),
+      },
     });
   }
 
@@ -166,7 +166,7 @@ export class AuditMiddleware {
   ): Promise<void> {
     await this.logAction(request, authContext, {
       action: `QUOTATION_${action}`,
-      entityType: 'Quotation',
+      entityType: "Quotation",
       entityId: quotationId,
       oldValue: oldStatus ? { status: oldStatus } : undefined,
       newValue: newStatus ? { status: newStatus } : undefined,
@@ -175,8 +175,8 @@ export class AuditMiddleware {
         action,
         oldStatus,
         newStatus,
-        timestamp: new Date().toISOString()
-      }
+        timestamp: new Date().toISOString(),
+      },
     });
   }
 
@@ -189,47 +189,47 @@ export class AuditMiddleware {
     reason?: string
   ): Promise<void> {
     await this.logAction(request, authContext, {
-      action: 'MEMBERSHIP_CHANGE',
-      entityType: 'Membership',
+      action: "MEMBERSHIP_CHANGE",
+      entityType: "Membership",
       entityId: userId,
       oldValue: oldMembershipId ? { membershipId: oldMembershipId } : undefined,
       newValue: newMembershipId ? { membershipId: newMembershipId } : undefined,
       metadata: {
         membershipChange: true,
         reason,
-        timestamp: new Date().toISOString()
-      }
+        timestamp: new Date().toISOString(),
+      },
     });
   }
 
   private getClientIP(request: NextRequest): string {
-    const forwarded = request.headers.get('x-forwarded-for');
-    const realIP = request.headers.get('x-real-ip');
-    
+    const forwarded = request.headers.get("x-forwarded-for");
+    const realIP = request.headers.get("x-real-ip");
+
     if (forwarded) {
-      return forwarded.split(',')[0].trim();
+      return forwarded.split(",")[0].trim();
     }
-    
+
     if (realIP) {
       return realIP;
     }
-    
-    return '127.0.0.1';
+
+    return "127.0.0.1";
   }
 
   private isImportantEndpoint(pathname: string): boolean {
     const importantEndpoints = [
-      '/api/users',
-      '/api/quotations',
-      '/api/payments',
-      '/api/projects',
-      '/api/discount-codes',
-      '/api/accounts-receivable',
-      '/api/invoices',
-      '/api/advisors'
+      "/api/users",
+      "/api/quotations",
+      "/api/payments",
+      "/api/projects",
+      "/api/discount-codes",
+      "/api/accounts-receivable",
+      "/api/invoices",
+      "/api/advisors",
     ];
 
-    return importantEndpoints.some(endpoint => pathname.startsWith(endpoint));
+    return importantEndpoints.some((endpoint) => pathname.startsWith(endpoint));
   }
 }
 
@@ -249,7 +249,7 @@ export async function withAudit(
     entityType,
     entityId,
     oldValue,
-    newValue
+    newValue,
   });
 }
 
@@ -259,12 +259,20 @@ export async function logDataChange(
   authContext: AuthContext | null,
   entityType: string,
   entityId: string,
-  action: 'CREATE' | 'UPDATE' | 'DELETE',
+  action: "CREATE" | "UPDATE" | "DELETE",
   oldValue?: any,
   newValue?: any
 ): Promise<void> {
   const auditMiddleware = AuditMiddleware.getInstance();
-  await auditMiddleware.logDataChange(request, authContext, entityType, entityId, action, oldValue, newValue);
+  await auditMiddleware.logDataChange(
+    request,
+    authContext,
+    entityType,
+    entityId,
+    action,
+    oldValue,
+    newValue
+  );
 }
 
 // Función helper para logging de actividad de pagos
@@ -290,5 +298,12 @@ export async function logQuotationActivity(
   newStatus?: string
 ): Promise<void> {
   const auditMiddleware = AuditMiddleware.getInstance();
-  await auditMiddleware.logQuotationActivity(request, authContext, quotationId, action, oldStatus, newStatus);
+  await auditMiddleware.logQuotationActivity(
+    request,
+    authContext,
+    quotationId,
+    action,
+    oldStatus,
+    newStatus
+  );
 }

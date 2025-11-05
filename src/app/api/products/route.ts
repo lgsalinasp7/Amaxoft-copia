@@ -1,16 +1,16 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { z } from 'zod';
-import { handleApiError } from '@/lib/error-handler';
-import { createError, ErrorCode } from '@/lib/errors';
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { z } from "zod";
+import { handleApiError } from "@/lib/error-handler";
+import { createError, ErrorCode } from "@/lib/errors";
 
 // Schema de validación para crear producto
 const productSchema = z.object({
-  name: z.string().min(1, 'El nombre es requerido'),
-  sku: z.string().min(1, 'El SKU es requerido'),
-  description: z.string().min(1, 'La descripción es requerida'),
-  categoryId: z.string().min(1, 'La categoría es requerida'),
-  basePrice: z.number().positive('El precio debe ser positivo'),
+  name: z.string().min(1, "El nombre es requerido"),
+  sku: z.string().min(1, "El SKU es requerido"),
+  description: z.string().min(1, "La descripción es requerida"),
+  categoryId: z.string().min(1, "La categoría es requerida"),
+  basePrice: z.number().positive("El precio debe ser positivo"),
   stock: z.number().int().min(0).default(0),
   isActive: z.boolean().default(true),
   imageThumbnail: z.string().optional(),
@@ -124,41 +124,41 @@ const productSchema = z.object({
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const categoryId = searchParams.get('categoryId');
-    const search = searchParams.get('search');
-    const minPrice = searchParams.get('minPrice');
-    const maxPrice = searchParams.get('maxPrice');
-    const page = parseInt(searchParams.get('page') || '1');
-    const limit = parseInt(searchParams.get('limit') || '12');
-    
+    const categoryId = searchParams.get("categoryId");
+    const search = searchParams.get("search");
+    const minPrice = searchParams.get("minPrice");
+    const maxPrice = searchParams.get("maxPrice");
+    const page = parseInt(searchParams.get("page") || "1");
+    const limit = parseInt(searchParams.get("limit") || "12");
+
     const skip = (page - 1) * limit;
-    
+
     const where: any = {
-      isActive: true
+      isActive: true,
     };
-    
+
     // Filtros
     if (categoryId) {
       where.categoryId = categoryId;
     }
-    
+
     if (search) {
       where.OR = [
-        { name: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } },
-        { sku: { contains: search, mode: 'insensitive' } }
+        { name: { contains: search, mode: "insensitive" } },
+        { description: { contains: search, mode: "insensitive" } },
+        { sku: { contains: search, mode: "insensitive" } },
       ];
     }
-    
+
     if (minPrice || maxPrice) {
       where.price = {};
       if (minPrice) where.price.gte = parseFloat(minPrice);
       if (maxPrice) where.price.lte = parseFloat(maxPrice);
     }
-    
+
     // Obtener total para paginación
     const total = await prisma.product.count({ where });
-    
+
     // Obtener productos
     const products = await prisma.product.findMany({
       where,
@@ -166,15 +166,13 @@ export async function GET(request: NextRequest) {
         category: {
           select: {
             id: true,
-            name: true
-          }
-        }
+            name: true,
+          },
+        },
       },
-      orderBy: [
-        { createdAt: 'desc' }
-      ],
+      orderBy: [{ createdAt: "desc" }],
       skip,
-      take: limit
+      take: limit,
     });
 
     return NextResponse.json({
@@ -184,17 +182,16 @@ export async function GET(request: NextRequest) {
         total,
         page,
         limit,
-        totalPages: Math.ceil(total / limit)
-      }
+        totalPages: Math.ceil(total / limit),
+      },
     });
-
   } catch (error) {
-    console.error('Error en GET /api/products:', error);
+    console.error("Error en GET /api/products:", error);
     return NextResponse.json(
-      { 
-        success: false, 
-        error: 'Error al obtener productos',
-        details: error instanceof Error ? error.message : 'Unknown error'
+      {
+        success: false,
+        error: "Error al obtener productos",
+        details: error instanceof Error ? error.message : "Unknown error",
       },
       { status: 500 }
     );
@@ -291,49 +288,47 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const validation = productSchema.safeParse(body);
-    
+
     if (!validation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos inválidos',
-          details: validation.error.issues
+          error: "Datos inválidos",
+          details: validation.error.issues,
         },
         { status: 400 }
       );
     }
-    
+
     // Verificar que la categoría existe
     const category = await prisma.category.findUnique({
-      where: { id: validation.data.categoryId }
+      where: { id: validation.data.categoryId },
     });
-    
+
     if (!category) {
-      throw createError.notFound('Categoría', ErrorCode.RESOURCE_NOT_FOUND);
+      throw createError.notFound("Categoría", ErrorCode.RESOURCE_NOT_FOUND);
     }
-    
+
     const product = await prisma.product.create({
       data: validation.data,
       include: {
         category: {
           select: {
             id: true,
-            name: true
-          }
-        }
-      }
+            name: true,
+          },
+        },
+      },
     });
 
     return NextResponse.json(
       {
         success: true,
-        data: product
+        data: product,
       },
       { status: 201 }
     );
-
   } catch (error) {
     return handleApiError(error);
   }
 }
-

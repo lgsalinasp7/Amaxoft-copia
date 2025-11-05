@@ -1,5 +1,12 @@
-import { PrismaClient, UserRole, UserType, DocumentType, TaxRegime, CompanyTaxRegime } from '@prisma/client';
-import { ExtendedUser, ExtendedProfile } from '@/types/auth-extended';
+import {
+  PrismaClient,
+  UserRole,
+  UserType,
+  DocumentType,
+  TaxRegime,
+  CompanyTaxRegime,
+} from "@prisma/client";
+import { ExtendedUser, ExtendedProfile } from "@/types/auth-extended";
 
 const prisma = new PrismaClient();
 
@@ -72,14 +79,14 @@ export class UserService {
     return {
       ...advisor,
       commissionRate: advisor.commissionRate?.toNumber() || 0,
-      performanceScore: advisor.performanceScore?.toNumber() || 0
+      performanceScore: advisor.performanceScore?.toNumber() || 0,
     };
   }
 
   // Generar ID alfanumérico único
   async generateCustomId(role: UserRole): Promise<string> {
     const sequence = await prisma.userIdSequence.findUnique({
-      where: { rolePrefix: role }
+      where: { rolePrefix: role },
     });
 
     if (!sequence) {
@@ -87,11 +94,11 @@ export class UserService {
     }
 
     const newNumber = sequence.lastNumber + 1;
-    const customId = `${role}-${newNumber.toString().padStart(6, '0')}`;
+    const customId = `${role}-${newNumber.toString().padStart(6, "0")}`;
 
     await prisma.userIdSequence.update({
       where: { rolePrefix: role },
-      data: { lastNumber: newNumber }
+      data: { lastNumber: newNumber },
     });
 
     return customId;
@@ -133,19 +140,19 @@ export class UserService {
             nit: data.nit,
             companyTaxRegime: data.companyTaxRegime,
             legalRepresentativeName: data.legalRepresentativeName,
-            legalRepresentativeDocument: data.legalRepresentativeDocument
-          }
-        }
+            legalRepresentativeDocument: data.legalRepresentativeDocument,
+          },
+        },
       },
       include: {
         profile: true,
-        advisor: true
-      }
+        advisor: true,
+      },
     });
 
     return {
       ...user,
-      advisor: this.convertAdvisorTypes(user.advisor)
+      advisor: this.convertAdvisorTypes(user.advisor),
     } as ExtendedUser;
   }
 
@@ -155,8 +162,8 @@ export class UserService {
       where: { id },
       include: {
         profile: true,
-        advisor: true
-      }
+        advisor: true,
+      },
     });
 
     return user as ExtendedUser | null;
@@ -168,8 +175,8 @@ export class UserService {
       where: { customId },
       include: {
         profile: true,
-        advisor: true
-      }
+        advisor: true,
+      },
     });
 
     return user as ExtendedUser | null;
@@ -181,8 +188,8 @@ export class UserService {
       where: { email },
       include: {
         profile: true,
-        advisor: true
-      }
+        advisor: true,
+      },
     });
 
     return user as ExtendedUser | null;
@@ -190,15 +197,7 @@ export class UserService {
 
   // Listar usuarios con filtros y paginación
   async getUsers(filters: UserFilters = {}): Promise<UserListResponse> {
-    const {
-      role,
-      isActive,
-      city,
-      department,
-      search,
-      page = 1,
-      limit = 10
-    } = filters;
+    const { role, isActive, city, department, search, page = 1, limit = 10 } = filters;
 
     const skip = (page - 1) * limit;
 
@@ -208,17 +207,17 @@ export class UserService {
     if (isActive !== undefined) where.isActive = isActive;
     if (search) {
       where.OR = [
-        { name: { contains: search, mode: 'insensitive' } },
-        { email: { contains: search, mode: 'insensitive' } },
-        { customId: { contains: search, mode: 'insensitive' } },
-        { companyName: { contains: search, mode: 'insensitive' } }
+        { name: { contains: search, mode: "insensitive" } },
+        { email: { contains: search, mode: "insensitive" } },
+        { customId: { contains: search, mode: "insensitive" } },
+        { companyName: { contains: search, mode: "insensitive" } },
       ];
     }
 
     if (city || department) {
       where.profile = {};
-      if (city) where.profile.city = { contains: city, mode: 'insensitive' };
-      if (department) where.profile.department = { contains: department, mode: 'insensitive' };
+      if (city) where.profile.city = { contains: city, mode: "insensitive" };
+      if (department) where.profile.department = { contains: department, mode: "insensitive" };
     }
 
     const [users, total] = await Promise.all([
@@ -226,33 +225,33 @@ export class UserService {
         where,
         include: {
           profile: true,
-          advisor: true
+          advisor: true,
         },
         skip,
         take: limit,
-        orderBy: { createdAt: 'desc' }
+        orderBy: { createdAt: "desc" },
       }),
-      prisma.user.count({ where })
+      prisma.user.count({ where }),
     ]);
 
     return {
-      users: users.map(user => ({
+      users: users.map((user) => ({
         ...user,
-        advisor: this.convertAdvisorTypes(user.advisor)
+        advisor: this.convertAdvisorTypes(user.advisor),
       })) as ExtendedUser[],
       total,
       page,
       limit,
-      totalPages: Math.ceil(total / limit)
+      totalPages: Math.ceil(total / limit),
     };
   }
 
   // Actualizar usuario
   async updateUser(id: string, data: UpdateUserData): Promise<ExtendedUser> {
-    console.log('🔧 userService.updateUser - Iniciando actualización');
-    console.log('📝 ID:', id);
-    console.log('📝 Data:', JSON.stringify(data, null, 2));
-    
+    console.log("🔧 userService.updateUser - Iniciando actualización");
+    console.log("📝 ID:", id);
+    console.log("📝 Data:", JSON.stringify(data, null, 2));
+
     const updateData: any = {};
 
     if (data.name !== undefined) updateData.name = data.name;
@@ -260,7 +259,7 @@ export class UserService {
     if (data.companyName !== undefined) updateData.companyName = data.companyName;
     if (data.isActive !== undefined) updateData.isActive = data.isActive;
 
-    console.log('📝 UpdateData preparado:', JSON.stringify(updateData, null, 2));
+    console.log("📝 UpdateData preparado:", JSON.stringify(updateData, null, 2));
 
     const user = await prisma.user.update({
       where: { id },
@@ -268,21 +267,21 @@ export class UserService {
         ...updateData,
         ...(data.profile && {
           profile: {
-            update: data.profile
-          }
-        })
+            update: data.profile,
+          },
+        }),
       },
       include: {
         profile: true,
-        advisor: true
-      }
+        advisor: true,
+      },
     });
 
-    console.log('✅ Usuario actualizado exitosamente:', user.name);
+    console.log("✅ Usuario actualizado exitosamente:", user.name);
 
     return {
       ...user,
-      advisor: this.convertAdvisorTypes(user.advisor)
+      advisor: this.convertAdvisorTypes(user.advisor),
     } as ExtendedUser;
   }
 
@@ -293,13 +292,13 @@ export class UserService {
       data: { isActive: false },
       include: {
         profile: true,
-        advisor: true
-      }
+        advisor: true,
+      },
     });
 
     return {
       ...user,
-      advisor: this.convertAdvisorTypes(user.advisor)
+      advisor: this.convertAdvisorTypes(user.advisor),
     } as ExtendedUser;
   }
 
@@ -310,20 +309,20 @@ export class UserService {
       data: { isActive: true },
       include: {
         profile: true,
-        advisor: true
-      }
+        advisor: true,
+      },
     });
 
     return {
       ...user,
-      advisor: this.convertAdvisorTypes(user.advisor)
+      advisor: this.convertAdvisorTypes(user.advisor),
     } as ExtendedUser;
   }
 
   // Eliminar usuario (hard delete)
   async deleteUser(id: string): Promise<void> {
     await prisma.user.delete({
-      where: { id }
+      where: { id },
     });
   }
 
@@ -337,11 +336,11 @@ export class UserService {
           select: {
             id: true,
             name: true,
-            customId: true
-          }
-        }
+            customId: true,
+          },
+        },
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: "desc" },
     });
   }
 
@@ -354,15 +353,15 @@ export class UserService {
   ) {
     const user = await this.getUserById(userId);
     if (!user) {
-      throw new Error('Usuario no encontrado');
+      throw new Error("Usuario no encontrado");
     }
 
     const newMembership = await prisma.membership.findUnique({
-      where: { id: newMembershipId }
+      where: { id: newMembershipId },
     });
 
     if (!newMembership) {
-      throw new Error('Membresía no encontrada');
+      throw new Error("Membresía no encontrada");
     }
 
     // Crear solicitud de cambio
@@ -372,10 +371,10 @@ export class UserService {
         membershipId: newMembershipId,
         startDate: new Date(),
         price: newMembership.price,
-        status: 'PENDING_CHANGE',
+        status: "PENDING_CHANGE",
         changeReason: reason,
         authorizedBy: requestedBy,
-        authorizedAt: new Date()
+        authorizedAt: new Date(),
       },
       include: {
         membership: true,
@@ -383,41 +382,38 @@ export class UserService {
           select: {
             id: true,
             name: true,
-            customId: true
-          }
-        }
-      }
+            customId: true,
+          },
+        },
+      },
     });
 
     return membershipHistory;
   }
 
   // Aprobar cambio de membresía
-  async approveMembershipChange(
-    historyId: string,
-    approvedBy: string
-  ) {
+  async approveMembershipChange(historyId: string, approvedBy: string) {
     const history = await prisma.membershipHistory.findUnique({
-      where: { id: historyId }
+      where: { id: historyId },
     });
 
     if (!history) {
-      throw new Error('Historial de membresía no encontrado');
+      throw new Error("Historial de membresía no encontrado");
     }
 
     // Actualizar membresía actual del usuario
     await prisma.user.update({
       where: { id: history.userId },
-      data: { currentMembershipId: history.membershipId }
+      data: { currentMembershipId: history.membershipId },
     });
 
     // Actualizar historial
     const updatedHistory = await prisma.membershipHistory.update({
       where: { id: historyId },
       data: {
-        status: 'ACTIVE',
+        status: "ACTIVE",
         authorizedBy: approvedBy,
-        authorizedAt: new Date()
+        authorizedAt: new Date(),
       },
       include: {
         membership: true,
@@ -425,28 +421,24 @@ export class UserService {
           select: {
             id: true,
             name: true,
-            customId: true
-          }
-        }
-      }
+            customId: true,
+          },
+        },
+      },
     });
 
     return updatedHistory;
   }
 
   // Rechazar cambio de membresía
-  async rejectMembershipChange(
-    historyId: string,
-    rejectedBy: string,
-    rejectionReason: string
-  ) {
+  async rejectMembershipChange(historyId: string, rejectedBy: string, rejectionReason: string) {
     const updatedHistory = await prisma.membershipHistory.update({
       where: { id: historyId },
       data: {
-        status: 'CANCELLED',
+        status: "CANCELLED",
         changeReason: rejectionReason,
         authorizedBy: rejectedBy,
-        authorizedAt: new Date()
+        authorizedAt: new Date(),
       },
       include: {
         membership: true,
@@ -454,10 +446,10 @@ export class UserService {
           select: {
             id: true,
             name: true,
-            customId: true
-          }
-        }
-      }
+            customId: true,
+          },
+        },
+      },
     });
 
     return updatedHistory;
@@ -465,46 +457,43 @@ export class UserService {
 
   // Obtener estadísticas de usuarios
   async getUserStats() {
-    const [
-      totalUsers,
-      activeUsers,
-      usersByRole,
-      usersByCity,
-      recentUsers
-    ] = await Promise.all([
+    const [totalUsers, activeUsers, usersByRole, usersByCity, recentUsers] = await Promise.all([
       prisma.user.count(),
       prisma.user.count({ where: { isActive: true } }),
       prisma.user.groupBy({
-        by: ['role'],
-        _count: { role: true }
+        by: ["role"],
+        _count: { role: true },
       }),
       prisma.user.groupBy({
-        by: ['role'],
-        _count: { role: true }
+        by: ["role"],
+        _count: { role: true },
       }),
       prisma.user.findMany({
         take: 10,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { createdAt: "desc" },
         include: {
           profile: {
             select: {
               city: true,
-              department: true
-            }
-          }
-        }
-      })
+              department: true,
+            },
+          },
+        },
+      }),
     ]);
 
     return {
       totalUsers,
       activeUsers,
       inactiveUsers: totalUsers - activeUsers,
-      usersByRole: usersByRole.reduce((acc, item) => {
-        acc[item.role] = item._count.role;
-        return acc;
-      }, {} as Record<string, number>),
-      recentUsers: recentUsers.map(user => ({
+      usersByRole: usersByRole.reduce(
+        (acc, item) => {
+          acc[item.role] = item._count.role;
+          return acc;
+        },
+        {} as Record<string, number>
+      ),
+      recentUsers: recentUsers.map((user) => ({
         id: user.id,
         name: user.name,
         email: user.email,
@@ -512,8 +501,8 @@ export class UserService {
         customId: user.customId,
         createdAt: user.createdAt,
         city: user.profile?.city,
-        department: user.profile?.department
-      }))
+        department: user.profile?.department,
+      })),
     };
   }
 
@@ -522,8 +511,8 @@ export class UserService {
     const user = await prisma.user.findFirst({
       where: {
         email,
-        ...(excludeUserId && { id: { not: excludeUserId } })
-      }
+        ...(excludeUserId && { id: { not: excludeUserId } }),
+      },
     });
 
     return !!user;
@@ -534,8 +523,8 @@ export class UserService {
     const user = await prisma.user.findFirst({
       where: {
         customId,
-        ...(excludeUserId && { id: { not: excludeUserId } })
-      }
+        ...(excludeUserId && { id: { not: excludeUserId } }),
+      },
     });
 
     return !!user;
@@ -547,14 +536,14 @@ export class UserService {
       where: { role, isActive: true },
       include: {
         profile: true,
-        advisor: true
+        advisor: true,
       },
-      orderBy: { name: 'asc' }
+      orderBy: { name: "asc" },
     });
 
-    return users.map(user => ({
+    return users.map((user) => ({
       ...user,
-      advisor: this.convertAdvisorTypes(user.advisor)
+      advisor: this.convertAdvisorTypes(user.advisor),
     })) as ExtendedUser[];
   }
 
@@ -563,24 +552,24 @@ export class UserService {
     const users = await prisma.user.findMany({
       where: {
         OR: [
-          { name: { contains: query, mode: 'insensitive' } },
-          { email: { contains: query, mode: 'insensitive' } },
-          { customId: { contains: query, mode: 'insensitive' } },
-          { companyName: { contains: query, mode: 'insensitive' } }
+          { name: { contains: query, mode: "insensitive" } },
+          { email: { contains: query, mode: "insensitive" } },
+          { customId: { contains: query, mode: "insensitive" } },
+          { companyName: { contains: query, mode: "insensitive" } },
         ],
-        isActive: true
+        isActive: true,
       },
       include: {
         profile: true,
-        advisor: true
+        advisor: true,
       },
       take: limit,
-      orderBy: { name: 'asc' }
+      orderBy: { name: "asc" },
     });
 
-    return users.map(user => ({
+    return users.map((user) => ({
       ...user,
-      advisor: this.convertAdvisorTypes(user.advisor)
+      advisor: this.convertAdvisorTypes(user.advisor),
     })) as ExtendedUser[];
   }
 }

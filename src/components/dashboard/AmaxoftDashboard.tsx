@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { UserRole } from '@/types/auth-extended';
-import DashboardSidebar from './layout/DashboardSidebar';
-import DashboardHeader from './layout/DashboardHeader';
-import ClientDashboardCards from './cards/ClientDashboardCards';
-import AsesorDashboardCards from './cards/AsesorDashboardCards';
-import AdminDashboardCards from './cards/AdminDashboardCards';
-import CEODashboardCards from './cards/CEODashboardCards';
-import { mapUserRoleToDashboardRole } from './hooks/useDashboardStats';
+import React from "react";
+import { UserRole } from "@/types/auth-extended";
+import DashboardSidebar from "./layout/DashboardSidebar";
+import DashboardHeader from "./layout/DashboardHeader";
+import ClientDashboardCards from "./cards/ClientDashboardCards";
+import AsesorDashboardCards from "./cards/AsesorDashboardCards";
+import AdminDashboardCards from "./cards/AdminDashboardCards";
+import CEODashboardCards from "./cards/CEODashboardCards";
+import { mapUserRoleToDashboardRole } from "./hooks/useDashboardStats";
 
 export interface AmaxoftDashboardProps {
   role: UserRole;
@@ -18,42 +18,38 @@ export interface AmaxoftDashboardProps {
 
 const getRoleName = (role: UserRole): string => {
   const roleNames: Record<UserRole, string> = {
-    USST: 'Cliente',
-    USPR: 'Cliente Premium',
-    USPL: 'Cliente Platinum',
-    ASIN: 'Asesor Interno',
-    ASEX: 'Asesor Externo',
-    ADM1: 'Administrador',
-    ADM2: 'Administrador Senior',
-    CEO1: 'CEO',
-    CEO2: 'CEO',
-    CEO3: 'CEO',
-    CEOM: 'CEO Master'
+    USST: "Cliente",
+    USPR: "Cliente Premium",
+    USPL: "Cliente Platinum",
+    ASIN: "Asesor Interno",
+    ASEX: "Asesor Externo",
+    ADM1: "Administrador",
+    ADM2: "Administrador Senior",
+    CEO1: "CEO",
+    CEO2: "CEO",
+    CEO3: "CEO",
+    CEOM: "CEO Master",
   };
-  return roleNames[role] || 'Usuario';
+  return roleNames[role] || "Usuario";
 };
 
-export default function AmaxoftDashboard({
-  role,
-  userName,
-  userAvatar
-}: AmaxoftDashboardProps) {
+export default function AmaxoftDashboard({ role, userName, userAvatar }: AmaxoftDashboardProps) {
   const dashboardRole = mapUserRoleToDashboardRole(role);
   const roleName = getRoleName(role);
 
   const renderDashboardCards = () => {
     switch (dashboardRole) {
-      case 'USST':
-      case 'USPR':
-      case 'USPL':
+      case "USST":
+      case "USPR":
+      case "USPL":
         return <ClientDashboardCards />;
-      case 'ASIN':
-      case 'ASEX':
+      case "ASIN":
+      case "ASEX":
         return <AsesorDashboardCards />;
-      case 'CEO':
+      case "CEO":
         return <CEODashboardCards />;
-      case 'ADM1':
-      case 'ADM2':
+      case "ADM1":
+      case "ADM2":
       default:
         return <AdminDashboardCards />;
     }
@@ -64,11 +60,7 @@ export default function AmaxoftDashboard({
       <div className="w-full max-w-[1440px] mx-auto">
         <div className="flex min-h-screen">
           {/* Sidebar */}
-          <DashboardSidebar 
-            userRole={role}
-            userName={userName}
-            userAvatar={userAvatar}
-          />
+          <DashboardSidebar userRole={role} userName={userName} userAvatar={userAvatar} />
 
           {/* Main Content */}
           <main className="flex-1 overflow-y-auto w-full">
@@ -87,4 +79,3 @@ export default function AmaxoftDashboard({
     </div>
   );
 }
-

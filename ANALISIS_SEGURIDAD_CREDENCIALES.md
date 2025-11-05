@@ -15,15 +15,18 @@ Se encontraron **credenciales reales de producción** expuestas en múltiples ar
 ## 🔍 CREDENCIALES ENCONTRADAS
 
 ### 1. **DATABASE_URL - Password de Neon**
+
 - **Password expuesto**: `npg_5Duv4nORzILK`
 - **Host**: `ep-shy-night-adsnwd3x-pooler.c-2.us-east-1.aws.neon.tech`
 - **Riesgo**: Acceso completo a la base de datos de producción
 
 ### 2. **RESEND_API_KEY**
+
 - **API Key expuesta**: `re_7ja6J9XK_JpUkevarVqPCADnADtvfZx6e`
 - **Riesgo**: Uso malicioso del servicio de emails, spam, costos no autorizados
 
 ### 3. **JWT_SECRET y NEXTAUTH_SECRET**
+
 - **Secrets expuestos**: `amaxoft-prod-secret-key-2024-CHANGE-THIS`
 - **Riesgo**: Si estos son los secrets reales, pueden comprometer la autenticación
 
@@ -49,6 +52,7 @@ Los siguientes archivos **han sido limpiados** pero las credenciales **aún est�
 ### 🚨 PRIORIDAD 1: Revocar Credenciales (AHORA)
 
 #### 1. **Neon Database - Cambiar Password**
+
 ```bash
 # Pasos:
 1. Accede a: https://console.neon.tech
@@ -59,6 +63,7 @@ Los siguientes archivos **han sido limpiados** pero las credenciales **aún est�
 ```
 
 #### 2. **Resend - Revocar API Key**
+
 ```bash
 # Pasos:
 1. Accede a: https://resend.com/api-keys
@@ -69,6 +74,7 @@ Los siguientes archivos **han sido limpiados** pero las credenciales **aún est�
 ```
 
 #### 3. **JWT Secrets - Regenerar**
+
 ```bash
 # Genera nuevos secrets seguros:
 openssl rand -base64 32  # Para NEXTAUTH_SECRET
@@ -79,7 +85,8 @@ openssl rand -base64 32  # Para JWT_SECRET
 # - JWT_SECRET
 ```
 
-**⚠️ IMPORTANTE**: 
+**⚠️ IMPORTANTE**:
+
 - Al cambiar los JWT secrets, **todos los usuarios deberán iniciar sesión nuevamente**
 - Esto es normal y esperado para seguridad
 
@@ -133,7 +140,8 @@ git push origin --force --all
 git push origin --force --tags
 ```
 
-**⚠️ ADVERTENCIA**: 
+**⚠️ ADVERTENCIA**:
+
 - Esto **reescribe el historial de Git**
 - Todos los colaboradores necesitarán hacer un `git clone` nuevo
 - Notifica a tu equipo antes de ejecutar
@@ -193,12 +201,14 @@ Después de revocar y regenerar credenciales:
 ## 📊 ESTADO ACTUAL
 
 ### ✅ Completado:
+
 - [x] Archivos limpiados de credenciales
 - [x] `env.example` con placeholders seguros
 - [x] Documentación actualizada
 - [x] Scripts modificados para usar variables de entorno
 
 ### ⏳ Pendiente (CRÍTICO):
+
 - [ ] Revocar credenciales en servicios externos
 - [ ] Limpiar historial de Git
 - [ ] Actualizar variables en Vercel
@@ -209,6 +219,7 @@ Después de revocar y regenerar credenciales:
 ## 🔒 PREVENCIÓN FUTURA
 
 ### 1. **Pre-commit Hooks**
+
 Instalar `git-secrets` o `git-hooks` para prevenir commits de credenciales:
 
 ```bash
@@ -224,15 +235,18 @@ git secrets --add 'password\s*=\s*[^;]+'  # Detecta passwords
 ```
 
 ### 2. **GitHub Secrets Scanning**
+
 - Habilitar GitHub Advanced Security (si tienes GitHub Enterprise)
 - O usar herramientas como `truffleHog` para escanear repositorios
 
 ### 3. **Variables de Entorno**
+
 - **NUNCA** hardcodear credenciales en código
 - **SIEMPRE** usar variables de entorno
 - **VERIFICAR** que `.env*` esté en `.gitignore`
 
 ### 4. **Code Review**
+
 - Revisar todos los commits que tocan archivos de configuración
 - Verificar que no haya credenciales en PRs
 
@@ -256,4 +270,3 @@ git secrets --add 'password\s*=\s*[^;]+'  # Detecta passwords
 ---
 
 **Última actualización**: $(Get-Date -Format "yyyy-MM-dd HH:mm:ss")
-

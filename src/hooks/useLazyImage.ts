@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from "react";
 
 interface UseLazyImageOptions {
   threshold?: number;
@@ -16,11 +16,7 @@ interface UseLazyImageReturn {
 }
 
 export const useLazyImage = (options: UseLazyImageOptions = {}): UseLazyImageReturn => {
-  const {
-    threshold = 0.1,
-    rootMargin = '50px',
-    triggerOnce = true
-  } = options;
+  const { threshold = 0.1, rootMargin = "50px", triggerOnce = true } = options;
 
   const [isVisible, setIsVisible] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);

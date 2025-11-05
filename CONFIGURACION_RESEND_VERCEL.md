@@ -3,6 +3,7 @@
 ## 🎯 PROBLEMA IDENTIFICADO
 
 El log de Vercel muestra que `RESEND_API_KEY` no se encuentra durante el build:
+
 ```
 ⚠️ [EMAIL] RESEND_API_KEY no encontrada en variables de entorno
 ⚠️ [EMAIL] Asegúrate de configurar RESEND_API_KEY en .env.local
@@ -21,16 +22,16 @@ El log de Vercel muestra que `RESEND_API_KEY` no se encuentra durante el build:
 
 3. **Agrega/Verifica estas variables:**
 
-   | Variable | Valor | Entornos |
-   |----------|-------|----------|
-   | `RESEND_API_KEY` | `[OBTENER DESDE: https://resend.com/api-keys]` | **Production, Preview, Development** |
-   | `RESEND_FROM_EMAIL` | `noreply@updates.amaxoft.com` | **Production, Preview, Development** |
-   | `RESEND_FROM_NAME` | `Amaxoft` | **Production, Preview, Development** |
-   | `NEXTAUTH_URL` | `https://tu-dominio.vercel.app` | **Production** |
-   
+   | Variable            | Valor                                          | Entornos                             |
+   | ------------------- | ---------------------------------------------- | ------------------------------------ |
+   | `RESEND_API_KEY`    | `[OBTENER DESDE: https://resend.com/api-keys]` | **Production, Preview, Development** |
+   | `RESEND_FROM_EMAIL` | `noreply@updates.amaxoft.com`                  | **Production, Preview, Development** |
+   | `RESEND_FROM_NAME`  | `Amaxoft`                                      | **Production, Preview, Development** |
+   | `NEXTAUTH_URL`      | `https://tu-dominio.vercel.app`                | **Production**                       |
+
    **✅ NOTA:** Usamos `noreply@updates.amaxoft.com` porque ese dominio ya está verificado en Resend.
 
-   **⚠️ IMPORTANTE:** 
+   **⚠️ IMPORTANTE:**
    - Marca **TODOS** los entornos (Production, Preview, Development)
    - Asegúrate de que `RESEND_API_KEY` esté correctamente configurada
    - Actualiza `NEXTAUTH_URL` con tu dominio real de Vercel
@@ -55,7 +56,7 @@ Para usar `noreply@amaxoft.com`, necesitas verificar el dominio raíz `amaxoft.c
    - Ingresa: `amaxoft.com`
 
 2. **Configuración DNS en GoDaddy:**
-   
+
    Resend te dará los siguientes registros DNS que debes agregar en GoDaddy:
 
    **Para verificación de dominio (DKIM):**
@@ -98,6 +99,7 @@ Si ya tienes `updates.amaxoft.com` verificado (como se muestra en la imagen), pu
 ### **PASO 3: Validar Configuración**
 
 #### **1. Verificar Variables en Vercel:**
+
 ```bash
 # Después del redeploy, verifica los logs
 # Deberías ver:
@@ -108,6 +110,7 @@ Si ya tienes `updates.amaxoft.com` verificado (como se muestra en la imagen), pu
 #### **2. Probar Email en Producción:**
 
 **Opción A: Página Web (Recomendado)**
+
 1. Ve a: `https://tu-dominio.vercel.app/api-docs/email-test`
 2. Ingresa tu email
 3. Selecciona tipo de prueba:
@@ -117,6 +120,7 @@ Si ya tienes `updates.amaxoft.com` verificado (como se muestra en la imagen), pu
 5. Espera el resultado
 
 **Opción B: Swagger UI**
+
 1. Ve a: `https://tu-dominio.vercel.app/api-docs`
 2. Busca: **"Testing"** → **"Probar sistema de emails"**
 3. Haz clic en **"Try it out"**
@@ -129,6 +133,7 @@ Si ya tienes `updates.amaxoft.com` verificado (como se muestra en la imagen), pu
 5. Haz clic en **"Execute"**
 
 **Opción C: cURL**
+
 ```bash
 curl -X POST https://tu-dominio.vercel.app/api/test-email \
   -H "Content-Type: application/json" \
@@ -136,12 +141,14 @@ curl -X POST https://tu-dominio.vercel.app/api/test-email \
 ```
 
 #### **3. Verificar en Resend Dashboard:**
+
 - Ve a: https://resend.com/emails
 - Deberías ver los emails enviados en el log
 - Verifica que el remitente sea `noreply@updates.amaxoft.com`
 - Revisa el estado de entrega
 
 #### **4. Tipos de Emails Disponibles:**
+
 - ✅ **Email de prueba simple** → `POST /api/test-email`
 - ✅ **Todos los emails** → `POST /api/test-all-emails` (confirmation, quotation, pin, escalation)
 
@@ -150,24 +157,27 @@ curl -X POST https://tu-dominio.vercel.app/api/test-email \
 ## 🔄 FLUJOS DE EMAIL AUTOMÁTICOS
 
 ### **1. Registro de Usuario → Activación de Cuenta**
+
 ```
-Usuario se registra → Email desde noreply@amaxoft.com → 
+Usuario se registra → Email desde noreply@amaxoft.com →
 Confirmación con token (24h) → Cuenta activa
 ```
 
 **Ubicación en código:** `src/app/api/auth/register/route.ts` (línea 306)
 
 ### **2. Solicitud de Cotización → Notificación**
+
 ```
-Usuario solicita cotización → Email desde noreply@amaxoft.com → 
+Usuario solicita cotización → Email desde noreply@amaxoft.com →
 Cliente recibe confirmación con detalles
 ```
 
 **Ubicación en código:** `src/services/quotationService.ts` (línea 236)
 
 ### **3. Autorización con PIN → Email con PIN**
+
 ```
-Asesor genera PIN → Email desde noreply@amaxoft.com → 
+Asesor genera PIN → Email desde noreply@amaxoft.com →
 Cliente recibe PIN de 6 dígitos (expira en 15 min)
 ```
 
@@ -178,18 +188,21 @@ Cliente recibe PIN de 6 dígitos (expira en 15 min)
 ## 📋 CHECKLIST DE CONFIGURACIÓN
 
 ### **Variables de Entorno en Vercel:**
+
 - [ ] `RESEND_API_KEY` configurada en Production, Preview, Development
 - [ ] `RESEND_FROM_EMAIL` configurada como `noreply@amaxoft.com` (o `noreply@updates.amaxoft.com`)
 - [ ] `RESEND_FROM_NAME` configurada como `Amaxoft`
 - [ ] `NEXTAUTH_URL` configurada con el dominio correcto de Vercel
 
 ### **Dominio en Resend:**
+
 - [ ] Dominio `amaxoft.com` agregado en Resend (si usas Opción A)
 - [ ] Registros DNS configurados en GoDaddy
 - [ ] Dominio verificado (estado "Verified" en verde)
 - [ ] O usar `updates.amaxoft.com` (si usas Opción B)
 
 ### **Validación:**
+
 - [ ] Nuevo deploy realizado después de cambiar variables
 - [ ] Email de prueba enviado exitosamente
 - [ ] Logs de Vercel muestran `✅ [EMAIL]` en lugar de `⚠️ [EMAIL]`
@@ -200,22 +213,28 @@ Cliente recibe PIN de 6 dígitos (expira en 15 min)
 ## 🚨 PROBLEMAS COMUNES Y SOLUCIONES
 
 ### **1. "RESEND_API_KEY no encontrada"**
+
 **Causa:** Variable no configurada en Vercel o no disponible en build time
 **Solución:**
+
 - Verifica que la variable esté en **todos los entornos** (Production, Preview, Development)
 - Realiza un **nuevo deploy** después de agregar la variable
 - Verifica que el nombre de la variable sea exactamente `RESEND_API_KEY`
 
 ### **2. "Email rejected: Domain not verified"**
+
 **Causa:** Dominio no verificado en Resend
 **Solución:**
+
 - Verifica que el dominio esté en estado "Verified" en Resend Dashboard
 - Si usas `noreply@amaxoft.com`, verifica que `amaxoft.com` esté verificado
 - Si usas `noreply@updates.amaxoft.com`, verifica que `updates.amaxoft.com` esté verificado
 
 ### **3. "Emails no llegan a la bandeja de entrada"**
+
 **Causa:** Puede ser spam, configuración DNS incorrecta, o dominio no verificado
 **Solución:**
+
 - Revisa la carpeta de spam
 - Verifica los registros DNS en GoDaddy
 - Revisa el estado del dominio en Resend
@@ -243,4 +262,3 @@ Cliente recibe PIN de 6 dígitos (expira en 15 min)
 - ✅ Página de prueba disponible (`/api-docs/email-test`)
 
 **🚀 Solo falta configurar las variables en Vercel y probar el envío.**
-

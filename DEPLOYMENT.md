@@ -120,18 +120,22 @@ npx prisma generate
 ## 🚨 Troubleshooting
 
 ### Error: "Module not found"
+
 - Verifica que todas las dependencias estén en `package.json`
 - Ejecuta `npm install` localmente para verificar
 
 ### Error: "Environment variables missing"
+
 - Verifica que todas las variables estén configuradas en Vercel
 - Asegúrate de que los nombres coincidan exactamente
 
 ### Error: "Database connection failed"
+
 - Verifica la URL de la base de datos
 - Asegúrate de que la base de datos esté accesible desde Vercel
 
 ### Error: "Build failed"
+
 - Revisa los logs de build en Vercel
 - Verifica que no haya errores de TypeScript
 - Asegúrate de que todos los imports sean correctos
@@ -139,11 +143,13 @@ npx prisma generate
 ## 📊 Monitoreo
 
 ### 1. Analytics de Vercel
+
 - Ve a tu proyecto en Vercel Dashboard
 - Revisa las métricas de rendimiento
 - Monitorea los errores en tiempo real
 
 ### 2. Logs
+
 - En Vercel Dashboard → Functions
 - Revisa los logs de las funciones serverless
 - Monitorea el rendimiento
@@ -151,10 +157,12 @@ npx prisma generate
 ## 🔄 Actualizaciones
 
 ### Despliegue automático
+
 - Cada vez que hagas push a `main` en GitHub
 - Vercel automáticamente desplegará los cambios
 
 ### Despliegue manual
+
 ```bash
 # Hacer cambios
 git add .
@@ -165,11 +173,13 @@ git push origin main
 ## 🛡️ Seguridad
 
 ### Variables de entorno
+
 - ✅ Nunca subas `.env` a GitHub
 - ✅ Usa variables de entorno en Vercel
 - ✅ Rota las claves regularmente
 
 ### Base de datos
+
 - ✅ Usa conexiones SSL
 - ✅ Configura firewalls apropiados
 - ✅ Haz backups regulares
@@ -177,6 +187,7 @@ git push origin main
 ## 📞 Soporte
 
 Si tienes problemas:
+
 1. Revisa los logs en Vercel
 2. Verifica la documentación de Next.js
 3. Consulta la documentación de Vercel

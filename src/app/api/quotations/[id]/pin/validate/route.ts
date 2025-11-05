@@ -1,14 +1,17 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { withAuth } from '@/middleware/auth';
-import { z } from 'zod';
-import { PinService } from '@/services/pinService';
+import { NextRequest, NextResponse } from "next/server";
+import { withAuth } from "@/middleware/auth";
+import { z } from "zod";
+import { PinService } from "@/services/pinService";
 
 const quotationIdParamsSchema = z.object({
-  id: z.string().min(1)
+  id: z.string().min(1),
 });
 
 const validatePinSchema = z.object({
-  pin: z.string().length(6, 'El PIN debe tener exactamente 6 dígitos').regex(/^\d{6}$/, 'El PIN debe contener solo números')
+  pin: z
+    .string()
+    .length(6, "El PIN debe tener exactamente 6 dígitos")
+    .regex(/^\d{6}$/, "El PIN debe contener solo números"),
 });
 
 /**
@@ -80,32 +83,41 @@ const validatePinSchema = z.object({
  *       500:
  *         description: Error interno del servidor
  */
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['USST', 'USPR', 'USPL', 'ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: [
+        "USST",
+        "USPR",
+        "USPL",
+        "ASIN",
+        "ASEX",
+        "ADM1",
+        "ADM2",
+        "CEO1",
+        "CEO2",
+        "CEO3",
+        "CEOM",
+      ],
     });
     if (!authResult.success) {
       return authResult.response!;
     }
 
     const user = authResult.context!.user;
-    
+
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = quotationIdParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
@@ -120,8 +132,8 @@ export async function POST(
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: bodyValidation.error.issues
+          error: "Datos de entrada inválidos",
+          details: bodyValidation.error.issues,
         },
         { status: 400 }
       );
@@ -140,13 +152,13 @@ export async function POST(
         isExpired: result.isExpired,
         isBlocked: result.isBlocked,
         attemptsRemaining: result.attemptsRemaining,
-        message: result.message
-      }
+        message: result.message,
+      },
     });
   } catch (error) {
-    console.error('Error en POST /api/quotations/[id]/pin/validate:', error);
+    console.error("Error en POST /api/quotations/[id]/pin/validate:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

@@ -1,13 +1,13 @@
 "use client";
 
-import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Package, Check, ArrowRight, ShoppingCart, Star, Download, Eye } from 'lucide-react';
-import Image from 'next/image';
-import { Product } from '@/types/membership';
-import { ProductHero } from './ProductHero';
-import { usePDFGenerator } from '@/hooks/usePDFGenerator';
-import { getProductImages, hasProductCarousel } from '@/config/productImages';
+import React from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Package, Check, ArrowRight, ShoppingCart, Star, Download, Eye } from "lucide-react";
+import Image from "next/image";
+import { Product } from "@/types/membership";
+import { ProductHero } from "./ProductHero";
+import { usePDFGenerator } from "@/hooks/usePDFGenerator";
+import { getProductImages, hasProductCarousel } from "@/config/productImages";
 
 interface ProductModalProps {
   selectedProduct: Product | null;
@@ -18,14 +18,14 @@ interface ProductModalProps {
 export const ProductModal: React.FC<ProductModalProps> = ({
   selectedProduct,
   onClose,
-  onGoToMembership
+  onGoToMembership,
 }) => {
   const { generatePDF, previewPDF, isGenerating, error } = usePDFGenerator();
 
   if (!selectedProduct) return null;
 
   const formatPrice = (price: number) => {
-    return price.toLocaleString('es-CO');
+    return price.toLocaleString("es-CO");
   };
 
   const handleGoToMembership = () => {
@@ -41,7 +41,6 @@ export const ProductModal: React.FC<ProductModalProps> = ({
     await previewPDF(selectedProduct);
   };
 
-
   return (
     <AnimatePresence>
       <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
@@ -56,7 +55,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             <div className="flex items-center space-x-3">
               <div
                 className="w-10 h-10 rounded-lg flex items-center justify-center"
-                style={{ background: 'linear-gradient(135deg, #166099, #3698d0)' }}
+                style={{ background: "linear-gradient(135deg, #166099, #3698d0)" }}
               >
                 <Package className="w-5 h-5 text-white" />
               </div>
@@ -97,7 +96,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                         className="h-full w-full"
                       />
                     ) : (
-                      <div className={`relative w-full h-full rounded-xl overflow-hidden bg-gradient-to-br ${selectedProduct.bgColor} p-4 shadow-lg`}>
+                      <div
+                        className={`relative w-full h-full rounded-xl overflow-hidden bg-gradient-to-br ${selectedProduct.bgColor} p-4 shadow-lg`}
+                      >
                         <div className="relative w-full h-full flex items-center justify-center">
                           <Image
                             src={selectedProduct.image}
@@ -125,7 +126,6 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                       {selectedProduct.detailedSpecs.description}
                     </p>
                   </div>
-
                 </motion.div>
 
                 {/* Columna Derecha - Características y Beneficios */}
@@ -147,21 +147,23 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                           key={index}
                           initial={{ opacity: 0, x: 20 }}
                           animate={{ opacity: 1, x: 0 }}
-                          transition={{ duration: 0.4, delay: 0.3 + (index * 0.1) }}
+                          transition={{ duration: 0.4, delay: 0.3 + index * 0.1 }}
                           className="flex items-start space-x-2 p-2 bg-white rounded-lg shadow-sm border border-slate-100 hover:shadow-md transition-shadow"
                         >
                           <div
                             className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
-                            style={{ backgroundColor: `${selectedProduct.color.split(' ')[1]}20` }}
+                            style={{ backgroundColor: `${selectedProduct.color.split(" ")[1]}20` }}
                           >
-                            <Check className="w-3 h-3" style={{ color: selectedProduct.color.split(' ')[1] }} />
+                            <Check
+                              className="w-3 h-3"
+                              style={{ color: selectedProduct.color.split(" ")[1] }}
+                            />
                           </div>
                           <span className="text-slate-700 text-sm leading-relaxed">{feature}</span>
                         </motion.div>
                       ))}
                     </div>
                   </div>
-
                 </motion.div>
               </div>
             </div>
@@ -175,7 +177,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 {error}
               </div>
             )}
-            
+
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <motion.button
                 onClick={handleGoToMembership}
@@ -186,7 +188,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 <ShoppingCart className="w-4 h-4" />
                 <span>Ver Planes de Membresía</span>
               </motion.button>
-              
+
               <motion.button
                 onClick={handleDownloadPDF}
                 disabled={isGenerating}
@@ -195,7 +197,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 whileTap={{ scale: 0.98 }}
               >
                 <Download className="w-4 h-4" />
-                <span>{isGenerating ? 'Generando...' : 'Descargar PDF'}</span>
+                <span>{isGenerating ? "Generando..." : "Descargar PDF"}</span>
               </motion.button>
             </div>
           </div>

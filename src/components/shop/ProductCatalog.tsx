@@ -1,37 +1,32 @@
 "use client";
 
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Check, Plus, Minus, ShoppingCart } from 'lucide-react';
-import { useQuotationStore } from '@/stores/quotation-store';
-import { PRODUCTS } from '@/constants/membership';
-import { formatPrice } from '@/constants/membership';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import React from "react";
+import { motion } from "framer-motion";
+import { Check, Plus, Minus, ShoppingCart } from "lucide-react";
+import { useQuotationStore } from "@/stores/quotation-store";
+import { PRODUCTS } from "@/constants/membership";
+import { formatPrice } from "@/constants/membership";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 export const ProductCatalog: React.FC = () => {
-  const { 
-    selectedProducts, 
-    selectedMembership, 
-    selectedContractPlan, 
-    toggleProduct,
-    getPricing 
-  } = useQuotationStore();
+  const { selectedProducts, selectedMembership, selectedContractPlan, toggleProduct, getPricing } =
+    useQuotationStore();
 
   const pricing = getPricing();
 
   const isProductSelected = (productId: string) => {
-    return selectedProducts.some(p => p.id === productId);
+    return selectedProducts.some((p) => p.id === productId);
   };
 
   const getProductPrice = (basePrice: number) => {
     if (!selectedMembership || !selectedContractPlan) return basePrice;
-    
+
     const membershipDiscount = basePrice * (selectedMembership.discount / 100);
     const contractDiscount = basePrice * (selectedContractPlan.discount / 100);
     const totalDiscount = membershipDiscount + contractDiscount;
-    
+
     return basePrice - totalDiscount;
   };
 
@@ -44,12 +39,8 @@ export const ProductCatalog: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <div className="text-center">
-        <h3 className="text-2xl font-bold text-slate-800 mb-2">
-          Selecciona tus Productos
-        </h3>
-        <p className="text-slate-600">
-          Elige los sistemas que necesitas para tu empresa
-        </p>
+        <h3 className="text-2xl font-bold text-slate-800 mb-2">Selecciona tus Productos</h3>
+        <p className="text-slate-600">Elige los sistemas que necesitas para tu empresa</p>
       </div>
 
       {/* Resumen de descuentos */}
@@ -61,9 +52,7 @@ export const ProductCatalog: React.FC = () => {
         >
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="font-semibold text-slate-800 mb-1">
-                Descuentos Aplicados
-              </h4>
+              <h4 className="font-semibold text-slate-800 mb-1">Descuentos Aplicados</h4>
               <div className="flex items-center space-x-4 text-sm">
                 {selectedMembership && selectedMembership.discount > 0 && (
                   <span className="text-blue-600">
@@ -78,9 +67,7 @@ export const ProductCatalog: React.FC = () => {
               </div>
             </div>
             <div className="text-right">
-              <div className="text-2xl font-bold text-slate-800">
-                {getDiscountPercentage()}%
-              </div>
+              <div className="text-2xl font-bold text-slate-800">{getDiscountPercentage()}%</div>
               <div className="text-sm text-slate-600">Descuento Total</div>
             </div>
           </div>
@@ -101,11 +88,9 @@ export const ProductCatalog: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
             >
-              <Card 
+              <Card
                 className={`cursor-pointer transition-all duration-300 hover:shadow-lg ${
-                  isSelected 
-                    ? 'ring-2 ring-blue-500 bg-blue-50/50' 
-                    : 'hover:border-blue-300'
+                  isSelected ? "ring-2 ring-blue-500 bg-blue-50/50" : "hover:border-blue-300"
                 }`}
                 onClick={() => toggleProduct(product)}
               >
@@ -114,9 +99,7 @@ export const ProductCatalog: React.FC = () => {
                     {/* Header del producto */}
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <h4 className="text-lg font-bold text-slate-800 mb-1">
-                          {product.name}
-                        </h4>
+                        <h4 className="text-lg font-bold text-slate-800 mb-1">{product.name}</h4>
                         <p className="text-sm text-slate-600 leading-relaxed">
                           {product.description}
                         </p>
@@ -165,7 +148,10 @@ export const ProductCatalog: React.FC = () => {
                       </h5>
                       <ul className="space-y-1">
                         {product.features.slice(0, 3).map((feature, featureIndex) => (
-                          <li key={featureIndex} className="flex items-center space-x-2 text-sm text-slate-600">
+                          <li
+                            key={featureIndex}
+                            className="flex items-center space-x-2 text-sm text-slate-600"
+                          >
                             <div className="w-1.5 h-1.5 rounded-full bg-slate-400" />
                             <span>{feature}</span>
                           </li>
@@ -182,9 +168,9 @@ export const ProductCatalog: React.FC = () => {
                     <Button
                       variant={isSelected ? "default" : "outline"}
                       className={`w-full ${
-                        isSelected 
-                          ? 'bg-blue-600 hover:bg-blue-700' 
-                          : 'border-slate-300 hover:border-blue-300'
+                        isSelected
+                          ? "bg-blue-600 hover:bg-blue-700"
+                          : "border-slate-300 hover:border-blue-300"
                       }`}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -223,11 +209,10 @@ export const ProductCatalog: React.FC = () => {
               <ShoppingCart className="w-6 h-6 text-slate-600" />
               <div>
                 <h4 className="font-semibold text-slate-800">
-                  {selectedProducts.length} producto{selectedProducts.length !== 1 ? 's' : ''} seleccionado{selectedProducts.length !== 1 ? 's' : ''}
+                  {selectedProducts.length} producto{selectedProducts.length !== 1 ? "s" : ""}{" "}
+                  seleccionado{selectedProducts.length !== 1 ? "s" : ""}
                 </h4>
-                <p className="text-sm text-slate-600">
-                  Subtotal: {formatPrice(pricing.subtotal)}
-                </p>
+                <p className="text-sm text-slate-600">Subtotal: {formatPrice(pricing.subtotal)}</p>
               </div>
             </div>
             <div className="text-right">
@@ -249,12 +234,10 @@ export const ProductCatalog: React.FC = () => {
             <span className="text-blue-600 text-sm">ℹ️</span>
           </div>
           <div>
-            <h5 className="font-semibold text-blue-900 mb-1">
-              ¿Necesitas ayuda para elegir?
-            </h5>
+            <h5 className="font-semibold text-blue-900 mb-1">¿Necesitas ayuda para elegir?</h5>
             <p className="text-blue-800 text-sm">
-              Nuestros especialistas pueden ayudarte a seleccionar los productos 
-              más adecuados para tu tipo de negocio. Contacta con nuestro equipo de ventas.
+              Nuestros especialistas pueden ayudarte a seleccionar los productos más adecuados para
+              tu tipo de negocio. Contacta con nuestro equipo de ventas.
             </p>
           </div>
         </div>

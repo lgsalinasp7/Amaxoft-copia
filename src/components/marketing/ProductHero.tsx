@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Play, Pause } from 'lucide-react';
-import Image from 'next/image';
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronLeft, ChevronRight, Play, Pause } from "lucide-react";
+import Image from "next/image";
 
 interface ProductHeroProps {
   images: string[];
@@ -14,7 +14,7 @@ interface ProductHeroProps {
 export const ProductHero: React.FC<ProductHeroProps> = ({
   images,
   productName,
-  className = ""
+  className = "",
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -25,9 +25,7 @@ export const ProductHero: React.FC<ProductHeroProps> = ({
     if (!isPlaying || isHovered) return;
 
     const interval = setInterval(() => {
-      setCurrentIndex((prevIndex) => 
-        prevIndex === images.length - 1 ? 0 : prevIndex + 1
-      );
+      setCurrentIndex((prevIndex) => (prevIndex === images.length - 1 ? 0 : prevIndex + 1));
     }, 3000); // Cambia cada 3 segundos
 
     return () => clearInterval(interval);
@@ -56,7 +54,7 @@ export const ProductHero: React.FC<ProductHeroProps> = ({
   return (
     <div className={`relative w-full h-full rounded-xl overflow-hidden shadow-lg ${className}`}>
       {/* Contenedor principal de imágenes */}
-      <div 
+      <div
         className="relative w-full h-full"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
@@ -79,7 +77,7 @@ export const ProductHero: React.FC<ProductHeroProps> = ({
               priority={currentIndex === 0}
               quality={90}
             />
-            
+
             {/* Overlay sutil */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
           </motion.div>
@@ -131,9 +129,7 @@ export const ProductHero: React.FC<ProductHeroProps> = ({
               key={index}
               onClick={() => goToSlide(index)}
               className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                index === currentIndex
-                  ? 'bg-white scale-125'
-                  : 'bg-white/50 hover:bg-white/75'
+                index === currentIndex ? "bg-white scale-125" : "bg-white/50 hover:bg-white/75"
               }`}
             />
           ))}

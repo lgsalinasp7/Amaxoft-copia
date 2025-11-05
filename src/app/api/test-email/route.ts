@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { EmailService } from '@/services/emailService';
+import { NextRequest, NextResponse } from "next/server";
+import { EmailService } from "@/services/emailService";
 
 /**
  * @swagger
@@ -46,17 +46,14 @@ export async function POST(request: NextRequest) {
     const { email } = body;
 
     if (!email) {
-      return NextResponse.json(
-        { success: false, error: 'Email es requerido' },
-        { status: 400 }
-      );
+      return NextResponse.json({ success: false, error: "Email es requerido" }, { status: 400 });
     }
 
     // Validar formato de email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       return NextResponse.json(
-        { success: false, error: 'Formato de email inválido' },
+        { success: false, error: "Formato de email inválido" },
         { status: 400 }
       );
     }
@@ -67,23 +64,22 @@ export async function POST(request: NextRequest) {
     if (result) {
       return NextResponse.json({
         success: true,
-        message: 'Email de prueba enviado exitosamente',
+        message: "Email de prueba enviado exitosamente",
         data: {
           email: email,
-          timestamp: new Date().toISOString()
-        }
+          timestamp: new Date().toISOString(),
+        },
       });
     } else {
       return NextResponse.json(
-        { success: false, error: 'Error enviando email de prueba' },
+        { success: false, error: "Error enviando email de prueba" },
         { status: 500 }
       );
     }
-
   } catch (error) {
-    console.error('Error en POST /api/test-email:', error);
+    console.error("Error en POST /api/test-email:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { CreditCard, FileText, Clock, CheckCircle, Download, Eye, AlertCircle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useAuthStore } from '@/stores/auth-store';
-import PaymentModal from './PaymentModal';
+import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import { CreditCard, FileText, Clock, CheckCircle, Download, Eye, AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuthStore } from "@/stores/auth-store";
+import PaymentModal from "./PaymentModal";
 
 interface Quotation {
   id: string;
@@ -18,7 +18,7 @@ interface Quotation {
   plan: string;
   products: string[];
   total: number;
-  status: 'PENDING_AUTHORIZATION' | 'AUTHORIZED' | 'PAID' | 'EXPIRED';
+  status: "PENDING_AUTHORIZATION" | "AUTHORIZED" | "PAID" | "EXPIRED";
   advisor?: {
     name: string;
     email: string;
@@ -29,7 +29,7 @@ interface PaymentSectionProps {
   className?: string;
 }
 
-export default function PaymentSection({ className = '' }: PaymentSectionProps) {
+export default function PaymentSection({ className = "" }: PaymentSectionProps) {
   const { isAuthenticated, user } = useAuthStore();
   const [quotations, setQuotations] = useState<Quotation[]>([]);
   const [selectedQuotation, setSelectedQuotation] = useState<Quotation | null>(null);
@@ -46,32 +46,32 @@ export default function PaymentSection({ className = '' }: PaymentSectionProps) 
   const loadUserQuotations = async () => {
     try {
       setLoading(true);
-      
+
       // Simular carga de cotizaciones desde localStorage o API
-      const storedQuotation = localStorage.getItem('quotation_basico');
+      const storedQuotation = localStorage.getItem("quotation_basico");
       if (storedQuotation) {
         const quotationData = JSON.parse(storedQuotation);
-        
+
         // Crear cotización basada en los datos almacenados
         const quotation: Quotation = {
-          id: 'COT-2025-00123',
-          number: 'COT-2025-00123',
-          date: new Date().toLocaleDateString('es-CO'),
-          membership: 'BÁSICO',
-          plan: quotationData.selectedContractPlan?.name || 'Plan 3',
+          id: "COT-2025-00123",
+          number: "COT-2025-00123",
+          date: new Date().toLocaleDateString("es-CO"),
+          membership: "BÁSICO",
+          plan: quotationData.selectedContractPlan?.name || "Plan 3",
           products: quotationData.selectedProducts?.map((p: any) => p.name) || [],
           total: 1222725, // Total calculado anteriormente
-          status: 'AUTHORIZED',
+          status: "AUTHORIZED",
           advisor: {
-            name: 'Juan Pérez',
-            email: 'juan@amaxoft.com'
-          }
+            name: "Juan Pérez",
+            email: "juan@amaxoft.com",
+          },
         };
-        
+
         setQuotations([quotation]);
       }
     } catch (error) {
-      console.error('Error loading quotations:', error);
+      console.error("Error loading quotations:", error);
     } finally {
       setLoading(false);
     }
@@ -84,33 +84,33 @@ export default function PaymentSection({ className = '' }: PaymentSectionProps) 
 
   const handleAuthorize = (quotation: Quotation) => {
     // Lógica para autorizar con PIN
-    console.log('Authorizing quotation:', quotation.id);
+    console.log("Authorizing quotation:", quotation.id);
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'AUTHORIZED':
-        return 'bg-green-100 text-green-800 border-green-200';
-      case 'PENDING_AUTHORIZATION':
-        return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      case 'PAID':
-        return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'EXPIRED':
-        return 'bg-red-100 text-red-800 border-red-200';
+      case "AUTHORIZED":
+        return "bg-green-100 text-green-800 border-green-200";
+      case "PENDING_AUTHORIZATION":
+        return "bg-yellow-100 text-yellow-800 border-yellow-200";
+      case "PAID":
+        return "bg-blue-100 text-blue-800 border-blue-200";
+      case "EXPIRED":
+        return "bg-red-100 text-red-800 border-red-200";
       default:
-        return 'bg-gray-100 text-gray-800 border-gray-200';
+        return "bg-gray-100 text-gray-800 border-gray-200";
     }
   };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'AUTHORIZED':
+      case "AUTHORIZED":
         return <CheckCircle className="w-4 h-4" />;
-      case 'PENDING_AUTHORIZATION':
+      case "PENDING_AUTHORIZATION":
         return <Clock className="w-4 h-4" />;
-      case 'PAID':
+      case "PAID":
         return <CheckCircle className="w-4 h-4" />;
-      case 'EXPIRED':
+      case "EXPIRED":
         return <AlertCircle className="w-4 h-4" />;
       default:
         return <Clock className="w-4 h-4" />;
@@ -119,16 +119,16 @@ export default function PaymentSection({ className = '' }: PaymentSectionProps) 
 
   const getStatusText = (status: string) => {
     switch (status) {
-      case 'AUTHORIZED':
-        return 'Autorizada - Lista para pagar';
-      case 'PENDING_AUTHORIZATION':
-        return 'Esperando autorización con PIN';
-      case 'PAID':
-        return 'Pagada';
-      case 'EXPIRED':
-        return 'Expirada';
+      case "AUTHORIZED":
+        return "Autorizada - Lista para pagar";
+      case "PENDING_AUTHORIZATION":
+        return "Esperando autorización con PIN";
+      case "PAID":
+        return "Pagada";
+      case "EXPIRED":
+        return "Expirada";
       default:
-        return 'Desconocido';
+        return "Desconocido";
     }
   };
 
@@ -137,10 +137,13 @@ export default function PaymentSection({ className = '' }: PaymentSectionProps) 
   }
 
   return (
-    <section id="pago-en-linea" className={`py-20 bg-gradient-to-br from-slate-50 to-blue-50 relative overflow-hidden ${className}`}>
+    <section
+      id="pago-en-linea"
+      className={`py-20 bg-gradient-to-br from-slate-50 to-blue-50 relative overflow-hidden ${className}`}
+    >
       {/* Decoración de fondo */}
       <div className="absolute inset-0 bg-gradient-to-br from-amaxoft-blue/5 to-amaxoft-red/5"></div>
-      
+
       <div className="container mx-auto px-4 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -150,14 +153,10 @@ export default function PaymentSection({ className = '' }: PaymentSectionProps) 
         >
           <div className="inline-flex items-center space-x-2 bg-gradient-to-r from-amaxoft-blue/20 to-amaxoft-red/20 backdrop-blur-sm rounded-full px-4 py-2 mb-4">
             <CreditCard className="w-5 h-5 text-amaxoft-blue" />
-            <span className="text-amaxoft-blue font-medium text-sm">
-              Pago en Línea
-            </span>
+            <span className="text-amaxoft-blue font-medium text-sm">Pago en Línea</span>
           </div>
-          
-          <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">
-            💳 Pago en Línea
-          </h2>
+
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">💳 Pago en Línea</h2>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto">
             Gestiona tus cotizaciones y realiza pagos de forma segura
           </p>
@@ -218,7 +217,9 @@ export default function PaymentSection({ className = '' }: PaymentSectionProps) 
                                 <CardTitle className="text-lg font-semibold text-slate-800">
                                   {quotation.number}
                                 </CardTitle>
-                                <Badge className={`${getStatusColor(quotation.status)} flex items-center space-x-1`}>
+                                <Badge
+                                  className={`${getStatusColor(quotation.status)} flex items-center space-x-1`}
+                                >
                                   {getStatusIcon(quotation.status)}
                                   <span>{getStatusText(quotation.status)}</span>
                                 </Badge>
@@ -228,23 +229,25 @@ export default function PaymentSection({ className = '' }: PaymentSectionProps) 
                               </span>
                             </div>
                           </CardHeader>
-                          
+
                           <CardContent className="space-y-4">
                             <div className="grid md:grid-cols-2 gap-4">
                               <div>
                                 <h4 className="font-medium text-slate-700 mb-2">Detalles:</h4>
                                 <div className="space-y-1 text-sm text-slate-600">
-                                  <p>📦 {quotation.membership} + {quotation.plan}</p>
+                                  <p>
+                                    📦 {quotation.membership} + {quotation.plan}
+                                  </p>
                                   {quotation.products.map((product, index) => (
                                     <p key={index}>📦 {product}</p>
                                   ))}
                                 </div>
                               </div>
-                              
+
                               <div>
                                 <h4 className="font-medium text-slate-700 mb-2">Total:</h4>
                                 <p className="text-2xl font-bold text-amaxoft-blue">
-                                  ${quotation.total.toLocaleString('es-CO')}
+                                  ${quotation.total.toLocaleString("es-CO")}
                                 </p>
                               </div>
                             </div>
@@ -252,7 +255,8 @@ export default function PaymentSection({ className = '' }: PaymentSectionProps) 
                             {quotation.advisor && (
                               <div className="bg-slate-50 rounded-lg p-3">
                                 <p className="text-sm text-slate-600">
-                                  <span className="font-medium">Asesor:</span> {quotation.advisor.name} ({quotation.advisor.email})
+                                  <span className="font-medium">Asesor:</span>{" "}
+                                  {quotation.advisor.name} ({quotation.advisor.email})
                                 </p>
                               </div>
                             )}
@@ -266,7 +270,7 @@ export default function PaymentSection({ className = '' }: PaymentSectionProps) 
                                 <Eye className="w-4 h-4" />
                                 <span>Ver Detalle</span>
                               </Button>
-                              
+
                               <Button
                                 variant="outline"
                                 size="sm"
@@ -276,7 +280,7 @@ export default function PaymentSection({ className = '' }: PaymentSectionProps) 
                                 <span>Descargar PDF</span>
                               </Button>
 
-                              {quotation.status === 'PENDING_AUTHORIZATION' && (
+                              {quotation.status === "PENDING_AUTHORIZATION" && (
                                 <Button
                                   onClick={() => handleAuthorize(quotation)}
                                   className="flex items-center space-x-2 bg-yellow-600 hover:bg-yellow-700"
@@ -286,7 +290,7 @@ export default function PaymentSection({ className = '' }: PaymentSectionProps) 
                                 </Button>
                               )}
 
-                              {quotation.status === 'AUTHORIZED' && (
+                              {quotation.status === "AUTHORIZED" && (
                                 <Button
                                   onClick={() => handlePayment(quotation)}
                                   className="flex items-center space-x-2 bg-green-600 hover:bg-green-700"

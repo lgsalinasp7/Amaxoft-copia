@@ -1,11 +1,13 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
   // Detectar si estamos en producción
-  const isProduction = process.env.NODE_ENV === 'production';
-  const baseUrl = process.env.VERCEL_URL 
-    ? `https://${process.env.VERCEL_URL}` 
-    : (isProduction ? 'https://amaxoft-admin-bzt1fxmdg-amaxofts-projects.vercel.app' : 'http://localhost:3000');
+  const isProduction = process.env.NODE_ENV === "production";
+  const baseUrl = process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : isProduction
+      ? "https://amaxoft-admin-bzt1fxmdg-amaxofts-projects.vercel.app"
+      : "http://localhost:3000";
 
   const swaggerHtml = `
 <!DOCTYPE html>
@@ -102,7 +104,7 @@ export async function GET(request: NextRequest) {
             const swaggerVercelUrl = baseUrl + '/api/swagger-vercel?' + new Date().getTime();
             const swaggerManualUrl = baseUrl + '/api/swagger-manual?' + new Date().getTime();
             
-            console.log('Environment:', '${isProduction ? 'production' : 'development'}');
+            console.log('Environment:', '${isProduction ? "production" : "development"}');
             console.log('Base URL:', baseUrl);
             console.log('Loading Swagger spec from:', swaggerUrl);
             
@@ -321,7 +323,7 @@ export async function GET(request: NextRequest) {
 
   return new NextResponse(swaggerHtml, {
     headers: {
-      'Content-Type': 'text/html',
+      "Content-Type": "text/html",
     },
   });
 }

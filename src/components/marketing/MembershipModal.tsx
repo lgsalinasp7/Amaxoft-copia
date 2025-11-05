@@ -1,56 +1,53 @@
 "use client";
 
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle, Calendar, Package, FileText, Check, Wrench } from 'lucide-react';
-import OptimizedImage from '@/components/ui/OptimizedImage';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { MembershipPlan, Product } from '@/types/membership';
-import { MembershipTab } from './tabs/MembershipTab';
-import { ContractTab } from './tabs/ContractTab';
-import { ProductsTab } from './tabs/ProductsTab';
-import { ServicesTab } from './tabs/ServicesTab';
-import { QuotationTab } from './tabs/QuotationTab';
-import { useQuotationStore } from '@/stores/quotation-store';
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { CheckCircle, Calendar, Package, FileText, Check, Wrench } from "lucide-react";
+import OptimizedImage from "@/components/ui/OptimizedImage";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MembershipPlan, Product } from "@/types/membership";
+import { MembershipTab } from "./tabs/MembershipTab";
+import { ContractTab } from "./tabs/ContractTab";
+import { ProductsTab } from "./tabs/ProductsTab";
+import { ServicesTab } from "./tabs/ServicesTab";
+import { QuotationTab } from "./tabs/QuotationTab";
+import { useQuotationStore } from "@/stores/quotation-store";
 
 interface MembershipModalProps {
   selectedPlan: MembershipPlan | null;
   onClose: () => void;
 }
 
-export const MembershipModal: React.FC<MembershipModalProps> = ({
-  selectedPlan,
-  onClose
-}) => {
+export const MembershipModal: React.FC<MembershipModalProps> = ({ selectedPlan, onClose }) => {
   // Usar el store para obtener los datos y el activeTab
-  const { 
-    selectedContractPlan, 
+  const {
+    selectedContractPlan,
     selectedProducts,
     selectedServices,
-    resetQuotation, 
+    resetQuotation,
     selectedMembership,
     activeTab,
-    setActiveTab
+    setActiveTab,
   } = useQuotationStore();
 
   const handleContinueToContract = () => {
-    setActiveTab('contract');
+    setActiveTab("contract");
   };
 
   const handleContinueToProducts = () => {
     if (selectedContractPlan) {
-      setActiveTab('products');
+      setActiveTab("products");
     }
   };
 
   const handleContinueToServices = () => {
     if (selectedProducts.length > 0) {
-      setActiveTab('services');
+      setActiveTab("services");
     }
   };
 
   const handleContinueToQuotation = () => {
-    setActiveTab('quotation');
+    setActiveTab("quotation");
   };
 
   // Función para cerrar el modal y limpiar datos
@@ -66,26 +63,26 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({
     // Si no hay membresía, solo permitir acceso a servicios y cotización
     if (!selectedPlan) {
       switch (tab) {
-        case 'services':
+        case "services":
           return true; // Siempre accesible sin membresía
-        case 'quotation':
+        case "quotation":
           return selectedServices.length > 0; // Requiere servicios seleccionados
         default:
           return false; // Ocultar otras pestañas
       }
     }
-    
+
     // Flujo con membresía (comportamiento original)
     switch (tab) {
-      case 'membership':
+      case "membership":
         return true; // Siempre accesible
-      case 'contract':
+      case "contract":
         return selectedPlan !== null;
-      case 'products':
+      case "products":
         return selectedPlan !== null && selectedContractPlan !== null;
-      case 'services':
+      case "services":
         return selectedPlan !== null && selectedContractPlan !== null;
-      case 'quotation':
+      case "quotation":
         return selectedPlan !== null && selectedContractPlan !== null;
       default:
         return false;
@@ -95,14 +92,14 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({
   // Manejar cambio de pestaña con validación
   const handleTabChange = (tab: string) => {
     if (canAccessTab(tab)) {
-      setActiveTab(tab as 'membership' | 'contract' | 'products' | 'services' | 'quotation');
+      setActiveTab(tab as "membership" | "contract" | "products" | "services" | "quotation");
     }
   };
 
   // Solo renderizar el modal si realmente está abierto
   // Obtener isOpen del store para verificar el estado real
   const { isOpen: storeIsOpen } = useQuotationStore();
-  
+
   // Si no está abierto en el store, no renderizar
   if (!storeIsOpen) {
     return null;
@@ -114,7 +111,7 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({
   return (
     <AnimatePresence>
       <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, scale: 0.9, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
@@ -124,17 +121,16 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({
           <div className="sticky top-0 bg-white/95 backdrop-blur-sm border-b border-slate-200 p-6 flex justify-between items-center rounded-t-3xl flex-shrink-0">
             <div>
               <h2 className="text-3xl font-bold text-slate-800">
-                {selectedPlan ? 'Configura tu Cotización' : 'Selecciona tus Servicios'}
+                {selectedPlan ? "Configura tu Cotización" : "Selecciona tus Servicios"}
               </h2>
               <p className="text-slate-600 mt-1">
-                {selectedPlan 
-                  ? 'Selecciona tu membresía, plan de contrato y productos'
-                  : 'Elige los servicios profesionales que necesitas para tu empresa'
-                }
+                {selectedPlan
+                  ? "Selecciona tu membresía, plan de contrato y productos"
+                  : "Elige los servicios profesionales que necesitas para tu empresa"}
               </p>
             </div>
-            <button 
-              onClick={handleCloseModal} 
+            <button
+              onClick={handleCloseModal}
               className="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition-colors duration-200 flex items-center space-x-2"
             >
               <span>Regresar</span>
@@ -144,40 +140,56 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({
           {/* Pestañas de Navegación */}
           <div className="px-6 py-4 border-b border-slate-200 flex-shrink-0">
             <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-              <TabsList className={`grid w-full ${selectedPlan ? 'grid-cols-5' : 'grid-cols-2'} bg-slate-100`}>
+              <TabsList
+                className={`grid w-full ${selectedPlan ? "grid-cols-5" : "grid-cols-2"} bg-slate-100`}
+              >
                 {selectedPlan && (
-                  <TabsTrigger 
-                    value="membership" 
+                  <TabsTrigger
+                    value="membership"
                     className={`flex items-center space-x-2 ${
-                      !canAccessTab('membership') ? 'opacity-50 cursor-not-allowed' : ''
+                      !canAccessTab("membership") ? "opacity-50 cursor-not-allowed" : ""
                     }`}
-                    disabled={!canAccessTab('membership')}
+                    disabled={!canAccessTab("membership")}
                   >
-                  {selectedPlan.name === 'PRO' || selectedPlan.name.includes('PRO') ? (
-                    <OptimizedImage src="/optimized/estrella_sm.webp" alt="Icono Pro" width={16} height={16} className="w-4 h-4 object-contain" style={{ filter: 'brightness(0)' }} />
-                  ) : selectedPlan.name === 'PLUS' || selectedPlan.name.includes('PLUS') ? (
-                    <OptimizedImage src="/optimized/diamondPlus_sm.webp" alt="Icono Plus" width={16} height={16} className="w-4 h-4 object-contain" style={{ filter: 'brightness(0)' }} />
-                  ) : (
-                    <CheckCircle className="w-4 h-4" />
-                  )}
-                  <span>Membresía</span>
-                  {selectedPlan && (
-                    <div className="flex items-center space-x-1">
-                      <span className="text-xs text-green-600 font-semibold">
-                        {selectedPlan.discount}%
-                      </span>
-                      <Check className="w-4 h-4 text-green-600" />
-                    </div>
-                  )}
+                    {selectedPlan.name === "PRO" || selectedPlan.name.includes("PRO") ? (
+                      <OptimizedImage
+                        src="/optimized/estrella_sm.webp"
+                        alt="Icono Pro"
+                        width={16}
+                        height={16}
+                        className="w-4 h-4 object-contain"
+                        style={{ filter: "brightness(0)" }}
+                      />
+                    ) : selectedPlan.name === "PLUS" || selectedPlan.name.includes("PLUS") ? (
+                      <OptimizedImage
+                        src="/optimized/diamondPlus_sm.webp"
+                        alt="Icono Plus"
+                        width={16}
+                        height={16}
+                        className="w-4 h-4 object-contain"
+                        style={{ filter: "brightness(0)" }}
+                      />
+                    ) : (
+                      <CheckCircle className="w-4 h-4" />
+                    )}
+                    <span>Membresía</span>
+                    {selectedPlan && (
+                      <div className="flex items-center space-x-1">
+                        <span className="text-xs text-green-600 font-semibold">
+                          {selectedPlan.discount}%
+                        </span>
+                        <Check className="w-4 h-4 text-green-600" />
+                      </div>
+                    )}
                   </TabsTrigger>
                 )}
                 {selectedPlan && (
-                  <TabsTrigger 
-                    value="contract" 
+                  <TabsTrigger
+                    value="contract"
                     className={`flex items-center space-x-2 ${
-                      !canAccessTab('contract') ? 'opacity-50 cursor-not-allowed' : ''
+                      !canAccessTab("contract") ? "opacity-50 cursor-not-allowed" : ""
                     }`}
-                    disabled={!canAccessTab('contract')}
+                    disabled={!canAccessTab("contract")}
                   >
                     <Calendar className="w-4 h-4" />
                     <span>Planes</span>
@@ -195,39 +207,40 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({
                   </TabsTrigger>
                 )}
                 {selectedPlan && (
-                  <TabsTrigger 
-                    value="products" 
+                  <TabsTrigger
+                    value="products"
                     className={`flex items-center space-x-2 ${
-                      !canAccessTab('products') ? 'opacity-50 cursor-not-allowed' : ''
+                      !canAccessTab("products") ? "opacity-50 cursor-not-allowed" : ""
                     }`}
-                    disabled={!canAccessTab('products')}
+                    disabled={!canAccessTab("products")}
                   >
                     <Package className="w-4 h-4" />
                     <span>Productos</span>
                     {selectedProducts.length > 0 && <Check className="w-4 h-4 text-green-600" />}
                   </TabsTrigger>
                 )}
-                <TabsTrigger 
-                  value="services" 
+                <TabsTrigger
+                  value="services"
                   className={`flex items-center space-x-2 ${
-                    !canAccessTab('services') ? 'opacity-50 cursor-not-allowed' : ''
+                    !canAccessTab("services") ? "opacity-50 cursor-not-allowed" : ""
                   }`}
-                  disabled={!canAccessTab('services')}
+                  disabled={!canAccessTab("services")}
                 >
                   <Wrench className="w-4 h-4" />
                   <span>Servicios</span>
                   {selectedServices.length > 0 && <Check className="w-4 h-4 text-green-600" />}
                 </TabsTrigger>
-                <TabsTrigger 
-                  value="quotation" 
+                <TabsTrigger
+                  value="quotation"
                   className={`flex items-center space-x-2 ${
-                    !canAccessTab('quotation') ? 'opacity-50 cursor-not-allowed' : ''
+                    !canAccessTab("quotation") ? "opacity-50 cursor-not-allowed" : ""
                   }`}
-                  disabled={!canAccessTab('quotation')}
+                  disabled={!canAccessTab("quotation")}
                 >
                   <FileText className="w-4 h-4" />
                   <span>Cotización</span>
-                  {(selectedPlan && selectedContractPlan) || (!selectedPlan && selectedServices.length > 0) ? (
+                  {(selectedPlan && selectedContractPlan) ||
+                  (!selectedPlan && selectedServices.length > 0) ? (
                     <Check className="w-4 h-4 text-green-600" />
                   ) : null}
                 </TabsTrigger>
@@ -241,21 +254,21 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({
               {selectedPlan && (
                 <>
                   <TabsContent value="membership" className="h-full m-0">
-                    <MembershipTab 
+                    <MembershipTab
                       selectedPlan={selectedPlan}
                       onContinue={handleContinueToContract}
                     />
                   </TabsContent>
-                  
+
                   <TabsContent value="contract" className="h-full m-0">
-                    <ContractTab 
+                    <ContractTab
                       onContinue={handleContinueToProducts}
                       selectedPlanColor={selectedPlan.color}
                     />
                   </TabsContent>
 
                   <TabsContent value="products" className="h-full m-0">
-                    <ProductsTab 
+                    <ProductsTab
                       onContinue={handleContinueToServices}
                       selectedPlanColor={selectedPlan.color}
                     />
@@ -264,17 +277,14 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({
               )}
 
               <TabsContent value="services" className="h-full m-0">
-                <ServicesTab 
+                <ServicesTab
                   onContinue={handleContinueToQuotation}
-                  selectedPlanColor={selectedPlan?.color || '#166099'}
+                  selectedPlanColor={selectedPlan?.color || "#166099"}
                 />
               </TabsContent>
 
               <TabsContent value="quotation" className="h-full m-0">
-                <QuotationTab 
-                  selectedPlan={selectedPlan}
-                  onClose={handleCloseModal}
-                />
+                <QuotationTab selectedPlan={selectedPlan} onClose={handleCloseModal} />
               </TabsContent>
             </Tabs>
           </div>

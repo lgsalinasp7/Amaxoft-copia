@@ -1,14 +1,14 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { validateBody } from '@/middleware/validation';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { userService } from '@/services/userService';
-import { UserRole } from '@prisma/client';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { validateBody } from "@/middleware/validation";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { userService } from "@/services/userService";
+import { UserRole } from "@prisma/client";
 
 // Esquemas de validación
 const generateIdSchema = z.object({
-  role: z.nativeEnum(UserRole)
+  role: z.nativeEnum(UserRole),
 });
 
 // POST /api/users/generate-id - Generar nuevo ID alfanumérico
@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -41,25 +41,24 @@ export async function POST(request: NextRequest) {
       success: true,
       data: {
         customId,
-        role
-      }
+        role,
+      },
     });
-
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: error.issues
+          error: "Datos de entrada inválidos",
+          details: error.issues,
         },
         { status: 400 }
       );
     }
 
-    console.error('Error en POST /api/users/generate-id:', error);
+    console.error("Error en POST /api/users/generate-id:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

@@ -13,7 +13,7 @@ export const ProductsBackgroundDecorations: React.FC = () => {
             width={200}
             height={200}
             className="object-contain"
-            style={{ width: 'auto', height: 'auto' }}
+            style={{ width: "auto", height: "auto" }}
           />
           <div className="absolute bottom-8 left-8">
             <Image
@@ -22,7 +22,7 @@ export const ProductsBackgroundDecorations: React.FC = () => {
               width={150}
               height={150}
               className="object-contain opacity-60"
-              style={{ width: 'auto', height: 'auto' }}
+              style={{ width: "auto", height: "auto" }}
             />
           </div>
           <div className="absolute bottom-16 left-16">
@@ -32,7 +32,7 @@ export const ProductsBackgroundDecorations: React.FC = () => {
               width={100}
               height={100}
               className="object-contain opacity-40"
-              style={{ width: 'auto', height: 'auto' }}
+              style={{ width: "auto", height: "auto" }}
             />
           </div>
         </div>
@@ -47,7 +47,7 @@ export const ProductsBackgroundDecorations: React.FC = () => {
             width={180}
             height={180}
             className="object-contain"
-            style={{ width: 'auto', height: 'auto' }}
+            style={{ width: "auto", height: "auto" }}
           />
           <div className="absolute top-6 right-6">
             <Image
@@ -56,7 +56,7 @@ export const ProductsBackgroundDecorations: React.FC = () => {
               width={120}
               height={120}
               className="object-contain opacity-70"
-              style={{ width: 'auto', height: 'auto' }}
+              style={{ width: "auto", height: "auto" }}
             />
           </div>
           <div className="absolute top-12 right-12">
@@ -66,7 +66,7 @@ export const ProductsBackgroundDecorations: React.FC = () => {
               width={80}
               height={80}
               className="object-contain opacity-50"
-              style={{ width: 'auto', height: 'auto' }}
+              style={{ width: "auto", height: "auto" }}
             />
           </div>
         </div>
@@ -80,7 +80,7 @@ export const ProductsBackgroundDecorations: React.FC = () => {
           width={350}
           height={350}
           className="object-contain"
-          style={{ width: 'auto', height: 'auto' }}
+          style={{ width: "auto", height: "auto" }}
         />
       </div>
 
@@ -93,7 +93,7 @@ export const ProductsBackgroundDecorations: React.FC = () => {
             width={160}
             height={160}
             className="object-contain"
-            style={{ width: 'auto', height: 'auto' }}
+            style={{ width: "auto", height: "auto" }}
           />
           <div className="absolute top-4 left-4">
             <Image
@@ -102,7 +102,7 @@ export const ProductsBackgroundDecorations: React.FC = () => {
               width={100}
               height={100}
               className="object-contain opacity-65"
-              style={{ width: 'auto', height: 'auto' }}
+              style={{ width: "auto", height: "auto" }}
             />
           </div>
         </div>
@@ -117,7 +117,7 @@ export const ProductsBackgroundDecorations: React.FC = () => {
             width={140}
             height={140}
             className="object-contain"
-            style={{ width: 'auto', height: 'auto' }}
+            style={{ width: "auto", height: "auto" }}
           />
           <div className="absolute bottom-6 right-6">
             <Image
@@ -126,7 +126,7 @@ export const ProductsBackgroundDecorations: React.FC = () => {
               width={90}
               height={90}
               className="object-contain opacity-55"
-              style={{ width: 'auto', height: 'auto' }}
+              style={{ width: "auto", height: "auto" }}
             />
           </div>
         </div>
@@ -140,7 +140,7 @@ export const ProductsBackgroundDecorations: React.FC = () => {
           width={120}
           height={120}
           className="object-contain"
-          style={{ width: 'auto', height: 'auto' }}
+          style={{ width: "auto", height: "auto" }}
         />
       </div>
     </div>

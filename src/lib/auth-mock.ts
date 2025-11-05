@@ -1,93 +1,99 @@
 // Mock de autenticación para pruebas sin Supabase
-import { AuthUser, LoginCredentials, RegisterCredentials, AuthResponse, UserRole } from '@/types/auth';
+import {
+  AuthUser,
+  LoginCredentials,
+  RegisterCredentials,
+  AuthResponse,
+  UserRole,
+} from "@/types/auth";
 
 // Usuarios de prueba en memoria
 const mockUsers: AuthUser[] = [
   {
-    id: '1',
-    email: 'visitante@amaxoft.com',
+    id: "1",
+    email: "visitante@amaxoft.com",
     role: UserRole.USER,
     profile: {
-      id: '1',
-      userId: '1',
-      userType: 'NATURAL' as any,
-      email: 'visitante@amaxoft.com',
-      phone: '+57 300 123 4567',
-      address: 'Calle 123 #45-67',
-      city: 'Bogotá',
-      department: 'Cundinamarca',
-      fullName: 'Juan Pérez',
-      documentType: 'CEDULA_CIUDADANIA' as any,
-      documentNumber: '12345678',
-      taxRegime: 'SIMPLIFICADO' as any,
+      id: "1",
+      userId: "1",
+      userType: "NATURAL" as any,
+      email: "visitante@amaxoft.com",
+      phone: "+57 300 123 4567",
+      address: "Calle 123 #45-67",
+      city: "Bogotá",
+      department: "Cundinamarca",
+      fullName: "Juan Pérez",
+      documentType: "CEDULA_CIUDADANIA" as any,
+      documentNumber: "12345678",
+      taxRegime: "SIMPLIFICADO" as any,
       createdAt: new Date(),
-      updatedAt: new Date()
-    }
+      updatedAt: new Date(),
+    },
   },
   {
-    id: '2',
-    email: 'usuario@amaxoft.com',
+    id: "2",
+    email: "usuario@amaxoft.com",
     role: UserRole.USER,
     profile: {
-      id: '2',
-      userId: '2',
-      userType: 'NATURAL' as any,
-      email: 'usuario@amaxoft.com',
-      phone: '+57 300 234 5678',
-      address: 'Carrera 45 #78-90',
-      city: 'Medellín',
-      department: 'Antioquia',
-      fullName: 'María González',
-      documentType: 'CEDULA_CIUDADANIA' as any,
-      documentNumber: '87654321',
-      taxRegime: 'COMUN' as any,
+      id: "2",
+      userId: "2",
+      userType: "NATURAL" as any,
+      email: "usuario@amaxoft.com",
+      phone: "+57 300 234 5678",
+      address: "Carrera 45 #78-90",
+      city: "Medellín",
+      department: "Antioquia",
+      fullName: "María González",
+      documentType: "CEDULA_CIUDADANIA" as any,
+      documentNumber: "87654321",
+      taxRegime: "COMUN" as any,
       createdAt: new Date(),
-      updatedAt: new Date()
-    }
+      updatedAt: new Date(),
+    },
   },
   {
-    id: '3',
-    email: 'asesor@amaxoft.com',
+    id: "3",
+    email: "asesor@amaxoft.com",
     role: UserRole.ADVISOR,
     profile: {
-      id: '3',
-      userId: '3',
-      userType: 'NATURAL' as any,
-      email: 'asesor@amaxoft.com',
-      phone: '+57 300 345 6789',
-      address: 'Avenida 80 #12-34',
-      city: 'Cali',
-      department: 'Valle del Cauca',
-      fullName: 'Carlos Rodríguez',
-      documentType: 'CEDULA_CIUDADANIA' as any,
-      documentNumber: '11223344',
-      taxRegime: 'COMUN' as any,
+      id: "3",
+      userId: "3",
+      userType: "NATURAL" as any,
+      email: "asesor@amaxoft.com",
+      phone: "+57 300 345 6789",
+      address: "Avenida 80 #12-34",
+      city: "Cali",
+      department: "Valle del Cauca",
+      fullName: "Carlos Rodríguez",
+      documentType: "CEDULA_CIUDADANIA" as any,
+      documentNumber: "11223344",
+      taxRegime: "COMUN" as any,
       createdAt: new Date(),
-      updatedAt: new Date()
-    }
+      updatedAt: new Date(),
+    },
   },
   {
-    id: '4',
-    email: 'admin@amaxoft.com',
+    id: "4",
+    email: "admin@amaxoft.com",
     role: UserRole.ADMIN,
     profile: {
-      id: '4',
-      userId: '4',
-      userType: 'JURIDICA' as any,
-      email: 'admin@amaxoft.com',
-      phone: '+57 300 456 7890',
-      address: 'Calle 100 #15-30',
-      city: 'Bogotá',
-      department: 'Cundinamarca',
-      companyName: 'Empresa Administradora S.A.S',
-      nit: '900123456-7',
-      companyTaxRegime: 'RESPONSABLE_IVA' as any,
-      legalRepresentativeName: 'Ana Martínez',
-      legalRepresentativeDocument: '98765432',
+      id: "4",
+      userId: "4",
+      userType: "JURIDICA" as any,
+      email: "admin@amaxoft.com",
+      phone: "+57 300 456 7890",
+      address: "Calle 100 #15-30",
+      city: "Bogotá",
+      department: "Cundinamarca",
+      companyName: "Empresa Administradora S.A.S",
+      nit: "900123456-7",
+      companyTaxRegime: "RESPONSABLE_IVA" as any,
+      legalRepresentativeName: "Ana Martínez",
+      legalRepresentativeDocument: "98765432",
       createdAt: new Date(),
-      updatedAt: new Date()
-    }
-  }
+      updatedAt: new Date(),
+    },
+  },
 ];
 
 export class MockAuthService {
@@ -95,13 +101,13 @@ export class MockAuthService {
   static async getCurrentUser(): Promise<AuthUser | null> {
     try {
       // Simular verificación de sesión
-      const sessionUser = localStorage.getItem('mock-session');
+      const sessionUser = localStorage.getItem("mock-session");
       if (!sessionUser) return null;
 
       const user = JSON.parse(sessionUser);
       return user;
     } catch (error) {
-      console.error('Error getting current user:', error);
+      console.error("Error getting current user:", error);
       return null;
     }
   }
@@ -110,26 +116,26 @@ export class MockAuthService {
   static async login(credentials: LoginCredentials): Promise<AuthResponse> {
     try {
       // Buscar usuario
-      const user = mockUsers.find(u => u.email === credentials.email);
-      
+      const user = mockUsers.find((u) => u.email === credentials.email);
+
       if (!user) {
-        return { user: null as any, session: null, error: 'Usuario no encontrado' };
+        return { user: null as any, session: null, error: "Usuario no encontrado" };
       }
 
       // Simular validación de contraseña (en producción sería real)
-      if (credentials.password !== 'amaxoft2025') {
-        return { user: null as any, session: null, error: 'Contraseña incorrecta' };
+      if (credentials.password !== "amaxoft2025") {
+        return { user: null as any, session: null, error: "Contraseña incorrecta" };
       }
 
       // Guardar sesión
-      localStorage.setItem('mock-session', JSON.stringify(user));
+      localStorage.setItem("mock-session", JSON.stringify(user));
 
       return { user, session: { user } };
     } catch (error) {
-      return { 
-        user: null as any, 
-        session: null, 
-        error: error instanceof Error ? error.message : 'Error desconocido' 
+      return {
+        user: null as any,
+        session: null,
+        error: error instanceof Error ? error.message : "Error desconocido",
       };
     }
   }
@@ -138,9 +144,9 @@ export class MockAuthService {
   static async register(credentials: RegisterCredentials): Promise<AuthResponse> {
     try {
       // Verificar si el usuario ya existe
-      const existingUser = mockUsers.find(u => u.email === credentials.email);
+      const existingUser = mockUsers.find((u) => u.email === credentials.email);
       if (existingUser) {
-        return { user: null as any, session: null, error: 'El usuario ya existe' };
+        return { user: null as any, session: null, error: "El usuario ya existe" };
       }
 
       // Crear nuevo usuario
@@ -168,22 +174,22 @@ export class MockAuthService {
           legalRepresentativeName: credentials.legalRepresentativeName,
           legalRepresentativeDocument: credentials.legalRepresentativeDocument,
           createdAt: new Date(),
-          updatedAt: new Date()
-        }
+          updatedAt: new Date(),
+        },
       };
 
       // Agregar a la lista de usuarios
       mockUsers.push(newUser);
 
       // Guardar sesión
-      localStorage.setItem('mock-session', JSON.stringify(newUser));
+      localStorage.setItem("mock-session", JSON.stringify(newUser));
 
       return { user: newUser, session: { user: newUser } };
     } catch (error) {
-      return { 
-        user: null as any, 
-        session: null, 
-        error: error instanceof Error ? error.message : 'Error desconocido' 
+      return {
+        user: null as any,
+        session: null,
+        error: error instanceof Error ? error.message : "Error desconocido",
       };
     }
   }
@@ -191,17 +197,17 @@ export class MockAuthService {
   // Cerrar sesión
   static async logout(): Promise<{ error?: string }> {
     try {
-      localStorage.removeItem('mock-session');
+      localStorage.removeItem("mock-session");
       return {};
     } catch (error) {
-      return { error: error instanceof Error ? error.message : 'Error desconocido' };
+      return { error: error instanceof Error ? error.message : "Error desconocido" };
     }
   }
 
   // Verificar si el usuario está autenticado
   static async isAuthenticated(): Promise<boolean> {
     try {
-      const sessionUser = localStorage.getItem('mock-session');
+      const sessionUser = localStorage.getItem("mock-session");
       return !!sessionUser;
     } catch (error) {
       return false;
@@ -211,7 +217,7 @@ export class MockAuthService {
   // Obtener sesión actual
   static async getSession() {
     try {
-      const sessionUser = localStorage.getItem('mock-session');
+      const sessionUser = localStorage.getItem("mock-session");
       return sessionUser ? JSON.parse(sessionUser) : null;
     } catch (error) {
       return null;

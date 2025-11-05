@@ -1,11 +1,11 @@
-import { prisma } from '@/lib/prisma';
-import { Membership, MembershipHistory, MembershipStatus, Prisma } from '@prisma/client';
+import { prisma } from "@/lib/prisma";
+import { Membership, MembershipHistory, MembershipStatus, Prisma } from "@prisma/client";
 
 export interface AcquireMembershipData {
   userId: string;
   membershipId: string;
   authorizedBy?: string; // Para cambios que requieren autorización
-  changeReason?: string;  // Razón del cambio de membresía
+  changeReason?: string; // Razón del cambio de membresía
 }
 
 export interface MembershipWithHistory extends Membership {
@@ -14,31 +14,27 @@ export interface MembershipWithHistory extends Membership {
 }
 
 class MembershipService {
-  
   /**
    * Obtener todas las membresías activas
    */
   async getMemberships(includeInactive = false): Promise<Membership[]> {
     const where = includeInactive ? {} : { isActive: true };
-    
+
     return await prisma.membership.findMany({
       where,
-      orderBy: [
-        { popular: 'desc' },
-        { price: 'asc' }
-      ]
+      orderBy: [{ popular: "desc" }, { price: "asc" }],
     });
   }
-  
+
   /**
    * Obtener una membresía por ID
    */
   async getMembershipById(id: string): Promise<Membership | null> {
     return await prisma.membership.findUnique({
-      where: { id, isActive: true }
+      where: { id, isActive: true },
     });
   }
-  
+
   /**
    * Adquirir membresía (primera vez) o cambiar membresía
    */
@@ -53,53 +49,56 @@ class MembershipService {
         where: { id: data.userId },
         include: {
           membershipHistories: {
-            where: { status: 'ACTIVE' },
-            include: { membership: true }
-          }
-        }
+            where: { status: "ACTIVE" },
+            include: { membership: true },
+          },
+        },
       });
-      
+
       if (!user) {
-        return { success: false, error: 'Usuario no encontrado' };
+        return { success: false, error: "Usuario no encontrado" };
       }
-      
+
       if (!user.isActive) {
-        return { success: false, error: 'Usuario inactivo' };
+        return { success: false, error: "Usuario inactivo" };
       }
-      
+
       // 2. Validar que la membresía existe
       const membership = await this.getMembershipById(data.membershipId);
-      
+
       if (!membership) {
-        return { success: false, error: 'Membresía no encontrada o inactiva' };
+        return { success: false, error: "Membresía no encontrada o inactiva" };
       }
-      
+
       // 3. Determinar si es primera adquisición o cambio
       const hasCurrentMembership = user.currentMembershipId !== null;
-      const activeMembership = user.membershipHistories.find(h => h.status === 'ACTIVE');
-      
+      const activeMembership = user.membershipHistories.find((h) => h.status === "ACTIVE");
+
       // 4. Si es cambio de membresía, validar autorización (si es a categoría superior)
       if (hasCurrentMembership && activeMembership) {
-        const isUpgrade = parseFloat(membership.price.toString()) > parseFloat(activeMembership.membership.price.toString());
-        
+        const isUpgrade =
+          parseFloat(membership.price.toString()) >
+          parseFloat(activeMembership.membership.price.toString());
+
         // Cambio a categoría superior requiere autorización de ADM1 o CEO
         if (isUpgrade && !data.authorizedBy) {
-          return { 
-            success: false, 
-            error: 'Cambio a categoría superior requiere autorización de Administrador Nivel 1 o Dirección General'
+          return {
+            success: false,
+            error:
+              "Cambio a categoría superior requiere autorización de Administrador Nivel 1 o Dirección General",
           };
         }
-        
+
         // Cerrar la membresía actual
         await prisma.membershipHistory.update({
           where: { id: activeMembership.id },
           data: {
             endDate: new Date(),
-            status: 'EXPIRED'
-          }
+            status: "EXPIRED",
+          },
         });
       }
-      
+
       // 5. Crear nueva entrada en MembershipHistory
       const membershipHistory = await prisma.membershipHistory.create({
         data: {
@@ -107,67 +106,68 @@ class MembershipService {
           membershipId: data.membershipId,
           startDate: new Date(),
           price: membership.price,
-          status: 'ACTIVE',
+          status: "ACTIVE",
           changeReason: data.changeReason,
           authorizedBy: data.authorizedBy,
-          authorizedAt: data.authorizedBy ? new Date() : null
+          authorizedAt: data.authorizedBy ? new Date() : null,
         },
         include: {
           membership: true,
           user: {
             select: {
               email: true,
-              name: true
-            }
-          }
-        }
+              name: true,
+            },
+          },
+        },
       });
-      
+
       // 6. Actualizar currentMembershipId del usuario
       await prisma.user.update({
         where: { id: data.userId },
         data: {
-          currentMembershipId: data.membershipId
-        }
+          currentMembershipId: data.membershipId,
+        },
       });
-      
+
       // 7. Registrar en audit log
       await prisma.auditLog.create({
         data: {
           userId: data.userId,
-          action: hasCurrentMembership ? 'UPDATE' : 'CREATE',
-          entityType: 'MembershipHistory',
+          action: hasCurrentMembership ? "UPDATE" : "CREATE",
+          entityType: "MembershipHistory",
           entityId: membershipHistory.id,
-          oldValue: activeMembership ? {
-            membershipId: activeMembership.membershipId,
-            membershipName: activeMembership.membership.name,
-            price: activeMembership.price.toString()
-          } as any : undefined,
+          oldValue: activeMembership
+            ? ({
+                membershipId: activeMembership.membershipId,
+                membershipName: activeMembership.membership.name,
+                price: activeMembership.price.toString(),
+              } as any)
+            : undefined,
           newValue: {
             membershipId: membership.id,
             membershipName: membership.name,
-            price: membership.price.toString()
+            price: membership.price.toString(),
           } as any,
-          ipAddress: '127.0.0.1',
-          userAgent: 'System',
-          timestamp: new Date()
-        }
+          ipAddress: "127.0.0.1",
+          userAgent: "System",
+          timestamp: new Date(),
+        },
       });
-      
+
       return {
         success: true,
-        membershipHistory
+        membershipHistory,
       };
-      
     } catch (error) {
-      console.error('Error en acquireMembership:', error);
+      console.error("Error en acquireMembership:", error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Error al adquirir membresía'
+        error: error instanceof Error ? error.message : "Error al adquirir membresía",
       };
     }
   }
-  
+
   /**
    * Obtener historial de membresías de un usuario
    */
@@ -179,61 +179,56 @@ class MembershipService {
         authorizer: {
           select: {
             name: true,
-            email: true
-          }
-        }
+            email: true,
+          },
+        },
       },
-      orderBy: { startDate: 'desc' }
+      orderBy: { startDate: "desc" },
     });
   }
-  
+
   /**
    * Verificar si un usuario tiene membresía activa
    */
   async hasActiveMembership(userId: string): Promise<boolean> {
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { currentMembershipId: true }
+      select: { currentMembershipId: true },
     });
-    
+
     if (!user || !user.currentMembershipId) {
       return false;
     }
-    
+
     // Verificar que la membresía esté activa en el historial
     const activeMembership = await prisma.membershipHistory.findFirst({
       where: {
         userId,
-        status: 'ACTIVE',
-        OR: [
-          { endDate: null },
-          { endDate: { gt: new Date() } }
-        ]
-      }
+        status: "ACTIVE",
+        OR: [{ endDate: null }, { endDate: { gt: new Date() } }],
+      },
     });
-    
+
     return activeMembership !== null;
   }
-  
+
   /**
    * Obtener membresía activa de un usuario
    */
-  async getUserActiveMembership(userId: string): Promise<(MembershipHistory & { membership: Membership }) | null> {
+  async getUserActiveMembership(
+    userId: string
+  ): Promise<(MembershipHistory & { membership: Membership }) | null> {
     return await prisma.membershipHistory.findFirst({
       where: {
         userId,
-        status: 'ACTIVE',
-        OR: [
-          { endDate: null },
-          { endDate: { gt: new Date() } }
-        ]
+        status: "ACTIVE",
+        OR: [{ endDate: null }, { endDate: { gt: new Date() } }],
       },
       include: {
-        membership: true
-      }
+        membership: true,
+      },
     });
   }
 }
 
 export const membershipService = new MembershipService();
-

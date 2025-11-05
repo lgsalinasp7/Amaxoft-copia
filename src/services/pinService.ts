@@ -1,6 +1,6 @@
-import { prisma } from '@/lib/prisma';
-import crypto from 'crypto';
-import { EmailService } from './emailService';
+import { prisma } from "@/lib/prisma";
+import crypto from "crypto";
+import { EmailService } from "./emailService";
 
 export interface PinData {
   id: string;
@@ -34,20 +34,20 @@ export class PinService {
     try {
       // Verificar que la cotización existe y está en estado correcto
       const quotation = await prisma.quotation.findUnique({
-        where: { id: quotationId }
+        where: { id: quotationId },
       });
 
       if (!quotation) {
-        throw new Error('Cotización no encontrada');
+        throw new Error("Cotización no encontrada");
       }
 
-      if (!['ASSIGNED', 'PENDING_APPROVAL'].includes(quotation.status)) {
-        throw new Error('La cotización no está en estado válido para generar PIN');
+      if (!["ASSIGNED", "PENDING_APPROVAL"].includes(quotation.status)) {
+        throw new Error("La cotización no está en estado válido para generar PIN");
       }
 
       // Eliminar PINs existentes para esta cotización
       await prisma.quotationPin.deleteMany({
-        where: { quotationId }
+        where: { quotationId },
       });
 
       // Generar nuevo PIN
@@ -64,14 +64,14 @@ export class PinService {
           attempts: 0,
           maxAttempts: this.MAX_ATTEMPTS,
           isBlocked: false,
-          createdBy
-        }
+          createdBy,
+        },
       });
 
       console.log(`🔐 [PIN CREADO] Para cotización ${quotationId}: ${pin} (expira en 15 min)`);
 
       // Enviar email con el PIN
-      console.log('📧 [PIN] Enviando email con PIN...');
+      console.log("📧 [PIN] Enviando email con PIN...");
       try {
         // Obtener datos de la cotización y usuario
         const quotation = await prisma.quotation.findUnique({
@@ -82,19 +82,19 @@ export class PinService {
                 id: true,
                 name: true,
                 email: true,
-                customId: true
-              }
-            }
-          }
+                customId: true,
+              },
+            },
+          },
         });
 
         if (quotation && quotation.user) {
           await EmailService.sendAuthorizationPin(
             {
               id: quotation.user.id,
-              name: quotation.user.name || 'Usuario',
+              name: quotation.user.name || "Usuario",
               email: quotation.user.email,
-              customId: quotation.user.customId
+              customId: quotation.user.customId,
             },
             {
               id: quotation.id,
@@ -103,14 +103,14 @@ export class PinService {
               clientEmail: quotation.clientEmail,
               finalTotal: Number(quotation.finalTotal),
               status: quotation.status,
-              createdAt: quotation.createdAt
+              createdAt: quotation.createdAt,
             },
             pin
           );
-          console.log('✅ [PIN] Email con PIN enviado');
+          console.log("✅ [PIN] Email con PIN enviado");
         }
       } catch (emailError) {
-        console.error('⚠️ [PIN] Error enviando email con PIN:', emailError);
+        console.error("⚠️ [PIN] Error enviando email con PIN:", emailError);
         // No fallar la creación del PIN si el email falla
       }
 
@@ -123,10 +123,10 @@ export class PinService {
         maxAttempts: pinRecord.maxAttempts,
         isBlocked: pinRecord.isBlocked,
         blockedUntil: pinRecord.blockedUntil || undefined || undefined,
-        createdAt: pinRecord.createdAt
+        createdAt: pinRecord.createdAt,
       };
     } catch (error) {
-      console.error('Error creando PIN:', error);
+      console.error("Error creando PIN:", error);
       throw error;
     }
   }
@@ -134,7 +134,10 @@ export class PinService {
   /**
    * Valida un PIN para una cotización
    */
-  static async validatePin(quotationId: string, pin: string): Promise<{
+  static async validatePin(
+    quotationId: string,
+    pin: string
+  ): Promise<{
     isValid: boolean;
     isExpired: boolean;
     isBlocked: boolean;
@@ -145,7 +148,7 @@ export class PinService {
       // Obtener el PIN de la cotización
       const pinRecord = await prisma.quotationPin.findFirst({
         where: { quotationId },
-        orderBy: { createdAt: 'desc' }
+        orderBy: { createdAt: "desc" },
       });
 
       if (!pinRecord) {
@@ -154,7 +157,7 @@ export class PinService {
           isExpired: false,
           isBlocked: false,
           attemptsRemaining: 0,
-          message: 'No hay PIN generado para esta cotización'
+          message: "No hay PIN generado para esta cotización",
         };
       }
 
@@ -163,13 +166,15 @@ export class PinService {
       // Verificar si está bloqueado
       if (pinRecord.isBlocked) {
         if (pinRecord.blockedUntil && now < pinRecord.blockedUntil) {
-          const remainingMinutes = Math.ceil((pinRecord.blockedUntil.getTime() - now.getTime()) / (1000 * 60));
+          const remainingMinutes = Math.ceil(
+            (pinRecord.blockedUntil.getTime() - now.getTime()) / (1000 * 60)
+          );
           return {
             isValid: false,
             isExpired: false,
             isBlocked: true,
             attemptsRemaining: 0,
-            message: `PIN bloqueado. Intenta nuevamente en ${remainingMinutes} minutos`
+            message: `PIN bloqueado. Intenta nuevamente en ${remainingMinutes} minutos`,
           };
         } else {
           // Desbloquear si ya pasó el tiempo de bloqueo
@@ -178,8 +183,8 @@ export class PinService {
             data: {
               isBlocked: false,
               blockedUntil: null,
-              attempts: 0
-            }
+              attempts: 0,
+            },
           });
         }
       }
@@ -191,7 +196,7 @@ export class PinService {
           isExpired: true,
           isBlocked: false,
           attemptsRemaining: 0,
-          message: 'PIN expirado. Solicita uno nuevo'
+          message: "PIN expirado. Solicita uno nuevo",
         };
       }
 
@@ -202,7 +207,7 @@ export class PinService {
           isExpired: false,
           isBlocked: true,
           attemptsRemaining: 0,
-          message: 'Se agotaron los intentos. PIN bloqueado temporalmente'
+          message: "Se agotaron los intentos. PIN bloqueado temporalmente",
         };
       }
 
@@ -212,29 +217,29 @@ export class PinService {
       if (isValid) {
         // PIN correcto - eliminar el registro
         await prisma.quotationPin.delete({
-          where: { id: pinRecord.id }
+          where: { id: pinRecord.id },
         });
 
         // Actualizar estado de la cotización a AUTORIZADA
         await prisma.quotation.update({
           where: { id: quotationId },
           data: {
-            status: 'AUTHORIZED',
-            authorizedBy: 'CLIENT',
+            status: "AUTHORIZED",
+            authorizedBy: "CLIENT",
             authorizedAt: now,
-            updatedAt: now
-          }
+            updatedAt: now,
+          },
         });
 
         // Crear historial de estado
         await prisma.quotationStatusHistory.create({
           data: {
             quotationId,
-            status: 'AUTHORIZED',
-            changedBy: 'CLIENT',
-            reason: 'Autorizada por cliente con PIN válido',
-            changedAt: now
-          }
+            status: "AUTHORIZED",
+            changedBy: "CLIENT",
+            reason: "Autorizada por cliente con PIN válido",
+            changedAt: now,
+          },
         });
 
         console.log(`✅ [PIN VÁLIDO] Cotización ${quotationId} autorizada correctamente`);
@@ -244,7 +249,7 @@ export class PinService {
           isExpired: false,
           isBlocked: false,
           attemptsRemaining: pinRecord.maxAttempts - pinRecord.attempts - 1,
-          message: 'PIN válido. Cotización autorizada'
+          message: "PIN válido. Cotización autorizada",
         };
       } else {
         // PIN incorrecto - incrementar intentos
@@ -252,7 +257,7 @@ export class PinService {
         const shouldBlock = newAttempts >= pinRecord.maxAttempts;
 
         const updateData: any = {
-          attempts: newAttempts
+          attempts: newAttempts,
         };
 
         if (shouldBlock) {
@@ -264,33 +269,37 @@ export class PinService {
 
         await prisma.quotationPin.update({
           where: { id: pinRecord.id },
-          data: updateData
+          data: updateData,
         });
 
         const attemptsRemaining = pinRecord.maxAttempts - newAttempts;
 
         if (shouldBlock) {
-          console.log(`🚫 [PIN BLOQUEADO] Cotización ${quotationId} - ${newAttempts} intentos fallidos`);
+          console.log(
+            `🚫 [PIN BLOQUEADO] Cotización ${quotationId} - ${newAttempts} intentos fallidos`
+          );
           return {
             isValid: false,
             isExpired: false,
             isBlocked: true,
             attemptsRemaining: 0,
-            message: `PIN incorrecto. Se agotaron los intentos. Bloqueado por ${this.BLOCK_DURATION_MINUTES} minutos`
+            message: `PIN incorrecto. Se agotaron los intentos. Bloqueado por ${this.BLOCK_DURATION_MINUTES} minutos`,
           };
         } else {
-          console.log(`❌ [PIN INCORRECTO] Cotización ${quotationId} - Intento ${newAttempts}/${pinRecord.maxAttempts}`);
+          console.log(
+            `❌ [PIN INCORRECTO] Cotización ${quotationId} - Intento ${newAttempts}/${pinRecord.maxAttempts}`
+          );
           return {
             isValid: false,
             isExpired: false,
             isBlocked: false,
             attemptsRemaining,
-            message: `PIN incorrecto. Te quedan ${attemptsRemaining} intentos`
+            message: `PIN incorrecto. Te quedan ${attemptsRemaining} intentos`,
           };
         }
       }
     } catch (error) {
-      console.error('Error validando PIN:', error);
+      console.error("Error validando PIN:", error);
       throw error;
     }
   }
@@ -309,7 +318,7 @@ export class PinService {
     try {
       const pinRecord = await prisma.quotationPin.findFirst({
         where: { quotationId },
-        orderBy: { createdAt: 'desc' }
+        orderBy: { createdAt: "desc" },
       });
 
       if (!pinRecord) {
@@ -317,13 +326,14 @@ export class PinService {
           hasPin: false,
           isExpired: false,
           isBlocked: false,
-          attemptsRemaining: 0
+          attemptsRemaining: 0,
         };
       }
 
       const now = new Date();
       const isExpired = now > pinRecord.expiresAt;
-      const isBlocked = pinRecord.isBlocked && pinRecord.blockedUntil && now < pinRecord.blockedUntil;
+      const isBlocked =
+        pinRecord.isBlocked && pinRecord.blockedUntil && now < pinRecord.blockedUntil;
       const attemptsRemaining = pinRecord.maxAttempts - pinRecord.attempts;
 
       return {
@@ -332,10 +342,10 @@ export class PinService {
         isBlocked: isBlocked || false,
         attemptsRemaining: Math.max(0, attemptsRemaining),
         expiresAt: pinRecord.expiresAt,
-        blockedUntil: pinRecord.blockedUntil || undefined
+        blockedUntil: pinRecord.blockedUntil || undefined,
       };
     } catch (error) {
-      console.error('Error obteniendo estado del PIN:', error);
+      console.error("Error obteniendo estado del PIN:", error);
       throw error;
     }
   }
@@ -347,11 +357,11 @@ export class PinService {
     try {
       const pinRecord = await prisma.quotationPin.findFirst({
         where: { quotationId },
-        orderBy: { createdAt: 'desc' }
+        orderBy: { createdAt: "desc" },
       });
 
       if (!pinRecord) {
-        throw new Error('No hay PIN para desbloquear');
+        throw new Error("No hay PIN para desbloquear");
       }
 
       await prisma.quotationPin.update({
@@ -359,13 +369,15 @@ export class PinService {
         data: {
           isBlocked: false,
           blockedUntil: null,
-          attempts: 0
-        }
+          attempts: 0,
+        },
       });
 
-      console.log(`🔓 [PIN DESBLOQUEADO] Cotización ${quotationId} desbloqueada por ${unblockedBy}: ${reason}`);
+      console.log(
+        `🔓 [PIN DESBLOQUEADO] Cotización ${quotationId} desbloqueada por ${unblockedBy}: ${reason}`
+      );
     } catch (error) {
-      console.error('Error desbloqueando PIN:', error);
+      console.error("Error desbloqueando PIN:", error);
       throw error;
     }
   }

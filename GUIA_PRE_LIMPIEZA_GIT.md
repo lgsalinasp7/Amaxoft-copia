@@ -70,6 +70,7 @@ BREAKING: This commit removes exposed credentials. All credentials must be regen
 **¿Por qué?** Todos los colaboradores necesitarán hacer un `git clone` nuevo después.
 
 **Mensaje a enviar al equipo:**
+
 ```
 ⚠️ IMPORTANTE: Limpieza de Historial de Git
 
@@ -116,6 +117,7 @@ git remote show origin
 ```
 
 **Requisitos:**
+
 - [ ] Permisos de **Admin** en el repositorio de GitHub
 - [ ] Acceso a todas las ramas (main, develop, staging)
 - [ ] Confirmación de que puedes hacer force push
@@ -129,6 +131,7 @@ git remote show origin
 **HACER ESTO ANTES de limpiar Git**, porque las credenciales ya están expuestas.
 
 #### 6.1 Neon Database
+
 ```
 1. Accede: https://console.neon.tech
 2. Proyecto: neondb
@@ -138,6 +141,7 @@ git remote show origin
 ```
 
 #### 6.2 Resend API Key
+
 ```
 1. Accede: https://resend.com/api-keys
 2. Busca: re_7ja6J9XK_JpUkevarVqPCADnADtvfZx6e
@@ -147,6 +151,7 @@ git remote show origin
 ```
 
 #### 6.3 JWT Secrets (si son los reales)
+
 ```powershell
 # Generar nuevos secrets
 openssl rand -base64 32  # Para NEXTAUTH_SECRET
@@ -164,17 +169,20 @@ openssl rand -base64 32  # Para JWT_SECRET
 **Opciones disponibles:**
 
 #### **Opción A: BFG Repo-Cleaner** (Recomendado - Más Seguro)
+
 - ✅ Más rápido
 - ✅ Más fácil de usar
 - ✅ Mejor para limpiar texto específico
 - ⚠️ Requiere Java instalado
 
 #### **Opción B: git filter-branch** (Nativo de Git)
+
 - ✅ No requiere instalaciones adicionales
 - ⚠️ Más lento
 - ⚠️ Más complejo
 
 #### **Opción C: Nueva Branch Limpia** (Alternativa Rápida)
+
 - ✅ Más simple
 - ✅ No toca el historial antiguo
 - ⚠️ El historial antiguo sigue existiendo (pero en otra rama)
@@ -238,18 +246,21 @@ Antes de proceder, verifica:
 ## 📅 PLAN DE ACCIÓN SUGERIDO
 
 ### **Día 1: Preparación**
+
 - [ ] Hacer backup
 - [ ] Commitear cambios
 - [ ] Notificar equipo
 - [ ] Revocar credenciales
 
 ### **Día 2: Limpieza**
+
 - [ ] Verificar checklist completo
 - [ ] Ejecutar limpieza de Git
 - [ ] Verificar que funcionó
 - [ ] Actualizar Vercel con nuevas credenciales
 
 ### **Día 3: Verificación**
+
 - [ ] Verificar que aplicación funciona
 - [ ] Verificar que no hay credenciales en historial
 - [ ] Notificar al equipo que pueden hacer nuevo clone
@@ -265,4 +276,3 @@ Una vez completados todos los pasos anteriores, estarás listo para ejecutar la 
 ---
 
 **Última actualización**: $(Get-Date -Format "yyyy-MM-dd HH:mm:ss")
-

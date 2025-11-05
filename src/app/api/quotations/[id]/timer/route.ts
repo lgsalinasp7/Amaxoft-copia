@@ -1,11 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { withAuth } from '@/middleware/auth';
-import { z } from 'zod';
-import { prisma } from '@/lib/prisma';
-import { TimerService } from '@/services/timerService';
+import { NextRequest, NextResponse } from "next/server";
+import { withAuth } from "@/middleware/auth";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { TimerService } from "@/services/timerService";
 
 const quotationIdParamsSchema = z.object({
-  id: z.string().min(1)
+  id: z.string().min(1),
 });
 
 /**
@@ -85,32 +85,29 @@ const quotationIdParamsSchema = z.object({
  *       500:
  *         description: Error interno del servidor
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
     }
 
     const user = authResult.context!.user;
-    
+
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = quotationIdParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
@@ -124,7 +121,7 @@ export async function GET(
       include: {
         advisorQuotations: {
           where: {
-            status: 'ASSIGNED'
+            status: "ASSIGNED",
           },
           include: {
             advisor: {
@@ -132,23 +129,23 @@ export async function GET(
                 user: {
                   select: {
                     name: true,
-                    customId: true
-                  }
-                }
-              }
-            }
+                    customId: true,
+                  },
+                },
+              },
+            },
           },
           orderBy: {
-            assignedAt: 'desc'
+            assignedAt: "desc",
           },
-          take: 1
-        }
-      }
+          take: 1,
+        },
+      },
     });
 
     if (!quotation) {
       return NextResponse.json(
-        { success: false, error: 'Cotización no encontrada' },
+        { success: false, error: "Cotización no encontrada" },
         { status: 404 }
       );
     }
@@ -156,7 +153,7 @@ export async function GET(
     // Verificar que la cotización esté asignada
     if (quotation.advisorQuotations.length === 0) {
       return NextResponse.json(
-        { success: false, error: 'La cotización no está asignada' },
+        { success: false, error: "La cotización no está asignada" },
         { status: 404 }
       );
     }
@@ -171,7 +168,7 @@ export async function GET(
     );
 
     // Si la cotización está expirada, actualizar el estado en la base de datos
-    if (timerStatus.isExpired && quotation.status !== 'EXPIRED') {
+    if (timerStatus.isExpired && quotation.status !== "EXPIRED") {
       await TimerService.markQuotationAsExpired(
         quotationId,
         `Timer expirado - Asesor ${advisor.user.name} no aprobó en 24 horas`
@@ -193,14 +190,14 @@ export async function GET(
         timerExpiresAt: assignment.timerExpiresAt,
         advisor: {
           name: advisor.user.name,
-          customId: advisor.user.customId
-        }
-      }
+          customId: advisor.user.customId,
+        },
+      },
     });
   } catch (error) {
-    console.error('Error en GET /api/quotations/[id]/timer:', error);
+    console.error("Error en GET /api/quotations/[id]/timer:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

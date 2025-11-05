@@ -1,10 +1,10 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
 export interface PDFGenerationOptions {
-  format?: 'A4' | 'Letter';
-  orientation?: 'portrait' | 'landscape';
+  format?: "A4" | "Letter";
+  orientation?: "portrait" | "landscape";
   margins?: {
     top: number;
     right: number;
@@ -14,18 +14,21 @@ export interface PDFGenerationOptions {
   header?: {
     text: string;
     fontSize: number;
-    alignment: 'left' | 'center' | 'right';
+    alignment: "left" | "center" | "right";
   };
   footer?: {
     text: string;
     fontSize: number;
-    alignment: 'left' | 'center' | 'right';
+    alignment: "left" | "center" | "right";
   };
 }
 
 export class PDFService {
   // Generar PDF de cotización
-  async generateQuotationPDF(quotationId: string, options: PDFGenerationOptions = {}): Promise<{ html: string; pdfUrl?: string }> {
+  async generateQuotationPDF(
+    quotationId: string,
+    options: PDFGenerationOptions = {}
+  ): Promise<{ html: string; pdfUrl?: string }> {
     const quotation = await prisma.quotation.findUnique({
       where: { id: quotationId },
       include: {
@@ -34,37 +37,37 @@ export class PDFService {
             name: true,
             customId: true,
             email: true,
-            profile: true
-          }
+            profile: true,
+          },
         },
         membership: true,
         contractPlan: true,
         discountCode: true,
         quotationItems: {
           include: {
-            product: true
-          }
-        }
-      }
+            product: true,
+          },
+        },
+      },
     });
 
     if (!quotation) {
-      throw new Error('Cotización no encontrada');
+      throw new Error("Cotización no encontrada");
     }
 
     const html = this.generateQuotationHTML(quotation, options);
-    
+
     return { html };
   }
 
   // Generar HTML de cotización
   private generateQuotationHTML(quotation: any, options: PDFGenerationOptions): string {
     const {
-      format = 'A4',
-      orientation = 'portrait',
+      format = "A4",
+      orientation = "portrait",
       margins = { top: 20, right: 20, bottom: 20, left: 20 },
       header,
-      footer
+      footer,
     } = options;
 
     return `
@@ -193,13 +196,17 @@ export class PDFService {
     </style>
 </head>
 <body>
-    ${header ? `
+    ${
+      header
+        ? `
     <div class="header">
         <div style="font-size: ${header.fontSize}px; text-align: ${header.alignment};">
             ${header.text}
         </div>
     </div>
-    ` : ''}
+    `
+        : ""
+    }
     
     <div class="company-info">
         <div class="company-logo">AMAXOFT</div>
@@ -216,14 +223,14 @@ export class PDFService {
             <p>ID: ${quotation.user.customId}</p>
             <p>Email: ${quotation.clientEmail}</p>
             <p>Teléfono: ${quotation.clientPhone}</p>
-            ${quotation.clientCompany ? `<p>Empresa: ${quotation.clientCompany}</p>` : ''}
+            ${quotation.clientCompany ? `<p>Empresa: ${quotation.clientCompany}</p>` : ""}
         </div>
         
         <div class="quotation-details">
             <div class="section-title">DETALLES DE LA COTIZACIÓN</div>
             <p><strong>Número:</strong> ${quotation.consecutiveNumber}</p>
-            <p><strong>Fecha:</strong> ${quotation.createdAt.toLocaleDateString('es-CO')}</p>
-            <p><strong>Válida hasta:</strong> ${quotation.validity.toLocaleDateString('es-CO')}</p>
+            <p><strong>Fecha:</strong> ${quotation.createdAt.toLocaleDateString("es-CO")}</p>
+            <p><strong>Válida hasta:</strong> ${quotation.validity.toLocaleDateString("es-CO")}</p>
             <p><strong>Membresía:</strong> ${quotation.membership.name}</p>
             <p><strong>Plan:</strong> ${quotation.contractPlan.name}</p>
             <p><strong>Estado:</strong> ${quotation.status}</p>
@@ -241,17 +248,21 @@ export class PDFService {
             </tr>
         </thead>
         <tbody>
-            ${quotation.quotationItems.map((item: any) => `
+            ${quotation.quotationItems
+              .map(
+                (item: any) => `
             <tr>
                 <td>
                     <strong>${item.product.name}</strong><br>
                     <small>${item.product.description}</small>
                 </td>
                 <td>${item.quantity}</td>
-                <td class="text-right">$${Number(item.unitPrice).toLocaleString('es-CO')}</td>
-                <td class="text-right">$${Number(item.totalPrice).toLocaleString('es-CO')}</td>
+                <td class="text-right">$${Number(item.unitPrice).toLocaleString("es-CO")}</td>
+                <td class="text-right">$${Number(item.totalPrice).toLocaleString("es-CO")}</td>
             </tr>
-            `).join('')}
+            `
+              )
+              .join("")}
         </tbody>
     </table>
 
@@ -259,39 +270,51 @@ export class PDFService {
         <table>
             <tr>
                 <td>Subtotal:</td>
-                <td class="text-right">$${Number(quotation.subtotal).toLocaleString('es-CO')}</td>
+                <td class="text-right">$${Number(quotation.subtotal).toLocaleString("es-CO")}</td>
             </tr>
-            ${quotation.membershipDiscount > 0 ? `
+            ${
+              quotation.membershipDiscount > 0
+                ? `
             <tr>
                 <td>Descuento por membresía (${quotation.membership.discount}%):</td>
-                <td class="text-right">-$${Number(quotation.membershipDiscount).toLocaleString('es-CO')}</td>
+                <td class="text-right">-$${Number(quotation.membershipDiscount).toLocaleString("es-CO")}</td>
             </tr>
-            ` : ''}
-            ${quotation.contractDiscount > 0 ? `
+            `
+                : ""
+            }
+            ${
+              quotation.contractDiscount > 0
+                ? `
             <tr>
                 <td>Descuento por plan (${quotation.contractPlan.discount}%):</td>
-                <td class="text-right">-$${Number(quotation.contractDiscount).toLocaleString('es-CO')}</td>
+                <td class="text-right">-$${Number(quotation.contractDiscount).toLocaleString("es-CO")}</td>
             </tr>
-            ` : ''}
-            ${quotation.discountCode ? `
+            `
+                : ""
+            }
+            ${
+              quotation.discountCode
+                ? `
             <tr>
                 <td>Descuento por código (${quotation.discountCode.code}):</td>
-                <td class="text-right">-$${Number(quotation.totalDiscount - quotation.membershipDiscount - quotation.contractDiscount).toLocaleString('es-CO')}</td>
+                <td class="text-right">-$${Number(quotation.totalDiscount - quotation.membershipDiscount - quotation.contractDiscount).toLocaleString("es-CO")}</td>
             </tr>
-            ` : ''}
+            `
+                : ""
+            }
             <tr>
                 <td>IVA (19%):</td>
-                <td class="text-right">$${Number(quotation.finalTotal * 0.19).toLocaleString('es-CO')}</td>
+                <td class="text-right">$${Number(quotation.finalTotal * 0.19).toLocaleString("es-CO")}</td>
             </tr>
             <tr class="total-row">
                 <td><strong>TOTAL:</strong></td>
-                <td class="text-right"><strong>$${Number(quotation.finalTotal * 1.19).toLocaleString('es-CO')}</strong></td>
+                <td class="text-right"><strong>$${Number(quotation.finalTotal * 1.19).toLocaleString("es-CO")}</strong></td>
             </tr>
         </table>
     </div>
 
     <div class="validity">
-        <strong>IMPORTANTE:</strong> Esta cotización es válida hasta el ${quotation.validity.toLocaleDateString('es-CO')}. 
+        <strong>IMPORTANTE:</strong> Esta cotización es válida hasta el ${quotation.validity.toLocaleDateString("es-CO")}. 
         Los precios están sujetos a cambios sin previo aviso.
     </div>
 
@@ -306,16 +329,20 @@ export class PDFService {
         </ul>
     </div>
 
-    ${footer ? `
+    ${
+      footer
+        ? `
     <div class="footer">
         <div style="font-size: ${footer.fontSize}px; text-align: ${footer.alignment};">
             ${footer.text}
         </div>
     </div>
-    ` : ''}
+    `
+        : ""
+    }
     
     <div class="footer">
-        <p>Este documento fue generado automáticamente el ${new Date().toLocaleDateString('es-CO')}</p>
+        <p>Este documento fue generado automáticamente el ${new Date().toLocaleDateString("es-CO")}</p>
         <p>Para consultas, contacte a info@amaxoft.com</p>
     </div>
 </body>
@@ -323,7 +350,10 @@ export class PDFService {
   }
 
   // Generar PDF de factura
-  async generateInvoicePDF(invoiceId: string, options: PDFGenerationOptions = {}): Promise<{ html: string; pdfUrl?: string }> {
+  async generateInvoicePDF(
+    invoiceId: string,
+    options: PDFGenerationOptions = {}
+  ): Promise<{ html: string; pdfUrl?: string }> {
     const invoice = await prisma.electronicInvoice.findUnique({
       where: { id: invoiceId },
       include: {
@@ -332,32 +362,32 @@ export class PDFService {
             name: true,
             customId: true,
             email: true,
-            profile: true
-          }
+            profile: true,
+          },
         },
         invoiceLines: {
           include: {
-            product: true
-          }
-        }
-      }
+            product: true,
+          },
+        },
+      },
     });
 
     if (!invoice) {
-      throw new Error('Factura no encontrada');
+      throw new Error("Factura no encontrada");
     }
 
     const html = this.generateInvoiceHTML(invoice, options);
-    
+
     return { html };
   }
 
   // Generar HTML de factura
   private generateInvoiceHTML(invoice: any, options: PDFGenerationOptions): string {
     const {
-      format = 'A4',
-      orientation = 'portrait',
-      margins = { top: 20, right: 20, bottom: 20, left: 20 }
+      format = "A4",
+      orientation = "portrait",
+      margins = { top: 20, right: 20, bottom: 20, left: 20 },
     } = options;
 
     return `
@@ -509,8 +539,8 @@ export class PDFService {
         <div class="invoice-details">
             <div class="section-title">DETALLES DE LA FACTURA</div>
             <p><strong>Número:</strong> ${invoice.invoiceNumber}</p>
-            <p><strong>Fecha de emisión:</strong> ${invoice.issueDate.toLocaleDateString('es-CO')}</p>
-            <p><strong>Fecha de vencimiento:</strong> ${invoice.dueDate.toLocaleDateString('es-CO')}</p>
+            <p><strong>Fecha de emisión:</strong> ${invoice.issueDate.toLocaleDateString("es-CO")}</p>
+            <p><strong>Fecha de vencimiento:</strong> ${invoice.dueDate.toLocaleDateString("es-CO")}</p>
             <p><strong>Estado:</strong> ${invoice.status}</p>
         </div>
     </div>
@@ -526,17 +556,21 @@ export class PDFService {
             </tr>
         </thead>
         <tbody>
-            ${invoice.invoiceLines.map((line: any) => `
+            ${invoice.invoiceLines
+              .map(
+                (line: any) => `
             <tr>
                 <td>
                     <strong>${line.description}</strong>
-                    ${line.product ? `<br><small>${line.product.name}</small>` : ''}
+                    ${line.product ? `<br><small>${line.product.name}</small>` : ""}
                 </td>
                 <td>${line.quantity}</td>
-                <td class="text-right">$${Number(line.unitPrice).toLocaleString('es-CO')}</td>
-                <td class="text-right">$${Number(line.lineExtensionAmount).toLocaleString('es-CO')}</td>
+                <td class="text-right">$${Number(line.unitPrice).toLocaleString("es-CO")}</td>
+                <td class="text-right">$${Number(line.lineExtensionAmount).toLocaleString("es-CO")}</td>
             </tr>
-            `).join('')}
+            `
+              )
+              .join("")}
         </tbody>
     </table>
 
@@ -544,15 +578,15 @@ export class PDFService {
         <table>
             <tr>
                 <td>Subtotal:</td>
-                <td class="text-right">$${Number(invoice.lineExtensionAmount).toLocaleString('es-CO')}</td>
+                <td class="text-right">$${Number(invoice.lineExtensionAmount).toLocaleString("es-CO")}</td>
             </tr>
             <tr>
                 <td>IVA (19%):</td>
-                <td class="text-right">$${Number(invoice.taxInclusiveAmount - invoice.taxExclusiveAmount).toLocaleString('es-CO')}</td>
+                <td class="text-right">$${Number(invoice.taxInclusiveAmount - invoice.taxExclusiveAmount).toLocaleString("es-CO")}</td>
             </tr>
             <tr class="total-row">
                 <td><strong>TOTAL:</strong></td>
-                <td class="text-right"><strong>$${Number(invoice.payableAmount).toLocaleString('es-CO')}</strong></td>
+                <td class="text-right"><strong>$${Number(invoice.payableAmount).toLocaleString("es-CO")}</strong></td>
             </tr>
         </table>
     </div>
@@ -561,7 +595,7 @@ export class PDFService {
         <div class="section-title">INFORMACIÓN DIAN</div>
         <p><strong>CUFE:</strong> ${invoice.cufe}</p>
         <p><strong>Estado DIAN:</strong> ${invoice.dianStatus}</p>
-        <p><strong>Fecha de procesamiento:</strong> ${invoice.dianProcessedAt?.toLocaleDateString('es-CO')}</p>
+        <p><strong>Fecha de procesamiento:</strong> ${invoice.dianProcessedAt?.toLocaleDateString("es-CO")}</p>
     </div>
 
     <div class="qr-code">
@@ -573,7 +607,7 @@ export class PDFService {
     </div>
 
     <div class="footer">
-        <p>Este documento fue generado automáticamente el ${new Date().toLocaleDateString('es-CO')}</p>
+        <p>Este documento fue generado automáticamente el ${new Date().toLocaleDateString("es-CO")}</p>
         <p>Para consultas, contacte a facturacion@amaxoft.com</p>
     </div>
 </body>
@@ -581,7 +615,10 @@ export class PDFService {
   }
 
   // Generar PDF de CxC
-  async generateCxCPDF(cxCId: string, options: PDFGenerationOptions = {}): Promise<{ html: string; pdfUrl?: string }> {
+  async generateCxCPDF(
+    cxCId: string,
+    options: PDFGenerationOptions = {}
+  ): Promise<{ html: string; pdfUrl?: string }> {
     const cxC = await prisma.accountReceivable.findUnique({
       where: { id: cxCId },
       include: {
@@ -590,8 +627,8 @@ export class PDFService {
             name: true,
             customId: true,
             email: true,
-            profile: true
-          }
+            profile: true,
+          },
         },
         membership: true,
         order: {
@@ -599,29 +636,29 @@ export class PDFService {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
-        }
-      }
+                customId: true,
+              },
+            },
+          },
+        },
+      },
     });
 
     if (!cxC) {
-      throw new Error('CxC no encontrada');
+      throw new Error("CxC no encontrada");
     }
 
     const html = this.generateCxCHTML(cxC, options);
-    
+
     return { html };
   }
 
   // Generar HTML de CxC
   private generateCxCHTML(cxC: any, options: PDFGenerationOptions): string {
     const {
-      format = 'A4',
-      orientation = 'portrait',
-      margins = { top: 20, right: 20, bottom: 20, left: 20 }
+      format = "A4",
+      orientation = "portrait",
+      margins = { top: 20, right: 20, bottom: 20, left: 20 },
     } = options;
 
     return `
@@ -744,17 +781,17 @@ export class PDFService {
         <div class="cxC-details">
             <div class="section-title">DETALLES DE LA DEUDA</div>
             <p><strong>Número:</strong> ${cxC.consecutiveNumber}</p>
-            <p><strong>Fecha de generación:</strong> ${cxC.generatedDate.toLocaleDateString('es-CO')}</p>
-            <p><strong>Fecha de vencimiento:</strong> ${cxC.dueDate.toLocaleDateString('es-CO')}</p>
+            <p><strong>Fecha de generación:</strong> ${cxC.generatedDate.toLocaleDateString("es-CO")}</p>
+            <p><strong>Fecha de vencimiento:</strong> ${cxC.dueDate.toLocaleDateString("es-CO")}</p>
             <p><strong>Estado:</strong> ${cxC.status}</p>
-            ${cxC.paidDate ? `<p><strong>Fecha de pago:</strong> ${cxC.paidDate.toLocaleDateString('es-CO')}</p>` : ''}
+            ${cxC.paidDate ? `<p><strong>Fecha de pago:</strong> ${cxC.paidDate.toLocaleDateString("es-CO")}</p>` : ""}
         </div>
     </div>
 
     <div class="amount-info">
         <div class="section-title">VALOR A PAGAR</div>
-        <div class="amount">$${Number(cxC.amount).toLocaleString('es-CO')} COP</div>
-        <p>Vence el ${cxC.dueDate.toLocaleDateString('es-CO')}</p>
+        <div class="amount">$${Number(cxC.amount).toLocaleString("es-CO")} COP</div>
+        <p>Vence el ${cxC.dueDate.toLocaleDateString("es-CO")}</p>
     </div>
 
     <div class="bank-accounts">
@@ -776,7 +813,7 @@ export class PDFService {
     </div>
 
     <div class="footer">
-        <p>Este documento fue generado automáticamente el ${new Date().toLocaleDateString('es-CO')}</p>
+        <p>Este documento fue generado automáticamente el ${new Date().toLocaleDateString("es-CO")}</p>
         <p>Para consultas, contacte a facturacion@amaxoft.com</p>
     </div>
 </body>

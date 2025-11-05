@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Package, ShoppingCart, ArrowRight } from 'lucide-react';
-import OptimizedImage from '@/components/ui/OptimizedImage';
-import { ProductModal } from './ProductModal';
-import { Product } from '@/types/membership';
-import { PRODUCTS } from '@/constants/membership';
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import { Package, ShoppingCart, ArrowRight } from "lucide-react";
+import OptimizedImage from "@/components/ui/OptimizedImage";
+import { ProductModal } from "./ProductModal";
+import { Product } from "@/types/membership";
+import { PRODUCTS } from "@/constants/membership";
 
 const products: Product[] = PRODUCTS;
 
@@ -15,7 +15,10 @@ interface ProductsSectionProps {
   onRegisterClick?: () => void;
 }
 
-export default function ProductsSection({ onLoginClick, onRegisterClick }: ProductsSectionProps = {}) {
+export default function ProductsSection({
+  onLoginClick,
+  onRegisterClick,
+}: ProductsSectionProps = {}) {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   const handleProductClick = (product: Product) => {
@@ -27,21 +30,20 @@ export default function ProductsSection({ onLoginClick, onRegisterClick }: Produ
   };
 
   const scrollToMembership = () => {
-    const element = document.getElementById('membresia');
+    const element = document.getElementById("membresia");
     if (element) {
       element.scrollIntoView({
-        behavior: 'smooth'
+        behavior: "smooth",
       });
     }
   };
 
   const formatPrice = (price: number) => {
-    return price.toLocaleString('es-CO');
+    return price.toLocaleString("es-CO");
   };
 
   return (
     <section id="productos" className="py-16 amaxoft-soft relative overflow-hidden">
-
       <div className="container mx-auto px-4 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -53,11 +55,10 @@ export default function ProductsSection({ onLoginClick, onRegisterClick }: Produ
           <div className="inline-flex items-center justify-center w-16 h-16 amaxoft-gradient-primary rounded-2xl mb-4">
             <Package className="w-8 h-8 text-white" />
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold text-slate-800 mb-4">
-            Nuestros Productos
-          </h2>
+          <h2 className="text-4xl md:text-5xl font-bold text-slate-800 mb-4">Nuestros Productos</h2>
           <p className="text-lg md:text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed">
-            Descubre nuestra suite completa de soluciones tecnológicas diseñadas para optimizar y digitalizar todos los procesos de tu empresa.
+            Descubre nuestra suite completa de soluciones tecnológicas diseñadas para optimizar y
+            digitalizar todos los procesos de tu empresa.
           </p>
         </motion.div>
 
@@ -72,7 +73,9 @@ export default function ProductsSection({ onLoginClick, onRegisterClick }: Produ
               className="group cursor-pointer"
               onClick={() => handleProductClick(product)}
             >
-              <div className={`relative overflow-hidden rounded-3xl bg-white p-8 shadow-lg border border-slate-200/50 hover:border-amaxoft-blue/30 transition-all duration-300 hover:shadow-xl group-hover:shadow-2xl`}>
+              <div
+                className={`relative overflow-hidden rounded-3xl bg-white p-8 shadow-lg border border-slate-200/50 hover:border-amaxoft-blue/30 transition-all duration-300 hover:shadow-xl group-hover:shadow-2xl`}
+              >
                 {/* Imagen del producto */}
                 <div className="flex justify-center mb-6">
                   <div className="relative w-48 h-48 rounded-2xl overflow-hidden shadow-lg group-hover:scale-110 transition-transform duration-300">
@@ -93,13 +96,13 @@ export default function ProductsSection({ onLoginClick, onRegisterClick }: Produ
                   <h3 className="text-2xl font-bold text-slate-900 mb-3 group-hover:text-amaxoft-blue transition-colors">
                     {product.name}
                   </h3>
-                  <p className="text-slate-600 mb-6 leading-relaxed">
-                    {product.description}
-                  </p>
-                  
+                  <p className="text-slate-600 mb-6 leading-relaxed">{product.description}</p>
+
                   {/* Precio */}
                   <div className="flex items-center justify-center space-x-2 mb-6">
-                    <span className={`text-3xl font-bold ${product.color.includes('amaxoft-blue') ? 'text-amaxoft-blue' : 'text-amaxoft-red'}`}>
+                    <span
+                      className={`text-3xl font-bold ${product.color.includes("amaxoft-blue") ? "text-amaxoft-blue" : "text-amaxoft-red"}`}
+                    >
                       ${formatPrice(product.basePrice)}
                     </span>
                     <span className="text-slate-600 text-lg">COP/mes</span>
@@ -108,8 +111,13 @@ export default function ProductsSection({ onLoginClick, onRegisterClick }: Produ
                   {/* Características principales */}
                   <div className="space-y-3 mb-6">
                     {product.features.slice(0, 3).map((feature, featureIndex) => (
-                      <div key={featureIndex} className="flex items-center space-x-3 text-sm text-slate-600">
-                        <div className={`w-2 h-2 rounded-full ${product.color.includes('amaxoft-blue') ? 'bg-amaxoft-blue' : 'bg-amaxoft-red'} flex-shrink-0`}></div>
+                      <div
+                        key={featureIndex}
+                        className="flex items-center space-x-3 text-sm text-slate-600"
+                      >
+                        <div
+                          className={`w-2 h-2 rounded-full ${product.color.includes("amaxoft-blue") ? "bg-amaxoft-blue" : "bg-amaxoft-red"} flex-shrink-0`}
+                        ></div>
                         <span className="text-left">{feature}</span>
                       </div>
                     ))}
@@ -142,7 +150,8 @@ export default function ProductsSection({ onLoginClick, onRegisterClick }: Produ
               ¿Necesitas una solución personalizada?
             </h3>
             <p className="text-slate-600 mb-8 text-lg">
-              Nuestros especialistas pueden ayudarte a encontrar la combinación perfecta de productos para tu empresa.
+              Nuestros especialistas pueden ayudarte a encontrar la combinación perfecta de
+              productos para tu empresa.
             </p>
             <div className="flex justify-center">
               <button

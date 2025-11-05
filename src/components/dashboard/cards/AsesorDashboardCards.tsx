@@ -1,12 +1,20 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { Users, Timer, DollarSign, TrendingUp, ClipboardList, UserCheck, AlertCircle } from 'lucide-react';
-import KPICard from '../shared/KPICard';
-import AlertCard from '../shared/AlertCard';
-import StatCard from '../shared/StatCard';
-import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
+import React from "react";
+import {
+  Users,
+  Timer,
+  DollarSign,
+  TrendingUp,
+  ClipboardList,
+  UserCheck,
+  AlertCircle,
+} from "lucide-react";
+import KPICard from "../shared/KPICard";
+import AlertCard from "../shared/AlertCard";
+import StatCard from "../shared/StatCard";
+import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 
 export default function AsesorDashboardCards() {
   const router = useRouter();
@@ -24,9 +32,9 @@ export default function AsesorDashboardCards() {
           trend="up"
           trendValue="+5"
           footer={{
-            label: 'Nuevos este mes',
-            value: '5',
-            color: 'text-[#166099]'
+            label: "Nuevos este mes",
+            value: "5",
+            color: "text-[#166099]",
           }}
         />
 
@@ -40,9 +48,9 @@ export default function AsesorDashboardCards() {
           alert={true}
           borderColor="border-red-200"
           footer={{
-            label: 'Límite 24 horas',
-            value: 'Urgente',
-            color: 'text-[#cc131c]'
+            label: "Límite 24 horas",
+            value: "Urgente",
+            color: "text-[#cc131c]",
           }}
         />
 
@@ -56,9 +64,9 @@ export default function AsesorDashboardCards() {
           trend="up"
           trendValue="+18%"
           footer={{
-            label: 'Meta mensual',
-            value: '85%',
-            color: 'text-green-600'
+            label: "Meta mensual",
+            value: "85%",
+            color: "text-green-600",
           }}
         />
 
@@ -72,9 +80,9 @@ export default function AsesorDashboardCards() {
           trend="up"
           trendValue="+24%"
           footer={{
-            label: 'Pendiente pago',
-            value: '$850K',
-            color: 'text-amber-600'
+            label: "Pendiente pago",
+            value: "$850K",
+            color: "text-amber-600",
           }}
         />
       </div>
@@ -87,16 +95,15 @@ export default function AsesorDashboardCards() {
         iconColor="text-[#166099]"
         iconBgColor="bg-white"
         buttonText="Ver y Tomar Cotizaciones"
-        buttonAction={() => router.push('/dashboard/quotations')}
+        buttonAction={() => router.push("/dashboard/quotations")}
         buttonColor="bg-[#166099] hover:bg-[#125080]"
         borderColor="border-blue-300"
         stats={[
-          { label: 'Urgentes (>18h)', value: '3', color: 'text-[#cc131c]' },
-          { label: 'Moderadas (6-18h)', value: '3', color: 'text-amber-600' },
-          { label: 'Recientes (<6h)', value: '2', color: 'text-green-600' }
+          { label: "Urgentes (>18h)", value: "3", color: "text-[#cc131c]" },
+          { label: "Moderadas (6-18h)", value: "3", color: "text-amber-600" },
+          { label: "Recientes (<6h)", value: "2", color: "text-green-600" },
         ]}
       />
     </>
   );
 }
-

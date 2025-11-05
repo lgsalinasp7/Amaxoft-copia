@@ -1,12 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { handleApiError } from '@/lib/error-handler';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { validateQuery, validateBody } from '@/middleware/validation';
-import { logDataChange } from '@/middleware/audit';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { quotationService } from '@/services/quotationService';
-import { QuotationStatus } from '@prisma/client';
+import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/error-handler";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { validateQuery, validateBody } from "@/middleware/validation";
+import { logDataChange } from "@/middleware/audit";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { quotationService } from "@/services/quotationService";
+import { QuotationStatus } from "@prisma/client";
 
 // Esquemas de validación
 const getQuotationsQuerySchema = z.object({
@@ -16,39 +16,61 @@ const getQuotationsQuerySchema = z.object({
   contractPlanId: z.string().optional(),
   advisorId: z.string().optional(),
   search: z.string().optional(),
-  dateFrom: z.string().transform(val => new Date(val)).optional(),
-  dateTo: z.string().transform(val => new Date(val)).optional(),
-  page: z.string().transform(val => parseInt(val) || 1).optional(),
-  limit: z.string().transform(val => parseInt(val) || 10).optional()
+  dateFrom: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  dateTo: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  page: z
+    .string()
+    .transform((val) => parseInt(val) || 1)
+    .optional(),
+  limit: z
+    .string()
+    .transform((val) => parseInt(val) || 10)
+    .optional(),
 });
 
-const createQuotationSchema = z.object({
-  userId: z.string().min(1),
-  membershipId: z.string().min(1).optional(),
-  contractPlanId: z.string().min(1).optional(),
-  products: z.array(z.object({
-    productId: z.string().min(1),
-    quantity: z.number().min(1),
-    unitPrice: z.number().min(0)
-  })).min(1),
-  clientName: z.string().min(1),
-  clientEmail: z.string().email(),
-  clientPhone: z.string().min(1),
-  clientCompany: z.string().optional(),
-  discountCodeId: z.string().optional()
-}).refine((data) => {
-  // Si no hay membershipId, debe haber al menos un producto (servicio)
-  if (!data.membershipId) {
-    return data.products.length >= 1;
-  }
-  // Si hay membershipId, contractPlanId es requerido
-  if (data.membershipId && !data.contractPlanId) {
-    return false;
-  }
-  return true;
-}, {
-  message: "Si no hay membresía, se requieren servicios. Si hay membresía, se requiere plan de contrato."
-});
+const createQuotationSchema = z
+  .object({
+    userId: z.string().min(1),
+    membershipId: z.string().min(1).optional(),
+    contractPlanId: z.string().min(1).optional(),
+    products: z
+      .array(
+        z.object({
+          productId: z.string().min(1),
+          quantity: z.number().min(1),
+          unitPrice: z.number().min(0),
+        })
+      )
+      .min(1),
+    clientName: z.string().min(1),
+    clientEmail: z.string().email(),
+    clientPhone: z.string().min(1),
+    clientCompany: z.string().optional(),
+    discountCodeId: z.string().optional(),
+  })
+  .refine(
+    (data) => {
+      // Si no hay membershipId, debe haber al menos un producto (servicio)
+      if (!data.membershipId) {
+        return data.products.length >= 1;
+      }
+      // Si hay membershipId, contractPlanId es requerido
+      if (data.membershipId && !data.contractPlanId) {
+        return false;
+      }
+      return true;
+    },
+    {
+      message:
+        "Si no hay membresía, se requieren servicios. Si hay membresía, se requiere plan de contrato.",
+    }
+  );
 
 /**
  * @swagger
@@ -262,7 +284,19 @@ export async function GET(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['USST', 'USPR', 'USPL', 'ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: [
+        "USST",
+        "USPR",
+        "USPL",
+        "ASIN",
+        "ASEX",
+        "ADM1",
+        "ADM2",
+        "CEO1",
+        "CEO2",
+        "CEO3",
+        "CEOM",
+      ],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -279,9 +313,8 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: quotations
+      data: quotations,
     });
-
   } catch (error) {
     return handleApiError(error);
   }
@@ -298,7 +331,19 @@ export async function POST(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['USST', 'USPR', 'USPL', 'ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: [
+        "USST",
+        "USPR",
+        "USPL",
+        "ASIN",
+        "ASEX",
+        "ADM1",
+        "ADM2",
+        "CEO1",
+        "CEO2",
+        "CEO3",
+        "CEOM",
+      ],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -312,33 +357,27 @@ export async function POST(request: NextRequest) {
 
     const quotationData = {
       ...bodyResult.data!,
-      clientCompany: bodyResult.data!.clientCompany || ''
+      clientCompany: bodyResult.data!.clientCompany || "",
     };
-    
+
     // Crear cotización
     const quotation = await quotationService.createQuotation(quotationData);
 
     // Log de auditoría
-    await logDataChange(
-      request,
-      authResult.context!,
-      'Quotation',
-      quotation.id,
-      'CREATE',
-      null,
-      { 
-        consecutiveNumber: quotation.consecutiveNumber,
-        clientName: quotation.clientName,
-        finalTotal: quotation.finalTotal
-      }
+    await logDataChange(request, authResult.context!, "Quotation", quotation.id, "CREATE", null, {
+      consecutiveNumber: quotation.consecutiveNumber,
+      clientName: quotation.clientName,
+      finalTotal: quotation.finalTotal,
+    });
+
+    return NextResponse.json(
+      {
+        success: true,
+        data: quotation,
+        message: "Cotización creada exitosamente",
+      },
+      { status: 201 }
     );
-
-    return NextResponse.json({
-      success: true,
-      data: quotation,
-      message: 'Cotización creada exitosamente'
-    }, { status: 201 });
-
   } catch (error) {
     return handleApiError(error);
   }

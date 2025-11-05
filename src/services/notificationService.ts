@@ -1,5 +1,5 @@
-import { NotificationType, NotificationChannel } from '@prisma/client';
-import { prisma } from '@/lib/prisma';
+import { NotificationType, NotificationChannel } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 
 export interface CreateNotificationData {
   userId: string;
@@ -40,7 +40,7 @@ export class NotificationService {
         title: data.title,
         message: data.message,
         channel: data.channel,
-        sent: false
+        sent: false,
       },
       include: {
         user: {
@@ -48,10 +48,10 @@ export class NotificationService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
-        }
-      }
+            email: true,
+          },
+        },
+      },
     });
 
     return notification;
@@ -65,18 +65,18 @@ export class NotificationService {
         user: {
           select: {
             email: true,
-            profile: true
-          }
-        }
-      }
+            profile: true,
+          },
+        },
+      },
     });
 
     if (!notification) {
-      return { success: false, error: 'Notificación no encontrada' };
+      return { success: false, error: "Notificación no encontrada" };
     }
 
     if (notification.sent) {
-      return { success: false, error: 'Notificación ya enviada' };
+      return { success: false, error: "Notificación ya enviada" };
     }
 
     try {
@@ -96,7 +96,7 @@ export class NotificationService {
           sent = true; // Las notificaciones in-app se marcan como enviadas automáticamente
           break;
         default:
-          return { success: false, error: 'Canal de notificación no soportado' };
+          return { success: false, error: "Canal de notificación no soportado" };
       }
 
       if (sent) {
@@ -104,17 +104,20 @@ export class NotificationService {
           where: { id: notificationId },
           data: {
             sent: true,
-            sentAt: new Date()
-          }
+            sentAt: new Date(),
+          },
         });
 
         return { success: true };
       } else {
-        return { success: false, error: 'Error enviando notificación' };
+        return { success: false, error: "Error enviando notificación" };
       }
     } catch (error) {
-      console.error('Error enviando notificación:', error);
-      return { success: false, error: error instanceof Error ? error.message : 'Error desconocido' };
+      console.error("Error enviando notificación:", error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : "Error desconocido",
+      };
     }
   }
 
@@ -125,11 +128,11 @@ export class NotificationService {
       console.log(`Enviando email a ${notification.user.email}:`);
       console.log(`Asunto: ${notification.title}`);
       console.log(`Mensaje: ${notification.message}`);
-      
+
       // Simular envío exitoso
       return true;
     } catch (error) {
-      console.error('Error enviando email:', error);
+      console.error("Error enviando email:", error);
       return false;
     }
   }
@@ -139,18 +142,18 @@ export class NotificationService {
     try {
       const phone = notification.user.profile?.phone;
       if (!phone) {
-        console.error('No hay número de teléfono para enviar SMS');
+        console.error("No hay número de teléfono para enviar SMS");
         return false;
       }
 
       // En un entorno real, aquí se usaría un servicio de SMS como Twilio, etc.
       console.log(`Enviando SMS a ${phone}:`);
       console.log(`Mensaje: ${notification.message}`);
-      
+
       // Simular envío exitoso
       return true;
     } catch (error) {
-      console.error('Error enviando SMS:', error);
+      console.error("Error enviando SMS:", error);
       return false;
     }
   }
@@ -160,18 +163,18 @@ export class NotificationService {
     try {
       const phone = notification.user.profile?.phone;
       if (!phone) {
-        console.error('No hay número de teléfono para enviar WhatsApp');
+        console.error("No hay número de teléfono para enviar WhatsApp");
         return false;
       }
 
       // En un entorno real, aquí se usaría la API de WhatsApp Business
       console.log(`Enviando WhatsApp a ${phone}:`);
       console.log(`Mensaje: ${notification.message}`);
-      
+
       // Simular envío exitoso
       return true;
     } catch (error) {
-      console.error('Error enviando WhatsApp:', error);
+      console.error("Error enviando WhatsApp:", error);
       return false;
     }
   }
@@ -186,10 +189,10 @@ export class NotificationService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
-        }
-      }
+            email: true,
+          },
+        },
+      },
     });
 
     return notification;
@@ -197,17 +200,7 @@ export class NotificationService {
 
   // Listar notificaciones con filtros
   async getNotifications(filters: NotificationFilters = {}): Promise<NotificationListResponse> {
-    const {
-      userId,
-      type,
-      channel,
-      sent,
-      read,
-      dateFrom,
-      dateTo,
-      page = 1,
-      limit = 10
-    } = filters;
+    const { userId, type, channel, sent, read, dateFrom, dateTo, page = 1, limit = 10 } = filters;
 
     const skip = (page - 1) * limit;
 
@@ -233,15 +226,15 @@ export class NotificationService {
               id: true,
               name: true,
               customId: true,
-              email: true
-            }
-          }
+              email: true,
+            },
+          },
         },
         skip,
         take: limit,
-        orderBy: { createdAt: 'desc' }
+        orderBy: { createdAt: "desc" },
       }),
-      prisma.notification.count({ where })
+      prisma.notification.count({ where }),
     ]);
 
     return {
@@ -249,7 +242,7 @@ export class NotificationService {
       total,
       page,
       limit,
-      totalPages: Math.ceil(total / limit)
+      totalPages: Math.ceil(total / limit),
     };
   }
 
@@ -257,8 +250,8 @@ export class NotificationService {
   async getUserNotifications(userId: string, limit: number = 20): Promise<any[]> {
     const notifications = await prisma.notification.findMany({
       where: { userId },
-      orderBy: { createdAt: 'desc' },
-      take: limit
+      orderBy: { createdAt: "desc" },
+      take: limit,
     });
 
     return notifications;
@@ -267,19 +260,19 @@ export class NotificationService {
   // Marcar notificación como leída
   async markAsRead(notificationId: string): Promise<any> {
     const notification = await prisma.notification.findUnique({
-      where: { id: notificationId }
+      where: { id: notificationId },
     });
 
     if (!notification) {
-      throw new Error('Notificación no encontrada');
+      throw new Error("Notificación no encontrada");
     }
 
     const updatedNotification = await prisma.notification.update({
       where: { id: notificationId },
       data: {
         sent: true,
-        sentAt: new Date()
-      }
+        sentAt: new Date(),
+      },
     });
 
     return updatedNotification;
@@ -290,12 +283,12 @@ export class NotificationService {
     const result = await prisma.notification.updateMany({
       where: {
         userId,
-        sent: false
+        sent: false,
       },
       data: {
         sent: true,
-        sentAt: new Date()
-      }
+        sentAt: new Date(),
+      },
     });
 
     return { count: result.count };
@@ -303,26 +296,26 @@ export class NotificationService {
 
   // Actualizar notificación
   async updateNotification(id: string, data: any): Promise<any> {
-    console.log('🔧 notificationService.updateNotification - Iniciando actualización');
-    console.log('📝 ID:', id);
-    console.log('📝 Data:', JSON.stringify(data, null, 2));
-    
+    console.log("🔧 notificationService.updateNotification - Iniciando actualización");
+    console.log("📝 ID:", id);
+    console.log("📝 Data:", JSON.stringify(data, null, 2));
+
     const notification = await prisma.notification.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!notification) {
-      console.error('❌ Notificación no encontrada:', id);
-      throw new Error('Notificación no encontrada');
+      console.error("❌ Notificación no encontrada:", id);
+      throw new Error("Notificación no encontrada");
     }
 
-    console.log('✅ Notificación encontrada:', notification.title);
+    console.log("✅ Notificación encontrada:", notification.title);
 
     const updatedNotification = await prisma.notification.update({
       where: { id },
       data: {
         ...data,
-        updatedAt: new Date()
+        updatedAt: new Date(),
       },
       include: {
         user: {
@@ -330,28 +323,28 @@ export class NotificationService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
-        }
-      }
+            email: true,
+          },
+        },
+      },
     });
 
-    console.log('✅ Notificación actualizada exitosamente:', updatedNotification.title);
+    console.log("✅ Notificación actualizada exitosamente:", updatedNotification.title);
     return updatedNotification;
   }
 
   // Eliminar notificación
   async deleteNotification(notificationId: string): Promise<void> {
     const notification = await prisma.notification.findUnique({
-      where: { id: notificationId }
+      where: { id: notificationId },
     });
 
     if (!notification) {
-      throw new Error('Notificación no encontrada');
+      throw new Error("Notificación no encontrada");
     }
 
     await prisma.notification.delete({
-      where: { id: notificationId }
+      where: { id: notificationId },
     });
   }
 
@@ -360,10 +353,10 @@ export class NotificationService {
     const notification = await this.createNotification({
       userId,
       type: NotificationType.QUOTATION_CREATED,
-      title: 'Cotización Creada',
+      title: "Cotización Creada",
       message: `Su cotización ha sido creada exitosamente. ID: ${quotationId}`,
       channel: NotificationChannel.EMAIL,
-      metadata: { quotationId }
+      metadata: { quotationId },
     });
 
     await this.sendNotification(notification.id);
@@ -374,10 +367,10 @@ export class NotificationService {
     const notification = await this.createNotification({
       userId,
       type: NotificationType.QUOTATION_APPROVED,
-      title: 'Cotización Aprobada',
+      title: "Cotización Aprobada",
       message: `Su cotización ha sido aprobada y está lista para pago. ID: ${quotationId}`,
       channel: NotificationChannel.EMAIL,
-      metadata: { quotationId }
+      metadata: { quotationId },
     });
 
     await this.sendNotification(notification.id);
@@ -388,10 +381,10 @@ export class NotificationService {
     const notification = await this.createNotification({
       userId,
       type: NotificationType.PAYMENT_RECEIVED,
-      title: 'Pago Confirmado',
+      title: "Pago Confirmado",
       message: `Su pago ha sido confirmado. El proyecto será iniciado próximamente. ID: ${paymentId}`,
       channel: NotificationChannel.EMAIL,
-      metadata: { paymentId }
+      metadata: { paymentId },
     });
 
     await this.sendNotification(notification.id);
@@ -402,10 +395,10 @@ export class NotificationService {
     const notification = await this.createNotification({
       userId,
       type: NotificationType.PROJECT_STARTED,
-      title: 'Proyecto Iniciado',
+      title: "Proyecto Iniciado",
       message: `Su proyecto ha sido iniciado. Puede seguir el progreso desde su panel. ID: ${projectId}`,
       channel: NotificationChannel.EMAIL,
-      metadata: { projectId }
+      metadata: { projectId },
     });
 
     await this.sendNotification(notification.id);
@@ -416,9 +409,9 @@ export class NotificationService {
     const notification = await this.createNotification({
       userId,
       type: NotificationType.GENERAL,
-      title: 'Membresía Próxima a Vencer',
+      title: "Membresía Próxima a Vencer",
       message: `Su membresía vence en ${daysLeft} días. Renueve para continuar disfrutando de nuestros servicios.`,
-      channel: NotificationChannel.EMAIL
+      channel: NotificationChannel.EMAIL,
     });
 
     await this.sendNotification(notification.id);
@@ -431,19 +424,19 @@ export class NotificationService {
       notificationsByType,
       notificationsByChannel,
       sentNotifications,
-      readNotifications
+      readNotifications,
     ] = await Promise.all([
       prisma.notification.count(),
       prisma.notification.groupBy({
-        by: ['type'],
-        _count: { type: true }
+        by: ["type"],
+        _count: { type: true },
       }),
       prisma.notification.groupBy({
-        by: ['channel'],
-        _count: { channel: true }
+        by: ["channel"],
+        _count: { channel: true },
       }),
       prisma.notification.count({ where: { sent: true } }),
-      prisma.notification.count({ where: { sent: true } })
+      prisma.notification.count({ where: { sent: true } }),
     ]);
 
     return {
@@ -451,14 +444,20 @@ export class NotificationService {
       sentNotifications,
       readNotifications,
       unreadNotifications: totalNotifications - readNotifications,
-      notificationsByType: notificationsByType.reduce((acc, item) => {
-        acc[item.type] = item._count.type;
-        return acc;
-      }, {} as Record<string, number>),
-      notificationsByChannel: notificationsByChannel.reduce((acc, item) => {
-        acc[item.channel] = item._count.channel;
-        return acc;
-      }, {} as Record<string, number>)
+      notificationsByType: notificationsByType.reduce(
+        (acc, item) => {
+          acc[item.type] = item._count.type;
+          return acc;
+        },
+        {} as Record<string, number>
+      ),
+      notificationsByChannel: notificationsByChannel.reduce(
+        (acc, item) => {
+          acc[item.channel] = item._count.channel;
+          return acc;
+        },
+        {} as Record<string, number>
+      ),
     };
   }
 
@@ -468,10 +467,10 @@ export class NotificationService {
       where: {
         sent: false,
         createdAt: {
-          gte: new Date(Date.now() - 24 * 60 * 60 * 1000) // Últimas 24 horas
-        }
+          gte: new Date(Date.now() - 24 * 60 * 60 * 1000), // Últimas 24 horas
+        },
       },
-      take: 100 // Procesar máximo 100 a la vez
+      take: 100, // Procesar máximo 100 a la vez
     });
 
     const errors: string[] = [];
@@ -486,7 +485,9 @@ export class NotificationService {
           errors.push(`Error enviando notificación ${notification.id}: ${result.error}`);
         }
       } catch (error) {
-        errors.push(`Error procesando notificación ${notification.id}: ${error instanceof Error ? error.message : 'Error desconocido'}`);
+        errors.push(
+          `Error procesando notificación ${notification.id}: ${error instanceof Error ? error.message : "Error desconocido"}`
+        );
       }
     }
 

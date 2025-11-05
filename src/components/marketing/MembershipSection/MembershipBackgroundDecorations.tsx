@@ -13,7 +13,7 @@ export const MembershipBackgroundDecorations: React.FC = () => {
             width={280}
             height={280}
             className="object-contain"
-            style={{ width: 'auto', height: 'auto' }}
+            style={{ width: "auto", height: "auto" }}
           />
           <div className="absolute top-12 left-12">
             <Image
@@ -22,7 +22,7 @@ export const MembershipBackgroundDecorations: React.FC = () => {
               width={220}
               height={220}
               className="object-contain opacity-70"
-              style={{ width: 'auto', height: 'auto' }}
+              style={{ width: "auto", height: "auto" }}
             />
           </div>
           <div className="absolute top-24 left-24">
@@ -32,7 +32,7 @@ export const MembershipBackgroundDecorations: React.FC = () => {
               width={160}
               height={160}
               className="object-contain opacity-50"
-              style={{ width: 'auto', height: 'auto' }}
+              style={{ width: "auto", height: "auto" }}
             />
           </div>
         </div>
@@ -47,7 +47,7 @@ export const MembershipBackgroundDecorations: React.FC = () => {
             width={280}
             height={280}
             className="object-contain"
-            style={{ width: 'auto', height: 'auto' }}
+            style={{ width: "auto", height: "auto" }}
           />
           <div className="absolute top-12 right-12">
             <Image
@@ -56,7 +56,7 @@ export const MembershipBackgroundDecorations: React.FC = () => {
               width={220}
               height={220}
               className="object-contain opacity-70"
-              style={{ width: 'auto', height: 'auto' }}
+              style={{ width: "auto", height: "auto" }}
             />
           </div>
           <div className="absolute top-24 right-24">
@@ -66,7 +66,7 @@ export const MembershipBackgroundDecorations: React.FC = () => {
               width={160}
               height={160}
               className="object-contain opacity-50"
-              style={{ width: 'auto', height: 'auto' }}
+              style={{ width: "auto", height: "auto" }}
             />
           </div>
         </div>
@@ -80,7 +80,7 @@ export const MembershipBackgroundDecorations: React.FC = () => {
           width={400}
           height={400}
           className="object-contain"
-          style={{ width: 'auto', height: 'auto' }}
+          style={{ width: "auto", height: "auto" }}
           priority
         />
       </div>

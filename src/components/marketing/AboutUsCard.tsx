@@ -1,8 +1,8 @@
 "use client";
 
-import React from 'react';
-import { motion } from 'framer-motion';
-import Image from 'next/image';
+import React from "react";
+import { motion } from "framer-motion";
+import Image from "next/image";
 
 interface AboutUsCardProps {
   image: string;
@@ -19,7 +19,7 @@ const AboutUsCard: React.FC<AboutUsCardProps> = ({
   content,
   delay = 0,
   isLongContent = false,
-  useScroll = false
+  useScroll = false,
 }) => {
   return (
     <motion.div
@@ -42,14 +42,18 @@ const AboutUsCard: React.FC<AboutUsCardProps> = ({
       className="relative group"
     >
       {/* Rectángulo inferior - más largo, sirve como contenedor base */}
-      <div className={`bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 pt-[120px] pb-6 px-8 flex flex-col h-full border-[3px] border-slate-300 group-hover:border-amaxoft-blue/70 ${useScroll ? 'overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent hover:scrollbar-thumb-slate-400' : 'overflow-hidden'}`}>
+      <div
+        className={`bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 pt-[120px] pb-6 px-8 flex flex-col h-full border-[3px] border-slate-300 group-hover:border-amaxoft-blue/70 ${useScroll ? "overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent hover:scrollbar-thumb-slate-400" : "overflow-hidden"}`}
+      >
         {/* Título */}
         <h3 className="text-xl md:text-2xl font-bold text-slate-800 text-center mb-3 uppercase tracking-wide">
           {title}
         </h3>
-        
+
         {/* Contenido descriptivo */}
-        <p className={`text-sm md:text-base text-slate-600 leading-relaxed text-left flex-grow ${useScroll ? 'overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent hover:scrollbar-thumb-slate-400' : 'overflow-hidden'}`}>
+        <p
+          className={`text-sm md:text-base text-slate-600 leading-relaxed text-left flex-grow ${useScroll ? "overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent hover:scrollbar-thumb-slate-400" : "overflow-hidden"}`}
+        >
           {content}
         </p>
       </div>

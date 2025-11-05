@@ -1,7 +1,7 @@
 // Mock de Facturación Electrónica DIAN compatible con XML UBL 2.1
 // Este mock simula el comportamiento del sistema DIAN para desarrollo y testing
 
-import crypto from 'crypto';
+import crypto from "crypto";
 
 export interface DIANInvoiceData {
   invoiceNumber: string;
@@ -35,7 +35,7 @@ export interface DIANResponse {
   success: boolean;
   cufe: string;
   issueDate: string;
-  statusCode: '00' | '01' | '02'; // 00: Aprobada, 01: Rechazada, 02: Pendiente
+  statusCode: "00" | "01" | "02"; // 00: Aprobada, 01: Rechazada, 02: Pendiente
   statusMessage: string;
   xml: string;
   qrCode: string; // Base64
@@ -58,26 +58,26 @@ export interface CUFE {
 
 export class DIANMock {
   private invoices = new Map<string, DIANResponse>();
-  private softwareId = '123456789';
-  private companyNit = '900123456-7';
-  private environment = '2'; // Pruebas
+  private softwareId = "123456789";
+  private companyNit = "900123456-7";
+  private environment = "2"; // Pruebas
 
   // Generar CUFE (Código Único de Factura Electrónica)
   generateCUFE(invoiceData: DIANInvoiceData): CUFE {
-    const issueDate = invoiceData.issueDate.toISOString().split('T')[0].replace(/-/g, '');
-    const issueTime = invoiceData.issueDate.toTimeString().split(' ')[0].replace(/:/g, '');
-    
+    const issueDate = invoiceData.issueDate.toISOString().split("T")[0].replace(/-/g, "");
+    const issueTime = invoiceData.issueDate.toTimeString().split(" ")[0].replace(/:/g, "");
+
     const cufeData = {
-      prefix: 'CO',
+      prefix: "CO",
       documentNumber: invoiceData.invoiceNumber,
       issueDate,
       issueTime,
-      documentType: '01', // Factura de venta
+      documentType: "01", // Factura de venta
       environment: this.environment,
       softwareId: this.softwareId,
-      nit: this.companyNit.replace('-', ''),
-      consecutiveNumber: invoiceData.consecutiveNumber.toString().padStart(8, '0'),
-      checkDigit: this.calculateCheckDigit(invoiceData)
+      nit: this.companyNit.replace("-", ""),
+      consecutiveNumber: invoiceData.consecutiveNumber.toString().padStart(8, "0"),
+      checkDigit: this.calculateCheckDigit(invoiceData),
     };
 
     return cufeData;
@@ -85,8 +85,8 @@ export class DIANMock {
 
   // Calcular dígito de verificación del CUFE
   private calculateCheckDigit(invoiceData: DIANInvoiceData): string {
-    const data = `${invoiceData.invoiceNumber}${invoiceData.issueDate.toISOString().split('T')[0].replace(/-/g, '')}${invoiceData.total}${this.companyNit.replace('-', '')}`;
-    const hash = crypto.createHash('sha256').update(data).digest('hex');
+    const data = `${invoiceData.invoiceNumber}${invoiceData.issueDate.toISOString().split("T")[0].replace(/-/g, "")}${invoiceData.total}${this.companyNit.replace("-", "")}`;
+    const hash = crypto.createHash("sha256").update(data).digest("hex");
     return hash.substring(0, 8).toUpperCase();
   }
 
@@ -98,7 +98,7 @@ export class DIANMock {
   // Generar XML UBL 2.1
   generateXML(invoiceData: DIANInvoiceData, cufe: string): string {
     const fullCufe = this.generateFullCUFE(this.generateCUFE(invoiceData));
-    
+
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
          xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
@@ -119,8 +119,8 @@ export class DIANMock {
   <cbc:ProfileID>DIAN 2.1: FacturaElectronica</cbc:ProfileID>
   <cbc:ID>${invoiceData.invoiceNumber}</cbc:ID>
   <cbc:UUID schemeID="CUFE-SHA384">${fullCufe}</cbc:UUID>
-  <cbc:IssueDate>${invoiceData.issueDate.toISOString().split('T')[0]}</cbc:IssueDate>
-  <cbc:IssueTime>${invoiceData.issueDate.toTimeString().split(' ')[0]}</cbc:IssueTime>
+  <cbc:IssueDate>${invoiceData.issueDate.toISOString().split("T")[0]}</cbc:IssueDate>
+  <cbc:IssueTime>${invoiceData.issueDate.toTimeString().split(" ")[0]}</cbc:IssueTime>
   <cbc:InvoiceTypeCode listID="1" listAgencyID="6" listName="Tipo de Operación" listSchemeURI="urn:oasis:names:specification:ubl:codelist:gc:InvoiceTypeCode-1.0">01</cbc:InvoiceTypeCode>
   <cbc:DocumentCurrencyCode listID="ISO 4217 Alpha" listAgencyID="6" listName="Currency">COP</cbc:DocumentCurrencyCode>
   <cbc:LineCountNumeric>${invoiceData.items.length}</cbc:LineCountNumeric>
@@ -169,7 +169,7 @@ export class DIANMock {
   <cac:AccountingCustomerParty>
     <cac:Party>
       <cac:PartyIdentification>
-        <cbc:ID schemeID="${invoiceData.customer.identificationType === 'CC' ? '1' : '6'}" schemeName="31" schemeAgencyID="195" schemeAgencyName="CO, DIAN (Dirección de Impuestos y Aduanas Nacionales)">${invoiceData.customer.identificationNumber}</cbc:ID>
+        <cbc:ID schemeID="${invoiceData.customer.identificationType === "CC" ? "1" : "6"}" schemeName="31" schemeAgencyID="195" schemeAgencyName="CO, DIAN (Dirección de Impuestos y Aduanas Nacionales)">${invoiceData.customer.identificationNumber}</cbc:ID>
       </cac:PartyIdentification>
       <cac:PartyName>
         <cbc:Name>${invoiceData.customer.name}</cbc:Name>
@@ -213,16 +213,18 @@ export class DIANMock {
     <cbc:PayableAmount currencyID="COP">${invoiceData.total}</cbc:PayableAmount>
   </cac:LegalMonetaryTotal>
 
-  ${invoiceData.items.map((item, index) => `
+  ${invoiceData.items
+    .map(
+      (item, index) => `
   <cac:InvoiceLine>
     <cbc:ID>${index + 1}</cbc:ID>
     <cbc:InvoicedQuantity unitCode="94" unitCodeListID="UN/ECE rec 20" unitCodeListAgencyName="United Nations Economic Commission for Europe" unitCodeListVersionID="Revision 4">${item.quantity}</cbc:InvoicedQuantity>
     <cbc:LineExtensionAmount currencyID="COP">${item.quantity * item.unitPrice}</cbc:LineExtensionAmount>
     <cac:TaxTotal>
-      <cbc:TaxAmount currencyID="COP">${(item.quantity * item.unitPrice * item.taxPercentage / 100)}</cbc:TaxAmount>
+      <cbc:TaxAmount currencyID="COP">${(item.quantity * item.unitPrice * item.taxPercentage) / 100}</cbc:TaxAmount>
       <cac:TaxSubtotal>
         <cbc:TaxableAmount currencyID="COP">${item.quantity * item.unitPrice}</cbc:TaxableAmount>
-        <cbc:TaxAmount currencyID="COP">${(item.quantity * item.unitPrice * item.taxPercentage / 100)}</cbc:TaxAmount>
+        <cbc:TaxAmount currencyID="COP">${(item.quantity * item.unitPrice * item.taxPercentage) / 100}</cbc:TaxAmount>
         <cac:TaxCategory>
           <cbc:ID schemeID="UN/ECE 5305" schemeName="Tax Category Identifier" schemeAgencyID="6">S</cbc:ID>
           <cbc:Percent>${item.taxPercentage}</cbc:Percent>
@@ -243,7 +245,9 @@ export class DIANMock {
       <cbc:PriceAmount currencyID="COP">${item.unitPrice}</cbc:PriceAmount>
       <cbc:BaseQuantity unitCode="94" unitCodeListID="UN/ECE rec 20" unitCodeListAgencyName="United Nations Economic Commission for Europe" unitCodeListVersionID="Revision 4">1</cbc:BaseQuantity>
     </cac:Price>
-  </cac:InvoiceLine>`).join('')}
+  </cac:InvoiceLine>`
+    )
+    .join("")}
 
 </Invoice>`;
 
@@ -255,14 +259,14 @@ export class DIANMock {
     const qrData = {
       nit: this.companyNit,
       invoiceNumber: invoiceData.invoiceNumber,
-      issueDate: invoiceData.issueDate.toISOString().split('T')[0],
+      issueDate: invoiceData.issueDate.toISOString().split("T")[0],
       total: invoiceData.total,
       taxAmount: invoiceData.taxAmount,
-      cufe
+      cufe,
     };
 
     const qrString = JSON.stringify(qrData);
-    return Buffer.from(qrString).toString('base64');
+    return Buffer.from(qrString).toString("base64");
   }
 
   // Validar factura con DIAN (mock)
@@ -276,46 +280,49 @@ export class DIANMock {
     const validationErrors: string[] = [];
 
     // Validar NIT del cliente
-    if (!invoiceData.customer.identificationNumber || invoiceData.customer.identificationNumber.length < 6) {
-      validationErrors.push('Número de identificación del cliente inválido');
+    if (
+      !invoiceData.customer.identificationNumber ||
+      invoiceData.customer.identificationNumber.length < 6
+    ) {
+      validationErrors.push("Número de identificación del cliente inválido");
     }
 
     // Validar email del cliente
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(invoiceData.customer.email)) {
-      validationErrors.push('Email del cliente inválido');
+      validationErrors.push("Email del cliente inválido");
     }
 
     // Validar total
     if (invoiceData.total <= 0) {
-      validationErrors.push('El total de la factura debe ser mayor a cero');
+      validationErrors.push("El total de la factura debe ser mayor a cero");
     }
 
     // Validar items
     if (!invoiceData.items || invoiceData.items.length === 0) {
-      validationErrors.push('La factura debe tener al menos un ítem');
+      validationErrors.push("La factura debe tener al menos un ítem");
     }
 
     // Simular rechazo para ciertos casos
-    let statusCode: '00' | '01' | '02' = '00';
-    let statusMessage = 'Documento procesado correctamente';
+    let statusCode: "00" | "01" | "02" = "00";
+    let statusMessage = "Documento procesado correctamente";
 
     if (validationErrors.length > 0) {
-      statusCode = '01';
-      statusMessage = 'Documento rechazado por errores de validación';
-    } else if (invoiceData.customer.identificationNumber.endsWith('0000')) {
+      statusCode = "01";
+      statusMessage = "Documento rechazado por errores de validación";
+    } else if (invoiceData.customer.identificationNumber.endsWith("0000")) {
       // Simular rechazo para ciertos números de identificación
-      statusCode = '01';
-      statusMessage = 'Documento rechazado por validación de identificación';
-      validationErrors.push('Número de identificación no válido en DIAN');
+      statusCode = "01";
+      statusMessage = "Documento rechazado por validación de identificación";
+      validationErrors.push("Número de identificación no válido en DIAN");
     } else if (invoiceData.total > 10000000) {
       // Simular pendiente para montos altos
-      statusCode = '02';
-      statusMessage = 'Documento pendiente de validación por monto alto';
+      statusCode = "02";
+      statusMessage = "Documento pendiente de validación por monto alto";
     }
 
     const response: DIANResponse = {
-      success: statusCode === '00',
+      success: statusCode === "00",
       cufe: fullCufe,
       issueDate: invoiceData.issueDate.toISOString(),
       statusCode,
@@ -328,8 +335,8 @@ export class DIANMock {
         message: statusMessage,
         timestamp: new Date().toISOString(),
         environment: this.environment,
-        softwareId: this.softwareId
-      }
+        softwareId: this.softwareId,
+      },
     };
 
     // Guardar respuesta
@@ -344,22 +351,25 @@ export class DIANMock {
   }
 
   // Simular cambio de estado (para testing)
-  async changeInvoiceStatus(invoiceNumber: string, newStatus: '00' | '01' | '02'): Promise<DIANResponse | null> {
+  async changeInvoiceStatus(
+    invoiceNumber: string,
+    newStatus: "00" | "01" | "02"
+  ): Promise<DIANResponse | null> {
     const invoice = this.invoices.get(invoiceNumber);
     if (!invoice) return null;
 
     invoice.statusCode = newStatus;
-    invoice.success = newStatus === '00';
-    
+    invoice.success = newStatus === "00";
+
     switch (newStatus) {
-      case '00':
-        invoice.statusMessage = 'Documento procesado correctamente';
+      case "00":
+        invoice.statusMessage = "Documento procesado correctamente";
         break;
-      case '01':
-        invoice.statusMessage = 'Documento rechazado';
+      case "01":
+        invoice.statusMessage = "Documento rechazado";
         break;
-      case '02':
-        invoice.statusMessage = 'Documento pendiente de validación';
+      case "02":
+        invoice.statusMessage = "Documento pendiente de validación";
         break;
     }
 
@@ -377,14 +387,14 @@ export class DIANMock {
     approvedAmount: number;
   } {
     const invoices = Array.from(this.invoices.values());
-    
+
     return {
       totalInvoices: invoices.length,
-      approvedInvoices: invoices.filter(i => i.statusCode === '00').length,
-      rejectedInvoices: invoices.filter(i => i.statusCode === '01').length,
-      pendingInvoices: invoices.filter(i => i.statusCode === '02').length,
+      approvedInvoices: invoices.filter((i) => i.statusCode === "00").length,
+      rejectedInvoices: invoices.filter((i) => i.statusCode === "01").length,
+      pendingInvoices: invoices.filter((i) => i.statusCode === "02").length,
       totalAmount: 0, // Se calcularía con los datos reales
-      approvedAmount: 0 // Se calcularía con los datos reales
+      approvedAmount: 0, // Se calcularía con los datos reales
     };
   }
 
@@ -411,11 +421,11 @@ export class DIANMock {
   } {
     return {
       nit: this.companyNit,
-      name: 'AMAXOFT S.A.S.',
-      address: 'Carrera 7 #32-16',
-      city: 'Bogotá',
-      phone: '+57 1 234 5678',
-      email: 'facturacion@amaxoft.com'
+      name: "AMAXOFT S.A.S.",
+      address: "Carrera 7 #32-16",
+      city: "Bogotá",
+      phone: "+57 1 234 5678",
+      email: "facturacion@amaxoft.com",
     };
   }
 }

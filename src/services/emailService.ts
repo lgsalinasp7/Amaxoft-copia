@@ -1,20 +1,20 @@
-import { Resend } from 'resend';
+import { Resend } from "resend";
 
 // Configuración de Resend con validación
 const getResendConfig = () => {
   const apiKey = process.env.RESEND_API_KEY;
-  
+
   if (!apiKey) {
-    console.warn('⚠️ [EMAIL] RESEND_API_KEY no encontrada en variables de entorno');
-    console.warn('⚠️ [EMAIL] Asegúrate de configurar RESEND_API_KEY en .env.local');
+    console.warn("⚠️ [EMAIL] RESEND_API_KEY no encontrada en variables de entorno");
+    console.warn("⚠️ [EMAIL] Asegúrate de configurar RESEND_API_KEY en .env.local");
     return null;
   }
-  
-  if (!apiKey.startsWith('re_')) {
+
+  if (!apiKey.startsWith("re_")) {
     console.warn('⚠️ [EMAIL] RESEND_API_KEY no tiene formato válido (debe empezar con "re_")');
     return null;
   }
-  
+
   return new Resend(apiKey);
 };
 
@@ -48,21 +48,24 @@ export class EmailService {
   // Usar noreply@updates.amaxoft.com - dominio verificado en Resend
   // NOTA: Para usar noreply@amaxoft.com, primero verifica el dominio raíz amaxoft.com en Resend
   // Alternativa rápida: usar noreply@updates.amaxoft.com (ya verificado)
-  private static readonly FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'noreply@updates.amaxoft.com';
-  private static readonly FROM_NAME = process.env.RESEND_FROM_NAME || 'Amaxoft';
+  private static readonly FROM_EMAIL =
+    process.env.RESEND_FROM_EMAIL || "noreply@updates.amaxoft.com";
+  private static readonly FROM_NAME = process.env.RESEND_FROM_NAME || "Amaxoft";
 
   /**
    * Enviar email de confirmación de cuenta
    */
   static async sendAccountConfirmation(user: User, confirmationToken: string): Promise<boolean> {
     if (!resend) {
-      console.error('❌ [EMAIL] Resend no configurado. Verifica RESEND_API_KEY en variables de entorno');
+      console.error(
+        "❌ [EMAIL] Resend no configurado. Verifica RESEND_API_KEY en variables de entorno"
+      );
       return false;
     }
 
     try {
       const confirmationUrl = `${process.env.NEXTAUTH_URL}/auth/confirm?token=${confirmationToken}`;
-      
+
       const html = `
         <!DOCTYPE html>
         <html>
@@ -115,8 +118,8 @@ export class EmailService {
       const result = await resend.emails.send({
         from: `${this.FROM_NAME} <${this.FROM_EMAIL}>`,
         to: user.email,
-        subject: 'Confirma tu cuenta - Amaxoft',
-        html: html
+        subject: "Confirma tu cuenta - Amaxoft",
+        html: html,
       });
 
       console.log(`✅ [EMAIL] Confirmación enviada a ${user.email}:`, result);
@@ -132,7 +135,9 @@ export class EmailService {
    */
   static async sendQuotationCreated(quotation: Quotation): Promise<boolean> {
     if (!resend) {
-      console.error('❌ [EMAIL] Resend no configurado. Verifica RESEND_API_KEY en variables de entorno');
+      console.error(
+        "❌ [EMAIL] Resend no configurado. Verifica RESEND_API_KEY en variables de entorno"
+      );
       return false;
     }
 
@@ -160,8 +165,8 @@ export class EmailService {
               <h3 style="margin-top: 0; color: #333;">Detalles de la Cotización</h3>
               <p><strong>Número:</strong> ${quotation.consecutiveNumber}</p>
               <p><strong>Estado:</strong> ${quotation.status}</p>
-              <p><strong>Total:</strong> $${quotation.finalTotal.toLocaleString('es-CO')}</p>
-              <p><strong>Fecha:</strong> ${new Date(quotation.createdAt).toLocaleDateString('es-CO')}</p>
+              <p><strong>Total:</strong> $${quotation.finalTotal.toLocaleString("es-CO")}</p>
+              <p><strong>Fecha:</strong> ${new Date(quotation.createdAt).toLocaleDateString("es-CO")}</p>
             </div>
             
             <p>Un asesor se pondrá en contacto contigo en las próximas 24 horas para revisar tu cotización.</p>
@@ -194,10 +199,13 @@ export class EmailService {
         from: `${this.FROM_NAME} <${this.FROM_EMAIL}>`,
         to: quotation.clientEmail,
         subject: `Cotización ${quotation.consecutiveNumber} - Amaxoft`,
-        html: html
+        html: html,
       });
 
-      console.log(`✅ [EMAIL] Notificación de cotización enviada a ${quotation.clientEmail}:`, result);
+      console.log(
+        `✅ [EMAIL] Notificación de cotización enviada a ${quotation.clientEmail}:`,
+        result
+      );
       return true;
     } catch (error) {
       console.error(`❌ [EMAIL] Error enviando notificación de cotización:`, error);
@@ -208,9 +216,15 @@ export class EmailService {
   /**
    * Enviar PIN de autorización
    */
-  static async sendAuthorizationPin(user: User, quotation: Quotation, pin: string): Promise<boolean> {
+  static async sendAuthorizationPin(
+    user: User,
+    quotation: Quotation,
+    pin: string
+  ): Promise<boolean> {
     if (!resend) {
-      console.error('❌ [EMAIL] Resend no configurado. Verifica RESEND_API_KEY en variables de entorno');
+      console.error(
+        "❌ [EMAIL] Resend no configurado. Verifica RESEND_API_KEY en variables de entorno"
+      );
       return false;
     }
 
@@ -262,7 +276,7 @@ export class EmailService {
         from: `${this.FROM_NAME} <${this.FROM_EMAIL}>`,
         to: user.email,
         subject: `PIN de Autorización - ${quotation.consecutiveNumber}`,
-        html: html
+        html: html,
       });
 
       console.log(`✅ [EMAIL] PIN enviado a ${user.email}:`, result);
@@ -276,29 +290,34 @@ export class EmailService {
   /**
    * Enviar alerta de escalamiento
    */
-  static async sendEscalationAlert(quotation: Quotation, level: 'YELLOW' | 'RED' | 'CRITICAL'): Promise<boolean> {
+  static async sendEscalationAlert(
+    quotation: Quotation,
+    level: "YELLOW" | "RED" | "CRITICAL"
+  ): Promise<boolean> {
     if (!resend) {
-      console.error('❌ [EMAIL] Resend no configurado. Verifica RESEND_API_KEY en variables de entorno');
+      console.error(
+        "❌ [EMAIL] Resend no configurado. Verifica RESEND_API_KEY en variables de entorno"
+      );
       return false;
     }
 
     try {
       const levelConfig = {
         YELLOW: {
-          title: 'Atención Requerida',
-          color: '#ffc107',
-          message: 'La cotización requiere atención'
+          title: "Atención Requerida",
+          color: "#ffc107",
+          message: "La cotización requiere atención",
         },
         RED: {
-          title: 'Urgente',
-          color: '#dc3545',
-          message: 'La cotización está próxima a expirar'
+          title: "Urgente",
+          color: "#dc3545",
+          message: "La cotización está próxima a expirar",
         },
         CRITICAL: {
-          title: 'CRÍTICO',
-          color: '#dc3545',
-          message: 'La cotización ha expirado y requiere intervención inmediata'
-        }
+          title: "CRÍTICO",
+          color: "#dc3545",
+          message: "La cotización ha expirado y requiere intervención inmediata",
+        },
       };
 
       const config = levelConfig[level];
@@ -327,9 +346,9 @@ export class EmailService {
               <p><strong>Número:</strong> ${quotation.consecutiveNumber}</p>
               <p><strong>Cliente:</strong> ${quotation.clientName}</p>
               <p><strong>Email:</strong> ${quotation.clientEmail}</p>
-              <p><strong>Total:</strong> $${quotation.finalTotal.toLocaleString('es-CO')}</p>
+              <p><strong>Total:</strong> $${quotation.finalTotal.toLocaleString("es-CO")}</p>
               <p><strong>Estado:</strong> ${quotation.status}</p>
-              <p><strong>Fecha:</strong> ${new Date(quotation.createdAt).toLocaleDateString('es-CO')}</p>
+              <p><strong>Fecha:</strong> ${new Date(quotation.createdAt).toLocaleDateString("es-CO")}</p>
             </div>
             
             <div style="text-align: center; margin: 30px 0;">
@@ -358,9 +377,9 @@ export class EmailService {
 
       const result = await resend.emails.send({
         from: `${this.FROM_NAME} <${this.FROM_EMAIL}>`,
-        to: 'admin@amaxoft.com', // Cambiar por email real del admin
+        to: "admin@amaxoft.com", // Cambiar por email real del admin
         subject: `${config.title} - Cotización ${quotation.consecutiveNumber}`,
-        html: html
+        html: html,
       });
 
       console.log(`✅ [EMAIL] Alerta de escalamiento enviada:`, result);
@@ -376,7 +395,9 @@ export class EmailService {
    */
   static async sendTestEmail(to: string): Promise<boolean> {
     if (!resend) {
-      console.error('❌ [EMAIL] Resend no configurado. Verifica RESEND_API_KEY en variables de entorno');
+      console.error(
+        "❌ [EMAIL] Resend no configurado. Verifica RESEND_API_KEY en variables de entorno"
+      );
       return false;
     }
 
@@ -418,8 +439,8 @@ export class EmailService {
       const result = await resend.emails.send({
         from: `${this.FROM_NAME} <${this.FROM_EMAIL}>`,
         to: to,
-        subject: 'Prueba de Email - Amaxoft',
-        html: html
+        subject: "Prueba de Email - Amaxoft",
+        html: html,
       });
 
       console.log(`✅ [EMAIL] Email de prueba enviado a ${to}:`, result);

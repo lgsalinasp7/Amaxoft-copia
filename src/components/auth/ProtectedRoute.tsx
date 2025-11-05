@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
-import { useAuthStore } from '@/stores/auth-store';
-import { UserRole as PrismaUserRole } from '@prisma/client';
-import { Loader2 } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { useRouter, usePathname } from "next/navigation";
+import { useAuthStore } from "@/stores/auth-store";
+import { UserRole as PrismaUserRole } from "@prisma/client";
+import { Loader2 } from "lucide-react";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -12,10 +12,10 @@ interface ProtectedRouteProps {
   redirectTo?: string;
 }
 
-export function ProtectedRoute({ 
-  children, 
+export function ProtectedRoute({
+  children,
   requiredRoles,
-  redirectTo = '/login' 
+  redirectTo = "/login",
 }: ProtectedRouteProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -44,11 +44,13 @@ export function ProtectedRoute({
       // Si se requieren roles específicos, verificar
       if (requiredRoles && requiredRoles.length > 0) {
         const userRole = user.role as unknown as PrismaUserRole;
-        
+
         if (!requiredRoles.includes(userRole)) {
           // Usuario no tiene los permisos necesarios
-          console.warn(`Usuario con rol ${user.role} intenta acceder a ruta que requiere: ${requiredRoles.join(', ')}`);
-          router.push('/dashboard'); // Redirigir al dashboard principal
+          console.warn(
+            `Usuario con rol ${user.role} intenta acceder a ruta que requiere: ${requiredRoles.join(", ")}`
+          );
+          router.push("/dashboard"); // Redirigir al dashboard principal
           return;
         }
       }
@@ -76,7 +78,7 @@ export function ProtectedRoute({
   // Verificar roles si se especificaron
   if (requiredRoles && requiredRoles.length > 0) {
     const userRole = user.role as unknown as PrismaUserRole;
-    
+
     if (!requiredRoles.includes(userRole)) {
       return null;
     }
@@ -110,7 +112,7 @@ export function useRequireAuth(requiredRoles?: PrismaUserRole[]) {
     isAuthenticated,
     hasPermission,
     user,
-    userRole: user?.role as unknown as PrismaUserRole | undefined
+    userRole: user?.role as unknown as PrismaUserRole | undefined,
   };
 }
 
@@ -137,15 +139,15 @@ export const ROLES = {
   USUARIO_ESTANDAR: PrismaUserRole.USST,
   USUARIO_PRO: PrismaUserRole.USPR,
   USUARIO_PLUS: PrismaUserRole.USPL,
-  
+
   // Asesores
   ASESOR_INTERNO: PrismaUserRole.ASIN,
   ASESOR_EXTERNO: PrismaUserRole.ASEX,
-  
+
   // Administradores
   ADMIN_NIVEL_1: PrismaUserRole.ADM1,
   ADMIN_NIVEL_2: PrismaUserRole.ADM2,
-  
+
   // Dirección
   CEO_1: PrismaUserRole.CEO1,
   CEO_2: PrismaUserRole.CEO2,
@@ -155,25 +157,10 @@ export const ROLES = {
 
 // Grupos de roles para facilitar verificaciones
 export const ROLE_GROUPS = {
-  CLIENTES: [
-    PrismaUserRole.USST,
-    PrismaUserRole.USPR,
-    PrismaUserRole.USPL,
-  ],
-  ASESORES: [
-    PrismaUserRole.ASIN,
-    PrismaUserRole.ASEX,
-  ],
-  ADMINISTRADORES: [
-    PrismaUserRole.ADM1,
-    PrismaUserRole.ADM2,
-  ],
-  DIRECCION: [
-    PrismaUserRole.CEO1,
-    PrismaUserRole.CEO2,
-    PrismaUserRole.CEO3,
-    PrismaUserRole.CEOM,
-  ],
+  CLIENTES: [PrismaUserRole.USST, PrismaUserRole.USPR, PrismaUserRole.USPL],
+  ASESORES: [PrismaUserRole.ASIN, PrismaUserRole.ASEX],
+  ADMINISTRADORES: [PrismaUserRole.ADM1, PrismaUserRole.ADM2],
+  DIRECCION: [PrismaUserRole.CEO1, PrismaUserRole.CEO2, PrismaUserRole.CEO3, PrismaUserRole.CEOM],
   TODOS_STAFF: [
     PrismaUserRole.ASIN,
     PrismaUserRole.ASEX,
@@ -185,4 +172,3 @@ export const ROLE_GROUPS = {
     PrismaUserRole.CEOM,
   ],
 } as const;
-

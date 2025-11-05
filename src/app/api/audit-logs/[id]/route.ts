@@ -1,14 +1,14 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { PrismaClient } from '@prisma/client';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
 // Esquemas de validación
 const auditLogIdParamsSchema = z.object({
-  id: z.string().min(1)
+  id: z.string().min(1),
 });
 
 /**
@@ -100,10 +100,7 @@ const auditLogIdParamsSchema = z.object({
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // Rate limiting
     const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
@@ -113,7 +110,7 @@ export async function GET(
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -121,22 +118,22 @@ export async function GET(
 
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = auditLogIdParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
     }
 
     const { id } = paramsValidation.data;
-    
+
     // Obtener log de auditoría
     const auditLog = await prisma.auditLog.findUnique({
       where: { id },
@@ -146,28 +143,27 @@ export async function GET(
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
-        }
-      }
+            email: true,
+          },
+        },
+      },
     });
-    
+
     if (!auditLog) {
       return NextResponse.json(
-        { success: false, error: 'Log de auditoría no encontrado' },
+        { success: false, error: "Log de auditoría no encontrado" },
         { status: 404 }
       );
     }
 
     return NextResponse.json({
       success: true,
-      data: auditLog
+      data: auditLog,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/audit-logs/[id]:', error);
+    console.error("Error en GET /api/audit-logs/[id]:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

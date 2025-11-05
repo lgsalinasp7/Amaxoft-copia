@@ -85,11 +85,11 @@ Este archivo contiene todas las variables CSS personalizadas y el sistema de dis
 ### 4. `lib/utils.ts` (Utilidad para clases)
 
 ```typescript
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+  return twMerge(clsx(inputs));
 }
 ```
 
@@ -147,7 +147,7 @@ export function cn(...inputs: ClassValue[]) {
 
 :root {
   --radius: 0.625rem;
-  
+
   /* AMAXOFT Corporate Colors */
   --amaxoft-blue: #166099;
   --amaxoft-red: #cc131c;
@@ -156,12 +156,12 @@ export function cn(...inputs: ClassValue[]) {
   --amaxoft-gray: #6b7280;
   --amaxoft-gray-light: #f3f4f6;
   --amaxoft-gray-dark: #374151;
-  
+
   /* AMAXOFT Gradients */
   --amaxoft-gradient-primary: linear-gradient(135deg, #166099 0%, #3698d0 100%);
   --amaxoft-gradient-secondary: linear-gradient(135deg, #cc131c 0%, #7c1424 100%);
   --amaxoft-gradient-hero: linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%);
-  
+
   /* Base Colors */
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -169,39 +169,39 @@ export function cn(...inputs: ClassValue[]) {
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  
+
   /* Primary Colors - AMAXOFT Blue */
   --primary: #166099;
   --primary-foreground: oklch(0.985 0 0);
-  
+
   /* Secondary Colors - AMAXOFT Red */
   --secondary: #cc131c;
   --secondary-foreground: oklch(0.985 0 0);
-  
+
   /* Muted Colors */
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
-  
+
   /* Accent Colors */
   --accent: #3698d0;
   --accent-foreground: oklch(0.985 0 0);
-  
+
   /* Destructive - AMAXOFT Red */
   --destructive: #cc131c;
   --destructive-foreground: oklch(0.985 0 0);
-  
+
   /* Borders and Inputs */
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: #166099;
-  
+
   /* Charts - AMAXOFT Color Palette */
   --chart-1: #166099;
   --chart-2: #cc131c;
   --chart-3: #3698d0;
   --chart-4: #7c1424;
   --chart-5: #6b7280;
-  
+
   /* Sidebar */
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
@@ -220,7 +220,7 @@ export function cn(...inputs: ClassValue[]) {
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  
+
   /* AMAXOFT Dark Mode Colors */
   --primary: #3698d0;
   --primary-foreground: oklch(0.985 0 0);
@@ -235,14 +235,14 @@ export function cn(...inputs: ClassValue[]) {
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: #3698d0;
-  
+
   /* AMAXOFT Dark Mode Charts */
   --chart-1: #3698d0;
   --chart-2: #cc131c;
   --chart-3: #166099;
   --chart-4: #7c1424;
   --chart-5: #6b7280;
-  
+
   /* Sidebar Dark Mode */
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
@@ -268,68 +268,68 @@ export function cn(...inputs: ClassValue[]) {
   .amaxoft-gradient-primary {
     background: var(--amaxoft-gradient-primary);
   }
-  
+
   .amaxoft-gradient-secondary {
     background: var(--amaxoft-gradient-secondary);
   }
-  
+
   .amaxoft-gradient-hero {
     background: var(--amaxoft-gradient-hero);
   }
-  
+
   .text-amaxoft-blue {
     color: var(--amaxoft-blue);
   }
-  
+
   .text-amaxoft-red {
     color: var(--amaxoft-red);
   }
-  
+
   .text-amaxoft-blue-light {
     color: var(--amaxoft-blue-light);
   }
-  
+
   .bg-amaxoft-blue {
     background-color: var(--amaxoft-blue);
   }
-  
+
   .bg-amaxoft-red {
     background-color: var(--amaxoft-red);
   }
-  
+
   .bg-amaxoft-blue-light {
     background-color: var(--amaxoft-blue-light);
   }
-  
+
   .border-amaxoft-blue {
     border-color: var(--amaxoft-blue);
   }
-  
+
   .border-amaxoft-red {
     border-color: var(--amaxoft-red);
   }
-  
+
   /* AMAXOFT Clean Backgrounds - Basados en el diseño minimalista */
   .amaxoft-clean {
     background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
   }
-  
+
   .amaxoft-subtle {
     background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 50%, #e2e8f0 100%);
   }
-  
+
   .amaxoft-minimal {
     background: linear-gradient(135deg, #ffffff 0%, #fafbfc 50%, #f1f5f9 100%);
   }
-  
+
   .amaxoft-soft {
     background: linear-gradient(135deg, #ffffff 0%, #f8fafc 30%, #e2e8f0 100%);
   }
-  
+
   .amaxoft-elegant {
     background: linear-gradient(135deg, #ffffff 0%, #fafbfc 40%, #f1f5f9 80%, #e2e8f0 100%);
   }
-  
+
   .amaxoft-corporate-clean {
     background: linear-gradient(135deg, #ffffff 0%, #f8fafc 25%, #e2e8f0 75%, #cbd5e1 100%);
   }
@@ -342,19 +342,20 @@ export function cn(...inputs: ClassValue[]) {
 
 ### Colores Corporativos AMAXOFT
 
-| Variable CSS | Valor | Uso |
-|-------------|-------|-----|
-| `--amaxoft-blue` | `#166099` | Color principal corporativo |
-| `--amaxoft-red` | `#cc131c` | Color secundario/accento |
-| `--amaxoft-blue-light` | `#3698d0` | Variante clara del azul |
-| `--amaxoft-red-dark` | `#7c1424` | Variante oscura del rojo |
-| `--amaxoft-gray` | `#6b7280` | Gris neutro |
-| `--amaxoft-gray-light` | `#f3f4f6` | Gris claro |
-| `--amaxoft-gray-dark` | `#374151` | Gris oscuro |
+| Variable CSS           | Valor     | Uso                         |
+| ---------------------- | --------- | --------------------------- |
+| `--amaxoft-blue`       | `#166099` | Color principal corporativo |
+| `--amaxoft-red`        | `#cc131c` | Color secundario/accento    |
+| `--amaxoft-blue-light` | `#3698d0` | Variante clara del azul     |
+| `--amaxoft-red-dark`   | `#7c1424` | Variante oscura del rojo    |
+| `--amaxoft-gray`       | `#6b7280` | Gris neutro                 |
+| `--amaxoft-gray-light` | `#f3f4f6` | Gris claro                  |
+| `--amaxoft-gray-dark`  | `#374151` | Gris oscuro                 |
 
 ### Colores del Sistema (Shadcn/UI)
 
 #### Modo Claro
+
 - `--primary`: `#166099` (AMAXOFT Blue)
 - `--secondary`: `#cc131c` (AMAXOFT Red)
 - `--accent`: `#3698d0` (AMAXOFT Blue Light)
@@ -363,6 +364,7 @@ export function cn(...inputs: ClassValue[]) {
 - `--foreground`: `oklch(0.145 0 0)` (Casi negro)
 
 #### Modo Oscuro
+
 - `--primary`: `#3698d0` (AMAXOFT Blue Light)
 - `--secondary`: `#7c1424` (AMAXOFT Red Dark)
 - `--accent`: `#3698d0` (AMAXOFT Blue Light)
@@ -412,23 +414,29 @@ const geistMono = Geist_Mono({
 ### Gradientes Corporativos
 
 #### 1. Gradiente Primario
+
 ```css
 .amaxoft-gradient-primary
 ```
+
 - **Valor**: `linear-gradient(135deg, #166099 0%, #3698d0 100%)`
 - **Uso**: Fondos principales, botones destacados
 
 #### 2. Gradiente Secundario
+
 ```css
 .amaxoft-gradient-secondary
 ```
+
 - **Valor**: `linear-gradient(135deg, #cc131c 0%, #7c1424 100%)`
 - **Uso**: Elementos de acción, estados de alerta
 
 #### 3. Gradiente Hero
+
 ```css
 .amaxoft-gradient-hero
 ```
+
 - **Valor**: `linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)`
 - **Uso**: Secciones hero, banners principales
 
@@ -440,14 +448,14 @@ const geistMono = Geist_Mono({
 
 Clases de utilidad para fondos con gradientes sutiles:
 
-| Clase | Descripción |
-|-------|-------------|
-| `.amaxoft-clean` | Fondo limpio básico |
-| `.amaxoft-subtle` | Fondo sutil con transición suave |
-| `.amaxoft-minimal` | Fondo minimalista |
-| `.amaxoft-soft` | Fondo suave y delicado |
-| `.amaxoft-elegant` | Fondo elegante con múltiples pasos |
-| `.amaxoft-corporate-clean` | Fondo corporativo limpio |
+| Clase                      | Descripción                        |
+| -------------------------- | ---------------------------------- |
+| `.amaxoft-clean`           | Fondo limpio básico                |
+| `.amaxoft-subtle`          | Fondo sutil con transición suave   |
+| `.amaxoft-minimal`         | Fondo minimalista                  |
+| `.amaxoft-soft`            | Fondo suave y delicado             |
+| `.amaxoft-elegant`         | Fondo elegante con múltiples pasos |
+| `.amaxoft-corporate-clean` | Fondo corporativo limpio           |
 
 ### Clases de Color
 
@@ -473,10 +481,10 @@ Clases de utilidad para fondos con gradientes sutiles:
 
 ```css
 --radius: 0.625rem; /* 10px base */
---radius-sm: calc(var(--radius) - 4px);  /* 6px */
---radius-md: calc(var(--radius) - 2px);  /* 8px */
---radius-lg: var(--radius);              /* 10px */
---radius-xl: calc(var(--radius) + 4px);  /* 14px */
+--radius-sm: calc(var(--radius) - 4px); /* 6px */
+--radius-md: calc(var(--radius) - 2px); /* 8px */
+--radius-lg: var(--radius); /* 10px */
+--radius-xl: calc(var(--radius) + 4px); /* 14px */
 ```
 
 ### Uso
@@ -493,13 +501,13 @@ Clases de utilidad para fondos con gradientes sutiles:
 
 El sistema incluye una paleta de 5 colores para gráficos:
 
-| Variable | Color Claro | Color Oscuro |
-|----------|-------------|--------------|
-| `--chart-1` | `#166099` | `#3698d0` |
-| `--chart-2` | `#cc131c` | `#cc131c` |
-| `--chart-3` | `#3698d0` | `#166099` |
-| `--chart-4` | `#7c1424` | `#7c1424` |
-| `--chart-5` | `#6b7280` | `#6b7280` |
+| Variable    | Color Claro | Color Oscuro |
+| ----------- | ----------- | ------------ |
+| `--chart-1` | `#166099`   | `#3698d0`    |
+| `--chart-2` | `#cc131c`   | `#cc131c`    |
+| `--chart-3` | `#3698d0`   | `#166099`    |
+| `--chart-4` | `#7c1424`   | `#7c1424`    |
+| `--chart-5` | `#6b7280`   | `#6b7280`    |
 
 ---
 
@@ -578,6 +586,7 @@ Agrega nuevas variables y clases de utilidad:
 
 1. Importa nuevas fuentes en tu layout
 2. Actualiza las variables CSS:
+
 ```css
 @theme inline {
   --font-sans: var(--tu-variable-de-fuente);
@@ -612,4 +621,3 @@ Agrega nuevas variables y clases de utilidad:
 **Versión del Sistema**: 1.0.0  
 **Fecha de Exportación**: 2025  
 **Última Actualización**: Basado en AMAXOFT Admin v0.1.0
-

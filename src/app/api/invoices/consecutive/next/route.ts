@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { withAuth } from '@/middleware/auth';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { invoiceService } from '@/services/invoiceService';
+import { NextRequest, NextResponse } from "next/server";
+import { withAuth } from "@/middleware/auth";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { invoiceService } from "@/services/invoiceService";
 
 // GET /api/invoices/consecutive/next - Obtener próximo número consecutivo
 export async function GET(request: NextRequest) {
@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -27,14 +27,13 @@ export async function GET(request: NextRequest) {
       success: true,
       data: {
         consecutiveNumber,
-        invoiceNumber: `FE-${consecutiveNumber.toString().padStart(6, '0')}`
-      }
+        invoiceNumber: `FE-${consecutiveNumber.toString().padStart(6, "0")}`,
+      },
     });
-
   } catch (error) {
-    console.error('Error en GET /api/invoices/consecutive/next:', error);
+    console.error("Error en GET /api/invoices/consecutive/next:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

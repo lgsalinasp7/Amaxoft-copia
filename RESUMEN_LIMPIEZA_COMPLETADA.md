@@ -3,6 +3,7 @@
 ## 📋 Resumen de lo Realizado
 
 ### ✅ **PASO 1: Archivos Limpiados**
+
 - `env.example` - Credenciales removidas, placeholders seguros agregados
 - `env.production.example` - Credenciales removidas
 - `env.development.example` - Credenciales removidas
@@ -13,11 +14,13 @@
 - `scripts/seed-mock-data.sh` - Ahora usa variables de entorno
 
 ### ✅ **PASO 2: Nuevo Historial Limpio**
+
 - Creada branch `main-clean` como orphan branch (sin historial previo)
 - Commit inicial con todos los archivos limpios
 - Branch `main` local reemplazada con la versión limpia
 
 ### ✅ **PASO 3: Estado Actual**
+
 - **Branch local `main`**: Limpia, sin credenciales en el historial
 - **Archivos**: Todos los archivos de ejemplo usan placeholders seguros
 - **Scripts**: Todos usan variables de entorno en lugar de valores hardcodeados
@@ -36,6 +39,7 @@ git push origin main --force
 ```
 
 **Después del push:**
+
 - El historial con credenciales será reemplazado en GitHub
 - Los colaboradores necesitarán hacer un nuevo `git clone`
 - El historial antiguo no será visible en GitHub
@@ -45,16 +49,19 @@ git push origin main --force
 ## 📝 NOTAS IMPORTANTES
 
 ### ⚠️ **Antes de hacer force push:**
+
 1. ✅ Verifica que tienes un backup (si lo necesitas)
 2. ✅ Notifica a tu equipo (si trabajas con otros)
 3. ✅ Asegúrate de que las variables de entorno en Vercel están configuradas
 
 ### 🔒 **Credenciales en Desarrollo:**
+
 - Las credenciales antiguas siguen funcionando en tu `.env.local`
 - **NO es necesario revocarlas ahora** (estás en desarrollo)
 - Cuando vayas a producción, ahí sí cambias todas las credenciales
 
 ### 📊 **Estado de Otras Branches:**
+
 - Las branches `develop`, `staging`, etc. todavía tienen el historial antiguo
 - Si las necesitas limpias también, puedes hacer lo mismo con cada una
 - Por ahora, `main` está limpia
@@ -74,12 +81,14 @@ git push origin main --force
 ## 🎯 Cuando Vayas a Producción
 
 **En ese momento sí necesitarás:**
+
 1. Cambiar todas las credenciales (BD, Resend, JWT)
 2. Actualizar variables en Vercel
 3. Hacer un reset completo de seguridad
 4. Implementar pre-commit hooks
 
 **Por ahora (desarrollo):**
+
 - ✅ Historial limpio
 - ✅ Puedes seguir trabajando normalmente
 - ✅ Las credenciales en `.env.local` siguen funcionando
@@ -87,4 +96,3 @@ git push origin main --force
 ---
 
 **Fecha de limpieza**: $(Get-Date -Format "yyyy-MM-dd HH:mm:ss")
-

@@ -1,29 +1,31 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { logDataChange } from '@/middleware/audit';
-import { invoiceService } from '@/services/invoiceService';
-import { InvoiceStatus } from '@prisma/client';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { logDataChange } from "@/middleware/audit";
+import { invoiceService } from "@/services/invoiceService";
+import { InvoiceStatus } from "@prisma/client";
 
 // Esquemas de validación
 const invoiceIdParamsSchema = z.object({
-  id: z.string().min(1)
+  id: z.string().min(1),
 });
 
 const updateInvoiceSchema = z.object({
   status: z.nativeEnum(InvoiceStatus).optional(),
   notes: z.string().optional(),
-  customer: z.object({
-    identificationType: z.string().optional(),
-    identificationNumber: z.string().optional(),
-    name: z.string().optional(),
-    email: z.string().email().optional(),
-    address: z.string().optional(),
-    city: z.string().optional(),
-    department: z.string().optional(),
-    phone: z.string().optional()
-  }).optional()
+  customer: z
+    .object({
+      identificationType: z.string().optional(),
+      identificationNumber: z.string().optional(),
+      name: z.string().optional(),
+      email: z.string().email().optional(),
+      address: z.string().optional(),
+      city: z.string().optional(),
+      department: z.string().optional(),
+      phone: z.string().optional(),
+    })
+    .optional(),
 });
 
 /**
@@ -80,10 +82,7 @@ const updateInvoiceSchema = z.object({
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // Rate limiting
     const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
@@ -93,8 +92,20 @@ export async function GET(
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['USST', 'USPR', 'USPL', 'ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM'],
-      allowSelfAccess: true
+      requiredRoles: [
+        "USST",
+        "USPR",
+        "USPL",
+        "ASIN",
+        "ASEX",
+        "ADM1",
+        "ADM2",
+        "CEO1",
+        "CEO2",
+        "CEO3",
+        "CEOM",
+      ],
+      allowSelfAccess: true,
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -102,41 +113,37 @@ export async function GET(
 
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = invoiceIdParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
     }
 
     const { id } = paramsValidation.data;
-    
+
     // Obtener factura usando el servicio
     const invoice = await invoiceService.getInvoiceById(id);
-    
+
     if (!invoice) {
-      return NextResponse.json(
-        { success: false, error: 'Factura no encontrada' },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "Factura no encontrada" }, { status: 404 });
     }
 
     return NextResponse.json({
       success: true,
-      data: invoice
+      data: invoice,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/invoices/[id]:', error);
+    console.error("Error en GET /api/invoices/[id]:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
@@ -241,10 +248,7 @@ export async function GET(
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // Rate limiting
     const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.CRITICAL);
@@ -254,7 +258,7 @@ export async function PUT(
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -262,15 +266,15 @@ export async function PUT(
 
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = invoiceIdParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
@@ -283,8 +287,8 @@ export async function PUT(
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: bodyValidation.error.issues
+          error: "Datos de entrada inválidos",
+          details: bodyValidation.error.issues,
         },
         { status: 400 }
       );
@@ -292,16 +296,13 @@ export async function PUT(
 
     const { id } = paramsValidation.data;
     const updateData = bodyValidation.data;
-    
+
     // Obtener factura actual para auditoría
     const currentInvoice = await invoiceService.getInvoiceById(id);
     if (!currentInvoice) {
-      return NextResponse.json(
-        { success: false, error: 'Factura no encontrada' },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "Factura no encontrada" }, { status: 404 });
     }
-    
+
     // Actualizar factura usando el servicio
     const updatedInvoice = await invoiceService.updateInvoice(id, updateData);
 
@@ -309,9 +310,9 @@ export async function PUT(
     await logDataChange(
       request,
       authResult.context!,
-      'ElectronicInvoice',
+      "ElectronicInvoice",
       id,
-      'UPDATE',
+      "UPDATE",
       currentInvoice,
       updatedInvoice
     );
@@ -319,23 +320,22 @@ export async function PUT(
     return NextResponse.json({
       success: true,
       data: updatedInvoice,
-      message: 'Factura actualizada exitosamente'
+      message: "Factura actualizada exitosamente",
     });
-
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: error.issues
+          error: "Datos de entrada inválidos",
+          details: error.issues,
         },
         { status: 400 }
       );
     }
-    console.error('Error en PUT /api/invoices/[id]:', error);
+    console.error("Error en PUT /api/invoices/[id]:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
@@ -409,7 +409,7 @@ export async function DELETE(
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -417,29 +417,26 @@ export async function DELETE(
 
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = invoiceIdParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
     }
 
     const { id } = paramsValidation.data;
-    
+
     // Obtener factura actual para auditoría
     const currentInvoice = await invoiceService.getInvoiceById(id);
     if (!currentInvoice) {
-      return NextResponse.json(
-        { success: false, error: 'Factura no encontrada' },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "Factura no encontrada" }, { status: 404 });
     }
 
     // Eliminar factura (soft delete)
@@ -449,22 +446,21 @@ export async function DELETE(
     await logDataChange(
       request,
       authResult.context!,
-      'ElectronicInvoice',
+      "ElectronicInvoice",
       id,
-      'DELETE',
+      "DELETE",
       currentInvoice,
-      { status: 'CANCELLED', deletedAt: new Date().toISOString() }
+      { status: "CANCELLED", deletedAt: new Date().toISOString() }
     );
 
     return NextResponse.json({
       success: true,
-      message: 'Factura desactivada exitosamente'
+      message: "Factura desactivada exitosamente",
     });
-
   } catch (error) {
-    console.error('Error en DELETE /api/invoices/[id]:', error);
+    console.error("Error en DELETE /api/invoices/[id]:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

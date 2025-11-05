@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useAuthStore } from '@/stores/auth-store';
-import AmaxoftDashboard from '@/components/dashboard/AmaxoftDashboard';
-import { Loader2 } from 'lucide-react';
-import { UserRole } from '@/types/auth-extended';
+import { useAuthStore } from "@/stores/auth-store";
+import AmaxoftDashboard from "@/components/dashboard/AmaxoftDashboard";
+import { Loader2 } from "lucide-react";
+import { UserRole } from "@/types/auth-extended";
 
 export default function DashboardPage() {
   const { user, isLoading } = useAuthStore();
@@ -23,14 +23,9 @@ export default function DashboardPage() {
     return null;
   }
 
-  const userName = user.name || user.email || 'Usuario';
+  const userName = user.name || user.email || "Usuario";
   // Convertir el rol del usuario al tipo UserRole del dashboard
   const userRole = user.role as unknown as UserRole;
 
-  return (
-    <AmaxoftDashboard
-      role={userRole}
-      userName={userName}
-    />
-  );
+  return <AmaxoftDashboard role={userRole} userName={userName} />;
 }

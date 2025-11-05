@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
 
 interface RateLimitConfig {
   windowMs: number; // Ventana de tiempo en milisegundos
@@ -21,9 +21,12 @@ class RateLimitStore {
 
   constructor() {
     // Limpiar entradas expiradas cada 5 minutos
-    this.cleanupInterval = setInterval(() => {
-      this.cleanup();
-    }, 5 * 60 * 1000);
+    this.cleanupInterval = setInterval(
+      () => {
+        this.cleanup();
+      },
+      5 * 60 * 1000
+    );
   }
 
   get(key: string): RateLimitEntry | undefined {
@@ -68,7 +71,12 @@ export class RateLimitMiddleware {
     request: NextRequest,
     config: RateLimitConfig,
     identifier?: string
-  ): Promise<{ success: boolean; remaining?: number; resetTime?: number; response?: NextResponse }> {
+  ): Promise<{
+    success: boolean;
+    remaining?: number;
+    resetTime?: number;
+    response?: NextResponse;
+  }> {
     const key = this.getKey(request, identifier);
     const now = Date.now();
     const windowStart = now - config.windowMs;
@@ -80,7 +88,7 @@ export class RateLimitMiddleware {
       entry = {
         count: 0,
         resetTime: now + config.windowMs,
-        blocked: false
+        blocked: false,
       };
     }
 
@@ -89,11 +97,11 @@ export class RateLimitMiddleware {
       return {
         success: false,
         response: this.createRateLimitResponse(
-          config.message || 'Too many requests',
+          config.message || "Too many requests",
           config.windowMs,
           0,
           entry.blockUntil
-        )
+        ),
       };
     }
 
@@ -104,18 +112,18 @@ export class RateLimitMiddleware {
     if (entry.count > config.maxRequests) {
       // Bloquear por el doble del tiempo de ventana
       entry.blocked = true;
-      entry.blockUntil = now + (config.windowMs * 2);
-      
+      entry.blockUntil = now + config.windowMs * 2;
+
       this.store.set(key, entry);
 
       return {
         success: false,
         response: this.createRateLimitResponse(
-          config.message || 'Too many requests',
+          config.message || "Too many requests",
           config.windowMs,
           0,
           entry.blockUntil
-        )
+        ),
       };
     }
 
@@ -127,7 +135,7 @@ export class RateLimitMiddleware {
     return {
       success: true,
       remaining,
-      resetTime: entry.resetTime
+      resetTime: entry.resetTime,
     };
   }
 
@@ -138,25 +146,25 @@ export class RateLimitMiddleware {
 
     // Usar IP como identificador por defecto
     const ip = this.getClientIP(request);
-    const userAgent = request.headers.get('user-agent') || 'unknown';
-    
+    const userAgent = request.headers.get("user-agent") || "unknown";
+
     // Crear clave basada en IP y User-Agent para mayor precisión
     return `rate_limit:${ip}:${userAgent.substring(0, 50)}`;
   }
 
   private getClientIP(request: NextRequest): string {
-    const forwarded = request.headers.get('x-forwarded-for');
-    const realIP = request.headers.get('x-real-ip');
-    
+    const forwarded = request.headers.get("x-forwarded-for");
+    const realIP = request.headers.get("x-real-ip");
+
     if (forwarded) {
-      return forwarded.split(',')[0].trim();
+      return forwarded.split(",")[0].trim();
     }
-    
+
     if (realIP) {
       return realIP;
     }
-    
-    return '127.0.0.1';
+
+    return "127.0.0.1";
   }
 
   private createRateLimitResponse(
@@ -169,19 +177,26 @@ export class RateLimitMiddleware {
       {
         success: false,
         error: message,
-        code: 'RATE_LIMIT_EXCEEDED',
-        retryAfter: resetTime ? Math.ceil((resetTime - Date.now()) / 1000) : Math.ceil(windowMs / 1000)
+        code: "RATE_LIMIT_EXCEEDED",
+        retryAfter: resetTime
+          ? Math.ceil((resetTime - Date.now()) / 1000)
+          : Math.ceil(windowMs / 1000),
       },
       { status: 429 }
     );
 
     // Agregar headers estándar de rate limiting
-    response.headers.set('X-RateLimit-Limit', '1000'); // Límite por defecto
-    response.headers.set('X-RateLimit-Remaining', remaining.toString());
-    response.headers.set('X-RateLimit-Reset', resetTime ? Math.ceil(resetTime / 1000).toString() : Math.ceil((Date.now() + windowMs) / 1000).toString());
-    
+    response.headers.set("X-RateLimit-Limit", "1000"); // Límite por defecto
+    response.headers.set("X-RateLimit-Remaining", remaining.toString());
+    response.headers.set(
+      "X-RateLimit-Reset",
+      resetTime
+        ? Math.ceil(resetTime / 1000).toString()
+        : Math.ceil((Date.now() + windowMs) / 1000).toString()
+    );
+
     if (resetTime) {
-      response.headers.set('Retry-After', Math.ceil((resetTime - Date.now()) / 1000).toString());
+      response.headers.set("Retry-After", Math.ceil((resetTime - Date.now()) / 1000).toString());
     }
 
     return response;
@@ -193,50 +208,50 @@ export class RateLimitMiddleware {
     GENERAL: {
       windowMs: 15 * 60 * 1000, // 15 minutos
       maxRequests: 1000,
-      message: 'Too many requests from this IP'
+      message: "Too many requests from this IP",
     },
-    
+
     // Límites para autenticación (ajustados para desarrollo)
     AUTH: {
       windowMs: 15 * 60 * 1000, // 15 minutos
-      maxRequests: process.env.NODE_ENV === 'development' ? 50 : 10, // 50 en dev, 10 en prod
-      message: 'Too many authentication attempts'
+      maxRequests: process.env.NODE_ENV === "development" ? 50 : 10, // 50 en dev, 10 en prod
+      message: "Too many authentication attempts",
     },
-    
+
     // Límites para APIs críticas
     CRITICAL: {
       windowMs: 60 * 1000, // 1 minuto
-      maxRequests: process.env.NODE_ENV === 'development' ? 100 : 10, // Más permisivo en dev
-      message: 'Too many requests to critical endpoint'
+      maxRequests: process.env.NODE_ENV === "development" ? 100 : 10, // Más permisivo en dev
+      message: "Too many requests to critical endpoint",
     },
-    
+
     // Límites para creación de recursos
     CREATE: {
       windowMs: 60 * 1000, // 1 minuto
-      maxRequests: process.env.NODE_ENV === 'development' ? 50 : 20, // Más permisivo en dev
-      message: 'Too many creation requests'
+      maxRequests: process.env.NODE_ENV === "development" ? 50 : 20, // Más permisivo en dev
+      message: "Too many creation requests",
     },
-    
+
     // Límites para pagos
     PAYMENT: {
       windowMs: 60 * 1000, // 1 minuto
-      maxRequests: process.env.NODE_ENV === 'development' ? 20 : 5, // Más permisivo en dev
-      message: 'Too many payment requests'
+      maxRequests: process.env.NODE_ENV === "development" ? 20 : 5, // Más permisivo en dev
+      message: "Too many payment requests",
     },
-    
+
     // Límites para reportes
     REPORTS: {
       windowMs: 60 * 1000, // 1 minuto
-      maxRequests: process.env.NODE_ENV === 'development' ? 50 : 10, // Más permisivo en dev
-      message: 'Too many report requests'
+      maxRequests: process.env.NODE_ENV === "development" ? 50 : 10, // Más permisivo en dev
+      message: "Too many report requests",
     },
-    
+
     // Configuración especial para pruebas automatizadas
     TESTING: {
       windowMs: 60 * 1000, // 1 minuto
       maxRequests: 200, // Muy permisivo para pruebas
-      message: 'Too many test requests'
-    }
+      message: "Too many test requests",
+    },
   };
 }
 
@@ -273,7 +288,11 @@ export async function withTestingRateLimit(
   request: NextRequest,
   identifier?: string
 ): Promise<{ success: boolean; remaining?: number; resetTime?: number; response?: NextResponse }> {
-  return await withRateLimit(request, RateLimitMiddleware.CONFIGS.TESTING, `testing:${identifier || 'default'}`);
+  return await withRateLimit(
+    request,
+    RateLimitMiddleware.CONFIGS.TESTING,
+    `testing:${identifier || "default"}`
+  );
 }
 
 // Función helper para desarrollo (detecta automáticamente el entorno)
@@ -283,10 +302,13 @@ export async function withDevFriendlyRateLimit(
   identifier?: string
 ): Promise<{ success: boolean; remaining?: number; resetTime?: number; response?: NextResponse }> {
   // En desarrollo, usar configuración más permisiva
-  const devConfig = process.env.NODE_ENV === 'development' ? {
-    ...config,
-    maxRequests: Math.max(config.maxRequests * 5, 50) // 5x más permisivo o mínimo 50
-  } : config;
-  
+  const devConfig =
+    process.env.NODE_ENV === "development"
+      ? {
+          ...config,
+          maxRequests: Math.max(config.maxRequests * 5, 50), // 5x más permisivo o mínimo 50
+        }
+      : config;
+
   return await withRateLimit(request, devConfig, identifier);
 }

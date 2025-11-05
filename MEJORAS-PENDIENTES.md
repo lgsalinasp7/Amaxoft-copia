@@ -12,6 +12,7 @@
 ### ✅ ÁREAS COMPLETADAS Y CORRECTAS
 
 #### 1. Security Headers ✅
+
 - **X-Frame-Options:** DENY (clickjacking protection)
 - **X-Content-Type-Options:** nosniff
 - **Referrer-Policy:** strict-origin-when-cross-origin
@@ -20,18 +21,21 @@
 - **CSP:** Content Security Policy implementado
 
 #### 2. Token Storage ✅
+
 - Tokens JWT almacenados en **HttpOnly cookies**
 - No se usa localStorage para tokens (seguro contra XSS)
 - Transmisión dual: Authorization header + cookies
 - Limpieza correcta en logout
 
 #### 3. Database Indexes ✅
+
 - **34+ índices** implementados en schema.prisma
 - Índices en columnas críticas (status, createdAt, userId)
 - Índices compuestos para queries complejas
 - Performance optimizada para queries frecuentes
 
 #### 4. Error Handling ✅
+
 - Sistema centralizado en `src/lib/error-handler.ts`
 - **30+ códigos de error** estandarizados
 - Manejo específico de Prisma y Zod errors
@@ -39,18 +43,21 @@
 - Respuestas API consistentes
 
 #### 5. CI/CD Pipeline ✅
+
 - GitHub Actions configurado
 - Workflow completo: Lint → Build → Test → Deploy
 - Deploy automático a Vercel en branch main
 - Validación de código en cada PR
 
 #### 6. Middleware ✅
+
 - Validación JWT en rutas protegidas
 - Security headers automáticos
 - Control de acceso por rol
-- Inyección de headers x-user-* para APIs
+- Inyección de headers x-user-\* para APIs
 
 #### 7. Arquitectura y Organización ✅
+
 - **71 endpoints API** REST bien organizados
 - **102 componentes React** reutilizables
 - **15 servicios** con lógica de negocio separada
@@ -69,6 +76,7 @@
 ### 1. Cobertura de Tests Insuficiente
 
 **Estado Actual:**
+
 - ✅ 3 archivos de test para stores (1,421 líneas)
 - ❌ 0 tests de API endpoints
 - ❌ 0 tests de servicios (authService, httpService, quotationService)
@@ -79,6 +87,7 @@
 **Cobertura Estimada:** ~5-10%
 
 **Acción Requerida:**
+
 ```bash
 # Crear tests para endpoints críticos
 src/app/api/auth/__tests__/
@@ -115,6 +124,7 @@ src/__tests__/integration/
 **Objetivo:** Alcanzar mínimo 50% de cobertura
 
 **Prioridad de Testing:**
+
 1. Auth endpoints (login, register, logout)
 2. Payment endpoints (create, webhook)
 3. Quotation endpoints (CRUD)
@@ -128,6 +138,7 @@ src/__tests__/integration/
 ### 2. Caché Cliente-Servidor
 
 **Estado Actual:**
+
 - ✅ localStorage para cotizaciones (24h TTL)
 - ✅ Image cache (60s TTL)
 - ❌ Sin SWR o React Query
@@ -135,6 +146,7 @@ src/__tests__/integration/
 - ❌ Sin revalidate en ISR/SSG
 
 **Problemas:**
+
 - Re-fetching innecesario de datos
 - No hay sincronización automática
 - Experiencia de usuario subóptima
@@ -143,11 +155,13 @@ src/__tests__/integration/
 **Solución Recomendada:**
 
 #### Opción 1: React Query (Recomendado)
+
 ```bash
 npm install @tanstack/react-query @tanstack/react-query-devtools
 ```
 
 **Ventajas:**
+
 - Caché automático con invalidación inteligente
 - Background refetching
 - Optimistic updates
@@ -155,9 +169,10 @@ npm install @tanstack/react-query @tanstack/react-query-devtools
 - DevTools para debugging
 
 **Implementación:**
+
 ```typescript
 // src/providers/query-provider.tsx
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -168,37 +183,41 @@ const queryClient = new QueryClient({
       retry: 1,
     },
   },
-})
+});
 
 // Uso en componentes
 const { data, isLoading, error } = useQuery({
-  queryKey: ['quotations', userId],
+  queryKey: ["quotations", userId],
   queryFn: () => fetchQuotations(userId),
-})
+});
 ```
 
 #### Opción 2: SWR (Alternativa ligera)
+
 ```bash
 npm install swr
 ```
 
 **Ventajas:**
+
 - Más ligero que React Query
 - API más simple
 - Ideal para casos de uso básicos
 
 **Implementación:**
+
 ```typescript
-import useSWR from 'swr'
+import useSWR from "swr";
 
 const { data, error, isLoading } = useSWR(
   `/api/quotations/${userId}`,
   fetcher,
   { refreshInterval: 60000 } // Revalidar cada 60s
-)
+);
 ```
 
 **Áreas Prioritarias para Implementar:**
+
 1. Lista de cotizaciones
 2. Lista de órdenes
 3. Dashboard data
@@ -212,15 +231,18 @@ const { data, error, isLoading } = useSWR(
 ### 3. Pre-commit Hooks con Husky
 
 **Estado Actual:**
+
 - ✅ Script `validate:prepush` configurado
 - ❌ No se ejecuta automáticamente
 - ❌ Sin Husky instalado
 
 **Problema:**
+
 - Desarrolladores pueden commitear código que no pasa validación
 - Errores se detectan tarde en el pipeline CI/CD
 
 **Solución:**
+
 ```bash
 # Instalar Husky
 npm install -D husky lint-staged
@@ -236,21 +258,18 @@ echo "npm run validate:prepush" > .husky/pre-push
 ```
 
 **Configurar lint-staged en package.json:**
+
 ```json
 {
   "lint-staged": {
-    "*.{ts,tsx}": [
-      "eslint --fix",
-      "prettier --write"
-    ],
-    "*.{json,md}": [
-      "prettier --write"
-    ]
+    "*.{ts,tsx}": ["eslint --fix", "prettier --write"],
+    "*.{json,md}": ["prettier --write"]
   }
 }
 ```
 
 **Beneficios:**
+
 - Código siempre formateado correctamente
 - Errores detectados antes de commit
 - Menos ruido en el historial de Git
@@ -265,11 +284,13 @@ echo "npm run validate:prepush" > .husky/pre-push
 ### 4. Content Security Policy en Producción
 
 **Estado Actual:**
+
 - ✅ CSP configurado en next.config.ts
 - ⚠️ Permite `unsafe-inline` para scripts y estilos (solo desarrollo)
 - ⚠️ Necesita endurecimiento para producción
 
 **Acción Requerida:**
+
 ```typescript
 // next.config.ts - Solo producción
 const cspProduction = [
@@ -282,16 +303,15 @@ const cspProduction = [
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-].join('; ')
+].join("; ");
 ```
 
 **Implementar nonces para inline scripts:**
+
 ```typescript
 // middleware.ts
-const nonce = crypto.randomUUID()
-response.headers.set('Content-Security-Policy',
-  cspHeader.replace('{RANDOM}', nonce)
-)
+const nonce = crypto.randomUUID();
+response.headers.set("Content-Security-Policy", cspHeader.replace("{RANDOM}", nonce));
 ```
 
 **Estimación:** 8-12 horas de trabajo
@@ -301,29 +321,34 @@ response.headers.set('Content-Security-Policy',
 ### 5. Password Policy Reforzada
 
 **Estado Actual:**
+
 - ✅ Mínimo 8 caracteres
 - ⚠️ Sin requerimientos de complejidad
 
 **Problema:**
+
 - Passwords débiles vulnerables a brute force
 - No cumple con estándares modernos (NIST, OWASP)
 
 **Solución Recomendada:**
+
 ```typescript
 // src/lib/validation/password.ts
-export const passwordSchema = z.string()
-  .min(12, 'Password debe tener al menos 12 caracteres')
-  .regex(/[A-Z]/, 'Debe contener al menos una mayúscula')
-  .regex(/[a-z]/, 'Debe contener al menos una minúscula')
-  .regex(/[0-9]/, 'Debe contener al menos un número')
-  .regex(/[^A-Za-z0-9]/, 'Debe contener al menos un carácter especial')
-  .refine(val => {
+export const passwordSchema = z
+  .string()
+  .min(12, "Password debe tener al menos 12 caracteres")
+  .regex(/[A-Z]/, "Debe contener al menos una mayúscula")
+  .regex(/[a-z]/, "Debe contener al menos una minúscula")
+  .regex(/[0-9]/, "Debe contener al menos un número")
+  .regex(/[^A-Za-z0-9]/, "Debe contener al menos un carácter especial")
+  .refine((val) => {
     // Verificar contra lista de passwords comunes
-    return !COMMON_PASSWORDS.includes(val.toLowerCase())
-  }, 'Password demasiado común')
+    return !COMMON_PASSWORDS.includes(val.toLowerCase());
+  }, "Password demasiado común");
 ```
 
 **Mejoras Adicionales:**
+
 - Implementar password strength meter en UI
 - Sugerir passwords seguros
 - Verificar contra base de datos de passwords comprometidos (Have I Been Pwned API)
@@ -335,15 +360,18 @@ export const passwordSchema = z.string()
 ### 6. Rate Limiting con Redis
 
 **Estado Actual:**
+
 - ✅ Rate limiting básico implementado
 - ⚠️ Almacenado en memoria (no escala horizontalmente)
 - ⚠️ Se pierde al reiniciar servidor
 
 **Problema:**
+
 - No funciona en múltiples instancias (Vercel serverless)
 - Límites se resetean con cada deploy
 
 **Solución: Implementar Redis**
+
 ```bash
 # Opción 1: Upstash (Serverless Redis - Recomendado)
 npm install @upstash/redis @upstash/ratelimit
@@ -353,38 +381,38 @@ npm install redis
 ```
 
 **Implementación con Upstash:**
+
 ```typescript
 // src/lib/rate-limit.ts
-import { Ratelimit } from '@upstash/ratelimit'
-import { Redis } from '@upstash/redis'
+import { Ratelimit } from "@upstash/ratelimit";
+import { Redis } from "@upstash/redis";
 
 export const ratelimit = new Ratelimit({
   redis: Redis.fromEnv(),
-  limiter: Ratelimit.slidingWindow(10, '10 s'), // 10 requests por 10s
+  limiter: Ratelimit.slidingWindow(10, "10 s"), // 10 requests por 10s
   analytics: true,
-})
+});
 
 // Uso en API
-const { success, limit, reset, remaining } = await ratelimit.limit(
-  `api:${identifier}`
-)
+const { success, limit, reset, remaining } = await ratelimit.limit(`api:${identifier}`);
 
 if (!success) {
   return NextResponse.json(
-    { error: 'Too many requests' },
+    { error: "Too many requests" },
     {
       status: 429,
       headers: {
-        'X-RateLimit-Limit': limit.toString(),
-        'X-RateLimit-Remaining': remaining.toString(),
-        'X-RateLimit-Reset': new Date(reset).toISOString(),
-      }
+        "X-RateLimit-Limit": limit.toString(),
+        "X-RateLimit-Remaining": remaining.toString(),
+        "X-RateLimit-Reset": new Date(reset).toISOString(),
+      },
     }
-  )
+  );
 }
 ```
 
 **Configuración en Vercel:**
+
 ```bash
 # Variables de entorno
 UPSTASH_REDIS_REST_URL=https://...
@@ -392,6 +420,7 @@ UPSTASH_REDIS_REST_TOKEN=...
 ```
 
 **Endpoints Prioritarios:**
+
 1. `/api/auth/login` - 5 intentos / 15 minutos
 2. `/api/auth/register` - 3 intentos / hora
 3. `/api/payments/webhook` - 100 requests / minuto
@@ -405,58 +434,62 @@ UPSTASH_REDIS_REST_TOKEN=...
 ### 7. Logging Estructurado
 
 **Estado Actual:**
+
 - ⚠️ Múltiples `console.log` en código
 - ⚠️ No hay contexto ni niveles de log
 - ⚠️ Difícil de buscar y analizar
 
 **Problema:**
+
 - Logs no estructurados difíciles de parsear
 - Sin trazabilidad de requests
 - No se pueden buscar eficientemente
 
 **Solución: Implementar Pino**
+
 ```bash
 npm install pino pino-pretty
 ```
 
 **Configuración:**
+
 ```typescript
 // src/lib/logger.ts
-import pino from 'pino'
+import pino from "pino";
 
 export const logger = pino({
-  level: process.env.LOG_LEVEL || 'info',
-  transport: process.env.NODE_ENV === 'development'
-    ? { target: 'pino-pretty' }
-    : undefined,
+  level: process.env.LOG_LEVEL || "info",
+  transport: process.env.NODE_ENV === "development" ? { target: "pino-pretty" } : undefined,
   formatters: {
     level: (label) => ({ level: label }),
   },
   timestamp: pino.stdTimeFunctions.isoTime,
-})
+});
 
 // Uso
-logger.info({ userId, action: 'login' }, 'User logged in')
-logger.error({ error, userId }, 'Payment failed')
-logger.warn({ ip, attempts }, 'Multiple login attempts')
+logger.info({ userId, action: "login" }, "User logged in");
+logger.error({ error, userId }, "Payment failed");
+logger.warn({ ip, attempts }, "Multiple login attempts");
 ```
 
 **Integración con Middleware:**
+
 ```typescript
 // Agregar request ID a todos los logs
-const requestId = crypto.randomUUID()
-request.headers.set('x-request-id', requestId)
+const requestId = crypto.randomUUID();
+request.headers.set("x-request-id", requestId);
 
-logger.child({ requestId, path: request.nextUrl.pathname })
+logger.child({ requestId, path: request.nextUrl.pathname });
 ```
 
 **Reemplazar en código:**
+
 ```typescript
 // ❌ Antes
-console.log('User logged in:', userId)
+console.log("User logged in:", userId);
 
 // ✅ Después
-logger.info({ userId, action: 'login', ip: request.ip }, 'User authenticated')
+logger.info({ userId, action: "login", ip: request.ip }, "User authenticated");
 ```
 
 **Estimación:** 16-20 horas de trabajo
@@ -466,24 +499,28 @@ logger.info({ userId, action: 'login', ip: request.ip }, 'User authenticated')
 ### 8. Error Monitoring (Sentry)
 
 **Estado Actual:**
+
 - ❌ Sin tracking de errores en producción
 - ❌ Sin alertas automáticas
 - ❌ Sin stacktraces ni contexto
 
 **Problema:**
+
 - Errores en producción pasan desapercibidos
 - Sin visibilidad de qué está fallando
 - Difícil debugging de issues reportados por usuarios
 
 **Solución: Implementar Sentry**
+
 ```bash
 npx @sentry/wizard@latest -i nextjs
 ```
 
 **Configuración Básica:**
+
 ```typescript
 // sentry.client.config.ts
-import * as Sentry from '@sentry/nextjs'
+import * as Sentry from "@sentry/nextjs";
 
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
@@ -497,13 +534,14 @@ Sentry.init({
       blockAllMedia: true,
     }),
   ],
-})
+});
 ```
 
 **Captura Manual:**
+
 ```typescript
 try {
-  await processPayment(data)
+  await processPayment(data);
 } catch (error) {
   Sentry.captureException(error, {
     contexts: {
@@ -512,12 +550,13 @@ try {
         userId: data.userId,
       },
     },
-  })
-  throw error
+  });
+  throw error;
 }
 ```
 
 **Configurar Alertas:**
+
 - Errores críticos → Slack/Email inmediato
 - Errores recurrentes → Resumen diario
 - Performance issues → Resumen semanal
@@ -531,36 +570,39 @@ try {
 ### 9. Tests de Integración E2E
 
 **Estado Actual:**
+
 - ❌ Sin tests E2E
 - ❌ Sin tests de flujos completos
 
 **Solución: Playwright**
+
 ```bash
 npm install -D @playwright/test
 npx playwright install
 ```
 
 **Tests Críticos:**
+
 ```typescript
 // tests/e2e/auth-flow.spec.ts
-test('complete authentication flow', async ({ page }) => {
-  await page.goto('/login')
-  await page.fill('[name=email]', 'test@example.com')
-  await page.fill('[name=password]', 'SecurePass123!')
-  await page.click('button[type=submit]')
-  await expect(page).toHaveURL('/dashboard')
-  await expect(page.locator('h1')).toContainText('Dashboard')
-})
+test("complete authentication flow", async ({ page }) => {
+  await page.goto("/login");
+  await page.fill("[name=email]", "test@example.com");
+  await page.fill("[name=password]", "SecurePass123!");
+  await page.click("button[type=submit]");
+  await expect(page).toHaveURL("/dashboard");
+  await expect(page.locator("h1")).toContainText("Dashboard");
+});
 
 // tests/e2e/checkout-flow.spec.ts
-test('complete checkout flow', async ({ page }) => {
+test("complete checkout flow", async ({ page }) => {
   // Login → Select plan → Fill form → Payment → Confirmation
-})
+});
 
 // tests/e2e/quotation-flow.spec.ts
-test('create and edit quotation', async ({ page }) => {
+test("create and edit quotation", async ({ page }) => {
   // Login → Create quotation → Edit → Download PDF
-})
+});
 ```
 
 **Estimación:** 30-40 horas de trabajo
@@ -570,42 +612,45 @@ test('create and edit quotation', async ({ page }) => {
 ### 10. API Documentation (OpenAPI/Swagger)
 
 **Estado Actual:**
+
 - ⚠️ `swagger-jsdoc` instalado pero no usado
 - ❌ Sin documentación interactiva de API
 
 **Solución:**
+
 ```typescript
 // src/app/api/docs/route.ts
-import swaggerJsdoc from 'swagger-jsdoc'
+import swaggerJsdoc from "swagger-jsdoc";
 
 const options = {
   definition: {
-    openapi: '3.0.0',
+    openapi: "3.0.0",
     info: {
-      title: 'Amaxoft Admin API',
-      version: '1.0.0',
+      title: "Amaxoft Admin API",
+      version: "1.0.0",
     },
     servers: [
-      { url: 'http://localhost:3000', description: 'Development' },
-      { url: 'https://amaxoft.com', description: 'Production' },
+      { url: "http://localhost:3000", description: "Development" },
+      { url: "https://amaxoft.com", description: "Production" },
     ],
     components: {
       securitySchemes: {
         bearerAuth: {
-          type: 'http',
-          scheme: 'bearer',
-          bearerFormat: 'JWT',
+          type: "http",
+          scheme: "bearer",
+          bearerFormat: "JWT",
         },
       },
     },
   },
-  apis: ['./src/app/api/**/*.ts'],
-}
+  apis: ["./src/app/api/**/*.ts"],
+};
 
-const specs = swaggerJsdoc(options)
+const specs = swaggerJsdoc(options);
 ```
 
 **Documentar Endpoints:**
+
 ```typescript
 /**
  * @openapi
@@ -639,30 +684,33 @@ const specs = swaggerJsdoc(options)
 ### 11. Performance Monitoring (Web Vitals)
 
 **Estado Actual:**
+
 - ❌ Sin tracking de Core Web Vitals
 - ❌ Sin métricas de performance
 
 **Solución:**
+
 ```typescript
 // src/app/layout.tsx
-import { sendToVercelAnalytics } from '@/lib/vitals'
+import { sendToVercelAnalytics } from "@/lib/vitals";
 
 export function reportWebVitals(metric) {
-  sendToVercelAnalytics(metric)
+  sendToVercelAnalytics(metric);
 
   // También enviar a Google Analytics
   if (window.gtag) {
-    window.gtag('event', metric.name, {
+    window.gtag("event", metric.name, {
       value: Math.round(metric.value),
-      event_category: 'Web Vitals',
+      event_category: "Web Vitals",
       event_label: metric.id,
       non_interaction: true,
-    })
+    });
   }
 }
 ```
 
 **Métricas a Trackear:**
+
 - LCP (Largest Contentful Paint)
 - FID (First Input Delay)
 - CLS (Cumulative Layout Shift)
@@ -670,6 +718,7 @@ export function reportWebVitals(metric) {
 - FCP (First Contentful Paint)
 
 **Herramientas:**
+
 - Vercel Analytics (integrado)
 - Google Lighthouse CI
 - WebPageTest
@@ -681,15 +730,17 @@ export function reportWebVitals(metric) {
 ### 12. Database Query Optimization
 
 **Estado Actual:**
+
 - ✅ 34+ índices implementados
 - ⚠️ Posibles N+1 queries en algunos servicios
 
 **Acción Requerida:**
+
 ```typescript
 // ❌ Antes (N+1 problem)
-const orders = await prisma.order.findMany()
+const orders = await prisma.order.findMany();
 for (const order of orders) {
-  order.user = await prisma.user.findUnique({ where: { id: order.userId }})
+  order.user = await prisma.user.findUnique({ where: { id: order.userId } });
 }
 
 // ✅ Después (optimizado con include)
@@ -699,31 +750,37 @@ const orders = await prisma.order.findMany({
     items: true,
     payment: true,
   },
-})
+});
 ```
 
 **Implementar Query Logging:**
+
 ```typescript
 // prisma/client.ts
 const prisma = new PrismaClient({
   log: [
-    { level: 'query', emit: 'event' },
-    { level: 'error', emit: 'stdout' },
+    { level: "query", emit: "event" },
+    { level: "error", emit: "stdout" },
   ],
-})
+});
 
-prisma.$on('query', (e) => {
-  if (e.duration > 1000) { // Queries lentos > 1s
-    logger.warn({
-      query: e.query,
-      duration: e.duration,
-      params: e.params,
-    }, 'Slow query detected')
+prisma.$on("query", (e) => {
+  if (e.duration > 1000) {
+    // Queries lentos > 1s
+    logger.warn(
+      {
+        query: e.query,
+        duration: e.duration,
+        params: e.params,
+      },
+      "Slow query detected"
+    );
   }
-})
+});
 ```
 
 **Áreas a Revisar:**
+
 1. `quotationService.ts` (líneas 957)
 2. `orderService.ts`
 3. `paymentService.ts`
@@ -736,10 +793,12 @@ prisma.$on('query', (e) => {
 ### 13. Actualizar Node.js en CI/CD
 
 **Estado Actual:**
+
 - ⚠️ Node.js 18.x en GitHub Actions
 - ✅ Node.js 18+ en package.json
 
 **Recomendación:**
+
 ```yaml
 # .github/workflows/ci-cd.yml
 jobs:
@@ -751,6 +810,7 @@ jobs:
 ```
 
 **Beneficios:**
+
 - Mejor performance
 - Nuevas features de JavaScript
 - Soporte extendido (LTS hasta 2026)
@@ -764,11 +824,13 @@ jobs:
 ### 14. Internationalization (i18n)
 
 **Implementar next-intl:**
+
 ```bash
 npm install next-intl
 ```
 
 **Soporte para:**
+
 - Español (es)
 - Inglés (en)
 - Portugués (pt) - Para expansión a Brasil
@@ -780,9 +842,11 @@ npm install next-intl
 ### 15. Dark Mode
 
 **Estado Actual:**
+
 - ⚠️ `next-themes` instalado pero no implementado
 
 **Implementación:**
+
 ```typescript
 // src/providers/theme-provider.tsx
 import { ThemeProvider } from 'next-themes'
@@ -797,6 +861,7 @@ export function Providers({ children }) {
 ```
 
 **Actualizar Tailwind:**
+
 ```css
 /* globals.css */
 :root {
@@ -817,11 +882,13 @@ export function Providers({ children }) {
 ### 16. Optimización de Bundle Size
 
 **Análisis Actual:**
+
 ```bash
 npm run analyze:bundle
 ```
 
 **Acciones:**
+
 - Implementar dynamic imports para componentes pesados
 - Tree-shaking de librerías no usadas
 - Lazy loading de rutas
@@ -836,12 +903,14 @@ npm run analyze:bundle
 ### 17. Progressive Web App (PWA)
 
 **Características:**
+
 - Instalable en dispositivos móviles
 - Funciona offline (Service Worker)
 - Push notifications
 - Caché de assets
 
 **Implementación con next-pwa:**
+
 ```bash
 npm install next-pwa
 ```
@@ -853,6 +922,7 @@ npm install next-pwa
 ### 18. Feature Flags
 
 **Sistema de Feature Toggles:**
+
 ```typescript
 // src/lib/feature-flags.ts
 export const features = {
@@ -876,6 +946,7 @@ export const features = {
 ### Antes de Lanzar a Producción:
 
 #### Seguridad
+
 - [ ] Rotar TODAS las credenciales (.env → Vercel Environment Variables)
 - [ ] Eliminar `unsafe-inline` de CSP
 - [ ] Configurar CORS restrictivo
@@ -884,6 +955,7 @@ export const features = {
 - [ ] Penetration testing básico
 
 #### Performance
+
 - [ ] Lighthouse score > 90 en todas las páginas principales
 - [ ] Core Web Vitals en verde
 - [ ] Bundle size optimizado
@@ -891,12 +963,14 @@ export const features = {
 - [ ] Lazy loading implementado
 
 #### Testing
+
 - [ ] Cobertura de tests > 50%
 - [ ] Tests E2E para flujos críticos
 - [ ] Load testing (k6/Artillery)
 - [ ] Tests de regresión pasando
 
 #### Monitoring
+
 - [ ] Sentry configurado y testeado
 - [ ] Uptime monitoring (UptimeRobot/Pingdom)
 - [ ] Error alerts configuradas
@@ -904,6 +978,7 @@ export const features = {
 - [ ] Logs estructurados implementados
 
 #### Infraestructura
+
 - [ ] Redis para rate limiting
 - [ ] Backup automático de base de datos
 - [ ] Plan de recuperación ante desastres
@@ -911,6 +986,7 @@ export const features = {
 - [ ] SSL/TLS certificado válido
 
 #### Legal y Compliance
+
 - [ ] Política de privacidad actualizada
 - [ ] Términos de servicio actualizados
 - [ ] GDPR compliance verificado
@@ -918,6 +994,7 @@ export const features = {
 - [ ] Data retention policy documentada
 
 #### Documentación
+
 - [ ] README actualizado
 - [ ] API documentation completa
 - [ ] Deployment guide
@@ -929,33 +1006,43 @@ export const features = {
 ## 🎯 ROADMAP RECOMENDADO
 
 ### Mes 1: Fundamentos
+
 **Semana 1-2:**
+
 - ✅ Tests de API endpoints críticos (auth, payments, quotations)
 - ✅ Pre-commit hooks con Husky
 
 **Semana 3-4:**
+
 - ✅ React Query implementado
 - ✅ Password policy reforzada
 
 ### Mes 2: Estabilidad
+
 **Semana 5-6:**
+
 - ✅ Redis rate limiting
 - ✅ Logging estructurado (Pino)
 
 **Semana 7-8:**
+
 - ✅ Sentry error monitoring
 - ✅ CSP production-ready
 
 ### Mes 3: Calidad
+
 **Semana 9-10:**
+
 - ✅ Tests de integración E2E
 - ✅ API documentation (OpenAPI)
 
 **Semana 11-12:**
+
 - ✅ Performance monitoring
 - ✅ Database query optimization
 
 ### Mes 4+: Mejoras Avanzadas
+
 - ✅ Internationalization (i18n)
 - ✅ Dark mode
 - ✅ PWA capabilities
@@ -967,24 +1054,24 @@ export const features = {
 
 ### Objetivos Cuantificables:
 
-| Métrica | Actual | Objetivo | Plazo |
-|---------|--------|----------|-------|
-| Test Coverage | ~10% | 50%+ | 1 mes |
-| Lighthouse Score | ? | 90+ | 2 meses |
-| API Response Time | ? | <500ms | 2 meses |
-| Error Rate | ? | <1% | 3 meses |
-| Uptime | ? | 99.9% | 3 meses |
+| Métrica           | Actual | Objetivo | Plazo   |
+| ----------------- | ------ | -------- | ------- |
+| Test Coverage     | ~10%   | 50%+     | 1 mes   |
+| Lighthouse Score  | ?      | 90+      | 2 meses |
+| API Response Time | ?      | <500ms   | 2 meses |
+| Error Rate        | ?      | <1%      | 3 meses |
+| Uptime            | ?      | 99.9%    | 3 meses |
 
 ---
 
 ## 💰 ESTIMACIÓN DE ESFUERZO TOTAL
 
-| Prioridad | Tareas | Horas Estimadas |
-|-----------|--------|-----------------|
-| 🔴 Crítica | 3 tareas | 50-80h |
-| 🟡 Alta | 5 tareas | 82-108h |
-| 🟢 Media | 5 tareas | 118-172h |
-| 🔵 Nice to Have | 5 tareas | 126-178h |
+| Prioridad       | Tareas   | Horas Estimadas |
+| --------------- | -------- | --------------- |
+| 🔴 Crítica      | 3 tareas | 50-80h          |
+| 🟡 Alta         | 5 tareas | 82-108h         |
+| 🟢 Media        | 5 tareas | 118-172h        |
+| 🔵 Nice to Have | 5 tareas | 126-178h        |
 
 **Total Estimado:** 376-538 horas (9-13 semanas a tiempo completo)
 
@@ -993,11 +1080,13 @@ export const features = {
 ## 🔒 NOTA SOBRE CREDENCIALES EN DESARROLLO
 
 **Estado Actual:**
+
 - Credenciales en archivos `.env` para facilitar desarrollo
 - `.gitignore` protege archivos sensibles
 - Equipo pequeño en fase de desarrollo
 
 **Plan para Producción:**
+
 1. **Antes del lanzamiento:**
    - Rotar TODAS las credenciales (base de datos, API keys, secrets)
    - Migrar a Vercel Environment Variables
@@ -1022,12 +1111,14 @@ export const features = {
 ## 📞 CONTACTO Y SOPORTE
 
 **Para implementación de estas mejoras:**
+
 - Priorizar según roadmap
 - Crear issues en GitHub por cada tarea
 - Asignar responsables y deadlines
 - Review semanal de progreso
 
 **Documentación de referencia:**
+
 - [Next.js Best Practices](https://nextjs.org/docs)
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 - [Web.dev Performance](https://web.dev/performance/)

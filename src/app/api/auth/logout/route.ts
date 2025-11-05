@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { withAuth } from '@/middleware/auth';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { PrismaClient } from '@prisma/client';
+import { NextRequest, NextResponse } from "next/server";
+import { withAuth } from "@/middleware/auth";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
@@ -50,30 +50,31 @@ export async function POST(request: NextRequest) {
     }
 
     // Limpiar cookie HttpOnly
-    const isProduction = process.env.NODE_ENV === 'production';
+    const isProduction = process.env.NODE_ENV === "production";
     const cookieOptions = [
       `accessToken=`,
       `Path=/`,
       `Max-Age=0`, // Expirar inmediatamente
       `HttpOnly`,
       `SameSite=Strict`,
-      isProduction ? `Secure` : '',
-    ].filter(Boolean).join('; ');
+      isProduction ? `Secure` : "",
+    ]
+      .filter(Boolean)
+      .join("; ");
 
     const response = NextResponse.json({
       success: true,
-      message: 'Sesión cerrada exitosamente'
+      message: "Sesión cerrada exitosamente",
     });
 
     // Establecer cookie vacía para limpiarla
-    response.headers.set('Set-Cookie', cookieOptions);
+    response.headers.set("Set-Cookie", cookieOptions);
 
     return response;
-
   } catch (error) {
-    console.error('Error en POST /api/auth/logout:', error);
+    console.error("Error en POST /api/auth/logout:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

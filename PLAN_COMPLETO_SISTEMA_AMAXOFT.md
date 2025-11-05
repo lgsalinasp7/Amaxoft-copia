@@ -1,4 +1,5 @@
 # 📋 PLAN COMPLETO DEL SISTEMA AMAXOFT
+
 ## Análisis Profundo de Roles, Vistas y Flujos de Negocio
 
 **Versión:** 2.0 - Actualizado con Sistema de Asignación de Asesores  
@@ -10,12 +11,14 @@
 ## 📌 **RESUMEN EJECUTIVO**
 
 ### **✅ Confirmaciones del Cliente:**
+
 1. **Asignación de Asesores:** Sistema híbrido (self-service + manual)
 2. **Tiempo de Aprobación:** Máximo 24 horas desde asignación
 3. **PIN de Autorización:** 3 intentos máximo, expiración en 15 minutos
 4. **Mercado Pago:** Solo pagos únicos (NO suscripciones recurrentes)
 
 ### **🎯 Características Clave:**
+
 - ✅ Landing page con avatar autenticado
 - ✅ Registro completo en nueva página (NO modal)
 - ✅ Sistema de "Tomar Cotización" para asesores
@@ -29,6 +32,7 @@
 ## 🎯 **VISIÓN GENERAL DEL SISTEMA**
 
 Amaxoft es un **sistema de comercio electrónico especializado** para la venta de software empresarial con modelo de suscripción por membresías, que incluye:
+
 - 🛒 Gestión de cotizaciones pre-pago
 - 👨‍💼 Sistema de asignación de asesores (híbrido)
 - ⏰ Control de tiempo de aprobación (24 horas)
@@ -42,6 +46,7 @@ Amaxoft es un **sistema de comercio electrónico especializado** para la venta d
 ## 🏗️ **ARQUITECTURA DEL SISTEMA**
 
 ### **Componentes Principales:**
+
 ```
 LANDING PAGE (Pública)
 ├── Catálogo de Productos/Membresías
@@ -65,6 +70,7 @@ DASHBOARD (Protegido)
 ### **📍 FASE 1: DESCUBRIMIENTO Y COTIZACIÓN (Landing Page)**
 
 #### **Paso 1: Usuario Nuevo en Landing Page**
+
 ```
 Usuario → Landing Page
 ├── Explora catálogo de productos
@@ -74,6 +80,7 @@ Usuario → Landing Page
 ```
 
 #### **Paso 2: Registro Completo (Nueva Página)**
+
 - **Formulario:** COMPLETO (no modal rápido)
 - **Datos Persona Natural:**
   - Nombre completo
@@ -83,7 +90,6 @@ Usuario → Landing Page
   - Teléfono
   - Contraseña
   - Dirección
-  
 - **Datos Persona Jurídica:**
   - Razón social (companyName)
   - NIT
@@ -95,6 +101,7 @@ Usuario → Landing Page
   - Documentos legales (RUT, Cámara de Comercio)
 
 #### **Paso 3: Generación Automática de Cotización**
+
 - Sistema genera cotización automáticamente
 - **Estado inicial:** `ABIERTA`
 - Se asigna ID único (consecutivo)
@@ -102,6 +109,7 @@ Usuario → Landing Page
 - **Usuario NO puede modificar**
 
 #### **Paso 4: Usuario Regresa a Landing Page**
+
 - **Avatar aparece en header** con iniciales del nombre
 - **Estado:** Autenticado pero NO aprobado
 - **Acceso limitado:**
@@ -117,6 +125,7 @@ Usuario → Landing Page
 #### **Paso 5: Asignación de Asesor**
 
 **🔹 Método A: Asesor Toma la Cotización (Self-Service)**
+
 ```
 Asesor ingresa a "Cotizaciones Disponibles"
 ├── Ve listado de clientes sin asesor asignado
@@ -133,6 +142,7 @@ Asesor ingresa a "Cotizaciones Disponibles"
 ```
 
 **🔹 Método B: Admin Asigna Manualmente**
+
 ```
 Admin ingresa a "Gestión de Clientes"
 ├── Ve cliente sin asesor asignado
@@ -148,24 +158,28 @@ Admin ingresa a "Gestión de Clientes"
 ```
 
 **⏰ Regla de Tiempo:**
+
 - Cotización permanece **SIN ASIGNAR** hasta que un asesor la tome o admin la asigne
 - Una vez asignada, el asesor tiene **24 HORAS** para aprobarla
 - Si pasan 24h sin aprobación → Estado: `EXPIRADA`
 - Cotización expirada requiere **intervención del administrador**
 
 #### **Paso 6: Notificación y Revisión**
+
 - Asesor recibe notificación por email/in-app
 - Asesor revisa cotización en su panel
 - Puede contactar al cliente (email/teléfono/WhatsApp)
 - Temporizador de 24h inicia al momento de la asignación
 
 #### **Paso 7: Acciones del Asesor (dentro de 24h)**
+
 - **Opción A:** Aprobar cotización → Estado: `POR_AUTORIZAR`
 - **Opción B:** Modificar cotización → Sistema crea nueva versión
 - **Opción C:** Rechazar/Eliminar → Estado: `DESESTIMADA` (con motivo)
 - **Opción D:** No hace nada → Estado: `EXPIRADA` (después de 24h)
 
 #### **Paso 8: Asesor Aprueba Usuario Y Cotización**
+
 - **Aprueba acceso al dashboard**
 - **Aprueba la cotización**
 - Usuario recibe notificación por email
@@ -178,6 +192,7 @@ Admin ingresa a "Gestión de Clientes"
 ### **📍 FASE 3: AUTORIZACIÓN DEL CLIENTE**
 
 #### **Paso 8: Cliente Autoriza Cotización**
+
 - Cliente ingresa a "Pago en Línea" desde landing page
 - Ve resumen de su cotización
 - Hace clic en "Autorizar"
@@ -185,6 +200,7 @@ Admin ingresa a "Gestión de Clientes"
 #### **Paso 9: Validación con PIN**
 
 **🔐 Generación y Envío del PIN:**
+
 ```
 Sistema genera PIN único de 6 dígitos
 ├── Se almacena en BD con:
@@ -204,6 +220,7 @@ Sistema genera PIN único de 6 dígitos
 ```
 
 **🔢 Validación del PIN:**
+
 ```
 Cliente ingresa PIN
 ├── Sistema valida:
@@ -223,6 +240,7 @@ Cliente ingresa PIN
 ```
 
 **⚙️ Reglas del Sistema de PIN:**
+
 - ⏰ **Expiración:** 15 minutos desde el envío
 - 🔢 **Intentos máximos:** 3 intentos
 - 🔐 **Bloqueo:** Después de 3 intentos fallidos
@@ -234,6 +252,7 @@ Cliente ingresa PIN
 ### **📍 FASE 4: PROCESO DE PAGO**
 
 #### **Paso 10: Checkout con Mercado Pago**
+
 - Cliente ve resumen final de la cotización
 - Hace clic en "Pagar"
 - Redirige a Mercado Pago
@@ -242,6 +261,7 @@ Cliente ingresa PIN
   - **B) Pago externo** (transferencia/consignación)
 
 #### **Paso 11A: Pago en Línea Exitoso**
+
 - Mercado Pago confirma pago
 - **Estado cotización:** `PAGADA`
 - Sistema genera recibo de pago
@@ -249,6 +269,7 @@ Cliente ingresa PIN
 - Notifica al cliente: "Factura electrónica en 24h"
 
 #### **Paso 11B: Pago Externo**
+
 - Cliente sube comprobante (PDF/imagen)
 - **Estado cotización:** `PENDIENTE_VERIFICACION`
 - Contabilidad verifica comprobante
@@ -260,6 +281,7 @@ Cliente ingresa PIN
 ### **📍 FASE 5: DOCUMENTACIÓN Y PROYECTO**
 
 #### **Paso 12: Carga de Documentos Legales**
+
 - **Estado cotización:** `DOCUMENTACION`
 - Sistema solicita documentos:
   - RUT
@@ -268,12 +290,14 @@ Cliente ingresa PIN
   - Contrato firmado
 
 #### **Paso 13: Validación de Documentos**
+
 - Gestión Comercial revisa documentos
 - Si son válidos → **Estado:** `VALIDACION`
 - Si son inválidos → notifica al cliente
 - **Estado final:** `GENERACION_PROYECTO`
 
 #### **Paso 14: Generación Automática de Proyecto**
+
 - Sistema crea "Proyecto" automáticamente
 - Asigna Gestor de Proyecto
 - Notifica al asesor responsable
@@ -343,6 +367,7 @@ PENDIENTE_VERIFICACION
 ```
 
 **🔄 Diagrama de Transiciones:**
+
 ```
                     ┌──────────┐
                     │  ABIERTA │
@@ -384,6 +409,7 @@ GENERACION_PROYECTO
 ### **🌐 VISTA: LANDING PAGE (Pública + Autenticada)**
 
 #### **A) Usuario NO Autenticado:**
+
 ```
 Header:
 ├── Logo Amaxoft
@@ -399,6 +425,7 @@ Contenido:
 ```
 
 #### **B) Usuario Autenticado (NO Aprobado):**
+
 ```
 Header:
 ├── Logo Amaxoft
@@ -423,11 +450,12 @@ Sección "Pago en Línea":
 ```
 
 #### **C) Usuario Autenticado Y Aprobado:**
+
 ```
 Header:
 ├── Logo Amaxoft
 ├── Menú: Inicio | Productos | Membresías | Nosotros | Contacto
-├── Menú: "Pago en Línea" 
+├── Menú: "Pago en Línea"
 ├── [NUEVO] Botón: "Ir al Dashboard" 🆕
 └── Avatar con iniciales (dropdown)
     ├── Mi Perfil
@@ -441,6 +469,7 @@ Header:
 ### **👤 ROL: USST, USPR, USPL (Clientes)**
 
 #### **Dashboard Personal:**
+
 ```
 Header:
 ├── Logo + Búsqueda
@@ -469,6 +498,7 @@ Dashboard (Vista Principal):
 ```
 
 #### **Mis Cotizaciones (Vista):**
+
 ```
 Tabla de Cotizaciones:
 ├── Filtros: Estado, Fecha, Membresía
@@ -488,6 +518,7 @@ Tabla de Cotizaciones:
 ```
 
 #### **Mis Pagos (Vista):**
+
 ```
 Lista de CxC (Cuentas por Cobrar):
 ├── Filtros: Estado, Mes, Año
@@ -512,6 +543,7 @@ Modal "Pago Externo":
 ```
 
 #### **Mis Proyectos (Vista):**
+
 ```
 Lista de Proyectos:
 ├── Filtros: Estado, Fecha Inicio
@@ -537,6 +569,7 @@ Lista de Proyectos:
 ### **👨‍💼 ROL: ASIN, ASEX (Asesores)**
 
 #### **Dashboard de Asesor:**
+
 ```
 Header: (igual que clientes)
 
@@ -567,6 +600,7 @@ Dashboard (Vista Principal):
 ```
 
 #### **Mis Clientes (Vista):**
+
 ```
 Tabla de Clientes:
 ├── Filtros: Estado, Membresía, Región
@@ -589,6 +623,7 @@ Tabla de Clientes:
 #### **Cotizaciones (Vista con Tabs):**
 
 **Tab 1: Cotizaciones Disponibles 🆕**
+
 ```
 Panel de Cotizaciones SIN ASIGNAR:
 ├── Alert: "Hay X cotizaciones esperando ser asignadas"
@@ -618,6 +653,7 @@ Modal "Tomar Cotización":
 ```
 
 **Tab 2: Mis Cotizaciones Asignadas**
+
 ```
 Tabla de Cotizaciones ASIGNADAS AL ASESOR:
 ├── Filtros: Estado, Cliente, Fecha
@@ -666,6 +702,7 @@ Modal "Modificar Cotización":
 ```
 
 **Tab 3: Cotizaciones Expiradas ⚠️**
+
 ```
 Listado de cotizaciones que superaron 24h:
 ├── Solo lectura (el asesor no puede actuar)
@@ -680,6 +717,7 @@ Listado de cotizaciones que superaron 24h:
 ```
 
 #### **Comisiones (Vista):**
+
 ```
 Panel de Comisiones:
 ├── Resumen del Mes:
@@ -704,6 +742,7 @@ Panel de Comisiones:
 ### **⚙️ ROL: ADM1, ADM2 (Administradores)**
 
 #### **Dashboard Administrativo:**
+
 ```
 Header: (igual que anteriores)
 
@@ -747,6 +786,7 @@ Dashboard (Vista Principal):
 ```
 
 #### **Gestión de Usuarios (Vista):**
+
 ```
 Tabla de Usuarios:
 ├── Filtros: Rol, Estado, Membresía, Fecha Registro
@@ -779,6 +819,7 @@ Modal "Aprobar Usuario":
 #### **Gestión de Cotizaciones (Vista con Tabs):**
 
 **Tab 1: Sin Asignar 🆕**
+
 ```
 Panel de Cotizaciones SIN ASESOR:
 ├── Alert crítico: "X cotizaciones esperan ser asignadas"
@@ -815,6 +856,7 @@ Modal "Asignar Asesor":
 ```
 
 **Tab 2: Expiradas ⚠️ 🆕**
+
 ```
 Panel de Cotizaciones EXPIRADAS (>24h sin aprobar):
 ├── Alert: "X cotizaciones requieren tu intervención"
@@ -853,6 +895,7 @@ Modal "Resolver Cotización Expirada":
 ```
 
 **Tab 3: Todas las Cotizaciones**
+
 ```
 Tabla de Cotizaciones (TODAS):
 ├── Filtros: Estado, Cliente, Asesor, Fecha, Membresía
@@ -887,6 +930,7 @@ Tabla de Cotizaciones (TODAS):
 ```
 
 #### **Gestión de Pagos (Vista):**
+
 ```
 Panel de Pagos:
 ├── Tabs:
@@ -918,6 +962,7 @@ Modal "Verificar Pago Externo":
 ```
 
 #### **Gestión de Proyectos (Vista):**
+
 ```
 Panel de Proyectos:
 ├── Filtros: Estado, Cliente, Asesor, Software
@@ -957,6 +1002,7 @@ Detalle de Proyecto:
 ```
 
 #### **Gestión de Asesores (Vista):**
+
 ```
 Tabla de Asesores:
 ├── Filtros: Tipo (ASIN/ASEX), Estado, Región
@@ -989,6 +1035,7 @@ Panel de Métricas por Asesor:
 ```
 
 #### **Productos y Membresías (Vista - Solo ADM2):**
+
 ```
 Panel de Productos:
 ├── Tabs:
@@ -1023,6 +1070,7 @@ Formulario de Producto:
 ```
 
 #### **Códigos de Descuento (Vista - Solo ADM2):**
+
 ```
 Tabla de Códigos:
 ├── Filtros: Estado, Tipo, Fecha Validez
@@ -1057,6 +1105,7 @@ Modal "Crear Código":
 ```
 
 #### **Reportes y Estadísticas (Vista):**
+
 ```
 Panel de Reportes:
 ├── Reportes Predefinidos:
@@ -1081,6 +1130,7 @@ Panel de Reportes:
 ### **👑 ROL: CEO1, CEO2, CEO3, CEOM (Dirección)**
 
 #### **Dashboard Ejecutivo:**
+
 ```
 Header: (igual que anteriores)
 
@@ -1122,6 +1172,7 @@ Dashboard (Vista Principal):
 ```
 
 #### **Autorizaciones Especiales (Vista):**
+
 ```
 Panel de Autorizaciones:
 ├── Tabs:
@@ -1157,77 +1208,78 @@ Modal "Aprobar Cambio de Membresía":
 
 ## 🔐 **MATRIZ DE PERMISOS DETALLADA**
 
-| Funcionalidad | USST | USPR | USPL | ASIN | ASEX | ADM1 | ADM2 | CEO |
-|---------------|------|------|------|------|------|------|------|-----|
-| **LANDING PAGE** |
-| Ver Landing Page | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Cotizar (crear cotización) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Ver "Pago en Línea" | ✅* | ✅* | ✅* | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **COTIZACIONES** |
-| Ver sus cotizaciones | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Crear cotización | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Modificar su cotización | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Autorizar su cotización | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Ver todas las cotizaciones | ❌ | ❌ | ❌ | ✅** | ✅** | ✅ | ✅ | ✅ |
-| Aprobar cotizaciones | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Modificar cotizaciones | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Eliminar cotizaciones | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Abrir/Cerrar cotizaciones | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
-| **PAGOS** |
-| Ver sus pagos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Pagar en línea | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Pago externo (comprobante) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Ver todos los pagos | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| Verificar comprobantes | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| Generar CxC mensuales | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| **PROYECTOS** |
-| Ver sus proyectos | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Ver todos los proyectos | ❌ | ❌ | ❌ | ✅** | ✅** | ✅ | ✅ | ✅ |
-| Crear proyectos | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| Asignar gestores | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| Cerrar proyectos | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| **USUARIOS** |
-| Ver su perfil | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Editar su perfil | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Ver todos los usuarios | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| Aprobar usuarios nuevos | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Cambiar rol de usuarios | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
-| Activar/Desactivar usuarios | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| **ASESORES** |
-| Ver asesores | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| Crear asesores | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| Asignar clientes a asesores | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| Ver comisiones | ❌ | ❌ | ❌ | ✅*** | ✅*** | ✅ | ✅ | ✅ |
-| **PRODUCTOS Y MEMBRESÍAS** |
-| Ver catálogo | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Crear/Editar productos | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
-| Activar/Desactivar productos | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
-| Crear/Editar membresías | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
-| **DESCUENTOS** |
-| Aplicar código de descuento | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Ver códigos de descuento | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| Crear códigos de descuento | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
-| Autorizar códigos de descuento | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| **AUTORIZACIONES ESPECIALES** |
-| Solicitar cambio de membresía | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Autorizar cambio de membresía | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
-| Abrir cotizaciones cerradas | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
-| **REPORTES** |
-| Ver reportes personales | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Ver reportes operativos | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| Ver reportes ejecutivos | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| Exportar reportes | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **CONFIGURACIÓN** |
-| Configurar su perfil | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Configurar notificaciones | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Configurar sistema | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
+| Funcionalidad                  | USST | USPR | USPL | ASIN     | ASEX     | ADM1 | ADM2 | CEO |
+| ------------------------------ | ---- | ---- | ---- | -------- | -------- | ---- | ---- | --- |
+| **LANDING PAGE**               |
+| Ver Landing Page               | ✅   | ✅   | ✅   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Cotizar (crear cotización)     | ✅   | ✅   | ✅   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Ver "Pago en Línea"            | ✅\* | ✅\* | ✅\* | ✅       | ✅       | ✅   | ✅   | ✅  |
+| **COTIZACIONES**               |
+| Ver sus cotizaciones           | ✅   | ✅   | ✅   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Crear cotización               | ✅   | ✅   | ✅   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Modificar su cotización        | ❌   | ❌   | ❌   | ❌       | ❌       | ❌   | ❌   | ❌  |
+| Autorizar su cotización        | ✅   | ✅   | ✅   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Ver todas las cotizaciones     | ❌   | ❌   | ❌   | ✅\*\*   | ✅\*\*   | ✅   | ✅   | ✅  |
+| Aprobar cotizaciones           | ❌   | ❌   | ❌   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Modificar cotizaciones         | ❌   | ❌   | ❌   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Eliminar cotizaciones          | ❌   | ❌   | ❌   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Abrir/Cerrar cotizaciones      | ❌   | ❌   | ❌   | ❌       | ❌       | ❌   | ✅   | ✅  |
+| **PAGOS**                      |
+| Ver sus pagos                  | ✅   | ✅   | ✅   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Pagar en línea                 | ✅   | ✅   | ✅   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Pago externo (comprobante)     | ✅   | ✅   | ✅   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Ver todos los pagos            | ❌   | ❌   | ❌   | ❌       | ❌       | ✅   | ✅   | ✅  |
+| Verificar comprobantes         | ❌   | ❌   | ❌   | ❌       | ❌       | ✅   | ✅   | ✅  |
+| Generar CxC mensuales          | ❌   | ❌   | ❌   | ❌       | ❌       | ✅   | ✅   | ✅  |
+| **PROYECTOS**                  |
+| Ver sus proyectos              | ✅   | ✅   | ✅   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Ver todos los proyectos        | ❌   | ❌   | ❌   | ✅\*\*   | ✅\*\*   | ✅   | ✅   | ✅  |
+| Crear proyectos                | ❌   | ❌   | ❌   | ❌       | ❌       | ✅   | ✅   | ✅  |
+| Asignar gestores               | ❌   | ❌   | ❌   | ❌       | ❌       | ✅   | ✅   | ✅  |
+| Cerrar proyectos               | ❌   | ❌   | ❌   | ❌       | ❌       | ✅   | ✅   | ✅  |
+| **USUARIOS**                   |
+| Ver su perfil                  | ✅   | ✅   | ✅   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Editar su perfil               | ✅   | ✅   | ✅   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Ver todos los usuarios         | ❌   | ❌   | ❌   | ❌       | ❌       | ✅   | ✅   | ✅  |
+| Aprobar usuarios nuevos        | ❌   | ❌   | ❌   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Cambiar rol de usuarios        | ❌   | ❌   | ❌   | ❌       | ❌       | ❌   | ✅   | ✅  |
+| Activar/Desactivar usuarios    | ❌   | ❌   | ❌   | ❌       | ❌       | ✅   | ✅   | ✅  |
+| **ASESORES**                   |
+| Ver asesores                   | ❌   | ❌   | ❌   | ❌       | ❌       | ✅   | ✅   | ✅  |
+| Crear asesores                 | ❌   | ❌   | ❌   | ❌       | ❌       | ✅   | ✅   | ✅  |
+| Asignar clientes a asesores    | ❌   | ❌   | ❌   | ❌       | ❌       | ✅   | ✅   | ✅  |
+| Ver comisiones                 | ❌   | ❌   | ❌   | ✅\*\*\* | ✅\*\*\* | ✅   | ✅   | ✅  |
+| **PRODUCTOS Y MEMBRESÍAS**     |
+| Ver catálogo                   | ✅   | ✅   | ✅   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Crear/Editar productos         | ❌   | ❌   | ❌   | ❌       | ❌       | ❌   | ✅   | ✅  |
+| Activar/Desactivar productos   | ❌   | ❌   | ❌   | ❌       | ❌       | ❌   | ✅   | ✅  |
+| Crear/Editar membresías        | ❌   | ❌   | ❌   | ❌       | ❌       | ❌   | ✅   | ✅  |
+| **DESCUENTOS**                 |
+| Aplicar código de descuento    | ✅   | ✅   | ✅   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Ver códigos de descuento       | ❌   | ❌   | ❌   | ❌       | ❌       | ✅   | ✅   | ✅  |
+| Crear códigos de descuento     | ❌   | ❌   | ❌   | ❌       | ❌       | ❌   | ✅   | ✅  |
+| Autorizar códigos de descuento | ❌   | ❌   | ❌   | ❌       | ❌       | ❌   | ❌   | ✅  |
+| **AUTORIZACIONES ESPECIALES**  |
+| Solicitar cambio de membresía  | ✅   | ✅   | ✅   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Autorizar cambio de membresía  | ❌   | ❌   | ❌   | ❌       | ❌       | ❌   | ✅   | ✅  |
+| Abrir cotizaciones cerradas    | ❌   | ❌   | ❌   | ❌       | ❌       | ❌   | ✅   | ✅  |
+| **REPORTES**                   |
+| Ver reportes personales        | ✅   | ✅   | ✅   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Ver reportes operativos        | ❌   | ❌   | ❌   | ❌       | ❌       | ✅   | ✅   | ✅  |
+| Ver reportes ejecutivos        | ❌   | ❌   | ❌   | ❌       | ❌       | ❌   | ❌   | ✅  |
+| Exportar reportes              | ❌   | ❌   | ❌   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| **CONFIGURACIÓN**              |
+| Configurar su perfil           | ✅   | ✅   | ✅   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Configurar notificaciones      | ✅   | ✅   | ✅   | ✅       | ✅       | ✅   | ✅   | ✅  |
+| Configurar sistema             | ❌   | ❌   | ❌   | ❌       | ❌       | ❌   | ✅   | ✅  |
 
 **Leyenda:**
+
 - ✅ = Tiene permiso completo
 - ❌ = No tiene permiso
-- ✅* = Solo si está autenticado
-- ✅** = Solo clientes/proyectos asignados
-- ✅*** = Solo sus propias comisiones
+- ✅\* = Solo si está autenticado
+- ✅\*\* = Solo clientes/proyectos asignados
+- ✅\*\*\* = Solo sus propias comisiones
 
 ---
 
@@ -1238,6 +1290,7 @@ Modal "Aprobar Cambio de Membresía":
 #### **Si el usuario cierra el navegador durante el proceso:**
 
 **Escenario 1: Durante el Registro**
+
 ```
 - Si NO completó el registro → datos se pierden
 - Si SÍ completó el registro → usuario creado pero cotización sin finalizar
@@ -1245,6 +1298,7 @@ Modal "Aprobar Cambio de Membresía":
 ```
 
 **Escenario 2: Durante la Cotización**
+
 ```
 - Usuario autenticado → cotización se guarda automáticamente
 - Estado: "ABIERTA" o "BORRADOR"
@@ -1252,6 +1306,7 @@ Modal "Aprobar Cambio de Membresía":
 ```
 
 **Escenario 3: Durante el Pago**
+
 ```
 - Si cierra antes de confirmar → Estado: "AUTORIZADA"
 - Puede reintentar el pago desde "Pago en Línea"
@@ -1259,6 +1314,7 @@ Modal "Aprobar Cambio de Membresía":
 ```
 
 ### **Recomendaciones de Implementación:**
+
 1. **Auto-guardado cada 30 segundos** en cotizaciones
 2. **LocalStorage temporal** para datos de formulario
 3. **Webhooks de Mercado Pago** para actualización asíncrona
@@ -1269,6 +1325,7 @@ Modal "Aprobar Cambio de Membresía":
 ## 🔔 **SISTEMA DE NOTIFICACIONES**
 
 ### **Canales de Notificación:**
+
 - 📧 **Email** (principal)
 - 📱 **WhatsApp** (opcional, futuro)
 - 🔔 **In-app** (notificaciones en dashboard)
@@ -1276,6 +1333,7 @@ Modal "Aprobar Cambio de Membresía":
 ### **Eventos que Generan Notificaciones:**
 
 #### **Para Clientes:**
+
 1. **Registro exitoso** → Email de bienvenida
 2. **Cotización generada** → Email con PDF
 3. **Cotización aprobada por asesor** → Email + notificación
@@ -1289,6 +1347,7 @@ Modal "Aprobar Cambio de Membresía":
 11. **Pago vencido** → Email de alerta
 
 #### **Para Asesores:**
+
 1. **Nueva cotización asignada** → Email + notificación
 2. **Cliente autoriza cotización** → Email + notificación
 3. **Pago recibido** → Email + notificación
@@ -1296,6 +1355,7 @@ Modal "Aprobar Cambio de Membresía":
 5. **Proyecto asignado** → Email con detalles
 
 #### **Para Administradores:**
+
 1. **Nuevo usuario registrado** → Notificación
 2. **Nueva cotización** → Email al área Comercial
 3. **Comprobante de pago externo** → Notificación a Contabilidad
@@ -1304,6 +1364,7 @@ Modal "Aprobar Cambio de Membresía":
 6. **Solicitud de autorización** → Notificación a ADM2/CEO
 
 #### **Para Dirección:**
+
 1. **Solicitud de cambio de membresía** → Notificación
 2. **Solicitud de código de descuento** → Notificación
 3. **Métricas críticas** → Email diario/semanal
@@ -1349,6 +1410,7 @@ Válida por 15 días a partir de la fecha de emisión.
 ```
 
 ### **Reglas de Cálculo:**
+
 1. **Colores:**
    - Descuentos en **rojo** (valor negativo)
    - IVA en **azul** (19%)
@@ -1388,6 +1450,7 @@ Tabla: audit_logs
 ```
 
 ### **Acciones que se Auditan:**
+
 - Creación de usuarios
 - Aprobación de usuarios
 - Cambios de rol
@@ -1408,13 +1471,16 @@ Tabla: audit_logs
 ## 🚀 **PLAN DE IMPLEMENTACIÓN**
 
 ### **FASE 1: FUNDAMENTOS (Semanas 1-2)**
+
 ✅ **Completado:**
+
 - [x] Autenticación (Login/Register)
 - [x] Roles básicos
 - [x] Middleware de autorización
 - [x] Dashboard básico
 
 🔨 **Por hacer:**
+
 - [ ] Finalizar sistema de roles y permisos
 - [ ] Implementar vistas específicas por rol
 - [ ] Sistema de notificaciones básico
@@ -1422,6 +1488,7 @@ Tabla: audit_logs
 ---
 
 ### **FASE 2: COTIZACIONES Y LANDING PAGE (Semanas 3-4)**
+
 - [ ] Refactorizar flujo de cotización en landing page
 - [ ] Formulario de registro completo (nueva página)
 - [ ] Generación automática de cotizaciones
@@ -1436,6 +1503,7 @@ Tabla: audit_logs
 ---
 
 ### **FASE 3: SISTEMA DE PAGOS (Semanas 5-6)**
+
 - [ ] Integración con Mercado Pago
 - [ ] Checkout en landing page
 - [ ] Sistema de pago externo (upload de comprobantes)
@@ -1447,6 +1515,7 @@ Tabla: audit_logs
 ---
 
 ### **FASE 4: AUTORIZACIÓN Y PIN (Semana 7)**
+
 - [ ] Sistema de envío de PIN (email + WhatsApp)
 - [ ] Validación de PIN
 - [ ] Expiración de PIN (tiempo límite)
@@ -1456,6 +1525,7 @@ Tabla: audit_logs
 ---
 
 ### **FASE 5: DOCUMENTACIÓN Y PROYECTOS (Semanas 8-9)**
+
 - [ ] Sistema de carga de documentos legales
 - [ ] Validación de documentos por admin
 - [ ] Generación automática de proyectos
@@ -1467,6 +1537,7 @@ Tabla: audit_logs
 ---
 
 ### **FASE 6: GESTIÓN DE ASESORES (Semana 10)**
+
 - [ ] Módulo de registro de asesores
 - [ ] Asignación de clientes a asesores
 - [ ] Panel de métricas de asesores
@@ -1476,6 +1547,7 @@ Tabla: audit_logs
 ---
 
 ### **FASE 7: ADMINISTRACIÓN AVANZADA (Semanas 11-12)**
+
 - [ ] Gestión de productos y membresías
 - [ ] Códigos de descuento
 - [ ] Autorizaciones especiales (cambio de membresía)
@@ -1486,6 +1558,7 @@ Tabla: audit_logs
 ---
 
 ### **FASE 8: NOTIFICACIONES Y COMUNICACIÓN (Semana 13)**
+
 - [ ] Sistema de notificaciones in-app
 - [ ] Plantillas de email
 - [ ] Integración con WhatsApp (futuro)
@@ -1494,6 +1567,7 @@ Tabla: audit_logs
 ---
 
 ### **FASE 9: FACTURACIÓN ELECTRÓNICA (Semana 14)**
+
 - [ ] Integración con API de DIAN
 - [ ] Generación de factura electrónica
 - [ ] Consecutivos de facturación
@@ -1502,6 +1576,7 @@ Tabla: audit_logs
 ---
 
 ### **FASE 10: TESTING Y AJUSTES (Semanas 15-16)**
+
 - [ ] Testing end-to-end de todos los flujos
 - [ ] Validación de permisos por rol
 - [ ] Pruebas de carga
@@ -1541,18 +1616,21 @@ Tabla: audit_logs
 ## 🎯 **PRÓXIMOS PASOS INMEDIATOS**
 
 ### **1. Validación con el Cliente:**
+
 - [ ] Revisar este documento completo
 - [ ] Confirmar flujos y estados
 - [ ] Aprobar diseño de vistas
 - [ ] Definir prioridades
 
 ### **2. Diseño UI/UX:**
+
 - [ ] Wireframes de cada vista por rol
 - [ ] Prototipo interactivo
 - [ ] Diseño de componentes
 - [ ] Guía de estilos
 
 ### **3. Implementación:**
+
 - [ ] Seguir plan de fases
 - [ ] Testing continuo
 - [ ] Documentación técnica
@@ -1573,6 +1651,7 @@ Tabla: audit_logs
 ## ✅ **CHECKLIST DE VALIDACIÓN**
 
 ### **Funcionalidades Críticas:**
+
 - [ ] Usuario se registra desde landing page (nueva página)
 - [ ] Cotización se genera automáticamente
 - [ ] Asesor aprueba usuario → acceso al dashboard
@@ -1583,12 +1662,14 @@ Tabla: audit_logs
 - [ ] Notificaciones funcionan en todos los puntos
 
 ### **Seguridad:**
+
 - [ ] Permisos por rol funcionan correctamente
 - [ ] Middleware protege rutas sensibles
 - [ ] Logs de auditoría registran acciones críticas
 - [ ] Datos sensibles están encriptados
 
 ### **UX/UI:**
+
 - [ ] Avatar aparece tras registro
 - [ ] Menú "Pago en Línea" solo para autenticados
 - [ ] Estados visuales claros (badges de colores)
@@ -1606,20 +1687,24 @@ Tabla: audit_logs
 ## ✅ **RESPUESTAS CONFIRMADAS DEL CLIENTE**
 
 ### **1. Asignación de Asesores:**
+
 - **Método A:** Asesor **toma la cotización** del listado de clientes
 - **Método B:** Admin **asigna manualmente** un asesor específico
 - Los asesores ven un **listado de clientes con sus cotizaciones y estados**
 
 ### **2. Tiempo de Aprobación:**
+
 - ⏰ **Máximo 24 horas** para que el asesor apruebe una cotización
 - Si no aprueba en 24h → Estado: **EXPIRADA** (requiere acción admin)
 
 ### **3. Sistema de PIN:**
+
 - 🔐 PIN **tiene expiración** (tiempo por definir: ¿15 minutos?)
 - 🔢 **Máximo 3 intentos** de ingreso
 - Si falla 3 veces → Bloqueo temporal, requiere solicitar nuevo PIN
 
 ### **4. Mercado Pago:**
+
 - 💳 Solo para **pagos únicos** (NO suscripciones)
 - Las CxC mensuales se pagan individualmente cada mes
 - No se usa la funcionalidad de suscripciones recurrentes de Mercado Pago
@@ -1629,56 +1714,66 @@ Tabla: audit_logs
 ## ✅ **TODAS LAS CONFIRMACIONES FINALES DEL CLIENTE**
 
 ### **1. Cambio de Plan/Membresía: ✅ SÍ PERMITIDO**
+
 - Cliente puede solicitar cambio de plan/membresía
 - Requiere autorización de ADM1, ADM2 o CEO
 - Ajuste de precio desde el próximo mes (NO prorrateado)
 - Se registra en historial
 
 ### **2. Periodo de Gracia: ❌ NO HAY**
+
 - Pago vencido = Acceso suspendido inmediatamente
 - Sin periodo de gracia
 - Reactivación: Pago + acción manual del admin
 
 ### **3. Múltiples Membresías: ❌ NO PERMITIDO**
+
 - Un cliente = Una membresía activa
 - No puede tener PRO + PLUS simultáneamente
 - Para más servicios → Cambiar a membresía superior
 
 ### **4. Diferencia ADM1/ADM2 y CEOs: ⚖️ MISMOS PERMISOS**
+
 - ADM1 = ADM2 (mismas funciones técnicas)
 - CEO1 = CEO2 = CEO3 = CEOM (mismas funciones técnicas)
 - Diferencia: Jerárquica/organizacional, no técnica
 - CEO = Dueño de la compañía
 
 ### **5. Asesores ASIN vs ASEX: ⚖️ MISMOS PERMISOS**
+
 - **ASIN (Interno):** Empleado directo (salario + comisiones)
 - **ASEX (Externo):** Independiente (solo comisiones)
 - En el sistema: Mismas capacidades y permisos
 - Diferencia: Solo para cálculo de comisiones
 
 ### **6. Reasignación de Asesor: ✅ SÍ PERMITIDO**
+
 - Cliente puede solicitar cambio
 - Admin puede reasignar en cualquier momento
 - Sin límite de reasignaciones
 - Se registra en auditoría
 
 ### **7. Límite de Cotizaciones: ✅ MÁXIMO 3 ACTIVAS**
+
 - Un cliente = Máximo 3 cotizaciones activas
 - Estados "activos": ABIERTA, ASIGNADA, POR_AUTORIZAR, AUTORIZADA
 - Si intenta crear más → Sistema bloquea
 
 ### **8. Notificaciones a Asesores: ✅ SISTEMA COMPLETO**
+
 - Email en tiempo real (nueva cotización)
 - Dashboard in-app con badges
 - Recordatorios: 18h sin asignar, 6h antes de expirar
 
 ### **9. Expiración del PIN: ✅ 15 MINUTOS**
+
 - Tiempo: 15 minutos
 - Intentos: 3 máximo
 - Bloqueo temporal tras 3 intentos
 - Puede solicitar nuevo PIN sin límite
 
 ### **10. Escalamiento tras Expiración: ✅ SISTEMA DE 2 NIVELES**
+
 - **Nivel 1 (24h):** Asesor → si no aprueba → EXPIRADA → Notifica ADM
 - **Nivel 2 (24h):** ADM → si no resuelve → Notifica CEO
 - **Total:** 48 horas máximo sin resolución
@@ -1689,4 +1784,3 @@ Tabla: audit_logs
 **¡Este documento es la base completa para el desarrollo del sistema Amaxoft!** 🚀
 
 ¿Qué parte quieres que profundice o modifique?
-

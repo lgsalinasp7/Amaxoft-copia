@@ -19,6 +19,7 @@ Un sistema completo de gestión administrativa con tienda en línea y pasarela d
 ## 🛠️ Stack Tecnológico
 
 ### Frontend
+
 - **Next.js 15** - Framework React con App Router
 - **TypeScript** - Tipado estático para mayor seguridad
 - **Tailwind CSS** - Framework CSS utilitario
@@ -26,15 +27,18 @@ Un sistema completo de gestión administrativa con tienda en línea y pasarela d
 - **Framer Motion** - Animaciones fluidas y profesionales
 
 ### Backend & Base de Datos
+
 - **PostgreSQL** - Base de datos relacional robusta
 - **Prisma ORM** - ORM moderno para TypeScript
 - **Supabase** - Backend como servicio para autenticación
 
 ### Estado Global & Validación
+
 - **Zustand** - Estado global ligero y eficiente
 - **Zod** - Validación de esquemas y tipos
 
 ### Testing & Quality
+
 - **Jest** - Framework de testing
 - **Testing Library** - Testing de componentes React
 - **ESLint** - Linting y calidad de código
@@ -93,7 +97,7 @@ src/
 
 ### 1. Prerrequisitos
 
-- Node.js 18+ 
+- Node.js 18+
 - npm o yarn
 - PostgreSQL
 - Cuenta de Supabase
@@ -137,6 +141,7 @@ RESEND_FROM_NAME="Amaxoft"
 ```
 
 **📧 Sistema de Emails:**
+
 - Configurado con Resend para envío automático de emails
 - Emails desde: `noreply@updates.amaxoft.com` (dominio verificado)
 - Tipos de emails: confirmación de cuenta, cotizaciones, PIN, alertas
@@ -192,73 +197,89 @@ npm run lint             # Ejecutar ESLint
 ### Landing Page Completa
 
 #### AmaxoftLandingPage
+
 ```typescript
 import AmaxoftLandingPage from '@/components/landing/AmaxoftLandingPage'
 
 <AmaxoftLandingPage onLoginClick={handleLogin} />
 ```
+
 Componente principal que integra toda la landing page con navegación, carrusel de anuncios, secciones de servicios y membresías.
 
 #### Header
+
 ```typescript
 import Header from '@/components/landing/Header'
 
 <Header onLoginClick={handleLogin} onNavigate={scrollToSection} />
 ```
+
 Header premium con logo animado, navegación responsive, selector de idioma y efectos de scroll.
 
 #### AdvertisementCarousel
+
 ```typescript
 import AdvertisementCarousel from '@/components/landing/AdvertisementCarousel'
 
 <AdvertisementCarousel />
 ```
+
 Carrusel automático con anuncios de productos principales (POS Restaurantes, Contabilidad, Nómina, POS Farmacias, Facturación).
 
 #### MembershipSection
+
 ```typescript
 import MembershipSection from '@/components/landing/MembershipSection'
 
 <MembershipSection />
 ```
+
 Sección de planes de membresía con modal detallado (Standard, Premium, Gold) y especificaciones completas.
 
 #### HeroSection
+
 ```typescript
 import { HeroSection } from '@/components/landing/hero-section'
 
 <HeroSection />
 ```
+
 Sección principal con título, descripción y CTAs.
 
-#### FeaturesSection  
+#### FeaturesSection
+
 ```typescript
 import { FeaturesSection } from '@/components/landing/features-section'
 
-<FeaturesSection 
+<FeaturesSection
   features={customFeatures}
   showCTA={true}
 />
 ```
+
 Muestra características del producto en grid.
 
 #### Navbar
+
 ```typescript
 import { Navbar } from '@/components/landing/navbar'
 
 <Navbar />
 ```
+
 Navegación principal responsive con menú móvil.
 
 ### Características de la Landing Page
 
 #### 🎨 Diseño Premium
+
 - **Gradientes y Efectos Visuales**: Fondos con gradientes complejos y patrones SVG animados
 - **Animaciones Fluidas**: Transiciones suaves con Framer Motion en todos los elementos
 - **Responsive Design**: Adaptación perfecta a todos los dispositivos
 - **Efectos de Scroll**: Animaciones que se activan al hacer scroll
 
 #### 🚀 Funcionalidades Principales
+
 - **Carrusel de Anuncios**: Rotación automática de productos principales
 - **Sección de Servicios Premium**: Implementación Express, Soporte Platinum, Capacitación Elite
 - **Planes de Membresía**: Modal detallado con especificaciones completas
@@ -266,6 +287,7 @@ Navegación principal responsive con menú móvil.
 - **Selector de Idioma**: Soporte para español e inglés
 
 #### 📱 Componentes Interactivos
+
 - **Header Dinámico**: Cambia de apariencia al hacer scroll
 - **Logo Animado**: Hexágono con gradientes y efectos hover
 - **Modales Detallados**: Información completa de planes y servicios
@@ -303,30 +325,35 @@ import { Input } from '@/components/ui/input'
 ### Soluciones Empresariales Principales
 
 #### 🍽️ Sistema POS Restaurantes
+
 - **Control Inteligente de Mesas**: Gestión avanzada de ocupación y rotación
 - **Inventario con IA**: Predicción automática de stock y alertas inteligentes
 - **Analytics Avanzado**: Métricas en tiempo real de ventas y rendimiento
 - **Integración Cloud**: Sincronización automática multi-dispositivo
 
 #### 📊 Contabilidad Empresarial
+
 - **Automatización Total**: Procesamiento automático de transacciones
 - **Cumplimiento Fiscal**: Garantía de cumplimiento con regulaciones locales
 - **Reportes Ejecutivos**: Dashboards personalizados para toma de decisiones
 - **Auditoría Digital**: Trazabilidad completa de todas las operaciones
 
 #### 👥 Sistema de Nómina
+
 - **Cálculo Automático**: Procesamiento automático de salarios y prestaciones
 - **Prestaciones Inteligentes**: Gestión automática de beneficios sociales
 - **Compliance Laboral**: Cumplimiento automático de regulaciones laborales
 - **Portal Empleados**: Acceso directo para consultas y trámites
 
 #### 💊 POS Farmacias
+
 - **Control de Vencimientos**: Alertas automáticas de caducidad
 - **Recetas Digitales**: Gestión electrónica de prescripciones médicas
 - **Trazabilidad Total**: Seguimiento completo del ciclo de vida de medicamentos
 - **Alertas Inteligentes**: Notificaciones automáticas de stock y vencimientos
 
 #### 📄 Facturación Electrónica
+
 - **Certificación SENIAT**: Cumplimiento total con regulaciones venezolanas
 - **Envío Automático**: Distribución automática de facturas electrónicas
 - **Archivo Digital**: Almacenamiento seguro y permanente de documentos
@@ -351,7 +378,9 @@ Order ||--|| Address : ships_to
 ## 💎 Planes de Membresía
 
 ### Plan Standard - $29/mes
+
 **Ideal para Pequeñas Empresas**
+
 - Dashboard intuitivo y fácil de usar
 - Gestión básica de inventario
 - Reportes mensuales automatizados
@@ -362,7 +391,9 @@ Order ||--|| Address : ships_to
 - **Capacitación básica incluida**
 
 ### Plan Premium - $79/mes ⭐ **Más Popular**
+
 **Diseñado para Empresas en Crecimiento**
+
 - Dashboard personalizable con widgets
 - Gestión avanzada de inventario y ventas
 - Reportes en tiempo real con BI
@@ -375,7 +406,9 @@ Order ||--|| Address : ships_to
 - **Soporte prioritario 24/7**
 
 ### Plan Gold - $149/mes
+
 **Solución Enterprise Completa**
+
 - Dashboard enterprise con IA integrada
 - Gestión completa multi-sucursal
 - Analytics predictivos con ML
@@ -398,15 +431,15 @@ Todos los tipos están centralizados en `src/types/index.ts`:
 
 ```typescript
 // Ejemplo de uso
-import type { User, Product, Feature } from '@/types'
+import type { User, Product, Feature } from "@/types";
 
 const user: User = {
-  id: '1',
-  email: 'user@example.com',
-  name: 'Usuario',
-  role: 'USER',
+  id: "1",
+  email: "user@example.com",
+  name: "Usuario",
+  role: "USER",
   // ...
-}
+};
 ```
 
 ### Constantes
@@ -414,27 +447,27 @@ const user: User = {
 Las constantes del proyecto están en `src/constants/index.ts`:
 
 ```typescript
-import { SITE_CONFIG, LANDING_FEATURES } from '@/constants'
+import { SITE_CONFIG, LANDING_FEATURES } from "@/constants";
 
 // Configuración del sitio
-console.log(SITE_CONFIG.name) // "Amaxoft"
+console.log(SITE_CONFIG.name); // "Amaxoft"
 
 // Características para la landing page
-const features = LANDING_FEATURES
+const features = LANDING_FEATURES;
 ```
 
 ### Stores de Estado
 
 ```typescript
 // Auth Store
-import { useAuthStore } from '@/stores/auth-store'
+import { useAuthStore } from "@/stores/auth-store";
 
-const { user, login, logout } = useAuthStore()
+const { user, login, logout } = useAuthStore();
 
-// Cart Store  
-import { useCartStore } from '@/stores/cart-store'
+// Cart Store
+import { useCartStore } from "@/stores/cart-store";
 
-const { items, addItem, removeItem } = useCartStore()
+const { items, addItem, removeItem } = useCartStore();
 ```
 
 ## 📚 Documentación para Desarrolladores

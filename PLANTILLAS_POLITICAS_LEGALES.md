@@ -5,12 +5,12 @@
 ### Archivo: `src/app/politica-datos-personales/page.tsx`
 
 ```tsx
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft, Mail, Phone, MapPin, Shield } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, Mail, Phone, MapPin, Shield } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function PoliticaDatosPersonales() {
   return (
@@ -36,11 +36,9 @@ export default function PoliticaDatosPersonales() {
             <h1 className="text-4xl font-bold text-gray-900 mb-2">
               Política de Tratamiento de Datos Personales
             </h1>
-            <p className="text-gray-600">
-              Conforme a la Ley 1581 de 2012 de Colombia
-            </p>
+            <p className="text-gray-600">Conforme a la Ley 1581 de 2012 de Colombia</p>
             <p className="text-sm text-gray-500 mt-2">
-              Última actualización: {new Date().toLocaleDateString('es-CO')}
+              Última actualización: {new Date().toLocaleDateString("es-CO")}
             </p>
           </div>
 
@@ -85,7 +83,7 @@ export default function PoliticaDatosPersonales() {
                       <Mail className="h-5 w-5 text-blue-600 mt-1" />
                       <div>
                         <p className="font-semibold">Email para Datos Personales</p>
-                        <a 
+                        <a
                           href="mailto:datospersonales@amaxoft.com"
                           className="text-blue-600 hover:text-blue-700 underline"
                         >
@@ -116,7 +114,10 @@ export default function PoliticaDatosPersonales() {
                 <li>Atención de consultas, peticiones, quejas y reclamos (PQRS)</li>
                 <li>Mejora de la experiencia del usuario en la plataforma</li>
                 <li>Cumplimiento de obligaciones legales, contables y tributarias</li>
-                <li>Envío de información comercial, promociones y novedades (solo con autorización expresa)</li>
+                <li>
+                  Envío de información comercial, promociones y novedades (solo con autorización
+                  expresa)
+                </li>
                 <li>Análisis estadísticos y de comportamiento (datos anonimizados)</li>
                 <li>Prevención de fraude y garantía de seguridad</li>
               </ul>
@@ -127,10 +128,8 @@ export default function PoliticaDatosPersonales() {
               <h2 className="text-2xl font-bold text-gray-900 mb-4">
                 3. Datos Personales Recolectados
               </h2>
-              
-              <h3 className="text-xl font-semibold text-gray-800 mb-3">
-                Para Personas Naturales:
-              </h3>
+
+              <h3 className="text-xl font-semibold text-gray-800 mb-3">Para Personas Naturales:</h3>
               <ul className="list-disc list-inside space-y-1 text-gray-700 mb-4">
                 <li>Nombre completo</li>
                 <li>Tipo y número de documento de identidad</li>
@@ -142,9 +141,7 @@ export default function PoliticaDatosPersonales() {
                 <li>Contraseña cifrada para acceso a la plataforma</li>
               </ul>
 
-              <h3 className="text-xl font-semibold text-gray-800 mb-3">
-                Para Personas Jurídicas:
-              </h3>
+              <h3 className="text-xl font-semibold text-gray-800 mb-3">Para Personas Jurídicas:</h3>
               <ul className="list-disc list-inside space-y-1 text-gray-700">
                 <li>Razón social de la empresa</li>
                 <li>Número de Identificación Tributaria (NIT)</li>
@@ -164,7 +161,8 @@ export default function PoliticaDatosPersonales() {
                 4. Derechos del Titular (Derechos ARCO)
               </h2>
               <p className="text-gray-700 mb-4">
-                Como titular de datos personales, de conformidad con la Ley 1581 de 2012, tienes derecho a:
+                Como titular de datos personales, de conformidad con la Ley 1581 de 2012, tienes
+                derecho a:
               </p>
               <div className="grid md:grid-cols-2 gap-4">
                 <Card>
@@ -203,7 +201,8 @@ export default function PoliticaDatosPersonales() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm text-gray-600">
-                      Solicitar la eliminación de tus datos cuando no sean necesarios para las finalidades
+                      Solicitar la eliminación de tus datos cuando no sean necesarios para las
+                      finalidades
                     </p>
                   </CardContent>
                 </Card>
@@ -245,7 +244,7 @@ export default function PoliticaDatosPersonales() {
                       <Mail className="h-5 w-5 text-blue-600" />
                       <div>
                         <p className="font-semibold text-gray-900">Email:</p>
-                        <a 
+                        <a
                           href="mailto:datospersonales@amaxoft.com"
                           className="text-blue-600 hover:text-blue-700 underline"
                         >
@@ -279,7 +278,8 @@ export default function PoliticaDatosPersonales() {
                       <li>Documentos que soporten la solicitud (si aplica)</li>
                     </ul>
                     <p className="text-sm text-gray-600 mt-3">
-                      <strong>Plazo de respuesta:</strong> Máximo 15 días hábiles contados desde la recepción de la solicitud.
+                      <strong>Plazo de respuesta:</strong> Máximo 15 días hábiles contados desde la
+                      recepción de la solicitud.
                     </p>
                   </div>
                 </CardContent>
@@ -288,13 +288,11 @@ export default function PoliticaDatosPersonales() {
 
             {/* 6. MEDIDAS DE SEGURIDAD */}
             <section className="mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                6. Medidas de Seguridad
-              </h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">6. Medidas de Seguridad</h2>
               <p className="text-gray-700 mb-4">
-                Implementamos las siguientes medidas técnicas, humanas y administrativas para 
-                proteger tus datos personales contra pérdida, uso indebido, acceso no autorizado 
-                o divulgación:
+                Implementamos las siguientes medidas técnicas, humanas y administrativas para
+                proteger tus datos personales contra pérdida, uso indebido, acceso no autorizado o
+                divulgación:
               </p>
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="p-4 bg-gray-50 rounded-lg">
@@ -328,13 +326,17 @@ export default function PoliticaDatosPersonales() {
                 7. Transferencia de Datos a Terceros
               </h2>
               <p className="text-gray-700 mb-4">
-                Tus datos personales pueden ser compartidos con terceros únicamente en los siguientes casos:
+                Tus datos personales pueden ser compartidos con terceros únicamente en los
+                siguientes casos:
               </p>
               <div className="space-y-3">
                 <div className="p-4 border-l-4 border-blue-600 bg-blue-50">
-                  <h4 className="font-semibold text-gray-900 mb-1">Proveedores de Servicios Tecnológicos</h4>
+                  <h4 className="font-semibold text-gray-900 mb-1">
+                    Proveedores de Servicios Tecnológicos
+                  </h4>
                   <p className="text-sm text-gray-700">
-                    Vercel (hosting), Neon (base de datos), servicios de email. Todos cumplen con estándares internacionales de seguridad.
+                    Vercel (hosting), Neon (base de datos), servicios de email. Todos cumplen con
+                    estándares internacionales de seguridad.
                   </p>
                 </div>
                 <div className="p-4 border-l-4 border-green-600 bg-green-50">
@@ -346,13 +348,14 @@ export default function PoliticaDatosPersonales() {
                 <div className="p-4 border-l-4 border-yellow-600 bg-yellow-50">
                   <h4 className="font-semibold text-gray-900 mb-1">Entidades Gubernamentales</h4>
                   <p className="text-sm text-gray-700">
-                    Cuando sea requerido por ley, orden judicial o autoridad competente (DIAN, Superintendencias, etc.).
+                    Cuando sea requerido por ley, orden judicial o autoridad competente (DIAN,
+                    Superintendencias, etc.).
                   </p>
                 </div>
               </div>
               <p className="text-sm text-gray-600 mt-4">
-                ⚠️ Todos los terceros están obligados contractualmente a cumplir con la Ley 1581 de 2012 
-                y a mantener la confidencialidad de la información.
+                ⚠️ Todos los terceros están obligados contractualmente a cumplir con la Ley 1581 de
+                2012 y a mantener la confidencialidad de la información.
               </p>
             </section>
 
@@ -366,12 +369,19 @@ export default function PoliticaDatosPersonales() {
               </p>
               <ul className="list-disc list-inside space-y-2 text-gray-700">
                 <li>Mientras tu cuenta de usuario esté activa en la plataforma</li>
-                <li>Mientras sea necesario para cumplir las finalidades para las cuales fueron recolectados</li>
-                <li>Durante el tiempo que existan obligaciones legales de conservación (mínimo 5 años para fines contables y tributarios)</li>
+                <li>
+                  Mientras sea necesario para cumplir las finalidades para las cuales fueron
+                  recolectados
+                </li>
+                <li>
+                  Durante el tiempo que existan obligaciones legales de conservación (mínimo 5 años
+                  para fines contables y tributarios)
+                </li>
                 <li>Para atender posibles reclamaciones o procesos judiciales</li>
               </ul>
               <p className="text-sm text-gray-600 mt-4">
-                Una vez cumplidos estos plazos y finalidades, procederemos a la eliminación segura de tus datos personales.
+                Una vez cumplidos estos plazos y finalidades, procederemos a la eliminación segura
+                de tus datos personales.
               </p>
             </section>
 
@@ -380,9 +390,7 @@ export default function PoliticaDatosPersonales() {
               <h2 className="text-2xl font-bold text-gray-900 mb-4">
                 9. Cookies y Tecnologías de Seguimiento
               </h2>
-              <p className="text-gray-700 mb-3">
-                Utilizamos cookies y tecnologías similares para:
-              </p>
+              <p className="text-gray-700 mb-3">Utilizamos cookies y tecnologías similares para:</p>
               <ul className="list-disc list-inside space-y-1 text-gray-700 mb-3">
                 <li>Mantener tu sesión activa</li>
                 <li>Recordar tus preferencias</li>
@@ -390,19 +398,18 @@ export default function PoliticaDatosPersonales() {
                 <li>Analizar el uso de la plataforma (datos anonimizados)</li>
               </ul>
               <p className="text-sm text-gray-600">
-                Puedes configurar tu navegador para rechazar cookies, pero esto puede afectar 
-                la funcionalidad de la plataforma.
+                Puedes configurar tu navegador para rechazar cookies, pero esto puede afectar la
+                funcionalidad de la plataforma.
               </p>
             </section>
 
             {/* 10. CAMBIOS A ESTA POLÍTICA */}
             <section className="mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                10. Cambios a esta Política
-              </h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">10. Cambios a esta Política</h2>
               <p className="text-gray-700 mb-3">
-                Nos reservamos el derecho de actualizar esta Política de Tratamiento de Datos Personales 
-                en cualquier momento. Te notificaremos sobre cambios significativos a través de:
+                Nos reservamos el derecho de actualizar esta Política de Tratamiento de Datos
+                Personales en cualquier momento. Te notificaremos sobre cambios significativos a
+                través de:
               </p>
               <ul className="list-disc list-inside space-y-1 text-gray-700 mb-3">
                 <li>Correo electrónico a la dirección registrada</li>
@@ -410,7 +417,7 @@ export default function PoliticaDatosPersonales() {
                 <li>Publicación en nuestro sitio web con fecha de actualización</li>
               </ul>
               <p className="text-sm text-gray-600">
-                Te recomendamos revisar periódicamente esta política para mantenerte informado sobre 
+                Te recomendamos revisar periódicamente esta política para mantenerte informado sobre
                 cómo protegemos tu información.
               </p>
             </section>
@@ -422,29 +429,28 @@ export default function PoliticaDatosPersonales() {
               </h2>
               <div className="p-4 bg-yellow-50 border-l-4 border-yellow-500">
                 <p className="text-gray-700">
-                  ⚠️ Nuestra plataforma está dirigida a personas mayores de 18 años. Si eres menor de edad, 
-                  necesitas la autorización y supervisión de tus padres o representante legal para registrarte 
-                  y usar nuestros servicios. El tratamiento de datos de menores se realizará respetando 
-                  su interés superior y derechos fundamentales conforme a la Ley 1581 de 2012.
+                  ⚠️ Nuestra plataforma está dirigida a personas mayores de 18 años. Si eres menor
+                  de edad, necesitas la autorización y supervisión de tus padres o representante
+                  legal para registrarte y usar nuestros servicios. El tratamiento de datos de
+                  menores se realizará respetando su interés superior y derechos fundamentales
+                  conforme a la Ley 1581 de 2012.
                 </p>
               </div>
             </section>
 
             {/* 12. CONTACTO */}
             <section className="mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                12. Contacto
-              </h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">12. Contacto</h2>
               <Card className="bg-gradient-to-br from-blue-50 to-purple-50">
                 <CardContent className="pt-6">
                   <p className="text-gray-700 mb-4">
-                    Para cualquier consulta, duda o comentario sobre esta Política de Tratamiento 
-                    de Datos Personales:
+                    Para cualquier consulta, duda o comentario sobre esta Política de Tratamiento de
+                    Datos Personales:
                   </p>
                   <div className="space-y-3">
                     <div className="flex items-center gap-3">
                       <Mail className="h-5 w-5 text-blue-600" />
-                      <a 
+                      <a
                         href="mailto:datospersonales@amaxoft.com"
                         className="text-blue-600 hover:text-blue-700 underline font-medium"
                       >
@@ -462,25 +468,39 @@ export default function PoliticaDatosPersonales() {
 
             {/* 13. AUTORIDAD DE CONTROL */}
             <section className="mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                13. Autoridad de Control
-              </h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">13. Autoridad de Control</h2>
               <Card>
                 <CardContent className="pt-6">
                   <p className="text-gray-700 mb-3">
-                    Si no estás satisfecho con nuestra respuesta a tu solicitud o consideras que 
-                    tus derechos han sido vulnerados, puedes presentar una queja ante la autoridad 
-                    de protección de datos en Colombia:
+                    Si no estás satisfecho con nuestra respuesta a tu solicitud o consideras que tus
+                    derechos han sido vulnerados, puedes presentar una queja ante la autoridad de
+                    protección de datos en Colombia:
                   </p>
                   <div className="p-4 bg-gray-50 rounded-lg">
                     <h4 className="font-semibold text-gray-900 mb-2">
                       Superintendencia de Industria y Comercio (SIC)
                     </h4>
                     <div className="space-y-2 text-sm text-gray-700">
-                      <p><strong>Sitio web:</strong> <a href="https://www.sic.gov.co" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700 underline">www.sic.gov.co</a></p>
-                      <p><strong>Línea gratuita:</strong> 018000 910165</p>
-                      <p><strong>Dirección:</strong> Carrera 13 No. 27 - 00, Bogotá D.C., Colombia</p>
-                      <p><strong>Email:</strong> contactenos@sic.gov.co</p>
+                      <p>
+                        <strong>Sitio web:</strong>{" "}
+                        <a
+                          href="https://www.sic.gov.co"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 hover:text-blue-700 underline"
+                        >
+                          www.sic.gov.co
+                        </a>
+                      </p>
+                      <p>
+                        <strong>Línea gratuita:</strong> 018000 910165
+                      </p>
+                      <p>
+                        <strong>Dirección:</strong> Carrera 13 No. 27 - 00, Bogotá D.C., Colombia
+                      </p>
+                      <p>
+                        <strong>Email:</strong> contactenos@sic.gov.co
+                      </p>
                     </div>
                   </div>
                 </CardContent>
@@ -490,19 +510,18 @@ export default function PoliticaDatosPersonales() {
             {/* FIRMA */}
             <div className="mt-12 pt-8 border-t text-center">
               <p className="text-gray-600">
-                Esta Política de Tratamiento de Datos Personales ha sido elaborada en cumplimiento 
+                Esta Política de Tratamiento de Datos Personales ha sido elaborada en cumplimiento
                 de la Ley 1581 de 2012 y sus decretos reglamentarios.
               </p>
               <p className="text-sm text-gray-500 mt-4">
-                Última actualización: {new Date().toLocaleDateString('es-CO', { 
-                  year: 'numeric', 
-                  month: 'long', 
-                  day: 'numeric' 
+                Última actualización:{" "}
+                {new Date().toLocaleDateString("es-CO", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
                 })}
               </p>
-              <p className="text-sm text-gray-500">
-                Versión 1.0
-              </p>
+              <p className="text-sm text-gray-500">Versión 1.0</p>
             </div>
           </div>
         </div>
@@ -515,10 +534,16 @@ export default function PoliticaDatosPersonales() {
             © {new Date().getFullYear()} Amaxoft. Todos los derechos reservados.
           </p>
           <div className="flex gap-6 justify-center mt-4">
-            <Link href="/politica-datos-personales" className="text-sm text-gray-400 hover:text-white transition">
+            <Link
+              href="/politica-datos-personales"
+              className="text-sm text-gray-400 hover:text-white transition"
+            >
               Política de Datos
             </Link>
-            <Link href="/terminos-condiciones" className="text-sm text-gray-400 hover:text-white transition">
+            <Link
+              href="/terminos-condiciones"
+              className="text-sm text-gray-400 hover:text-white transition"
+            >
               Términos y Condiciones
             </Link>
           </div>
@@ -536,13 +561,13 @@ export default function PoliticaDatosPersonales() {
 ### Archivo: `src/app/terminos-condiciones/page.tsx`
 
 ```tsx
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft, FileText, Shield, AlertTriangle } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, FileText, Shield, AlertTriangle } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export default function TerminosCondiciones() {
   return (
@@ -565,22 +590,18 @@ export default function TerminosCondiciones() {
           {/* Título */}
           <div className="text-center mb-8">
             <FileText className="h-16 w-16 mx-auto mb-4 text-blue-600" />
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">
-              Términos y Condiciones de Uso
-            </h1>
-            <p className="text-gray-600">
-              Plataforma Amaxoft
-            </p>
+            <h1 className="text-4xl font-bold text-gray-900 mb-2">Términos y Condiciones de Uso</h1>
+            <p className="text-gray-600">Plataforma Amaxoft</p>
             <p className="text-sm text-gray-500 mt-2">
-              Última actualización: {new Date().toLocaleDateString('es-CO')}
+              Última actualización: {new Date().toLocaleDateString("es-CO")}
             </p>
           </div>
 
           <Alert className="mb-8">
             <Shield className="h-4 w-4" />
             <AlertDescription>
-              Al registrarte y usar nuestra plataforma, aceptas estos Términos y Condiciones en su totalidad. 
-              Si no estás de acuerdo, por favor no uses nuestros servicios.
+              Al registrarte y usar nuestra plataforma, aceptas estos Términos y Condiciones en su
+              totalidad. Si no estás de acuerdo, por favor no uses nuestros servicios.
             </AlertDescription>
           </Alert>
 
@@ -591,9 +612,9 @@ export default function TerminosCondiciones() {
                 1. Aceptación de los Términos
               </h2>
               <p className="text-gray-700">
-                Estos Términos y Condiciones ("Términos") constituyen un acuerdo legal vinculante entre 
-                tú (el "Usuario") y [NOMBRE DE LA EMPRESA] ("Amaxoft", "nosotros", "nuestro"). Al acceder 
-                o usar la plataforma Amaxoft, aceptas estar sujeto a estos Términos.
+                Estos Términos y Condiciones ("Términos") constituyen un acuerdo legal vinculante
+                entre tú (el "Usuario") y [NOMBRE DE LA EMPRESA] ("Amaxoft", "nosotros", "nuestro").
+                Al acceder o usar la plataforma Amaxoft, aceptas estar sujeto a estos Términos.
               </p>
               <p className="text-gray-700 mt-3">
                 Si no aceptas estos términos, no podrás usar nuestros servicios.
@@ -602,9 +623,7 @@ export default function TerminosCondiciones() {
 
             {/* 2. DESCRIPCIÓN DEL SERVICIO */}
             <section className="mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                2. Descripción del Servicio
-              </h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">2. Descripción del Servicio</h2>
               <p className="text-gray-700 mb-3">
                 Amaxoft es una plataforma digital que ofrece los siguientes servicios:
               </p>
@@ -618,7 +637,7 @@ export default function TerminosCondiciones() {
                 <li>Asesoría especializada según el tipo de membresía</li>
               </ul>
               <p className="text-sm text-gray-600 mt-3">
-                Nos reservamos el derecho de modificar, suspender o discontinuar cualquier aspecto 
+                Nos reservamos el derecho de modificar, suspender o discontinuar cualquier aspecto
                 del servicio en cualquier momento, con previo aviso cuando sea posible.
               </p>
             </section>
@@ -628,11 +647,9 @@ export default function TerminosCondiciones() {
               <h2 className="text-2xl font-bold text-gray-900 mb-4">
                 3. Registro y Cuenta de Usuario
               </h2>
-              
+
               <h3 className="text-xl font-semibold text-gray-800 mb-3">3.1. Requisitos</h3>
-              <p className="text-gray-700 mb-3">
-                Para usar la plataforma debes:
-              </p>
+              <p className="text-gray-700 mb-3">Para usar la plataforma debes:</p>
               <ul className="list-disc list-inside space-y-1 text-gray-700 mb-4">
                 <li>Ser mayor de 18 años o contar con autorización de representante legal</li>
                 <li>Proporcionar información veraz, completa y actualizada</li>
@@ -641,9 +658,7 @@ export default function TerminosCondiciones() {
               </ul>
 
               <h3 className="text-xl font-semibold text-gray-800 mb-3">3.2. Responsabilidades</h3>
-              <p className="text-gray-700 mb-2">
-                Como usuario, eres responsable de:
-              </p>
+              <p className="text-gray-700 mb-2">Como usuario, eres responsable de:</p>
               <ul className="list-disc list-inside space-y-1 text-gray-700 mb-4">
                 <li>Mantener la confidencialidad de tu contraseña</li>
                 <li>Todas las actividades que ocurran bajo tu cuenta</li>
@@ -651,7 +666,9 @@ export default function TerminosCondiciones() {
                 <li>Mantener actualizada tu información de contacto</li>
               </ul>
 
-              <h3 className="text-xl font-semibold text-gray-800 mb-3">3.3. Suspensión de Cuenta</h3>
+              <h3 className="text-xl font-semibold text-gray-800 mb-3">
+                3.3. Suspensión de Cuenta
+              </h3>
               <p className="text-gray-700">
                 Nos reservamos el derecho de suspender o cancelar tu cuenta si:
               </p>
@@ -668,11 +685,9 @@ export default function TerminosCondiciones() {
               <h2 className="text-2xl font-bold text-gray-900 mb-4">
                 4. Uso Aceptable de la Plataforma
               </h2>
-              
+
               <h3 className="text-xl font-semibold text-gray-800 mb-3">4.1. Usos Permitidos</h3>
-              <p className="text-gray-700 mb-3">
-                Puedes usar la plataforma únicamente para:
-              </p>
+              <p className="text-gray-700 mb-3">Puedes usar la plataforma únicamente para:</p>
               <ul className="list-disc list-inside space-y-1 text-gray-700 mb-4">
                 <li>Solicitar cotizaciones de productos y servicios</li>
                 <li>Gestionar tus pedidos y pagos</li>
@@ -707,7 +722,7 @@ export default function TerminosCondiciones() {
               <h2 className="text-2xl font-bold text-gray-900 mb-4">
                 5. Membresías, Precios y Pagos
               </h2>
-              
+
               <h3 className="text-xl font-semibold text-gray-800 mb-3">5.1. Tipos de Membresía</h3>
               <div className="grid md:grid-cols-3 gap-4 mb-4">
                 <Card>
@@ -744,14 +759,12 @@ export default function TerminosCondiciones() {
 
               <h3 className="text-xl font-semibold text-gray-800 mb-3">5.2. Precios</h3>
               <p className="text-gray-700 mb-3">
-                Los precios están sujetos a cambio con previo aviso. Los precios vigentes se muestran 
-                claramente en la plataforma al momento de realizar una cotización o compra.
+                Los precios están sujetos a cambio con previo aviso. Los precios vigentes se
+                muestran claramente en la plataforma al momento de realizar una cotización o compra.
               </p>
 
               <h3 className="text-xl font-semibold text-gray-800 mb-3">5.3. Métodos de Pago</h3>
-              <p className="text-gray-700 mb-2">
-                Aceptamos los siguientes métodos de pago:
-              </p>
+              <p className="text-gray-700 mb-2">Aceptamos los siguientes métodos de pago:</p>
               <ul className="list-disc list-inside space-y-1 text-gray-700 mb-3">
                 <li>Transferencias bancarias</li>
                 <li>Tarjetas de crédito/débito (cuando esté disponible)</li>
@@ -760,16 +773,14 @@ export default function TerminosCondiciones() {
 
               <h3 className="text-xl font-semibold text-gray-800 mb-3">5.4. Facturación</h3>
               <p className="text-gray-700">
-                Todas las transacciones generarán una factura electrónica conforme a la normativa colombiana. 
-                Las facturas se enviarán al correo electrónico registrado.
+                Todas las transacciones generarán una factura electrónica conforme a la normativa
+                colombiana. Las facturas se enviarán al correo electrónico registrado.
               </p>
             </section>
 
             {/* 6. PROPIEDAD INTELECTUAL */}
             <section className="mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                6. Propiedad Intelectual
-              </h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">6. Propiedad Intelectual</h2>
               <p className="text-gray-700 mb-3">
                 Todos los contenidos de la plataforma Amaxoft, incluyendo pero no limitado a:
               </p>
@@ -781,11 +792,11 @@ export default function TerminosCondiciones() {
                 <li>Contenido generado por nosotros</li>
               </ul>
               <p className="text-gray-700">
-                Son propiedad exclusiva de Amaxoft o de sus licenciantes y están protegidos por las 
+                Son propiedad exclusiva de Amaxoft o de sus licenciantes y están protegidos por las
                 leyes de propiedad intelectual de Colombia y tratados internacionales.
               </p>
               <p className="text-gray-700 mt-3">
-                No puedes copiar, modificar, distribuir, vender o crear obras derivadas sin nuestro 
+                No puedes copiar, modificar, distribuir, vender o crear obras derivadas sin nuestro
                 consentimiento expreso por escrito.
               </p>
             </section>
@@ -795,17 +806,17 @@ export default function TerminosCondiciones() {
               <h2 className="text-2xl font-bold text-gray-900 mb-4">
                 7. Limitación de Responsabilidad
               </h2>
-              
+
               <h3 className="text-xl font-semibold text-gray-800 mb-3">7.1. Servicio "Tal Cual"</h3>
               <p className="text-gray-700 mb-4">
-                La plataforma se proporciona "tal cual" y "según disponibilidad", sin garantías de 
+                La plataforma se proporciona "tal cual" y "según disponibilidad", sin garantías de
                 ningún tipo, expresas o implícitas.
               </p>
 
-              <h3 className="text-xl font-semibold text-gray-800 mb-3">7.2. Exclusión de Responsabilidad</h3>
-              <p className="text-gray-700 mb-2">
-                Amaxoft NO se hace responsable por:
-              </p>
+              <h3 className="text-xl font-semibold text-gray-800 mb-3">
+                7.2. Exclusión de Responsabilidad
+              </h3>
+              <p className="text-gray-700 mb-2">Amaxoft NO se hace responsable por:</p>
               <ul className="list-disc list-inside space-y-1 text-gray-700 mb-4">
                 <li>Interrupciones del servicio por mantenimiento programado o no programado</li>
                 <li>Pérdidas derivadas del uso inadecuado de la plataforma</li>
@@ -818,19 +829,17 @@ export default function TerminosCondiciones() {
 
               <h3 className="text-xl font-semibold text-gray-800 mb-3">7.3. Limitación de Daños</h3>
               <p className="text-gray-700">
-                En la máxima medida permitida por la ley, nuestra responsabilidad total no excederá 
+                En la máxima medida permitida por la ley, nuestra responsabilidad total no excederá
                 el monto pagado por ti en los últimos 12 meses por el uso de nuestros servicios.
               </p>
             </section>
 
             {/* 8. INDEMNIZACIÓN */}
             <section className="mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                8. Indemnización
-              </h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">8. Indemnización</h2>
               <p className="text-gray-700">
-                Aceptas indemnizar y eximir de responsabilidad a Amaxoft, sus directores, empleados 
-                y representantes, de cualquier reclamo, demanda, pérdida, daño o gasto (incluyendo 
+                Aceptas indemnizar y eximir de responsabilidad a Amaxoft, sus directores, empleados
+                y representantes, de cualquier reclamo, demanda, pérdida, daño o gasto (incluyendo
                 honorarios de abogados) que surja de:
               </p>
               <ul className="list-disc list-inside space-y-1 text-gray-700">
@@ -847,8 +856,8 @@ export default function TerminosCondiciones() {
                 9. Privacidad y Protección de Datos Personales
               </h2>
               <p className="text-gray-700 mb-3">
-                El tratamiento de tus datos personales se rige por nuestra{' '}
-                <Link 
+                El tratamiento de tus datos personales se rige por nuestra{" "}
+                <Link
                   href="/politica-datos-personales"
                   className="text-blue-600 hover:text-blue-700 underline font-medium"
                 >
@@ -857,7 +866,7 @@ export default function TerminosCondiciones() {
                 , la cual forma parte integral de estos Términos.
               </p>
               <p className="text-gray-700">
-                Al usar la plataforma, aceptas el tratamiento de tus datos conforme a dicha política 
+                Al usar la plataforma, aceptas el tratamiento de tus datos conforme a dicha política
                 y a la Ley 1581 de 2012 de Colombia.
               </p>
             </section>
@@ -868,8 +877,9 @@ export default function TerminosCondiciones() {
                 10. Modificaciones a los Términos
               </h2>
               <p className="text-gray-700 mb-3">
-                Nos reservamos el derecho de modificar estos Términos y Condiciones en cualquier momento. 
-                Las modificaciones entrarán en vigor inmediatamente después de su publicación en la plataforma.
+                Nos reservamos el derecho de modificar estos Términos y Condiciones en cualquier
+                momento. Las modificaciones entrarán en vigor inmediatamente después de su
+                publicación en la plataforma.
               </p>
               <p className="text-gray-700 mb-3">
                 Te notificaremos sobre cambios significativos a través de:
@@ -880,50 +890,49 @@ export default function TerminosCondiciones() {
                 <li>Banner informativo</li>
               </ul>
               <p className="text-gray-700">
-                Tu uso continuado de la plataforma después de las modificaciones constituye tu 
+                Tu uso continuado de la plataforma después de las modificaciones constituye tu
                 aceptación de los nuevos términos.
               </p>
             </section>
 
             {/* 11. RESOLUCIÓN DE DISPUTAS */}
             <section className="mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                11. Resolución de Disputas
-              </h2>
-              
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">11. Resolución de Disputas</h2>
+
               <h3 className="text-xl font-semibold text-gray-800 mb-3">11.1. Ley Aplicable</h3>
               <p className="text-gray-700 mb-4">
-                Estos Términos se rigen e interpretan conforme a las leyes de la República de Colombia.
+                Estos Términos se rigen e interpretan conforme a las leyes de la República de
+                Colombia.
               </p>
 
               <h3 className="text-xl font-semibold text-gray-800 mb-3">11.2. Jurisdicción</h3>
               <p className="text-gray-700 mb-4">
-                Cualquier controversia que surja en relación con estos Términos será sometida a la 
+                Cualquier controversia que surja en relación con estos Términos será sometida a la
                 jurisdicción de los tribunales competentes de [CIUDAD], Colombia.
               </p>
 
-              <h3 className="text-xl font-semibold text-gray-800 mb-3">11.3. Resolución Amistosa</h3>
+              <h3 className="text-xl font-semibold text-gray-800 mb-3">
+                11.3. Resolución Amistosa
+              </h3>
               <p className="text-gray-700">
-                Antes de iniciar cualquier acción legal, las partes se comprometen a intentar resolver 
-                la controversia de manera amistosa mediante negociación directa.
+                Antes de iniciar cualquier acción legal, las partes se comprometen a intentar
+                resolver la controversia de manera amistosa mediante negociación directa.
               </p>
             </section>
 
             {/* 12. DISPOSICIONES GENERALES */}
             <section className="mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                12. Disposiciones Generales
-              </h2>
-              
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">12. Disposiciones Generales</h2>
+
               <h3 className="text-xl font-semibold text-gray-800 mb-3">12.1. Acuerdo Completo</h3>
               <p className="text-gray-700 mb-4">
-                Estos Términos constituyen el acuerdo completo entre tú y Amaxoft respecto al uso 
-                de la plataforma.
+                Estos Términos constituyen el acuerdo completo entre tú y Amaxoft respecto al uso de
+                la plataforma.
               </p>
 
               <h3 className="text-xl font-semibold text-gray-800 mb-3">12.2. Divisibilidad</h3>
               <p className="text-gray-700 mb-4">
-                Si alguna disposición de estos Términos se considera inválida o inaplicable, las 
+                Si alguna disposición de estos Términos se considera inválida o inaplicable, las
                 disposiciones restantes permanecerán en pleno vigor y efecto.
               </p>
 
@@ -934,26 +943,24 @@ export default function TerminosCondiciones() {
 
               <h3 className="text-xl font-semibold text-gray-800 mb-3">12.4. Cesión</h3>
               <p className="text-gray-700">
-                No puedes ceder estos Términos sin nuestro consentimiento previo por escrito. 
+                No puedes ceder estos Términos sin nuestro consentimiento previo por escrito.
                 Nosotros podemos ceder estos Términos en cualquier momento.
               </p>
             </section>
 
             {/* 13. CONTACTO */}
             <section className="mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                13. Contacto
-              </h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">13. Contacto</h2>
               <Card className="bg-gradient-to-br from-blue-50 to-purple-50">
                 <CardContent className="pt-6">
                   <p className="text-gray-700 mb-4">
-                    Si tienes preguntas, comentarios o inquietudes sobre estos Términos y Condiciones, 
-                    puedes contactarnos en:
+                    Si tienes preguntas, comentarios o inquietudes sobre estos Términos y
+                    Condiciones, puedes contactarnos en:
                   </p>
                   <div className="space-y-3">
                     <div>
                       <p className="font-semibold text-gray-900">Email de soporte:</p>
-                      <a 
+                      <a
                         href="mailto:soporte@amaxoft.com"
                         className="text-blue-600 hover:text-blue-700 underline"
                       >
@@ -976,19 +983,18 @@ export default function TerminosCondiciones() {
             {/* FIRMA */}
             <div className="mt-12 pt-8 border-t text-center">
               <p className="text-gray-600">
-                Al usar la plataforma Amaxoft, reconoces que has leído, entendido y aceptado 
-                estos Términos y Condiciones en su totalidad.
+                Al usar la plataforma Amaxoft, reconoces que has leído, entendido y aceptado estos
+                Términos y Condiciones en su totalidad.
               </p>
               <p className="text-sm text-gray-500 mt-4">
-                Última actualización: {new Date().toLocaleDateString('es-CO', { 
-                  year: 'numeric', 
-                  month: 'long', 
-                  day: 'numeric' 
+                Última actualización:{" "}
+                {new Date().toLocaleDateString("es-CO", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
                 })}
               </p>
-              <p className="text-sm text-gray-500">
-                Versión 1.0
-              </p>
+              <p className="text-sm text-gray-500">Versión 1.0</p>
             </div>
           </div>
         </div>
@@ -1001,10 +1007,16 @@ export default function TerminosCondiciones() {
             © {new Date().getFullYear()} Amaxoft. Todos los derechos reservados.
           </p>
           <div className="flex gap-6 justify-center mt-4">
-            <Link href="/politica-datos-personales" className="text-sm text-gray-400 hover:text-white transition">
+            <Link
+              href="/politica-datos-personales"
+              className="text-sm text-gray-400 hover:text-white transition"
+            >
               Política de Datos
             </Link>
-            <Link href="/terminos-condiciones" className="text-sm text-gray-400 hover:text-white transition">
+            <Link
+              href="/terminos-condiciones"
+              className="text-sm text-gray-400 hover:text-white transition"
+            >
               Términos y Condiciones
             </Link>
           </div>
@@ -1053,8 +1065,3 @@ Debes crear y configurar estos emails:
 **Fecha de creación**: Octubre 2024  
 **Versión**: 1.0  
 **Listo para usar**: ✅ Copiar y pegar directamente
-
-
-
-
-

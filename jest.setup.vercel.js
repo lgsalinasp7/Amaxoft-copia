@@ -1,62 +1,62 @@
-import '@testing-library/jest-dom'
+import "@testing-library/jest-dom";
 
 // Mock React.act for testing in Vercel environment
 // Try multiple import strategies to ensure compatibility
-let act
+let act;
 
 try {
   // Strategy 1: Import from React 19 (recommended)
-  const React = require('react')
-  act = React.act
+  const React = require("react");
+  act = React.act;
 } catch (error) {
   try {
     // Strategy 2: Import from react-dom/test-utils (fallback)
-    const ReactDOMTestUtils = require('react-dom/test-utils')
-    act = ReactDOMTestUtils.act
+    const ReactDOMTestUtils = require("react-dom/test-utils");
+    act = ReactDOMTestUtils.act;
   } catch (error) {
     // Strategy 3: Create a mock act function
     act = (callback) => {
-      if (typeof callback === 'function') {
-        callback()
+      if (typeof callback === "function") {
+        callback();
       }
-      return Promise.resolve()
-    }
+      return Promise.resolve();
+    };
   }
 }
 
 // Make act available globally
-global.act = act
+global.act = act;
 
 // Ensure React is available globally
-if (typeof global.React === 'undefined') {
+if (typeof global.React === "undefined") {
   try {
-    global.React = require('react')
+    global.React = require("react");
   } catch (error) {
     // Create a minimal React mock if import fails
     global.React = {
       act: act,
       createElement: () => null,
       Component: class Component {},
-    }
+    };
   }
 }
 
 // Ensure React.act is available
-global.React.act = act
+global.React.act = act;
 
 // Additional fallback: ensure act is available on window object
-if (typeof window !== 'undefined') {
-  window.act = act
+if (typeof window !== "undefined") {
+  window.act = act;
 }
 
 // Mock Next.js router
-jest.mock('next/router', () => ({
+jest.mock("next/router", () => ({
   useRouter() {
     return {
-      route: '/',
-      pathname: '/',
+      route: "/",
+      pathname: "/",
       query: {},
-      asPath: '/',
+      asPath: "/",
       push: jest.fn(),
       pop: jest.fn(),
       reload: jest.fn(),
@@ -69,12 +69,12 @@ jest.mock('next/router', () => ({
         emit: jest.fn(),
       },
       isFallback: false,
-    }
+    };
   },
-}))
+}));
 
 // Mock Next.js navigation
-jest.mock('next/navigation', () => ({
+jest.mock("next/navigation", () => ({
   useRouter() {
     return {
       push: jest.fn(),
@@ -83,32 +83,32 @@ jest.mock('next/navigation', () => ({
       back: jest.fn(),
       forward: jest.fn(),
       refresh: jest.fn(),
-    }
+    };
   },
   useSearchParams() {
-    return new URLSearchParams()
+    return new URLSearchParams();
   },
   usePathname() {
-    return '/'
+    return "/";
   },
-}))
+}));
 
 // Mock Framer Motion
-jest.mock('framer-motion', () => ({
+jest.mock("framer-motion", () => ({
   motion: {
     div: ({ children, ...props }) => <div {...props}>{children}</div>,
     button: ({ children, ...props }) => <button {...props}>{children}</button>,
     span: ({ children, ...props }) => <span {...props}>{children}</span>,
   },
   AnimatePresence: ({ children }) => children,
-}))
+}));
 
 // Global test utilities
 global.ResizeObserver = jest.fn().mockImplementation(() => ({
   observe: jest.fn(),
   unobserve: jest.fn(),
   disconnect: jest.fn(),
-}))
+}));
 
 global.matchMedia = jest.fn().mockImplementation((query) => ({
   matches: false,
@@ -119,7 +119,7 @@ global.matchMedia = jest.fn().mockImplementation((query) => ({
   addEventListener: jest.fn(),
   removeEventListener: jest.fn(),
   dispatchEvent: jest.fn(),
-}))
+}));
 
 // Mock localStorage for Vercel environment
 const localStorageMock = {
@@ -127,8 +127,8 @@ const localStorageMock = {
   setItem: jest.fn(),
   removeItem: jest.fn(),
   clear: jest.fn(),
-}
-global.localStorage = localStorageMock
+};
+global.localStorage = localStorageMock;
 
 // Mock sessionStorage for Vercel environment
 const sessionStorageMock = {
@@ -136,5 +136,5 @@ const sessionStorageMock = {
   setItem: jest.fn(),
   removeItem: jest.fn(),
   clear: jest.fn(),
-}
-global.sessionStorage = sessionStorageMock
+};
+global.sessionStorage = sessionStorageMock;

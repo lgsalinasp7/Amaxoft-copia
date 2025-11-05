@@ -1,16 +1,16 @@
 /**
  * Hook para cargar productos desde la API
- * 
+ *
  * Este hook obtiene los productos dinámicamente desde el backend
  * y los transforma al formato requerido por el frontend.
  * Unificado para usarse tanto en ProductsSection como en ProductsTab (modal)
  */
 
-import { useState, useEffect } from 'react';
-import { Product } from '@/types/membership';
+import { useState, useEffect } from "react";
+import { Product } from "@/types/membership";
 
 interface UseProductsOptions {
-  categoryId?: string;      // Filtrar por categoría específica
+  categoryId?: string; // Filtrar por categoría específica
   includeInactive?: boolean; // Incluir productos inactivos
 }
 
@@ -61,24 +61,24 @@ export function useProducts(options?: UseProductsOptions) {
       // Construir query params
       const params = new URLSearchParams();
       if (options?.categoryId) {
-        params.append('categoryId', options.categoryId);
+        params.append("categoryId", options.categoryId);
       }
       // Por defecto solo traer productos activos
       if (options?.includeInactive) {
-        params.append('includeInactive', 'true');
+        params.append("includeInactive", "true");
       }
 
       // 🧪 TEST: Descomentar esta línea para simular falla del backend
       //const url = `/api/products-FAKE-ERROR${params.toString() ? '?' + params.toString() : ''}`;
-      const url = `/api/products${params.toString() ? '?' + params.toString() : ''}`;
-      
+      const url = `/api/products${params.toString() ? "?" + params.toString() : ""}`;
+
       // 🔧 TEMPORARY: Load static data immediately
-      const { PRODUCTS } = await import('@/constants/membership');
-      console.warn('⚠️ Usando datos estáticos para productos (API no disponible)');
+      const { PRODUCTS } = await import("@/constants/membership");
+      console.warn("⚠️ Usando datos estáticos para productos (API no disponible)");
       setProducts(PRODUCTS);
       setIsLoading(false);
       return;
-      
+
       // Original code commented out temporarily
       /*
       const response = await fetch(url);
@@ -176,18 +176,18 @@ export function useProducts(options?: UseProductsOptions) {
       setProducts(transformedProducts);
       */
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Error al cargar productos';
+      const errorMessage = err instanceof Error ? err.message : "Error al cargar productos";
       setError(errorMessage);
-      console.error('Error loading products:', err);
-      
+      console.error("Error loading products:", err);
+
       // 🔄 FALLBACK: Cargar datos estáticos si falla el backend
       try {
-        const { PRODUCTS } = await import('@/constants/membership');
-        console.warn('⚠️ Usando datos estáticos como fallback para productos');
+        const { PRODUCTS } = await import("@/constants/membership");
+        console.warn("⚠️ Usando datos estáticos como fallback para productos");
         setProducts(PRODUCTS);
-        setError('Mostrando datos estáticos (error de conexión con el servidor)');
+        setError("Mostrando datos estáticos (error de conexión con el servidor)");
       } catch (fallbackError) {
-        console.error('Error al cargar fallback:', fallbackError);
+        console.error("Error al cargar fallback:", fallbackError);
         // Mantener el error original si el fallback también falla
       }
     } finally {
@@ -199,7 +199,6 @@ export function useProducts(options?: UseProductsOptions) {
     products,
     isLoading,
     error,
-    reload: loadProducts
+    reload: loadProducts,
   };
 }
-

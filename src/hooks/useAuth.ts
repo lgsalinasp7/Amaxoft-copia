@@ -1,8 +1,16 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { AuthUser, UserRole, UserType, DocumentType, TaxRegime, CompanyTaxRegime, RegisterCredentials } from '@/types/auth';
-import { AuthService } from '@/lib/auth';
+import { useState, useEffect } from "react";
+import {
+  AuthUser,
+  UserRole,
+  UserType,
+  DocumentType,
+  TaxRegime,
+  CompanyTaxRegime,
+  RegisterCredentials,
+} from "@/types/auth";
+import { AuthService } from "@/lib/auth";
 
 interface AuthState {
   user: AuthUser | null;
@@ -29,30 +37,30 @@ export const useAuth = (): AuthState & AuthActions => {
     // Obtener sesión inicial - solo una vez
     let isMounted = true;
     let hasRun = false;
-    
+
     const getInitialSession = async () => {
       // Prevenir múltiples ejecuciones
       if (hasRun) return;
       hasRun = true;
-      
+
       try {
         const currentUser = await AuthService.getCurrentUser();
         const currentSession = await AuthService.getSession();
-        
+
         if (isMounted) {
           setUser(currentUser);
           setSession(currentSession);
         }
       } catch (err) {
         // No mostrar error si es un 401 (usuario no autenticado es válido)
-        if (err && typeof err === 'object' && 'statusCode' in err && err.statusCode === 401) {
+        if (err && typeof err === "object" && "statusCode" in err && err.statusCode === 401) {
           // Usuario no autenticado - esto es normal en páginas públicas
           if (isMounted) {
             setUser(null);
             setSession(null);
           }
         } else if (isMounted) {
-          setError('Error al cargar la sesión');
+          setError("Error al cargar la sesión");
         }
       } finally {
         if (isMounted) {
@@ -62,7 +70,7 @@ export const useAuth = (): AuthState & AuthActions => {
     };
 
     getInitialSession();
-    
+
     return () => {
       isMounted = false;
     };
@@ -74,7 +82,7 @@ export const useAuth = (): AuthState & AuthActions => {
       setError(null);
 
       const response = await AuthService.login({ email, password });
-      
+
       if (response.error) {
         setError(response.error);
         return { success: false, error: response.error };
@@ -84,7 +92,7 @@ export const useAuth = (): AuthState & AuthActions => {
       setSession(response.session);
       return { success: true };
     } catch (err) {
-      const errorMessage = 'Error al iniciar sesión';
+      const errorMessage = "Error al iniciar sesión";
       setError(errorMessage);
       return { success: false, error: errorMessage };
     } finally {
@@ -93,52 +101,52 @@ export const useAuth = (): AuthState & AuthActions => {
   };
 
   const signUp = async (credentials: RegisterCredentials) => {
-    console.log('🟢 [USE-AUTH] signUp llamado con:', {
+    console.log("🟢 [USE-AUTH] signUp llamado con:", {
       email: credentials.email,
-      userType: credentials.userType
+      userType: credentials.userType,
     });
 
     try {
       setLoading(true);
       setError(null);
 
-      console.log('🟢 [USE-AUTH] Llamando a AuthService.register...');
+      console.log("🟢 [USE-AUTH] Llamando a AuthService.register...");
       const response = await AuthService.register(credentials);
-      console.log('🟢 [USE-AUTH] Respuesta de AuthService.register:', {
+      console.log("🟢 [USE-AUTH] Respuesta de AuthService.register:", {
         hasError: !!response.error,
         hasUser: !!response.user,
-        hasSession: !!response.session
+        hasSession: !!response.session,
       });
 
       if (response.error) {
-        console.log('❌ [USE-AUTH] Error en registro:', response.error);
+        console.log("❌ [USE-AUTH] Error en registro:", response.error);
         setError(response.error);
         return { success: false, error: response.error };
       }
 
-      console.log('✅ [USE-AUTH] Registro exitoso, guardando usuario y sesión');
+      console.log("✅ [USE-AUTH] Registro exitoso, guardando usuario y sesión");
       setUser(response.user);
       setSession(response.session);
       return { success: true, user: response.user };
     } catch (err: any) {
-      console.error('❌ [USE-AUTH] Excepción en signUp:', err);
-      
+      console.error("❌ [USE-AUTH] Excepción en signUp:", err);
+
       // Manejar errores del httpService que pueden venir como objetos vacíos
-      let errorMessage = 'Error al registrarse';
-      if (err && typeof err === 'object') {
-        if (err.error && typeof err.error === 'string') {
+      let errorMessage = "Error al registrarse";
+      if (err && typeof err === "object") {
+        if (err.error && typeof err.error === "string") {
           errorMessage = err.error;
-        } else if (err.message && typeof err.message === 'string') {
+        } else if (err.message && typeof err.message === "string") {
           errorMessage = err.message;
         } else if (err.statusCode === 401) {
-          errorMessage = 'No autorizado. Por favor, intenta de nuevo.';
+          errorMessage = "No autorizado. Por favor, intenta de nuevo.";
         } else if (err.statusCode === 400) {
-          errorMessage = 'Datos inválidos. Por favor, verifica la información.';
+          errorMessage = "Datos inválidos. Por favor, verifica la información.";
         }
       } else if (err instanceof Error) {
         errorMessage = err.message;
       }
-      
+
       setError(errorMessage);
       return { success: false, error: errorMessage };
     } finally {
@@ -150,12 +158,12 @@ export const useAuth = (): AuthState & AuthActions => {
     try {
       setLoading(true);
       setError(null);
-      
+
       await AuthService.logout();
       setUser(null);
       setSession(null);
     } catch (err) {
-      setError('Error al cerrar sesión');
+      setError("Error al cerrar sesión");
     } finally {
       setLoading(false);
     }
@@ -170,7 +178,7 @@ export const useAuth = (): AuthState & AuthActions => {
       // Por ahora simulamos el éxito
       return { success: true };
     } catch (err) {
-      const errorMessage = 'Error al enviar email de recuperación';
+      const errorMessage = "Error al enviar email de recuperación";
       setError(errorMessage);
       return { success: false, error: errorMessage };
     } finally {

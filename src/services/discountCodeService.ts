@@ -1,4 +1,4 @@
-import { PrismaClient, DiscountType, UserRole, QuotationStatus } from '@prisma/client';
+import { PrismaClient, DiscountType, UserRole, QuotationStatus } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
@@ -52,29 +52,29 @@ export class DiscountCodeService {
   async createDiscountCode(data: CreateDiscountCodeData): Promise<any> {
     // Verificar que el código no exista
     const existingCode = await prisma.discountCode.findUnique({
-      where: { code: data.code }
+      where: { code: data.code },
     });
 
     if (existingCode) {
-      throw new Error('El código de descuento ya existe');
+      throw new Error("El código de descuento ya existe");
     }
 
     // Verificar permisos del creador
     const creator = await prisma.user.findUnique({
-      where: { id: data.createdBy }
+      where: { id: data.createdBy },
     });
 
-    if (!creator || !['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM'].includes(creator.role)) {
-      throw new Error('No tienes permisos para crear códigos de descuento');
+    if (!creator || !["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"].includes(creator.role)) {
+      throw new Error("No tienes permisos para crear códigos de descuento");
     }
 
     // Verificar permisos del autorizador
     const authorizer = await prisma.user.findUnique({
-      where: { id: data.authorizedBy }
+      where: { id: data.authorizedBy },
     });
 
-    if (!authorizer || !['ADM1', 'CEO1', 'CEO2', 'CEO3', 'CEOM'].includes(authorizer.role)) {
-      throw new Error('El autorizador no tiene permisos suficientes');
+    if (!authorizer || !["ADM1", "CEO1", "CEO2", "CEO3", "CEOM"].includes(authorizer.role)) {
+      throw new Error("El autorizador no tiene permisos suficientes");
     }
 
     const discountCode = await prisma.discountCode.create({
@@ -90,24 +90,24 @@ export class DiscountCodeService {
         createdBy: data.createdBy,
         authorizedBy: data.authorizedBy,
         authorizedAt: new Date(),
-        financialApproval: data.financialApproval
+        financialApproval: data.financialApproval,
       },
       include: {
         creator: {
           select: {
             id: true,
             name: true,
-            customId: true
-          }
+            customId: true,
+          },
         },
         authorizer: {
           select: {
             id: true,
             name: true,
-            customId: true
-          }
-        }
-      }
+            customId: true,
+          },
+        },
+      },
     });
 
     return discountCode;
@@ -122,27 +122,27 @@ export class DiscountCodeService {
           select: {
             id: true,
             name: true,
-            customId: true
-          }
+            customId: true,
+          },
         },
         authorizer: {
           select: {
             id: true,
             name: true,
-            customId: true
-          }
+            customId: true,
+          },
         },
         quotations: {
           include: {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
-        }
-      }
+                customId: true,
+              },
+            },
+          },
+        },
+      },
     });
 
     return discountCode;
@@ -157,17 +157,17 @@ export class DiscountCodeService {
           select: {
             id: true,
             name: true,
-            customId: true
-          }
+            customId: true,
+          },
         },
         authorizer: {
           select: {
             id: true,
             name: true,
-            customId: true
-          }
-        }
-      }
+            customId: true,
+          },
+        },
+      },
     });
 
     return discountCode;
@@ -175,15 +175,7 @@ export class DiscountCodeService {
 
   // Listar códigos de descuento
   async getDiscountCodes(filters: DiscountCodeFilters = {}): Promise<DiscountCodeListResponse> {
-    const {
-      isActive,
-      validFrom,
-      validUntil,
-      createdBy,
-      search,
-      page = 1,
-      limit = 10
-    } = filters;
+    const { isActive, validFrom, validUntil, createdBy, search, page = 1, limit = 10 } = filters;
 
     const skip = (page - 1) * limit;
 
@@ -195,8 +187,8 @@ export class DiscountCodeService {
     if (createdBy) where.createdBy = createdBy;
     if (search) {
       where.OR = [
-        { code: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } }
+        { code: { contains: search, mode: "insensitive" } },
+        { description: { contains: search, mode: "insensitive" } },
       ];
     }
 
@@ -208,22 +200,22 @@ export class DiscountCodeService {
             select: {
               id: true,
               name: true,
-              customId: true
-            }
+              customId: true,
+            },
           },
           authorizer: {
             select: {
               id: true,
               name: true,
-              customId: true
-            }
-          }
+              customId: true,
+            },
+          },
         },
         skip,
         take: limit,
-        orderBy: { createdAt: 'desc' }
+        orderBy: { createdAt: "desc" },
       }),
-      prisma.discountCode.count({ where })
+      prisma.discountCode.count({ where }),
     ]);
 
     return {
@@ -231,7 +223,7 @@ export class DiscountCodeService {
       total,
       page,
       limit,
-      totalPages: Math.ceil(total / limit)
+      totalPages: Math.ceil(total / limit),
     };
   }
 
@@ -243,7 +235,7 @@ export class DiscountCodeService {
       return {
         isValid: false,
         discountAmount: 0,
-        error: 'Código de descuento no encontrado'
+        error: "Código de descuento no encontrado",
       };
     }
 
@@ -251,7 +243,7 @@ export class DiscountCodeService {
       return {
         isValid: false,
         discountAmount: 0,
-        error: 'Código de descuento inactivo'
+        error: "Código de descuento inactivo",
       };
     }
 
@@ -260,7 +252,7 @@ export class DiscountCodeService {
       return {
         isValid: false,
         discountAmount: 0,
-        error: 'Código de descuento aún no es válido'
+        error: "Código de descuento aún no es válido",
       };
     }
 
@@ -268,7 +260,7 @@ export class DiscountCodeService {
       return {
         isValid: false,
         discountAmount: 0,
-        error: 'Código de descuento expirado'
+        error: "Código de descuento expirado",
       };
     }
 
@@ -276,13 +268,13 @@ export class DiscountCodeService {
       return {
         isValid: false,
         discountAmount: 0,
-        error: 'Código de descuento agotado'
+        error: "Código de descuento agotado",
       };
     }
 
     // Calcular descuento
     let discountAmount = 0;
-    if (discountCode.discountType === 'PERCENTAGE') {
+    if (discountCode.discountType === "PERCENTAGE") {
       discountAmount = subtotal * (Number(discountCode.discountValue) / 100);
     } else {
       discountAmount = Number(discountCode.discountValue);
@@ -295,7 +287,7 @@ export class DiscountCodeService {
 
     return {
       isValid: true,
-      discountAmount
+      discountAmount,
     };
   }
 
@@ -304,21 +296,21 @@ export class DiscountCodeService {
     const quotation = await prisma.quotation.findUnique({
       where: { id: quotationId },
       include: {
-        quotationItems: true
-      }
+        quotationItems: true,
+      },
     });
 
     if (!quotation) {
-      throw new Error('Cotización no encontrada');
+      throw new Error("Cotización no encontrada");
     }
 
     if (quotation.status !== QuotationStatus.OPEN) {
-      throw new Error('Solo se pueden aplicar códigos a cotizaciones abiertas');
+      throw new Error("Solo se pueden aplicar códigos a cotizaciones abiertas");
     }
 
     // Validar código
     const validation = await this.validateDiscountCode(code, Number(quotation.subtotal));
-    
+
     if (!validation.isValid) {
       throw new Error(validation.error);
     }
@@ -327,7 +319,7 @@ export class DiscountCodeService {
     const updatedQuotation = await prisma.quotation.update({
       where: { id: quotationId },
       data: {
-        discountCodeId: (await this.getDiscountCodeByCode(code))?.id
+        discountCodeId: (await this.getDiscountCodeByCode(code))?.id,
       },
       include: {
         user: {
@@ -335,18 +327,18 @@ export class DiscountCodeService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
+            email: true,
+          },
         },
         membership: true,
         contractPlan: true,
         discountCode: true,
         quotationItems: {
           include: {
-            product: true
-          }
-        }
-      }
+            product: true,
+          },
+        },
+      },
     });
 
     return updatedQuotation;
@@ -358,53 +350,57 @@ export class DiscountCodeService {
       where: { id: codeId },
       data: {
         timesUsed: {
-          increment: 1
-        }
-      }
+          increment: 1,
+        },
+      },
     });
   }
 
   // Actualizar código de descuento
-  async updateDiscountCode(id: string, data: UpdateDiscountCodeData, updatedBy: string): Promise<any> {
+  async updateDiscountCode(
+    id: string,
+    data: UpdateDiscountCodeData,
+    updatedBy: string
+  ): Promise<any> {
     const discountCode = await prisma.discountCode.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!discountCode) {
-      throw new Error('Código de descuento no encontrado');
+      throw new Error("Código de descuento no encontrado");
     }
 
     // Verificar permisos
     const user = await prisma.user.findUnique({
-      where: { id: updatedBy }
+      where: { id: updatedBy },
     });
 
-    if (!user || !['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM'].includes(user.role)) {
-      throw new Error('No tienes permisos para actualizar códigos de descuento');
+    if (!user || !["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"].includes(user.role)) {
+      throw new Error("No tienes permisos para actualizar códigos de descuento");
     }
 
     const updatedDiscountCode = await prisma.discountCode.update({
       where: { id },
       data: {
         ...data,
-        updatedAt: new Date()
+        updatedAt: new Date(),
       },
       include: {
         creator: {
           select: {
             id: true,
             name: true,
-            customId: true
-          }
+            customId: true,
+          },
         },
         authorizer: {
           select: {
             id: true,
             name: true,
-            customId: true
-          }
-        }
-      }
+            customId: true,
+          },
+        },
+      },
     });
 
     return updatedDiscountCode;
@@ -413,44 +409,44 @@ export class DiscountCodeService {
   // Desactivar código de descuento
   async deactivateDiscountCode(id: string, deactivatedBy: string): Promise<any> {
     const discountCode = await prisma.discountCode.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!discountCode) {
-      throw new Error('Código de descuento no encontrado');
+      throw new Error("Código de descuento no encontrado");
     }
 
     // Verificar permisos
     const user = await prisma.user.findUnique({
-      where: { id: deactivatedBy }
+      where: { id: deactivatedBy },
     });
 
-    if (!user || !['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM'].includes(user.role)) {
-      throw new Error('No tienes permisos para desactivar códigos de descuento');
+    if (!user || !["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"].includes(user.role)) {
+      throw new Error("No tienes permisos para desactivar códigos de descuento");
     }
 
     const updatedDiscountCode = await prisma.discountCode.update({
       where: { id },
       data: {
         isActive: false,
-        updatedAt: new Date()
+        updatedAt: new Date(),
       },
       include: {
         creator: {
           select: {
             id: true,
             name: true,
-            customId: true
-          }
+            customId: true,
+          },
         },
         authorizer: {
           select: {
             id: true,
             name: true,
-            customId: true
-          }
-        }
-      }
+            customId: true,
+          },
+        },
+      },
     });
 
     return updatedDiscountCode;
@@ -467,102 +463,102 @@ export class DiscountCodeService {
               select: {
                 name: true,
                 customId: true,
-                email: true
-              }
-            }
+                email: true,
+              },
+            },
           },
-          orderBy: { createdAt: 'desc' }
-        }
-      }
+          orderBy: { createdAt: "desc" },
+        },
+      },
     });
 
     if (!discountCode) {
-      throw new Error('Código de descuento no encontrado');
+      throw new Error("Código de descuento no encontrado");
     }
 
     return {
       code: discountCode.code,
       timesUsed: discountCode.timesUsed,
       usageLimit: discountCode.usageLimit,
-      remainingUses: discountCode.usageLimit ? discountCode.usageLimit - discountCode.timesUsed : null,
-      quotations: discountCode.quotations
+      remainingUses: discountCode.usageLimit
+        ? discountCode.usageLimit - discountCode.timesUsed
+        : null,
+      quotations: discountCode.quotations,
     };
   }
 
   // Obtener estadísticas de códigos de descuento
   async getDiscountCodeStats() {
-    const [
-      totalCodes,
-      activeCodes,
-      expiredCodes,
-      codesByType,
-      totalDiscountGiven
-    ] = await Promise.all([
-      prisma.discountCode.count(),
-      prisma.discountCode.count({
-        where: {
-          isActive: true,
-          validFrom: { lte: new Date() },
-          validUntil: { gte: new Date() }
-        }
-      }),
-      prisma.discountCode.count({
-        where: {
-          validUntil: { lt: new Date() }
-        }
-      }),
-      prisma.discountCode.groupBy({
-        by: ['discountType'],
-        _count: { discountType: true }
-      }),
-      prisma.discountCode.aggregate({
-        _sum: { discountValue: true }
-      })
-    ]);
+    const [totalCodes, activeCodes, expiredCodes, codesByType, totalDiscountGiven] =
+      await Promise.all([
+        prisma.discountCode.count(),
+        prisma.discountCode.count({
+          where: {
+            isActive: true,
+            validFrom: { lte: new Date() },
+            validUntil: { gte: new Date() },
+          },
+        }),
+        prisma.discountCode.count({
+          where: {
+            validUntil: { lt: new Date() },
+          },
+        }),
+        prisma.discountCode.groupBy({
+          by: ["discountType"],
+          _count: { discountType: true },
+        }),
+        prisma.discountCode.aggregate({
+          _sum: { discountValue: true },
+        }),
+      ]);
 
     return {
       totalCodes,
       activeCodes,
       expiredCodes,
       inactiveCodes: totalCodes - activeCodes - expiredCodes,
-      codesByType: codesByType.reduce((acc, item) => {
-        acc[item.discountType] = item._count.discountType;
-        return acc;
-      }, {} as Record<string, number>),
-      totalDiscountGiven: Number(totalDiscountGiven._sum.discountValue || 0)
+      codesByType: codesByType.reduce(
+        (acc, item) => {
+          acc[item.discountType] = item._count.discountType;
+          return acc;
+        },
+        {} as Record<string, number>
+      ),
+      totalDiscountGiven: Number(totalDiscountGiven._sum.discountValue || 0),
     };
   }
 
   // Eliminar código de descuento
   async deleteDiscountCode(id: string, deletedBy: string): Promise<void> {
     const discountCode = await prisma.discountCode.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!discountCode) {
-      throw new Error('Código de descuento no encontrado');
+      throw new Error("Código de descuento no encontrado");
     }
 
     // Verificar permisos
     const user = await prisma.user.findUnique({
-      where: { id: deletedBy }
+      where: { id: deletedBy },
     });
 
-    if (!user || !['ADM1', 'CEO1', 'CEO2', 'CEO3', 'CEOM'].includes(user.role)) {
-      throw new Error('No tienes permisos para eliminar códigos de descuento');
+    if (!user || !["ADM1", "CEO1", "CEO2", "CEO3", "CEOM"].includes(user.role)) {
+      throw new Error("No tienes permisos para eliminar códigos de descuento");
     }
 
     // Verificar que no esté en uso
     const quotationsUsingCode = await prisma.quotation.count({
-      where: { discountCodeId: id }
+      where: { discountCodeId: id },
     });
 
     if (quotationsUsingCode > 0) {
-      throw new Error('No se puede eliminar un código de descuento que está en uso');
+      throw new Error("No se puede eliminar un código de descuento que está en uso");
     }
 
     await prisma.discountCode.delete({
-      where: { id }
+      where: { id },
     });
   }
 
@@ -571,29 +567,29 @@ export class DiscountCodeService {
     const discountCodes = await prisma.discountCode.findMany({
       where: {
         OR: [
-          { code: { contains: query, mode: 'insensitive' } },
-          { description: { contains: query, mode: 'insensitive' } }
+          { code: { contains: query, mode: "insensitive" } },
+          { description: { contains: query, mode: "insensitive" } },
         ],
-        isActive: true
+        isActive: true,
       },
       include: {
         creator: {
           select: {
             id: true,
             name: true,
-            customId: true
-          }
+            customId: true,
+          },
         },
         authorizer: {
           select: {
             id: true,
             name: true,
-            customId: true
-          }
-        }
+            customId: true,
+          },
+        },
       },
       take: limit,
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: "desc" },
     });
 
     return discountCodes;

@@ -1,4 +1,4 @@
-import { PrismaClient, ProjectStatus, MilestoneStatus, MeetingStatus } from '@prisma/client';
+import { PrismaClient, ProjectStatus, MilestoneStatus, MeetingStatus } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
@@ -69,11 +69,11 @@ export class ProjectService {
   async createProject(data: CreateProjectData, createdBy: string): Promise<any> {
     // Verificar permisos (solo ADMxx pueden crear proyectos)
     const user = await prisma.user.findUnique({
-      where: { id: createdBy }
+      where: { id: createdBy },
     });
 
-    if (!user || !['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM'].includes(user.role)) {
-      throw new Error('Solo administradores pueden crear proyectos');
+    if (!user || !["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"].includes(user.role)) {
+      throw new Error("Solo administradores pueden crear proyectos");
     }
 
     const project = await prisma.project.create({
@@ -85,7 +85,7 @@ export class ProjectService {
         description: data.description,
         status: ProjectStatus.PLANNING,
         startDate: data.startDate,
-        endDate: data.endDate
+        endDate: data.endDate,
       },
       include: {
         user: {
@@ -93,30 +93,30 @@ export class ProjectService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
+            email: true,
+          },
         },
         quotation: {
           include: {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
+                customId: true,
+              },
+            },
+          },
         },
         order: {
           include: {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
-        }
-      }
+                customId: true,
+              },
+            },
+          },
+        },
+      },
     });
 
     return project;
@@ -132,39 +132,39 @@ export class ProjectService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
+            email: true,
+          },
         },
         quotation: {
           include: {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
+                customId: true,
+              },
+            },
+          },
         },
         order: {
           include: {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
+                customId: true,
+              },
+            },
+          },
         },
         milestones: {
-          orderBy: { dueDate: 'asc' }
+          orderBy: { dueDate: "asc" },
         },
         meetings: {
-          orderBy: { scheduledAt: 'asc' }
+          orderBy: { scheduledAt: "asc" },
         },
         documents: {
-          orderBy: { createdAt: 'desc' }
-        }
-      }
+          orderBy: { createdAt: "desc" },
+        },
+      },
     });
 
     return project;
@@ -181,7 +181,7 @@ export class ProjectService {
       dateFrom,
       dateTo,
       page = 1,
-      limit = 10
+      limit = 10,
     } = filters;
 
     const skip = (page - 1) * limit;
@@ -194,8 +194,8 @@ export class ProjectService {
     if (orderId) where.orderId = orderId;
     if (search) {
       where.OR = [
-        { name: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } }
+        { name: { contains: search, mode: "insensitive" } },
+        { description: { contains: search, mode: "insensitive" } },
       ];
     }
     if (dateFrom || dateTo) {
@@ -213,35 +213,35 @@ export class ProjectService {
               id: true,
               name: true,
               customId: true,
-              email: true
-            }
+              email: true,
+            },
           },
           quotation: {
             include: {
               user: {
                 select: {
                   name: true,
-                  customId: true
-                }
-              }
-            }
+                  customId: true,
+                },
+              },
+            },
           },
           order: {
             include: {
               user: {
                 select: {
                   name: true,
-                  customId: true
-                }
-              }
-            }
-          }
+                  customId: true,
+                },
+              },
+            },
+          },
         },
         skip,
         take: limit,
-        orderBy: { createdAt: 'desc' }
+        orderBy: { createdAt: "desc" },
       }),
-      prisma.project.count({ where })
+      prisma.project.count({ where }),
     ]);
 
     return {
@@ -249,25 +249,25 @@ export class ProjectService {
       total,
       page,
       limit,
-      totalPages: Math.ceil(total / limit)
+      totalPages: Math.ceil(total / limit),
     };
   }
 
   // Actualizar proyecto
   async updateProject(id: string, data: UpdateProjectData, updatedBy: string): Promise<any> {
     const project = await prisma.project.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!project) {
-      throw new Error('Proyecto no encontrado');
+      throw new Error("Proyecto no encontrado");
     }
 
     const updatedProject = await prisma.project.update({
       where: { id },
       data: {
         ...data,
-        updatedAt: new Date()
+        updatedAt: new Date(),
       },
       include: {
         user: {
@@ -275,30 +275,30 @@ export class ProjectService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
+            email: true,
+          },
         },
         quotation: {
           include: {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
+                customId: true,
+              },
+            },
+          },
         },
         order: {
           include: {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
-        }
-      }
+                customId: true,
+              },
+            },
+          },
+        },
+      },
     });
 
     return updatedProject;
@@ -307,24 +307,24 @@ export class ProjectService {
   // Eliminar proyecto
   async deleteProject(id: string, deletedBy: string): Promise<void> {
     const project = await prisma.project.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!project) {
-      throw new Error('Proyecto no encontrado');
+      throw new Error("Proyecto no encontrado");
     }
 
     // Verificar permisos
     const user = await prisma.user.findUnique({
-      where: { id: deletedBy }
+      where: { id: deletedBy },
     });
 
-    if (!user || !['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM'].includes(user.role)) {
-      throw new Error('Solo administradores pueden eliminar proyectos');
+    if (!user || !["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"].includes(user.role)) {
+      throw new Error("Solo administradores pueden eliminar proyectos");
     }
 
     await prisma.project.delete({
-      where: { id }
+      where: { id },
     });
   }
 
@@ -336,8 +336,8 @@ export class ProjectService {
         name: data.name,
         description: data.description,
         status: MilestoneStatus.PENDING,
-        dueDate: data.dueDate
-      }
+        dueDate: data.dueDate,
+      },
     });
 
     return milestone;
@@ -346,19 +346,19 @@ export class ProjectService {
   // Actualizar hito
   async updateMilestone(id: string, data: UpdateMilestoneData): Promise<any> {
     const milestone = await prisma.projectMilestone.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!milestone) {
-      throw new Error('Hito no encontrado');
+      throw new Error("Hito no encontrado");
     }
 
     const updatedMilestone = await prisma.projectMilestone.update({
       where: { id },
       data: {
         ...data,
-        updatedAt: new Date()
-      }
+        updatedAt: new Date(),
+      },
     });
 
     return updatedMilestone;
@@ -367,19 +367,19 @@ export class ProjectService {
   // Completar hito
   async completeMilestone(id: string): Promise<any> {
     const milestone = await prisma.projectMilestone.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!milestone) {
-      throw new Error('Hito no encontrado');
+      throw new Error("Hito no encontrado");
     }
 
     const updatedMilestone = await prisma.projectMilestone.update({
       where: { id },
       data: {
         status: MilestoneStatus.COMPLETED,
-        completedAt: new Date()
-      }
+        completedAt: new Date(),
+      },
     });
 
     return updatedMilestone;
@@ -395,8 +395,8 @@ export class ProjectService {
         scheduledAt: data.scheduledAt,
         duration: data.duration,
         status: MeetingStatus.SCHEDULED,
-        meetingUrl: data.meetingUrl
-      }
+        meetingUrl: data.meetingUrl,
+      },
     });
 
     return meeting;
@@ -405,19 +405,19 @@ export class ProjectService {
   // Actualizar reunión
   async updateMeeting(id: string, data: Partial<CreateMeetingData>): Promise<any> {
     const meeting = await prisma.meeting.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!meeting) {
-      throw new Error('Reunión no encontrada');
+      throw new Error("Reunión no encontrada");
     }
 
     const updatedMeeting = await prisma.meeting.update({
       where: { id },
       data: {
         ...data,
-        updatedAt: new Date()
-      }
+        updatedAt: new Date(),
+      },
     });
 
     return updatedMeeting;
@@ -442,8 +442,8 @@ export class ProjectService {
         url: fileData.url,
         size: fileData.size,
         documentCategory: fileData.documentCategory as any,
-        status: 'PENDING'
-      }
+        status: "PENDING",
+      },
     });
 
     return document;
@@ -457,29 +457,29 @@ export class ProjectService {
     rejectionReason?: string
   ): Promise<any> {
     const document = await prisma.document.findUnique({
-      where: { id: documentId }
+      where: { id: documentId },
     });
 
     if (!document) {
-      throw new Error('Documento no encontrado');
+      throw new Error("Documento no encontrado");
     }
 
     const updatedDocument = await prisma.document.update({
       where: { id: documentId },
       data: {
-        status: isVerified ? 'VERIFIED' : 'REJECTED',
+        status: isVerified ? "VERIFIED" : "REJECTED",
         verifiedBy,
         verifiedAt: new Date(),
-        rejectionReason: isVerified ? null : rejectionReason
+        rejectionReason: isVerified ? null : rejectionReason,
       },
       include: {
         verifier: {
           select: {
             name: true,
-            customId: true
-          }
-        }
-      }
+            customId: true,
+          },
+        },
+      },
     });
 
     return updatedDocument;
@@ -487,50 +487,48 @@ export class ProjectService {
 
   // Obtener estadísticas de proyectos
   async getProjectStats() {
-    const [
-      totalProjects,
-      projectsByStatus,
-      projectsByMonth,
-      activeProjects,
-      completedProjects
-    ] = await Promise.all([
-      prisma.project.count(),
-      prisma.project.groupBy({
-        by: ['status'],
-        _count: { status: true }
-      }),
-      prisma.project.groupBy({
-        by: ['createdAt'],
-        _count: { createdAt: true },
-        where: {
-          createdAt: {
-            gte: new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1)
-          }
-        }
-      }),
-      prisma.project.count({
-        where: {
-          status: {
-            in: [ProjectStatus.PLANNING, ProjectStatus.IN_PROGRESS]
-          }
-        }
-      }),
-      prisma.project.count({
-        where: {
-          status: ProjectStatus.COMPLETED
-        }
-      })
-    ]);
+    const [totalProjects, projectsByStatus, projectsByMonth, activeProjects, completedProjects] =
+      await Promise.all([
+        prisma.project.count(),
+        prisma.project.groupBy({
+          by: ["status"],
+          _count: { status: true },
+        }),
+        prisma.project.groupBy({
+          by: ["createdAt"],
+          _count: { createdAt: true },
+          where: {
+            createdAt: {
+              gte: new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1),
+            },
+          },
+        }),
+        prisma.project.count({
+          where: {
+            status: {
+              in: [ProjectStatus.PLANNING, ProjectStatus.IN_PROGRESS],
+            },
+          },
+        }),
+        prisma.project.count({
+          where: {
+            status: ProjectStatus.COMPLETED,
+          },
+        }),
+      ]);
 
     return {
       totalProjects,
       activeProjects,
       completedProjects,
-      projectsByStatus: projectsByStatus.reduce((acc, item) => {
-        acc[item.status] = item._count.status;
-        return acc;
-      }, {} as Record<string, number>),
-      projectsByMonth
+      projectsByStatus: projectsByStatus.reduce(
+        (acc, item) => {
+          acc[item.status] = item._count.status;
+          return acc;
+        },
+        {} as Record<string, number>
+      ),
+      projectsByMonth,
     };
   }
 
@@ -544,29 +542,29 @@ export class ProjectService {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
+                customId: true,
+              },
+            },
+          },
         },
         order: {
           include: {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
+                customId: true,
+              },
+            },
+          },
         },
         milestones: {
-          orderBy: { dueDate: 'asc' }
+          orderBy: { dueDate: "asc" },
         },
         meetings: {
-          orderBy: { scheduledAt: 'asc' }
-        }
+          orderBy: { scheduledAt: "asc" },
+        },
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: "desc" },
     });
 
     return projects;
@@ -577,9 +575,9 @@ export class ProjectService {
     const projects = await prisma.project.findMany({
       where: {
         OR: [
-          { name: { contains: query, mode: 'insensitive' } },
-          { description: { contains: query, mode: 'insensitive' } }
-        ]
+          { name: { contains: query, mode: "insensitive" } },
+          { description: { contains: query, mode: "insensitive" } },
+        ],
       },
       include: {
         user: {
@@ -587,12 +585,12 @@ export class ProjectService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
-        }
+            email: true,
+          },
+        },
       },
       take: limit,
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: "desc" },
     });
 
     return projects;

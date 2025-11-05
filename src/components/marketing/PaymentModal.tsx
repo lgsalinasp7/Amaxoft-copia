@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, CreditCard, Shield, CheckCircle, Download, Mail, Phone } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { toast } from 'sonner';
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, CreditCard, Shield, CheckCircle, Download, Mail, Phone } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { toast } from "sonner";
 
 interface Quotation {
   id: string;
@@ -33,32 +33,32 @@ interface PaymentModalProps {
 }
 
 export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModalProps) {
-  const [paymentMethod, setPaymentMethod] = useState('credit');
+  const [paymentMethod, setPaymentMethod] = useState("credit");
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [cardData, setCardData] = useState({
-    number: '',
-    expiry: '',
-    cvv: '',
-    name: ''
+    number: "",
+    expiry: "",
+    cvv: "",
+    name: "",
   });
 
   const handlePayment = async () => {
     setIsProcessing(true);
-    
+
     try {
       // Simular procesamiento de pago con Mercado Pago
-      await new Promise(resolve => setTimeout(resolve, 3000));
-      
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
       // Llamar al endpoint para completar el pago
-      const response = await fetch('/api/payments/complete', {
-        method: 'POST',
+      const response = await fetch("/api/payments/complete", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          quotationId: quotation.id
-        })
+          quotationId: quotation.id,
+        }),
       });
 
       const data = await response.json();
@@ -66,37 +66,38 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
       if (data.success) {
         setIsProcessing(false);
         setPaymentSuccess(true);
-        toast.success('¡Pago procesado exitosamente!', {
-          description: 'Tu pago ha sido confirmado y recibirás la factura por email. Acceso al dashboard habilitado.'
+        toast.success("¡Pago procesado exitosamente!", {
+          description:
+            "Tu pago ha sido confirmado y recibirás la factura por email. Acceso al dashboard habilitado.",
         });
-        
+
         // Recargar la página para actualizar el estado del usuario
         setTimeout(() => {
           window.location.reload();
         }, 3000);
       } else {
-        throw new Error(data.error || 'Error procesando el pago');
+        throw new Error(data.error || "Error procesando el pago");
       }
     } catch (error) {
-      console.error('Error procesando pago:', error);
+      console.error("Error procesando pago:", error);
       setIsProcessing(false);
       toast.error("Error procesando el pago", {
-        description: error instanceof Error ? error.message : 'Error desconocido',
+        description: error instanceof Error ? error.message : "Error desconocido",
       });
     }
   };
 
   const handleClose = () => {
     setPaymentSuccess(false);
-    setCardData({ number: '', expiry: '', cvv: '', name: '' });
+    setCardData({ number: "", expiry: "", cvv: "", name: "" });
     onClose();
   };
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      minimumFractionDigits: 0
+    return new Intl.NumberFormat("es-CO", {
+      style: "currency",
+      currency: "COP",
+      minimumFractionDigits: 0,
     }).format(amount);
   };
 
@@ -120,7 +121,7 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
             className="absolute inset-0 bg-black/50 backdrop-blur-sm"
             onClick={handleClose}
           />
-          
+
           {/* Modal */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -136,12 +137,8 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                     <CreditCard className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-bold text-slate-800">
-                      💳 Pagar con Mercado Pago
-                    </h2>
-                    <p className="text-sm text-slate-600">
-                      Cotización: {quotation.number}
-                    </p>
+                    <h2 className="text-xl font-bold text-slate-800">💳 Pagar con Mercado Pago</h2>
+                    <p className="text-sm text-slate-600">Cotización: {quotation.number}</p>
                   </div>
                 </div>
                 <Button
@@ -196,7 +193,9 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                         <div className="border-t border-slate-200 pt-4 space-y-2">
                           <div className="flex justify-between text-sm">
                             <span className="text-slate-600">Subtotal:</span>
-                            <span className="font-medium">{formatCurrency(calculateSubtotal())}</span>
+                            <span className="font-medium">
+                              {formatCurrency(calculateSubtotal())}
+                            </span>
                           </div>
                           <div className="flex justify-between text-sm">
                             <span className="text-slate-600">IVA (19%):</span>
@@ -216,11 +215,10 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                         <div className="flex items-start space-x-3">
                           <Shield className="w-5 h-5 text-green-600 mt-0.5" />
                           <div>
-                            <h4 className="font-medium text-green-800 mb-1">
-                              Pago Seguro
-                            </h4>
+                            <h4 className="font-medium text-green-800 mb-1">Pago Seguro</h4>
                             <p className="text-sm text-green-700">
-                              🔒 Pago seguro procesado por Mercado Pago<br />
+                              🔒 Pago seguro procesado por Mercado Pago
+                              <br />
                               🛡️ Tus datos están protegidos
                             </p>
                           </div>
@@ -245,39 +243,54 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                         >
                           <div className="flex items-center space-x-3 p-3 border border-slate-200 rounded-lg hover:border-amaxoft-blue/50 transition-colors">
                             <RadioGroupItem value="credit" id="credit" />
-                            <Label htmlFor="credit" className="flex items-center space-x-2 cursor-pointer">
+                            <Label
+                              htmlFor="credit"
+                              className="flex items-center space-x-2 cursor-pointer"
+                            >
                               <CreditCard className="w-4 h-4" />
                               <span>💳 Tarjeta de crédito</span>
                             </Label>
                           </div>
-                          
+
                           <div className="flex items-center space-x-3 p-3 border border-slate-200 rounded-lg hover:border-amaxoft-blue/50 transition-colors">
                             <RadioGroupItem value="debit" id="debit" />
-                            <Label htmlFor="debit" className="flex items-center space-x-2 cursor-pointer">
+                            <Label
+                              htmlFor="debit"
+                              className="flex items-center space-x-2 cursor-pointer"
+                            >
                               <CreditCard className="w-4 h-4" />
                               <span>💳 Tarjeta de débito</span>
                             </Label>
                           </div>
-                          
+
                           <div className="flex items-center space-x-3 p-3 border border-slate-200 rounded-lg hover:border-amaxoft-blue/50 transition-colors">
                             <RadioGroupItem value="pse" id="pse" />
-                            <Label htmlFor="pse" className="flex items-center space-x-2 cursor-pointer">
+                            <Label
+                              htmlFor="pse"
+                              className="flex items-center space-x-2 cursor-pointer"
+                            >
                               <CreditCard className="w-4 h-4" />
                               <span>🏦 PSE (Débito bancario)</span>
                             </Label>
                           </div>
-                          
+
                           <div className="flex items-center space-x-3 p-3 border border-slate-200 rounded-lg hover:border-amaxoft-blue/50 transition-colors">
                             <RadioGroupItem value="cash" id="cash" />
-                            <Label htmlFor="cash" className="flex items-center space-x-2 cursor-pointer">
+                            <Label
+                              htmlFor="cash"
+                              className="flex items-center space-x-2 cursor-pointer"
+                            >
                               <CreditCard className="w-4 h-4" />
                               <span>💰 Efectivo (Efecty, Baloto, etc.)</span>
                             </Label>
                           </div>
-                          
+
                           <div className="flex items-center space-x-3 p-3 border border-slate-200 rounded-lg hover:border-amaxoft-blue/50 transition-colors">
                             <RadioGroupItem value="mercado" id="mercado" />
-                            <Label htmlFor="mercado" className="flex items-center space-x-2 cursor-pointer">
+                            <Label
+                              htmlFor="mercado"
+                              className="flex items-center space-x-2 cursor-pointer"
+                            >
                               <CreditCard className="w-4 h-4" />
                               <span>📱 Mercado Crédito</span>
                             </Label>
@@ -287,7 +300,7 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                     </Card>
 
                     {/* Información de la Tarjeta (solo para tarjetas) */}
-                    {(paymentMethod === 'credit' || paymentMethod === 'debit') && (
+                    {(paymentMethod === "credit" || paymentMethod === "debit") && (
                       <Card>
                         <CardHeader>
                           <CardTitle className="text-lg font-semibold text-slate-800">
@@ -304,7 +317,7 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                               onChange={(e) => setCardData({ ...cardData, number: e.target.value })}
                             />
                           </div>
-                          
+
                           <div className="grid grid-cols-2 gap-4">
                             <div>
                               <Label htmlFor="expiry">Vencimiento</Label>
@@ -312,7 +325,9 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                                 id="expiry"
                                 placeholder="MM/AA"
                                 value={cardData.expiry}
-                                onChange={(e) => setCardData({ ...cardData, expiry: e.target.value })}
+                                onChange={(e) =>
+                                  setCardData({ ...cardData, expiry: e.target.value })
+                                }
                               />
                             </div>
                             <div>
@@ -325,7 +340,7 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                               />
                             </div>
                           </div>
-                          
+
                           <div>
                             <Label htmlFor="cardName">Nombre en la tarjeta</Label>
                             <Input
@@ -341,11 +356,7 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
 
                     {/* Botones de Acción */}
                     <div className="flex space-x-3">
-                      <Button
-                        variant="outline"
-                        onClick={handleClose}
-                        className="flex-1"
-                      >
+                      <Button variant="outline" onClick={handleClose} className="flex-1">
                         Cancelar
                       </Button>
                       <Button
@@ -379,41 +390,41 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                   >
                     <CheckCircle className="w-10 h-10 text-green-600" />
                   </motion.div>
-                  
+
                   <h3 className="text-2xl font-bold text-green-800 mb-4">
                     ✅ ¡Pago recibido exitosamente!
                   </h3>
-                  
+
                   <p className="text-lg text-slate-600 mb-6">
-                    Tu pago de <span className="font-bold text-amaxoft-blue">{formatCurrency(quotation.total)}</span> ha sido procesado correctamente.
+                    Tu pago de{" "}
+                    <span className="font-bold text-amaxoft-blue">
+                      {formatCurrency(quotation.total)}
+                    </span>{" "}
+                    ha sido procesado correctamente.
                   </p>
-                  
+
                   <div className="bg-slate-50 rounded-lg p-6 mb-8">
                     <h4 className="font-semibold text-slate-800 mb-4">Próximos pasos:</h4>
                     <div className="space-y-2 text-sm text-slate-600">
                       <p>1. Recibirás tu factura electrónica en las próximas 24 horas</p>
-                      <p>2. Tu asesor se pondrá en contacto contigo para coordinar la implementación</p>
+                      <p>
+                        2. Tu asesor se pondrá en contacto contigo para coordinar la implementación
+                      </p>
                       <p>3. Acceso a tu dashboard estará disponible en 2-3 días hábiles</p>
                     </div>
                   </div>
-                  
+
                   <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                    <Button
-                      variant="outline"
-                      className="flex items-center space-x-2"
-                    >
+                    <Button variant="outline" className="flex items-center space-x-2">
                       <Download className="w-4 h-4" />
                       <span>Descargar Comprobante</span>
                     </Button>
-                    
-                    <Button
-                      variant="outline"
-                      className="flex items-center space-x-2"
-                    >
+
+                    <Button variant="outline" className="flex items-center space-x-2">
                       <Mail className="w-4 h-4" />
                       <span>Enviar por Email</span>
                     </Button>
-                    
+
                     <Button
                       onClick={handleClose}
                       className="bg-gradient-to-r from-amaxoft-blue to-amaxoft-red hover:from-amaxoft-blue-dark hover:to-amaxoft-red-dark"

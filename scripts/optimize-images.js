@@ -1,6 +1,6 @@
-const sharp = require('sharp');
-const fs = require('fs');
-const path = require('path');
+const sharp = require("sharp");
+const fs = require("fs");
+const path = require("path");
 
 // Configuración de optimización
 const OPTIMIZATION_CONFIG = {
@@ -19,20 +19,20 @@ const OPTIMIZATION_CONFIG = {
   png: {
     compressionLevel: 9,
     adaptiveFiltering: true,
-  }
+  },
 };
 
 // Tamaños de imagen para generar
 const IMAGE_SIZES = [
-  { suffix: '_sm', width: 400, height: 300 },
-  { suffix: '_md', width: 800, height: 600 },
-  { suffix: '_lg', width: 1200, height: 900 },
-  { suffix: '_xl', width: 1920, height: 1440 },
+  { suffix: "_sm", width: 400, height: 300 },
+  { suffix: "_md", width: 800, height: 600 },
+  { suffix: "_lg", width: 1200, height: 900 },
+  { suffix: "_xl", width: 1920, height: 1440 },
 ];
 
 // Directorios a procesar
-const INPUT_DIR = path.join(__dirname, '../public');
-const OUTPUT_DIR = path.join(__dirname, '../public/optimized');
+const INPUT_DIR = path.join(__dirname, "../public");
+const OUTPUT_DIR = path.join(__dirname, "../public/optimized");
 
 // Crear directorio de salida si no existe
 if (!fs.existsSync(OUTPUT_DIR)) {
@@ -43,54 +43,53 @@ if (!fs.existsSync(OUTPUT_DIR)) {
 async function optimizeImage(inputPath, outputDir, filename) {
   const baseName = path.parse(filename).name;
   const ext = path.parse(filename).ext.toLowerCase();
-  
+
   console.log(`🖼️  Optimizando: ${filename}`);
-  
+
   try {
     // Generar diferentes tamaños y formatos
     for (const size of IMAGE_SIZES) {
       const outputFilename = `${baseName}${size.suffix}`;
-      
+
       // WebP
       await sharp(inputPath)
-        .resize(size.width, size.height, { 
-          fit: 'inside',
-          withoutEnlargement: true 
+        .resize(size.width, size.height, {
+          fit: "inside",
+          withoutEnlargement: true,
         })
         .webp(OPTIMIZATION_CONFIG.webp)
         .toFile(path.join(outputDir, `${outputFilename}.webp`));
-      
+
       // AVIF (formato más moderno)
       await sharp(inputPath)
-        .resize(size.width, size.height, { 
-          fit: 'inside',
-          withoutEnlargement: true 
+        .resize(size.width, size.height, {
+          fit: "inside",
+          withoutEnlargement: true,
         })
         .avif(OPTIMIZATION_CONFIG.avif)
         .toFile(path.join(outputDir, `${outputFilename}.avif`));
-      
+
       // Optimizar formato original
-      if (ext === '.jpg' || ext === '.jpeg') {
+      if (ext === ".jpg" || ext === ".jpeg") {
         await sharp(inputPath)
-          .resize(size.width, size.height, { 
-            fit: 'inside',
-            withoutEnlargement: true 
+          .resize(size.width, size.height, {
+            fit: "inside",
+            withoutEnlargement: true,
           })
           .jpeg(OPTIMIZATION_CONFIG.jpeg)
           .toFile(path.join(outputDir, `${outputFilename}.jpg`));
-      } else if (ext === '.png') {
+      } else if (ext === ".png") {
         await sharp(inputPath)
-          .resize(size.width, size.height, { 
-            fit: 'inside',
-            withoutEnlargement: true 
+          .resize(size.width, size.height, {
+            fit: "inside",
+            withoutEnlargement: true,
           })
           .png(OPTIMIZATION_CONFIG.png)
           .toFile(path.join(outputDir, `${outputFilename}.png`));
       }
     }
-    
+
     console.log(`✅ Completado: ${filename}`);
-    
   } catch (error) {
     console.error(`❌ Error procesando ${filename}:`, error.message);
   }
@@ -98,27 +97,28 @@ async function optimizeImage(inputPath, outputDir, filename) {
 
 // Función principal
 async function main() {
-  console.log('🚀 Iniciando optimización de imágenes...\n');
-  
+  console.log("🚀 Iniciando optimización de imágenes...\n");
+
   // Leer archivos de imagen
-  const files = fs.readdirSync(INPUT_DIR)
-    .filter(file => /\.(jpg|jpeg|png)$/i.test(file))
-    .filter(file => !file.startsWith('.')); // Excluir archivos ocultos
-  
+  const files = fs
+    .readdirSync(INPUT_DIR)
+    .filter((file) => /\.(jpg|jpeg|png)$/i.test(file))
+    .filter((file) => !file.startsWith(".")); // Excluir archivos ocultos
+
   console.log(`📁 Encontradas ${files.length} imágenes para optimizar\n`);
-  
+
   // Procesar cada imagen
   for (const file of files) {
     const inputPath = path.join(INPUT_DIR, file);
     await optimizeImage(inputPath, OUTPUT_DIR, file);
   }
-  
-  console.log('\n🎉 ¡Optimización completada!');
+
+  console.log("\n🎉 ¡Optimización completada!");
   console.log(`📊 Imágenes optimizadas guardadas en: ${OUTPUT_DIR}`);
-  console.log('\n💡 Próximos pasos:');
-  console.log('1. Revisar las imágenes optimizadas');
-  console.log('2. Actualizar las referencias en el código');
-  console.log('3. Eliminar las imágenes originales si están satisfechos');
+  console.log("\n💡 Próximos pasos:");
+  console.log("1. Revisar las imágenes optimizadas");
+  console.log("2. Actualizar las referencias en el código");
+  console.log("3. Eliminar las imágenes originales si están satisfechos");
 }
 
 // Ejecutar si se llama directamente

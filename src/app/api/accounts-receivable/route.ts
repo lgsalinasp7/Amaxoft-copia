@@ -1,32 +1,50 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { validateQuery, validateBody } from '@/middleware/validation';
-import { logDataChange } from '@/middleware/audit';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { accountReceivableService } from '@/services/accountReceivableService';
-import { CxCStatus } from '@prisma/client';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { validateQuery, validateBody } from "@/middleware/validation";
+import { logDataChange } from "@/middleware/audit";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { accountReceivableService } from "@/services/accountReceivableService";
+import { CxCStatus } from "@prisma/client";
 
 // Esquemas de validación
 const getCxCsQuerySchema = z.object({
   userId: z.string().optional(),
   status: z.nativeEnum(CxCStatus).optional(),
   membershipId: z.string().optional(),
-  dateFrom: z.string().transform(val => new Date(val)).optional(),
-  dateTo: z.string().transform(val => new Date(val)).optional(),
-  dueDateFrom: z.string().transform(val => new Date(val)).optional(),
-  dueDateTo: z.string().transform(val => new Date(val)).optional(),
-  page: z.string().transform(val => parseInt(val) || 1).optional(),
-  limit: z.string().transform(val => parseInt(val) || 10).optional()
+  dateFrom: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  dateTo: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  dueDateFrom: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  dueDateTo: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  page: z
+    .string()
+    .transform((val) => parseInt(val) || 1)
+    .optional(),
+  limit: z
+    .string()
+    .transform((val) => parseInt(val) || 10)
+    .optional(),
 });
 
 const createCxCSchema = z.object({
   userId: z.string().min(1),
   membershipId: z.string().min(1),
   amount: z.number().min(0),
-  dueDate: z.string().transform(val => new Date(val)),
+  dueDate: z.string().transform((val) => new Date(val)),
   orderId: z.string().optional(),
-  notes: z.string().optional()
+  notes: z.string().optional(),
 });
 
 /**
@@ -144,7 +162,19 @@ export async function GET(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['USST', 'USPR', 'USPL', 'ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: [
+        "USST",
+        "USPR",
+        "USPL",
+        "ASIN",
+        "ASEX",
+        "ADM1",
+        "ADM2",
+        "CEO1",
+        "CEO2",
+        "CEO3",
+        "CEOM",
+      ],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -161,13 +191,12 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: cxCs
+      data: cxCs,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/accounts-receivable:', error);
+    console.error("Error en GET /api/accounts-receivable:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
@@ -260,7 +289,7 @@ export async function POST(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -273,46 +302,43 @@ export async function POST(request: NextRequest) {
     }
 
     const cxCData = bodyResult.data!;
-    
+
     // Crear CxC
     const cxC = await accountReceivableService.createCxC(cxCData);
 
     // Log de auditoría
-    await logDataChange(
-      request,
-      authResult.context!,
-      'AccountReceivable',
-      cxC.id,
-      'CREATE',
-      null,
-      { 
-        consecutiveNumber: cxC.consecutiveNumber,
-        userId: cxC.userId,
-        amount: cxC.amount
-      }
+    await logDataChange(request, authResult.context!, "AccountReceivable", cxC.id, "CREATE", null, {
+      consecutiveNumber: cxC.consecutiveNumber,
+      userId: cxC.userId,
+      amount: cxC.amount,
+    });
+
+    return NextResponse.json(
+      {
+        success: true,
+        data: cxC,
+        message: "Cuenta por Cobrar creada exitosamente",
+      },
+      { status: 201 }
     );
-
-    return NextResponse.json({
-      success: true,
-      data: cxC,
-      message: 'Cuenta por Cobrar creada exitosamente'
-    }, { status: 201 });
-
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: error.issues
+          error: "Datos de entrada inválidos",
+          details: error.issues,
         },
         { status: 400 }
       );
     }
 
-    console.error('Error en POST /api/accounts-receivable:', error);
+    console.error("Error en POST /api/accounts-receivable:", error);
     return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : 'Error interno del servidor' },
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Error interno del servidor",
+      },
       { status: 500 }
     );
   }

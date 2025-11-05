@@ -1,14 +1,14 @@
 /**
  * Hook para Auto-guardado de Cotizaciones
- * 
+ *
  * Características:
  * - Guardado automático al cambiar selecciones
  * - Debounce para evitar guardados excesivos
  * - Integración con HybridStorageService
  */
 
-import { useEffect, useRef } from 'react';
-import { useQuotationStore } from '@/stores/quotation-store';
+import { useEffect, useRef } from "react";
+import { useQuotationStore } from "@/stores/quotation-store";
 
 interface UseAutoSaveOptions {
   debounceMs?: number;
@@ -18,13 +18,13 @@ interface UseAutoSaveOptions {
 export function useAutoSave(options: UseAutoSaveOptions = {}) {
   const { debounceMs = 1000, enabled = true } = options;
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-  
+
   const {
     selectedMembership,
     selectedProducts,
     selectedContractPlan,
     clientData,
-    saveCurrentMembershipData
+    saveCurrentMembershipData,
   } = useQuotationStore();
 
   useEffect(() => {
@@ -39,7 +39,7 @@ export function useAutoSave(options: UseAutoSaveOptions = {}) {
 
     // Crear nuevo timeout
     timeoutRef.current = setTimeout(() => {
-      console.log('💾 [AUTO_SAVE] Guardando datos automáticamente...');
+      console.log("💾 [AUTO_SAVE] Guardando datos automáticamente...");
       saveCurrentMembershipData();
     }, debounceMs);
 
@@ -56,7 +56,7 @@ export function useAutoSave(options: UseAutoSaveOptions = {}) {
     clientData,
     saveCurrentMembershipData,
     debounceMs,
-    enabled
+    enabled,
   ]);
 
   // Cleanup al desmontar

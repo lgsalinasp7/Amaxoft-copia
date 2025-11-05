@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React from 'react';
+import React from "react";
 
 export interface StatCardProps {
   label: string;
@@ -12,8 +12,8 @@ export interface StatCardProps {
 export default function StatCard({
   label,
   value,
-  color = 'text-gray-600',
-  bgColor = 'bg-gray-50'
+  color = "text-gray-600",
+  bgColor = "bg-gray-50",
 }: StatCardProps) {
   return (
     <div className={`${bgColor} rounded-lg p-3`}>
@@ -22,4 +22,3 @@ export default function StatCard({
     </div>
   );
 }
-

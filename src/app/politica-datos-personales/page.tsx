@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft, Mail, Phone, MapPin, Shield } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
-import Image from 'next/image';
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, Mail, Phone, MapPin, Shield } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import Image from "next/image";
 
 export default function PoliticaDatosPersonales() {
   return (
@@ -34,19 +34,17 @@ export default function PoliticaDatosPersonales() {
                 width={140}
                 height={56}
                 className="drop-shadow-lg w-32 h-12 md:w-36 md:h-14 lg:w-40 lg:h-16"
-                style={{ height: 'auto' }}
+                style={{ height: "auto" }}
                 priority
               />
             </div>
-            
+
             <h1 className="text-4xl font-bold text-gray-900 mb-2">
               Política de Tratamiento de Datos Personales
             </h1>
-            <p className="text-gray-600">
-              Conforme a la Ley 1581 de 2012 de Colombia
-            </p>
+            <p className="text-gray-600">Conforme a la Ley 1581 de 2012 de Colombia</p>
             <p className="text-sm text-gray-500 mt-2">
-              Última actualización: {new Date().toLocaleDateString('es-CO')}
+              Última actualización: {new Date().toLocaleDateString("es-CO")}
             </p>
           </div>
 
@@ -70,7 +68,7 @@ export default function PoliticaDatosPersonales() {
                       <Mail className="h-5 w-5 text-blue-600 mt-1" />
                       <div>
                         <p className="font-semibold">Email para Datos Personales</p>
-                        <a 
+                        <a
                           href="mailto:datospersonales@amaxoft.com"
                           className="text-blue-600 hover:text-blue-700 underline"
                         >
@@ -138,17 +136,13 @@ export default function PoliticaDatosPersonales() {
                 <Card>
                   <CardContent className="pt-6">
                     <h3 className="font-semibold mb-2">Actualizar</h3>
-                    <p className="text-sm text-gray-600">
-                      Mantener tus datos al día
-                    </p>
+                    <p className="text-sm text-gray-600">Mantener tus datos al día</p>
                   </CardContent>
                 </Card>
                 <Card>
                   <CardContent className="pt-6">
                     <h3 className="font-semibold mb-2">Suprimir</h3>
-                    <p className="text-sm text-gray-600">
-                      Solicitar la eliminación de tus datos
-                    </p>
+                    <p className="text-sm text-gray-600">Solicitar la eliminación de tus datos</p>
                   </CardContent>
                 </Card>
               </div>
@@ -167,7 +161,7 @@ export default function PoliticaDatosPersonales() {
                   <div className="space-y-3">
                     <div className="flex items-center gap-3">
                       <Mail className="h-5 w-5 text-blue-600" />
-                      <a 
+                      <a
                         href="mailto:datospersonales@amaxoft.com"
                         className="text-blue-600 hover:text-blue-700 underline font-medium"
                       >
@@ -188,9 +182,7 @@ export default function PoliticaDatosPersonales() {
 
             {/* 5. MEDIDAS DE SEGURIDAD */}
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                5. Medidas de Seguridad
-              </h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">5. Medidas de Seguridad</h2>
               <p className="text-gray-700 mb-4">
                 Implementamos medidas técnicas y administrativas para proteger tus datos:
               </p>
@@ -221,14 +213,13 @@ export default function PoliticaDatosPersonales() {
               <h2 className="text-2xl font-bold text-gray-900 mb-4">
                 6. Transferencia de Datos a Terceros
               </h2>
-              <p className="text-gray-700 mb-4">
-                Tus datos pueden ser compartidos con:
-              </p>
+              <p className="text-gray-700 mb-4">Tus datos pueden ser compartidos con:</p>
               <div className="space-y-3">
                 <div className="p-4 border-l-4 border-blue-600 bg-blue-50">
                   <h4 className="font-semibold text-gray-900 mb-1">Proveedores de Servicios</h4>
                   <p className="text-sm text-gray-700">
-                    Vercel (hosting), Neon (base de datos). Todos cumplen con estándares de seguridad.
+                    Vercel (hosting), Neon (base de datos). Todos cumplen con estándares de
+                    seguridad.
                   </p>
                 </div>
                 <div className="p-4 border-l-4 border-yellow-600 bg-yellow-50">
@@ -242,18 +233,14 @@ export default function PoliticaDatosPersonales() {
 
             {/* 7. CONTACTO */}
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                7. Contacto
-              </h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">7. Contacto</h2>
               <Card className="bg-gradient-to-br from-blue-50 to-purple-50">
                 <CardContent className="pt-6">
-                  <p className="text-gray-700 mb-4">
-                    Para cualquier consulta sobre esta política:
-                  </p>
+                  <p className="text-gray-700 mb-4">Para cualquier consulta sobre esta política:</p>
                   <div className="space-y-3">
                     <div className="flex items-center gap-3">
                       <Mail className="h-5 w-5 text-blue-600" />
-                      <a 
+                      <a
                         href="mailto:datospersonales@amaxoft.com"
                         className="text-blue-600 hover:text-blue-700 underline font-medium"
                       >
@@ -267,21 +254,32 @@ export default function PoliticaDatosPersonales() {
 
             {/* 8. AUTORIDAD DE CONTROL */}
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                8. Autoridad de Control
-              </h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">8. Autoridad de Control</h2>
               <Card>
                 <CardContent className="pt-6">
                   <p className="text-gray-700 mb-3">
-                    Si consideras que tus derechos han sido vulnerados, puedes presentar una queja ante:
+                    Si consideras que tus derechos han sido vulnerados, puedes presentar una queja
+                    ante:
                   </p>
                   <div className="p-4 bg-gray-50 rounded-lg">
                     <h4 className="font-semibold text-gray-900 mb-2">
                       Superintendencia de Industria y Comercio (SIC)
                     </h4>
                     <div className="space-y-2 text-sm text-gray-700">
-                      <p><strong>Sitio web:</strong> <a href="https://www.sic.gov.co" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700 underline">www.sic.gov.co</a></p>
-                      <p><strong>Línea gratuita:</strong> 018000 910165</p>
+                      <p>
+                        <strong>Sitio web:</strong>{" "}
+                        <a
+                          href="https://www.sic.gov.co"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 hover:text-blue-700 underline"
+                        >
+                          www.sic.gov.co
+                        </a>
+                      </p>
+                      <p>
+                        <strong>Línea gratuita:</strong> 018000 910165
+                      </p>
                     </div>
                   </div>
                 </CardContent>
@@ -294,10 +292,11 @@ export default function PoliticaDatosPersonales() {
                 Esta Política ha sido elaborada en cumplimiento de la Ley 1581 de 2012
               </p>
               <p className="text-sm text-gray-500 mt-4">
-                Última actualización: {new Date().toLocaleDateString('es-CO', { 
-                  year: 'numeric', 
-                  month: 'long', 
-                  day: 'numeric' 
+                Última actualización:{" "}
+                {new Date().toLocaleDateString("es-CO", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
                 })}
               </p>
               <p className="text-sm text-gray-500">Versión 1.0</p>
@@ -313,10 +312,16 @@ export default function PoliticaDatosPersonales() {
             © {new Date().getFullYear()} Amaxoft. Todos los derechos reservados.
           </p>
           <div className="flex gap-6 justify-center mt-4">
-            <Link href="/politica-datos-personales" className="text-sm text-gray-400 hover:text-white transition">
+            <Link
+              href="/politica-datos-personales"
+              className="text-sm text-gray-400 hover:text-white transition"
+            >
               Política de Datos
             </Link>
-            <Link href="/terminos-condiciones" className="text-sm text-gray-400 hover:text-white transition">
+            <Link
+              href="/terminos-condiciones"
+              className="text-sm text-gray-400 hover:text-white transition"
+            >
               Términos y Condiciones
             </Link>
           </div>
@@ -325,4 +330,3 @@ export default function PoliticaDatosPersonales() {
     </div>
   );
 }
-

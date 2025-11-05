@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from 'react';
-import OptimizedImage from './OptimizedImage';
-import useLazyImage from '@/hooks/useLazyImage';
-import { cn } from '@/lib/utils';
+import React, { useState } from "react";
+import OptimizedImage from "./OptimizedImage";
+import useLazyImage from "@/hooks/useLazyImage";
+import { cn } from "@/lib/utils";
 
 interface LazyImageProps {
   src: string;
@@ -15,9 +15,9 @@ interface LazyImageProps {
   priority?: boolean;
   quality?: number;
   sizes?: string;
-  placeholder?: 'blur' | 'empty';
+  placeholder?: "blur" | "empty";
   blurDataURL?: string;
-  objectFit?: 'contain' | 'cover' | 'fill' | 'none' | 'scale-down';
+  objectFit?: "contain" | "cover" | "fill" | "none" | "scale-down";
   objectPosition?: string;
   threshold?: number;
   rootMargin?: string;
@@ -35,23 +35,23 @@ const LazyImage: React.FC<LazyImageProps> = ({
   priority = false,
   quality = 85,
   sizes = "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw",
-  placeholder = 'blur',
+  placeholder = "blur",
   blurDataURL,
-  objectFit = 'cover',
-  objectPosition = 'center',
+  objectFit = "cover",
+  objectPosition = "center",
   threshold = 0.1,
-  rootMargin = '50px',
+  rootMargin = "50px",
   onLoad,
   onError,
   ...props
 }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
-  
+
   const { ref, isVisible } = useLazyImage({
     threshold,
     rootMargin,
-    triggerOnce: true
+    triggerOnce: true,
   });
 
   const handleLoad = () => {
@@ -69,11 +69,8 @@ const LazyImage: React.FC<LazyImageProps> = ({
     return (
       <div
         ref={ref as React.RefObject<HTMLDivElement>}
-        className={cn(
-          'bg-gray-200 animate-pulse flex items-center justify-center',
-          className
-        )}
-        style={fill ? { width: '100%', height: '100%' } : { width, height }}
+        className={cn("bg-gray-200 animate-pulse flex items-center justify-center", className)}
+        style={fill ? { width: "100%", height: "100%" } : { width, height }}
       >
         <div className="text-gray-400 text-sm">Cargando...</div>
       </div>
@@ -97,14 +94,14 @@ const LazyImage: React.FC<LazyImageProps> = ({
         objectPosition={objectPosition}
         {...props}
       />
-      
+
       {/* Loading overlay */}
       {!imageLoaded && !imageError && (
         <div className="absolute inset-0 bg-gray-200 animate-pulse flex items-center justify-center">
           <div className="text-gray-400 text-sm">Cargando...</div>
         </div>
       )}
-      
+
       {/* Error state */}
       {imageError && (
         <div className="absolute inset-0 bg-gray-100 flex items-center justify-center">

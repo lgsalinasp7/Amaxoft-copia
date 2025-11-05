@@ -1,6 +1,6 @@
 /**
  * Panel de Debug para el Sistema de Almacenamiento Híbrido
- * 
+ *
  * Características:
  * - Mostrar estadísticas de almacenamiento
  * - Ver datos guardados por membresía
@@ -8,20 +8,12 @@
  * - Exportar datos para debugging
  */
 
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { 
-  Database, 
-  Trash2, 
-  Download, 
-  RefreshCw, 
-  Eye, 
-  Clock,
-  HardDrive
-} from 'lucide-react';
-import { hybridStorageService } from '@/services/hybridStorageService';
+import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import { Database, Trash2, Download, RefreshCw, Eye, Clock, HardDrive } from "lucide-react";
+import { hybridStorageService } from "@/services/hybridStorageService";
 
 interface StorageStats {
   totalMemberships: number;
@@ -30,14 +22,18 @@ interface StorageStats {
 }
 
 export default function StorageDebugPanel() {
-  const [stats, setStats] = useState<StorageStats>({ totalMemberships: 0, expiredMemberships: 0, totalSize: 0 });
+  const [stats, setStats] = useState<StorageStats>({
+    totalMemberships: 0,
+    expiredMemberships: 0,
+    totalSize: 0,
+  });
   const [allData, setAllData] = useState<any>({});
   const [isVisible, setIsVisible] = useState(false);
 
   const refreshStats = () => {
     const newStats = hybridStorageService.getStorageStats();
     setStats(newStats);
-    
+
     const exportedData = hybridStorageService.exportAllData();
     setAllData(exportedData);
   };
@@ -52,7 +48,7 @@ export default function StorageDebugPanel() {
   };
 
   const handleClearAll = () => {
-    if (confirm('¿Estás seguro de que quieres eliminar todos los datos de cotizaciones?')) {
+    if (confirm("¿Estás seguro de que quieres eliminar todos los datos de cotizaciones?")) {
       hybridStorageService.clearAllQuotationData();
       refreshStats();
     }
@@ -60,11 +56,11 @@ export default function StorageDebugPanel() {
 
   const handleExport = () => {
     const dataStr = JSON.stringify(allData, null, 2);
-    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    const dataBlob = new Blob([dataStr], { type: "application/json" });
     const url = URL.createObjectURL(dataBlob);
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = url;
-    link.download = 'quotation-data-export.json';
+    link.download = "quotation-data-export.json";
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -96,10 +92,7 @@ export default function StorageDebugPanel() {
           <Database className="w-5 h-5 mr-2" />
           Storage Debug
         </h3>
-        <button
-          onClick={() => setIsVisible(false)}
-          className="text-gray-400 hover:text-gray-600"
-        >
+        <button onClick={() => setIsVisible(false)} className="text-gray-400 hover:text-gray-600">
           ×
         </button>
       </div>
@@ -110,12 +103,12 @@ export default function StorageDebugPanel() {
           <span className="text-gray-600">Membresías:</span>
           <span className="font-semibold">{stats.totalMemberships}</span>
         </div>
-        
+
         <div className="flex items-center justify-between text-sm">
           <span className="text-gray-600">Expiradas:</span>
           <span className="font-semibold text-red-600">{stats.expiredMemberships}</span>
         </div>
-        
+
         <div className="flex items-center justify-between text-sm">
           <span className="text-gray-600">Tamaño:</span>
           <span className="font-semibold">{stats.totalSize} KB</span>
@@ -131,9 +124,9 @@ export default function StorageDebugPanel() {
               <div key={membershipId} className="text-xs bg-gray-50 p-2 rounded">
                 <div className="font-medium text-gray-800">{membershipId}</div>
                 <div className="text-gray-600">
-                  Productos: {data.selectedProducts?.length || 0} | 
-                  Plan: {data.selectedContractPlan ? 'Sí' : 'No'} | 
-                  Cliente: {data.clientData ? 'Sí' : 'No'}
+                  Productos: {data.selectedProducts?.length || 0} | Plan:{" "}
+                  {data.selectedContractPlan ? "Sí" : "No"} | Cliente:{" "}
+                  {data.clientData ? "Sí" : "No"}
                 </div>
                 <div className="text-gray-500">
                   <Clock className="w-3 h-3 inline mr-1" />

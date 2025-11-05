@@ -1,21 +1,21 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { useAuthStore } from '@/stores/auth-store';
-import { 
-  Crown, 
-  ShoppingCart, 
-  CreditCard, 
-  Settings, 
-  Plus, 
+import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useAuthStore } from "@/stores/auth-store";
+import {
+  Crown,
+  ShoppingCart,
+  CreditCard,
+  Settings,
+  Plus,
   ArrowRight,
   CheckCircle,
   Clock,
-  Star
-} from 'lucide-react';
+  Star,
+} from "lucide-react";
 
 interface MembershipManagementProps {
   onNavigate: (sectionId: string) => void;
@@ -29,16 +29,20 @@ export default function MembershipManagement({ onNavigate }: MembershipManagemen
     if (isAuthenticated && user) {
       // Simular datos de membresía actual
       setCurrentMembership({
-        name: user.hasCompletedPurchase ? 'BÁSICO' : 'Sin Membresía',
-        status: user.hasCompletedPurchase ? 'ACTIVA' : 'INACTIVA',
+        name: user.hasCompletedPurchase ? "BÁSICO" : "Sin Membresía",
+        status: user.hasCompletedPurchase ? "ACTIVA" : "INACTIVA",
         startDate: user.purchaseDate || null,
-        endDate: user.purchaseDate ? new Date(new Date(user.purchaseDate).getTime() + 365 * 24 * 60 * 60 * 1000) : null,
-        features: user.hasCompletedPurchase ? [
-          'Acceso al Dashboard',
-          'Soporte Técnico',
-          'Actualizaciones Automáticas',
-          'Backup en la Nube'
-        ] : []
+        endDate: user.purchaseDate
+          ? new Date(new Date(user.purchaseDate).getTime() + 365 * 24 * 60 * 60 * 1000)
+          : null,
+        features: user.hasCompletedPurchase
+          ? [
+              "Acceso al Dashboard",
+              "Soporte Técnico",
+              "Actualizaciones Automáticas",
+              "Backup en la Nube",
+            ]
+          : [],
       });
     }
   }, [isAuthenticated, user]);
@@ -48,19 +52,22 @@ export default function MembershipManagement({ onNavigate }: MembershipManagemen
   }
 
   const handleUpgradeMembership = () => {
-    onNavigate('membresia');
+    onNavigate("membresia");
   };
 
   const handleBuyProducts = () => {
-    onNavigate('productos');
+    onNavigate("productos");
   };
 
   const handleManagePayments = () => {
-    onNavigate('pago-en-linea');
+    onNavigate("pago-en-linea");
   };
 
   return (
-    <section id="gestion-membresia" className="py-16 bg-gradient-to-br from-slate-50 to-blue-50 relative overflow-hidden">
+    <section
+      id="gestion-membresia"
+      className="py-16 bg-gradient-to-br from-slate-50 to-blue-50 relative overflow-hidden"
+    >
       <div className="container mx-auto px-4 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -68,9 +75,7 @@ export default function MembershipManagement({ onNavigate }: MembershipManagemen
           transition={{ duration: 0.8 }}
           className="text-center mb-8"
         >
-          <h2 className="text-4xl font-bold text-gray-900 mb-2">
-            👑 Gestión de Membresía
-          </h2>
+          <h2 className="text-4xl font-bold text-gray-900 mb-2">👑 Gestión de Membresía</h2>
           <p className="text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed">
             Administra tu membresía, compra productos adicionales y gestiona tus pagos
           </p>
@@ -96,28 +101,37 @@ export default function MembershipManagement({ onNavigate }: MembershipManagemen
                   <>
                     <div className="flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200">
                       <div>
-                        <h3 className="text-xl font-bold text-gray-900">{currentMembership.name}</h3>
-                        <p className={`text-sm font-medium ${
-                          currentMembership.status === 'ACTIVA' 
-                            ? 'text-green-600' 
-                            : 'text-orange-600'
-                        } flex items-center gap-1`}>
-                          {currentMembership.status === 'ACTIVA' ? (
-                            <><CheckCircle className="w-4 h-4" /> Activa</>
+                        <h3 className="text-xl font-bold text-gray-900">
+                          {currentMembership.name}
+                        </h3>
+                        <p
+                          className={`text-sm font-medium ${
+                            currentMembership.status === "ACTIVA"
+                              ? "text-green-600"
+                              : "text-orange-600"
+                          } flex items-center gap-1`}
+                        >
+                          {currentMembership.status === "ACTIVA" ? (
+                            <>
+                              <CheckCircle className="w-4 h-4" /> Activa
+                            </>
                           ) : (
-                            <><Clock className="w-4 h-4" /> Sin Membresía</>
+                            <>
+                              <Clock className="w-4 h-4" /> Sin Membresía
+                            </>
                           )}
                         </p>
                       </div>
                       <div className="text-right">
                         {currentMembership.startDate && (
                           <p className="text-sm text-gray-600">
-                            Desde: {new Date(currentMembership.startDate).toLocaleDateString('es-CO')}
+                            Desde:{" "}
+                            {new Date(currentMembership.startDate).toLocaleDateString("es-CO")}
                           </p>
                         )}
                         {currentMembership.endDate && (
                           <p className="text-sm text-gray-600">
-                            Hasta: {new Date(currentMembership.endDate).toLocaleDateString('es-CO')}
+                            Hasta: {new Date(currentMembership.endDate).toLocaleDateString("es-CO")}
                           </p>
                         )}
                       </div>
@@ -125,7 +139,9 @@ export default function MembershipManagement({ onNavigate }: MembershipManagemen
 
                     {currentMembership.features.length > 0 && (
                       <div>
-                        <h4 className="text-lg font-semibold text-gray-800 mb-3">Beneficios Incluidos:</h4>
+                        <h4 className="text-lg font-semibold text-gray-800 mb-3">
+                          Beneficios Incluidos:
+                        </h4>
                         <ul className="space-y-2">
                           {currentMembership.features.map((feature: string, index: number) => (
                             <li key={index} className="flex items-center gap-2 text-gray-700">
@@ -166,8 +182,8 @@ export default function MembershipManagement({ onNavigate }: MembershipManagemen
                     <p className="text-sm text-gray-600 mb-4">
                       Accede a tu panel de control y gestiona tus proyectos
                     </p>
-                    <Button 
-                      onClick={() => window.location.href = '/dashboard'}
+                    <Button
+                      onClick={() => (window.location.href = "/dashboard")}
                       className="w-full bg-green-600 hover:bg-green-700 text-white"
                     >
                       Ir al Dashboard
@@ -189,7 +205,7 @@ export default function MembershipManagement({ onNavigate }: MembershipManagemen
                   <p className="text-sm text-gray-600 mb-4">
                     Gestiona tus pagos, cotizaciones y facturas
                   </p>
-                  <Button 
+                  <Button
                     onClick={handleManagePayments}
                     className="w-full bg-blue-600 hover:bg-blue-700 text-white"
                   >
@@ -211,7 +227,7 @@ export default function MembershipManagement({ onNavigate }: MembershipManagemen
                   <p className="text-sm text-gray-600 mb-4">
                     Explora y compra productos adicionales
                   </p>
-                  <Button 
+                  <Button
                     onClick={handleBuyProducts}
                     className="w-full bg-purple-600 hover:bg-purple-700 text-white"
                   >
@@ -233,7 +249,7 @@ export default function MembershipManagement({ onNavigate }: MembershipManagemen
                   <p className="text-sm text-gray-600 mb-4">
                     Mejora tu membresía o compra servicios adicionales
                   </p>
-                  <Button 
+                  <Button
                     onClick={handleUpgradeMembership}
                     className="w-full bg-yellow-600 hover:bg-yellow-700 text-white"
                   >

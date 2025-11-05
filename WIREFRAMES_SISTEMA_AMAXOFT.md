@@ -1,4 +1,5 @@
 # 🎨 WIREFRAMES DEL SISTEMA AMAXOFT
+
 ## Diseño de Interfaces - Versión 1.0
 
 **Fecha:** 21 de Octubre de 2025  
@@ -10,24 +11,28 @@
 ## 📋 **ÍNDICE DE WIREFRAMES**
 
 ### **LANDING PAGE (Pública):**
+
 1. Landing Page - Usuario No Autenticado
 2. Landing Page - Usuario Autenticado (Avatar)
 3. Página de Registro Completo
 4. Menú "Pago en Línea" (Landing)
 
 ### **DASHBOARD - CLIENTE (USST/USPR/USPL):**
+
 5. Dashboard Principal - Cliente
 6. Mis Cotizaciones
 7. Mis Pagos
 8. Mis Proyectos
 
 ### **DASHBOARD - ASESOR (ASIN/ASEX):**
+
 9. Dashboard Principal - Asesor
 10. Cotizaciones Disponibles (Tomar)
 11. Mis Cotizaciones Asignadas
 12. Detalle de Cotización con Timer
 
 ### **DASHBOARD - ADMINISTRADOR (ADM1/ADM2):**
+
 13. Dashboard Principal - Admin
 14. Gestión de Cotizaciones (Sin Asignar)
 15. Gestión de Cotizaciones (Expiradas)
@@ -35,6 +40,7 @@
 17. Gestión de Usuarios
 
 ### **MODALES Y COMPONENTES:**
+
 18. Modal: Autorizar Cotización (PIN)
 19. Modal: Checkout Mercado Pago
 20. Componente: Timer con Estados Visuales
@@ -1715,7 +1721,7 @@ COMPORTAMIENTO DEL TIMER:
 
 ---
 
-## **19. COMPONENTE: TARJETA DE COTIZACIÓN** 
+## **19. COMPONENTE: TARJETA DE COTIZACIÓN**
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -1798,6 +1804,7 @@ COMPORTAMIENTO DEL TIMER:
 ## ✅ **WIREFRAMES COMPLETADOS**
 
 ### **📊 Resumen Final:**
+
 - ✅ **5 wireframes** de Landing Page
 - ✅ **4 wireframes** de Dashboard Cliente
 - ✅ **3 wireframes** de Dashboard Asesor (CRÍTICOS)
@@ -1807,6 +1814,7 @@ COMPORTAMIENTO DEL TIMER:
 **TOTAL: 19 de 21 wireframes completados** 🎉
 
 ### **⏭️ Pendientes (No críticos para MVP):**
+
 - Gestión de Usuarios (Admin)
 - Detalle completo de proyecto con chat
 
@@ -1815,6 +1823,7 @@ COMPORTAMIENTO DEL TIMER:
 ## 🎨 **GUÍA DE ESTILOS APLICADA**
 
 ### **Colores:**
+
 - **Primario:** Azul #3B82F6
 - **Success:** Verde #10B981
 - **Warning:** Amarillo #F59E0B
@@ -1825,16 +1834,19 @@ COMPORTAMIENTO DEL TIMER:
 - **Texto secundario:** Gris medio #6B7280
 
 ### **Tipografía:**
+
 - **Headings:** Geist Sans, Bold
 - **Body:** Geist Sans, Regular
 - **Code/IDs:** Geist Mono
 
 ### **Espaciado:**
+
 - **Gap pequeño:** 0.5rem (8px)
 - **Gap medio:** 1rem (16px)
 - **Gap grande:** 1.5rem (24px)
 
 ### **Componentes:**
+
 - **Tarjetas:** Border radius 0.5rem, shadow-md
 - **Botones:** Border radius 0.375rem, padding 0.5rem 1rem
 - **Inputs:** Border radius 0.375rem, border gris suave
@@ -1970,6 +1982,7 @@ COMPORTAMIENTO DEL TIMER:
 ## ✅ **WIREFRAMES 100% COMPLETADOS**
 
 ### **📊 Resumen FINAL:**
+
 - ✅ **5 wireframes** de Landing Page ✨
 - ✅ **4 wireframes** de Dashboard Cliente 👤
 - ✅ **3 wireframes** de Dashboard Asesor 👨‍💼
@@ -1983,35 +1996,40 @@ COMPORTAMIENTO DEL TIMER:
 ## 📋 **ÍNDICE COMPLETO DE WIREFRAMES**
 
 ### **🌐 LANDING PAGE:**
+
 1. ✅ Landing Page - Usuario No Autenticado
 2. ✅ Landing Page - Usuario Autenticado (Avatar)
 3. ✅ Página de Registro Completo
 4. ✅ Menú "Pago en Línea" (Landing)
 
 ### **👤 DASHBOARD CLIENTE:**
+
 5. ✅ Dashboard Principal - Cliente
 6. ✅ Mis Cotizaciones
 7. ✅ Mis Pagos
 8. ✅ Mis Proyectos
 
 ### **👨‍💼 DASHBOARD ASESOR:**
+
 9. ✅ Dashboard Principal - Asesor
 10. ✅ Cotizaciones Disponibles (Tomar) ⭐
 11. ✅ Mis Cotizaciones Asignadas (Timer) ⭐
 
 ### **⚙️ DASHBOARD ADMIN:**
+
 12. ✅ Dashboard Principal - Admin
 13. ✅ Gestión de Cotizaciones (Sin Asignar) ⭐
 14. ✅ Gestión de Cotizaciones (Expiradas) ⭐
 15. ✅ Modal: Asignar Asesor ⭐
-20. ✅ Gestión de Usuarios
+16. ✅ Gestión de Usuarios
 
 ### **💬 MODALES Y COMPONENTES:**
+
 16. ✅ Modal: Autorizar Cotización (PIN) ⭐⭐
 17. ✅ Modal: Checkout Mercado Pago ⭐⭐
 18. ✅ Componente: Timer Visual ⭐⭐
 19. ✅ Componente: Tarjeta de Cotización
-21. ✅ Detalle de Proyecto con Chat
+20. ✅ Detalle de Proyecto con Chat
 
 **⭐ = Crítico para MVP**  
 **⭐⭐ = Muy Crítico**
@@ -2021,28 +2039,33 @@ COMPORTAMIENTO DEL TIMER:
 ## 🎯 **DECISIONES DE DISEÑO CLAVE**
 
 ### **1. Sistema de Colores Semafórico:**
+
 - 🟢 Verde: Estado normal, sin urgencia
 - 🟡 Amarillo: Atención requerida
 - 🔴 Rojo: Urgente, acción inmediata
 - ⛔ Negro: Expirado, solo admin
 
 ### **2. Timer Siempre Visible:**
+
 - En tarjetas de cotización
 - En detalle de cotización
 - Actualización cada 1 minuto
 - Animaciones en estado crítico
 
 ### **3. Badges de Estado Consistentes:**
+
 - Mismo color en todo el sistema
 - Iconos reconocibles
 - Texto claro y conciso
 
 ### **4. Acciones Contextuales:**
+
 - Botones cambian según estado
 - Solo acciones disponibles visibles
 - Botones deshabilitados cuando no aplica
 
 ### **5. Responsive Design:**
+
 - Mobile-first approach
 - Sidebar colapsable en móvil
 - Tablas adaptables a grid
@@ -2053,17 +2076,20 @@ COMPORTAMIENTO DEL TIMER:
 ## 🚀 **PRÓXIMOS PASOS CON ESTOS WIREFRAMES**
 
 ### **1. Validación con Cliente:**
+
 - [ ] Revisar cada wireframe
 - [ ] Confirmar flujos de interacción
 - [ ] Aprobar diseño visual
 
 ### **2. Comenzar Implementación:**
+
 - [ ] Crear componentes base (Timer, Tarjeta)
 - [ ] Implementar vistas de Asesor (prioridad)
 - [ ] Implementar vistas de Admin
 - [ ] Implementar modales críticos (PIN, Mercado Pago)
 
 ### **3. Testing:**
+
 - [ ] Validar responsive
 - [ ] Validar accesibilidad
 - [ ] Validar flujos completos

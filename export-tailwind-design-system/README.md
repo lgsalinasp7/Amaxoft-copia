@@ -52,6 +52,7 @@ Ver `fonts-example.tsx` para ejemplos de configuración.
 ## 📚 Documentación Completa
 
 Para la documentación detallada, colores, gradientes, y guías de uso, consulta:
+
 - `../SISTEMA_DISENO_TAILWIND_EXPORT.md` - Documentación completa del sistema
 
 ## 🎨 Características Principales
@@ -79,6 +80,7 @@ Todos los colores y estilos están definidos como variables CSS en `globals.css`
 ## 🆘 Soporte
 
 Si tienes problemas con la implementación:
+
 1. Verifica que todas las dependencias estén instaladas
 2. Asegúrate de que PostCSS esté configurado correctamente
 3. Revisa que el archivo `globals.css` esté importado en tu layout principal
@@ -88,13 +90,3 @@ Si tienes problemas con la implementación:
 
 **Versión**: 1.0.0  
 **Basado en**: AMAXOFT Admin v0.1.0
-
-
-
-
-
-
-
-
-
-

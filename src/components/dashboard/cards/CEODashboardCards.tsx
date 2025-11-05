@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { DollarSign, TrendingUp, Users, Target, AlertCircle, CheckCircle } from 'lucide-react';
-import KPICard from '../shared/KPICard';
-import AlertCard from '../shared/AlertCard';
-import { useRouter } from 'next/navigation';
+import React from "react";
+import { DollarSign, TrendingUp, Users, Target, AlertCircle, CheckCircle } from "lucide-react";
+import KPICard from "../shared/KPICard";
+import AlertCard from "../shared/AlertCard";
+import { useRouter } from "next/navigation";
 
 export default function CEODashboardCards() {
   const router = useRouter();
@@ -19,14 +19,14 @@ export default function CEODashboardCards() {
           icon={DollarSign}
           gradient={true}
           gradientColors={{
-            from: 'from-blue-500',
-            to: 'to-blue-700'
+            from: "from-blue-500",
+            to: "to-blue-700",
           }}
           trend="up"
           trendValue="+28%"
           footer={{
-            label: 'vs. mes anterior',
-            value: '+$31.2M'
+            label: "vs. mes anterior",
+            value: "+$31.2M",
           }}
         />
 
@@ -37,14 +37,14 @@ export default function CEODashboardCards() {
           icon={TrendingUp}
           gradient={true}
           gradientColors={{
-            from: 'from-green-500',
-            to: 'to-green-700'
+            from: "from-green-500",
+            to: "to-green-700",
           }}
           trend="up"
           trendValue="Positivo"
           footer={{
-            label: 'Proyección anual',
-            value: '+245%'
+            label: "Proyección anual",
+            value: "+245%",
           }}
         />
 
@@ -55,14 +55,14 @@ export default function CEODashboardCards() {
           icon={Users}
           gradient={true}
           gradientColors={{
-            from: 'from-purple-500',
-            to: 'to-purple-700'
+            from: "from-purple-500",
+            to: "to-purple-700",
           }}
           trend="up"
           trendValue="+15%"
           footer={{
-            label: 'Tasa retención',
-            value: '92%'
+            label: "Tasa retención",
+            value: "92%",
           }}
         />
 
@@ -73,14 +73,14 @@ export default function CEODashboardCards() {
           icon={Target}
           gradient={true}
           gradientColors={{
-            from: 'from-amber-500',
-            to: 'to-amber-700'
+            from: "from-amber-500",
+            to: "to-amber-700",
           }}
           trend="up"
           trendValue="+5%"
           footer={{
-            label: 'Meta trimestral',
-            value: '70%'
+            label: "Meta trimestral",
+            value: "70%",
           }}
         />
       </div>
@@ -93,17 +93,16 @@ export default function CEODashboardCards() {
         iconColor="text-[#cc131c]"
         iconBgColor="bg-red-50"
         buttonText="Revisar Autorizaciones"
-        buttonAction={() => router.push('/dashboard/authorizations')}
+        buttonAction={() => router.push("/dashboard/authorizations")}
         buttonColor="bg-[#cc131c] hover:bg-[#b01118]"
         borderColor="border-red-300"
         stats={[
-          { label: 'Cambios de Membresía', value: '3', color: 'text-[#166099]' },
-          { label: 'Códigos de Descuento', value: '2', color: 'text-purple-600' },
-          { label: 'Reapertura Cotizaciones', value: '1', color: 'text-amber-600' },
-          { label: 'Otras Autorizaciones', value: '1', color: 'text-gray-600' }
+          { label: "Cambios de Membresía", value: "3", color: "text-[#166099]" },
+          { label: "Códigos de Descuento", value: "2", color: "text-purple-600" },
+          { label: "Reapertura Cotizaciones", value: "1", color: "text-amber-600" },
+          { label: "Otras Autorizaciones", value: "1", color: "text-gray-600" },
         ]}
       />
     </>
   );
 }
-

@@ -63,9 +63,9 @@ npm run dev
 
    ```
    📝 DATOS DE PRUEBA - PERSONA NATURAL
-   
+
    Tipo de Persona: ✓ Persona Natural
-   
+
    --- Datos Comunes ---
    Email: juan.perez@test.com
    Contraseña: Test1234567!
@@ -74,7 +74,7 @@ npm run dev
    Ciudad: Bogotá
    Departamento: Cundinamarca
    Dirección: Calle 123 #45-67 Apt 301
-   
+
    --- Datos Persona Natural ---
    Nombre Completo: Juan Pérez González
    Tipo de Documento: Cédula de Ciudadanía
@@ -107,19 +107,22 @@ npm run dev
 #### 🔍 Cómo Verificar:
 
 **1. En el Navegador (DevTools)**
+
 ```javascript
 // Abrir Console (F12)
 // Verificar localStorage:
-localStorage.getItem('accessToken')  // Debe mostrar un JWT largo
-localStorage.getItem('user')          // Debe mostrar el objeto del usuario
-JSON.parse(localStorage.getItem('user'))  // Ver estructura completa
+localStorage.getItem("accessToken"); // Debe mostrar un JWT largo
+localStorage.getItem("user"); // Debe mostrar el objeto del usuario
+JSON.parse(localStorage.getItem("user")); // Ver estructura completa
 ```
 
 **2. En Prisma Studio**
+
 ```bash
 # En otra terminal
 npm run db:studio
 ```
+
 - Navega a la tabla `User`
 - Busca el usuario con email `juan.perez@test.com`
 - Verifica:
@@ -132,6 +135,7 @@ npm run db:studio
 - Verifica todos los campos guardados
 
 **3. En los Logs del Servidor**
+
 ```
 Busca en la consola del servidor:
 🔐 [REGISTER] Inicio del proceso de registro
@@ -146,6 +150,7 @@ Busca en la consola del servidor:
 ```
 
 **4. En la Tabla AuditLog**
+
 - Abre Prisma Studio
 - Tabla `AuditLog`
 - Busca el registro con action = "REGISTER"
@@ -206,6 +211,7 @@ Cédula del Representante: 43987654
    - O desde la landing page busca el enlace "Iniciar sesión"
 
 3. **Ingresar Credenciales**
+
    ```
    Email: juan.perez@test.com
    Contraseña: Test1234567!
@@ -282,7 +288,7 @@ Status HTTP: 409 Conflict
 1. **Cierra sesión** si estás logueado
 2. **Limpia localStorage**:
    ```javascript
-   localStorage.clear()
+   localStorage.clear();
    ```
 3. **Intenta acceder** a `http://localhost:3000/dashboard`
 4. **Resultado Esperado**: Redirección automática a `/auth/login?redirect=/dashboard`
@@ -297,8 +303,8 @@ Status HTTP: 409 Conflict
 
 ```javascript
 // En DevTools Console
-const token = localStorage.getItem('accessToken');
-console.log('Token:', token);
+const token = localStorage.getItem("accessToken");
+console.log("Token:", token);
 
 // El token debe ser un JWT con 3 partes separadas por puntos
 // Ejemplo: eyJhbGciOiJIUzI1NiIs...
@@ -349,8 +355,8 @@ Deberías ver en la esquina superior derecha:
 
 ```javascript
 // Verificar en Console
-localStorage.getItem('accessToken')  // debe ser null
-localStorage.getItem('user')          // debe ser null
+localStorage.getItem("accessToken"); // debe ser null
+localStorage.getItem("user"); // debe ser null
 ```
 
 ---
@@ -360,6 +366,7 @@ localStorage.getItem('user')          // debe ser null
 ### Error 1: "EPERM: operation not permitted" (Prisma Generate)
 
 **Solución**:
+
 ```bash
 # Cerrar VSCode y todas las terminales
 # Abrir PowerShell como Administrador
@@ -370,6 +377,7 @@ npm run db:generate
 ### Error 2: "Cannot find module '@prisma/client'"
 
 **Solución**:
+
 ```bash
 npm install @prisma/client
 npm run db:generate
@@ -378,6 +386,7 @@ npm run db:generate
 ### Error 3: "Database connection error"
 
 **Solución**:
+
 - Verifica que tienes el archivo `.env` con la variable `DATABASE_URL`
 - Copia de `.env.example` si es necesario
 - Asegúrate que la URL de Neon es correcta
@@ -389,6 +398,7 @@ npm run db:generate
 ### Error 5: "Invalid credentials" al hacer login
 
 **Solución**:
+
 - Verifica que estás usando la contraseña correcta
 - Si el usuario fue creado antes de implementar bcrypt, usa `password123` como contraseña temporal
 
@@ -399,6 +409,7 @@ npm run db:generate
 Marca cada item después de probarlo:
 
 ### Registro
+
 - [ ] Registro de persona natural funciona
 - [ ] Registro de persona jurídica funciona
 - [ ] Validaciones de email funcionan
@@ -415,6 +426,7 @@ Marca cada item después de probarlo:
 - [ ] Redirección a dashboard funciona
 
 ### Login
+
 - [ ] Login con credenciales correctas funciona
 - [ ] Login con credenciales incorrectas muestra error
 - [ ] Token se actualiza en localStorage
@@ -422,6 +434,7 @@ Marca cada item después de probarlo:
 - [ ] Redirección a dashboard funciona
 
 ### Dashboard
+
 - [ ] Header muestra foto de perfil (o iniciales)
 - [ ] Header muestra ID alfanumérico
 - [ ] Header muestra nombre completo
@@ -432,6 +445,7 @@ Marca cada item después de probarlo:
 - [ ] Layout es responsive (prueba en mobile)
 
 ### Seguridad
+
 - [ ] Rutas protegidas redirigen si no hay token
 - [ ] Token inválido redirige a login
 - [ ] Logout limpia localStorage
@@ -439,6 +453,7 @@ Marca cada item después de probarlo:
 - [ ] Passwords nunca se muestran en logs
 
 ### Base de Datos
+
 - [ ] Usuarios se crean correctamente
 - [ ] Profiles se relacionan correctamente
 - [ ] UserIdSequence incrementa por rol
@@ -469,20 +484,22 @@ Por favor, completa este formato después de probar:
 **Sistema Operativo**: [Windows/Mac/Linux]
 
 #### Casos Exitosos:
+
 - Caso 1: ✅ Funciona correctamente
 - Caso 2: ✅ Funciona correctamente
 
 #### Casos con Errores:
+
 - Caso X: ❌ Error encontrado
   - Descripción: [Qué pasó]
   - Esperado: [Qué debería pasar]
   - Logs: [Copia los logs relevantes]
 
 #### Comentarios Adicionales:
+
 [Cualquier observación o sugerencia]
 ```
 
 ---
 
 **¿Listo para comenzar las pruebas? Si encuentras algún error, comparte los logs y los detalles para que pueda ayudarte a resolverlo.**
-

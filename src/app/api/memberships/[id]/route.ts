@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { z } from 'zod';
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { z } from "zod";
 
 const membershipIdSchema = z.object({
-  id: z.string().min(1)
+  id: z.string().min(1),
 });
 
 const membershipUpdateSchema = z.object({
@@ -46,46 +46,42 @@ const membershipUpdateSchema = z.object({
  *       500:
  *         description: Error interno del servidor
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const resolvedParams = await params;
     const validation = membershipIdSchema.safeParse(resolvedParams);
-    
+
     if (!validation.success) {
       return NextResponse.json(
-        { success: false, error: 'ID de membresía inválido' },
+        { success: false, error: "ID de membresía inválido" },
         { status: 400 }
       );
     }
-    
+
     const { id } = validation.data;
-    
+
     const membership = await prisma.membership.findUnique({
-      where: { id }
+      where: { id },
     });
-    
+
     if (!membership) {
       return NextResponse.json(
-        { success: false, error: 'Membresía no encontrada' },
+        { success: false, error: "Membresía no encontrada" },
         { status: 404 }
       );
     }
 
     return NextResponse.json({
       success: true,
-      data: membership
+      data: membership,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/memberships/[id]:', error);
+    console.error("Error en GET /api/memberships/[id]:", error);
     return NextResponse.json(
-      { 
-        success: false, 
-        error: 'Error al obtener membresía',
-        details: error instanceof Error ? error.message : 'Unknown error'
+      {
+        success: false,
+        error: "Error al obtener membresía",
+        details: error instanceof Error ? error.message : "Unknown error",
       },
       { status: 500 }
     );
@@ -141,65 +137,61 @@ export async function GET(
  *       500:
  *         description: Error interno del servidor
  */
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const resolvedParams = await params;
     const validation = membershipIdSchema.safeParse(resolvedParams);
-    
+
     if (!validation.success) {
       return NextResponse.json(
-        { success: false, error: 'ID de membresía inválido' },
+        { success: false, error: "ID de membresía inválido" },
         { status: 400 }
       );
     }
-    
+
     const { id } = validation.data;
     const body = await request.json();
     const dataValidation = membershipUpdateSchema.safeParse(body);
-    
+
     if (!dataValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos inválidos',
-          details: dataValidation.error.issues
+          error: "Datos inválidos",
+          details: dataValidation.error.issues,
         },
         { status: 400 }
       );
     }
-    
+
     // Verificar que existe
     const exists = await prisma.membership.findUnique({
-      where: { id }
+      where: { id },
     });
-    
+
     if (!exists) {
       return NextResponse.json(
-        { success: false, error: 'Membresía no encontrada' },
+        { success: false, error: "Membresía no encontrada" },
         { status: 404 }
       );
     }
-    
+
     const membership = await prisma.membership.update({
       where: { id },
-      data: dataValidation.data
+      data: dataValidation.data,
     });
 
     return NextResponse.json({
       success: true,
-      data: membership
+      data: membership,
     });
-
   } catch (error) {
-    console.error('Error en PUT /api/memberships/[id]:', error);
+    console.error("Error en PUT /api/memberships/[id]:", error);
     return NextResponse.json(
-      { 
-        success: false, 
-        error: 'Error al actualizar membresía',
-        details: error instanceof Error ? error.message : 'Unknown error'
+      {
+        success: false,
+        error: "Error al actualizar membresía",
+        details: error instanceof Error ? error.message : "Unknown error",
       },
       { status: 500 }
     );
@@ -237,49 +229,47 @@ export async function DELETE(
   try {
     const resolvedParams = await params;
     const validation = membershipIdSchema.safeParse(resolvedParams);
-    
+
     if (!validation.success) {
       return NextResponse.json(
-        { success: false, error: 'ID de membresía inválido' },
+        { success: false, error: "ID de membresía inválido" },
         { status: 400 }
       );
     }
-    
+
     const { id } = validation.data;
-    
+
     // Verificar que existe
     const exists = await prisma.membership.findUnique({
-      where: { id }
+      where: { id },
     });
-    
+
     if (!exists) {
       return NextResponse.json(
-        { success: false, error: 'Membresía no encontrada' },
+        { success: false, error: "Membresía no encontrada" },
         { status: 404 }
       );
     }
-    
+
     // Soft delete (marcar como inactiva)
     await prisma.membership.update({
       where: { id },
-      data: { isActive: false }
+      data: { isActive: false },
     });
 
     return NextResponse.json({
       success: true,
-      message: 'Membresía eliminada exitosamente'
+      message: "Membresía eliminada exitosamente",
     });
-
   } catch (error) {
-    console.error('Error en DELETE /api/memberships/[id]:', error);
+    console.error("Error en DELETE /api/memberships/[id]:", error);
     return NextResponse.json(
-      { 
-        success: false, 
-        error: 'Error al eliminar membresía',
-        details: error instanceof Error ? error.message : 'Unknown error'
+      {
+        success: false,
+        error: "Error al eliminar membresía",
+        details: error instanceof Error ? error.message : "Unknown error",
       },
       { status: 500 }
     );
   }
 }
-

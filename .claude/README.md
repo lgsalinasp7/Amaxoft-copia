@@ -24,9 +24,11 @@
 ## 📚 ÍNDICE DE DOCUMENTACIÓN
 
 ### 0. [Migración de Seguridad Completada](./MIGRACION-COMPLETADA.md) 🆕
+
 Resumen completo de la migración de seguridad realizada el 25 de Octubre de 2025.
 
 **Contenido:**
+
 - Cambios en credenciales y base de datos
 - Nuevos archivos de configuración (.env, .env.local, .env.example)
 - Verificación de seguridad
@@ -34,9 +36,11 @@ Resumen completo de la migración de seguridad realizada el 25 de Octubre de 202
 - Checklist completo
 
 ### 1. [Análisis de Discrepancias](./00-ANALISIS-DISCREPANCIAS.md)
+
 Contraste detallado entre la documentación en `.cursor/rules/` y la implementación real del código.
 
 **Contenido:**
+
 - ✅ Funcionalidades implementadas correctamente
 - ⚠️ Funcionalidades parcialmente implementadas
 - ❌ Funcionalidades documentadas pero no implementadas
@@ -45,6 +49,7 @@ Contraste detallado entre la documentación en `.cursor/rules/` y la implementac
 - Tabla de compatibilidad completa
 
 **¿Cuándo leer este documento?**
+
 - Antes de implementar nuevas funcionalidades
 - Para validar que el código cumple con la documentación
 - Cuando se encuentren comportamientos inesperados
@@ -53,9 +58,11 @@ Contraste detallado entre la documentación en `.cursor/rules/` y la implementac
 ---
 
 ### 2. [Arquitectura Completa](./01-ARQUITECTURA-COMPLETA.md)
+
 Documentación exhaustiva de la arquitectura del sistema, stack tecnológico, estructura de directorios y patrones de diseño.
 
 **Contenido:**
+
 - Visión general del proyecto
 - Stack tecnológico detallado
 - Estructura de directorios
@@ -69,6 +76,7 @@ Documentación exhaustiva de la arquitectura del sistema, stack tecnológico, es
 - Deployment y configuración
 
 **¿Cuándo leer este documento?**
+
 - Onboarding de nuevos desarrolladores
 - Para entender la arquitectura general
 - Antes de agregar nuevas funcionalidades
@@ -77,9 +85,11 @@ Documentación exhaustiva de la arquitectura del sistema, stack tecnológico, es
 ---
 
 ### 3. [Flujos Detallados](./02-FLUJOS-DETALLADOS.md)
+
 Diagramas de secuencia y flujos completos de cada funcionalidad del sistema.
 
 **Contenido:**
+
 - Flujo de autenticación (login/registro)
 - Flujo de membresías y cotizaciones
 - Flujo de autorización con PIN
@@ -90,6 +100,7 @@ Diagramas de secuencia y flujos completos de cada funcionalidad del sistema.
 - Diagramas mermaid detallados
 
 **¿Cuándo leer este documento?**
+
 - Para implementar nuevas funcionalidades
 - Para debugging de flujos específicos
 - Para entender interacciones entre componentes
@@ -100,6 +111,7 @@ Diagramas de secuencia y flujos completos de cada funcionalidad del sistema.
 ## 🚀 INICIO RÁPIDO
 
 ### Requisitos Previos
+
 ```bash
 # Node.js 20+
 node --version
@@ -142,6 +154,7 @@ npm run dev
 ```
 
 ### Abrir en el navegador
+
 ```
 http://localhost:3000
 ```
@@ -153,12 +166,15 @@ http://localhost:3000
 ### Para Desarrolladores
 
 #### 1. **Nuevo en el Proyecto**
+
 Leer en este orden:
+
 1. [Arquitectura Completa](./01-ARQUITECTURA-COMPLETA.md) - Secciones 1-3
 2. [Análisis de Discrepancias](./00-ANALISIS-DISCREPANCIAS.md) - Sección "Recomendaciones Prioritarias"
 3. [Flujos Detallados](./02-FLUJOS-DETALLADOS.md) - Flujo de tu área de trabajo
 
 #### 2. **Implementar Nueva Funcionalidad**
+
 ```
 1. Leer sección correspondiente en Arquitectura Completa
 2. Revisar flujo similar en Flujos Detallados
@@ -168,6 +184,7 @@ Leer en este orden:
 ```
 
 #### 3. **Debugging**
+
 ```
 1. Identificar el flujo en Flujos Detallados
 2. Seguir diagrama de secuencia paso a paso
@@ -181,13 +198,17 @@ Leer en este orden:
 ### Para Product Managers
 
 #### Entender el Estado del Proyecto
+
 Leer [Análisis de Discrepancias](./00-ANALISIS-DISCREPANCIAS.md):
+
 - Sección "Resumen Ejecutivo"
 - Sección "Tabla de Compatibilidad"
 - Sección "Recomendaciones Prioritarias"
 
 #### Planificar Nuevas Funcionalidades
+
 Consultar [Arquitectura Completa](./01-ARQUITECTURA-COMPLETA.md):
+
 - Sección "Visión General"
 - Sección "Flujos de Negocio"
 - Sección "APIs y Endpoints" (para estimaciones)
@@ -197,12 +218,15 @@ Consultar [Arquitectura Completa](./01-ARQUITECTURA-COMPLETA.md):
 ### Para DevOps
 
 #### Configuración de Deployment
+
 Leer [Arquitectura Completa](./01-ARQUITECTURA-COMPLETA.md):
+
 - Sección 12: Deployment
 - Verificar variables de entorno necesarias
 - Configurar webhooks de GitHub a Vercel
 
 #### Monitoreo y Logs
+
 ```bash
 # Ver logs de Vercel
 vercel logs <deployment-url>
@@ -221,6 +245,7 @@ vercel logs <deployment-url>
 ### 1. ✅ RESUELTO: Credenciales Expuestas en package.json
 
 **Problema Original:**
+
 ```json
 // package.json:6-8 (ELIMINADO)
 "dev:env": "cross-env DATABASE_URL=postgresql://... JWT_SECRET=..."
@@ -229,6 +254,7 @@ vercel logs <deployment-url>
 **Estado:** ✅ **RESUELTO** - 25 de Octubre de 2025
 
 **Acciones Tomadas:**
+
 ```bash
 ✅ Removidas 6 líneas con credenciales hardcodeadas de package.json
 ✅ Base de datos migrada a: amaxoft-admin-secure
@@ -244,14 +270,16 @@ vercel logs <deployment-url>
 ### 2. 🟡 IMPORTANTE: Enum de UserRole Inconsistente
 
 **Problema:**
+
 - Prisma schema usa: `USST, USPR, USPL, ASIN, ASEX, ADM1, ADM2...`
 - TypeScript types usa: `USER, ADVISOR, ADMIN, SUPERADMIN`
 
 **Solución:**
+
 ```typescript
 // Eliminar types/auth.ts:44-49
 // Usar solo:
-import { UserRole } from '@prisma/client';
+import { UserRole } from "@prisma/client";
 ```
 
 ---
@@ -262,6 +290,7 @@ import { UserRole } from '@prisma/client';
 Landing page no muestra mensaje explicativo cuando usuario es redirigido sin compra.
 
 **Solución:**
+
 ```typescript
 // En AmaxoftLandingPage.tsx
 const showPurchaseMessage = searchParams.get('message') === 'complete-purchase';
@@ -284,20 +313,21 @@ return (
 
 ### Estadísticas de Implementación
 
-| Componente | Implementado | Parcial | Faltante |
-|---|:---:|:---:|:---:|
-| **Autenticación** | 95% | 5% | 0% |
-| **Autorización** | 85% | 10% | 5% |
-| **Membresías** | 90% | 10% | 0% |
-| **Cotizaciones** | 95% | 5% | 0% |
-| **Pagos** | 80% | 15% | 5% |
-| **Dashboard** | 70% | 20% | 10% |
-| **Emails** | 100% | 0% | 0% |
-| **Tests** | 10% | 0% | 90% |
+| Componente        | Implementado | Parcial | Faltante |
+| ----------------- | :----------: | :-----: | :------: |
+| **Autenticación** |     95%      |   5%    |    0%    |
+| **Autorización**  |     85%      |   10%   |    5%    |
+| **Membresías**    |     90%      |   10%   |    0%    |
+| **Cotizaciones**  |     95%      |   5%    |    0%    |
+| **Pagos**         |     80%      |   15%   |    5%    |
+| **Dashboard**     |     70%      |   20%   |   10%    |
+| **Emails**        |     100%     |   0%    |    0%    |
+| **Tests**         |     10%      |   0%    |   90%    |
 
 ### Funcionalidades Principales
 
 #### ✅ COMPLETAS
+
 - Sistema JWT de autenticación
 - Registro de usuarios (natural/jurídica)
 - Generación de cotizaciones
@@ -310,12 +340,14 @@ return (
 - Auditoría de acciones
 
 #### ⚠️ PARCIALES
+
 - Layout protegido del dashboard (solo middleware)
 - Feedback visual de estados
 - Tests de integración
 - Documentación de servicios
 
 #### ❌ FALTANTES
+
 - Tests E2E
 - Refresh tokens
 - 2FA/MFA
@@ -327,6 +359,7 @@ return (
 ## 🛠️ COMANDOS ÚTILES
 
 ### Desarrollo
+
 ```bash
 # Iniciar servidor de desarrollo
 npm run dev
@@ -336,6 +369,7 @@ npm run dev
 ```
 
 ### Base de Datos
+
 ```bash
 # Generar cliente de Prisma
 npm run db:generate
@@ -360,6 +394,7 @@ npm run db:seed-complete
 ```
 
 ### Testing
+
 ```bash
 # Ejecutar tests
 npm test
@@ -375,6 +410,7 @@ npm run test:stores
 ```
 
 ### Validación
+
 ```bash
 # Lint
 npm run lint
@@ -390,6 +426,7 @@ npm run validate:prepush
 ```
 
 ### Deployment
+
 ```bash
 # Build de producción
 npm run build
@@ -445,6 +482,7 @@ TWILIO_AUTH_TOKEN=""
 ```
 
 **✅ Estado Actual (25 Oct 2025):**
+
 - Base de datos: `amaxoft-admin-secure` (Neon)
 - JWT_SECRET: 128 caracteres (crypto.randomBytes)
 - NEXTAUTH_SECRET: 128 caracteres (crypto.randomBytes)
@@ -473,12 +511,14 @@ TWILIO_AUTH_TOKEN=""
 ## 📞 SOPORTE Y CONTACTO
 
 ### Para Problemas Técnicos
+
 1. Revisar [Análisis de Discrepancias](./00-ANALISIS-DISCREPANCIAS.md)
 2. Buscar en logs: `console.log` con emojis (🔐, ✅, ❌, ⚠️)
 3. Verificar Prisma Studio: `npm run db:studio`
 4. Revisar middleware.ts para problemas de auth
 
 ### Para Contribuir
+
 1. Fork del repositorio
 2. Crear branch: `git checkout -b feature/nueva-funcionalidad`
 3. Commit: `git commit -m 'feat: descripción'`
@@ -486,6 +526,7 @@ TWILIO_AUTH_TOKEN=""
 5. Abrir Pull Request
 
 ### Convención de Commits
+
 ```
 feat: Nueva funcionalidad
 fix: Corrección de bug
@@ -501,6 +542,7 @@ chore: Mantenimiento, configuración
 ## 🗺️ ROADMAP
 
 ### Fase 1: Correcciones Críticas (Semana 1)
+
 - [x] ✅ Análisis completo del código
 - [x] ✅ Documentación exhaustiva
 - [x] ✅ Eliminar credenciales hardcodeadas (25 Oct 2025)
@@ -512,24 +554,28 @@ chore: Mantenimiento, configuración
 - [ ] ⏳ Crear layout protegido del dashboard
 
 ### Fase 2: Testing y QA (Semana 2-3)
+
 - [ ] Tests unitarios para servicios
 - [ ] Tests de integración para APIs
 - [ ] Tests E2E para flujos principales
 - [ ] Configurar CI/CD con tests
 
 ### Fase 3: Mejoras de Seguridad (Semana 4)
+
 - [ ] Implementar refresh tokens
 - [ ] Agregar 2FA/TOTP
 - [ ] Configurar rate limiting por endpoint
 - [ ] Audit de seguridad completo
 
 ### Fase 4: Funcionalidades Pendientes (Mes 2)
+
 - [ ] Integración Mercado Pago
 - [ ] Sistema de notificaciones push
 - [ ] Dashboard de analytics
 - [ ] Reportes avanzados
 
 ### Fase 5: Optimización y Escalabilidad (Mes 3)
+
 - [ ] Caching con Redis
 - [ ] CDN para assets estáticos
 - [ ] Optimización de queries de BD
@@ -542,17 +588,19 @@ chore: Mantenimiento, configuración
 ### Convenciones del Proyecto
 
 #### Logs con Emojis
+
 ```typescript
-console.log('🔐 [AUTH] Usuario autenticado');
-console.log('✅ [SUCCESS] Operación exitosa');
-console.log('❌ [ERROR] Error crítico');
-console.log('⚠️ [WARNING] Advertencia');
-console.log('🔍 [DEBUG] Información de debug');
-console.log('📧 [EMAIL] Email enviado');
-console.log('💳 [PAYMENT] Pago procesado');
+console.log("🔐 [AUTH] Usuario autenticado");
+console.log("✅ [SUCCESS] Operación exitosa");
+console.log("❌ [ERROR] Error crítico");
+console.log("⚠️ [WARNING] Advertencia");
+console.log("🔍 [DEBUG] Información de debug");
+console.log("📧 [EMAIL] Email enviado");
+console.log("💳 [PAYMENT] Pago procesado");
 ```
 
 #### Estructura de Respuestas API
+
 ```typescript
 // Success
 {
@@ -570,7 +618,9 @@ console.log('💳 [PAYMENT] Pago procesado');
 ```
 
 #### Rutas Protegidas
+
 Toda ruta que requiera autenticación debe:
+
 1. Estar en matcher del middleware.ts
 2. Usar `withAuth` en API routes
 3. Verificar permisos apropiados
@@ -582,6 +632,7 @@ Toda ruta que requiera autenticación debe:
 Este proyecto tiene una **arquitectura sólida** y está **75% completo** en términos de funcionalidades principales. Los problemas identificados son **solucionables** y están **bien documentados**.
 
 ### Próximos Pasos Recomendados:
+
 1. **Inmediato:** Solucionar problemas críticos de seguridad
 2. **Corto plazo:** Implementar tests y validaciones
 3. **Mediano plazo:** Completar funcionalidades faltantes

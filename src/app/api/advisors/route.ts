@@ -1,21 +1,30 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { validateQuery, validateBody } from '@/middleware/validation';
-import { logDataChange } from '@/middleware/audit';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { advisorService } from '@/services/advisorService';
-import { AdvisorType } from '@prisma/client';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { validateQuery, validateBody } from "@/middleware/validation";
+import { logDataChange } from "@/middleware/audit";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { advisorService } from "@/services/advisorService";
+import { AdvisorType } from "@prisma/client";
 
 // Esquemas de validación
 const getAdvisorsQuerySchema = z.object({
   advisorType: z.nativeEnum(AdvisorType).optional(),
   region: z.string().optional(),
-  isActive: z.string().transform(val => val === 'true').optional(),
+  isActive: z
+    .string()
+    .transform((val) => val === "true")
+    .optional(),
   specialization: z.string().optional(),
   search: z.string().optional(),
-  page: z.string().transform(val => parseInt(val) || 1).optional(),
-  limit: z.string().transform(val => parseInt(val) || 10).optional()
+  page: z
+    .string()
+    .transform((val) => parseInt(val) || 1)
+    .optional(),
+  limit: z
+    .string()
+    .transform((val) => parseInt(val) || 10)
+    .optional(),
 });
 
 const createAdvisorSchema = z.object({
@@ -25,8 +34,8 @@ const createAdvisorSchema = z.object({
   region: z.string().optional(),
   territory: z.array(z.string()).min(1),
   commissionRate: z.number().min(0).max(100).optional(),
-  hireDate: z.string().transform(val => new Date(val)),
-  notes: z.string().optional()
+  hireDate: z.string().transform((val) => new Date(val)),
+  notes: z.string().optional(),
 });
 
 /**
@@ -130,7 +139,7 @@ export async function GET(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -147,13 +156,12 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: advisors
+      data: advisors,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/advisors:', error);
+    console.error("Error en GET /api/advisors:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
@@ -259,7 +267,7 @@ export async function POST(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -272,46 +280,43 @@ export async function POST(request: NextRequest) {
     }
 
     const advisorData = bodyResult.data!;
-    
+
     // Crear asesor
     const advisor = await advisorService.createAdvisor(advisorData);
 
     // Log de auditoría
-    await logDataChange(
-      request,
-      authResult.context!,
-      'Advisor',
-      advisor.id,
-      'CREATE',
-      null,
-      { 
-        customId: advisor.customId,
-        advisorType: advisor.advisorType,
-        specialization: advisor.specialization
-      }
+    await logDataChange(request, authResult.context!, "Advisor", advisor.id, "CREATE", null, {
+      customId: advisor.customId,
+      advisorType: advisor.advisorType,
+      specialization: advisor.specialization,
+    });
+
+    return NextResponse.json(
+      {
+        success: true,
+        data: advisor,
+        message: "Asesor creado exitosamente",
+      },
+      { status: 201 }
     );
-
-    return NextResponse.json({
-      success: true,
-      data: advisor,
-      message: 'Asesor creado exitosamente'
-    }, { status: 201 });
-
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: error.issues
+          error: "Datos de entrada inválidos",
+          details: error.issues,
         },
         { status: 400 }
       );
     }
 
-    console.error('Error en POST /api/advisors:', error);
+    console.error("Error en POST /api/advisors:", error);
     return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : 'Error interno del servidor' },
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Error interno del servidor",
+      },
       { status: 500 }
     );
   }

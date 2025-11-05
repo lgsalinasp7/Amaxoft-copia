@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { motion } from 'framer-motion';
-import { AlertTriangle, CheckCircle } from 'lucide-react';
+import React from "react";
+import { motion } from "framer-motion";
+import { AlertTriangle, CheckCircle } from "lucide-react";
 
 interface WarningCardProps {
   onContinue: () => void;
@@ -11,11 +11,11 @@ interface WarningCardProps {
   message?: string;
 }
 
-export default function WarningCard({ 
-  onContinue, 
+export default function WarningCard({
+  onContinue,
   onCancel,
   title = "Información Requerida",
-  message = "Para generar tu cotización personalizada, necesitamos algunos datos personales requeridos por la ley colombiana. Este proceso es rápido, seguro y te permitirá acceder a tu cotización inmediatamente."
+  message = "Para generar tu cotización personalizada, necesitamos algunos datos personales requeridos por la ley colombiana. Este proceso es rápido, seguro y te permitirá acceder a tu cotización inmediatamente.",
 }: WarningCardProps) {
   return (
     <motion.div
@@ -29,12 +29,8 @@ export default function WarningCard({
           <AlertTriangle className="w-6 h-6 text-yellow-600" />
         </div>
         <div className="ml-3">
-          <h3 className="text-lg font-semibold text-yellow-800 mb-2">
-            {title}
-          </h3>
-          <p className="text-yellow-700 text-sm leading-relaxed">
-            {message}
-          </p>
+          <h3 className="text-lg font-semibold text-yellow-800 mb-2">{title}</h3>
+          <p className="text-yellow-700 text-sm leading-relaxed">{message}</p>
         </div>
       </div>
 
@@ -42,21 +38,15 @@ export default function WarningCard({
       <div className="bg-white/50 rounded-lg p-4 mb-4">
         <div className="flex items-center mb-2">
           <CheckCircle className="w-4 h-4 text-green-600 mr-2" />
-          <span className="text-sm font-medium text-gray-800">
-            Proceso rápido y seguro
-          </span>
+          <span className="text-sm font-medium text-gray-800">Proceso rápido y seguro</span>
         </div>
         <div className="flex items-center mb-2">
           <CheckCircle className="w-4 h-4 text-green-600 mr-2" />
-          <span className="text-sm font-medium text-gray-800">
-            Datos protegidos por ley
-          </span>
+          <span className="text-sm font-medium text-gray-800">Datos protegidos por ley</span>
         </div>
         <div className="flex items-center">
           <CheckCircle className="w-4 h-4 text-green-600 mr-2" />
-          <span className="text-sm font-medium text-gray-800">
-            Cotización inmediata
-          </span>
+          <span className="text-sm font-medium text-gray-800">Cotización inmediata</span>
         </div>
       </div>
 
@@ -70,7 +60,7 @@ export default function WarningCard({
         >
           Continuar con el Registro
         </motion.button>
-        
+
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}

@@ -1,6 +1,6 @@
-import { PrismaClient, QuotationStatus, UserRole } from '@prisma/client';
-import { ExtendedUser } from '@/types/auth-extended';
-import { EmailService } from './emailService';
+import { PrismaClient, QuotationStatus, UserRole } from "@prisma/client";
+import { ExtendedUser } from "@/types/auth-extended";
+import { EmailService } from "./emailService";
 
 const prisma = new PrismaClient();
 
@@ -62,16 +62,16 @@ export class QuotationService {
   // Generar número consecutivo de cotización
   async generateConsecutiveNumber(): Promise<string> {
     const lastQuotation = await prisma.quotation.findFirst({
-      orderBy: { consecutiveNumber: 'desc' }
+      orderBy: { consecutiveNumber: "desc" },
     });
 
     let nextNumber = 1;
     if (lastQuotation) {
-      const lastNumber = parseInt(lastQuotation.consecutiveNumber.split('-')[1]);
+      const lastNumber = parseInt(lastQuotation.consecutiveNumber.split("-")[1]);
       nextNumber = lastNumber + 1;
     }
 
-    return `COT-${nextNumber.toString().padStart(6, '0')}`;
+    return `COT-${nextNumber.toString().padStart(6, "0")}`;
   }
 
   // Calcular precios de cotización
@@ -81,18 +81,21 @@ export class QuotationService {
     contractPlanId?: string | null,
     discountCodeId?: string
   ): Promise<QuotationPricing> {
-    console.log('🔧 quotationService.calculatePricing - Iniciando cálculo');
-    console.log('📝 membershipId:', membershipId || 'NO HAY MEMBRESÍA');
-    console.log('📝 contractPlanId:', contractPlanId || 'NO HAY PLAN');
-    console.log('📝 products:', JSON.stringify(products, null, 2));
-    
+    console.log("🔧 quotationService.calculatePricing - Iniciando cálculo");
+    console.log("📝 membershipId:", membershipId || "NO HAY MEMBRESÍA");
+    console.log("📝 contractPlanId:", contractPlanId || "NO HAY PLAN");
+    console.log("📝 products:", JSON.stringify(products, null, 2));
+
     // Si no hay membresía, calcular solo precios de servicios sin descuentos
     if (!membershipId) {
-      console.log('📝 Calculando precios sin membresía (solo servicios)');
-      
+      console.log("📝 Calculando precios sin membresía (solo servicios)");
+
       // Calcular subtotal de servicios (sin descuentos)
-      const subtotal = products.reduce((sum, product) => sum + (product.unitPrice * product.quantity), 0);
-      
+      const subtotal = products.reduce(
+        (sum, product) => sum + product.unitPrice * product.quantity,
+        0
+      );
+
       // Sin descuentos para servicios
       const membershipDiscount = 0;
       const contractDiscount = 0;
@@ -115,31 +118,36 @@ export class QuotationService {
         finalTotal,
         taxes,
         subtotalWithTaxes,
-        grandTotal
+        grandTotal,
       };
     }
 
     // Flujo con membresía (comportamiento original)
     const [membership, contractPlan] = await Promise.all([
       prisma.membership.findUnique({ where: { id: membershipId } }),
-      contractPlanId ? prisma.contractPlan.findUnique({ where: { id: contractPlanId } }) : Promise.resolve(null)
+      contractPlanId
+        ? prisma.contractPlan.findUnique({ where: { id: contractPlanId } })
+        : Promise.resolve(null),
     ]);
 
-    console.log('📝 membership encontrada:', membership ? membership.name : 'NO ENCONTRADA');
-    console.log('📝 contractPlan encontrado:', contractPlan ? contractPlan.name : 'NO ENCONTRADO');
+    console.log("📝 membership encontrada:", membership ? membership.name : "NO ENCONTRADA");
+    console.log("📝 contractPlan encontrado:", contractPlan ? contractPlan.name : "NO ENCONTRADO");
 
     if (!membership) {
-      console.error('❌ Membresía no encontrada');
-      throw new Error('Membresía no encontrada');
+      console.error("❌ Membresía no encontrada");
+      throw new Error("Membresía no encontrada");
     }
 
     if (membershipId && !contractPlan) {
-      console.error('❌ Plan de contrato no encontrado (requerido cuando hay membresía)');
-      throw new Error('Plan de contrato no encontrado');
+      console.error("❌ Plan de contrato no encontrado (requerido cuando hay membresía)");
+      throw new Error("Plan de contrato no encontrado");
     }
 
     // Calcular subtotal
-    const subtotal = products.reduce((sum, product) => sum + (product.unitPrice * product.quantity), 0);
+    const subtotal = products.reduce(
+      (sum, product) => sum + product.unitPrice * product.quantity,
+      0
+    );
 
     // Calcular descuentos
     const membershipDiscount = subtotal * (membership.discount / 100);
@@ -149,14 +157,16 @@ export class QuotationService {
     let codeDiscount = 0;
     if (discountCodeId) {
       const discountCode = await prisma.discountCode.findUnique({
-        where: { id: discountCodeId }
+        where: { id: discountCodeId },
       });
 
-      if (discountCode && discountCode.isActive && 
-          discountCode.validFrom <= new Date() && 
-          discountCode.validUntil >= new Date()) {
-        
-        if (discountCode.discountType === 'PERCENTAGE') {
+      if (
+        discountCode &&
+        discountCode.isActive &&
+        discountCode.validFrom <= new Date() &&
+        discountCode.validUntil >= new Date()
+      ) {
+        if (discountCode.discountType === "PERCENTAGE") {
           codeDiscount = subtotal * (Number(discountCode.discountValue) / 100);
         } else {
           codeDiscount = Number(discountCode.discountValue);
@@ -184,27 +194,27 @@ export class QuotationService {
       finalTotal,
       taxes,
       subtotalWithTaxes,
-      grandTotal
+      grandTotal,
     };
   }
 
   // Crear cotización
   async createQuotation(data: CreateQuotationData): Promise<any> {
-    console.log('🔧 quotationService.createQuotation - Iniciando creación');
-    console.log('📝 data recibida:', JSON.stringify(data, null, 2));
-    
-    console.log('🔄 Generando número consecutivo...');
+    console.log("🔧 quotationService.createQuotation - Iniciando creación");
+    console.log("📝 data recibida:", JSON.stringify(data, null, 2));
+
+    console.log("🔄 Generando número consecutivo...");
     const consecutiveNumber = await this.generateConsecutiveNumber();
-    console.log('✅ Número consecutivo generado:', consecutiveNumber);
-    
-    console.log('🔄 Calculando precios...');
+    console.log("✅ Número consecutivo generado:", consecutiveNumber);
+
+    console.log("🔄 Calculando precios...");
     const pricing = await this.calculatePricing(
       data.products,
       data.membershipId || null,
       data.contractPlanId || null,
       data.discountCodeId
     );
-    console.log('✅ Precios calculados:', JSON.stringify(pricing, null, 2));
+    console.log("✅ Precios calculados:", JSON.stringify(pricing, null, 2));
 
     const validity = new Date();
     validity.setDate(validity.getDate() + 30); // 30 días de validez
@@ -228,13 +238,13 @@ export class QuotationService {
         consecutiveNumber,
         discountCodeId: data.discountCodeId,
         quotationItems: {
-          create: data.products.map(product => ({
+          create: data.products.map((product) => ({
             productId: product.productId,
             quantity: product.quantity,
             unitPrice: product.unitPrice,
-            totalPrice: product.unitPrice * product.quantity
-          }))
-        }
+            totalPrice: product.unitPrice * product.quantity,
+          })),
+        },
       },
       include: {
         user: {
@@ -242,18 +252,18 @@ export class QuotationService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
+            email: true,
+          },
         },
         membership: true,
         contractPlan: true,
         discountCode: true,
         quotationItems: {
           include: {
-            product: true
-          }
-        }
-      }
+            product: true,
+          },
+        },
+      },
     });
 
     // Crear historial de estado
@@ -262,12 +272,12 @@ export class QuotationService {
         quotationId: quotation.id,
         status: QuotationStatus.OPEN,
         changedBy: data.userId,
-        reason: 'Cotización creada'
-      }
+        reason: "Cotización creada",
+      },
     });
 
     // Enviar email de notificación de cotización creada
-    console.log('📧 [QUOTATION] Enviando email de notificación...');
+    console.log("📧 [QUOTATION] Enviando email de notificación...");
     try {
       await EmailService.sendQuotationCreated({
         id: quotation.id,
@@ -276,11 +286,11 @@ export class QuotationService {
         clientEmail: quotation.clientEmail,
         finalTotal: Number(quotation.finalTotal),
         status: quotation.status,
-        createdAt: quotation.createdAt
+        createdAt: quotation.createdAt,
       });
-      console.log('✅ [QUOTATION] Email de notificación enviado');
+      console.log("✅ [QUOTATION] Email de notificación enviado");
     } catch (emailError) {
-      console.error('⚠️ [QUOTATION] Error enviando email de notificación:', emailError);
+      console.error("⚠️ [QUOTATION] Error enviando email de notificación:", emailError);
       // No fallar la creación si el email falla
     }
 
@@ -297,16 +307,16 @@ export class QuotationService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
+            email: true,
+          },
         },
         membership: true,
         contractPlan: true,
         discountCode: true,
         quotationItems: {
           include: {
-            product: true
-          }
+            product: true,
+          },
         },
         statusHistory: {
           include: {
@@ -315,13 +325,13 @@ export class QuotationService {
                 user: {
                   select: {
                     name: true,
-                    customId: true
-                  }
-                }
-              }
-            }
+                    customId: true,
+                  },
+                },
+              },
+            },
           },
-          orderBy: { changedAt: 'desc' }
+          orderBy: { changedAt: "desc" },
         },
         advisorQuotations: {
           include: {
@@ -330,14 +340,14 @@ export class QuotationService {
                 user: {
                   select: {
                     name: true,
-                    customId: true
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
+                    customId: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
     });
 
     return quotation;
@@ -355,7 +365,7 @@ export class QuotationService {
       dateFrom,
       dateTo,
       page = 1,
-      limit = 10
+      limit = 10,
     } = filters;
 
     const skip = (page - 1) * limit;
@@ -368,10 +378,10 @@ export class QuotationService {
     if (contractPlanId) where.contractPlanId = contractPlanId;
     if (search) {
       where.OR = [
-        { consecutiveNumber: { contains: search, mode: 'insensitive' } },
-        { clientName: { contains: search, mode: 'insensitive' } },
-        { clientEmail: { contains: search, mode: 'insensitive' } },
-        { clientCompany: { contains: search, mode: 'insensitive' } }
+        { consecutiveNumber: { contains: search, mode: "insensitive" } },
+        { clientName: { contains: search, mode: "insensitive" } },
+        { clientEmail: { contains: search, mode: "insensitive" } },
+        { clientCompany: { contains: search, mode: "insensitive" } },
       ];
     }
     if (dateFrom || dateTo) {
@@ -383,8 +393,8 @@ export class QuotationService {
     if (advisorId) {
       where.advisorQuotations = {
         some: {
-          advisorId
-        }
+          advisorId,
+        },
       };
     }
 
@@ -397,23 +407,23 @@ export class QuotationService {
               id: true,
               name: true,
               customId: true,
-              email: true
-            }
+              email: true,
+            },
           },
           membership: true,
           contractPlan: true,
           discountCode: true,
           quotationItems: {
             include: {
-              product: true
-            }
-          }
+              product: true,
+            },
+          },
         },
         skip,
         take: limit,
-        orderBy: { createdAt: 'desc' }
+        orderBy: { createdAt: "desc" },
       }),
-      prisma.quotation.count({ where })
+      prisma.quotation.count({ where }),
     ]);
 
     return {
@@ -421,7 +431,7 @@ export class QuotationService {
       total,
       page,
       limit,
-      totalPages: Math.ceil(total / limit)
+      totalPages: Math.ceil(total / limit),
     };
   }
 
@@ -430,23 +440,23 @@ export class QuotationService {
     const quotation = await prisma.quotation.findUnique({
       where: { id },
       include: {
-        quotationItems: true
-      }
+        quotationItems: true,
+      },
     });
 
     if (!quotation) {
-      throw new Error('Cotización no encontrada');
+      throw new Error("Cotización no encontrada");
     }
 
     // Si se está cerrando la cotización, verificar permisos
     if (data.status === QuotationStatus.CLOSED && quotation.status !== QuotationStatus.CLOSED) {
       // Solo administradores pueden cerrar cotizaciones
       const user = await prisma.user.findUnique({
-        where: { id: updatedBy }
+        where: { id: updatedBy },
       });
 
-      if (!user || !['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM'].includes(user.role)) {
-        throw new Error('No tienes permisos para cerrar cotizaciones');
+      if (!user || !["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"].includes(user.role)) {
+        throw new Error("No tienes permisos para cerrar cotizaciones");
       }
     }
 
@@ -456,8 +466,8 @@ export class QuotationService {
         ...data,
         ...(data.discountCodeId && {
           // Recalcular precios si se cambia el código de descuento
-          ...(await this.recalculatePricing(id, data.discountCodeId))
-        })
+          ...(await this.recalculatePricing(id, data.discountCodeId)),
+        }),
       },
       include: {
         user: {
@@ -465,18 +475,18 @@ export class QuotationService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
+            email: true,
+          },
         },
         membership: true,
         contractPlan: true,
         discountCode: true,
         quotationItems: {
           include: {
-            product: true
-          }
-        }
-      }
+            product: true,
+          },
+        },
+      },
     });
 
     // Crear historial de estado si cambió el estado
@@ -486,8 +496,8 @@ export class QuotationService {
           quotationId: id,
           status: data.status,
           changedBy: updatedBy,
-          reason: data.dismissalReason || `Estado cambiado a ${data.status}`
-        }
+          reason: data.dismissalReason || `Estado cambiado a ${data.status}`,
+        },
       });
     }
 
@@ -497,24 +507,24 @@ export class QuotationService {
   // Reabrir cotización (requiere autorización)
   async reopenQuotation(id: string, reopenedBy: string, reason: string): Promise<any> {
     const quotation = await prisma.quotation.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!quotation) {
-      throw new Error('Cotización no encontrada');
+      throw new Error("Cotización no encontrada");
     }
 
     if (quotation.status !== QuotationStatus.CLOSED) {
-      throw new Error('Solo se pueden reabrir cotizaciones cerradas');
+      throw new Error("Solo se pueden reabrir cotizaciones cerradas");
     }
 
     // Verificar permisos (solo ADM1+)
     const user = await prisma.user.findUnique({
-      where: { id: reopenedBy }
+      where: { id: reopenedBy },
     });
 
-    if (!user || !['ADM1', 'CEO1', 'CEO2', 'CEO3', 'CEOM'].includes(user.role)) {
-      throw new Error('No tienes permisos para reabrir cotizaciones');
+    if (!user || !["ADM1", "CEO1", "CEO2", "CEO3", "CEOM"].includes(user.role)) {
+      throw new Error("No tienes permisos para reabrir cotizaciones");
     }
 
     const updatedQuotation = await prisma.quotation.update({
@@ -522,7 +532,7 @@ export class QuotationService {
       data: {
         status: QuotationStatus.OPEN,
         reopenedBy,
-        reopenedAt: new Date()
+        reopenedAt: new Date(),
       },
       include: {
         user: {
@@ -530,18 +540,18 @@ export class QuotationService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
+            email: true,
+          },
         },
         membership: true,
         contractPlan: true,
         discountCode: true,
         quotationItems: {
           include: {
-            product: true
-          }
-        }
-      }
+            product: true,
+          },
+        },
+      },
     });
 
     // Crear historial de estado
@@ -550,8 +560,8 @@ export class QuotationService {
         quotationId: id,
         status: QuotationStatus.OPEN,
         changedBy: reopenedBy,
-        reason: `Reabierta: ${reason}`
-      }
+        reason: `Reabierta: ${reason}`,
+      },
     });
 
     return updatedQuotation;
@@ -560,15 +570,15 @@ export class QuotationService {
   // Autorizar cotización
   async authorizeQuotation(id: string, authorizedBy: string): Promise<any> {
     const quotation = await prisma.quotation.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!quotation) {
-      throw new Error('Cotización no encontrada');
+      throw new Error("Cotización no encontrada");
     }
 
     if (quotation.status !== QuotationStatus.PENDING_AUTHORIZATION) {
-      throw new Error('La cotización no está pendiente de autorización');
+      throw new Error("La cotización no está pendiente de autorización");
     }
 
     const updatedQuotation = await prisma.quotation.update({
@@ -576,7 +586,7 @@ export class QuotationService {
       data: {
         status: QuotationStatus.AUTHORIZED,
         authorizedBy,
-        authorizedAt: new Date()
+        authorizedAt: new Date(),
       },
       include: {
         user: {
@@ -584,18 +594,18 @@ export class QuotationService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
+            email: true,
+          },
         },
         membership: true,
         contractPlan: true,
         discountCode: true,
         quotationItems: {
           include: {
-            product: true
-          }
-        }
-      }
+            product: true,
+          },
+        },
+      },
     });
 
     // Crear historial de estado
@@ -604,8 +614,8 @@ export class QuotationService {
         quotationId: id,
         status: QuotationStatus.AUTHORIZED,
         changedBy: authorizedBy,
-        reason: 'Cotización autorizada'
-      }
+        reason: "Cotización autorizada",
+      },
     });
 
     return updatedQuotation;
@@ -614,18 +624,18 @@ export class QuotationService {
   // Marcar como pagada
   async markAsPaid(id: string, paidBy: string): Promise<any> {
     const quotation = await prisma.quotation.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!quotation) {
-      throw new Error('Cotización no encontrada');
+      throw new Error("Cotización no encontrada");
     }
 
     const updatedQuotation = await prisma.quotation.update({
       where: { id },
       data: {
         status: QuotationStatus.PAID,
-        paidAt: new Date()
+        paidAt: new Date(),
       },
       include: {
         user: {
@@ -633,18 +643,18 @@ export class QuotationService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
+            email: true,
+          },
         },
         membership: true,
         contractPlan: true,
         discountCode: true,
         quotationItems: {
           include: {
-            product: true
-          }
-        }
-      }
+            product: true,
+          },
+        },
+      },
     });
 
     // Crear historial de estado
@@ -653,8 +663,8 @@ export class QuotationService {
         quotationId: id,
         status: QuotationStatus.PAID,
         changedBy: paidBy,
-        reason: 'Cotización marcada como pagada'
-      }
+        reason: "Cotización marcada como pagada",
+      },
     });
 
     return updatedQuotation;
@@ -670,33 +680,36 @@ export class QuotationService {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
-        }
+                customId: true,
+              },
+            },
+          },
+        },
       },
-      orderBy: { changedAt: 'desc' }
+      orderBy: { changedAt: "desc" },
     });
   }
 
   // Recalcular precios
-  private async recalculatePricing(quotationId: string, discountCodeId?: string): Promise<Partial<any>> {
+  private async recalculatePricing(
+    quotationId: string,
+    discountCodeId?: string
+  ): Promise<Partial<any>> {
     const quotation = await prisma.quotation.findUnique({
       where: { id: quotationId },
       include: {
-        quotationItems: true
-      }
+        quotationItems: true,
+      },
     });
 
     if (!quotation) {
-      throw new Error('Cotización no encontrada');
+      throw new Error("Cotización no encontrada");
     }
 
-    const products = quotation.quotationItems.map(item => ({
+    const products = quotation.quotationItems.map((item) => ({
       productId: item.productId,
       quantity: item.quantity,
-      unitPrice: Number(item.unitPrice)
+      unitPrice: Number(item.unitPrice),
     }));
 
     const pricing = await this.calculatePricing(
@@ -711,71 +724,69 @@ export class QuotationService {
       membershipDiscount: pricing.membershipDiscount,
       contractDiscount: pricing.contractDiscount,
       totalDiscount: pricing.totalDiscount,
-      finalTotal: pricing.finalTotal
+      finalTotal: pricing.finalTotal,
     };
   }
 
   // Obtener estadísticas de cotizaciones
   async getQuotationStats() {
-    const [
-      totalQuotations,
-      quotationsByStatus,
-      quotationsByMonth,
-      totalValue,
-      averageValue
-    ] = await Promise.all([
-      prisma.quotation.count(),
-      prisma.quotation.groupBy({
-        by: ['status'],
-        _count: { status: true }
-      }),
-      prisma.quotation.groupBy({
-        by: ['createdAt'],
-        _count: { createdAt: true },
-        _sum: { finalTotal: true },
-        where: {
-          createdAt: {
-            gte: new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1)
-          }
-        }
-      }),
-      prisma.quotation.aggregate({
-        _sum: { finalTotal: true }
-      }),
-      prisma.quotation.aggregate({
-        _avg: { finalTotal: true }
-      })
-    ]);
+    const [totalQuotations, quotationsByStatus, quotationsByMonth, totalValue, averageValue] =
+      await Promise.all([
+        prisma.quotation.count(),
+        prisma.quotation.groupBy({
+          by: ["status"],
+          _count: { status: true },
+        }),
+        prisma.quotation.groupBy({
+          by: ["createdAt"],
+          _count: { createdAt: true },
+          _sum: { finalTotal: true },
+          where: {
+            createdAt: {
+              gte: new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1),
+            },
+          },
+        }),
+        prisma.quotation.aggregate({
+          _sum: { finalTotal: true },
+        }),
+        prisma.quotation.aggregate({
+          _avg: { finalTotal: true },
+        }),
+      ]);
 
     return {
       totalQuotations,
-      quotationsByStatus: quotationsByStatus.reduce((acc, item) => {
-        acc[item.status] = item._count.status;
-        return acc;
-      }, {} as Record<string, number>),
+      quotationsByStatus: quotationsByStatus.reduce(
+        (acc, item) => {
+          acc[item.status] = item._count.status;
+          return acc;
+        },
+        {} as Record<string, number>
+      ),
       quotationsByMonth,
       totalValue: Number(totalValue._sum.finalTotal || 0),
-      averageValue: Number(averageValue._avg.finalTotal || 0)
+      averageValue: Number(averageValue._avg.finalTotal || 0),
     };
   }
 
   // Eliminar cotización
   async deleteQuotation(id: string, deletedBy: string): Promise<void> {
     const quotation = await prisma.quotation.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!quotation) {
-      throw new Error('Cotización no encontrada');
+      throw new Error("Cotización no encontrada");
     }
 
     // Solo se pueden eliminar cotizaciones abiertas
     if (quotation.status !== QuotationStatus.OPEN) {
-      throw new Error('Solo se pueden eliminar cotizaciones abiertas');
+      throw new Error("Solo se pueden eliminar cotizaciones abiertas");
     }
 
     await prisma.quotation.delete({
-      where: { id }
+      where: { id },
     });
   }
 }

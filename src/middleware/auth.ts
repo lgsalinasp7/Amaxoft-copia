@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getToken } from 'next-auth/jwt';
-import { UserRole, AuthMiddlewareOptions, hasPermission } from '@/types/auth-extended';
-import jwt from 'jsonwebtoken';
+import { NextRequest, NextResponse } from "next/server";
+import { getToken } from "next-auth/jwt";
+import { UserRole, AuthMiddlewareOptions, hasPermission } from "@/types/auth-extended";
+import jwt from "jsonwebtoken";
 
 export interface AuthContext {
   user: {
@@ -18,18 +18,19 @@ export interface AuthContext {
 // Función para verificar JWT real
 async function verifyJWTToken(request: NextRequest): Promise<any | null> {
   try {
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    const authHeader = request.headers.get("authorization");
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return null;
     }
 
     const token = authHeader.substring(7);
-    const jwtSecret = process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET || 'fallback-secret-key';
-    
+    const jwtSecret =
+      process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET || "fallback-secret-key";
+
     const decoded = jwt.verify(token, jwtSecret) as any;
     return decoded;
   } catch (error) {
-    console.error('JWT verification error:', error);
+    console.error("JWT verification error:", error);
     return null;
   }
 }
@@ -70,14 +71,14 @@ export class AuthMiddleware {
             currentMembershipId: jwtToken.currentMembershipId,
             companyName: jwtToken.companyName,
           },
-          permissions: this.getUserPermissions(jwtToken.role as UserRole)
+          permissions: this.getUserPermissions(jwtToken.role as UserRole),
         };
       }
 
       // Fallback a NextAuth si no hay JWT
-      const token = await getToken({ 
-        req: request, 
-        secret: process.env.NEXTAUTH_SECRET 
+      const token = await getToken({
+        req: request,
+        secret: process.env.NEXTAUTH_SECRET,
       });
 
       if (!token || !token.sub) {
@@ -93,10 +94,10 @@ export class AuthMiddleware {
           currentMembershipId: token.currentMembershipId as string,
           companyName: token.companyName as string,
         },
-        permissions: this.getUserPermissions(token.role as UserRole)
+        permissions: this.getUserPermissions(token.role as UserRole),
       };
     } catch (error) {
-      console.error('Error en autenticación:', error);
+      console.error("Error en autenticación:", error);
       return null;
     }
   }
@@ -110,7 +111,7 @@ export class AuthMiddleware {
     if (!authContext) {
       return {
         success: false,
-        error: 'No autenticado'
+        error: "No autenticado",
       };
     }
 
@@ -119,7 +120,7 @@ export class AuthMiddleware {
       if (!options.requiredRoles.includes(authContext.user.role)) {
         return {
           success: false,
-          error: 'Rol insuficiente'
+          error: "Rol insuficiente",
         };
       }
     }
@@ -130,7 +131,7 @@ export class AuthMiddleware {
         if (!hasPermission(authContext.user.role, permission.resource, permission.action)) {
           return {
             success: false,
-            error: `Permiso insuficiente: ${permission.resource}:${permission.action}`
+            error: `Permiso insuficiente: ${permission.resource}:${permission.action}`,
           };
         }
       }
@@ -139,21 +140,21 @@ export class AuthMiddleware {
     // Verificar acceso a recursos propios
     if (options.allowSelfAccess) {
       const url = new URL(request.url);
-      const pathSegments = url.pathname.split('/');
+      const pathSegments = url.pathname.split("/");
       const resourceId = pathSegments[pathSegments.length - 1];
 
       // Si el ID del recurso coincide con el ID del usuario, permitir acceso
       if (resourceId === authContext.user.id || resourceId === authContext.user.customId) {
         return {
           success: true,
-          context: authContext
+          context: authContext,
         };
       }
     }
 
     return {
       success: true,
-      context: authContext
+      context: authContext,
     };
   }
 
@@ -161,55 +162,122 @@ export class AuthMiddleware {
     const permissions: string[] = [];
 
     switch (role) {
-      case 'USST':
-        permissions.push('quotations:create', 'quotations:read', 'quotations:update', 'profile:read', 'profile:update', 'payments:read', 'payments:create', 'projects:read');
+      case "USST":
+        permissions.push(
+          "quotations:create",
+          "quotations:read",
+          "quotations:update",
+          "profile:read",
+          "profile:update",
+          "payments:read",
+          "payments:create",
+          "projects:read"
+        );
         break;
-      case 'USPR':
-        permissions.push('quotations:create', 'quotations:read', 'quotations:update', 'profile:read', 'profile:update', 'payments:read', 'payments:create', 'projects:read', 'analytics:read');
+      case "USPR":
+        permissions.push(
+          "quotations:create",
+          "quotations:read",
+          "quotations:update",
+          "profile:read",
+          "profile:update",
+          "payments:read",
+          "payments:create",
+          "projects:read",
+          "analytics:read"
+        );
         break;
-      case 'USPL':
-        permissions.push('quotations:create', 'quotations:read', 'quotations:update', 'profile:read', 'profile:update', 'payments:read', 'payments:create', 'projects:read', 'analytics:read', 'reports:read');
+      case "USPL":
+        permissions.push(
+          "quotations:create",
+          "quotations:read",
+          "quotations:update",
+          "profile:read",
+          "profile:update",
+          "payments:read",
+          "payments:create",
+          "projects:read",
+          "analytics:read",
+          "reports:read"
+        );
         break;
-      case 'ASIN':
-      case 'ASEX':
-        permissions.push('quotations:create', 'quotations:read', 'quotations:update', 'quotations:assign', 'clients:read', 'clients:update', 'analytics:read', 'reports:read', 'profile:read', 'profile:update');
+      case "ASIN":
+      case "ASEX":
+        permissions.push(
+          "quotations:create",
+          "quotations:read",
+          "quotations:update",
+          "quotations:assign",
+          "clients:read",
+          "clients:update",
+          "analytics:read",
+          "reports:read",
+          "profile:read",
+          "profile:update"
+        );
         break;
-      case 'ADM1':
-      case 'CEO1':
-      case 'CEOM':
-        permissions.push('*:*'); // Acceso completo
+      case "ADM1":
+      case "CEO1":
+      case "CEOM":
+        permissions.push("*:*"); // Acceso completo
         break;
-      case 'ADM2':
-        permissions.push('users:read', 'users:update', 'quotations:*', 'projects:*', 'payments:read', 'payments:update', 'payments:verify', 'analytics:read', 'reports:read', 'reports:create', 'discount-codes:*');
+      case "ADM2":
+        permissions.push(
+          "users:read",
+          "users:update",
+          "quotations:*",
+          "projects:*",
+          "payments:read",
+          "payments:update",
+          "payments:verify",
+          "analytics:read",
+          "reports:read",
+          "reports:create",
+          "discount-codes:*"
+        );
         break;
-      case 'CEO2':
-        permissions.push('financial:*', 'payments:*', 'invoices:*', 'discount-codes:*', 'analytics:*', 'reports:*');
+      case "CEO2":
+        permissions.push(
+          "financial:*",
+          "payments:*",
+          "invoices:*",
+          "discount-codes:*",
+          "analytics:*",
+          "reports:*"
+        );
         break;
-      case 'CEO3':
-        permissions.push('commercial:*', 'quotations:*', 'clients:*', 'advisors:*', 'analytics:*', 'reports:*');
+      case "CEO3":
+        permissions.push(
+          "commercial:*",
+          "quotations:*",
+          "clients:*",
+          "advisors:*",
+          "analytics:*",
+          "reports:*"
+        );
         break;
     }
 
     return permissions;
   }
 
-  createUnauthorizedResponse(message: string = 'No autorizado'): NextResponse {
+  createUnauthorizedResponse(message: string = "No autorizado"): NextResponse {
     return NextResponse.json(
-      { 
-        success: false, 
+      {
+        success: false,
         error: message,
-        code: 'UNAUTHORIZED'
+        code: "UNAUTHORIZED",
       },
       { status: 401 }
     );
   }
 
-  createForbiddenResponse(message: string = 'Acceso denegado'): NextResponse {
+  createForbiddenResponse(message: string = "Acceso denegado"): NextResponse {
     return NextResponse.json(
-      { 
-        success: false, 
+      {
+        success: false,
         error: message,
-        code: 'FORBIDDEN'
+        code: "FORBIDDEN",
       },
       { status: 403 }
     );
@@ -225,28 +293,25 @@ export async function withAuth(
   const result = await authMiddleware.authorize(request, options);
 
   if (!result.success) {
-    const response = result.error === 'No autenticado' 
-      ? authMiddleware.createUnauthorizedResponse()
-      : authMiddleware.createForbiddenResponse(result.error);
-    
+    const response =
+      result.error === "No autenticado"
+        ? authMiddleware.createUnauthorizedResponse()
+        : authMiddleware.createForbiddenResponse(result.error);
+
     return {
       success: false,
-      response
+      response,
     };
   }
 
   return {
     success: true,
-    context: result.context
+    context: result.context,
   };
 }
 
 // Función helper para verificar permisos específicos
-export function checkPermission(
-  userRole: UserRole,
-  resource: string,
-  action: string
-): boolean {
+export function checkPermission(userRole: UserRole, resource: string, action: string): boolean {
   return hasPermission(userRole, resource, action);
 }
 
@@ -257,19 +322,21 @@ export async function getAuthContext(request: NextRequest): Promise<AuthContext 
 }
 
 // Función helper para el middleware principal
-export async function verifyAuth(request: NextRequest): Promise<{ success: boolean; user?: any; error?: string }> {
+export async function verifyAuth(
+  request: NextRequest
+): Promise<{ success: boolean; user?: any; error?: string }> {
   const authMiddleware = AuthMiddleware.getInstance();
   const authContext = await authMiddleware.authenticate(request);
-  
+
   if (!authContext) {
     return {
       success: false,
-      error: 'No autenticado'
+      error: "No autenticado",
     };
   }
-  
+
   return {
     success: true,
-    user: authContext.user
+    user: authContext.user,
   };
 }

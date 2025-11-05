@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { FileText, DollarSign, FolderOpen, Award, ArrowUpRight, AlertCircle } from 'lucide-react';
-import KPICard from '../shared/KPICard';
+import React from "react";
+import { FileText, DollarSign, FolderOpen, Award, ArrowUpRight, AlertCircle } from "lucide-react";
+import KPICard from "../shared/KPICard";
 
 export default function ClientDashboardCards() {
   return (
@@ -17,9 +17,9 @@ export default function ClientDashboardCards() {
         badge="ACTIVAS"
         badgeColor="bg-blue-100 text-[#166099]"
         footer={{
-          label: 'Pendientes pago',
-          value: '2',
-          color: 'text-[#166099]'
+          label: "Pendientes pago",
+          value: "2",
+          color: "text-[#166099]",
         }}
       />
 
@@ -33,9 +33,9 @@ export default function ClientDashboardCards() {
         alert={true}
         borderColor="border-red-200"
         footer={{
-          label: 'Vence en',
-          value: '3 días',
-          color: 'text-[#cc131c]'
+          label: "Vence en",
+          value: "3 días",
+          color: "text-[#cc131c]",
         }}
       />
 
@@ -49,9 +49,9 @@ export default function ClientDashboardCards() {
         trend="up"
         trendValue="+1"
         footer={{
-          label: 'Progreso',
-          value: '68%',
-          color: 'text-green-600'
+          label: "Progreso",
+          value: "68%",
+          color: "text-green-600",
         }}
       />
 
@@ -66,12 +66,11 @@ export default function ClientDashboardCards() {
         badge="PRO"
         badgeColor="bg-gradient-to-r from-purple-100 to-pink-100 text-purple-700"
         footer={{
-          label: 'Renovación',
-          value: '15 días',
-          color: 'text-purple-600'
+          label: "Renovación",
+          value: "15 días",
+          color: "text-purple-600",
         }}
       />
     </div>
   );
 }
-

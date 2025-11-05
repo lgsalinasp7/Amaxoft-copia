@@ -5,6 +5,7 @@
 > **✅ Estado de Seguridad:** Credenciales rotadas, base de datos migrada a `amaxoft-admin-secure`
 
 ## 📋 ÍNDICE
+
 1. [Visión General](#1-visión-general)
 2. [Stack Tecnológico](#2-stack-tecnológico)
 3. [Estructura de Directorios](#3-estructura-de-directorios)
@@ -23,7 +24,9 @@
 ## 1. VISIÓN GENERAL
 
 ### 1.1 Descripción del Proyecto
+
 **Amaxoft Admin** es una plataforma SaaS B2B para gestión empresarial que ofrece:
+
 - **Sistema de Membresías** con múltiples niveles
 - **Gestión de Cotizaciones** con workflow completo
 - **Control de Acceso Basado en Roles** (RBAC)
@@ -32,6 +35,7 @@
 - **Facturación Electrónica** integrada con DIAN (Colombia)
 
 ### 1.2 Modelo de Negocio
+
 ```
 Landing Page (Marketing) → Registro de Usuario → Selección de Membresía →
 Generación de Cotización → Asignación de Asesor → Autorización con PIN →
@@ -39,6 +43,7 @@ Pago → Activación de Dashboard → Acceso Completo a Funcionalidades
 ```
 
 ### 1.3 Roles de Usuario
+
 ```typescript
 enum UserRole {
   // Usuarios
@@ -67,45 +72,49 @@ enum UserRole {
 ## 2. STACK TECNOLÓGICO
 
 ### 2.1 Frontend
-| Tecnología | Versión | Propósito |
-|---|---|---|
-| **Next.js** | 15.5 | Framework React con SSR/SSG |
-| **React** | 19.1.0 | Biblioteca UI |
-| **TypeScript** | 5.x | Tipado estático |
-| **TailwindCSS** | 4.x | Estilos utility-first |
-| **Framer Motion** | 12.23.12 | Animaciones |
-| **ShadCN UI** | Latest | Componentes accesibles |
-| **Zustand** | 5.0.8 | State management |
-| **React Hook Form** | 7.62.0 | Manejo de formularios |
-| **Zod** | 4.1.12 | Validación de esquemas |
+
+| Tecnología          | Versión  | Propósito                   |
+| ------------------- | -------- | --------------------------- |
+| **Next.js**         | 15.5     | Framework React con SSR/SSG |
+| **React**           | 19.1.0   | Biblioteca UI               |
+| **TypeScript**      | 5.x      | Tipado estático             |
+| **TailwindCSS**     | 4.x      | Estilos utility-first       |
+| **Framer Motion**   | 12.23.12 | Animaciones                 |
+| **ShadCN UI**       | Latest   | Componentes accesibles      |
+| **Zustand**         | 5.0.8    | State management            |
+| **React Hook Form** | 7.62.0   | Manejo de formularios       |
+| **Zod**             | 4.1.12   | Validación de esquemas      |
 
 ### 2.2 Backend
-| Tecnología | Versión | Propósito |
-|---|---|---|
-| **Next.js API Routes** | 15.5 | Endpoints API |
-| **Prisma ORM** | 6.14.0 | ORM para PostgreSQL |
-| **PostgreSQL** | Latest | Base de datos (Neon) |
-| **JWT** | 9.0.2 | Autenticación |
-| **bcryptjs** | 3.0.2 | Hash de contraseñas |
+
+| Tecnología             | Versión | Propósito            |
+| ---------------------- | ------- | -------------------- |
+| **Next.js API Routes** | 15.5    | Endpoints API        |
+| **Prisma ORM**         | 6.14.0  | ORM para PostgreSQL  |
+| **PostgreSQL**         | Latest  | Base de datos (Neon) |
+| **JWT**                | 9.0.2   | Autenticación        |
+| **bcryptjs**           | 3.0.2   | Hash de contraseñas  |
 
 ### 2.3 Servicios Externos
-| Servicio | Propósito |
-|---|---|
-| **Neon Database** | PostgreSQL Serverless |
-| **Vercel** | Hosting y deployment |
-| **Resend** | Envío de emails transaccionales |
-| **Twilio** | SMS (preparado, no activo) |
-| **Mercado Pago** | Pagos online (preparado) |
+
+| Servicio          | Propósito                       |
+| ----------------- | ------------------------------- |
+| **Neon Database** | PostgreSQL Serverless           |
+| **Vercel**        | Hosting y deployment            |
+| **Resend**        | Envío de emails transaccionales |
+| **Twilio**        | SMS (preparado, no activo)      |
+| **Mercado Pago**  | Pagos online (preparado)        |
 
 ### 2.4 Herramientas de Desarrollo
-| Herramienta | Propósito |
-|---|---|
-| **ESLint** | Linting de código |
-| **Prettier** | Formateo de código |
-| **Jest** | Testing unitario |
-| **Testing Library** | Testing de React |
-| **tsx** | Ejecución de TypeScript |
-| **Prisma Studio** | GUI para base de datos |
+
+| Herramienta         | Propósito               |
+| ------------------- | ----------------------- |
+| **ESLint**          | Linting de código       |
+| **Prettier**        | Formateo de código      |
+| **Jest**            | Testing unitario        |
+| **Testing Library** | Testing de React        |
+| **tsx**             | Ejecución de TypeScript |
+| **Prisma Studio**   | GUI para base de datos  |
 
 ---
 
@@ -254,6 +263,7 @@ amaxoft-admin/
 ### 4.2 Flujo de Datos
 
 #### Request Flow (Cliente → Servidor)
+
 ```
 Cliente (Browser)
   ↓
@@ -275,6 +285,7 @@ PostgreSQL Database
 ```
 
 #### Response Flow (Servidor → Cliente)
+
 ```
 PostgreSQL Database
   ↓
@@ -300,6 +311,7 @@ Cliente (Browser)
 ### 5.1 Modelos Principales
 
 #### User (Usuario)
+
 ```prisma
 model User {
   id                    String    @id @default(cuid())
@@ -333,6 +345,7 @@ model User {
 ```
 
 #### Profile (Perfil de Usuario)
+
 ```prisma
 model Profile {
   id                     String      @id @default(cuid())
@@ -365,6 +378,7 @@ model Profile {
 ```
 
 #### Membership (Membresía)
+
 ```prisma
 model Membership {
   id                      String    @id @default(cuid())
@@ -395,6 +409,7 @@ model Membership {
 ```
 
 #### Quotation (Cotización)
+
 ```prisma
 model Quotation {
   id                  String          @id @default(cuid())
@@ -569,19 +584,19 @@ export async function middleware(request: NextRequest) {
   }
 
   // 6. CONTROL DE ACCESO AL DASHBOARD
-  if (pathname.startsWith('/dashboard')) {
+  if (pathname.startsWith("/dashboard")) {
     if (!payload.hasCompletedPurchase) {
       // Redirigir a landing con mensaje
-      return redirectToLanding('complete-purchase');
+      return redirectToLanding("complete-purchase");
     }
   }
 
   // 7. Agregar headers para APIs
   const headers = new Headers(request.headers);
-  headers.set('x-user-id', payload.userId);
-  headers.set('x-user-email', payload.email);
-  headers.set('x-user-role', payload.role);
-  headers.set('x-user-has-purchase', payload.hasCompletedPurchase);
+  headers.set("x-user-id", payload.userId);
+  headers.set("x-user-email", payload.email);
+  headers.set("x-user-role", payload.role);
+  headers.set("x-user-has-purchase", payload.hasCompletedPurchase);
 
   return NextResponse.next({ request: { headers } });
 }
@@ -801,13 +816,13 @@ async function checkExpiredQuotations() {
   const expired = await prisma.quotation.findMany({
     where: {
       validity: { lt: now },
-      status: { in: ['OPEN', 'ASSIGNED', 'PENDING_AUTHORIZATION'] }
-    }
+      status: { in: ["OPEN", "ASSIGNED", "PENDING_AUTHORIZATION"] },
+    },
   });
 
   // Enviar alertas y actualizar estados
   for (const quotation of expired) {
-    await emailService.sendEscalationAlert(quotation, 'CRITICAL');
+    await emailService.sendEscalationAlert(quotation, "CRITICAL");
     await quotationService.markAsExpired(quotation.id);
   }
 }
@@ -846,89 +861,89 @@ Timer de Cotización
 
 ### 8.1 Autenticación
 
-| Endpoint | Método | Auth | Descripción |
-|---|---|---|---|
-| `/api/auth/login` | POST | ❌ | Iniciar sesión |
-| `/api/auth/register` | POST | ❌ | Registrar usuario |
-| `/api/auth/logout` | POST | ✅ | Cerrar sesión |
-| `/api/auth/me` | GET | ✅ | Obtener usuario actual |
-| `/api/auth/confirm` | POST | ❌ | Confirmar email |
+| Endpoint             | Método | Auth | Descripción            |
+| -------------------- | ------ | ---- | ---------------------- |
+| `/api/auth/login`    | POST   | ❌   | Iniciar sesión         |
+| `/api/auth/register` | POST   | ❌   | Registrar usuario      |
+| `/api/auth/logout`   | POST   | ✅   | Cerrar sesión          |
+| `/api/auth/me`       | GET    | ✅   | Obtener usuario actual |
+| `/api/auth/confirm`  | POST   | ❌   | Confirmar email        |
 
 ### 8.2 Usuarios
 
-| Endpoint | Método | Auth | Descripción |
-|---|---|---|---|
-| `/api/users` | GET | ✅ | Listar usuarios |
-| `/api/users` | POST | ✅ | Crear usuario |
-| `/api/users/[id]` | GET | ✅ | Obtener usuario |
-| `/api/users/[id]` | PUT | ✅ | Actualizar usuario |
-| `/api/users/[id]` | DELETE | ✅ | Eliminar usuario |
-| `/api/users/generate-id` | POST | ✅ | Generar customId |
-| `/api/users/[id]/change-membership` | POST | ✅ | Cambiar membresía |
-| `/api/users/[id]/membership-history` | GET | ✅ | Historial de membresías |
+| Endpoint                             | Método | Auth | Descripción             |
+| ------------------------------------ | ------ | ---- | ----------------------- |
+| `/api/users`                         | GET    | ✅   | Listar usuarios         |
+| `/api/users`                         | POST   | ✅   | Crear usuario           |
+| `/api/users/[id]`                    | GET    | ✅   | Obtener usuario         |
+| `/api/users/[id]`                    | PUT    | ✅   | Actualizar usuario      |
+| `/api/users/[id]`                    | DELETE | ✅   | Eliminar usuario        |
+| `/api/users/generate-id`             | POST   | ✅   | Generar customId        |
+| `/api/users/[id]/change-membership`  | POST   | ✅   | Cambiar membresía       |
+| `/api/users/[id]/membership-history` | GET    | ✅   | Historial de membresías |
 
 ### 8.3 Cotizaciones
 
-| Endpoint | Método | Auth | Descripción |
-|---|---|---|---|
-| `/api/quotations` | GET | ✅ | Listar cotizaciones |
-| `/api/quotations` | POST | ✅ | Crear cotización |
-| `/api/quotations/[id]` | GET | ✅ | Obtener cotización |
-| `/api/quotations/[id]` | PUT | ✅ | Actualizar cotización |
-| `/api/quotations/[id]` | DELETE | ✅ | Eliminar cotización |
-| `/api/quotations/[id]/authorize` | POST | ✅ | Autorizar cotización |
-| `/api/quotations/[id]/pdf` | GET | ✅ | Generar PDF |
-| `/api/quotations/[id]/pin/generate` | POST | ✅ | Generar PIN |
-| `/api/quotations/[id]/pin/validate` | POST | ✅ | Validar PIN |
-| `/api/quotations/[id]/pin/status` | GET | ✅ | Estado del PIN |
-| `/api/quotations/[id]/timer` | GET | ✅ | Estado del timer |
-| `/api/quotations/[id]/extend-timer` | POST | ✅ | Extender timer |
-| `/api/quotations/assign` | POST | ✅ | Asignar asesor |
-| `/api/quotations/take` | POST | ✅ | Tomar cotización |
-| `/api/quotations/available` | GET | ✅ | Cotizaciones disponibles |
+| Endpoint                            | Método | Auth | Descripción              |
+| ----------------------------------- | ------ | ---- | ------------------------ |
+| `/api/quotations`                   | GET    | ✅   | Listar cotizaciones      |
+| `/api/quotations`                   | POST   | ✅   | Crear cotización         |
+| `/api/quotations/[id]`              | GET    | ✅   | Obtener cotización       |
+| `/api/quotations/[id]`              | PUT    | ✅   | Actualizar cotización    |
+| `/api/quotations/[id]`              | DELETE | ✅   | Eliminar cotización      |
+| `/api/quotations/[id]/authorize`    | POST   | ✅   | Autorizar cotización     |
+| `/api/quotations/[id]/pdf`          | GET    | ✅   | Generar PDF              |
+| `/api/quotations/[id]/pin/generate` | POST   | ✅   | Generar PIN              |
+| `/api/quotations/[id]/pin/validate` | POST   | ✅   | Validar PIN              |
+| `/api/quotations/[id]/pin/status`   | GET    | ✅   | Estado del PIN           |
+| `/api/quotations/[id]/timer`        | GET    | ✅   | Estado del timer         |
+| `/api/quotations/[id]/extend-timer` | POST   | ✅   | Extender timer           |
+| `/api/quotations/assign`            | POST   | ✅   | Asignar asesor           |
+| `/api/quotations/take`              | POST   | ✅   | Tomar cotización         |
+| `/api/quotations/available`         | GET    | ✅   | Cotizaciones disponibles |
 
 ### 8.4 Pagos
 
-| Endpoint | Método | Auth | Descripción |
-|---|---|---|---|
-| `/api/payments` | GET | ✅ | Listar pagos |
-| `/api/payments` | POST | ✅ | Crear pago |
-| `/api/payments/[id]` | GET | ✅ | Obtener pago |
-| `/api/payments/[id]/process` | POST | ✅ | Procesar pago |
-| `/api/payments/complete` | POST | ✅ | Completar pago |
-| `/api/payments/methods` | GET | ❌ | Métodos de pago |
-| `/api/payments/bank-accounts` | GET | ❌ | Cuentas bancarias |
+| Endpoint                      | Método | Auth | Descripción       |
+| ----------------------------- | ------ | ---- | ----------------- |
+| `/api/payments`               | GET    | ✅   | Listar pagos      |
+| `/api/payments`               | POST   | ✅   | Crear pago        |
+| `/api/payments/[id]`          | GET    | ✅   | Obtener pago      |
+| `/api/payments/[id]/process`  | POST   | ✅   | Procesar pago     |
+| `/api/payments/complete`      | POST   | ✅   | Completar pago    |
+| `/api/payments/methods`       | GET    | ❌   | Métodos de pago   |
+| `/api/payments/bank-accounts` | GET    | ❌   | Cuentas bancarias |
 
 ### 8.5 Membresías
 
-| Endpoint | Método | Auth | Descripción |
-|---|---|---|---|
-| `/api/memberships` | GET | ❌ | Listar membresías |
-| `/api/memberships` | POST | ✅ | Crear membresía |
-| `/api/memberships/[id]` | GET | ❌ | Obtener membresía |
-| `/api/memberships/[id]` | PUT | ✅ | Actualizar membresía |
-| `/api/memberships/[id]` | DELETE | ✅ | Eliminar membresía |
-| `/api/memberships/acquire` | POST | ✅ | Adquirir membresía |
+| Endpoint                   | Método | Auth | Descripción          |
+| -------------------------- | ------ | ---- | -------------------- |
+| `/api/memberships`         | GET    | ❌   | Listar membresías    |
+| `/api/memberships`         | POST   | ✅   | Crear membresía      |
+| `/api/memberships/[id]`    | GET    | ❌   | Obtener membresía    |
+| `/api/memberships/[id]`    | PUT    | ✅   | Actualizar membresía |
+| `/api/memberships/[id]`    | DELETE | ✅   | Eliminar membresía   |
+| `/api/memberships/acquire` | POST   | ✅   | Adquirir membresía   |
 
 ### 8.6 Productos
 
-| Endpoint | Método | Auth | Descripción |
-|---|---|---|---|
-| `/api/products` | GET | ❌ | Listar productos |
-| `/api/products` | POST | ✅ | Crear producto |
-| `/api/products/[id]` | GET | ❌ | Obtener producto |
-| `/api/products/[id]` | PUT | ✅ | Actualizar producto |
-| `/api/products/[id]` | DELETE | ✅ | Eliminar producto |
+| Endpoint             | Método | Auth | Descripción         |
+| -------------------- | ------ | ---- | ------------------- |
+| `/api/products`      | GET    | ❌   | Listar productos    |
+| `/api/products`      | POST   | ✅   | Crear producto      |
+| `/api/products/[id]` | GET    | ❌   | Obtener producto    |
+| `/api/products/[id]` | PUT    | ✅   | Actualizar producto |
+| `/api/products/[id]` | DELETE | ✅   | Eliminar producto   |
 
 ### 8.7 Facturación
 
-| Endpoint | Método | Auth | Descripción |
-|---|---|---|---|
-| `/api/invoices` | GET | ✅ | Listar facturas |
-| `/api/invoices` | POST | ✅ | Crear factura |
-| `/api/invoices/[id]` | GET | ✅ | Obtener factura |
-| `/api/invoices/[id]/xml` | GET | ✅ | Descargar XML DIAN |
-| `/api/invoices/consecutive/next` | GET | ✅ | Siguiente consecutivo |
+| Endpoint                         | Método | Auth | Descripción           |
+| -------------------------------- | ------ | ---- | --------------------- |
+| `/api/invoices`                  | GET    | ✅   | Listar facturas       |
+| `/api/invoices`                  | POST   | ✅   | Crear factura         |
+| `/api/invoices/[id]`             | GET    | ✅   | Obtener factura       |
+| `/api/invoices/[id]/xml`         | GET    | ✅   | Descargar XML DIAN    |
+| `/api/invoices/consecutive/next` | GET    | ✅   | Siguiente consecutivo |
 
 ### 8.8 Estructura de Respuesta API
 
@@ -973,19 +988,19 @@ Repository/ORM (Acceso a Datos)
 ```typescript
 class UserService {
   // Crear usuario con profile
-  async createUser(data: CreateUserData): Promise<User>
+  async createUser(data: CreateUserData): Promise<User>;
 
   // Verificar si email existe
-  async emailExists(email: string): Promise<boolean>
+  async emailExists(email: string): Promise<boolean>;
 
   // Generar customId (USST-000001)
-  async generateCustomId(role: UserRole): Promise<string>
+  async generateCustomId(role: UserRole): Promise<string>;
 
   // Actualizar estado de compra
-  async completePurchase(userId: string, membershipId: string): Promise<User>
+  async completePurchase(userId: string, membershipId: string): Promise<User>;
 
   // Obtener historial de membresías
-  async getMembershipHistory(userId: string): Promise<MembershipHistory[]>
+  async getMembershipHistory(userId: string): Promise<MembershipHistory[]>;
 }
 ```
 
@@ -996,22 +1011,22 @@ class UserService {
 ```typescript
 class QuotationService {
   // Crear cotización
-  async create(data: CreateQuotationData): Promise<Quotation>
+  async create(data: CreateQuotationData): Promise<Quotation>;
 
   // Calcular totales con descuentos
-  calculateTotals(membership: Membership, contractPlan: ContractPlan): Totals
+  calculateTotals(membership: Membership, contractPlan: ContractPlan): Totals;
 
   // Asignar asesor automáticamente
-  async assignAdvisor(quotationId: string): Promise<AdvisorQuotation>
+  async assignAdvisor(quotationId: string): Promise<AdvisorQuotation>;
 
   // Generar consecutivo (COT-2025-00123)
-  async generateConsecutive(): Promise<string>
+  async generateConsecutive(): Promise<string>;
 
   // Verificar expiración
-  async checkExpiration(quotationId: string): Promise<boolean>
+  async checkExpiration(quotationId: string): Promise<boolean>;
 
   // Marcar como expirada
-  async markAsExpired(quotationId: string): Promise<void>
+  async markAsExpired(quotationId: string): Promise<void>;
 }
 ```
 
@@ -1022,33 +1037,27 @@ class QuotationService {
 ```typescript
 class EmailService {
   // Enviar confirmación de cuenta
-  async sendAccountConfirmation(
-    user: User,
-    confirmationToken: string
-  ): Promise<boolean>
+  async sendAccountConfirmation(user: User, confirmationToken: string): Promise<boolean>;
 
   // Enviar notificación de cotización
-  async sendQuotationCreated(quotation: Quotation): Promise<boolean>
+  async sendQuotationCreated(quotation: Quotation): Promise<boolean>;
 
   // Enviar PIN de autorización
-  async sendAuthorizationPin(
-    user: User,
-    quotation: Quotation,
-    pin: string
-  ): Promise<boolean>
+  async sendAuthorizationPin(user: User, quotation: Quotation, pin: string): Promise<boolean>;
 
   // Enviar alerta de escalamiento
   async sendEscalationAlert(
     quotation: Quotation,
-    level: 'YELLOW' | 'RED' | 'CRITICAL'
-  ): Promise<boolean>
+    level: "YELLOW" | "RED" | "CRITICAL"
+  ): Promise<boolean>;
 
   // Enviar email de prueba
-  async sendTestEmail(to: string): Promise<boolean>
+  async sendTestEmail(to: string): Promise<boolean>;
 }
 ```
 
 **Configuración:**
+
 - Provider: Resend (https://resend.com)
 - Templates: HTML inline con estilos
 - Variables: RESEND_API_KEY, RESEND_FROM_EMAIL
@@ -1060,16 +1069,16 @@ class EmailService {
 ```typescript
 class PaymentService {
   // Procesar pago
-  async processPayment(data: PaymentData): Promise<Payment>
+  async processPayment(data: PaymentData): Promise<Payment>;
 
   // Verificar comprobante
-  async verifyProof(proofId: string): Promise<boolean>
+  async verifyProof(proofId: string): Promise<boolean>;
 
   // Completar pago (actualiza usuario)
-  async completePurchase(userId: string, quotationId: string): Promise<void>
+  async completePurchase(userId: string, quotationId: string): Promise<void>;
 
   // Generar CxC (Cuenta por Cobrar)
-  async generateAccountReceivable(quotationId: string): Promise<AccountReceivable>
+  async generateAccountReceivable(quotationId: string): Promise<AccountReceivable>;
 }
 ```
 
@@ -1080,19 +1089,16 @@ class PaymentService {
 ```typescript
 class AdvisorService {
   // Obtener asesor disponible
-  async getAvailableAdvisor(region?: string): Promise<Advisor>
+  async getAvailableAdvisor(region?: string): Promise<Advisor>;
 
   // Asignar cotización
-  async assignQuotation(
-    advisorId: string,
-    quotationId: string
-  ): Promise<AdvisorQuotation>
+  async assignQuotation(advisorId: string, quotationId: string): Promise<AdvisorQuotation>;
 
   // Obtener carga de trabajo
-  async getWorkload(advisorId: string): Promise<number>
+  async getWorkload(advisorId: string): Promise<number>;
 
   // Calcular comisiones
-  async calculateCommission(quotationId: string): Promise<Decimal>
+  async calculateCommission(quotationId: string): Promise<Decimal>;
 }
 ```
 
@@ -1103,6 +1109,7 @@ class AdvisorService {
 ### 10.1 Zustand Stores
 
 #### auth-store.ts
+
 ```typescript
 interface AuthState {
   user: AuthUser | null;
@@ -1110,18 +1117,19 @@ interface AuthState {
   isAuthenticated: boolean;
 
   // Actions
-  login: (credentials: LoginCredentials) => Promise<{success: boolean}>;
-  register: (credentials: RegisterCredentials) => Promise<{success: boolean}>;
+  login: (credentials: LoginCredentials) => Promise<{ success: boolean }>;
+  register: (credentials: RegisterCredentials) => Promise<{ success: boolean }>;
   logout: () => Promise<void>;
   setUser: (user: AuthUser | null) => void;
   checkAuth: () => Promise<void>;
 }
 
 // Persistencia en localStorage
-persist(authStore, { name: 'auth-storage' })
+persist(authStore, { name: "auth-storage" });
 ```
 
 #### cart-store.ts
+
 ```typescript
 interface CartState {
   items: CartItem[];
@@ -1136,6 +1144,7 @@ interface CartState {
 ```
 
 #### quotation-store.ts
+
 ```typescript
 interface QuotationState {
   quotations: Quotation[];
@@ -1175,28 +1184,33 @@ Component re-renderiza
 ### 11.1 Medidas de Seguridad Implementadas
 
 #### ✅ Autenticación
+
 - Passwords hasheadas con bcrypt (cost factor: 12)
 - JWT con firma HMAC-SHA256
 - Tokens expirar en 30 días
 - Refresh token (no implementado aún)
 
 #### ✅ Autorización
+
 - Middleware global verifica todas las rutas protegidas
 - Control de acceso basado en roles (RBAC)
 - Verificación de `hasCompletedPurchase` para dashboard
 
 #### ✅ Protección de APIs
+
 - Rate limiting (via middleware)
 - Validación de inputs con Zod
 - Sanitización de datos
 - CORS configurado
 
 #### ✅ Base de Datos
+
 - Prepared statements (Prisma ORM)
 - No SQL injection posible
 - Audit logs para acciones críticas
 
 #### ✅ Datos Sensibles
+
 - Passwords nunca retornadas en APIs
 - Tokens almacenados en httpOnly cookies
 - Variables de entorno para secrets
@@ -1204,6 +1218,7 @@ Component re-renderiza
 ### 11.2 Vulnerabilidades Identificadas
 
 #### ✅ CRÍTICO - RESUELTO (25 Oct 2025)
+
 1. ~~**Credenciales hardcodeadas** en package.json~~
    - ✅ Eliminadas 6 líneas con credenciales expuestas
    - ✅ Base de datos migrada a: `amaxoft-admin-secure`
@@ -1212,6 +1227,7 @@ Component re-renderiza
    - **Ver:** [SEGURIDAD-CORREGIDA.md](./SEGURIDAD-CORREGIDA.md)
 
 #### 🟡 MEDIO
+
 2. **Falta HTTPS en producción**
    - Token transmitido en texto plano
    - **Solución:** Forzar HTTPS en Vercel
@@ -1227,6 +1243,7 @@ Component re-renderiza
 ### 11.3 Cumplimiento Legal
 
 #### Ley 1581/2012 (Protección de Datos - Colombia)
+
 - ✅ Consentimientos explícitos en registro
 - ✅ Política de tratamiento de datos
 - ✅ Términos y condiciones
@@ -1248,11 +1265,11 @@ termsConsentDate      DateTime?
 
 ### 12.1 Entornos
 
-| Entorno | URL | Branch | Auto-deploy |
-|---|---|---|---|
-| **Desarrollo** | localhost:3000 | `dev` | ❌ |
-| **Staging** | staging.amaxoft.com | `staging` | ✅ |
-| **Producción** | amaxoft.com | `main` | ✅ |
+| Entorno        | URL                 | Branch    | Auto-deploy |
+| -------------- | ------------------- | --------- | ----------- |
+| **Desarrollo** | localhost:3000      | `dev`     | ❌          |
+| **Staging**    | staging.amaxoft.com | `staging` | ✅          |
+| **Producción** | amaxoft.com         | `main`    | ✅          |
 
 ### 12.2 Pipeline de Deployment
 
@@ -1315,6 +1332,7 @@ TWILIO_AUTH_TOKEN=""
 ```
 
 **📝 Notas Importantes:**
+
 - Prisma CLI requiere archivo `.env` (no lee `.env.local`)
 - Next.js usa `.env.local` en runtime
 - Ambos archivos deben tener contenido idéntico

@@ -177,6 +177,7 @@ src/
 ```
 
 **Campos críticos validados:**
+
 - `acceptDataPolicy` y `acceptTerms` → OBLIGATORIOS (Ley 1581/2012)
 - `password` → min 8 caracteres, hasheado con bcrypt (salt rounds: 12)
 - `email` → único en el sistema
@@ -256,6 +257,7 @@ src/
 ```
 
 **Seguridad implementada:**
+
 - Rate limiting en endpoint de login
 - Contraseñas hasheadas con bcrypt (rounds: 12)
 - JWT con expiración de 30 días
@@ -352,6 +354,7 @@ src/
 ```
 
 **Filtros disponibles:**
+
 - `role`: UserRole (USST, USPR, USPL, ASIN, ASEX, ADM1, ADM2, CEO1, CEO2, CEO3, CEOM)
 - `isActive`: boolean
 - `city`: string
@@ -585,12 +588,14 @@ src/
 ```
 
 **Tablas relacionadas en cálculo:**
+
 - `memberships` → discount, price (para IVA)
 - `contract_plans` → discount, duration
 - `discount_codes` → discountType, discountValue, validFrom, validUntil, usageLimit
 - `products` → unitPrice (viene en el request pero se puede validar)
 
 **Estados de cotización:**
+
 ```
 OPEN → PENDING_AUTHORIZATION → AUTHORIZED → PAID
   ↓                                           ↓
@@ -776,12 +781,14 @@ DISMISSED                              DOCUMENTATION
 ```
 
 **Proveedores de pago soportados:**
+
 - MERCADOPAGO (implementado con mock)
 - STRIPE (enum definido)
 - PAYPAL (enum definido)
 - OXXO (enum definido)
 
 **Métodos de pago:**
+
 - CREDIT_CARD
 - DEBIT_CARD
 - BANK_TRANSFER
@@ -944,6 +951,7 @@ DISMISSED                              DOCUMENTATION
 ```
 
 **Estados de comprobante:**
+
 - `PENDING_VERIFICATION` → inicial
 - `VERIFIED` → aprobado por admin
 - `REJECTED` → rechazado por admin
@@ -1073,12 +1081,14 @@ DISMISSED                              DOCUMENTATION
 ```
 
 **Tipos de factura (invoiceTypeCode):**
+
 - `01` → Factura de Venta
 - `02` → Factura de Exportación
 - `03` → Factura por Contingencia
 - `04` → Factura Tiquete
 
 **Estados de factura:**
+
 - `DRAFT` → creada, no enviada
 - `PENDING_DIAN` → enviada a DIAN, esperando respuesta
 - `APPROVED` → aprobada por DIAN
@@ -1176,6 +1186,7 @@ DISMISSED                              DOCUMENTATION
 ```
 
 **Estados de CxC:**
+
 - `PENDING` → generada, no pagada
 - `PARTIAL_PAID` → pago parcial recibido
 - `PAID` → pagada completamente
@@ -1325,6 +1336,7 @@ DISMISSED                              DOCUMENTATION
 ```
 
 **Estados de historial de membresía:**
+
 - `ACTIVE` → membresía activa actual
 - `EXPIRED` → membresía anterior, ya no activa
 - `CANCELLED` → cancelada por el usuario
@@ -1485,6 +1497,7 @@ EJECUTIVOS:
 ```
 
 **Configuraciones de Rate Limit:**
+
 - `AUTH`: 10 requests / 15 minutos (login, register)
 - `GENERAL`: 100 requests / 15 minutos (GET endpoints)
 - `CREATE`: 30 requests / 15 minutos (POST endpoints)
@@ -1561,6 +1574,7 @@ EJECUTIVOS:
 ```
 
 **Acciones auditadas:**
+
 - `LOGIN` → inicio de sesión
 - `REGISTER` → registro de usuario
 - `CREATE` → creación de registro
@@ -1713,6 +1727,7 @@ CREATE UNIQUE INDEX idx_user_customId ON users(customId);
 ## RESUMEN DE ENDPOINTS API
 
 ### AUTENTICACIÓN
+
 ```
 POST   /api/auth/register      - Registrar usuario
 POST   /api/auth/login         - Iniciar sesión
@@ -1722,6 +1737,7 @@ POST   /api/auth/confirm       - Confirmar email
 ```
 
 ### USUARIOS
+
 ```
 GET    /api/users              - Listar usuarios (admin)
 POST   /api/users              - Crear usuario (admin)
@@ -1734,6 +1750,7 @@ GET    /api/users/generate-id  - Generar customId
 ```
 
 ### COTIZACIONES
+
 ```
 GET    /api/quotations         - Listar cotizaciones
 POST   /api/quotations         - Crear cotización
@@ -1748,6 +1765,7 @@ POST   /api/quotations/assign  - Asignar cotización
 ```
 
 ### PAGOS
+
 ```
 GET    /api/payments           - Listar pagos
 POST   /api/payments           - Crear intención de pago
@@ -1760,6 +1778,7 @@ GET    /api/payments/bank-accounts - Cuentas bancarias institucionales
 ```
 
 ### FACTURAS
+
 ```
 GET    /api/invoices           - Listar facturas
 POST   /api/invoices           - Crear factura
@@ -1770,6 +1789,7 @@ GET    /api/invoices/consecutive/next - Siguiente consecutivo
 ```
 
 ### CUENTAS POR COBRAR
+
 ```
 GET    /api/accounts-receivable - Listar CxC
 POST   /api/accounts-receivable/generate-monthly - Generar mensuales
@@ -1778,6 +1798,7 @@ PATCH  /api/accounts-receivable/[id] - Actualizar CxC
 ```
 
 ### MEMBRESÍAS
+
 ```
 GET    /api/memberships        - Listar membresías
 POST   /api/memberships        - Crear membresía (admin)
@@ -1787,6 +1808,7 @@ POST   /api/memberships/acquire - Adquirir membresía
 ```
 
 ### PRODUCTOS
+
 ```
 GET    /api/products           - Listar productos
 POST   /api/products           - Crear producto (admin)
@@ -1796,6 +1818,7 @@ DELETE /api/products/[id]      - Eliminar producto (admin)
 ```
 
 ### PROYECTOS
+
 ```
 GET    /api/projects           - Listar proyectos
 POST   /api/projects           - Crear proyecto
@@ -1804,6 +1827,7 @@ PATCH  /api/projects/[id]      - Actualizar proyecto
 ```
 
 ### ASESORES
+
 ```
 GET    /api/advisors           - Listar asesores
 POST   /api/advisors           - Crear asesor (admin)
@@ -1813,6 +1837,7 @@ POST   /api/advisors/[id]/assign-quotation - Asignar cotización
 ```
 
 ### NOTIFICACIONES
+
 ```
 GET    /api/notifications      - Listar notificaciones
 POST   /api/notifications      - Crear notificación
@@ -1821,12 +1846,14 @@ POST   /api/notifications/[id]/read - Marcar como leída
 ```
 
 ### AUDITORÍA
+
 ```
 GET    /api/audit-logs         - Listar logs de auditoría (admin)
 GET    /api/audit-logs/[id]    - Obtener log específico (admin)
 ```
 
 ### OTROS
+
 ```
 GET    /api/health             - Health check
 GET    /api/stats              - Estadísticas generales (admin)
@@ -1841,15 +1868,15 @@ POST   /api/webhooks/mercado-pago - Webhook de Mercado Pago
 El sistema utiliza EmailService para enviar notificaciones:
 
 ```typescript
-EmailService.sendAccountConfirmation()     // Confirmar cuenta
-EmailService.sendQuotationCreated()        // Cotización creada
-EmailService.sendQuotationAuthorized()     // Cotización autorizada
-EmailService.sendPaymentReceived()         // Pago recibido
-EmailService.sendPaymentVerified()         // Pago verificado
-EmailService.sendInvoice()                 // Factura electrónica
-EmailService.sendAccountReceivableGenerated() // CxC generada
-EmailService.sendAccountReceivableReminder()  // Recordatorio CxC
-EmailService.sendMembershipChanged()       // Membresía cambiada
+EmailService.sendAccountConfirmation(); // Confirmar cuenta
+EmailService.sendQuotationCreated(); // Cotización creada
+EmailService.sendQuotationAuthorized(); // Cotización autorizada
+EmailService.sendPaymentReceived(); // Pago recibido
+EmailService.sendPaymentVerified(); // Pago verificado
+EmailService.sendInvoice(); // Factura electrónica
+EmailService.sendAccountReceivableGenerated(); // CxC generada
+EmailService.sendAccountReceivableReminder(); // Recordatorio CxC
+EmailService.sendMembershipChanged(); // Membresía cambiada
 ```
 
 ---
@@ -1859,6 +1886,7 @@ EmailService.sendMembershipChanged()       // Membresía cambiada
 Este análisis profundo revela que el sistema **Amaxoft** es una plataforma completa de gestión empresarial con:
 
 ### Características principales:
+
 1. **Autenticación robusta** con JWT, bcrypt, y auditoría completa
 2. **Sistema de cotizaciones** con cálculo automático de descuentos e impuestos
 3. **Gestión de pagos** integrada con Mercado Pago (mock) y comprobantes
@@ -1871,6 +1899,7 @@ Este análisis profundo revela que el sistema **Amaxoft** es una plataforma comp
 10. **Arquitectura modular** con servicios reutilizables
 
 ### Tecnologías clave:
+
 - Next.js 15.5 (App Router)
 - Prisma ORM 6.14
 - PostgreSQL
@@ -1879,6 +1908,7 @@ Este análisis profundo revela que el sistema **Amaxoft** es una plataforma comp
 - Zustand (state management)
 
 ### Flujos críticos validados:
+
 ✅ Registro y login funcionan correctamente
 ✅ Creación de cotizaciones con cálculos complejos
 ✅ Procesamiento de pagos con múltiples proveedores

@@ -1,13 +1,13 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 
 // Esquemas de validación
 const advisorIdParamsSchema = z.object({
-  id: z.string().min(1)
+  id: z.string().min(1),
 });
 
 const assignQuotationSchema = z.object({
-  quotationId: z.string().min(1)
+  quotationId: z.string().min(1),
 });
 
 /**
@@ -86,22 +86,19 @@ const assignQuotationSchema = z.object({
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = advisorIdParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
@@ -114,8 +111,8 @@ export async function POST(
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: bodyValidation.error.issues
+          error: "Datos de entrada inválidos",
+          details: bodyValidation.error.issues,
         },
         { status: 400 }
       );
@@ -123,26 +120,28 @@ export async function POST(
 
     const { id: advisorId } = paramsValidation.data;
     const { quotationId } = bodyValidation.data;
-    
+
     // Simular asignación de cotización
     const assignment = {
       id: `assign-${Date.now()}`,
       advisorId,
       quotationId,
-      status: 'ASSIGNED',
-      assignedAt: new Date().toISOString()
+      status: "ASSIGNED",
+      assignedAt: new Date().toISOString(),
     };
 
-    return NextResponse.json({
-      success: true,
-      data: assignment,
-      message: 'Cotización asignada exitosamente'
-    }, { status: 201 });
-
-  } catch (error) {
-    console.error('Error en POST /api/advisors/[id]/assign-quotation:', error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      {
+        success: true,
+        data: assignment,
+        message: "Cotización asignada exitosamente",
+      },
+      { status: 201 }
+    );
+  } catch (error) {
+    console.error("Error en POST /api/advisors/[id]/assign-quotation:", error);
+    return NextResponse.json(
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

@@ -4,21 +4,21 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: 'Ambiente para seedear datos'
+        description: "Ambiente para seedear datos"
         required: true
-        default: 'production'
+        default: "production"
         type: choice
         options:
           - production
 
 env:
-  NODE_VERSION: '18.x'
+  NODE_VERSION: "18.x"
 
 jobs:
   seed-mock-data:
     name: 🌱 Seed Mock Data - ${{ github.event.inputs.environment || 'auto' }}
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: 📥 Checkout código
         uses: actions/checkout@v4
@@ -27,7 +27,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          cache: "npm"
 
       - name: 📦 Instalar dependencias
         run: npm ci
@@ -39,7 +39,7 @@ jobs:
         run: |
           ENVIRONMENT="${{ github.event.inputs.environment || 'development' }}"
           echo "🌱 Seeding mock data for environment: $ENVIRONMENT"
-          
+
           case $ENVIRONMENT in
             development)
               npm run db:seed-mock:dev

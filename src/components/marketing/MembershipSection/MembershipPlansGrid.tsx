@@ -9,40 +9,41 @@ interface MembershipPlansGridProps {
   memberships: MembershipPlan[];
 }
 
-export const MembershipPlansGrid: React.FC<MembershipPlansGridProps> = ({ 
-  onPlanClick, 
-  memberships 
+export const MembershipPlansGrid: React.FC<MembershipPlansGridProps> = ({
+  onPlanClick,
+  memberships,
 }) => {
   // Iconos por defecto según el nombre
   const getIconImage = (name: string) => {
     const nameLower = name.toLowerCase();
-    if (nameLower.includes('básico') || nameLower.includes('basico')) return '/optimized/membBasico_md.webp';
-    if (nameLower.includes('pro')) return '/optimized/membPro_md.webp';
-    if (nameLower.includes('plus')) return '/optimized/membPlus_md.webp';
-    return '/optimized/membBasico_md.webp'; // Default
+    if (nameLower.includes("básico") || nameLower.includes("basico"))
+      return "/optimized/membBasico_md.webp";
+    if (nameLower.includes("pro")) return "/optimized/membPro_md.webp";
+    if (nameLower.includes("plus")) return "/optimized/membPlus_md.webp";
+    return "/optimized/membBasico_md.webp"; // Default
   };
 
   // Colores de botón según el plan
   const getButtonColors = (name: string, popular: boolean) => {
     const nameLower = name.toLowerCase();
-    if (nameLower.includes('pro') || popular) {
+    if (nameLower.includes("pro") || popular) {
       return {
-        button: 'bg-red-600 hover:bg-red-700',
-        text: 'text-red-600',
-        border: 'border-red-600'
+        button: "bg-red-600 hover:bg-red-700",
+        text: "text-red-600",
+        border: "border-red-600",
       };
     }
-    if (nameLower.includes('plus')) {
+    if (nameLower.includes("plus")) {
       return {
-        button: 'bg-sky-500 hover:bg-sky-600',
-        text: 'text-sky-500',
-        border: 'border-sky-500'
+        button: "bg-sky-500 hover:bg-sky-600",
+        text: "text-sky-500",
+        border: "border-sky-500",
       };
     }
     return {
-      button: 'bg-amaxoft-blue hover:bg-amaxoft-blue/90',
-      text: 'text-amaxoft-blue',
-      border: undefined
+      button: "bg-amaxoft-blue hover:bg-amaxoft-blue/90",
+      text: "text-amaxoft-blue",
+      border: undefined,
     };
   };
 
@@ -51,14 +52,14 @@ export const MembershipPlansGrid: React.FC<MembershipPlansGridProps> = ({
       {memberships.map((membership, index) => {
         const colors = getButtonColors(membership.name, membership.popular || false);
         const hasDiscount = membership.discount > 0;
-        
+
         return (
           <MembershipCard
             key={membership.id}
             id={membership.id}
             iconImage={membership.detailedSpecs?.image || getIconImage(membership.name)}
             title={membership.name}
-            price={`$${membership.price.toLocaleString('es-CO')}`}
+            price={`$${membership.price.toLocaleString("es-CO")}`}
             period={membership.period}
             description={membership.detailedSpecs?.title || `Membresía ${membership.name}`}
             features={membership.features}

@@ -1,12 +1,12 @@
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient } from "@prisma/client";
 
 const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined
-}
+  prisma: PrismaClient | undefined;
+};
 
-export const prisma = globalForPrisma.prisma ?? new PrismaClient()
+export const prisma = globalForPrisma.prisma ?? new PrismaClient();
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 
 export const db = {
   users: {
@@ -26,42 +26,42 @@ export const db = {
             },
           },
         },
-      })
+      });
     },
 
     findByEmail: async (email: string) => {
       return await prisma.user.findUnique({
         where: { email },
-      })
+      });
     },
 
     create: async (data: Record<string, unknown>) => {
       return await prisma.user.create({
         data: data as unknown as never,
-      })
+      });
     },
 
     update: async (id: string, data: Record<string, unknown>) => {
       return await prisma.user.update({
         where: { id },
         data: data as unknown as never,
-      })
+      });
     },
 
     delete: async (id: string) => {
       return await prisma.user.delete({
         where: { id },
-      })
+      });
     },
   },
 
   products: {
     findMany: async (params?: {
-      skip?: number
-      take?: number
-      where?: Record<string, unknown>
-      orderBy?: Record<string, unknown>
-      include?: Record<string, unknown>
+      skip?: number;
+      take?: number;
+      where?: Record<string, unknown>;
+      orderBy?: Record<string, unknown>;
+      include?: Record<string, unknown>;
     }) => {
       return await prisma.product.findMany({
         skip: params?.skip,
@@ -76,7 +76,7 @@ export const db = {
             },
           },
         },
-      })
+      });
     },
 
     findById: async (id: string) => {
@@ -90,7 +90,7 @@ export const db = {
             },
           },
         },
-      })
+      });
     },
 
     create: async (data: Record<string, unknown>) => {
@@ -99,7 +99,7 @@ export const db = {
         include: {
           category: true,
         },
-      })
+      });
     },
 
     update: async (id: string, data: Record<string, unknown>) => {
@@ -109,28 +109,28 @@ export const db = {
         include: {
           category: true,
         },
-      })
+      });
     },
 
     delete: async (id: string) => {
       return await prisma.product.delete({
         where: { id },
-      })
+      });
     },
 
     count: async (where?: Record<string, unknown>) => {
       return await prisma.product.count({
         where,
-      })
+      });
     },
   },
 
   categories: {
     findMany: async (params?: {
-      skip?: number
-      take?: number
-      where?: Record<string, unknown>
-      orderBy?: Record<string, unknown>
+      skip?: number;
+      take?: number;
+      where?: Record<string, unknown>;
+      orderBy?: Record<string, unknown>;
     }) => {
       return await prisma.category.findMany({
         skip: params?.skip,
@@ -144,7 +144,7 @@ export const db = {
             },
           },
         },
-      })
+      });
     },
 
     findById: async (id: string) => {
@@ -153,35 +153,35 @@ export const db = {
         include: {
           products: true,
         },
-      })
+      });
     },
 
     create: async (data: Record<string, unknown>) => {
       return await prisma.category.create({
         data: data as unknown as never,
-      })
+      });
     },
 
     update: async (id: string, data: Record<string, unknown>) => {
       return await prisma.category.update({
         where: { id },
         data: data as unknown as never,
-      })
+      });
     },
 
     delete: async (id: string) => {
       return await prisma.category.delete({
         where: { id },
-      })
+      });
     },
   },
 
   orders: {
     findMany: async (params?: {
-      skip?: number
-      take?: number
-      where?: Record<string, unknown>
-      orderBy?: Record<string, unknown>
+      skip?: number;
+      take?: number;
+      where?: Record<string, unknown>;
+      orderBy?: Record<string, unknown>;
     }) => {
       return await prisma.order.findMany({
         skip: params?.skip,
@@ -198,7 +198,7 @@ export const db = {
           },
           payment: true,
         },
-      })
+      });
     },
 
     findById: async (id: string) => {
@@ -214,7 +214,7 @@ export const db = {
           },
           payment: true,
         },
-      })
+      });
     },
 
     create: async (data: Record<string, unknown>) => {
@@ -229,7 +229,7 @@ export const db = {
             },
           },
         },
-      })
+      });
     },
 
     update: async (id: string, data: Record<string, unknown>) => {
@@ -245,13 +245,13 @@ export const db = {
             },
           },
         },
-      })
+      });
     },
 
     delete: async (id: string) => {
       return await prisma.order.delete({
         where: { id },
-      })
+      });
     },
   },
 
@@ -262,7 +262,7 @@ export const db = {
         include: {
           order: true,
         },
-      })
+      });
     },
 
     update: async (id: string, data: Record<string, unknown>) => {
@@ -272,7 +272,7 @@ export const db = {
         include: {
           order: true,
         },
-      })
+      });
     },
 
     findByOrderId: async (orderId: string) => {
@@ -281,16 +281,16 @@ export const db = {
         include: {
           order: true,
         },
-      })
+      });
     },
   },
 
   reviews: {
     findMany: async (params?: {
-      skip?: number
-      take?: number
-      where?: Record<string, unknown>
-      orderBy?: Record<string, unknown>
+      skip?: number;
+      take?: number;
+      where?: Record<string, unknown>;
+      orderBy?: Record<string, unknown>;
     }) => {
       return await prisma.review.findMany({
         skip: params?.skip,
@@ -301,7 +301,7 @@ export const db = {
           user: true,
           product: true,
         },
-      })
+      });
     },
 
     create: async (data: Record<string, unknown>) => {
@@ -311,7 +311,7 @@ export const db = {
           user: true,
           product: true,
         },
-      })
+      });
     },
 
     update: async (id: string, data: Record<string, unknown>) => {
@@ -321,13 +321,13 @@ export const db = {
         include: {
           product: true,
         },
-      })
+      });
     },
 
     delete: async (id: string) => {
       return await prisma.review.delete({
         where: { id },
-      })
+      });
     },
   },
-}
+};

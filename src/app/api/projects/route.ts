@@ -1,11 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { validateQuery, validateBody } from '@/middleware/validation';
-import { logDataChange } from '@/middleware/audit';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { projectService } from '@/services/projectService';
-import { ProjectStatus } from '@prisma/client';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { validateQuery, validateBody } from "@/middleware/validation";
+import { logDataChange } from "@/middleware/audit";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { projectService } from "@/services/projectService";
+import { ProjectStatus } from "@prisma/client";
 
 // Esquemas de validación
 const getProjectsQuerySchema = z.object({
@@ -14,10 +14,22 @@ const getProjectsQuerySchema = z.object({
   quotationId: z.string().optional(),
   orderId: z.string().optional(),
   search: z.string().optional(),
-  dateFrom: z.string().transform(val => new Date(val)).optional(),
-  dateTo: z.string().transform(val => new Date(val)).optional(),
-  page: z.string().transform(val => parseInt(val) || 1).optional(),
-  limit: z.string().transform(val => parseInt(val) || 10).optional()
+  dateFrom: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  dateTo: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  page: z
+    .string()
+    .transform((val) => parseInt(val) || 1)
+    .optional(),
+  limit: z
+    .string()
+    .transform((val) => parseInt(val) || 10)
+    .optional(),
 });
 
 const createProjectSchema = z.object({
@@ -26,8 +38,14 @@ const createProjectSchema = z.object({
   orderId: z.string().optional(),
   name: z.string().min(1),
   description: z.string().optional(),
-  startDate: z.string().transform(val => new Date(val)).optional(),
-  endDate: z.string().transform(val => new Date(val)).optional()
+  startDate: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  endDate: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
 });
 
 /**
@@ -143,7 +161,19 @@ export async function GET(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['USST', 'USPR', 'USPL', 'ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: [
+        "USST",
+        "USPR",
+        "USPL",
+        "ASIN",
+        "ASEX",
+        "ADM1",
+        "ADM2",
+        "CEO1",
+        "CEO2",
+        "CEO3",
+        "CEOM",
+      ],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -160,13 +190,12 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: projects
+      data: projects,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/projects:', error);
+    console.error("Error en GET /api/projects:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
@@ -260,7 +289,7 @@ export async function POST(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -273,46 +302,43 @@ export async function POST(request: NextRequest) {
     }
 
     const projectData = bodyResult.data!;
-    
+
     // Crear proyecto
     const project = await projectService.createProject(projectData, authResult.context!.user.id);
 
     // Log de auditoría
-    await logDataChange(
-      request,
-      authResult.context!,
-      'Project',
-      project.id,
-      'CREATE',
-      null,
-      { 
-        name: project.name,
-        userId: project.userId,
-        status: project.status
-      }
+    await logDataChange(request, authResult.context!, "Project", project.id, "CREATE", null, {
+      name: project.name,
+      userId: project.userId,
+      status: project.status,
+    });
+
+    return NextResponse.json(
+      {
+        success: true,
+        data: project,
+        message: "Proyecto creado exitosamente",
+      },
+      { status: 201 }
     );
-
-    return NextResponse.json({
-      success: true,
-      data: project,
-      message: 'Proyecto creado exitosamente'
-    }, { status: 201 });
-
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: error.issues
+          error: "Datos de entrada inválidos",
+          details: error.issues,
         },
         { status: 400 }
       );
     }
 
-    console.error('Error en POST /api/projects:', error);
+    console.error("Error en POST /api/projects:", error);
     return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : 'Error interno del servidor' },
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Error interno del servidor",
+      },
       { status: 500 }
     );
   }

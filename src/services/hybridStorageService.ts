@@ -1,6 +1,6 @@
 /**
  * Servicio de Almacenamiento Híbrido para Cotizaciones
- * 
+ *
  * Características:
  * - Almacenamiento independiente por membresía
  * - Persistencia en LocalStorage
@@ -22,7 +22,7 @@ export interface MembershipQuotationState {
 }
 
 class HybridStorageService {
-  private readonly STORAGE_PREFIX = 'quotation_';
+  private readonly STORAGE_PREFIX = "quotation_";
   private readonly MAX_AGE_HOURS = 24;
   private readonly SESSION_ID = this.generateSessionId();
 
@@ -46,26 +46,27 @@ class HybridStorageService {
   saveMembershipData(membershipId: string, data: Partial<SavedQuotationData>): void {
     try {
       const existingData = this.getMembershipData(membershipId);
-      
+
       const updatedData: SavedQuotationData = {
         membershipId,
         selectedProducts: data.selectedProducts || existingData?.selectedProducts || [],
-        selectedContractPlan: data.selectedContractPlan || existingData?.selectedContractPlan || null,
+        selectedContractPlan:
+          data.selectedContractPlan || existingData?.selectedContractPlan || null,
         clientData: data.clientData || existingData?.clientData || null,
         timestamp: Date.now(),
-        sessionId: this.SESSION_ID
+        sessionId: this.SESSION_ID,
       };
 
       const storageKey = this.getStorageKey(membershipId);
       localStorage.setItem(storageKey, JSON.stringify(updatedData));
-      
+
       console.log(`💾 [HYBRID_STORAGE] Datos guardados para membresía ${membershipId}:`, {
         products: updatedData.selectedProducts.length,
         plan: !!updatedData.selectedContractPlan,
-        client: !!updatedData.clientData
+        client: !!updatedData.clientData,
       });
     } catch (error) {
-      console.error('❌ [HYBRID_STORAGE] Error guardando datos:', error);
+      console.error("❌ [HYBRID_STORAGE] Error guardando datos:", error);
     }
   }
 
@@ -76,13 +77,13 @@ class HybridStorageService {
     try {
       const storageKey = this.getStorageKey(membershipId);
       const storedData = localStorage.getItem(storageKey);
-      
+
       if (!storedData) {
         return null;
       }
 
       const data: SavedQuotationData = JSON.parse(storedData);
-      
+
       // Verificar si los datos no han expirado
       const isExpired = this.isDataExpired(data.timestamp);
       if (isExpired) {
@@ -94,12 +95,12 @@ class HybridStorageService {
         products: data.selectedProducts.length,
         plan: !!data.selectedContractPlan,
         client: !!data.clientData,
-        age: this.getDataAge(data.timestamp)
+        age: this.getDataAge(data.timestamp),
       });
 
       return data;
     } catch (error) {
-      console.error('❌ [HYBRID_STORAGE] Error obteniendo datos:', error);
+      console.error("❌ [HYBRID_STORAGE] Error obteniendo datos:", error);
       return null;
     }
   }
@@ -113,7 +114,7 @@ class HybridStorageService {
       localStorage.removeItem(storageKey);
       console.log(`🗑️ [HYBRID_STORAGE] Datos limpiados para membresía ${membershipId}`);
     } catch (error) {
-      console.error('❌ [HYBRID_STORAGE] Error limpiando datos:', error);
+      console.error("❌ [HYBRID_STORAGE] Error limpiando datos:", error);
     }
   }
 
@@ -123,15 +124,17 @@ class HybridStorageService {
   clearAllQuotationData(): void {
     try {
       const keys = Object.keys(localStorage);
-      const quotationKeys = keys.filter(key => key.startsWith(this.STORAGE_PREFIX));
-      
-      quotationKeys.forEach(key => {
+      const quotationKeys = keys.filter((key) => key.startsWith(this.STORAGE_PREFIX));
+
+      quotationKeys.forEach((key) => {
         localStorage.removeItem(key);
       });
 
-      console.log(`🗑️ [HYBRID_STORAGE] Todos los datos de cotizaciones limpiados (${quotationKeys.length} elementos)`);
+      console.log(
+        `🗑️ [HYBRID_STORAGE] Todos los datos de cotizaciones limpiados (${quotationKeys.length} elementos)`
+      );
     } catch (error) {
-      console.error('❌ [HYBRID_STORAGE] Error limpiando todos los datos:', error);
+      console.error("❌ [HYBRID_STORAGE] Error limpiando todos los datos:", error);
     }
   }
 
@@ -141,12 +144,12 @@ class HybridStorageService {
   cleanupExpiredData(): void {
     try {
       const keys = Object.keys(localStorage);
-      const quotationKeys = keys.filter(key => key.startsWith(this.STORAGE_PREFIX));
+      const quotationKeys = keys.filter((key) => key.startsWith(this.STORAGE_PREFIX));
       let cleanedCount = 0;
 
-      quotationKeys.forEach(key => {
+      quotationKeys.forEach((key) => {
         try {
-          const data = JSON.parse(localStorage.getItem(key) || '{}');
+          const data = JSON.parse(localStorage.getItem(key) || "{}");
           if (this.isDataExpired(data.timestamp)) {
             localStorage.removeItem(key);
             cleanedCount++;
@@ -159,10 +162,12 @@ class HybridStorageService {
       });
 
       if (cleanedCount > 0) {
-        console.log(`🧹 [HYBRID_STORAGE] Limpieza automática completada: ${cleanedCount} elementos eliminados`);
+        console.log(
+          `🧹 [HYBRID_STORAGE] Limpieza automática completada: ${cleanedCount} elementos eliminados`
+        );
       }
     } catch (error) {
-      console.error('❌ [HYBRID_STORAGE] Error en limpieza automática:', error);
+      console.error("❌ [HYBRID_STORAGE] Error en limpieza automática:", error);
     }
   }
 
@@ -172,7 +177,7 @@ class HybridStorageService {
   private isDataExpired(timestamp: number): boolean {
     const now = Date.now();
     const maxAge = this.MAX_AGE_HOURS * 60 * 60 * 1000; // Convertir horas a milisegundos
-    return (now - timestamp) > maxAge;
+    return now - timestamp > maxAge;
   }
 
   /**
@@ -194,16 +199,16 @@ class HybridStorageService {
   } {
     try {
       const keys = Object.keys(localStorage);
-      const quotationKeys = keys.filter(key => key.startsWith(this.STORAGE_PREFIX));
-      
+      const quotationKeys = keys.filter((key) => key.startsWith(this.STORAGE_PREFIX));
+
       let expiredCount = 0;
       let totalSize = 0;
 
-      quotationKeys.forEach(key => {
+      quotationKeys.forEach((key) => {
         try {
-          const data = JSON.parse(localStorage.getItem(key) || '{}');
+          const data = JSON.parse(localStorage.getItem(key) || "{}");
           totalSize += JSON.stringify(data).length;
-          
+
           if (this.isDataExpired(data.timestamp)) {
             expiredCount++;
           }
@@ -215,10 +220,10 @@ class HybridStorageService {
       return {
         totalMemberships: quotationKeys.length,
         expiredMemberships: expiredCount,
-        totalSize: Math.round(totalSize / 1024) // KB
+        totalSize: Math.round(totalSize / 1024), // KB
       };
     } catch (error) {
-      console.error('❌ [HYBRID_STORAGE] Error obteniendo estadísticas:', error);
+      console.error("❌ [HYBRID_STORAGE] Error obteniendo estadísticas:", error);
       return { totalMemberships: 0, expiredMemberships: 0, totalSize: 0 };
     }
   }
@@ -229,13 +234,13 @@ class HybridStorageService {
   exportAllData(): MembershipQuotationState {
     try {
       const keys = Object.keys(localStorage);
-      const quotationKeys = keys.filter(key => key.startsWith(this.STORAGE_PREFIX));
+      const quotationKeys = keys.filter((key) => key.startsWith(this.STORAGE_PREFIX));
       const allData: MembershipQuotationState = {};
 
-      quotationKeys.forEach(key => {
+      quotationKeys.forEach((key) => {
         try {
-          const membershipId = key.replace(this.STORAGE_PREFIX, '');
-          const data = JSON.parse(localStorage.getItem(key) || '{}');
+          const membershipId = key.replace(this.STORAGE_PREFIX, "");
+          const data = JSON.parse(localStorage.getItem(key) || "{}");
           allData[membershipId] = data;
         } catch (error) {
           // Ignorar errores de parsing
@@ -244,7 +249,7 @@ class HybridStorageService {
 
       return allData;
     } catch (error) {
-      console.error('❌ [HYBRID_STORAGE] Error exportando datos:', error);
+      console.error("❌ [HYBRID_STORAGE] Error exportando datos:", error);
       return {};
     }
   }
@@ -254,12 +259,15 @@ class HybridStorageService {
 export const hybridStorageService = new HybridStorageService();
 
 // Limpieza automática al inicializar
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   // Ejecutar limpieza automática al cargar la página
   hybridStorageService.cleanupExpiredData();
-  
+
   // Limpieza periódica cada 30 minutos
-  setInterval(() => {
-    hybridStorageService.cleanupExpiredData();
-  }, 30 * 60 * 1000);
+  setInterval(
+    () => {
+      hybridStorageService.cleanupExpiredData();
+    },
+    30 * 60 * 1000
+  );
 }

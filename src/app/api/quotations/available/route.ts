@@ -1,12 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { withAuth } from '@/middleware/auth';
-import { z } from 'zod';
-import { prisma } from '@/lib/prisma';
+import { NextRequest, NextResponse } from "next/server";
+import { withAuth } from "@/middleware/auth";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
 
 const getAvailableQuotationsSchema = z.object({
-  page: z.string().optional().default('1'),
-  limit: z.string().optional().default('10'),
-  status: z.enum(['OPEN', 'ASSIGNED', 'PENDING_APPROVAL']).optional()
+  page: z.string().optional().default("1"),
+  limit: z.string().optional().default("10"),
+  status: z.enum(["OPEN", "ASSIGNED", "PENDING_APPROVAL"]).optional(),
 });
 
 /**
@@ -126,28 +126,28 @@ export async function GET(request: NextRequest) {
   try {
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
     }
 
     const user = authResult.context!.user;
-    
+
     // Verificar que el usuario tenga permisos para ver cotizaciones disponibles
-    const allowedRoles = ['ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM'];
+    const allowedRoles = ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
     if (!allowedRoles.includes(user.role)) {
       return NextResponse.json(
-        { success: false, error: 'No tienes permisos para ver cotizaciones disponibles' },
+        { success: false, error: "No tienes permisos para ver cotizaciones disponibles" },
         { status: 403 }
       );
     }
 
     const { searchParams } = new URL(request.url);
     const queryParams = {
-      page: searchParams.get('page') || '1',
-      limit: searchParams.get('limit') || '10',
-      status: searchParams.get('status') || undefined
+      page: searchParams.get("page") || "1",
+      limit: searchParams.get("limit") || "10",
+      status: searchParams.get("status") || undefined,
     };
 
     const validation = getAvailableQuotationsSchema.safeParse(queryParams);
@@ -155,8 +155,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: validation.error.issues
+          error: "Parámetros inválidos",
+          details: validation.error.issues,
         },
         { status: 400 }
       );
@@ -170,11 +170,7 @@ export async function GET(request: NextRequest) {
     // Construir filtros
     const whereClause: any = {
       // Solo cotizaciones que no están asignadas o están en estado específico
-      OR: [
-        { status: 'OPEN' },
-        { status: 'ASSIGNED' },
-        { status: 'PENDING_APPROVAL' }
-      ]
+      OR: [{ status: "OPEN" }, { status: "ASSIGNED" }, { status: "PENDING_APPROVAL" }],
     };
 
     if (status) {
@@ -189,19 +185,19 @@ export async function GET(request: NextRequest) {
           select: {
             name: true,
             email: true,
-            customId: true
-          }
+            customId: true,
+          },
         },
         membership: {
           select: {
-            name: true
-          }
+            name: true,
+          },
         },
         contractPlan: {
           select: {
             name: true,
-            description: true
-          }
+            description: true,
+          },
         },
         advisorQuotations: {
           include: {
@@ -210,34 +206,34 @@ export async function GET(request: NextRequest) {
                 user: {
                   select: {
                     name: true,
-                    customId: true
-                  }
-                }
-              }
-            }
-          }
-        }
+                    customId: true,
+                  },
+                },
+              },
+            },
+          },
+        },
       },
       orderBy: {
-        createdAt: 'desc'
+        createdAt: "desc",
       },
       skip,
-      take: limitNum
+      take: limitNum,
     });
 
     // Calcular tiempo sin asignación y nivel de alerta
-    const quotationsWithTime = quotations.map(quotation => {
+    const quotationsWithTime = quotations.map((quotation) => {
       const now = new Date();
       const createdAt = new Date(quotation.createdAt);
       const timeDiff = now.getTime() - createdAt.getTime();
       const hours = Math.floor(timeDiff / (1000 * 60 * 60));
       const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
-      
-      let alertLevel = 'GREEN';
+
+      let alertLevel = "GREEN";
       if (hours >= 18) {
-        alertLevel = 'RED';
+        alertLevel = "RED";
       } else if (hours >= 6) {
-        alertLevel = 'YELLOW';
+        alertLevel = "YELLOW";
       }
 
       return {
@@ -245,7 +241,7 @@ export async function GET(request: NextRequest) {
         timeWithoutAssignment: `${hours} horas ${minutes} minutos`,
         alertLevel,
         isAssigned: quotation.advisorQuotations.length > 0,
-        assignedAdvisor: quotation.advisorQuotations[0]?.advisor?.user || null
+        assignedAdvisor: quotation.advisorQuotations[0]?.advisor?.user || null,
       };
     });
 
@@ -260,14 +256,14 @@ export async function GET(request: NextRequest) {
           page: pageNum,
           limit: limitNum,
           total,
-          totalPages: Math.ceil(total / limitNum)
-        }
-      }
+          totalPages: Math.ceil(total / limitNum),
+        },
+      },
     });
   } catch (error) {
-    console.error('Error en GET /api/quotations/available:', error);
+    console.error("Error en GET /api/quotations/available:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 
 // Imágenes no utilizadas identificadas
 const unusedImages = [
@@ -598,13 +598,13 @@ const unusedImages = [
   "/optimized/clipper_lg.webp",
   "/optimized/clipper_md.webp",
   "/optimized/clipper_sm.webp",
-  "/optimized/clipper_xl.webp"
+  "/optimized/clipper_xl.webp",
 ];
 
 // Directorio de backup
-const BACKUP_DIR = path.join(__dirname, '../backup-unused-images');
+const BACKUP_DIR = path.join(__dirname, "../backup-unused-images");
 
-console.log('🧹 Iniciando limpieza de imágenes no utilizadas...\n');
+console.log("🧹 Iniciando limpieza de imágenes no utilizadas...\n");
 
 // Crear directorio de backup
 if (!fs.existsSync(BACKUP_DIR)) {
@@ -616,15 +616,15 @@ let errorCount = 0;
 
 for (const imagePath of unusedImages) {
   try {
-    const sourcePath = path.join(__dirname, '..', 'public', imagePath);
+    const sourcePath = path.join(__dirname, "..", "public", imagePath);
     const backupPath = path.join(BACKUP_DIR, imagePath);
-    
+
     // Crear directorio de destino si no existe
     const backupDir = path.dirname(backupPath);
     if (!fs.existsSync(backupDir)) {
       fs.mkdirSync(backupDir, { recursive: true });
     }
-    
+
     // Mover archivo
     fs.renameSync(sourcePath, backupPath);
     console.log(`✅ Movido: ${imagePath}`);
@@ -641,8 +641,8 @@ console.log(`❌ Errores: ${errorCount}`);
 console.log(`📁 Backup creado en: ${BACKUP_DIR}`);
 
 if (movedCount > 0) {
-  console.log('\n⚠️  IMPORTANTE:');
-  console.log('1. Probar la aplicación para asegurar que todo funciona');
-  console.log('2. Si hay problemas, restaurar desde el backup');
-  console.log('3. Una vez confirmado, eliminar el directorio de backup');
+  console.log("\n⚠️  IMPORTANTE:");
+  console.log("1. Probar la aplicación para asegurar que todo funciona");
+  console.log("2. Si hay problemas, restaurar desde el backup");
+  console.log("3. Una vez confirmado, eliminar el directorio de backup");
 }

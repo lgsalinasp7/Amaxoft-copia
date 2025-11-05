@@ -1,7 +1,7 @@
 "use client";
 
-import React from 'react';
-import { motion } from 'framer-motion';
+import React from "react";
+import { motion } from "framer-motion";
 
 const ADNSection: React.FC = () => {
   return (
@@ -21,17 +21,20 @@ const ADNSection: React.FC = () => {
         <h3 className="text-xl md:text-2xl font-bold text-slate-800 text-center mb-3 uppercase tracking-wide">
           ADN
         </h3>
-        
+
         {/* Contenido */}
         <div className="text-sm md:text-base text-slate-600 leading-relaxed text-left flex-grow">
           <p className="mb-3">
-            Nuestra esencia se basa en valores y principios éticos, tecnológicos y culturales, siempre enfocados en el beneficio de nuestros clientes y usuarios.
+            Nuestra esencia se basa en valores y principios éticos, tecnológicos y culturales,
+            siempre enfocados en el beneficio de nuestros clientes y usuarios.
           </p>
           <p className="mb-3">
-            <strong className="text-slate-800">Valores:</strong> Innovación, compromiso, calidad y trabajo en equipo.
+            <strong className="text-slate-800">Valores:</strong> Innovación, compromiso, calidad y
+            trabajo en equipo.
           </p>
           <p>
-            <strong className="text-slate-800">Principios:</strong> Adaptabilidad, transparencia, excelencia y comunicación efectiva.
+            <strong className="text-slate-800">Principios:</strong> Adaptabilidad, transparencia,
+            excelencia y comunicación efectiva.
           </p>
         </div>
       </div>

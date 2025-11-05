@@ -1,23 +1,23 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { motion } from 'framer-motion';
-import { LogIn, UserPlus } from 'lucide-react';
+import React from "react";
+import { motion } from "framer-motion";
+import { LogIn, UserPlus } from "lucide-react";
 
 interface AuthButtonsProps {
   onLoginClick?: () => void;
   onRegisterClick?: () => void;
-  variant?: 'default' | 'compact' | 'inline';
+  variant?: "default" | "compact" | "inline";
   className?: string;
 }
 
-export default function AuthButtons({ 
-  onLoginClick, 
-  onRegisterClick, 
-  variant = 'default',
-  className = ''
+export default function AuthButtons({
+  onLoginClick,
+  onRegisterClick,
+  variant = "default",
+  className = "",
 }: AuthButtonsProps) {
-  if (variant === 'compact') {
+  if (variant === "compact") {
     return (
       <div className={`flex items-center space-x-3 ${className}`}>
         <motion.button
@@ -29,7 +29,7 @@ export default function AuthButtons({
           <UserPlus className="w-4 h-4 mr-2 inline" />
           Registrarse
         </motion.button>
-        
+
         <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
@@ -43,7 +43,7 @@ export default function AuthButtons({
     );
   }
 
-  if (variant === 'inline') {
+  if (variant === "inline") {
     return (
       <div className={`flex items-center space-x-2 ${className}`}>
         <motion.button
@@ -69,7 +69,9 @@ export default function AuthButtons({
 
   // Default variant
   return (
-    <div className={`flex flex-col sm:flex-row items-center space-y-3 sm:space-y-0 sm:space-x-4 ${className}`}>
+    <div
+      className={`flex flex-col sm:flex-row items-center space-y-3 sm:space-y-0 sm:space-x-4 ${className}`}
+    >
       <motion.button
         whileHover={{ scale: 1.05, y: -2 }}
         whileTap={{ scale: 0.95 }}
@@ -79,18 +81,18 @@ export default function AuthButtons({
         <UserPlus className="w-5 h-5 mr-2 inline" />
         Crear Cuenta
       </motion.button>
-      
+
       <motion.button
         whileHover={{ scale: 1.05, y: -2 }}
         whileTap={{ scale: 0.95 }}
         onClick={onLoginClick}
         className="w-full sm:w-auto relative px-8 py-3 rounded-2xl font-bold text-white transition-all shadow-lg hover:shadow-xl amaxoft-gradient-primary overflow-hidden group"
       >
-        <motion.div 
-          className="absolute inset-0 amaxoft-gradient-secondary" 
-          initial={{ x: '-100%' }} 
-          whileHover={{ x: 0 }} 
-          transition={{ duration: 0.3 }} 
+        <motion.div
+          className="absolute inset-0 amaxoft-gradient-secondary"
+          initial={{ x: "-100%" }}
+          whileHover={{ x: 0 }}
+          transition={{ duration: 0.3 }}
         />
         <span className="relative z-10 flex items-center justify-center">
           <LogIn className="w-5 h-5 mr-2" />

@@ -1,15 +1,14 @@
-'use client';
+"use client";
 
-import { useRouter } from 'next/navigation';
-import AmaxoftLandingPage from '@/components/marketing/AmaxoftLandingPage';
+import { useRouter } from "next/navigation";
+import AmaxoftLandingPage from "@/components/marketing/AmaxoftLandingPage";
 
 export default function HomePage() {
   const router = useRouter();
 
   const handleLoginClick = () => {
-    router.push('/login'); // ✅ URL más corta
+    router.push("/login"); // ✅ URL más corta
   };
 
-  return <AmaxoftLandingPage onLoginClick={handleLoginClick} />
+  return <AmaxoftLandingPage onLoginClick={handleLoginClick} />;
 }
-

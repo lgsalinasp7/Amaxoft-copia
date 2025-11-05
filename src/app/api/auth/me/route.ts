@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { withAuth } from '@/middleware/auth';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { prisma } from '@/lib/prisma';
+import { NextRequest, NextResponse } from "next/server";
+import { withAuth } from "@/middleware/auth";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { prisma } from "@/lib/prisma";
 
 /**
  * @swagger
@@ -85,7 +85,19 @@ export async function GET(request: NextRequest) {
 
     // Autenticación
     const authResult = await withAuth(request, {
-      requiredRoles: ['USST', 'USPR', 'USPL', 'ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: [
+        "USST",
+        "USPR",
+        "USPL",
+        "ASIN",
+        "ASEX",
+        "ADM1",
+        "ADM2",
+        "CEO1",
+        "CEO2",
+        "CEO3",
+        "CEOM",
+      ],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -110,14 +122,11 @@ export async function GET(request: NextRequest) {
         membershipId: true,
         isActive: true,
         createdAt: true,
-      }
+      },
     });
 
     if (!dbUser) {
-      return NextResponse.json(
-        { success: false, error: 'Usuario no encontrado' },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "Usuario no encontrado" }, { status: 404 });
     }
 
     return NextResponse.json({
@@ -136,13 +145,12 @@ export async function GET(request: NextRequest) {
         membershipId: dbUser.membershipId,
         isActive: dbUser.isActive,
         createdAt: dbUser.createdAt,
-      }
+      },
     });
-
   } catch (error) {
-    console.error('Error en GET /api/auth/me:', error);
+    console.error("Error en GET /api/auth/me:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

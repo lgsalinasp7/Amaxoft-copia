@@ -23,12 +23,13 @@ npm run build
 ```
 
 **Resultado esperado:**
+
 ```
 ✓ Compiled successfully
-✓ Linting and checking validity of types    
+✓ Linting and checking validity of types
 ✓ Collecting page data
 ✓ Generating static pages (47/47)
-✓ Collecting build traces    
+✓ Collecting build traces
 ✓ Finalizing page optimization
 ```
 
@@ -61,6 +62,7 @@ Verificar que todo funcione correctamente en http://localhost:3000
 ### Error 1: `.errors` vs `.issues` (Zod)
 
 **Error:**
+
 ```
 Property 'errors' does not exist on type 'ZodError'
 ```
@@ -69,12 +71,13 @@ Property 'errors' does not exist on type 'ZodError'
 En Zod, los errores se acceden con `.issues`, no `.errors`
 
 **Solución:**
+
 ```typescript
 // ❌ INCORRECTO
-details: validation.error.errors
+details: validation.error.errors;
 
 // ✅ CORRECTO
-details: validation.error.issues
+details: validation.error.issues;
 ```
 
 ---
@@ -82,6 +85,7 @@ details: validation.error.issues
 ### Error 2: Campos Opcionales en Prisma
 
 **Error:**
+
 ```
 Type 'string | undefined' is not assignable to type 'string'
 ```
@@ -90,6 +94,7 @@ Type 'string | undefined' is not assignable to type 'string'
 Campos definidos como opcionales en Zod pero requeridos (NOT NULL) en Prisma
 
 **Ejemplo del error:**
+
 ```typescript
 // Schema Zod
 color: z.string().optional()  // Puede ser undefined
@@ -106,9 +111,9 @@ const membership = await prisma.membership.create({
   data: {
     ...validation.data,
     // Valores por defecto para campos requeridos
-    color: validation.data.color || '#166099',
-    bgGradient: validation.data.bgGradient || 'from-blue-500 to-blue-700'
-  }
+    color: validation.data.color || "#166099",
+    bgGradient: validation.data.bgGradient || "from-blue-500 to-blue-700",
+  },
 });
 ```
 
@@ -117,6 +122,7 @@ const membership = await prisma.membership.create({
 ### Error 3: Import/Export de Módulos
 
 **Error:**
+
 ```
 Module not found: Can't resolve './components/...'
 ```
@@ -125,6 +131,7 @@ Module not found: Can't resolve './components/...'
 Rutas de importación incorrectas o archivos movidos/eliminados
 
 **Solución:**
+
 1. Verificar que los archivos existan
 2. Verificar las rutas de importación
 3. Usar alias de importación (`@/`) consistentemente
@@ -134,11 +141,13 @@ Rutas de importación incorrectas o archivos movidos/eliminados
 ### Error 4: Dependencias Faltantes
 
 **Error:**
+
 ```
 Module not found: Can't resolve 'some-package'
 ```
 
 **Solución:**
+
 ```bash
 npm install some-package
 # o
@@ -160,6 +169,7 @@ npm run build
 ### Paso 2: Leer el Error Completo
 
 Identificar:
+
 - ✅ Archivo con error
 - ✅ Línea específica
 - ✅ Tipo de error (TypeScript, Linter, etc.)
@@ -183,11 +193,13 @@ Repetir hasta que el build pase exitosamente
 ### Problema Original
 
 **Build fallaba con:**
+
 ```
 Property 'errors' does not exist on type 'ZodError'
 ```
 
 **Archivos afectados:**
+
 - `src/app/api/memberships/route.ts`
 - `src/app/api/memberships/[id]/route.ts`
 - `src/app/api/products/route.ts`
@@ -196,36 +208,40 @@ Property 'errors' does not exist on type 'ZodError'
 ### Corrección Aplicada
 
 **Cambio en todos los archivos:**
+
 ```typescript
 // ANTES ❌
-details: validation.error.errors
+details: validation.error.errors;
 
 // DESPUÉS ✅
-details: validation.error.issues
+details: validation.error.issues;
 ```
 
 ### Segundo Error
 
 **Build fallaba con:**
+
 ```
 Type 'string | undefined' is not assignable to type 'string'
 ```
 
 **Archivo afectado:**
+
 - `src/app/api/memberships/route.ts` línea 222
 
 ### Corrección Aplicada
 
 **Agregado de valores por defecto:**
+
 ```typescript
 const membership = await prisma.membership.create({
   data: {
     ...validation.data,
     isActive: true,
     // Valores por defecto para campos requeridos en Prisma
-    color: validation.data.color || '#166099',
-    bgGradient: validation.data.bgGradient || 'from-blue-500 to-blue-700'
-  }
+    color: validation.data.color || "#166099",
+    bgGradient: validation.data.bgGradient || "from-blue-500 to-blue-700",
+  },
 });
 ```
 
@@ -279,11 +295,13 @@ git push origin develop
 ## ⏱️ Tiempos de Build
 
 ### Local (Tu Máquina)
+
 - **Tiempo promedio:** 20-30 segundos
 - **Costo:** $0
 - **Iteraciones:** Ilimitadas
 
 ### Vercel (Cloud)
+
 - **Tiempo promedio:** 45-60 segundos
 - **Costo:** Consume minutos de build del plan
 - **Límite:** Dependiendo del plan
@@ -297,6 +315,7 @@ git push origin develop
 Puedes crear un script que valide todo automáticamente:
 
 **`scripts/pre-push.sh`:**
+
 ```bash
 #!/bin/bash
 
@@ -312,6 +331,7 @@ echo "✅ Todas las validaciones pasaron. Listo para push!"
 ```
 
 **Uso:**
+
 ```bash
 chmod +x scripts/pre-push.sh
 ./scripts/pre-push.sh && git push
@@ -385,12 +405,14 @@ chmod +x scripts/pre-push.sh
 ## 📊 Estadísticas de Tiempo
 
 ### Sin Validación Local
+
 ```
 Cambio → Push → Build Vercel (falla) → Corregir → Push → Build Vercel
 Tiempo total: ~5-10 minutos por error
 ```
 
 ### Con Validación Local
+
 ```
 Cambio → Build Local (falla) → Corregir → Build Local (OK) → Push → Deploy
 Tiempo total: ~2-3 minutos por error
@@ -410,9 +432,11 @@ npm run build
 ```
 
 ### Si Build Pasa ✅
+
 → Hacer push con confianza
 
 ### Si Build Falla ❌
+
 → Corregir errores PRIMERO
 → NO hacer push hasta que pase
 
@@ -432,12 +456,14 @@ npm run build
 ### Build Pasa - ¿Qué Hacer?
 
 1. **Hacer commit:**
+
    ```bash
    git add .
    git commit -m "Descripción"
    ```
 
 2. **Hacer push:**
+
    ```bash
    git push origin develop
    ```
@@ -456,6 +482,7 @@ npm run build
 **Último Build:** ✅ **EXITOSO**
 
 **Archivos Corregidos:**
+
 - `src/app/api/memberships/route.ts` (`.errors` → `.issues`, valores por defecto)
 - `src/app/api/memberships/[id]/route.ts` (`.errors` → `.issues`)
 - `src/app/api/products/route.ts` (`.errors` → `.issues`)
@@ -470,4 +497,3 @@ npm run build
 Si encuentras un error que no está documentado aquí, agrégalo a esta guía para referencia futura.
 
 **Recuerda:** ⚠️ **Build local PRIMERO, deployment DESPUÉS**
-

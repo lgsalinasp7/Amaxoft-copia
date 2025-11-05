@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { notificationService } from '@/services/notificationService';
-import { EmailService } from '@/services/emailService';
-import fs from 'fs';
-import path from 'path';
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { notificationService } from "@/services/notificationService";
+import { EmailService } from "@/services/emailService";
+import fs from "fs";
+import path from "path";
 
 /**
  * @swagger
@@ -156,33 +156,33 @@ async function checkDatabase(): Promise<{
   error?: string;
 }> {
   const startTime = Date.now();
-  
+
   try {
     // Verificar conexión básica
     await prisma.$queryRaw`SELECT 1`;
-    
+
     // Obtener información de tablas
     const tablesResult = await prisma.$queryRaw<Array<{ table_name: string }>>`
       SELECT table_name 
       FROM information_schema.tables 
       WHERE table_schema = 'public'
     `;
-    
+
     const latency = Date.now() - startTime;
-    
+
     return {
-      status: 'healthy',
+      status: "healthy",
       latency,
-      connection: 'connected',
-      tables: tablesResult.length
+      connection: "connected",
+      tables: tablesResult.length,
     };
   } catch (error) {
     return {
-      status: 'unhealthy',
+      status: "unhealthy",
       latency: Date.now() - startTime,
-      connection: 'disconnected',
+      connection: "disconnected",
       tables: 0,
-      error: error instanceof Error ? error.message : 'Error desconocido'
+      error: error instanceof Error ? error.message : "Error desconocido",
     };
   }
 }
@@ -195,29 +195,29 @@ async function checkEmailService(): Promise<{
   try {
     // Verificar configuración de variables de entorno
     const hasSmtpConfig = !!(
-      process.env.SMTP_HOST && 
-      process.env.SMTP_PORT && 
-      process.env.SMTP_USER && 
+      process.env.SMTP_HOST &&
+      process.env.SMTP_PORT &&
+      process.env.SMTP_USER &&
       process.env.SMTP_PASS
     );
-    
+
     if (hasSmtpConfig) {
       // En un entorno real, aquí se haría una prueba de conexión SMTP
       return {
-        status: 'configured',
-        service: 'smtp'
+        status: "configured",
+        service: "smtp",
       };
     } else {
       return {
-        status: 'mock',
-        service: 'mock'
+        status: "mock",
+        service: "mock",
       };
     }
   } catch (error) {
     return {
-      status: 'error',
-      service: 'unknown',
-      error: error instanceof Error ? error.message : 'Error desconocido'
+      status: "error",
+      service: "unknown",
+      error: error instanceof Error ? error.message : "Error desconocido",
     };
   }
 }
@@ -230,16 +230,16 @@ async function checkNotificationService(): Promise<{
   try {
     // Verificar que el servicio de notificaciones esté disponible
     const stats = await notificationService.getNotificationStats();
-    
+
     return {
-      status: 'healthy',
-      channels: ['EMAIL', 'SMS', 'WHATSAPP', 'IN_APP']
+      status: "healthy",
+      channels: ["EMAIL", "SMS", "WHATSAPP", "IN_APP"],
     };
   } catch (error) {
     return {
-      status: 'unhealthy',
+      status: "unhealthy",
       channels: [],
-      error: error instanceof Error ? error.message : 'Error desconocido'
+      error: error instanceof Error ? error.message : "Error desconocido",
     };
   }
 }
@@ -248,15 +248,15 @@ function getSystemInfo() {
   const memUsage = process.memoryUsage();
   const totalMemory = memUsage.heapTotal + memUsage.external;
   const usedMemory = memUsage.heapUsed + memUsage.external;
-  
+
   return {
     memory: {
       used: Math.round(usedMemory / 1024 / 1024), // MB
       total: Math.round(totalMemory / 1024 / 1024), // MB
-      percentage: Math.round((usedMemory / totalMemory) * 100)
+      percentage: Math.round((usedMemory / totalMemory) * 100),
     },
     uptime: Math.round(process.uptime()),
-    nodeVersion: process.version
+    nodeVersion: process.version,
   };
 }
 
@@ -267,164 +267,163 @@ function checkFilesystem(): {
 } {
   try {
     // En Vercel (serverless), el filesystem es de solo lectura excepto /tmp
-    const isVercel = process.env.VERCEL === '1';
-    const isProduction = process.env.NODE_ENV === 'production';
-    
+    const isVercel = process.env.VERCEL === "1";
+    const isProduction = process.env.NODE_ENV === "production";
+
     if (isVercel || isProduction) {
       // En Vercel, usar /tmp que es el único directorio escribible
-      const tempDir = '/tmp';
-      
+      const tempDir = "/tmp";
+
       // Verificar si /tmp existe y es escribible
       if (fs.existsSync(tempDir)) {
         try {
           // Intentar escribir un archivo temporal en /tmp
           const testFile = path.join(tempDir, `health-check-test-${Date.now()}.txt`);
-          fs.writeFileSync(testFile, 'health check test');
+          fs.writeFileSync(testFile, "health check test");
           fs.unlinkSync(testFile);
-          
+
           return {
-            status: 'healthy',
-            writable: true
+            status: "healthy",
+            writable: true,
           };
         } catch (writeError) {
           return {
-            status: 'healthy', // En Vercel, esto es normal
+            status: "healthy", // En Vercel, esto es normal
             writable: false,
-            error: 'Read-only filesystem (Vercel serverless)'
+            error: "Read-only filesystem (Vercel serverless)",
           };
         }
       } else {
         return {
-          status: 'healthy', // En Vercel, esto es normal
+          status: "healthy", // En Vercel, esto es normal
           writable: false,
-          error: 'Serverless environment - limited filesystem access'
+          error: "Serverless environment - limited filesystem access",
         };
       }
     } else {
       // En desarrollo local, usar el directorio temp normal
-      const tempDir = path.join(process.cwd(), 'temp');
-      
+      const tempDir = path.join(process.cwd(), "temp");
+
       // Verificar si el directorio temp existe y es escribible
       if (!fs.existsSync(tempDir)) {
         fs.mkdirSync(tempDir, { recursive: true });
       }
-      
+
       // Intentar escribir un archivo temporal
-      const testFile = path.join(tempDir, 'health-check-test.txt');
-      fs.writeFileSync(testFile, 'health check test');
+      const testFile = path.join(tempDir, "health-check-test.txt");
+      fs.writeFileSync(testFile, "health check test");
       fs.unlinkSync(testFile);
-      
+
       return {
-        status: 'healthy',
-        writable: true
+        status: "healthy",
+        writable: true,
       };
     }
   } catch (error) {
     return {
-      status: 'unhealthy',
+      status: "unhealthy",
       writable: false,
-      error: error instanceof Error ? error.message : 'Error desconocido'
+      error: error instanceof Error ? error.message : "Error desconocido",
     };
   }
 }
 
 export async function GET(request: NextRequest): Promise<NextResponse<HealthCheckResult>> {
   const startTime = Date.now();
-  
+
   try {
     // Ejecutar todas las verificaciones en paralelo
     const [database, email, notifications] = await Promise.all([
       checkDatabase(),
       checkEmailService(),
-      checkNotificationService()
+      checkNotificationService(),
     ]);
-    
+
     const system = getSystemInfo();
     const filesystem = checkFilesystem();
-    
+
     // Determinar el estado general del sistema
     // En Vercel, el filesystem no es crítico para el funcionamiento
-    const isVercel = process.env.VERCEL === '1';
-    const isProduction = process.env.NODE_ENV === 'production';
-    
-    const overallHealthy = 
-      database.status === 'healthy' &&
-      notifications.status === 'healthy' &&
-      (isVercel || isProduction ? true : filesystem.status === 'healthy');
-    
+    const isVercel = process.env.VERCEL === "1";
+    const isProduction = process.env.NODE_ENV === "production";
+
+    const overallHealthy =
+      database.status === "healthy" &&
+      notifications.status === "healthy" &&
+      (isVercel || isProduction ? true : filesystem.status === "healthy");
+
     const response: HealthCheckResult = {
       success: overallHealthy,
-      message: overallHealthy 
-        ? 'Sistema AMAXOFT funcionando correctamente' 
-        : 'Sistema AMAXOFT con problemas detectados',
+      message: overallHealthy
+        ? "Sistema AMAXOFT funcionando correctamente"
+        : "Sistema AMAXOFT con problemas detectados",
       timestamp: new Date().toISOString(),
-      version: '1.0.0',
-      environment: process.env.NODE_ENV || 'development',
+      version: "1.0.0",
+      environment: process.env.NODE_ENV || "development",
       services: {
         database,
         email,
-        notifications
+        notifications,
       },
       system,
-      filesystem
+      filesystem,
     };
-    
+
     // Log del health check para monitoreo
     console.log(`Health check completed in ${Date.now() - startTime}ms:`, {
-      overall: overallHealthy ? 'HEALTHY' : 'UNHEALTHY',
+      overall: overallHealthy ? "HEALTHY" : "UNHEALTHY",
       database: database.status,
       notifications: notifications.status,
-      filesystem: filesystem.status
+      filesystem: filesystem.status,
     });
-    
+
     return NextResponse.json(response, {
       status: overallHealthy ? 200 : 503,
       headers: {
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        'X-Health-Check-Duration': `${Date.now() - startTime}ms`
-      }
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+        "X-Health-Check-Duration": `${Date.now() - startTime}ms`,
+      },
     });
-    
   } catch (error) {
-    console.error('Error en GET /api/health:', error);
-    
+    console.error("Error en GET /api/health:", error);
+
     const errorResponse: HealthCheckResult = {
       success: false,
-      message: 'Error interno del servidor',
+      message: "Error interno del servidor",
       timestamp: new Date().toISOString(),
-      version: '1.0.0',
-      environment: process.env.NODE_ENV || 'development',
+      version: "1.0.0",
+      environment: process.env.NODE_ENV || "development",
       services: {
         database: {
-          status: 'error',
+          status: "error",
           latency: 0,
-          connection: 'unknown',
+          connection: "unknown",
           tables: 0,
-          error: error instanceof Error ? error.message : 'Error desconocido'
+          error: error instanceof Error ? error.message : "Error desconocido",
         },
         email: {
-          status: 'error',
-          service: 'unknown',
-          error: error instanceof Error ? error.message : 'Error desconocido'
+          status: "error",
+          service: "unknown",
+          error: error instanceof Error ? error.message : "Error desconocido",
         },
         notifications: {
-          status: 'error',
+          status: "error",
           channels: [],
-          error: error instanceof Error ? error.message : 'Error desconocido'
-        }
+          error: error instanceof Error ? error.message : "Error desconocido",
+        },
       },
       system: {
         memory: { used: 0, total: 0, percentage: 0 },
         uptime: 0,
-        nodeVersion: process.version
+        nodeVersion: process.version,
       },
       filesystem: {
-        status: 'error',
+        status: "error",
         writable: false,
-        error: error instanceof Error ? error.message : 'Error desconocido'
-      }
+        error: error instanceof Error ? error.message : "Error desconocido",
+      },
     };
-    
+
     return NextResponse.json(errorResponse, { status: 500 });
   }
 }

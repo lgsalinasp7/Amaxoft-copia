@@ -1,5 +1,5 @@
-import { PrismaClient, InvoiceStatus } from '@prisma/client';
-import { dianMock, DIANInvoiceData } from './mocks/dianMock';
+import { PrismaClient, InvoiceStatus } from "@prisma/client";
+import { dianMock, DIANInvoiceData } from "./mocks/dianMock";
 
 const prisma = new PrismaClient();
 
@@ -67,7 +67,7 @@ export class InvoiceService {
   // Generar número consecutivo de factura
   async generateConsecutiveNumber(): Promise<number> {
     const lastInvoice = await prisma.electronicInvoice.findFirst({
-      orderBy: { consecutiveNumber: 'desc' }
+      orderBy: { consecutiveNumber: "desc" },
     });
 
     return lastInvoice ? lastInvoice.consecutiveNumber + 1 : 1;
@@ -76,7 +76,7 @@ export class InvoiceService {
   // Generar número de factura
   async generateInvoiceNumber(): Promise<string> {
     const consecutiveNumber = await this.generateConsecutiveNumber();
-    return `FE-${consecutiveNumber.toString().padStart(6, '0')}`;
+    return `FE-${consecutiveNumber.toString().padStart(6, "0")}`;
   }
 
   // Crear factura electrónica
@@ -94,17 +94,17 @@ export class InvoiceService {
       issueDate,
       dueDate,
       customer: data.customer,
-      items: data.items.map(item => ({
+      items: data.items.map((item) => ({
         id: item.productId || `item-${Date.now()}-${Math.random()}`,
         description: item.description,
         quantity: item.quantity,
         unitPrice: item.unitPrice,
-        taxPercentage: item.taxPercentage
+        taxPercentage: item.taxPercentage,
       })),
       subtotal: data.subtotal,
       taxAmount: data.taxAmount,
       total: data.total,
-      notes: data.notes
+      notes: data.notes,
     };
 
     // Validar con DIAN (mock)
@@ -140,10 +140,10 @@ export class InvoiceService {
             quantity: item.quantity,
             unitPrice: item.unitPrice,
             lineExtensionAmount: item.quantity * item.unitPrice,
-            taxAmount: (item.quantity * item.unitPrice * item.taxPercentage / 100),
-            taxPercentage: item.taxPercentage
-          }))
-        }
+            taxAmount: (item.quantity * item.unitPrice * item.taxPercentage) / 100,
+            taxPercentage: item.taxPercentage,
+          })),
+        },
       },
       include: {
         user: {
@@ -151,18 +151,18 @@ export class InvoiceService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
+            email: true,
+          },
         },
         order: {
           include: {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
+                customId: true,
+              },
+            },
+          },
         },
         payment: {
           include: {
@@ -171,19 +171,19 @@ export class InvoiceService {
                 user: {
                   select: {
                     name: true,
-                    customId: true
-                  }
-                }
-              }
-            }
-          }
+                    customId: true,
+                  },
+                },
+              },
+            },
+          },
         },
         invoiceLines: {
           include: {
-            product: true
-          }
-        }
-      }
+            product: true,
+          },
+        },
+      },
     });
 
     return invoice;
@@ -199,18 +199,18 @@ export class InvoiceService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
+            email: true,
+          },
         },
         order: {
           include: {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
+                customId: true,
+              },
+            },
+          },
         },
         payment: {
           include: {
@@ -219,19 +219,19 @@ export class InvoiceService {
                 user: {
                   select: {
                     name: true,
-                    customId: true
-                  }
-                }
-              }
-            }
-          }
+                    customId: true,
+                  },
+                },
+              },
+            },
+          },
         },
         invoiceLines: {
           include: {
-            product: true
-          }
-        }
-      }
+            product: true,
+          },
+        },
+      },
     });
 
     return invoice;
@@ -239,15 +239,7 @@ export class InvoiceService {
 
   // Listar facturas con filtros
   async getInvoices(filters: InvoiceFilters = {}): Promise<InvoiceListResponse> {
-    const {
-      userId,
-      status,
-      dateFrom,
-      dateTo,
-      search,
-      page = 1,
-      limit = 10
-    } = filters;
+    const { userId, status, dateFrom, dateTo, search, page = 1, limit = 10 } = filters;
 
     const skip = (page - 1) * limit;
 
@@ -257,8 +249,8 @@ export class InvoiceService {
     if (status) where.status = status;
     if (search) {
       where.OR = [
-        { invoiceNumber: { contains: search, mode: 'insensitive' } },
-        { cufe: { contains: search, mode: 'insensitive' } }
+        { invoiceNumber: { contains: search, mode: "insensitive" } },
+        { cufe: { contains: search, mode: "insensitive" } },
       ];
     }
     if (dateFrom || dateTo) {
@@ -276,18 +268,18 @@ export class InvoiceService {
               id: true,
               name: true,
               customId: true,
-              email: true
-            }
+              email: true,
+            },
           },
           order: {
             include: {
               user: {
                 select: {
                   name: true,
-                  customId: true
-                }
-              }
-            }
+                  customId: true,
+                },
+              },
+            },
           },
           payment: {
             include: {
@@ -296,19 +288,19 @@ export class InvoiceService {
                   user: {
                     select: {
                       name: true,
-                      customId: true
-                    }
-                  }
-                }
-              }
-            }
-          }
+                      customId: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
         },
         skip,
         take: limit,
-        orderBy: { createdAt: 'desc' }
+        orderBy: { createdAt: "desc" },
       }),
-      prisma.electronicInvoice.count({ where })
+      prisma.electronicInvoice.count({ where }),
     ]);
 
     return {
@@ -316,7 +308,7 @@ export class InvoiceService {
       total,
       page,
       limit,
-      totalPages: Math.ceil(total / limit)
+      totalPages: Math.ceil(total / limit),
     };
   }
 
@@ -325,12 +317,12 @@ export class InvoiceService {
     const invoice = await prisma.electronicInvoice.findUnique({
       where: { id: invoiceId },
       include: {
-        invoiceLines: true
-      }
+        invoiceLines: true,
+      },
     });
 
     if (!invoice) {
-      throw new Error('Factura no encontrada');
+      throw new Error("Factura no encontrada");
     }
 
     // Crear datos para revalidación
@@ -340,24 +332,24 @@ export class InvoiceService {
       issueDate: invoice.issueDate,
       dueDate: invoice.dueDate,
       customer: {
-        identificationType: 'CC', // Se obtendría del usuario
-        identificationNumber: '12345678', // Se obtendría del usuario
-        name: 'Cliente', // Se obtendría del usuario
-        email: 'cliente@email.com', // Se obtendría del usuario
-        address: 'Dirección', // Se obtendría del usuario
-        city: 'Ciudad', // Se obtendría del usuario
-        department: 'Departamento' // Se obtendría del usuario
+        identificationType: "CC", // Se obtendría del usuario
+        identificationNumber: "12345678", // Se obtendría del usuario
+        name: "Cliente", // Se obtendría del usuario
+        email: "cliente@email.com", // Se obtendría del usuario
+        address: "Dirección", // Se obtendría del usuario
+        city: "Ciudad", // Se obtendría del usuario
+        department: "Departamento", // Se obtendría del usuario
       },
-      items: invoice.invoiceLines.map(line => ({
+      items: invoice.invoiceLines.map((line) => ({
         id: line.productId || line.id,
         description: line.description,
         quantity: Number(line.quantity),
         unitPrice: Number(line.unitPrice),
-        taxPercentage: Number(line.taxPercentage)
+        taxPercentage: Number(line.taxPercentage),
       })),
       subtotal: Number(invoice.lineExtensionAmount),
       taxAmount: Number(invoice.taxInclusiveAmount) - Number(invoice.taxExclusiveAmount),
-      total: Number(invoice.payableAmount)
+      total: Number(invoice.payableAmount),
     };
 
     // Revalidar con DIAN
@@ -370,7 +362,7 @@ export class InvoiceService {
         status: this.mapDIANStatus(dianResponse.statusCode),
         dianStatus: dianResponse.statusCode,
         dianResponse: dianResponse.dianResponse,
-        dianProcessedAt: new Date()
+        dianProcessedAt: new Date(),
       },
       include: {
         user: {
@@ -378,18 +370,18 @@ export class InvoiceService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
+            email: true,
+          },
         },
         order: {
           include: {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
+                customId: true,
+              },
+            },
+          },
         },
         payment: {
           include: {
@@ -398,19 +390,19 @@ export class InvoiceService {
                 user: {
                   select: {
                     name: true,
-                    customId: true
-                  }
-                }
-              }
-            }
-          }
+                    customId: true,
+                  },
+                },
+              },
+            },
+          },
         },
         invoiceLines: {
           include: {
-            product: true
-          }
-        }
-      }
+            product: true,
+          },
+        },
+      },
     });
 
     return updatedInvoice;
@@ -420,7 +412,7 @@ export class InvoiceService {
   async getInvoiceXML(invoiceId: string): Promise<string | null> {
     const invoice = await prisma.electronicInvoice.findUnique({
       where: { id: invoiceId },
-      select: { xmlContent: true }
+      select: { xmlContent: true },
     });
 
     return invoice?.xmlContent || null;
@@ -430,33 +422,36 @@ export class InvoiceService {
   async getInvoiceQRCode(invoiceId: string): Promise<string | null> {
     const invoice = await prisma.electronicInvoice.findUnique({
       where: { id: invoiceId },
-      select: { qrCode: true }
+      select: { qrCode: true },
     });
 
     return invoice?.qrCode || null;
   }
 
   // Enviar factura por email
-  async sendInvoiceByEmail(invoiceId: string, recipientEmail?: string): Promise<{ success: boolean; message: string }> {
+  async sendInvoiceByEmail(
+    invoiceId: string,
+    recipientEmail?: string
+  ): Promise<{ success: boolean; message: string }> {
     const invoice = await this.getInvoiceById(invoiceId);
 
     if (!invoice) {
-      throw new Error('Factura no encontrada');
+      throw new Error("Factura no encontrada");
     }
 
     if (invoice.status !== InvoiceStatus.APPROVED) {
-      throw new Error('Solo se pueden enviar facturas aprobadas');
+      throw new Error("Solo se pueden enviar facturas aprobadas");
     }
 
     // En un entorno real, aquí se enviaría el email con la factura
     // Por ahora, simulamos el envío
     const email = recipientEmail || invoice.user.email;
-    
+
     console.log(`Enviando factura ${invoice.invoiceNumber} a ${email}`);
 
     return {
       success: true,
-      message: `Factura ${invoice.invoiceNumber} enviada exitosamente a ${email}`
+      message: `Factura ${invoice.invoiceNumber} enviada exitosamente a ${email}`,
     };
   }
 
@@ -467,56 +462,54 @@ export class InvoiceService {
 
   // Obtener estadísticas de facturación
   async getInvoiceStats() {
-    const [
-      totalInvoices,
-      invoicesByStatus,
-      invoicesByMonth,
-      totalAmount,
-      averageAmount
-    ] = await Promise.all([
-      prisma.electronicInvoice.count(),
-      prisma.electronicInvoice.groupBy({
-        by: ['status'],
-        _count: { status: true }
-      }),
-      prisma.electronicInvoice.groupBy({
-        by: ['issueDate'],
-        _count: { issueDate: true },
-        _sum: { payableAmount: true },
-        where: {
-          issueDate: {
-            gte: new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1)
-          }
-        }
-      }),
-      prisma.electronicInvoice.aggregate({
-        _sum: { payableAmount: true }
-      }),
-      prisma.electronicInvoice.aggregate({
-        _avg: { payableAmount: true }
-      })
-    ]);
+    const [totalInvoices, invoicesByStatus, invoicesByMonth, totalAmount, averageAmount] =
+      await Promise.all([
+        prisma.electronicInvoice.count(),
+        prisma.electronicInvoice.groupBy({
+          by: ["status"],
+          _count: { status: true },
+        }),
+        prisma.electronicInvoice.groupBy({
+          by: ["issueDate"],
+          _count: { issueDate: true },
+          _sum: { payableAmount: true },
+          where: {
+            issueDate: {
+              gte: new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1),
+            },
+          },
+        }),
+        prisma.electronicInvoice.aggregate({
+          _sum: { payableAmount: true },
+        }),
+        prisma.electronicInvoice.aggregate({
+          _avg: { payableAmount: true },
+        }),
+      ]);
 
     return {
       totalInvoices,
-      invoicesByStatus: invoicesByStatus.reduce((acc, item) => {
-        acc[item.status] = item._count.status;
-        return acc;
-      }, {} as Record<string, number>),
+      invoicesByStatus: invoicesByStatus.reduce(
+        (acc, item) => {
+          acc[item.status] = item._count.status;
+          return acc;
+        },
+        {} as Record<string, number>
+      ),
       invoicesByMonth,
       totalAmount: Number(totalAmount._sum.payableAmount || 0),
-      averageAmount: Number(averageAmount._avg.payableAmount || 0)
+      averageAmount: Number(averageAmount._avg.payableAmount || 0),
     };
   }
 
   // Mapear estado de DIAN a estado interno
   private mapDIANStatus(dianStatusCode: string): InvoiceStatus {
     switch (dianStatusCode) {
-      case '00':
+      case "00":
         return InvoiceStatus.APPROVED;
-      case '01':
+      case "01":
         return InvoiceStatus.REJECTED;
-      case '02':
+      case "02":
         return InvoiceStatus.PENDING_DIAN;
       default:
         return InvoiceStatus.DRAFT;
@@ -526,22 +519,22 @@ export class InvoiceService {
   // Cancelar factura
   async cancelInvoice(invoiceId: string, cancelledBy: string, reason: string): Promise<any> {
     const invoice = await prisma.electronicInvoice.findUnique({
-      where: { id: invoiceId }
+      where: { id: invoiceId },
     });
 
     if (!invoice) {
-      throw new Error('Factura no encontrada');
+      throw new Error("Factura no encontrada");
     }
 
     if (invoice.status === InvoiceStatus.CANCELLED) {
-      throw new Error('La factura ya está cancelada');
+      throw new Error("La factura ya está cancelada");
     }
 
     const updatedInvoice = await prisma.electronicInvoice.update({
       where: { id: invoiceId },
       data: {
         status: InvoiceStatus.CANCELLED,
-        notes: `${invoice.notes || ''}\nCancelada: ${reason}`
+        notes: `${invoice.notes || ""}\nCancelada: ${reason}`,
       },
       include: {
         user: {
@@ -549,18 +542,18 @@ export class InvoiceService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
+            email: true,
+          },
         },
         order: {
           include: {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
+                customId: true,
+              },
+            },
+          },
         },
         payment: {
           include: {
@@ -569,19 +562,19 @@ export class InvoiceService {
                 user: {
                   select: {
                     name: true,
-                    customId: true
-                  }
-                }
-              }
-            }
-          }
+                    customId: true,
+                  },
+                },
+              },
+            },
+          },
         },
         invoiceLines: {
           include: {
-            product: true
-          }
-        }
-      }
+            product: true,
+          },
+        },
+      },
     });
 
     return updatedInvoice;
@@ -607,18 +600,18 @@ export class InvoiceService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
+            email: true,
+          },
         },
         order: {
           include: {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
+                customId: true,
+              },
+            },
+          },
         },
         payment: {
           include: {
@@ -627,30 +620,30 @@ export class InvoiceService {
                 user: {
                   select: {
                     name: true,
-                    customId: true
-                  }
-                }
-              }
-            }
-          }
+                    customId: true,
+                  },
+                },
+              },
+            },
+          },
         },
         invoiceLines: {
           include: {
-            product: true
-          }
-        }
-      }
+            product: true,
+          },
+        },
+      },
     });
 
     if (!invoice) {
-      throw new Error('Factura no encontrada');
+      throw new Error("Factura no encontrada");
     }
 
     const updatedInvoice = await prisma.electronicInvoice.update({
       where: { id },
       data: {
         ...data,
-        updatedAt: new Date()
+        updatedAt: new Date(),
       },
       include: {
         user: {
@@ -658,18 +651,18 @@ export class InvoiceService {
             id: true,
             name: true,
             customId: true,
-            email: true
-          }
+            email: true,
+          },
         },
         order: {
           include: {
             user: {
               select: {
                 name: true,
-                customId: true
-              }
-            }
-          }
+                customId: true,
+              },
+            },
+          },
         },
         payment: {
           include: {
@@ -678,19 +671,19 @@ export class InvoiceService {
                 user: {
                   select: {
                     name: true,
-                    customId: true
-                  }
-                }
-              }
-            }
-          }
+                    customId: true,
+                  },
+                },
+              },
+            },
+          },
         },
         invoiceLines: {
           include: {
-            product: true
-          }
-        }
-      }
+            product: true,
+          },
+        },
+      },
     });
 
     return updatedInvoice;
@@ -699,11 +692,11 @@ export class InvoiceService {
   // Eliminar factura (soft delete)
   async deleteInvoice(id: string): Promise<void> {
     const invoice = await prisma.electronicInvoice.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!invoice) {
-      throw new Error('Factura no encontrada');
+      throw new Error("Factura no encontrada");
     }
 
     // Soft delete - cambiar estado a CANCELLED
@@ -711,8 +704,8 @@ export class InvoiceService {
       where: { id },
       data: {
         status: InvoiceStatus.CANCELLED,
-        updatedAt: new Date()
-      }
+        updatedAt: new Date(),
+      },
     });
   }
 }

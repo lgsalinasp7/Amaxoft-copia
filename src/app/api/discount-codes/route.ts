@@ -1,21 +1,36 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { validateQuery, validateBody } from '@/middleware/validation';
-import { logDataChange } from '@/middleware/audit';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { discountCodeService } from '@/services/discountCodeService';
-import { DiscountType } from '@prisma/client';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { validateQuery, validateBody } from "@/middleware/validation";
+import { logDataChange } from "@/middleware/audit";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { discountCodeService } from "@/services/discountCodeService";
+import { DiscountType } from "@prisma/client";
 
 // Esquemas de validación
 const getDiscountCodesQuerySchema = z.object({
-  isActive: z.string().transform(val => val === 'true').optional(),
-  validFrom: z.string().transform(val => new Date(val)).optional(),
-  validUntil: z.string().transform(val => new Date(val)).optional(),
+  isActive: z
+    .string()
+    .transform((val) => val === "true")
+    .optional(),
+  validFrom: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
+  validUntil: z
+    .string()
+    .transform((val) => new Date(val))
+    .optional(),
   createdBy: z.string().optional(),
   search: z.string().optional(),
-  page: z.string().transform(val => parseInt(val) || 1).optional(),
-  limit: z.string().transform(val => parseInt(val) || 10).optional()
+  page: z
+    .string()
+    .transform((val) => parseInt(val) || 1)
+    .optional(),
+  limit: z
+    .string()
+    .transform((val) => parseInt(val) || 10)
+    .optional(),
 });
 
 const createDiscountCodeSchema = z.object({
@@ -23,10 +38,10 @@ const createDiscountCodeSchema = z.object({
   description: z.string().optional(),
   discountType: z.nativeEnum(DiscountType),
   discountValue: z.number().min(0),
-  validFrom: z.string().transform(val => new Date(val)),
-  validUntil: z.string().transform(val => new Date(val)),
+  validFrom: z.string().transform((val) => new Date(val)),
+  validUntil: z.string().transform((val) => new Date(val)),
   usageLimit: z.number().min(1).optional(),
-  financialApproval: z.string().optional()
+  financialApproval: z.string().optional(),
 });
 
 /**
@@ -131,7 +146,7 @@ export async function GET(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -148,13 +163,12 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: discountCodes
+      data: discountCodes,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/discount-codes:', error);
+    console.error("Error en GET /api/discount-codes:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }
@@ -259,7 +273,7 @@ export async function POST(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -272,50 +286,55 @@ export async function POST(request: NextRequest) {
     }
 
     const discountCodeData = bodyResult.data!;
-    
+
     // Crear código de descuento
     const discountCode = await discountCodeService.createDiscountCode({
       ...discountCodeData,
       createdBy: authResult.context!.user.id,
-      authorizedBy: authResult.context!.user.id
+      authorizedBy: authResult.context!.user.id,
     });
 
     // Log de auditoría
     await logDataChange(
       request,
       authResult.context!,
-      'DiscountCode',
+      "DiscountCode",
       discountCode.id,
-      'CREATE',
+      "CREATE",
       null,
-      { 
+      {
         code: discountCode.code,
         discountType: discountCode.discountType,
-        discountValue: discountCode.discountValue
+        discountValue: discountCode.discountValue,
       }
     );
 
-    return NextResponse.json({
-      success: true,
-      data: discountCode,
-      message: 'Código de descuento creado exitosamente'
-    }, { status: 201 });
-
+    return NextResponse.json(
+      {
+        success: true,
+        data: discountCode,
+        message: "Código de descuento creado exitosamente",
+      },
+      { status: 201 }
+    );
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: error.issues
+          error: "Datos de entrada inválidos",
+          details: error.issues,
         },
         { status: 400 }
       );
     }
 
-    console.error('Error en POST /api/discount-codes:', error);
+    console.error("Error en POST /api/discount-codes:", error);
     return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : 'Error interno del servidor' },
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Error interno del servidor",
+      },
       { status: 500 }
     );
   }

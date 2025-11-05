@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 
 /**
  * @swagger
@@ -43,36 +43,34 @@ export async function GET(request: NextRequest) {
       where: { isActive: true },
       include: {
         _count: {
-          select: { products: true }
-        }
+          select: { products: true },
+        },
       },
-      orderBy: { name: 'asc' }
+      orderBy: { name: "asc" },
     });
-    
+
     // Transformar para incluir productCount
-    const categoriesWithCount = categories.map(cat => ({
+    const categoriesWithCount = categories.map((cat) => ({
       id: cat.id,
       name: cat.name,
       description: cat.description,
       image: cat.image,
-      productCount: cat._count.products
+      productCount: cat._count.products,
     }));
 
     return NextResponse.json({
       success: true,
-      data: categoriesWithCount
+      data: categoriesWithCount,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/categories:', error);
+    console.error("Error en GET /api/categories:", error);
     return NextResponse.json(
-      { 
-        success: false, 
-        error: 'Error al obtener categorías',
-        details: error instanceof Error ? error.message : 'Unknown error'
+      {
+        success: false,
+        error: "Error al obtener categorías",
+        details: error instanceof Error ? error.message : "Unknown error",
       },
       { status: 500 }
     );
   }
 }
-

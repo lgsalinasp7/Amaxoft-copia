@@ -1,14 +1,14 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { validateBody } from '@/middleware/validation';
-import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
-import { discountCodeService } from '@/services/discountCodeService';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { validateBody } from "@/middleware/validation";
+import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { discountCodeService } from "@/services/discountCodeService";
 
 // Esquemas de validación
 const validateDiscountCodeSchema = z.object({
   code: z.string().min(1),
-  subtotal: z.number().min(0)
+  subtotal: z.number().min(0),
 });
 
 /**
@@ -90,7 +90,19 @@ export async function POST(request: NextRequest) {
 
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ['USST', 'USPR', 'USPL', 'ASIN', 'ASEX', 'ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM']
+      requiredRoles: [
+        "USST",
+        "USPR",
+        "USPL",
+        "ASIN",
+        "ASEX",
+        "ADM1",
+        "ADM2",
+        "CEO1",
+        "CEO2",
+        "CEO3",
+        "CEOM",
+      ],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -103,30 +115,29 @@ export async function POST(request: NextRequest) {
     }
 
     const { code, subtotal } = bodyResult.data!;
-    
+
     // Validar código de descuento
     const validation = await discountCodeService.validateDiscountCode(code, subtotal);
 
     return NextResponse.json({
       success: true,
-      data: validation
+      data: validation,
     });
-
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Datos de entrada inválidos',
-          details: error.issues
+          error: "Datos de entrada inválidos",
+          details: error.issues,
         },
         { status: 400 }
       );
     }
 
-    console.error('Error en POST /api/discount-codes/validate:', error);
+    console.error("Error en POST /api/discount-codes/validate:", error);
     return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
+      { success: false, error: "Error interno del servidor" },
       { status: 500 }
     );
   }

@@ -1,9 +1,9 @@
 "use client";
 
-import React from 'react';
-import { FileText, Check } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatPrice } from '@/constants/membership';
+import React from "react";
+import { FileText, Check } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatPrice } from "@/constants/membership";
 
 interface QuotationSelectedProductsProps {
   selectedProducts: Array<{
@@ -13,7 +13,9 @@ interface QuotationSelectedProductsProps {
   }>;
 }
 
-export const QuotationSelectedProducts: React.FC<QuotationSelectedProductsProps> = ({ selectedProducts }) => {
+export const QuotationSelectedProducts: React.FC<QuotationSelectedProductsProps> = ({
+  selectedProducts,
+}) => {
   return (
     <Card>
       <CardHeader>
@@ -25,7 +27,10 @@ export const QuotationSelectedProducts: React.FC<QuotationSelectedProductsProps>
       <CardContent>
         <div className="space-y-2 max-h-48 overflow-y-auto">
           {selectedProducts.map((product) => (
-            <div key={product.id} className="flex items-center justify-between py-2 border-b last:border-b-0">
+            <div
+              key={product.id}
+              className="flex items-center justify-between py-2 border-b last:border-b-0"
+            >
               <div className="flex-1">
                 <p className="text-sm font-medium text-slate-800">{product.name}</p>
                 <p className="text-xs text-slate-600">{formatPrice(product.basePrice)} COP/mes</p>

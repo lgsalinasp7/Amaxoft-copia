@@ -45,7 +45,7 @@
 
 :root {
   --radius: 0.625rem;
-  
+
   /* AMAXOFT Corporate Colors */
   --amaxoft-blue: #166099;
   --amaxoft-red: #cc131c;
@@ -54,12 +54,12 @@
   --amaxoft-gray: #6b7280;
   --amaxoft-gray-light: #f3f4f6;
   --amaxoft-gray-dark: #374151;
-  
+
   /* AMAXOFT Gradients */
   --amaxoft-gradient-primary: linear-gradient(135deg, #166099 0%, #3698d0 100%);
   --amaxoft-gradient-secondary: linear-gradient(135deg, #cc131c 0%, #7c1424 100%);
   --amaxoft-gradient-hero: linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%);
-  
+
   /* Base Colors */
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -67,39 +67,39 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  
+
   /* Primary Colors - AMAXOFT Blue */
   --primary: #166099;
   --primary-foreground: oklch(0.985 0 0);
-  
+
   /* Secondary Colors - AMAXOFT Red */
   --secondary: #cc131c;
   --secondary-foreground: oklch(0.985 0 0);
-  
+
   /* Muted Colors */
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
-  
+
   /* Accent Colors */
   --accent: #3698d0;
   --accent-foreground: oklch(0.985 0 0);
-  
+
   /* Destructive - AMAXOFT Red */
   --destructive: #cc131c;
   --destructive-foreground: oklch(0.985 0 0);
-  
+
   /* Borders and Inputs */
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: #166099;
-  
+
   /* Charts - AMAXOFT Color Palette */
   --chart-1: #166099;
   --chart-2: #cc131c;
   --chart-3: #3698d0;
   --chart-4: #7c1424;
   --chart-5: #6b7280;
-  
+
   /* Sidebar */
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
@@ -118,7 +118,7 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  
+
   /* AMAXOFT Dark Mode Colors */
   --primary: #3698d0;
   --primary-foreground: oklch(0.985 0 0);
@@ -133,14 +133,14 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: #3698d0;
-  
+
   /* AMAXOFT Dark Mode Charts */
   --chart-1: #3698d0;
   --chart-2: #cc131c;
   --chart-3: #166099;
   --chart-4: #7c1424;
   --chart-5: #6b7280;
-  
+
   /* Sidebar Dark Mode */
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
@@ -166,68 +166,68 @@
   .amaxoft-gradient-primary {
     background: var(--amaxoft-gradient-primary);
   }
-  
+
   .amaxoft-gradient-secondary {
     background: var(--amaxoft-gradient-secondary);
   }
-  
+
   .amaxoft-gradient-hero {
     background: var(--amaxoft-gradient-hero);
   }
-  
+
   .text-amaxoft-blue {
     color: var(--amaxoft-blue);
   }
-  
+
   .text-amaxoft-red {
     color: var(--amaxoft-red);
   }
-  
+
   .text-amaxoft-blue-light {
     color: var(--amaxoft-blue-light);
   }
-  
+
   .bg-amaxoft-blue {
     background-color: var(--amaxoft-blue);
   }
-  
+
   .bg-amaxoft-red {
     background-color: var(--amaxoft-red);
   }
-  
+
   .bg-amaxoft-blue-light {
     background-color: var(--amaxoft-blue-light);
   }
-  
+
   .border-amaxoft-blue {
     border-color: var(--amaxoft-blue);
   }
-  
+
   .border-amaxoft-red {
     border-color: var(--amaxoft-red);
   }
-  
+
   /* AMAXOFT Clean Backgrounds - Basados en el diseño minimalista */
   .amaxoft-clean {
     background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
   }
-  
+
   .amaxoft-subtle {
     background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 50%, #e2e8f0 100%);
   }
-  
+
   .amaxoft-minimal {
     background: linear-gradient(135deg, #ffffff 0%, #fafbfc 50%, #f1f5f9 100%);
   }
-  
+
   .amaxoft-soft {
     background: linear-gradient(135deg, #ffffff 0%, #f8fafc 30%, #e2e8f0 100%);
   }
-  
+
   .amaxoft-elegant {
     background: linear-gradient(135deg, #ffffff 0%, #fafbfc 40%, #f1f5f9 80%, #e2e8f0 100%);
   }
-  
+
   .amaxoft-corporate-clean {
     background: linear-gradient(135deg, #ffffff 0%, #f8fafc 25%, #e2e8f0 75%, #cbd5e1 100%);
   }

@@ -553,13 +553,13 @@ erDiagram
     }
 
     %% === RELACIONES PRINCIPALES ===
-    
+
     %% Usuario y Perfil
     User ||--o| Profile : "tiene"
     User ||--o{ Address : "tiene"
     User ||--o| Advisor : "es"
     User ||--o| Cart : "tiene"
-    
+
     %% Usuario y Negocio
     User ||--o{ Order : "realiza"
     User ||--o{ Quotation : "solicita"
@@ -568,7 +568,7 @@ erDiagram
     User ||--o{ Notification : "recibe"
     User ||--o{ AuditLog : "genera"
     User ||--o{ VerificationCode : "tiene"
-    
+
     %% Productos
     Category ||--o{ Product : "contiene"
     Product ||--o{ Review : "tiene"
@@ -576,15 +576,15 @@ erDiagram
     Product ||--o{ OrderItem : "en"
     Product ||--o{ QuotationItem : "en"
     Product ||--o{ InvoiceLine : "en"
-    
+
     %% Membresías
     Membership ||--o{ MembershipHistory : "tiene historial"
     Membership ||--o{ AccountReceivable : "genera"
     Membership ||--o{ Quotation : "incluye"
-    
+
     MembershipHistory }o--|| User : "pertenece a"
     MembershipHistory }o--o| User : "autorizada por"
-    
+
     %% Cotizaciones
     Quotation }o--|| User : "solicitada por"
     Quotation }o--|| Membership : "incluye"
@@ -596,15 +596,15 @@ erDiagram
     Quotation ||--o{ AdvisorQuotation : "asignada a"
     Quotation ||--o{ Project : "genera"
     Quotation ||--o{ Contract : "tiene contrato"
-    
+
     QuotationItem }o--|| Product : "incluye"
-    
+
     %% Asesores
     Advisor }o--|| User : "es usuario"
     Advisor ||--o{ AdvisorQuotation : "tiene asignaciones"
-    
+
     AdvisorQuotation }o--o| User : "asignada por"
-    
+
     %% Órdenes
     Order }o--|| User : "realizada por"
     Order }o--|| Address : "envía a"
@@ -614,32 +614,32 @@ erDiagram
     Order ||--o{ AccountReceivable : "genera"
     Order ||--o{ ElectronicInvoice : "facturada"
     Order ||--o{ Project : "genera"
-    
+
     OrderItem }o--|| Product : "incluye"
-    
+
     %% Pagos
     Payment ||--o{ PaymentProof : "tiene comprobantes"
     Payment ||--o{ AccountReceivable : "paga"
     Payment ||--o{ ElectronicInvoice : "facturado"
-    
+
     PaymentProof }o--|| User : "subido por"
     PaymentProof }o--o| User : "verificado por"
-    
+
     %% Cuentas por Cobrar
     AccountReceivable }o--|| User : "debe"
     AccountReceivable }o--|| Membership : "por membresía"
     AccountReceivable }o--o| Order : "por orden"
     AccountReceivable }o--o| Payment : "pagado con"
     AccountReceivable }o--o| User : "verificado por"
-    
+
     %% Facturación
     ElectronicInvoice }o--|| User : "emitida para"
     ElectronicInvoice }o--o| Order : "por orden"
     ElectronicInvoice }o--o| Payment : "por pago"
     ElectronicInvoice ||--o{ InvoiceLine : "contiene líneas"
-    
+
     InvoiceLine }o--o| Product : "incluye"
-    
+
     %% Proyectos
     Project }o--|| User : "pertenece a"
     Project }o--o| Quotation : "generado por"
@@ -647,30 +647,30 @@ erDiagram
     Project ||--o{ ProjectMilestone : "tiene hitos"
     Project ||--o{ Meeting : "tiene reuniones"
     Project ||--o{ Document : "tiene documentos"
-    
+
     ProjectMilestone }o--|| Project : "pertenece a"
     Meeting }o--|| Project : "pertenece a"
     Document }o--|| Project : "pertenece a"
     Document }o--o| User : "verificado por"
-    
+
     %% Contratos
     Contract }o--|| Quotation : "basado en"
-    
+
     %% Descuentos
     DiscountCode }o--|| User : "creado por"
     DiscountCode }o--|| User : "autorizado por"
     DiscountCode ||--o{ Quotation : "aplicado en"
-    
+
     %% Carrito
     Cart }o--|| User : "pertenece a"
     Cart ||--o{ CartItem : "contiene"
-    
+
     CartItem }o--|| Product : "incluye"
-    
+
     %% Notificaciones
     Notification }o--|| User : "enviada a"
     VerificationCode }o--|| User : "pertenece a"
-    
+
     %% Auditoría
     AuditLog }o--o| User : "generada por"
 ```
@@ -698,12 +698,14 @@ erDiagram
 ### **Patrones de Relaciones**
 
 #### **1. Relaciones 1:1**
+
 - User ↔ Profile
-- User ↔ Advisor  
+- User ↔ Advisor
 - User ↔ Cart
 - Order ↔ Payment
 
 #### **2. Relaciones 1:N (Uno a Muchos)**
+
 - User → Address, Order, Quotation, Project, Review, Notification, AuditLog, VerificationCode
 - Category → Product
 - Membership → MembershipHistory, AccountReceivable, Quotation
@@ -713,18 +715,22 @@ erDiagram
 - Project → ProjectMilestone, Meeting, Document
 
 #### **3. Relaciones N:N (Muchos a Muchos)**
+
 - User ↔ Product (a través de Review, CartItem, OrderItem, QuotationItem)
 - Advisor ↔ Quotation (a través de AdvisorQuotation)
 
 #### **4. Relaciones de Cascada (Cascade Delete)**
+
 - Profile, Address, OrderItem, PaymentProof, ProjectMilestone, Meeting, Document, Cart, CartItem, QuotationItem, QuotationStatusHistory, QuotationPin, OrderStatusHistory, InvoiceLine
 
 #### **5. Restricciones Únicas**
+
 - QuotationItem: `@@unique([userId, productId])`
 - Review: `@@unique([userId, productId])`
 - AdvisorQuotation: `@@unique([advisorId, quotationId])`
 
 #### **6. Índices de Optimización**
+
 - AuditLog: `@@index([userId, timestamp])`, `@@index([entityType, entityId])`, `@@index([timestamp])`
 - VerificationCode: `@@index([code, used])`
 

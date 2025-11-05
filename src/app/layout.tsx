@@ -30,12 +30,7 @@ export default function RootLayout({
         suppressHydrationWarning={true}
       >
         {children}
-        <Toaster 
-          position="top-right"
-          expand={true}
-          richColors
-          closeButton
-        />
+        <Toaster position="top-right" expand={true} richColors closeButton />
       </body>
     </html>
   );

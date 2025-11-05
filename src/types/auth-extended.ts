@@ -1,4 +1,4 @@
-import { UserRole, UserType, DocumentType, TaxRegime, CompanyTaxRegime } from '@prisma/client';
+import { UserRole, UserType, DocumentType, TaxRegime, CompanyTaxRegime } from "@prisma/client";
 
 // Re-exportar tipos de Prisma para uso en middleware
 export { UserRole, UserType, DocumentType, TaxRegime, CompanyTaxRegime };
@@ -53,7 +53,7 @@ export interface ExtendedAdvisor {
   id: string;
   userId: string;
   customId: string;
-  advisorType: 'INTERNAL' | 'EXTERNAL';
+  advisorType: "INTERNAL" | "EXTERNAL";
   specialization: string[];
   region?: string;
   territory: string[];
@@ -128,74 +128,74 @@ export interface RolePermissions {
 
 export const ROLE_PERMISSIONS: RolePermissions = {
   USST: [
-    { resource: 'quotations', actions: ['create', 'read', 'update'] },
-    { resource: 'profile', actions: ['read', 'update'] },
-    { resource: 'payments', actions: ['read', 'create'] },
-    { resource: 'projects', actions: ['read'] }
+    { resource: "quotations", actions: ["create", "read", "update"] },
+    { resource: "profile", actions: ["read", "update"] },
+    { resource: "payments", actions: ["read", "create"] },
+    { resource: "projects", actions: ["read"] },
   ],
   USPR: [
-    { resource: 'quotations', actions: ['create', 'read', 'update'] },
-    { resource: 'profile', actions: ['read', 'update'] },
-    { resource: 'payments', actions: ['read', 'create'] },
-    { resource: 'projects', actions: ['read'] },
-    { resource: 'analytics', actions: ['read'] }
+    { resource: "quotations", actions: ["create", "read", "update"] },
+    { resource: "profile", actions: ["read", "update"] },
+    { resource: "payments", actions: ["read", "create"] },
+    { resource: "projects", actions: ["read"] },
+    { resource: "analytics", actions: ["read"] },
   ],
   USPL: [
-    { resource: 'quotations', actions: ['create', 'read', 'update'] },
-    { resource: 'profile', actions: ['read', 'update'] },
-    { resource: 'payments', actions: ['read', 'create'] },
-    { resource: 'projects', actions: ['read'] },
-    { resource: 'analytics', actions: ['read'] },
-    { resource: 'reports', actions: ['read'] }
+    { resource: "quotations", actions: ["create", "read", "update"] },
+    { resource: "profile", actions: ["read", "update"] },
+    { resource: "payments", actions: ["read", "create"] },
+    { resource: "projects", actions: ["read"] },
+    { resource: "analytics", actions: ["read"] },
+    { resource: "reports", actions: ["read"] },
   ],
   ASIN: [
-    { resource: 'quotations', actions: ['create', 'read', 'update', 'assign'] },
-    { resource: 'clients', actions: ['read', 'update'] },
-    { resource: 'analytics', actions: ['read'] },
-    { resource: 'reports', actions: ['read'] },
-    { resource: 'profile', actions: ['read', 'update'] }
+    { resource: "quotations", actions: ["create", "read", "update", "assign"] },
+    { resource: "clients", actions: ["read", "update"] },
+    { resource: "analytics", actions: ["read"] },
+    { resource: "reports", actions: ["read"] },
+    { resource: "profile", actions: ["read", "update"] },
   ],
   ASEX: [
-    { resource: 'quotations', actions: ['create', 'read', 'update', 'assign'] },
-    { resource: 'clients', actions: ['read', 'update'] },
-    { resource: 'analytics', actions: ['read'] },
-    { resource: 'reports', actions: ['read'] },
-    { resource: 'profile', actions: ['read', 'update'] }
+    { resource: "quotations", actions: ["create", "read", "update", "assign"] },
+    { resource: "clients", actions: ["read", "update"] },
+    { resource: "analytics", actions: ["read"] },
+    { resource: "reports", actions: ["read"] },
+    { resource: "profile", actions: ["read", "update"] },
   ],
   ADM1: [
-    { resource: '*', actions: ['*'] } // Acceso completo
+    { resource: "*", actions: ["*"] }, // Acceso completo
   ],
   ADM2: [
-    { resource: 'users', actions: ['read', 'update'] },
-    { resource: 'quotations', actions: ['create', 'read', 'update', 'delete', 'authorize'] },
-    { resource: 'projects', actions: ['create', 'read', 'update', 'delete'] },
-    { resource: 'payments', actions: ['read', 'update', 'verify'] },
-    { resource: 'analytics', actions: ['read'] },
-    { resource: 'reports', actions: ['read', 'create'] },
-    { resource: 'discount-codes', actions: ['create', 'read', 'update', 'delete'] }
+    { resource: "users", actions: ["read", "update"] },
+    { resource: "quotations", actions: ["create", "read", "update", "delete", "authorize"] },
+    { resource: "projects", actions: ["create", "read", "update", "delete"] },
+    { resource: "payments", actions: ["read", "update", "verify"] },
+    { resource: "analytics", actions: ["read"] },
+    { resource: "reports", actions: ["read", "create"] },
+    { resource: "discount-codes", actions: ["create", "read", "update", "delete"] },
   ],
   CEO1: [
-    { resource: '*', actions: ['*'] } // Acceso completo
+    { resource: "*", actions: ["*"] }, // Acceso completo
   ],
   CEO2: [
-    { resource: 'financial', actions: ['*'] },
-    { resource: 'payments', actions: ['*'] },
-    { resource: 'invoices', actions: ['*'] },
-    { resource: 'discount-codes', actions: ['*'] },
-    { resource: 'analytics', actions: ['*'] },
-    { resource: 'reports', actions: ['*'] }
+    { resource: "financial", actions: ["*"] },
+    { resource: "payments", actions: ["*"] },
+    { resource: "invoices", actions: ["*"] },
+    { resource: "discount-codes", actions: ["*"] },
+    { resource: "analytics", actions: ["*"] },
+    { resource: "reports", actions: ["*"] },
   ],
   CEO3: [
-    { resource: 'commercial', actions: ['*'] },
-    { resource: 'quotations', actions: ['*'] },
-    { resource: 'clients', actions: ['*'] },
-    { resource: 'advisors', actions: ['*'] },
-    { resource: 'analytics', actions: ['*'] },
-    { resource: 'reports', actions: ['*'] }
+    { resource: "commercial", actions: ["*"] },
+    { resource: "quotations", actions: ["*"] },
+    { resource: "clients", actions: ["*"] },
+    { resource: "advisors", actions: ["*"] },
+    { resource: "analytics", actions: ["*"] },
+    { resource: "reports", actions: ["*"] },
   ],
   CEOM: [
-    { resource: '*', actions: ['*'] } // Acceso completo
-  ]
+    { resource: "*", actions: ["*"] }, // Acceso completo
+  ],
 };
 
 // Utilidades de autorización
@@ -204,18 +204,18 @@ export const hasPermission = (userRole: UserRole, resource: string, action: stri
   if (!permissions) return false;
 
   // Verificar acceso completo
-  const fullAccess = permissions.find(p => p.resource === '*' && p.actions.includes('*'));
+  const fullAccess = permissions.find((p) => p.resource === "*" && p.actions.includes("*"));
   if (fullAccess) return true;
 
   // Verificar acceso específico
-  const resourcePermission = permissions.find(p => p.resource === resource);
+  const resourcePermission = permissions.find((p) => p.resource === resource);
   if (!resourcePermission) return false;
 
-  return resourcePermission.actions.includes('*') || resourcePermission.actions.includes(action);
+  return resourcePermission.actions.includes("*") || resourcePermission.actions.includes(action);
 };
 
 export const canAccessResource = (userRole: UserRole, resource: string): boolean => {
-  return hasPermission(userRole, resource, 'read') || hasPermission(userRole, '*', '*');
+  return hasPermission(userRole, resource, "read") || hasPermission(userRole, "*", "*");
 };
 
 export const canPerformAction = (userRole: UserRole, resource: string, action: string): boolean => {

@@ -1,11 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { withAuth } from '@/middleware/auth';
-import { membershipService } from '@/services/membershipService';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { withAuth } from "@/middleware/auth";
+import { membershipService } from "@/services/membershipService";
 
 // Esquemas de validación
 const userIdParamsSchema = z.object({
-  id: z.string().min(1)
+  id: z.string().min(1),
 });
 
 /**
@@ -59,53 +59,61 @@ const userIdParamsSchema = z.object({
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // Autenticación
     const authResult = await withAuth(request, {
-      requiredRoles: ['ADM1', 'ADM2', 'CEO1', 'CEO2', 'CEO3', 'CEOM', 'USST', 'USPR', 'USPL', 'ASIN', 'ASEX']
+      requiredRoles: [
+        "ADM1",
+        "ADM2",
+        "CEO1",
+        "CEO2",
+        "CEO3",
+        "CEOM",
+        "USST",
+        "USPR",
+        "USPL",
+        "ASIN",
+        "ASEX",
+      ],
     });
-    
+
     if (!authResult.success) {
       return authResult.response!;
     }
-    
+
     // Obtener parámetros
     const resolvedParams = await params;
-    
+
     // Validación de parámetros
     const paramsValidation = userIdParamsSchema.safeParse(resolvedParams);
     if (!paramsValidation.success) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Parámetros inválidos',
-          details: paramsValidation.error.issues
+          error: "Parámetros inválidos",
+          details: paramsValidation.error.issues,
         },
         { status: 400 }
       );
     }
 
     const { id } = paramsValidation.data;
-    
+
     // Obtener historial real de membresías usando el servicio
     const membershipHistory = await membershipService.getUserMembershipHistory(id);
 
     return NextResponse.json({
       success: true,
-      data: membershipHistory
+      data: membershipHistory,
     });
-
   } catch (error) {
-    console.error('Error en GET /api/users/[id]/membership-history:', error);
+    console.error("Error en GET /api/users/[id]/membership-history:", error);
     return NextResponse.json(
-      { 
-        success: false, 
-        error: 'Error interno del servidor',
-        details: error instanceof Error ? error.message : 'Unknown error'
+      {
+        success: false,
+        error: "Error interno del servidor",
+        details: error instanceof Error ? error.message : "Unknown error",
       },
       { status: 500 }
     );

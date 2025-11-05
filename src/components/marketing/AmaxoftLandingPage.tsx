@@ -3,13 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import {
-  Headphones,
-  Users,
-  MessageCircle,
-  GraduationCap,
-  Laptop,
-} from "lucide-react";
+import { Headphones, Users, MessageCircle, GraduationCap, Laptop } from "lucide-react";
 import Header from "./Header";
 import AdvertisementCarousel from "./AdvertisementCarousel";
 import ProductsSection from "./ProductsSection";
@@ -31,32 +25,33 @@ export interface AmaxoftLandingPageProps {
   onLoginClick?: () => void;
 }
 
-const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({
-  onLoginClick,
-}) => {
+const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick }) => {
   const [activeSection, setActiveSection] = useState<string>("inicio");
-  const [selectedServiceCategory, setSelectedServiceCategory] = useState<ServiceCategory | null>(null);
-  const { isOpen, openServicesModal, closeModal, selectedMembership, resetQuotation } = useQuotationStore();
+  const [selectedServiceCategory, setSelectedServiceCategory] = useState<ServiceCategory | null>(
+    null
+  );
+  const { isOpen, openServicesModal, closeModal, selectedMembership, resetQuotation } =
+    useQuotationStore();
 
   // Asegurar que el modal esté cerrado al cargar la página
   useEffect(() => {
     // Forzar cierre inmediato del modal al cargar
     const state = useQuotationStore.getState();
-    
+
     // Si está abierto sin razón válida, cerrarlo inmediatamente
     if (state.isOpen && !state.selectedMembership && state.selectedServices.length === 0) {
       resetQuotation();
     }
-    
+
     // Limpiar localStorage si tiene isOpen: true
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       try {
-        const stored = localStorage.getItem('quotation-store');
+        const stored = localStorage.getItem("quotation-store");
         if (stored) {
           const parsed = JSON.parse(stored);
           if (parsed.state?.isOpen === true) {
             parsed.state.isOpen = false;
-            localStorage.setItem('quotation-store', JSON.stringify(parsed));
+            localStorage.setItem("quotation-store", JSON.stringify(parsed));
           }
         }
       } catch (e) {
@@ -84,26 +79,26 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({
       // Detectar la sección activa basada en la posición del scroll
       // Recorrer de atrás hacia adelante para priorizar la sección más cercana al viewport
       let foundSection = "inicio"; // Default
-      
+
       for (const section of sections) {
         if (section.element) {
           const rect = section.element.getBoundingClientRect();
           const elementTop = rect.top + window.scrollY;
           const elementBottom = elementTop + rect.height;
-          
+
           // Si el scroll está dentro de esta sección
           if (scrollPosition >= elementTop && scrollPosition < elementBottom) {
             foundSection = section.id;
             break;
           }
-          
+
           // Si el elemento está cerca del tope de la pantalla (en viewport)
           if (rect.top <= 200 && rect.bottom >= 0) {
             foundSection = section.id;
           }
         }
       }
-      
+
       setActiveSection(foundSection);
     };
 
@@ -126,10 +121,10 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({
       if (element) {
         const elementPosition = element.getBoundingClientRect().top;
         const offsetPosition = elementPosition + window.pageYOffset - 120; // Offset para mostrar el título completo
-        
+
         window.scrollTo({
           top: offsetPosition,
-          behavior: "smooth"
+          behavior: "smooth",
         });
       }
     } else {
@@ -137,10 +132,10 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({
       if (element) {
         const elementPosition = element.getBoundingClientRect().top;
         const offsetPosition = elementPosition + window.pageYOffset - 100; // Offset general
-        
+
         window.scrollTo({
           top: offsetPosition,
-          behavior: "smooth"
+          behavior: "smooth",
         });
       }
     }
@@ -168,21 +163,19 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({
   };
 
   const handleGoToMembershipFromModal = () => {
-    handleNavigate('membresia');
+    handleNavigate("membresia");
   };
-
 
   return (
     <div className="min-h-screen amaxoft-clean">
-      <Header 
-        onLoginClick={handleLoginClick} 
+      <Header
+        onLoginClick={handleLoginClick}
         onNavigate={scrollToSection}
         activeSection={activeSection}
       />
 
       <main className="pt-20 md:pt-24 lg:pt-28">
         <AdvertisementCarousel />
-
 
         {/* Sección Nosotros - Conoce a AMAXOFT */}
         <section id="nosotros" className="py-12 bg-slate-50 relative overflow-hidden">
@@ -213,19 +206,19 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({
 
             {/* Grid de 4 tarjetas */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 lg:gap-20 max-w-[1500px] mx-auto pt-8 items-stretch">
-              <AboutUsCard 
+              <AboutUsCard
                 image="/optimized/ImageVision_md.webp"
                 title="Visión"
                 content="Ser una empresa líder en soluciones de software integrales que faciliten la gestión empresarial en diversas industrias, con un enfoque en la innovación, eficiencia y satisfacción del cliente."
                 delay={0.1}
               />
-              <AboutUsCard 
+              <AboutUsCard
                 image="/optimized/ImageMision_md.webp"
                 title="Misión"
                 content="Desarrollar y ofrecer sistemas de gestión empresarial que optimicen los procesos administrativos y operativos de nuestros clientes, con un equipo comprometido y tecnologías de vanguardia."
                 delay={0.2}
               />
-              <AboutUsCard 
+              <AboutUsCard
                 image="/optimized/ImageObjetivos_md.webp"
                 title="Objetivos"
                 content="Unificar y optimizar los procesos empresariales mediante una plataforma integral que acompañe al cliente en todo su ciclo comercial. Automatizamos operaciones clave, integramos las áreas de soporte, desarrollo, administración y proyectos, y garantizamos transparencia total en cada gestión."
@@ -276,8 +269,7 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({
                 Servicios y Soluciones Empresariales
               </h2>
               <p className="text-base md:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
-                Transformamos tu negocio con tecnología de vanguardia y soporte
-                especializado
+                Transformamos tu negocio con tecnología de vanguardia y soporte especializado
               </p>
             </motion.div>
 
@@ -293,8 +285,7 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({
                     </div>
                   ),
                   title: "Servicios / Soporte",
-                  description:
-                    "Consultas de soporte y asistencia continua para tu sistema",
+                  description: "Consultas de soporte y asistencia continua para tu sistema",
                   color: "#166099",
                   bgGradient: "from-blue-500/10 to-blue-600/5",
                 },
@@ -306,8 +297,7 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({
                     </div>
                   ),
                   title: "Servicios / Profesionales",
-                  description:
-                    "Asesoría empresarial, contable, tributaria y marketing",
+                  description: "Asesoría empresarial, contable, tributaria y marketing",
                   color: "#cc131c",
                   bgGradient: "from-red-500/10 to-red-600/5",
                 },
@@ -319,8 +309,7 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({
                     </div>
                   ),
                   title: "Capacitaciones",
-                  description:
-                    "Capacitación certificada en sistemas AMAXOFT y metodologías PMP",
+                  description: "Capacitación certificada en sistemas AMAXOFT y metodologías PMP",
                   color: "#3698d0",
                   bgGradient: "from-cyan-500/10 to-cyan-600/5",
                 },
@@ -359,13 +348,9 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({
                       {service.icon}
                     </div>
                   </div>
-                  <h3 className="text-xl font-bold text-slate-800 mb-3">
-                    {service.title}
-                  </h3>
-                  <p className="text-slate-600 leading-relaxed text-sm">
-                    {service.description}
-                  </p>
-                  
+                  <h3 className="text-xl font-bold text-slate-800 mb-3">{service.title}</h3>
+                  <p className="text-slate-600 leading-relaxed text-sm">{service.description}</p>
+
                   {/* Botón de call-to-action */}
                   <button
                     onClick={() => handleServiceClick(service.title)}
@@ -396,12 +381,10 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({
       {/* Solo renderizar si isOpen es true Y hay una razón válida (membresía o servicios seleccionados) */}
       {(() => {
         const state = useQuotationStore.getState();
-        const hasValidReason = state.selectedMembership !== null || state.selectedServices.length > 0;
+        const hasValidReason =
+          state.selectedMembership !== null || state.selectedServices.length > 0;
         return state.isOpen && hasValidReason ? (
-          <MembershipModal
-            selectedPlan={state.selectedMembership}
-            onClose={closeModal}
-          />
+          <MembershipModal selectedPlan={state.selectedMembership} onClose={closeModal} />
         ) : null;
       })()}
     </div>

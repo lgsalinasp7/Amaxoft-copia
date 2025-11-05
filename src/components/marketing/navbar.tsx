@@ -1,34 +1,33 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import Link from 'next/link'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, ShoppingCart, User } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { NAV_LINKS } from '@/constants'
-import Image from 'next/image'
+import { useState } from "react";
+import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
+import { Menu, X, ShoppingCart, User } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { NAV_LINKS } from "@/constants";
+import Image from "next/image";
 
 export function Navbar() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const toggleMenu = () => setIsMenuOpen(!isMenuOpen)
+  const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-200">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          
           {/* Logo */}
           <Link href="/" className="flex items-center">
-                         <Image
-               src="/amasoftLogoRec.svg"
-               alt="AMAXOFT IT SOLUTIONS"
-               width={100}
-               height={32}
-               className="drop-shadow-sm"
-               style={{ height: 'auto' }}
-               priority
-             />
+            <Image
+              src="/amasoftLogoRec.svg"
+              alt="AMAXOFT IT SOLUTIONS"
+              width={100}
+              height={32}
+              className="drop-shadow-sm"
+              style={{ height: "auto" }}
+              priority
+            />
           </Link>
 
           {/* Desktop Navigation */}
@@ -50,12 +49,12 @@ export function Navbar() {
               <ShoppingCart className="h-4 w-4 mr-2" />
               Carrito
             </Button>
-            
+
             <Button variant="outline" size="sm">
               <User className="h-4 w-4 mr-2" />
               Iniciar Sesión
             </Button>
-            
+
             <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
               Registrarse
             </Button>
@@ -75,7 +74,7 @@ export function Navbar() {
           {isMenuOpen && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
+              animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.3 }}
               className="md:hidden border-t border-gray-200"
@@ -91,18 +90,18 @@ export function Navbar() {
                     {link.label}
                   </Link>
                 ))}
-                
+
                 <div className="pt-4 border-t border-gray-200 space-y-3">
                   <Button variant="ghost" size="sm" className="w-full justify-start">
                     <ShoppingCart className="h-4 w-4 mr-2" />
                     Carrito
                   </Button>
-                  
+
                   <Button variant="outline" size="sm" className="w-full justify-start">
                     <User className="h-4 w-4 mr-2" />
                     Iniciar Sesión
                   </Button>
-                  
+
                   <Button size="sm" className="w-full bg-blue-600 hover:bg-blue-700">
                     Registrarse
                   </Button>
@@ -113,5 +112,5 @@ export function Navbar() {
         </AnimatePresence>
       </div>
     </nav>
-  )
+  );
 }

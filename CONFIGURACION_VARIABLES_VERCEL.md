@@ -1,10 +1,13 @@
 # 🔧 Configuración de Variables de Entorno en Vercel
 
 ## 🎯 Objetivo
+
 Configurar las variables de entorno de Neon en Vercel para que la base de datos funcione correctamente en producción.
 
 ## ✅ Variables de Neon Verificadas (Activas)
+
 Las siguientes variables están funcionando en Neon:
+
 - ✅ **Host**: `ep-shy-night-adsnwd3x-pooler.c-2.us-east-1.aws.neon.tech`
 - ✅ **Usuario**: `neondb_owner`
 - ✅ **Database**: `neondb`
@@ -103,6 +106,7 @@ vercel env add NODE_ENV production
 ### Opción C: Importar desde archivo .env
 
 1. **Crear archivo temporal** `vercel-env.txt`:
+
 ```bash
 # Obtén estos valores desde tus servicios respectivos
 DATABASE_URL="postgresql://username:password@host:port/database?sslmode=require&pgbouncer=true&connect_timeout=15"
@@ -121,17 +125,20 @@ NODE_ENV="production"
 Después de agregar las variables, **DEBES HACER UN REDEPLOY**:
 
 ### Opción 1: Desde Dashboard
+
 1. Ve a **Deployments**
 2. Click en el deployment más reciente
 3. Click en el botón de menú (3 puntos)
 4. Selecciona **Redeploy**
 
 ### Opción 2: Desde CLI
+
 ```bash
 vercel --prod
 ```
 
 ### Opción 3: Hacer un nuevo push
+
 ```bash
 git commit --allow-empty -m "chore: trigger redeploy con variables de entorno"
 git push origin main
@@ -146,6 +153,7 @@ curl https://amaxoft-admin-40r49oecp-amaxofts-projects.vercel.app/api/health
 ```
 
 **Resultado esperado**:
+
 ```json
 {
   "success": true,
@@ -163,22 +171,27 @@ curl https://amaxoft-admin-40r49oecp-amaxofts-projects.vercel.app/api/health
 ## 🚨 Problemas Comunes
 
 ### Error: "Can't reach database server"
+
 - ✅ **Solución**: Verifica que `DATABASE_URL` esté correctamente configurada
 - ✅ **Verifica**: Que tenga `?sslmode=require&pgbouncer=true&connect_timeout=15`
 
 ### Error: "NEXTAUTH_SECRET is not defined"
+
 - ✅ **Solución**: Agrega `NEXTAUTH_SECRET` y `JWT_SECRET`
 - ✅ **Genera nuevos secrets** si es necesario:
+
 ```bash
 # En tu terminal local
 openssl rand -base64 32
 ```
 
 ### Error: "Database timeout"
+
 - ✅ **Solución**: Usa la URL con pooling (la primera)
 - ✅ **Verifica**: Que tengas `connect_timeout=15` en la URL
 
 ### Variables no se aplican
+
 - ✅ **Solución**: Hacer un redeploy completo
 - ⚠️ **Nota**: Las variables solo se aplican en nuevos deployments
 
@@ -198,6 +211,7 @@ openssl rand -base64 32
 ## 🎯 Próximo Paso
 
 **Después de configurar las variables**:
+
 1. ✅ Guardar todas las variables en Vercel
 2. ✅ Hacer un redeploy
 3. ✅ Probar el endpoint `/api/health`
@@ -207,6 +221,6 @@ openssl rand -base64 32
 ---
 
 **¿Necesitas ayuda adicional?**
+
 - Si tienes problemas, revisa los logs del deployment en Vercel
 - Puedes ver los logs en: `https://vercel.com/amaxofts-projects/amaxoft-admin`
-
