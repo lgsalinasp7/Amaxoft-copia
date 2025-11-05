@@ -1,0 +1,372 @@
+---
+description: Guía para manejo de errores estandarizado en toda la aplicación
+globs: *.ts,*.tsx
+---
+
+# Manejo de Errores Estandarizado
+
+## Principios Fundamentales
+
+### Sistema de Errores en Dos Capas
+
+1. **Backend (API)**: Usa `handleApiError` para todos los errores
+2. **Frontend**: Usa `useErrorHandler` hook para mostrar errores según severidad
+
+### Estructura de Respuesta Estandarizada
+
+Todas las respuestas de error deben seguir este formato:
+
+```typescript
+{
+  success: false,
+  error: "Mensaje descriptivo con contexto",
+  errorCode: "ERROR_CODE_PERSONALIZADO",
+  statusCode: 400, // Código HTTP
+  details?: {...} // Opcional, solo en desarrollo o errores de validación
+}
+```
+
+## Implementación en Backend (API Routes)
+
+### 1. Siempre Usar `handleApiError`
+
+**✅ CORRECTO:**
+```typescript
+import { handleApiError } from '@/lib/error-handler';
+import { createError, ErrorCode } from '@/lib/errors';
+
+export async function POST(request: NextRequest) {
+  try {
+    // Lógica del endpoint
+    if (!resource) {
+      throw createError.notFound('Recurso', ErrorCode.RESOURCE_NOT_FOUND);
+    }
+    
+    return NextResponse.json({ success: true, data: result });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+```
+
+**❌ INCORRECTO:**
+```typescript
+// NO hacer esto
+catch (error) {
+  return NextResponse.json(
+    { success: false, error: 'Error interno' },
+    { status: 500 }
+  );
+}
+
+// NO hacer esto
+catch (error) {
+  if (error instanceof z.ZodError) {
+    return NextResponse.json(...);
+  }
+  return NextResponse.json(...);
+}
+```
+
+### 2. Usar Clases de Error Personalizadas
+
+Para errores específicos, usar las clases de error:
+
+```typescript
+import { createError, ErrorCode } from '@/lib/errors';
+
+// Validación
+throw createError.validation('El campo email es requerido');
+
+// No autorizado
+throw createError.unauthorized('Credenciales inválidas', ErrorCode.INVALID_CREDENTIALS);
+
+// No encontrado
+throw createError.notFound('Producto', ErrorCode.PRODUCT_NOT_FOUND);
+
+// Conflicto
+throw createError.conflict('El SKU ya existe', ErrorCode.SKU_EXISTS);
+
+// Error interno
+throw createError.internal('Error al procesar la solicitud');
+```
+
+### 3. Manejo de Errores de Prisma
+
+Los errores de Prisma se manejan automáticamente por `handleApiError`:
+
+- **P2002** (Unique constraint) → `ConflictError` con mensaje descriptivo
+- **P2025** (Not found) → `NotFoundError`
+- **P2003** (Foreign key) → `ValidationError`
+
+### 4. Manejo de Errores de Zod
+
+Los errores de Zod se convierten automáticamente a `ValidationError` con mensajes descriptivos.
+
+## Implementación en Frontend
+
+### 1. Usar Hook `useErrorHandler`
+
+**✅ CORRECTO:**
+```typescript
+import { useErrorHandler } from '@/hooks/useErrorHandler';
+
+function MyComponent() {
+  const { showError, ErrorModalComponent } = useErrorHandler();
+  
+  const handleSubmit = async () => {
+    try {
+      const result = await api.create(data);
+      // éxito
+    } catch (error) {
+      showError(error); // Manejo automático según severidad
+    }
+  };
+  
+  return (
+    <>
+      {/* Tu componente */}
+      {ErrorModalComponent}
+    </>
+  );
+}
+```
+
+### 2. Visualización Automática
+
+El hook determina automáticamente cómo mostrar el error:
+
+- **Toast (Sonner)**: Errores simples (400, 401, 404)
+- **Modal (ErrorModal)**: Errores críticos (500, errores de sistema)
+
+### 3. Forzar Tipo de Visualización
+
+Si necesitas forzar un tipo específico:
+
+```typescript
+// Forzar toast
+showSimpleError(error);
+
+// Forzar modal
+showCriticalError(error);
+
+// Con opciones personalizadas
+showError(error, {
+  forceModal: true,
+  customTitle: 'Error Personalizado',
+  onRetry: () => handleRetry(),
+});
+```
+
+### 4. Integración con React Hook Form
+
+Los errores de validación de Zod se muestran automáticamente en los campos usando `FormMessage`:
+
+```typescript
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Form, FormField, FormMessage } from '@/components/ui/form';
+
+const form = useForm({
+  resolver: zodResolver(schema),
+});
+
+// Los errores se muestran automáticamente en FormMessage
+<FormField
+  control={form.control}
+  name="email"
+  render={({ field }) => (
+    <FormItem>
+      <FormControl>
+        <Input {...field} />
+      </FormControl>
+      <FormMessage /> {/* Muestra errores de validación */}
+    </FormItem>
+  )}
+/>
+```
+
+## Códigos de Error Disponibles
+
+### Validación (400)
+- `VALIDATION_ERROR`
+- `INVALID_INPUT`
+- `MISSING_REQUIRED_FIELD`
+- `INVALID_FORMAT`
+
+### Autenticación (401)
+- `UNAUTHORIZED`
+- `INVALID_CREDENTIALS`
+- `TOKEN_EXPIRED`
+- `SESSION_EXPIRED`
+
+### Autorización (403)
+- `FORBIDDEN`
+- `INSUFFICIENT_PERMISSIONS`
+- `ROLE_NOT_ALLOWED`
+
+### No Encontrado (404)
+- `NOT_FOUND`
+- `RESOURCE_NOT_FOUND`
+- `USER_NOT_FOUND`
+- `PRODUCT_NOT_FOUND`
+- `QUOTATION_NOT_FOUND`
+
+### Conflictos (409)
+- `DUPLICATE_ENTRY`
+- `EMAIL_EXISTS`
+- `SKU_EXISTS`
+
+### Servidor (500)
+- `INTERNAL_ERROR`
+- `DATABASE_ERROR`
+- `EXTERNAL_SERVICE_ERROR`
+- `EMAIL_SERVICE_ERROR`
+
+## Mensajes de Error
+
+### Principio: Mensajes Descriptivos con Contexto
+
+**✅ CORRECTO:**
+```typescript
+"Error al guardar el producto: SKU duplicado"
+"El email ya está registrado"
+"Credenciales inválidas"
+```
+
+**❌ INCORRECTO:**
+```typescript
+"Error"
+"Algo salió mal"
+"Error 500"
+```
+
+### Formato de Mensajes
+
+- Incluir contexto: "Error al [acción]: [razón]"
+- Ser específico: "SKU duplicado" no "Error de validación"
+- Usar español para usuarios finales
+- Incluir información útil cuando sea relevante
+
+## Checklist para Nuevos Endpoints
+
+- [ ] Importar `handleApiError` desde `@/lib/error-handler`
+- [ ] Importar `createError` y `ErrorCode` desde `@/lib/errors` si se usan errores personalizados
+- [ ] Envolver toda la lógica en `try-catch`
+- [ ] Usar `return handleApiError(error)` en el catch
+- [ ] Lanzar errores personalizados con `createError` cuando sea necesario
+- [ ] Asegurar que los mensajes de error sean descriptivos
+
+## Ejemplos Completos
+
+### Endpoint con Validación
+
+```typescript
+import { NextRequest, NextResponse } from 'next/server';
+import { handleApiError } from '@/lib/error-handler';
+import { createError, ErrorCode } from '@/lib/errors';
+import { validateBody } from '@/middleware/validation';
+import { z } from 'zod';
+
+const schema = z.object({
+  email: z.string().email(),
+  name: z.string().min(1),
+});
+
+export async function POST(request: NextRequest) {
+  try {
+    const bodyResult = await validateBody(request, schema);
+    if (!bodyResult.success) {
+      return bodyResult.response!;
+    }
+
+    const { email, name } = bodyResult.data!;
+
+    // Verificar si email existe
+    const exists = await prisma.user.findUnique({ where: { email } });
+    if (exists) {
+      throw createError.conflict('El email ya está registrado', ErrorCode.EMAIL_EXISTS);
+    }
+
+    const user = await prisma.user.create({ data: { email, name } });
+
+    return NextResponse.json({ success: true, data: user }, { status: 201 });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+```
+
+### Componente Frontend con Manejo de Errores
+
+```typescript
+'use client';
+
+import { useErrorHandler } from '@/hooks/useErrorHandler';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Form, FormField, FormMessage } from '@/components/ui/form';
+import { Button } from '@/components/ui/button';
+import { httpService } from '@/lib/http';
+
+const schema = z.object({
+  email: z.string().email('Email inválido'),
+  name: z.string().min(1, 'El nombre es requerido'),
+});
+
+export function CreateUserForm() {
+  const { showError, ErrorModalComponent } = useErrorHandler();
+  const form = useForm({
+    resolver: zodResolver(schema),
+  });
+
+  const onSubmit = async (data: z.infer<typeof schema>) => {
+    try {
+      await httpService.post('/api/users', data);
+      // Éxito
+    } catch (error) {
+      showError(error); // Manejo automático
+    }
+  };
+
+  return (
+    <>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormControl>
+                  <Input {...field} />
+                </FormControl>
+                <FormMessage /> {/* Errores de validación */}
+              </FormItem>
+            )}
+          />
+          <Button type="submit">Crear</Button>
+        </form>
+      </Form>
+      {ErrorModalComponent} {/* Modal para errores críticos */}
+    </>
+  );
+}
+```
+
+## Reglas de Negocio
+
+1. **Nunca exponer detalles técnicos** en mensajes de error en producción
+2. **Siempre usar `handleApiError`** en endpoints, nunca crear respuestas de error manualmente
+3. **Mensajes descriptivos**: Incluir contexto y razón del error
+4. **Códigos personalizados**: Usar para mejor rastreo y debugging
+5. **Visualización diferenciada**: Toast para simples, Modal para críticos
+
+## Referencias
+
+- `src/lib/errors.ts` - Códigos y clases de error
+- `src/lib/error-handler.ts` - Handler centralizado
+- `src/lib/error-utils.ts` - Utilidades para frontend
+- `src/hooks/useErrorHandler.ts` - Hook para manejo de errores
+- `src/components/ui/ErrorModal.tsx` - Modal para errores críticos

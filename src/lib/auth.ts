@@ -19,18 +19,21 @@ export class AuthService {
     }
 
     try {
-      // Verificar si hay un usuario guardado en localStorage
+      // Verificar autenticación llamando al endpoint /api/auth/me
+      // El token se lee automáticamente desde cookies HttpOnly por el servidor
       if (typeof window !== 'undefined') {
-        const token = localStorage.getItem('accessToken');
-        const userStr = localStorage.getItem('user');
+        const response = await httpService.get('/api/auth/me', { requireAuth: true });
         
-        if (token && userStr) {
-          const user = JSON.parse(userStr);
+        if (response.success && response.data) {
+          const user = response.data;
           return {
             id: user.id,
             email: user.email,
             role: user.role as UserRole,
-            profile: undefined
+            profile: undefined,
+            hasCompletedPurchase: user.hasCompletedPurchase || false,
+            purchaseDate: user.purchaseDate,
+            membershipId: user.membershipId
           };
         }
       }
@@ -59,14 +62,8 @@ export class AuthService {
         };
       }
 
-      // Guardar token en localStorage y cookies
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('accessToken', data.data.accessToken);
-        localStorage.setItem('user', JSON.stringify(data.data.user));
-        
-        // También guardar en cookies para el middleware
-        document.cookie = `accessToken=${data.data.accessToken}; path=/; max-age=${30 * 24 * 60 * 60}; secure; samesite=strict`;
-      }
+      // El token se guarda automáticamente en cookie HttpOnly por el servidor
+      // No necesitamos guardar nada en localStorage
 
       const authUser: AuthUser = {
         id: data.data.user.id,
@@ -80,7 +77,7 @@ export class AuthService {
 
       return { 
         user: authUser, 
-        session: { access_token: data.data.accessToken } 
+        session: { access_token: 'stored-in-http-only-cookie' } 
       };
     } catch (error) {
       return { 
@@ -124,16 +121,9 @@ export class AuthService {
         };
       }
 
-      // Guardar token en localStorage y cookies
-      if (typeof window !== 'undefined') {
-        console.log('🟡 [AUTH-SERVICE] Guardando token en localStorage y cookies');
-        localStorage.setItem('accessToken', data.data.accessToken);
-        localStorage.setItem('user', JSON.stringify(data.data.user));
-        
-        // También guardar en cookies para el middleware
-        document.cookie = `accessToken=${data.data.accessToken}; path=/; max-age=${30 * 24 * 60 * 60}; secure; samesite=strict`;
-        console.log('✅ [AUTH-SERVICE] Token guardado exitosamente');
-      }
+      // El token se guarda automáticamente en cookie HttpOnly por el servidor
+      // No necesitamos guardar nada en localStorage
+      console.log('✅ [AUTH-SERVICE] Token guardado en cookie HttpOnly por el servidor');
 
       const authUser: AuthUser = {
         id: data.data.user.id,
@@ -168,16 +158,20 @@ export class AuthService {
     }
 
     try {
-      // Limpiar localStorage y cookies
+      // Llamar al endpoint de logout para limpiar la cookie HttpOnly en el servidor
       if (typeof window !== 'undefined') {
+        try {
+          await httpService.post('/api/auth/logout', {}, { requireAuth: true });
+        } catch (error) {
+          // Si falla, continuar con la limpieza local
+          console.warn('Error al llamar endpoint de logout:', error);
+        }
+        
+        // Limpiar cualquier dato local que pueda quedar
         localStorage.removeItem('accessToken');
         localStorage.removeItem('user');
-        
-        // Limpiar cookie también
-        document.cookie = 'accessToken=; path=/; max-age=0';
       }
 
-      // En una implementación real, también invalidarías el token en el servidor
       return {};
     } catch (error) {
       return { error: error instanceof Error ? error.message : 'Error desconocido' };

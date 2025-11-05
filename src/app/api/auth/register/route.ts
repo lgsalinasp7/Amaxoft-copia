@@ -318,7 +318,22 @@ export async function POST(request: NextRequest) {
       // No fallar el registro si el email falla
     }
 
-    return NextResponse.json({
+    // Configurar cookie HttpOnly con el token JWT
+    const cookieExpires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 días
+    const isProduction = process.env.NODE_ENV === 'production';
+    const cookieOptions = [
+      `accessToken=${token}`,
+      `Path=/`,
+      `Max-Age=${30 * 24 * 60 * 60}`, // 30 días en segundos
+      `HttpOnly`, // No accesible desde JavaScript
+      `SameSite=Strict`, // Protección CSRF
+      isProduction ? `Secure` : '', // Solo HTTPS en producción
+    ].filter(Boolean).join('; ');
+
+    console.log('✅ [REGISTER] Configurando cookie HttpOnly');
+
+    // Crear respuesta con cookie HttpOnly
+    const response = NextResponse.json({
       success: true,
       data: {
         user: {
@@ -333,11 +348,16 @@ export async function POST(request: NextRequest) {
           purchaseDate: newUser.purchaseDate,
           membershipId: newUser.membershipId
         },
-        accessToken: token,
-        expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+        // No enviar token en el body por seguridad (solo en cookie HttpOnly)
+        expires: cookieExpires.toISOString()
       },
       message: 'Usuario registrado exitosamente'
     }, { status: 201 });
+
+    // Establecer cookie HttpOnly
+    response.headers.set('Set-Cookie', cookieOptions);
+
+    return response;
 
   } catch (error) {
     console.error('❌ [REGISTER] Error en registro:', error);

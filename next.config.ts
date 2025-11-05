@@ -18,6 +18,40 @@ const nextConfig: NextConfig = {
   assetPrefix: '',
   // Configuraciones para mejorar la estabilidad del build
   serverExternalPackages: ['@prisma/client'],
+  // Headers de seguridad (complementarios al middleware)
+  async headers() {
+    const isProduction = process.env.NODE_ENV === 'production';
+    
+    return [
+      {
+        // Aplicar a todas las rutas
+        source: '/:path*',
+        headers: [
+          {
+            key: 'X-Frame-Options',
+            value: 'DENY',
+          },
+          {
+            key: 'X-Content-Type-Options',
+            value: 'nosniff',
+          },
+          {
+            key: 'Referrer-Policy',
+            value: 'strict-origin-when-cross-origin',
+          },
+          {
+            key: 'Permissions-Policy',
+            value: 'geolocation=(), microphone=(), camera=()',
+          },
+          // HSTS solo en producción
+          ...(isProduction ? [{
+            key: 'Strict-Transport-Security',
+            value: 'max-age=31536000; includeSubDomains',
+          }] : []),
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

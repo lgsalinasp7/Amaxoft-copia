@@ -49,11 +49,26 @@ export async function POST(request: NextRequest) {
       return rateLimitResult.response!;
     }
 
-    // Simulación de logout para desarrollo
-    return NextResponse.json({
+    // Limpiar cookie HttpOnly
+    const isProduction = process.env.NODE_ENV === 'production';
+    const cookieOptions = [
+      `accessToken=`,
+      `Path=/`,
+      `Max-Age=0`, // Expirar inmediatamente
+      `HttpOnly`,
+      `SameSite=Strict`,
+      isProduction ? `Secure` : '',
+    ].filter(Boolean).join('; ');
+
+    const response = NextResponse.json({
       success: true,
       message: 'Sesión cerrada exitosamente'
     });
+
+    // Establecer cookie vacía para limpiarla
+    response.headers.set('Set-Cookie', cookieOptions);
+
+    return response;
 
   } catch (error) {
     console.error('Error en POST /api/auth/logout:', error);

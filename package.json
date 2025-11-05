@@ -40,7 +40,8 @@
     "verify:images": "node scripts/verify-optimized-images.js",
     "analyze:images": "node scripts/analyze-unused-images.js",
     "analyze:bundle": "ANALYZE=true next build",
-    "release:prod": "powershell -ExecutionPolicy Bypass -File ./scripts/release-prod.ps1"
+    "release:prod": "powershell -ExecutionPolicy Bypass -File ./scripts/release-prod.ps1",
+    "prepare": "husky"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.1",
@@ -97,8 +98,10 @@
     "cross-env": "^7.0.3",
     "eslint": "^9",
     "eslint-config-next": "15.5.0",
+    "husky": "^9.1.7",
     "jest": "^30.0.5",
     "jest-environment-jsdom": "^30.0.5",
+    "prettier": "^3.6.2",
     "sharp": "^0.33.5",
     "tailwindcss": "^4",
     "tsx": "^4.20.4",

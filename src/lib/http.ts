@@ -18,13 +18,9 @@ class HttpService {
       'Content-Type': 'application/json',
     };
 
-    // Solo en el cliente, agregar el token de autorización
-    if (typeof window !== 'undefined') {
-      const token = localStorage.getItem('accessToken');
-      if (token) {
-        headers.Authorization = `Bearer ${token}`;
-      }
-    }
+    // El token se envía automáticamente desde cookies HttpOnly
+    // No necesitamos leerlo desde localStorage ni agregarlo manualmente
+    // El servidor lo leerá automáticamente de las cookies
 
     return headers;
   }
@@ -50,20 +46,15 @@ class HttpService {
 
     console.log('🔶 [HTTP-SERVICE] Headers:', headers);
 
-    // Si requiere autenticación pero no hay token, lanzar error
-    if (requireAuth && typeof window !== 'undefined') {
-      const token = localStorage.getItem('accessToken');
-      if (!token) {
-        console.log('❌ [HTTP-SERVICE] No hay token disponible');
-        throw new Error('No hay token de autenticación disponible');
-      }
-    }
+    // Para requireAuth, el token se envía automáticamente desde cookies HttpOnly
+    // No necesitamos verificar localStorage
 
     try {
       console.log('🔶 [HTTP-SERVICE] Ejecutando fetch...');
       const response = await fetch(url, {
         ...fetchOptions,
         headers,
+        credentials: 'include', // Incluir cookies automáticamente (incluyendo HttpOnly)
       });
 
       console.log('🔶 [HTTP-SERVICE] Fetch completado, procesando respuesta...');
@@ -74,10 +65,12 @@ class HttpService {
         ok: response.ok
       });
 
-      // Si la respuesta es 401, limpiar el token y redirigir
+      // Si la respuesta es 401, redirigir a login
+      // La cookie HttpOnly se limpiará en el servidor si es necesario
       if (response.status === 401) {
-        console.log('❌ [HTTP-SERVICE] Respuesta 401, limpiando sesión');
+        console.log('❌ [HTTP-SERVICE] Respuesta 401, sesión expirada');
         if (typeof window !== 'undefined') {
+          // Limpiar cualquier dato local residual
           localStorage.removeItem('accessToken');
           localStorage.removeItem('user');
           window.location.href = '/login';
@@ -95,14 +88,69 @@ class HttpService {
 
       if (!response.ok) {
         console.log('❌ [HTTP-SERVICE] Respuesta no OK:', data.error);
-        throw new Error(data.error || `Error ${response.status}`);
+        
+        // Si la respuesta tiene formato estandarizado de error, preservarlo
+        if (data.success === false && data.errorCode) {
+          const apiError = {
+            success: false,
+            error: data.error || `Error ${response.status}`,
+            errorCode: data.errorCode,
+            statusCode: data.statusCode || response.status,
+            details: data.details,
+          };
+          throw apiError;
+        }
+        
+        // Si no, crear error con formato estandarizado
+        throw {
+          success: false,
+          error: data.error || `Error ${response.status}`,
+          errorCode: (data.errorCode as any) || 'INTERNAL_ERROR',
+          statusCode: response.status,
+          details: data.details,
+        };
       }
 
       console.log('✅ [HTTP-SERVICE] Petición exitosa');
       return data;
     } catch (error) {
       console.error('❌ [HTTP-SERVICE] Error en petición:', error);
-      throw error;
+      
+      // Si es un error de red o parseo, formatearlo
+      if (error instanceof TypeError && error.message.includes('fetch')) {
+        throw {
+          success: false,
+          error: 'Error de conexión. Verifica tu conexión a internet.',
+          errorCode: 'EXTERNAL_SERVICE_ERROR' as any,
+          statusCode: 0,
+          details: { type: 'network_error', message: error.message },
+        };
+      }
+      
+      // Si es un error de JSON parse
+      if (error instanceof SyntaxError) {
+        throw {
+          success: false,
+          error: 'Error al procesar la respuesta del servidor',
+          errorCode: 'INTERNAL_ERROR' as any,
+          statusCode: 500,
+          details: { type: 'parse_error', message: error.message },
+        };
+      }
+      
+      // Si ya es un error formateado, re-lanzarlo
+      if (error && typeof error === 'object' && 'errorCode' in error) {
+        throw error;
+      }
+      
+      // Error genérico
+      throw {
+        success: false,
+        error: error instanceof Error ? error.message : 'Error desconocido',
+        errorCode: 'INTERNAL_ERROR' as any,
+        statusCode: 500,
+        details: { originalError: String(error) },
+      };
     }
   }
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ZodSchema, ZodError } from 'zod';
+import { handleApiError } from '@/lib/error-handler';
 
 export interface ValidationError {
   field: string;
@@ -49,12 +50,24 @@ export class ValidationMiddleware {
         };
       }
 
+      // Error de JSON inválido
+      if (error instanceof SyntaxError) {
+        return {
+          success: false,
+          errors: [{
+            field: 'body',
+            message: 'Formato JSON inválido',
+            code: 'invalid_json'
+          }]
+        };
+      }
+
       return {
         success: false,
         errors: [{
           field: 'body',
-          message: 'Invalid JSON format',
-          code: 'invalid_json'
+          message: 'Error al procesar el cuerpo de la petición',
+          code: 'parse_error'
         }]
       };
     }
@@ -154,25 +167,18 @@ export class ValidationMiddleware {
   }
 
   createValidationErrorResponse(errors: ValidationError[]): NextResponse {
-    return NextResponse.json(
-      {
-        success: false,
-        error: 'Validation failed',
-        code: 'VALIDATION_ERROR',
-        details: errors
-      },
-      { status: 400 }
-    );
+    // Usar el error handler centralizado para mantener consistencia
+    const zodError = new ZodError(errors.map(err => ({
+      code: err.code as any,
+      path: err.field.split('.'),
+      message: err.message,
+    })));
+    return handleApiError(zodError);
   }
 
   createInvalidJSONResponse(): NextResponse {
-    return NextResponse.json(
-      {
-        success: false,
-        error: 'Invalid JSON format',
-        code: 'INVALID_JSON'
-      },
-      { status: 400 }
+    return handleApiError(
+      new Error('Formato JSON inválido')
     );
   }
 }

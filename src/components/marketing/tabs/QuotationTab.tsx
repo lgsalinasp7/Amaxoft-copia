@@ -232,26 +232,19 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
       console.log('🔵 [QUOTATION-REGISTER] Generando cotización con datos:', quotationData);
 
       try {
-        // Obtener token del localStorage
-        const token = localStorage.getItem('accessToken');
-        if (!token) {
-          console.error('❌ [QUOTATION-REGISTER] Token no encontrado');
-          toast.error('Error de autenticación', {
-            description: 'No se encontró el token de acceso',
-            duration: 5000
-          });
-          return;
-        }
+        // El token se envía automáticamente desde cookies HttpOnly
+        // No necesitamos leerlo desde localStorage
 
-        console.log('🔵 [QUOTATION-REGISTER] Llamando a /api/quotations con token:', token.substring(0, 20) + '...');
+        console.log('🔵 [QUOTATION-REGISTER] Llamando a /api/quotations');
 
         // Llamar al endpoint de creación de cotización
+        // El token se envía automáticamente desde cookies HttpOnly
         const quotationResponse = await fetch('/api/quotations', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
           },
+          credentials: 'include', // Incluir cookies automáticamente
           body: JSON.stringify(quotationData)
         });
 

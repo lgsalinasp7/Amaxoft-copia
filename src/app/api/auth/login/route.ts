@@ -4,6 +4,8 @@ import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
 import { prisma } from '@/lib/prisma';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
+import { handleApiError } from '@/lib/error-handler';
+import { createError, ErrorCode } from '@/lib/errors';
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -124,10 +126,7 @@ export async function POST(request: NextRequest) {
 
     if (!user || !user.isActive) {
       console.log('❌ [LOGIN] Usuario no encontrado o inactivo');
-      return NextResponse.json(
-        { success: false, error: 'Credenciales inválidas' },
-        { status: 401 }
-      );
+      throw createError.unauthorized('Credenciales inválidas', ErrorCode.INVALID_CREDENTIALS);
     }
 
     // Verificar contraseña hasheada
@@ -136,10 +135,7 @@ export async function POST(request: NextRequest) {
       // Para usuarios sin password (migración), usar password temporal
       const isValidPassword = password === 'password123';
       if (!isValidPassword) {
-        return NextResponse.json(
-          { success: false, error: 'Credenciales inválidas' },
-          { status: 401 }
-        );
+        throw createError.unauthorized('Credenciales inválidas', ErrorCode.INVALID_CREDENTIALS);
       }
     } else {
       // Verificar con bcrypt
@@ -147,10 +143,7 @@ export async function POST(request: NextRequest) {
       console.log('✅ [LOGIN] Contraseña válida:', isValidPassword);
 
       if (!isValidPassword) {
-        return NextResponse.json(
-          { success: false, error: 'Credenciales inválidas' },
-          { status: 401 }
-        );
+        throw createError.unauthorized('Credenciales inválidas', ErrorCode.INVALID_CREDENTIALS);
       }
     }
 
@@ -192,7 +185,22 @@ export async function POST(request: NextRequest) {
     });
     console.log('✅ [LOGIN] Audit log creado');
 
-    return NextResponse.json({
+    // Configurar cookie HttpOnly con el token JWT
+    const cookieExpires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 días
+    const isProduction = process.env.NODE_ENV === 'production';
+    const cookieOptions = [
+      `accessToken=${token}`,
+      `Path=/`,
+      `Max-Age=${30 * 24 * 60 * 60}`, // 30 días en segundos
+      `HttpOnly`, // No accesible desde JavaScript
+      `SameSite=Strict`, // Protección CSRF
+      isProduction ? `Secure` : '', // Solo HTTPS en producción
+    ].filter(Boolean).join('; ');
+
+    console.log('✅ [LOGIN] Configurando cookie HttpOnly');
+
+    // Crear respuesta con cookie HttpOnly
+    const response = NextResponse.json({
       success: true,
       data: {
         user: {
@@ -208,22 +216,17 @@ export async function POST(request: NextRequest) {
           purchaseDate: user.purchaseDate,
           membershipId: user.membershipId
         },
-        accessToken: token,
-        expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+        // No enviar token en el body por seguridad (solo en cookie HttpOnly)
+        expires: cookieExpires.toISOString()
       }
     });
 
+    // Establecer cookie HttpOnly
+    response.headers.set('Set-Cookie', cookieOptions);
+
+    return response;
+
   } catch (error) {
-    console.error('Error en POST /api/auth/login:', error);
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        { success: false, error: 'Datos de entrada inválidos', details: error.issues },
-        { status: 400 }
-      );
-    }
-    return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

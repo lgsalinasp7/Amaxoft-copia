@@ -1,0 +1,16 @@
+# Pre-commit hook: Validaciones rápidas
+echo "🔍 Ejecutando validaciones pre-commit..."
+
+# Ejecutar lint (con fix automático)
+npm run lint -- --fix
+
+# Verificar formato (warning solo, no bloquea)
+npm run format:check || {
+  echo ""
+  echo "⚠️  Algunos archivos necesitan formato."
+  echo "💡 Ejecuta 'npm run format' para corregirlos automáticamente."
+  echo "💡 El commit continuará, pero considera formatear antes de push."
+  echo ""
+}
+
+echo "✅ Pre-commit validations passed"

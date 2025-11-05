@@ -1,0 +1,4 @@
+# Validación completa antes de push
+echo "🔍 Ejecutando validación completa..."
+npm run validate:prepush
+

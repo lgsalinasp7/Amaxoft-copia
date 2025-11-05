@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/middleware/auth';
 import { withRateLimit, RateLimitMiddleware } from '@/middleware/rate-limit';
+import { prisma } from '@/lib/prisma';
 
 /**
  * @swagger
@@ -90,19 +91,51 @@ export async function GET(request: NextRequest) {
       return authResult.response!;
     }
 
-    const user = authResult.context!.user;
+    const authUser = authResult.context!.user;
+
+    // Obtener datos completos del usuario desde la base de datos
+    const dbUser = await prisma.user.findUnique({
+      where: { id: authUser.id },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        customId: true,
+        currentMembershipId: true,
+        companyName: true,
+        profilePhoto: true,
+        hasCompletedPurchase: true,
+        purchaseDate: true,
+        membershipId: true,
+        isActive: true,
+        createdAt: true,
+      }
+    });
+
+    if (!dbUser) {
+      return NextResponse.json(
+        { success: false, error: 'Usuario no encontrado' },
+        { status: 404 }
+      );
+    }
 
     return NextResponse.json({
       success: true,
       data: {
-        user: {
-          id: user.id,
-          email: user.email,
-          role: user.role,
-          customId: user.customId,
-          currentMembershipId: user.currentMembershipId,
-          companyName: user.companyName
-        }
+        id: dbUser.id,
+        email: dbUser.email,
+        name: dbUser.name,
+        role: dbUser.role,
+        customId: dbUser.customId,
+        currentMembershipId: dbUser.currentMembershipId,
+        companyName: dbUser.companyName,
+        profilePhoto: dbUser.profilePhoto,
+        hasCompletedPurchase: dbUser.hasCompletedPurchase || false,
+        purchaseDate: dbUser.purchaseDate,
+        membershipId: dbUser.membershipId,
+        isActive: dbUser.isActive,
+        createdAt: dbUser.createdAt,
       }
     });
 

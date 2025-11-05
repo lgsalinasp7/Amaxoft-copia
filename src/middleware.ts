@@ -1,5 +1,38 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+/**
+ * Aplica security headers a todas las respuestas
+ */
+function applySecurityHeaders(response: NextResponse): NextResponse {
+  const isProduction = process.env.NODE_ENV === 'production';
+
+  // Content Security Policy (CSP) - Moderado para desarrollo
+  // Para producción, aumentar restricciones
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval'", // unsafe-inline/eval solo para desarrollo
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: https:",
+    "font-src 'self' data:",
+    "connect-src 'self'",
+    "frame-ancestors 'none'",
+  ].join('; ');
+
+  // Aplicar headers de seguridad
+  response.headers.set('Content-Security-Policy', csp);
+  response.headers.set('X-Frame-Options', 'DENY');
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.headers.set('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+
+  // HSTS solo en producción (HTTPS)
+  if (isProduction) {
+    response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+
+  return response;
+}
+
 // Rutas públicas que no requieren autenticación
 const publicPaths = [
   '/',
@@ -34,7 +67,8 @@ export async function middleware(request: NextRequest) {
 
   if (isPublicPath) {
     console.log(`✅ RUTA PÚBLICA: ${pathname}`);
-    return NextResponse.next();
+    const response = NextResponse.next();
+    return applySecurityHeaders(response);
   }
 
   // Verificar si la ruta requiere autenticación
@@ -44,7 +78,8 @@ export async function middleware(request: NextRequest) {
 
   if (!isProtectedPath) {
     // Si no es pública ni protegida, permitir acceso
-    return NextResponse.next();
+    const response = NextResponse.next();
+    return applySecurityHeaders(response);
   }
 
   // Obtener token del header Authorization o de las cookies
@@ -67,14 +102,16 @@ export async function middleware(request: NextRequest) {
     if (pathname.startsWith('/dashboard')) {
       const loginUrl = new URL('/login', request.url);
       loginUrl.searchParams.set('redirect', pathname);
-      return NextResponse.redirect(loginUrl);
+      const response = NextResponse.redirect(loginUrl);
+      return applySecurityHeaders(response);
     }
     
     // Si es una ruta de API, retornar 401
-    return NextResponse.json(
+    const response = NextResponse.json(
       { success: false, error: 'No autorizado' },
       { status: 401 }
     );
+    return applySecurityHeaders(response);
   }
 
   try {
@@ -126,7 +163,8 @@ export async function middleware(request: NextRequest) {
         const landingUrl = new URL('/', request.url);
         landingUrl.searchParams.set('message', 'complete-purchase');
         landingUrl.searchParams.set('user', payload.email);
-        return NextResponse.redirect(landingUrl);
+        const response = NextResponse.redirect(landingUrl);
+        return applySecurityHeaders(response);
       }
 
       console.log(`✅ ACCESO PERMITIDO: Usuario con compra completada accediendo al dashboard`);
@@ -139,11 +177,12 @@ export async function middleware(request: NextRequest) {
     requestHeaders.set('x-user-role', payload.role);
     requestHeaders.set('x-user-has-purchase', hasCompletedPurchase ? 'true' : 'false');
 
-    return NextResponse.next({
+    const response = NextResponse.next({
       request: {
         headers: requestHeaders,
       },
     });
+    return applySecurityHeaders(response);
   } catch (error) {
     console.log(`❌ TOKEN INVÁLIDO: ${pathname}`);
     console.log(`❌ [MIDDLEWARE] Error JWT:`, error instanceof Error ? error.message : 'Error desconocido');
@@ -152,14 +191,16 @@ export async function middleware(request: NextRequest) {
     if (pathname.startsWith('/dashboard')) {
       const loginUrl = new URL('/login', request.url);
       loginUrl.searchParams.set('redirect', pathname);
-      return NextResponse.redirect(loginUrl);
+      const response = NextResponse.redirect(loginUrl);
+      return applySecurityHeaders(response);
     }
     
     // Si es una ruta de API, retornar 401
-    return NextResponse.json(
+    const response = NextResponse.json(
       { success: false, error: 'Token inválido o expirado' },
       { status: 401 }
     );
+    return applySecurityHeaders(response);
   }
 }
 

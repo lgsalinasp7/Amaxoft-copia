@@ -124,51 +124,51 @@ model Category {
 }
 
 model Product {
-  id             String          @id @default(cuid())
-  name           String                                // Nombre del producto (ej: "Gestión Empresarial ADM")
-  sku            String          @unique               // Código único del producto (SKU)
-  categoryId     String                                // ID de la categoría a la que pertenece
-  
+  id         String @id @default(cuid())
+  name       String // Nombre del producto (ej: "Gestión Empresarial ADM")
+  sku        String @unique // Código único del producto (SKU)
+  categoryId String // ID de la categoría a la que pertenece
+
   // === CAMPOS LEGACY (Mantener compatibilidad con datos existentes) ===
-  price               Float?                           // LEGACY: Se reemplaza por basePrice (mantener temporalmente)
-  images              String?                          // LEGACY: Se reemplaza por imageThumbnail (mantener temporalmente)
-  
+  price  Float? // LEGACY: Se reemplaza por basePrice (mantener temporalmente)
+  images String? // LEGACY: Se reemplaza por imageThumbnail (mantener temporalmente)
+
   // === CAMPOS PARA TARJETA PRINCIPAL (Landing Page Card) ===
-  description         String                           // Descripción corta para la tarjeta principal
-  basePrice           Float?                           // Precio base del producto (antes de descuentos) - NUEVO
-  imageThumbnail      String?                          // Imagen principal para la tarjeta (URL o path) - NUEVO
-  cardFeatures        String?            @db.Text      // JSON array con características cortas ["Feature 1", "Feature 2", ...]
-  
+  description    String // Descripción corta para la tarjeta principal
+  basePrice      Float? // Precio base del producto (antes de descuentos) - NUEVO
+  imageThumbnail String? // Imagen principal para la tarjeta (URL o path) - NUEVO
+  cardFeatures   String? @db.Text // JSON array con características cortas ["Feature 1", "Feature 2", ...]
+
   // === CAMPOS PARA DISEÑO VISUAL (Landing Page Styling) ===
-  primaryColor        String?                          // Color principal del producto (hex: #166099)
-  gradientStart       String?                          // Color inicial del gradiente (tailwind: from-blue-500)
-  gradientEnd         String?                          // Color final del gradiente (tailwind: to-blue-700)
-  cardBackgroundStyle String?                          // Estilo de fondo para la tarjeta (tailwind classes)
-  
+  primaryColor        String? // Color principal del producto (hex: #166099)
+  gradientStart       String? // Color inicial del gradiente (tailwind: from-blue-500)
+  gradientEnd         String? // Color final del gradiente (tailwind: to-blue-700)
+  cardBackgroundStyle String? // Estilo de fondo para la tarjeta (tailwind classes)
+
   // === CAMPOS PARA MODAL DE DETALLES (Popup con información extendida) ===
-  modalTitle              String?                      // Título personalizado para el modal (puede diferir del name)
-  modalDescription        String?        @db.Text      // Descripción extendida y detallada del producto
-  modalDetailedFeatures   String?        @db.Text      // JSON array con características detalladas y completas
-  modalBenefits           String?        @db.Text      // JSON array con beneficios específicos del producto
-  modalImageLarge         String?                      // Imagen grande para el modal (puede ser diferente a la thumbnail)
-  modalImageGallery       String?        @db.Text      // JSON array con URLs de galería de imágenes ["/img1.jpg", "/img2.jpg"]
-  
+  modalTitle            String? // Título personalizado para el modal (puede diferir del name)
+  modalDescription      String? @db.Text // Descripción extendida y detallada del producto
+  modalDetailedFeatures String? @db.Text // JSON array con características detalladas y completas
+  modalBenefits         String? @db.Text // JSON array con beneficios específicos del producto
+  modalImageLarge       String? // Imagen grande para el modal (puede ser diferente a la thumbnail)
+  modalImageGallery     String? @db.Text // JSON array con URLs de galería de imágenes ["/img1.jpg", "/img2.jpg"]
+
   // === CAMPOS PARA GENERACIÓN DE PDF (Configuración dinámica) ===
-  pdfEnabled              Boolean        @default(true) // Si el producto tiene PDF disponible para descarga
-  pdfType                 String?                       // Tipo de PDF: "CANVA" (imágenes) | "TEMPLATE" (programático) | "HYBRID" (mixto)
-  pdfCanvaPages           String?        @db.Text       // JSON con rutas de imágenes PNG para PDF tipo CANVA
-  pdfTemplate             String?                       // Nombre del template a usar para PDF programático
-  pdfSections             String?        @db.Text       // JSON con configuración de secciones modulares del PDF
-  pdfCustomContent        String?        @db.Text       // HTML rich text para contenido personalizado del PDF
-  
+  pdfEnabled       Boolean @default(true) // Si el producto tiene PDF disponible para descarga
+  pdfType          String? // Tipo de PDF: "CANVA" (imágenes) | "TEMPLATE" (programático) | "HYBRID" (mixto)
+  pdfCanvaPages    String? @db.Text // JSON con rutas de imágenes PNG para PDF tipo CANVA
+  pdfTemplate      String? // Nombre del template a usar para PDF programático
+  pdfSections      String? @db.Text // JSON con configuración de secciones modulares del PDF
+  pdfCustomContent String? @db.Text // HTML rich text para contenido personalizado del PDF
+
   // === CAMPOS PARA GESTIÓN DE INVENTARIO ===
-  stock          Int             @default(0)           // Cantidad en inventario
-  
+  stock Int @default(0) // Cantidad en inventario
+
   // === METADATOS DEL SISTEMA ===
-  isActive       Boolean         @default(true)        // Si el producto está activo/visible
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  
+  isActive  Boolean  @default(true) // Si el producto está activo/visible
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   // === RELACIONES ===
   category       Category        @relation(fields: [categoryId], references: [id])
   cartItems      CartItem[]
@@ -200,6 +200,9 @@ model Order {
   payment            Payment?
   projects           Project[]
 
+  @@index([status, createdAt])
+  @@index([status])
+  @@index([createdAt])
   @@map("orders")
 }
 
@@ -232,6 +235,9 @@ model Payment {
   paymentProofs      PaymentProof[]
   order              Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
+  @@index([status, createdAt])
+  @@index([status])
+  @@index([createdAt])
   @@map("payments")
 }
 
@@ -253,6 +259,8 @@ model PaymentProof {
   uploader        User        @relation("UploadedProofs", fields: [uploadedBy], references: [id])
   verifier        User?       @relation("VerifiedProofs", fields: [verifiedBy], references: [id])
 
+  @@index([status, paymentId])
+  @@index([paymentId])
   @@map("payment_proofs")
 }
 
@@ -279,6 +287,10 @@ model AccountReceivable {
   user              User       @relation(fields: [userId], references: [id])
   verifier          User?      @relation("VerifiedCxC", fields: [verifiedBy], references: [id])
 
+  @@index([status, userId, createdAt])
+  @@index([status, dueDate])
+  @@index([userId, dueDate])
+  @@index([membershipId])
   @@map("accounts_receivable")
 }
 
@@ -330,6 +342,10 @@ model ElectronicInvoice {
   user                 User          @relation(fields: [userId], references: [id])
   invoiceLines         InvoiceLine[]
 
+  @@index([status, userId, createdAt])
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@index([issueDate])
   @@map("electronic_invoices")
 }
 
@@ -386,6 +402,8 @@ model AdvisorQuotation {
   quotation      Quotation @relation(fields: [quotationId], references: [id])
 
   @@unique([advisorId, quotationId])
+  @@index([status, advisorId, assignedAt])
+  @@index([quotationId])
   @@map("advisor_quotations")
 }
 
@@ -506,6 +524,10 @@ model Project {
   quotation   Quotation?         @relation(fields: [quotationId], references: [id])
   user        User               @relation(fields: [userId], references: [id])
 
+  @@index([status, userId, createdAt])
+  @@index([userId, createdAt])
+  @@index([quotationId])
+  @@index([orderId])
   @@map("projects")
 }
 
@@ -587,6 +609,9 @@ model Notification {
   createdAt DateTime            @default(now())
   user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, createdAt])
+  @@index([userId, sent, createdAt])
+  @@index([type, sent])
   @@map("notifications")
 }
 
@@ -611,31 +636,31 @@ model AuditLog {
 }
 
 model Membership {
-  id                 String              @id @default(cuid())
-  name               String              @unique
-  price              Decimal             @db.Decimal(10, 2)
-  period             String
-  discount           Int                 @default(0)
-  
+  id       String  @id @default(cuid())
+  name     String  @unique
+  price    Decimal @db.Decimal(10, 2)
+  period   String
+  discount Int     @default(0)
+
   // === CAMPOS PARA TARJETA PRINCIPAL (Landing Page Card) ===
-  features           String[]                              // Lista de características cortas para mostrar en la tarjeta
-  color              String                                // Color principal del plan (hex: #166099)
-  bgGradient         String                                // Gradiente de fondo (tailwind: from-blue-500 to-blue-700)
-  popular            Boolean             @default(false)   // Indica si es el plan destacado/recomendado
-  imageThumbnail     String?                               // Imagen pequeña para la tarjeta principal (opcional)
-  
+  features       String[] // Lista de características cortas para mostrar en la tarjeta
+  color          String // Color principal del plan (hex: #166099)
+  bgGradient     String // Gradiente de fondo (tailwind: from-blue-500 to-blue-700)
+  popular        Boolean  @default(false) // Indica si es el plan destacado/recomendado
+  imageThumbnail String? // Imagen pequeña para la tarjeta principal (opcional)
+
   // === CAMPOS PARA MODAL DE DETALLES (Popup con información extendida) ===
-  modalTitle              String?                          // Título personalizado para el modal (ej: "Membresía PRO - Ideal para Pymes")
-  modalDescription        String?            @db.Text      // Descripción extendida del plan para el modal
-  modalDetailedFeatures   String?            @db.Text      // JSON array con características detalladas ["Feature 1", "Feature 2"]
-  modalBenefits           String?            @db.Text      // JSON array con beneficios específicos ["Beneficio 1", "Beneficio 2"]
-  modalImage              String?                          // Imagen grande para mostrar en el modal
-  
+  modalTitle            String? // Título personalizado para el modal (ej: "Membresía PRO - Ideal para Pymes")
+  modalDescription      String? @db.Text // Descripción extendida del plan para el modal
+  modalDetailedFeatures String? @db.Text // JSON array con características detalladas ["Feature 1", "Feature 2"]
+  modalBenefits         String? @db.Text // JSON array con beneficios específicos ["Beneficio 1", "Beneficio 2"]
+  modalImage            String? // Imagen grande para mostrar en el modal
+
   // === METADATOS DEL SISTEMA ===
-  isActive           Boolean             @default(true)
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
-  
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   // === RELACIONES ===
   accountsReceivable AccountReceivable[]
   histories          MembershipHistory[]
@@ -661,6 +686,9 @@ model MembershipHistory {
   membership   Membership       @relation(fields: [membershipId], references: [id])
   user         User             @relation(fields: [userId], references: [id])
 
+  @@index([status, userId, startDate])
+  @@index([userId, status])
+  @@index([membershipId])
   @@map("membership_histories")
 }
 
@@ -739,6 +767,9 @@ model Quotation {
   membership         Membership               @relation(fields: [membershipId], references: [id])
   user               User                     @relation(fields: [userId], references: [id])
 
+  @@index([status, userId, createdAt])
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
   @@map("quotations")
 }
 

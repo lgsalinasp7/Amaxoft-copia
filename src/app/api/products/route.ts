@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
+import { handleApiError } from '@/lib/error-handler';
+import { createError, ErrorCode } from '@/lib/errors';
 
 // Schema de validación para crear producto
 const productSchema = z.object({
@@ -307,13 +309,7 @@ export async function POST(request: NextRequest) {
     });
     
     if (!category) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'Categoría no encontrada'
-        },
-        { status: 404 }
-      );
+      throw createError.notFound('Categoría', ErrorCode.RESOURCE_NOT_FOUND);
     }
     
     const product = await prisma.product.create({
@@ -337,15 +333,7 @@ export async function POST(request: NextRequest) {
     );
 
   } catch (error) {
-    console.error('Error en POST /api/products:', error);
-    return NextResponse.json(
-      { 
-        success: false, 
-        error: 'Error al crear producto',
-        details: error instanceof Error ? error.message : 'Unknown error'
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 

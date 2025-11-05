@@ -1,0 +1,331 @@
+---
+description: Guía para creación de índices de base de datos optimizados
+globs: prisma/schema.prisma
+---
+
+# Guía de Índices de Base de Datos - Prisma
+
+## Principios Fundamentales
+
+### ¿Cuándo Crear un Índice?
+
+1. **Campos usados frecuentemente en WHERE**
+   - Filtros por estado, usuario, fechas
+   - Búsquedas por campos específicos
+
+2. **Campos usados en ORDER BY**
+   - Especialmente con LIMIT (paginación)
+   - Ordenamiento cronológico (createdAt DESC)
+
+3. **Campos usados en JOINs**
+   - Foreign keys que se usan frecuentemente
+   - Relaciones many-to-one
+
+4. **Campos usados en GROUP BY o agregaciones**
+   - Campos de agrupación
+   - Campos en funciones de agregación
+
+### ¿Cuándo NO Crear un Índice?
+
+- Campos con muy baja selectividad (ej: Boolean con valores 50/50)
+- Tablas con muy pocos registros (< 1000)
+- Campos que cambian constantemente (impacto en escritura)
+- Campos que nunca se usan en queries
+
+## Tipos de Índices
+
+### 1. Índices Simples
+Para un solo campo usado frecuentemente:
+
+```prisma
+@@index([status])
+@@index([createdAt])
+```
+
+### 2. Índices Compuestos
+Para queries que filtran por múltiples campos:
+
+```prisma
+@@index([status, createdAt])
+@@index([userId, status, createdAt])
+```
+
+### 3. Orden de Campos en Índices Compuestos
+
+**Regla: Más selectivo primero, menos selectivo al final**
+
+1. **Campos de alta selectividad** (valores únicos o casi únicos)
+   - IDs, emails, códigos únicos
+
+2. **Campos de media selectividad** (valores limitados pero variados)
+   - Estados (enum), categorías, tipos
+
+3. **Campos de baja selectividad** (usados para ordenamiento)
+   - Fechas (createdAt, updatedAt)
+   - Campos numéricos de ordenamiento
+
+**Ejemplo:**
+```prisma
+// ✅ CORRECTO: status (alta selectividad), createdAt (ordenamiento)
+@@index([status, createdAt])
+
+// ❌ INCORRECTO: createdAt primero
+@@index([createdAt, status])
+```
+
+## Patrones Comunes por Tipo de Tabla
+
+### Tablas de Transacciones (Orders, Payments, Quotations)
+
+**Índices recomendados:**
+
+```prisma
+model Order {
+  // ... campos ...
+  status OrderStatus
+  userId String
+  createdAt DateTime
+
+  // Índice compuesto para queries más comunes
+  @@index([status, createdAt])
+  
+  // Índice simple para queries solo por status
+  @@index([status])
+  
+  // Índice para ordenamiento rápido
+  @@index([createdAt])
+  
+  // Si hay queries frecuentes por usuario
+  @@index([userId, createdAt])
+}
+```
+
+**Patrones de queries que requieren estos índices:**
+- `WHERE status = 'PENDING' ORDER BY createdAt DESC`
+- `WHERE userId = '...' ORDER BY createdAt DESC`
+- `WHERE status = '...' AND createdAt BETWEEN ...`
+
+### Tablas de Usuarios (User, Profile)
+
+**Índices recomendados:**
+
+```prisma
+model User {
+  email String @unique  // Ya tiene índice único
+  customId String @unique  // Ya tiene índice único
+  
+  // Campos de filtro común
+  role UserRole
+  isActive Boolean
+  createdAt DateTime
+
+  // Si hay queries por rol
+  @@index([role, isActive])
+  
+  // Si hay queries por fecha de creación
+  @@index([createdAt])
+}
+```
+
+### Tablas de Relaciones Many-to-Many
+
+**Índices recomendados:**
+
+```prisma
+model AdvisorQuotation {
+  advisorId String
+  quotationId String
+  status String
+  assignedAt DateTime
+
+  // Índice único para evitar duplicados
+  @@unique([advisorId, quotationId])
+  
+  // Índice para queries por asesor
+  @@index([advisorId, status, assignedAt])
+  
+  // Índice para queries por cotización
+  @@index([quotationId])
+}
+```
+
+### Tablas de Historial/Auditoría
+
+**Índices recomendados:**
+
+```prisma
+model AuditLog {
+  userId String?
+  entityType String
+  entityId String?
+  timestamp DateTime
+
+  // Índices para queries comunes
+  @@index([userId, timestamp])
+  @@index([entityType, entityId])
+  @@index([timestamp])  // Para ordenamiento cronológico
+}
+```
+
+## Reglas Específicas para el Proyecto AMAXOFT
+
+### Quotations
+
+**Queries frecuentes identificadas:**
+- Por estado y usuario: `WHERE status = ? AND userId = ?`
+- Por estado y fecha: `WHERE status = ? AND createdAt BETWEEN ? AND ?`
+- Por usuario y fecha: `WHERE userId = ? ORDER BY createdAt DESC`
+
+**Índices requeridos:**
+```prisma
+@@index([status, userId, createdAt])
+@@index([status, createdAt])
+@@index([userId, createdAt])
+```
+
+### Orders
+
+**Queries frecuentes identificadas:**
+- Por estado: `WHERE status = ?`
+- Por estado y fecha: `WHERE status = ? ORDER BY createdAt DESC`
+- Solo por fecha: `ORDER BY createdAt DESC`
+
+**Índices requeridos:**
+```prisma
+@@index([status, createdAt])
+@@index([status])
+@@index([createdAt])
+```
+
+### Payments
+
+**Queries frecuentes identificadas:**
+- Por estado: `WHERE status = ?`
+- Por estado y fecha: `WHERE status = ? AND createdAt BETWEEN ? AND ?`
+- Ordenamiento por fecha: `ORDER BY createdAt DESC`
+
+**Índices requeridos:**
+```prisma
+@@index([status, createdAt])
+@@index([status])
+@@index([createdAt])
+```
+
+## Mejores Prácticas
+
+### 1. Analizar Patrones de Queries
+
+Antes de crear índices, revisar:
+- Servicios que consultan la tabla frecuentemente
+- Filtros más comunes en WHERE
+- Ordenamientos más frecuentes
+- Campos usados en JOINs
+
+**Ubicaciones para revisar:**
+- `src/services/*Service.ts` - Lógica de negocio
+- `src/app/api/*/route.ts` - Endpoints de API
+- Queries en componentes (si aplica)
+
+### 2. Evitar Índices Redundantes
+
+**Mala práctica:**
+```prisma
+@@index([status])
+@@index([status, createdAt])  // Ya cubre queries con status solo
+```
+
+**Buena práctica:**
+```prisma
+// Si hay queries solo por status (sin fecha)
+@@index([status])
+// Si hay queries por status Y fecha
+@@index([status, createdAt])
+```
+
+### 3. Considerar Impacto en Escritura
+
+- Cada índice adicional ralentiza INSERT/UPDATE/DELETE
+- Balancear velocidad de lectura vs escritura
+- En tablas con muchas escrituras, ser más conservador
+
+### 4. Monitorear Rendimiento
+
+Después de agregar índices:
+- Verificar que las queries sean más rápidas
+- Monitorear tiempo de escritura
+- Revisar si se usan los índices (EXPLAIN ANALYZE en PostgreSQL)
+
+## Checklist Antes de Agregar un Índice
+
+- [ ] ¿El campo se usa frecuentemente en WHERE?
+- [ ] ¿El campo se usa en ORDER BY con LIMIT?
+- [ ] ¿Hay queries que filtran por este campo?
+- [ ] ¿El índice mejorará significativamente el rendimiento?
+- [ ] ¿No hay índices redundantes que ya cubran esto?
+- [ ] ¿El impacto en escritura es aceptable?
+
+## Ejemplos de Queries que Requieren Índices
+
+### Query que requiere `@@index([status, createdAt])`
+```typescript
+prisma.order.findMany({
+  where: { status: 'PENDING' },
+  orderBy: { createdAt: 'desc' },
+  take: 10
+})
+```
+
+### Query que requiere `@@index([userId, createdAt])`
+```typescript
+prisma.quotation.findMany({
+  where: { userId: 'user123' },
+  orderBy: { createdAt: 'desc' }
+})
+```
+
+### Query que requiere `@@index([status, userId, createdAt])`
+```typescript
+prisma.quotation.findMany({
+  where: { 
+    status: 'OPEN',
+    userId: 'user123'
+  },
+  orderBy: { createdAt: 'desc' }
+})
+```
+
+## Comandos Útiles
+
+### Crear Migración con Índices
+```bash
+npx prisma migrate dev --name add_indexes_for_optimization
+```
+
+### Verificar Índices en Base de Datos (PostgreSQL)
+```sql
+-- Ver todos los índices de una tabla
+SELECT indexname, indexdef 
+FROM pg_indexes 
+WHERE tablename = 'quotations';
+
+-- Ver índices usados en una query
+EXPLAIN ANALYZE SELECT * FROM quotations WHERE status = 'OPEN';
+```
+
+### Regenerar Cliente Prisma
+```bash
+npx prisma generate
+```
+
+## Referencias
+
+- [Prisma Indexes Documentation](https://www.prisma.io/docs/guides/performance-and-optimization/query-optimization-performance)
+- [PostgreSQL Indexing Best Practices](https://www.postgresql.org/docs/current/indexes.html)
+- [Database Indexing Strategies](https://use-the-index-luke.com/)
+
+## Notas Importantes
+
+- **Siempre probar índices en desarrollo** antes de aplicar en producción
+- **Monitorear rendimiento** después de agregar índices
+- **Documentar el motivo** de cada índice en comentarios del schema
+- **Revisar periódicamente** si los índices siguen siendo necesarios

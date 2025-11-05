@@ -1,0 +1,141 @@
+---
+description: Guía para usar Husky y pre-commit hooks en el proyecto
+globs: .husky/**
+---
+
+# Husky - Pre-commit Hooks
+
+## Configuración Implementada
+
+El proyecto usa **Husky** para automatizar validaciones antes de commits y pushes.
+
+### Hooks Configurados
+
+#### Pre-commit Hook (`.husky/pre-commit`)
+Ejecuta validaciones rápidas antes de cada commit:
+- ✅ Lint con auto-fix (`npm run lint -- --fix`)
+- ✅ Verificación de formato (`npm run format:check`)
+
+**Tiempo estimado:** ~10-30 segundos
+
+**Comportamiento:**
+- Si hay errores de lint, se intentan corregir automáticamente
+- Si hay errores de formato, se muestra mensaje pero no se bloquea el commit
+- El desarrollador puede decidir si formatear o continuar
+
+#### Pre-push Hook (`.husky/pre-push`)
+Ejecuta validación completa antes de push:
+- ✅ Lint (`npm run lint`)
+- ✅ Type check (`npm run type-check`)
+- ✅ Build (`npm run build`)
+
+**Tiempo estimado:** ~1-3 minutos
+
+**Comportamiento:**
+- Bloquea el push si hay errores
+- Previene deployment de código con errores
+
+## Uso Normal
+
+Los hooks se ejecutan automáticamente:
+
+```bash
+# Al hacer commit
+git commit -m "feat: nueva funcionalidad"
+# → Se ejecuta pre-commit automáticamente
+
+# Al hacer push
+git push
+# → Se ejecuta pre-push automáticamente
+```
+
+## Bypass (Solo en Emergencias)
+
+Si necesitas hacer commit/push sin validaciones (NO RECOMENDADO):
+
+```bash
+# Saltar pre-commit
+git commit --no-verify -m "hotfix: corrección urgente"
+
+# Saltar pre-push
+git push --no-verify
+```
+
+⚠️ **Advertencia:** Solo usar en casos de emergencia. Siempre es mejor corregir los errores.
+
+## Configuración Técnica
+
+### Scripts en package.json
+
+```json
+{
+  "scripts": {
+    "prepare": "husky",
+    "validate:prepush": "npm run lint && npm run type-check && npm run build"
+  }
+}
+```
+
+### Git Config
+
+```bash
+git config core.hooksPath .husky
+```
+
+Esto se configura automáticamente al ejecutar `npm install` gracias al script `prepare`.
+
+## Troubleshooting
+
+### Los hooks no se ejecutan
+
+1. Verificar que Husky está instalado:
+```bash
+npm list husky
+```
+
+2. Verificar configuración de Git:
+```bash
+git config core.hooksPath
+# Debería mostrar: .husky
+```
+
+3. Si no está configurado, ejecutar:
+```bash
+git config core.hooksPath .husky
+```
+
+4. Reinstalar hooks:
+```bash
+npm run prepare
+```
+
+### Error de permisos (Linux/Mac)
+
+```bash
+chmod +x .husky/pre-commit
+chmod +x .husky/pre-push
+```
+
+### En Windows
+
+Los permisos de ejecución se manejan automáticamente. No se requiere acción adicional.
+
+## Mejores Prácticas
+
+1. **No hacer bypass a menos que sea necesario**: Los hooks están para proteger la calidad del código
+2. **Corregir errores antes de commit**: Es más rápido que hacer bypass y luego arreglar
+3. **Usar auto-fix cuando sea posible**: El hook de pre-commit intenta corregir automáticamente
+4. **Mantener hooks rápidos**: Pre-commit es rápido, pre-push puede ser más lento pero es necesario
+
+## Modificar Hooks
+
+Si necesitas modificar los hooks:
+
+1. Editar el archivo correspondiente en `.husky/`
+2. Los cambios son inmediatos (no requiere reinstalación)
+3. Probar con un commit/push de prueba
+
+## Referencias
+
+- [Husky Documentation](https://typicode.github.io/husky/)
+- [Git Hooks](https://git-scm.com/docs/githooks)

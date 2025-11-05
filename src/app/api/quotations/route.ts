@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { handleApiError } from '@/lib/error-handler';
 import { z } from 'zod';
 import { withAuth } from '@/middleware/auth';
 import { validateQuery, validateBody } from '@/middleware/validation';
@@ -270,11 +271,7 @@ export async function GET(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('Error en GET /api/quotations:', error);
-    return NextResponse.json(
-      { success: false, error: 'Error interno del servidor' },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -331,21 +328,6 @@ export async function POST(request: NextRequest) {
     }, { status: 201 });
 
   } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'Datos de entrada inválidos',
-          details: error.issues
-        },
-        { status: 400 }
-      );
-    }
-
-    console.error('Error en POST /api/quotations:', error);
-    return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : 'Error interno del servidor' },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
