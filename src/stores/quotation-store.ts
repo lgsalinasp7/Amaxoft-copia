@@ -45,7 +45,7 @@ interface QuotationStore extends QuotationModalState {
 }
 
 const initialState: QuotationModalState = {
-  isOpen: false,
+  isOpen: false, // Siempre empezar con el modal cerrado
   activeTab: 'membership',
   selectedMembership: null,
   selectedContractPlan: null,
@@ -309,7 +309,14 @@ export const useQuotationStore = create<QuotationStore>()(
         clientData: state.clientData,
         isAuthenticated: state.isAuthenticated
       }),
-      skipHydration: true
+      skipHydration: true,
+      // Asegurar que el modal esté cerrado al inicializar/rehidratar
+      onRehydrateStorage: () => (state) => {
+        if (state && state.isOpen) {
+          // Solo cerrar el modal, mantener otros datos si existen
+          state.isOpen = false;
+        }
+      }
     }
   )
 );

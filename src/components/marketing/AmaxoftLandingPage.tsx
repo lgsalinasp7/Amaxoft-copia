@@ -36,7 +36,35 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({
 }) => {
   const [activeSection, setActiveSection] = useState<string>("inicio");
   const [selectedServiceCategory, setSelectedServiceCategory] = useState<ServiceCategory | null>(null);
-  const { isOpen, openServicesModal, closeModal, selectedMembership } = useQuotationStore();
+  const { isOpen, openServicesModal, closeModal, selectedMembership, resetQuotation } = useQuotationStore();
+
+  // Asegurar que el modal esté cerrado al cargar la página
+  useEffect(() => {
+    // Forzar cierre inmediato del modal al cargar
+    const state = useQuotationStore.getState();
+    
+    // Si está abierto sin razón válida, cerrarlo inmediatamente
+    if (state.isOpen && !state.selectedMembership && state.selectedServices.length === 0) {
+      resetQuotation();
+    }
+    
+    // Limpiar localStorage si tiene isOpen: true
+    if (typeof window !== 'undefined') {
+      try {
+        const stored = localStorage.getItem('quotation-store');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed.state?.isOpen === true) {
+            parsed.state.isOpen = false;
+            localStorage.setItem('quotation-store', JSON.stringify(parsed));
+          }
+        }
+      } catch (e) {
+        // Ignorar errores
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Solo al montar el componente
 
   // Scroll Spy: Detectar sección activa
   useEffect(() => {
@@ -365,12 +393,17 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({
       />
 
       {/* Modal de Cotización (para servicios sin membresía) */}
-      {isOpen && (
-        <MembershipModal
-          selectedPlan={selectedMembership}
-          onClose={closeModal}
-        />
-      )}
+      {/* Solo renderizar si isOpen es true Y hay una razón válida (membresía o servicios seleccionados) */}
+      {(() => {
+        const state = useQuotationStore.getState();
+        const hasValidReason = state.selectedMembership !== null || state.selectedServices.length > 0;
+        return state.isOpen && hasValidReason ? (
+          <MembershipModal
+            selectedPlan={state.selectedMembership}
+            onClose={closeModal}
+          />
+        ) : null;
+      })()}
     </div>
   );
 };

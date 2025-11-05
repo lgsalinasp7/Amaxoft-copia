@@ -26,22 +26,46 @@ export const useAuth = (): AuthState & AuthActions => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Obtener sesión inicial
+    // Obtener sesión inicial - solo una vez
+    let isMounted = true;
+    let hasRun = false;
+    
     const getInitialSession = async () => {
+      // Prevenir múltiples ejecuciones
+      if (hasRun) return;
+      hasRun = true;
+      
       try {
         const currentUser = await AuthService.getCurrentUser();
         const currentSession = await AuthService.getSession();
         
-        setUser(currentUser);
-        setSession(currentSession);
+        if (isMounted) {
+          setUser(currentUser);
+          setSession(currentSession);
+        }
       } catch (err) {
-        setError('Error al cargar la sesión');
+        // No mostrar error si es un 401 (usuario no autenticado es válido)
+        if (err && typeof err === 'object' && 'statusCode' in err && err.statusCode === 401) {
+          // Usuario no autenticado - esto es normal en páginas públicas
+          if (isMounted) {
+            setUser(null);
+            setSession(null);
+          }
+        } else if (isMounted) {
+          setError('Error al cargar la sesión');
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     getInitialSession();
+    
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const signIn = async (email: string, password: string) => {
@@ -95,10 +119,26 @@ export const useAuth = (): AuthState & AuthActions => {
       console.log('✅ [USE-AUTH] Registro exitoso, guardando usuario y sesión');
       setUser(response.user);
       setSession(response.session);
-      return { success: true };
-    } catch (err) {
+      return { success: true, user: response.user };
+    } catch (err: any) {
       console.error('❌ [USE-AUTH] Excepción en signUp:', err);
-      const errorMessage = 'Error al registrarse';
+      
+      // Manejar errores del httpService que pueden venir como objetos vacíos
+      let errorMessage = 'Error al registrarse';
+      if (err && typeof err === 'object') {
+        if (err.error && typeof err.error === 'string') {
+          errorMessage = err.error;
+        } else if (err.message && typeof err.message === 'string') {
+          errorMessage = err.message;
+        } else if (err.statusCode === 401) {
+          errorMessage = 'No autorizado. Por favor, intenta de nuevo.';
+        } else if (err.statusCode === 400) {
+          errorMessage = 'Datos inválidos. Por favor, verifica la información.';
+        }
+      } else if (err instanceof Error) {
+        errorMessage = err.message;
+      }
+      
       setError(errorMessage);
       return { success: false, error: errorMessage };
     } finally {

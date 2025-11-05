@@ -99,6 +99,15 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({
     }
   };
 
+  // Solo renderizar el modal si realmente está abierto
+  // Obtener isOpen del store para verificar el estado real
+  const { isOpen: storeIsOpen } = useQuotationStore();
+  
+  // Si no está abierto en el store, no renderizar
+  if (!storeIsOpen) {
+    return null;
+  }
+
   // Permitir que el modal se abra sin membresía (para flujo de servicios)
   // if (!selectedPlan) return null; // Removido para permitir flujo sin membresía
 

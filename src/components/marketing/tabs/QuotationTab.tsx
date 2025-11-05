@@ -30,19 +30,19 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
   // Estado del formulario de registro
   const [userType, setUserType] = useState<UserType>(UserType.NATURAL);
   const [formData, setFormData] = useState<Partial<RegisterCredentials>>({
-    email: 'test.cotizacion@amaxoft.com',
-    password: 'Test123456!',
-    confirmPassword: 'Test123456!',
-    phone: '+57 300 123 4567',
-    address: 'Calle 123 #45-67',
-    city: 'Bogotá',
-    department: 'Cundinamarca',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    phone: '',
+    address: '',
+    city: '',
+    department: '',
     // Natural
-    fullName: 'Juan Pérez González',
+    fullName: '',
     documentType: DocumentType.CEDULA_CIUDADANIA,
-    documentNumber: '1234567890',
+    documentNumber: '',
     taxRegime: TaxRegime.SIMPLIFICADO,
-    rutNumber: '123456789-0',
+    rutNumber: '',
     // Juridica
     companyName: '',
     nit: '',
@@ -173,16 +173,39 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
     if (result.success) {
       console.log('✅ [QUOTATION-REGISTER] Registro exitoso, generando cotización');
       
-      // Actualizar estado de autenticación
-      await checkAuth();
+      // Actualizar estado de autenticación - solo una vez, sin re-renderizar
+      // Esperar un poco para que el servidor procese la cookie
+      await new Promise(resolve => setTimeout(resolve, 500));
       
-      // Obtener usuario actualizado del store
-      const currentUser = useAuthStore.getState().user;
+      let currentUser = useAuthStore.getState().user;
       
+      // Si no hay usuario, intentar verificar autenticación
+      if (!currentUser) {
+        try {
+          await checkAuth();
+          currentUser = useAuthStore.getState().user;
+        } catch (error: any) {
+          // Si es un 401, es normal - el usuario acaba de registrarse y la cookie puede no estar lista aún
+          if (error?.statusCode === 401) {
+            console.log('⚠️ [QUOTATION-REGISTER] Cookie aún no disponible, continuando...');
+          } else {
+            console.warn('⚠️ [QUOTATION-REGISTER] Advertencia al verificar autenticación:', error);
+          }
+          
+          // Intentar obtener el usuario desde el resultado del registro
+          // El registro exitoso debería haber devuelto el usuario
+          if (result && 'user' in result && result.user) {
+            currentUser = result.user as any;
+            setUser(currentUser);
+          }
+        }
+      }
+      
+      // Si aún no hay usuario, mostrar error
       if (!currentUser) {
         console.error('❌ [QUOTATION-REGISTER] Usuario no encontrado después del registro');
         toast.error('Error', {
-          description: 'No se pudo obtener la información del usuario',
+          description: 'No se pudo obtener la información del usuario. Por favor, inicia sesión.',
           duration: 5000
         });
         return;
@@ -365,14 +388,16 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({
     if (!selectedPlan && selectedMembership) {
       // No limpiar automáticamente, permitir que el usuario continúe
     }
-  }, [selectedPlan, selectedMembership?.id, setSelectedMembership]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPlan?.id, selectedMembership?.id]);
 
   // Guardar datos automáticamente cuando cambien
   useEffect(() => {
     if (selectedMembership?.id && (selectedContractPlan || selectedProducts.length > 0)) {
       saveCurrentMembershipData();
     }
-  }, [selectedMembership?.id, selectedContractPlan, selectedProducts, saveCurrentMembershipData]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedMembership?.id, selectedContractPlan?.id, selectedProducts.length]);
   const formatCOP = (value: number) => {
     try {
       return `$${value.toLocaleString('es-CO')}`;

@@ -38,7 +38,11 @@ export class AuthService {
         }
       }
       return null;
-    } catch (error) {
+    } catch (error: any) {
+      // Si es un 401, es normal (usuario no autenticado) - no es un error
+      if (error?.statusCode === 401) {
+        return null; // Usuario no autenticado, retornar null silenciosamente
+      }
       console.error('Error getting current user:', error);
       return null;
     }

@@ -115,13 +115,22 @@ export const useAuthStore = create<AuthState>()(
             isAuthenticated: !!user, 
             isLoading: false 
           });
-        } catch (error) {
-          console.error('Error checking auth:', error);
-          set({ 
-            user: null, 
-            isAuthenticated: false, 
-            isLoading: false 
-          });
+        } catch (error: any) {
+          // Si es 401, es normal (usuario no autenticado) - no es un error real
+          if (error?.statusCode === 401) {
+            set({ 
+              user: null, 
+              isAuthenticated: false, 
+              isLoading: false 
+            });
+          } else {
+            console.error('Error checking auth:', error);
+            set({ 
+              user: null, 
+              isAuthenticated: false, 
+              isLoading: false 
+            });
+          }
         }
       }
     }),

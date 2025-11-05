@@ -22,18 +22,21 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
   const { memberships, isLoading, error } = useMemberships();
   
   // Store de cotizaciones con nuevo sistema híbrido
-  const { selectedMembership, selectNewMembership, openModal } = useQuotationStore();
+  const { selectedMembership, selectNewMembership, openModal, isOpen, closeModal } = useQuotationStore();
 
   const handlePlanClick = (planId: string) => {
     const plan = memberships.find(p => p.id === planId);
     if (plan) {
       // Limpiar datos y seleccionar nueva membresía
       selectNewMembership(plan);
+      // Abrir el modal con la membresía seleccionada
+      openModal(plan);
     }
   };
 
   const closeDetailModal = () => {
-    // No necesitamos hacer nada aquí ya que el store maneja el estado
+    // Cerrar el modal usando el store
+    closeModal();
   };
 
   return (
@@ -100,11 +103,13 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
         )}
       </div>
 
-      {/* Modal de detalles */}
-      <MembershipModal
-        selectedPlan={selectedMembership}
-        onClose={closeDetailModal}
-      />
+      {/* Modal de detalles - solo mostrar si está abierto */}
+      {isOpen && selectedMembership && (
+        <MembershipModal
+          selectedPlan={selectedMembership}
+          onClose={closeDetailModal}
+        />
+      )}
     </section>
   );
 };

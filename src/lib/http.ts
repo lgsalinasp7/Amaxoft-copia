@@ -65,17 +65,64 @@ class HttpService {
         ok: response.ok
       });
 
-      // Si la respuesta es 401, redirigir a login
-      // La cookie HttpOnly se limpiará en el servidor si es necesario
+      // Si la respuesta es 401, manejar ANTES de parsear JSON
+      // Esto evita ciclos infinitos en páginas públicas como la landing
       if (response.status === 401) {
-        console.log('❌ [HTTP-SERVICE] Respuesta 401, sesión expirada');
+        console.log('⚠️ [HTTP-SERVICE] Respuesta 401, usuario no autenticado');
+        // Limpiar cualquier dato local residual
         if (typeof window !== 'undefined') {
-          // Limpiar cualquier dato local residual
           localStorage.removeItem('accessToken');
           localStorage.removeItem('user');
-          window.location.href = '/login';
         }
-        throw new Error('Sesión expirada');
+        
+        // Intentar parsear JSON si existe, sino usar valores por defecto
+        let errorMessage = 'Usuario no autenticado';
+        let errorDetails: any = {};
+        
+        try {
+          // Clonar la respuesta para poder leer el texto sin consumir el body
+          const clonedResponse = response.clone();
+          const text = await clonedResponse.text();
+          if (text && text.trim()) {
+            try {
+              const parsedData = JSON.parse(text);
+              // El middleware puede retornar error o message
+              if (parsedData && typeof parsedData === 'object') {
+                errorMessage = parsedData.error || parsedData.message || errorMessage;
+                // Solo incluir details si existen y no están vacíos
+                if (parsedData.details && Object.keys(parsedData.details).length > 0) {
+                  errorDetails = parsedData.details;
+                } else if (parsedData.code) {
+                  errorDetails = { code: parsedData.code };
+                }
+              }
+            } catch (jsonError) {
+              // Si el JSON no es válido, usar el texto como mensaje
+              console.log('⚠️ [HTTP-SERVICE] JSON inválido en respuesta 401:', jsonError);
+              errorMessage = text.substring(0, 100) || errorMessage;
+            }
+          }
+        } catch (cloneError) {
+          // Si no se puede clonar o leer, usar valores por defecto
+          console.log('⚠️ [HTTP-SERVICE] No se pudo leer respuesta 401, usando valores por defecto');
+        }
+        
+        // Asegurar que siempre tenemos un error válido con estructura correcta
+        // Validar que errorMessage no esté vacío
+        if (!errorMessage || errorMessage.trim() === '') {
+          errorMessage = 'Usuario no autenticado';
+        }
+        
+        const unauthError = {
+          success: false,
+          error: errorMessage,
+          errorCode: 'UNAUTHORIZED' as any,
+          statusCode: 401,
+          details: errorDetails || {},
+        };
+        
+        // Lanzar error formateado sin redirección automática
+        throw unauthError;
       }
 
       console.log('🔶 [HTTP-SERVICE] Parseando JSON...');
@@ -114,10 +161,97 @@ class HttpService {
       console.log('✅ [HTTP-SERVICE] Petición exitosa');
       return data;
     } catch (error) {
-      console.error('❌ [HTTP-SERVICE] Error en petición:', error);
+      // Logging detallado para diagnóstico - SOLO en desarrollo
+      if (process.env.NODE_ENV === 'development' || typeof window !== 'undefined') {
+        console.log('🔍 [HTTP-SERVICE] Catch block - tipo de error:', typeof error);
+        console.log('🔍 [HTTP-SERVICE] Catch block - error es Error?', error instanceof Error);
+        console.log('🔍 [HTTP-SERVICE] Catch block - error es objeto?', error && typeof error === 'object');
+        console.log('🔍 [HTTP-SERVICE] Catch block - tiene errorCode?', error && typeof error === 'object' && 'errorCode' in error);
+        console.log('🔍 [HTTP-SERVICE] Catch block - Object.keys:', error && typeof error === 'object' ? Object.keys(error) : []);
+        console.log('🔍 [HTTP-SERVICE] Catch block - contenido:', error);
+        console.log('🔍 [HTTP-SERVICE] Catch block - JSON.stringify:', error ? JSON.stringify(error) : 'null');
+      }
+      
+      // PRIMERO: Verificar si es un objeto vacío (esto puede ocurrir antes de otras verificaciones)
+      if (error && typeof error === 'object' && Object.keys(error).length === 0 && !(error instanceof Error)) {
+        console.warn('⚠️ [HTTP-SERVICE] Error vacío {} detectado, formateando...');
+        throw {
+          success: false,
+          error: 'Error desconocido en la petición',
+          errorCode: 'INTERNAL_ERROR' as any,
+          statusCode: 500,
+          details: { 
+            originalError: 'Empty object',
+            errorType: typeof error,
+            errorConstructor: error?.constructor?.name,
+          },
+        };
+      }
+      
+      // Si ya es un error formateado (con errorCode), re-lanzarlo directamente
+      if (error && typeof error === 'object' && 'errorCode' in error) {
+        // Verificar que el error tiene la estructura correcta
+        const formattedError = error as any;
+        if (!formattedError.error || formattedError.error === '') {
+          formattedError.error = 'Error desconocido';
+        }
+        if (!formattedError.statusCode) {
+          formattedError.statusCode = 500;
+        }
+        if (!formattedError.errorCode) {
+          formattedError.errorCode = 'INTERNAL_ERROR';
+        }
+        
+        // No loguear errores 401 como errores - son esperados en páginas públicas
+        if (formattedError.statusCode === 401) {
+          console.log('⚠️ [HTTP-SERVICE] Usuario no autenticado (401) - esto es normal en páginas públicas');
+        } else {
+          console.error('❌ [HTTP-SERVICE] Error en petición:', formattedError);
+        }
+        throw formattedError;
+      }
+      
+      // Si el error es un objeto vacío o sin propiedades, formatearlo
+      // También verificar si tiene propiedades pero están ocultas (no enumerables)
+      const errorKeys = error && typeof error === 'object' ? Object.keys(error) : [];
+      const hasErrorCode = error && typeof error === 'object' && 'errorCode' in error;
+      
+      if (error && typeof error === 'object' && !hasErrorCode && errorKeys.length === 0) {
+        console.warn('⚠️ [HTTP-SERVICE] Error vacío detectado, formateando...');
+        throw {
+          success: false,
+          error: 'Error desconocido en la petición',
+          errorCode: 'INTERNAL_ERROR' as any,
+          statusCode: 500,
+          details: { 
+            originalError: 'Empty object',
+            errorType: typeof error,
+            errorConstructor: error?.constructor?.name,
+            errorString: String(error),
+            errorJSON: JSON.stringify(error)
+          },
+        };
+      }
+      
+      // Si el error tiene la propiedad errorCode pero no es enumerable, intentar acceder directamente
+      if (error && typeof error === 'object' && !hasErrorCode) {
+        // Intentar acceder a propiedades comunes que podrían no ser enumerables
+        const errorObj = error as any;
+        if (errorObj.errorCode || errorObj.statusCode || errorObj.error) {
+          // El error tiene estructura pero no es enumerable, formatearlo
+          throw {
+            success: false,
+            error: errorObj.error || 'Error desconocido',
+            errorCode: errorObj.errorCode || 'INTERNAL_ERROR',
+            statusCode: errorObj.statusCode || 500,
+            details: errorObj.details || { originalError: errorObj },
+          };
+        }
+      }
       
       // Si es un error de red o parseo, formatearlo
       if (error instanceof TypeError && error.message.includes('fetch')) {
+        console.error('❌ [HTTP-SERVICE] Error de red:', error);
         throw {
           success: false,
           error: 'Error de conexión. Verifica tu conexión a internet.',
@@ -129,6 +263,7 @@ class HttpService {
       
       // Si es un error de JSON parse
       if (error instanceof SyntaxError) {
+        console.error('❌ [HTTP-SERVICE] Error al parsear JSON:', error);
         throw {
           success: false,
           error: 'Error al procesar la respuesta del servidor',
@@ -138,18 +273,27 @@ class HttpService {
         };
       }
       
-      // Si ya es un error formateado, re-lanzarlo
-      if (error && typeof error === 'object' && 'errorCode' in error) {
-        throw error;
-      }
+      // Error genérico - siempre loguear con más detalle
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      const errorDetails = error instanceof Error ? { 
+        name: error.name, 
+        message: error.message, 
+        stack: error.stack 
+      } : { originalError: String(error) };
       
-      // Error genérico
+      console.error('❌ [HTTP-SERVICE] Error desconocido:', {
+        error: errorMessage,
+        details: errorDetails,
+        type: typeof error,
+        isError: error instanceof Error
+      });
+      
       throw {
         success: false,
-        error: error instanceof Error ? error.message : 'Error desconocido',
+        error: errorMessage || 'Error desconocido',
         errorCode: 'INTERNAL_ERROR' as any,
         statusCode: 500,
-        details: { originalError: String(error) },
+        details: errorDetails,
       };
     }
   }
