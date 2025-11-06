@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/middleware/auth";
+import { handleApiError } from "@/lib/error-handler";
+import { logger } from "@/lib/logger";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { TimerService } from "@/services/timerService";
@@ -207,8 +209,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       );
     }
 
-    console.log(
-      `⏰ [TIMER EXTENDIDO] Cotización ${quotation.consecutiveNumber} extendida por ${user.customId}`
+    logger.info(
+      {
+        quotationId: quotation.id,
+        consecutiveNumber: quotation.consecutiveNumber,
+        extendedBy: user.customId,
+        reason: body.reason,
+      },
+      "Quotation timer extended"
     );
 
     return NextResponse.json({
@@ -226,10 +234,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       message: "Timer extendido exitosamente por 24 horas adicionales",
     });
   } catch (error) {
-    console.error("Error en POST /api/quotations/[id]/extend-timer:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

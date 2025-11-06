@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/middleware/auth";
+import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
 import { PinService } from "@/services/pinService";
 
@@ -126,8 +127,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       message: "PIN generado exitosamente. Válido por 15 minutos",
     });
   } catch (error) {
-    console.error("Error en POST /api/quotations/[id]/pin/generate:", error);
-
     if (error instanceof Error) {
       if (error.message === "Cotización no encontrada") {
         return NextResponse.json({ success: false, error: error.message }, { status: 404 });
@@ -137,9 +136,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       }
     }
 
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

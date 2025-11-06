@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/middleware/auth";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { handleApiError } from "@/lib/error-handler";
 import { accountReceivableService } from "@/services/accountReceivableService";
 
 // POST /api/accounts-receivable/generate-monthly - Generar CxC mensuales automáticamente
@@ -29,10 +30,6 @@ export async function POST(request: NextRequest) {
       message: `Generación completada: ${result.created} CxC creadas, ${result.errors.length} errores`,
     });
   } catch (error) {
-    console.error("Error en POST /api/accounts-receivable/generate-monthly:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

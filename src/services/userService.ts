@@ -6,6 +6,7 @@ import {
   TaxRegime,
   CompanyTaxRegime,
 } from "@prisma/client";
+import { logger } from "@/lib/logger";
 import { ExtendedUser, ExtendedProfile } from "@/types/auth-extended";
 
 const prisma = new PrismaClient();
@@ -248,9 +249,7 @@ export class UserService {
 
   // Actualizar usuario
   async updateUser(id: string, data: UpdateUserData): Promise<ExtendedUser> {
-    console.log("🔧 userService.updateUser - Iniciando actualización");
-    console.log("📝 ID:", id);
-    console.log("📝 Data:", JSON.stringify(data, null, 2));
+    logger.debug({ userId: id, updateData: data }, "Updating user");
 
     const updateData: any = {};
 
@@ -258,8 +257,6 @@ export class UserService {
     if (data.profilePhoto !== undefined) updateData.profilePhoto = data.profilePhoto;
     if (data.companyName !== undefined) updateData.companyName = data.companyName;
     if (data.isActive !== undefined) updateData.isActive = data.isActive;
-
-    console.log("📝 UpdateData preparado:", JSON.stringify(updateData, null, 2));
 
     const user = await prisma.user.update({
       where: { id },
@@ -277,7 +274,7 @@ export class UserService {
       },
     });
 
-    console.log("✅ Usuario actualizado exitosamente:", user.name);
+    logger.info({ userId: user.id, userName: user.name }, "User updated successfully");
 
     return {
       ...user,

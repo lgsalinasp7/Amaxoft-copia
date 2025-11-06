@@ -3,6 +3,8 @@ import { z } from "zod";
 import { withAuth } from "@/middleware/auth";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
 import { logDataChange } from "@/middleware/audit";
+import { handleApiError } from "@/lib/error-handler";
+import { logger } from "@/lib/logger";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -138,11 +140,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       data: notification,
     });
   } catch (error) {
-    console.error("Error en GET /api/notifications/[id]:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -267,7 +265,10 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       );
     }
 
-    console.log("✅ Notificación encontrada:", currentNotification.title);
+    logger.debug(
+      { notificationId: id, title: currentNotification.title },
+      "Notification found for update"
+    );
 
     // Actualizar notificación usando Prisma directamente
     const updatedNotification = await prisma.notification.update({
@@ -289,7 +290,10 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       },
     });
 
-    console.log("✅ Notificación actualizada exitosamente:", updatedNotification.title);
+    logger.info(
+      { notificationId: id, title: updatedNotification.title },
+      "Notification updated successfully"
+    );
 
     // Log de auditoría
     await logDataChange(
@@ -308,15 +312,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       message: "Notificación actualizada exitosamente",
     });
   } catch (error) {
-    console.error("❌ Error en PUT /api/notifications/[id]:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Error interno del servidor",
-        details: error instanceof Error ? error.message : "Error desconocido",
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -450,10 +446,6 @@ export async function DELETE(
       message: "Notificación eliminada exitosamente",
     });
   } catch (error) {
-    console.error("Error en DELETE /api/notifications/[id]:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

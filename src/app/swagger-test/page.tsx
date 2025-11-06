@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 
+// Deshabilitar pre-rendering para desarrollo
+export const dynamic = "force-dynamic";
+
 export default function SwaggerTestPage() {
   const [swaggerSpec, setSwaggerSpec] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);

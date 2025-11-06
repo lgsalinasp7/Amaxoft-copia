@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { withAuth } from "@/middleware/auth";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { handleApiError } from "@/lib/error-handler";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -161,10 +162,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       data: auditLog,
     });
   } catch (error) {
-    console.error("Error en GET /api/audit-logs/[id]:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

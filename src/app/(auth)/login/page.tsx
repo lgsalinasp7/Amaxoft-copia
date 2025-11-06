@@ -148,10 +148,10 @@ export default function LoginPage() {
                 <Image
                   src="/amasoftLogoRec.svg"
                   alt="Amaxoft Logo"
-                  width={120}
-                  height={60}
-                  className="h-16 w-auto"
-                  style={{ height: "auto" }}
+                  width={140}
+                  height={56}
+                  className="w-32 h-auto md:w-36 md:h-auto drop-shadow-lg"
+                  priority
                 />
               </div>
 

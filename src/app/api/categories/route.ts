@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { handleApiError } from "@/lib/error-handler";
 
 /**
  * @swagger
@@ -63,14 +64,6 @@ export async function GET(request: NextRequest) {
       data: categoriesWithCount,
     });
   } catch (error) {
-    console.error("Error en GET /api/categories:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Error al obtener categorías",
-        details: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

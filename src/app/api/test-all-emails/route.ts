@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { logger } from "@/lib/logger";
 import { EmailService } from "@/services/emailService";
 
 /**
@@ -108,11 +109,21 @@ export async function POST(request: NextRequest) {
         const confirmationToken = "test_confirmation_token_123";
         await EmailService.sendAccountConfirmation(testUser, confirmationToken);
         results.confirmation = true;
-        console.log("✅ [TEST] Email de confirmación enviado");
+        logger.info(
+          { email: testUser.email, type: "confirmation" },
+          "Test: Confirmation email sent"
+        );
       } catch (error) {
         results.confirmation = false;
         errors.confirmation = error instanceof Error ? error.message : "Error desconocido";
-        console.error("❌ [TEST] Error enviando email de confirmación:", error);
+        logger.error(
+          {
+            email: testUser.email,
+            type: "confirmation",
+            error: error instanceof Error ? error.message : String(error),
+          },
+          "Test: Error sending confirmation email"
+        );
       }
     }
 
@@ -121,11 +132,18 @@ export async function POST(request: NextRequest) {
       try {
         await EmailService.sendQuotationCreated(testQuotation);
         results.quotation = true;
-        console.log("✅ [TEST] Email de cotización enviado");
+        logger.info({ email: testUser.email, type: "quotation" }, "Test: Quotation email sent");
       } catch (error) {
         results.quotation = false;
         errors.quotation = error instanceof Error ? error.message : "Error desconocido";
-        console.error("❌ [TEST] Error enviando email de cotización:", error);
+        logger.error(
+          {
+            email: testUser.email,
+            type: "quotation",
+            error: error instanceof Error ? error.message : String(error),
+          },
+          "Test: Error sending quotation email"
+        );
       }
     }
 
@@ -134,11 +152,18 @@ export async function POST(request: NextRequest) {
       try {
         await EmailService.sendAuthorizationPin(testUser, testQuotation, testPin);
         results.pin = true;
-        console.log("✅ [TEST] Email de PIN enviado");
+        logger.info({ email: testUser.email, type: "pin" }, "Test: PIN email sent");
       } catch (error) {
         results.pin = false;
         errors.pin = error instanceof Error ? error.message : "Error desconocido";
-        console.error("❌ [TEST] Error enviando email de PIN:", error);
+        logger.error(
+          {
+            email: testUser.email,
+            type: "pin",
+            error: error instanceof Error ? error.message : String(error),
+          },
+          "Test: Error sending PIN email"
+        );
       }
     }
 
@@ -147,11 +172,18 @@ export async function POST(request: NextRequest) {
       try {
         await EmailService.sendEscalationAlert(testQuotation, "YELLOW");
         results.escalation = true;
-        console.log("✅ [TEST] Email de escalamiento enviado");
+        logger.info({ email: testUser.email, type: "escalation" }, "Test: Escalation email sent");
       } catch (error) {
         results.escalation = false;
         errors.escalation = error instanceof Error ? error.message : "Error desconocido";
-        console.error("❌ [TEST] Error enviando email de escalamiento:", error);
+        logger.error(
+          {
+            email: testUser.email,
+            type: "escalation",
+            error: error instanceof Error ? error.message : String(error),
+          },
+          "Test: Error sending escalation email"
+        );
       }
     }
 
@@ -172,7 +204,10 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Error en POST /api/test-all-emails:", error);
+    logger.error(
+      { error: error instanceof Error ? error.message : String(error) },
+      "Error in test-all-emails endpoint"
+    );
     return NextResponse.json(
       { success: false, error: "Error interno del servidor" },
       { status: 500 }

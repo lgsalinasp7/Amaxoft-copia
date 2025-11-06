@@ -3,6 +3,7 @@ import { z } from "zod";
 import { withAuth } from "@/middleware/auth";
 import { validateQuery, validateBody } from "@/middleware/validation";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { handleApiError } from "@/lib/error-handler";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -238,11 +239,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Error en GET /api/audit-logs:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -405,13 +402,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.error("Error en POST /api/audit-logs:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : "Error interno del servidor",
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

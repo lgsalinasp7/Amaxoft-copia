@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/middleware/auth";
+import { handleApiError } from "@/lib/error-handler";
+import { logger } from "@/lib/logger";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 
@@ -265,8 +267,15 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    console.log(
-      `✅ [COTIZACIÓN ASIGNADA] ${quotation.consecutiveNumber} asignada a ${advisor.user.name} por ${user.customId}`
+    logger.info(
+      {
+        quotationId: quotation.id,
+        consecutiveNumber: quotation.consecutiveNumber,
+        advisorId: advisor.id,
+        advisorName: advisor.user.name,
+        assignedBy: user.customId,
+      },
+      "Quotation assigned"
     );
 
     return NextResponse.json({
@@ -283,10 +292,6 @@ export async function POST(request: NextRequest) {
       message: "Cotización asignada exitosamente",
     });
   } catch (error) {
-    console.error("Error en POST /api/quotations/assign:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

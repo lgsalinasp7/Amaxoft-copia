@@ -1,5 +1,6 @@
 import { NotificationType, NotificationChannel } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { logger } from "@/lib/logger";
 
 export interface CreateNotificationData {
   userId: string;
@@ -296,20 +297,18 @@ export class NotificationService {
 
   // Actualizar notificación
   async updateNotification(id: string, data: any): Promise<any> {
-    console.log("🔧 notificationService.updateNotification - Iniciando actualización");
-    console.log("📝 ID:", id);
-    console.log("📝 Data:", JSON.stringify(data, null, 2));
+    logger.debug({ notificationId: id, updateData: data }, "Updating notification");
 
     const notification = await prisma.notification.findUnique({
       where: { id },
     });
 
     if (!notification) {
-      console.error("❌ Notificación no encontrada:", id);
+      logger.error({ notificationId: id }, "Notification not found");
       throw new Error("Notificación no encontrada");
     }
 
-    console.log("✅ Notificación encontrada:", notification.title);
+    logger.debug({ notificationId: id, title: notification.title }, "Notification found");
 
     const updatedNotification = await prisma.notification.update({
       where: { id },
@@ -329,7 +328,10 @@ export class NotificationService {
       },
     });
 
-    console.log("✅ Notificación actualizada exitosamente:", updatedNotification.title);
+    logger.info(
+      { notificationId: id, title: updatedNotification.title },
+      "Notification updated successfully"
+    );
     return updatedNotification;
   }
 

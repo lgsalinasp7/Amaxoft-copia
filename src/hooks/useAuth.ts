@@ -119,17 +119,23 @@ export const useAuth = (): AuthState & AuthActions => {
       });
 
       if (response.error) {
-        console.log("❌ [USE-AUTH] Error en registro:", response.error);
+        if (process.env.NODE_ENV === "development") {
+          console.error("[USE-AUTH] Registration error:", response.error);
+        }
         setError(response.error);
         return { success: false, error: response.error };
       }
 
-      console.log("✅ [USE-AUTH] Registro exitoso, guardando usuario y sesión");
+      if (process.env.NODE_ENV === "development") {
+        console.log("[USE-AUTH] Registration successful, saving user and session");
+      }
       setUser(response.user);
       setSession(response.session);
       return { success: true, user: response.user };
     } catch (err: any) {
-      console.error("❌ [USE-AUTH] Excepción en signUp:", err);
+      if (process.env.NODE_ENV === "development") {
+        console.error("[USE-AUTH] Exception in signUp:", err);
+      }
 
       // Manejar errores del httpService que pueden venir como objetos vacíos
       let errorMessage = "Error al registrarse";

@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 
+// Deshabilitar pre-rendering para desarrollo
+export const dynamic = "force-dynamic";
+
 export default function ApiDocsPage() {
   const [swaggerSpec, setSwaggerSpec] = useState(null);
   const [isLoading, setIsLoading] = useState(true);

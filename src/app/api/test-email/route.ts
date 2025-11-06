@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { logger } from "@/lib/logger";
 import { EmailService } from "@/services/emailService";
 
 /**
@@ -77,7 +78,10 @@ export async function POST(request: NextRequest) {
       );
     }
   } catch (error) {
-    console.error("Error en POST /api/test-email:", error);
+    logger.error(
+      { error: error instanceof Error ? error.message : String(error) },
+      "Error in test-email endpoint"
+    );
     return NextResponse.json(
       { success: false, error: "Error interno del servidor" },
       { status: 500 }

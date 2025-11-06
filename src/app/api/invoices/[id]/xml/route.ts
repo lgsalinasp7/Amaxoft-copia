@@ -3,6 +3,7 @@ import { z } from "zod";
 import { withAuth } from "@/middleware/auth";
 import { validateParams } from "@/middleware/validation";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { handleApiError } from "@/lib/error-handler";
 import { invoiceService } from "@/services/invoiceService";
 
 // Esquemas de validación
@@ -71,10 +72,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       },
     });
   } catch (error) {
-    console.error("Error en GET /api/invoices/[id]/xml:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

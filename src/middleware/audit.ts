@@ -50,7 +50,16 @@ export class AuditMiddleware {
         },
       });
     } catch (error) {
-      console.error("Error registrando auditoría:", error);
+      // Importar logger dinámicamente para evitar problemas de inicialización
+      const { logger } = await import("@/lib/logger");
+      logger.error(
+        {
+          error: error instanceof Error ? error.message : String(error),
+          userId: authContext?.user.id,
+          action: data.action,
+        },
+        "Error registering audit log"
+      );
       // No lanzar error para no interrumpir el flujo principal
     }
   }

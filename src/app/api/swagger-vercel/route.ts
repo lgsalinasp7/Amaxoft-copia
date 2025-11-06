@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { logger } from "@/lib/logger";
 
 // GET /api/swagger-vercel - Especificación de Swagger optimizada para Vercel
 export async function GET(request: NextRequest) {
@@ -1624,7 +1625,10 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Error generando Swagger Vercel:", error);
+    logger.error(
+      { error: error instanceof Error ? error.message : String(error) },
+      "Error generating Swagger Vercel documentation"
+    );
     return NextResponse.json(
       { success: false, error: "Error generando documentación para Vercel" },
       { status: 500 }

@@ -4,6 +4,7 @@ import { withAuth } from "@/middleware/auth";
 import { validateQuery, validateBody } from "@/middleware/validation";
 import { logDataChange } from "@/middleware/audit";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { handleApiError } from "@/lib/error-handler";
 import { projectService } from "@/services/projectService";
 import { ProjectStatus } from "@prisma/client";
 
@@ -193,11 +194,7 @@ export async function GET(request: NextRequest) {
       data: projects,
     });
   } catch (error) {
-    console.error("Error en GET /api/projects:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -333,13 +330,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.error("Error en POST /api/projects:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : "Error interno del servidor",
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

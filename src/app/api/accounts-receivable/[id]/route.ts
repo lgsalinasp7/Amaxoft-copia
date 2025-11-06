@@ -3,6 +3,7 @@ import { z } from "zod";
 import { withAuth } from "@/middleware/auth";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
 import { logDataChange } from "@/middleware/audit";
+import { handleApiError } from "@/lib/error-handler";
 import { accountReceivableService } from "@/services/accountReceivableService";
 import { CxCStatus } from "@prisma/client";
 
@@ -137,11 +138,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       data: cxC,
     });
   } catch (error) {
-    console.error("Error en GET /api/accounts-receivable/[id]:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -312,11 +309,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         { status: 400 }
       );
     }
-    console.error("Error en PUT /api/accounts-receivable/[id]:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -440,10 +433,6 @@ export async function DELETE(
       message: "Cuenta por cobrar desactivada exitosamente",
     });
   } catch (error) {
-    console.error("Error en DELETE /api/accounts-receivable/[id]:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

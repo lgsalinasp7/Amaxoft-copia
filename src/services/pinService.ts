@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { logger } from "@/lib/logger";
 import crypto from "crypto";
 import { EmailService } from "./emailService";
 
@@ -68,10 +69,10 @@ export class PinService {
         },
       });
 
-      console.log(`🔐 [PIN CREADO] Para cotización ${quotationId}: ${pin} (expira en 15 min)`);
+      logger.info({ quotationId, pinLength: pin.length }, "PIN created for quotation");
 
       // Enviar email con el PIN
-      console.log("📧 [PIN] Enviando email con PIN...");
+      logger.debug({ quotationId }, "Sending PIN email");
       try {
         // Obtener datos de la cotización y usuario
         const quotation = await prisma.quotation.findUnique({
@@ -107,10 +108,16 @@ export class PinService {
             },
             pin
           );
-          console.log("✅ [PIN] Email con PIN enviado");
+          logger.info({ quotationId }, "PIN email sent successfully");
         }
       } catch (emailError) {
-        console.error("⚠️ [PIN] Error enviando email con PIN:", emailError);
+        logger.warn(
+          {
+            quotationId,
+            error: emailError instanceof Error ? emailError.message : String(emailError),
+          },
+          "Failed to send PIN email"
+        );
         // No fallar la creación del PIN si el email falla
       }
 
@@ -242,7 +249,7 @@ export class PinService {
           },
         });
 
-        console.log(`✅ [PIN VÁLIDO] Cotización ${quotationId} autorizada correctamente`);
+        logger.info({ quotationId }, "PIN validated successfully, quotation authorized");
 
         return {
           isValid: true,

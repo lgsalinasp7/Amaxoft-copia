@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/middleware/auth";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { handleApiError } from "@/lib/error-handler";
 import { userService } from "@/services/userService";
 import { quotationService } from "@/services/quotationService";
 import { paymentService } from "@/services/paymentService";
@@ -257,10 +258,6 @@ export async function GET(request: NextRequest) {
       data: stats,
     });
   } catch (error) {
-    console.error("Error en GET /api/stats:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

@@ -2,6 +2,8 @@
  * Servicio HTTP con manejo automático de tokens JWT
  */
 
+import { logger } from "./logger";
+
 interface RequestOptions extends RequestInit {
   requireAuth?: boolean;
 }
@@ -29,43 +31,38 @@ class HttpService {
     const { requireAuth = true, ...fetchOptions } = options;
 
     const url = `${this.baseURL}${endpoint}`;
+    const method = fetchOptions.method || "GET";
 
-    console.log("🔶 [HTTP-SERVICE] Iniciando petición:", {
-      method: fetchOptions.method || "GET",
-      url,
-      requireAuth,
-    });
+    // Solo loguear en desarrollo
+    if (process.env.NODE_ENV === "development") {
+      logger.debug(
+        {
+          method,
+          url,
+          requireAuth,
+        },
+        "HTTP request started"
+      );
+    }
 
     const headers = {
       ...this.getAuthHeaders(),
       ...fetchOptions.headers,
     };
 
-    console.log("🔶 [HTTP-SERVICE] Headers:", headers);
-
     // Para requireAuth, el token se envía automáticamente desde cookies HttpOnly
     // No necesitamos verificar localStorage
 
     try {
-      console.log("🔶 [HTTP-SERVICE] Ejecutando fetch...");
       const response = await fetch(url, {
         ...fetchOptions,
         headers,
         credentials: "include", // Incluir cookies automáticamente (incluyendo HttpOnly)
       });
 
-      console.log("🔶 [HTTP-SERVICE] Fetch completado, procesando respuesta...");
-
-      console.log("🔶 [HTTP-SERVICE] Respuesta recibida:", {
-        status: response.status,
-        statusText: response.statusText,
-        ok: response.ok,
-      });
-
       // Si la respuesta es 401, manejar ANTES de parsear JSON
       // Esto evita ciclos infinitos en páginas públicas como la landing
       if (response.status === 401) {
-        console.log("⚠️ [HTTP-SERVICE] Respuesta 401, usuario no autenticado");
         // Limpiar cualquier dato local residual
         if (typeof window !== "undefined") {
           localStorage.removeItem("accessToken");
@@ -95,15 +92,15 @@ class HttpService {
               }
             } catch (jsonError) {
               // Si el JSON no es válido, usar el texto como mensaje
-              console.log("⚠️ [HTTP-SERVICE] JSON inválido en respuesta 401:", jsonError);
+              if (process.env.NODE_ENV === "development") {
+                logger.warn({ error: jsonError, url }, "Invalid JSON in 401 response");
+              }
               errorMessage = text.substring(0, 100) || errorMessage;
             }
           }
         } catch (cloneError) {
           // Si no se puede clonar o leer, usar valores por defecto
-          console.log(
-            "⚠️ [HTTP-SERVICE] No se pudo leer respuesta 401, usando valores por defecto"
-          );
+          // No loguear en producción para evitar ruido
         }
 
         // Asegurar que siempre tenemos un error válido con estructura correcta
@@ -124,16 +121,19 @@ class HttpService {
         throw unauthError;
       }
 
-      console.log("🔶 [HTTP-SERVICE] Parseando JSON...");
       const data = await response.json();
-      console.log("🔶 [HTTP-SERVICE] Datos parseados:", {
-        success: data.success,
-        hasData: !!data.data,
-        hasError: !!data.error,
-      });
 
       if (!response.ok) {
-        console.log("❌ [HTTP-SERVICE] Respuesta no OK:", data.error);
+        if (process.env.NODE_ENV === "development") {
+          logger.warn(
+            {
+              status: response.status,
+              url,
+              error: data.error,
+            },
+            "HTTP request failed"
+          );
+        }
 
         // Si la respuesta tiene formato estandarizado de error, preservarlo
         if (data.success === false && data.errorCode) {
@@ -157,29 +157,20 @@ class HttpService {
         };
       }
 
-      console.log("✅ [HTTP-SERVICE] Petición exitosa");
+      if (process.env.NODE_ENV === "development") {
+        logger.debug({ method, url, status: response.status }, "HTTP request successful");
+      }
       return data;
     } catch (error) {
       // Logging detallado para diagnóstico - SOLO en desarrollo
-      if (process.env.NODE_ENV === "development" || typeof window !== "undefined") {
-        console.log("🔍 [HTTP-SERVICE] Catch block - tipo de error:", typeof error);
-        console.log("🔍 [HTTP-SERVICE] Catch block - error es Error?", error instanceof Error);
-        console.log(
-          "🔍 [HTTP-SERVICE] Catch block - error es objeto?",
-          error && typeof error === "object"
-        );
-        console.log(
-          "🔍 [HTTP-SERVICE] Catch block - tiene errorCode?",
-          error && typeof error === "object" && "errorCode" in error
-        );
-        console.log(
-          "🔍 [HTTP-SERVICE] Catch block - Object.keys:",
-          error && typeof error === "object" ? Object.keys(error) : []
-        );
-        console.log("🔍 [HTTP-SERVICE] Catch block - contenido:", error);
-        console.log(
-          "🔍 [HTTP-SERVICE] Catch block - JSON.stringify:",
-          error ? JSON.stringify(error) : "null"
+      if (process.env.NODE_ENV === "development") {
+        logger.debug(
+          {
+            error: error instanceof Error ? error.message : String(error),
+            errorType: typeof error,
+            url,
+          },
+          "HTTP request error details"
         );
       }
 
@@ -190,7 +181,9 @@ class HttpService {
         Object.keys(error).length === 0 &&
         !(error instanceof Error)
       ) {
-        console.warn("⚠️ [HTTP-SERVICE] Error vacío {} detectado, formateando...");
+        if (process.env.NODE_ENV === "development") {
+          logger.warn({ url }, "Empty error object detected");
+        }
         throw {
           success: false,
           error: "Error desconocido en la petición",
@@ -219,12 +212,15 @@ class HttpService {
         }
 
         // No loguear errores 401 como errores - son esperados en páginas públicas
-        if (formattedError.statusCode === 401) {
-          console.log(
-            "⚠️ [HTTP-SERVICE] Usuario no autenticado (401) - esto es normal en páginas públicas"
+        if (formattedError.statusCode !== 401 && process.env.NODE_ENV === "development") {
+          logger.error(
+            {
+              statusCode: formattedError.statusCode,
+              errorCode: formattedError.errorCode,
+              url,
+            },
+            "HTTP request error"
           );
-        } else {
-          console.error("❌ [HTTP-SERVICE] Error en petición:", formattedError);
         }
         throw formattedError;
       }
@@ -235,7 +231,9 @@ class HttpService {
       const hasErrorCode = error && typeof error === "object" && "errorCode" in error;
 
       if (error && typeof error === "object" && !hasErrorCode && errorKeys.length === 0) {
-        console.warn("⚠️ [HTTP-SERVICE] Error vacío detectado, formateando...");
+        if (process.env.NODE_ENV === "development") {
+          logger.warn({ url }, "Empty error detected");
+        }
         throw {
           success: false,
           error: "Error desconocido en la petición",
@@ -269,7 +267,9 @@ class HttpService {
 
       // Si es un error de red o parseo, formatearlo
       if (error instanceof TypeError && error.message.includes("fetch")) {
-        console.error("❌ [HTTP-SERVICE] Error de red:", error);
+        if (process.env.NODE_ENV === "development") {
+          logger.error({ error: error.message, url }, "Network error");
+        }
         throw {
           success: false,
           error: "Error de conexión. Verifica tu conexión a internet.",
@@ -281,7 +281,9 @@ class HttpService {
 
       // Si es un error de JSON parse
       if (error instanceof SyntaxError) {
-        console.error("❌ [HTTP-SERVICE] Error al parsear JSON:", error);
+        if (process.env.NODE_ENV === "development") {
+          logger.error({ error: error.message, url }, "JSON parse error");
+        }
         throw {
           success: false,
           error: "Error al procesar la respuesta del servidor",
@@ -291,7 +293,7 @@ class HttpService {
         };
       }
 
-      // Error genérico - siempre loguear con más detalle
+      // Error genérico - loguear solo en desarrollo
       const errorMessage = error instanceof Error ? error.message : String(error);
       const errorDetails =
         error instanceof Error
@@ -302,12 +304,16 @@ class HttpService {
             }
           : { originalError: String(error) };
 
-      console.error("❌ [HTTP-SERVICE] Error desconocido:", {
-        error: errorMessage,
-        details: errorDetails,
-        type: typeof error,
-        isError: error instanceof Error,
-      });
+      if (process.env.NODE_ENV === "development") {
+        logger.error(
+          {
+            error: errorMessage,
+            details: errorDetails,
+            url,
+          },
+          "Unknown HTTP error"
+        );
+      }
 
       throw {
         success: false,

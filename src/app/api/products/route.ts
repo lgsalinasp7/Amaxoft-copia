@@ -186,15 +186,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Error en GET /api/products:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Error al obtener productos",
-        details: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 

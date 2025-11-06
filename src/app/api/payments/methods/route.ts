@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/middleware/auth";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { handleApiError } from "@/lib/error-handler";
 import { paymentService } from "@/services/paymentService";
 
 // GET /api/payments/methods - Obtener métodos de pago disponibles
@@ -40,10 +41,6 @@ export async function GET(request: NextRequest) {
       data: paymentMethods,
     });
   } catch (error) {
-    console.error("Error en GET /api/payments/methods:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

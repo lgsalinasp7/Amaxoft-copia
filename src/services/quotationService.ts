@@ -1,6 +1,7 @@
 import { PrismaClient, QuotationStatus, UserRole } from "@prisma/client";
 import { ExtendedUser } from "@/types/auth-extended";
 import { EmailService } from "./emailService";
+import { logger } from "@/lib/logger";
 
 const prisma = new PrismaClient();
 
@@ -81,14 +82,18 @@ export class QuotationService {
     contractPlanId?: string | null,
     discountCodeId?: string
   ): Promise<QuotationPricing> {
-    console.log("🔧 quotationService.calculatePricing - Iniciando cálculo");
-    console.log("📝 membershipId:", membershipId || "NO HAY MEMBRESÍA");
-    console.log("📝 contractPlanId:", contractPlanId || "NO HAY PLAN");
-    console.log("📝 products:", JSON.stringify(products, null, 2));
+    logger.debug(
+      {
+        membershipId: membershipId || null,
+        contractPlanId: contractPlanId || null,
+        productsCount: products.length,
+      },
+      "Starting pricing calculation"
+    );
 
     // Si no hay membresía, calcular solo precios de servicios sin descuentos
     if (!membershipId) {
-      console.log("📝 Calculando precios sin membresía (solo servicios)");
+      logger.debug({}, "Calculating prices without membership (services only)");
 
       // Calcular subtotal de servicios (sin descuentos)
       const subtotal = products.reduce(
@@ -130,16 +135,26 @@ export class QuotationService {
         : Promise.resolve(null),
     ]);
 
-    console.log("📝 membership encontrada:", membership ? membership.name : "NO ENCONTRADA");
-    console.log("📝 contractPlan encontrado:", contractPlan ? contractPlan.name : "NO ENCONTRADO");
+    logger.debug(
+      {
+        membershipFound: !!membership,
+        membershipName: membership?.name,
+        contractPlanFound: !!contractPlan,
+        contractPlanName: contractPlan?.name,
+      },
+      "Membership and contract plan lookup completed"
+    );
 
     if (!membership) {
-      console.error("❌ Membresía no encontrada");
+      logger.error({ membershipId }, "Membership not found");
       throw new Error("Membresía no encontrada");
     }
 
     if (membershipId && !contractPlan) {
-      console.error("❌ Plan de contrato no encontrado (requerido cuando hay membresía)");
+      logger.error(
+        { membershipId, contractPlanId },
+        "Contract plan not found (required when membership exists)"
+      );
       throw new Error("Plan de contrato no encontrado");
     }
 
@@ -200,21 +215,28 @@ export class QuotationService {
 
   // Crear cotización
   async createQuotation(data: CreateQuotationData): Promise<any> {
-    console.log("🔧 quotationService.createQuotation - Iniciando creación");
-    console.log("📝 data recibida:", JSON.stringify(data, null, 2));
+    logger.debug(
+      {
+        userId: data.userId,
+        membershipId: data.membershipId,
+        productsCount: data.products.length,
+      },
+      "Starting quotation creation"
+    );
 
-    console.log("🔄 Generando número consecutivo...");
     const consecutiveNumber = await this.generateConsecutiveNumber();
-    console.log("✅ Número consecutivo generado:", consecutiveNumber);
+    logger.debug({ consecutiveNumber }, "Consecutive number generated");
 
-    console.log("🔄 Calculando precios...");
     const pricing = await this.calculatePricing(
       data.products,
       data.membershipId || null,
       data.contractPlanId || null,
       data.discountCodeId
     );
-    console.log("✅ Precios calculados:", JSON.stringify(pricing, null, 2));
+    logger.debug(
+      { grandTotal: pricing.grandTotal, finalTotal: pricing.finalTotal },
+      "Pricing calculated"
+    );
 
     const validity = new Date();
     validity.setDate(validity.getDate() + 30); // 30 días de validez
@@ -277,7 +299,6 @@ export class QuotationService {
     });
 
     // Enviar email de notificación de cotización creada
-    console.log("📧 [QUOTATION] Enviando email de notificación...");
     try {
       await EmailService.sendQuotationCreated({
         id: quotation.id,
@@ -288,9 +309,19 @@ export class QuotationService {
         status: quotation.status,
         createdAt: quotation.createdAt,
       });
-      console.log("✅ [QUOTATION] Email de notificación enviado");
+      logger.debug(
+        { quotationId: quotation.id, clientEmail: quotation.clientEmail },
+        "Quotation notification email sent"
+      );
     } catch (emailError) {
-      console.error("⚠️ [QUOTATION] Error enviando email de notificación:", emailError);
+      logger.warn(
+        {
+          quotationId: quotation.id,
+          clientEmail: quotation.clientEmail,
+          error: emailError instanceof Error ? emailError.message : String(emailError),
+        },
+        "Error sending quotation notification email"
+      );
       // No fallar la creación si el email falla
     }
 

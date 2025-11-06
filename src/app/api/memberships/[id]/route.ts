@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
 
 const membershipIdSchema = z.object({
@@ -76,15 +77,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       data: membership,
     });
   } catch (error) {
-    console.error("Error en GET /api/memberships/[id]:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Error al obtener membresía",
-        details: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -186,15 +179,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       data: membership,
     });
   } catch (error) {
-    console.error("Error en PUT /api/memberships/[id]:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Error al actualizar membresía",
-        details: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -262,14 +247,6 @@ export async function DELETE(
       message: "Membresía eliminada exitosamente",
     });
   } catch (error) {
-    console.error("Error en DELETE /api/memberships/[id]:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Error al eliminar membresía",
-        details: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

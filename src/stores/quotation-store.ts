@@ -17,7 +17,7 @@ import { ServiceItem } from "@/types/membership";
 interface QuotationStore extends QuotationModalState {
   // Actions
   openModal: (membership: MembershipPlan) => void;
-  openServicesModal: () => void;
+  openServicesModal: (showBanner?: boolean) => void;
   closeModal: () => void;
   setActiveTab: (tab: QuotationModalState["activeTab"]) => void;
   setSelectedMembership: (membership: MembershipPlan) => void;
@@ -53,6 +53,7 @@ const initialState: QuotationModalState = {
   selectedServices: [],
   isAuthenticated: false,
   clientData: null,
+  showCustomServiceBanner: false,
 };
 
 export const useQuotationStore = create<QuotationStore>()(
@@ -71,10 +72,11 @@ export const useQuotationStore = create<QuotationStore>()(
           selectedServices: [],
           isAuthenticated: false,
           clientData: null,
+          showCustomServiceBanner: false,
         });
       },
 
-      openServicesModal: () => {
+      openServicesModal: (showBanner: boolean = false) => {
         set({
           isOpen: true,
           activeTab: "services", // Abrir directamente en pestaña de servicios
@@ -84,15 +86,23 @@ export const useQuotationStore = create<QuotationStore>()(
           selectedServices: [],
           isAuthenticated: false,
           clientData: null,
+          showCustomServiceBanner: showBanner,
         });
       },
 
       closeModal: () => {
-        set(initialState);
+        set({
+          ...initialState,
+          showCustomServiceBanner: false,
+        });
       },
 
       setActiveTab: (tab: QuotationModalState["activeTab"]) => {
-        set({ activeTab: tab });
+        set({
+          activeTab: tab,
+          // Mantener el banner solo si estamos en la pestaña de servicios
+          showCustomServiceBanner: tab === "services" ? get().showCustomServiceBanner : false,
+        });
       },
 
       setSelectedMembership: (membership: MembershipPlan) => {
@@ -151,7 +161,10 @@ export const useQuotationStore = create<QuotationStore>()(
 
       resetQuotation: () => {
         // Limpiar el estado del store
-        set(initialState);
+        set({
+          ...initialState,
+          showCustomServiceBanner: false,
+        });
         // Limpiar el almacenamiento híbrido
         if (typeof window !== "undefined") {
           // Limpiar todos los datos de cotización del LocalStorage
@@ -303,6 +316,7 @@ export const useQuotationStore = create<QuotationStore>()(
           selectedProducts: [],
           selectedServices: [],
           activeTab: "membership",
+          showCustomServiceBanner: false,
         });
 
         // Limpiar el almacenamiento híbrido

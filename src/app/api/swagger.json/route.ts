@@ -1,29 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
 import { swaggerSpec } from "@/lib/swagger";
 import { vercelConfig } from "@/lib/vercel-config";
+import { logger } from "@/lib/logger";
 
 // GET /api/swagger.json - Obtener especificación de Swagger
 export async function GET(request: NextRequest) {
   try {
-    console.log("Generando Swagger spec desde archivos JSDoc...");
-    console.log("Environment:", vercelConfig.environment);
-    console.log("Base URL:", vercelConfig.getBaseUrl());
-    console.log("Total de paths:", Object.keys((swaggerSpec as any).paths || {}).length);
-    console.log("Paths:", Object.keys((swaggerSpec as any).paths || {}));
+    const pathsCount = Object.keys((swaggerSpec as any).paths || {}).length;
+    logger.debug(
+      {
+        environment: vercelConfig.environment,
+        baseUrl: vercelConfig.getBaseUrl(),
+        pathsCount,
+      },
+      "Generating Swagger spec from JSDoc"
+    );
 
     // Si no hay paths, usar el manual como fallback
-    if (Object.keys((swaggerSpec as any).paths || {}).length === 0) {
-      console.log("No se encontraron paths, usando especificación manual...");
+    if (pathsCount === 0) {
+      logger.debug({}, "No paths found, using manual specification");
 
       // Importar dinámicamente el manual
       const { GET: getManualSpec } = await import("../swagger-manual/route");
       const manualResponse = await getManualSpec(request);
       const manualSpec = await manualResponse.json();
 
-      console.log(
-        "Usando especificación manual con",
-        Object.keys(manualSpec.paths || {}).length,
-        "paths"
+      logger.debug(
+        { pathsCount: Object.keys(manualSpec.paths || {}).length },
+        "Using manual specification"
       );
       return NextResponse.json(manualSpec, {
         headers: {
@@ -42,11 +46,16 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Error generando Swagger spec:", error);
+    logger.error(
+      {
+        error: error instanceof Error ? error.message : String(error),
+      },
+      "Error generating Swagger spec"
+    );
 
     // Fallback a manual en caso de error
     try {
-      console.log("Error en JSDoc, usando especificación manual como fallback...");
+      logger.debug({}, "JSDoc error, using manual specification as fallback");
       const { GET: getManualSpec } = await import("../swagger-manual/route");
       const manualResponse = await getManualSpec(request);
       const manualSpec = await manualResponse.json();
@@ -59,7 +68,12 @@ export async function GET(request: NextRequest) {
         },
       });
     } catch (fallbackError) {
-      console.error("Error en fallback manual:", fallbackError);
+      logger.error(
+        {
+          error: fallbackError instanceof Error ? fallbackError.message : String(fallbackError),
+        },
+        "Error in manual fallback"
+      );
       return NextResponse.json(
         { success: false, error: "Error generando documentación" },
         {

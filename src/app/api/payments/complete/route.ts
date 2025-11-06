@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/middleware/auth";
+import { logger } from "@/lib/logger";
+import { handleApiError } from "@/lib/error-handler";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -32,7 +34,7 @@ import { prisma } from "@/lib/prisma";
  *         description: Error interno del servidor
  */
 export async function POST(request: NextRequest) {
-  console.log("💳 [PAYMENT-COMPLETE] Iniciando proceso de completar pago");
+  logger.info({}, "Payment completion process started");
 
   try {
     const authResult = await withAuth(request);
@@ -51,8 +53,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log(
-      `💳 [PAYMENT-COMPLETE] Completando pago para usuario ${user.email}, cotización ${quotationId}`
+    logger.debug(
+      { userId: user.id, email: user.email, quotationId },
+      "Processing payment completion"
     );
 
     // Buscar la cotización
@@ -117,7 +120,10 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    console.log(`✅ [PAYMENT-COMPLETE] Pago completado para usuario ${user.email}`);
+    logger.info(
+      { userId: user.id, email: user.email, quotationId },
+      "Payment completed successfully"
+    );
 
     return NextResponse.json({
       success: true,
@@ -129,10 +135,6 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("❌ [PAYMENT-COMPLETE] Error completando pago:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

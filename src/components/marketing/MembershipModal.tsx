@@ -55,7 +55,6 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({ selectedPlan, 
         handleTabChange("quotation");
       } else {
         // Mostrar mensaje si no hay servicios
-        console.warn("No hay servicios seleccionados");
       }
     } else {
       // Flujo con membresía: requiere plan de contrato, servicios son opcionales
@@ -64,7 +63,6 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({ selectedPlan, 
         // Los servicios son opcionales en este flujo
         handleTabChange("quotation");
       } else {
-        console.warn("Se requiere un plan de contrato");
       }
     }
   };

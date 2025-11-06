@@ -2,6 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+
+  // Deshabilitar generación estática para páginas de error durante el build
+  // Esto evita problemas con el pre-rendering en desarrollo
+  // skipTrailingSlashRedirect: Removido temporalmente debido a incompatibilidad con Next.js 15.5.0
+  // skipTrailingSlashRedirect: true,
+
   images: {
     formats: ["image/webp", "image/avif"],
     dangerouslyAllowSVG: true,

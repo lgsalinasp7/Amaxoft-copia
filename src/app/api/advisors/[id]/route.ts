@@ -3,6 +3,7 @@ import { z } from "zod";
 import { withAuth } from "@/middleware/auth";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
 import { logDataChange } from "@/middleware/audit";
+import { handleApiError } from "@/lib/error-handler";
 import { advisorService } from "@/services/advisorService";
 import { AdvisorType } from "@prisma/client";
 
@@ -122,11 +123,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       data: advisor,
     });
   } catch (error) {
-    console.error("Error en GET /api/advisors/[id]:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -307,11 +304,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         { status: 400 }
       );
     }
-    console.error("Error en PUT /api/advisors/[id]:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -427,10 +420,6 @@ export async function DELETE(
       message: "Asesor desactivado exitosamente",
     });
   } catch (error) {
-    console.error("Error en DELETE /api/advisors/[id]:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

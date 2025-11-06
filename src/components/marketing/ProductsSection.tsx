@@ -16,6 +16,7 @@ import { ProductModal } from "./ProductModal";
 import { Product } from "@/types/membership";
 import { useProducts } from "@/hooks/useProducts";
 import { ProductsBackgroundDecorations } from "./ProductsSection/ProductsBackgroundDecorations";
+import { useQuotationStore } from "@/stores/quotation-store";
 
 interface ProductsSectionProps {
   onLoginClick?: () => void;
@@ -34,6 +35,7 @@ export default function ProductsSection({
     max: 1000000,
   });
   const [searchTerm, setSearchTerm] = useState<string>("");
+  const { openServicesModal } = useQuotationStore();
 
   // ⭐ Cargar productos dinámicamente desde la API
   const { products, isLoading, error } = useProducts();
@@ -516,13 +518,8 @@ export default function ProductsSection({
               <div className="flex justify-center">
                 <button
                   onClick={() => {
-                    // Si hay callbacks de autenticación, redirigir al login
-                    if (onLoginClick) {
-                      onLoginClick();
-                    } else {
-                      // Fallback: scroll a membresía
-                      scrollToMembership();
-                    }
+                    // Abrir modal de servicios con banner informativo
+                    openServicesModal(true);
                   }}
                   className="inline-flex items-center justify-center px-6 py-3 amaxoft-gradient-primary text-white font-semibold rounded-lg hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl text-sm"
                 >

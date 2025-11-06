@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logger } from "@/lib/logger";
 
 /**
  * Endpoint de prueba para simular la finalización de compra
  * Solo para desarrollo - NO usar en producción
  */
 export async function POST(request: NextRequest) {
-  console.log("🧪 [TEST-COMPLETE-PURCHASE] Simulando finalización de compra");
+  logger.info({}, "Test: Simulating purchase completion");
 
   try {
     const body = await request.json();
@@ -36,7 +37,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    console.log(`✅ [TEST-COMPLETE-PURCHASE] Compra completada para ${email}`);
+    logger.info({ email }, "Test: Purchase completed successfully");
 
     return NextResponse.json({
       success: true,
@@ -48,7 +49,10 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("❌ [TEST-COMPLETE-PURCHASE] Error:", error);
+    logger.error(
+      { error: error instanceof Error ? error.message : String(error) },
+      "Test: Error completing purchase"
+    );
     return NextResponse.json(
       { success: false, error: "Error interno del servidor" },
       { status: 500 }

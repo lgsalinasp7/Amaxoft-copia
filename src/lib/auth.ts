@@ -8,6 +8,7 @@ import {
 } from "@/types/auth";
 import { MockAuthService } from "./auth-mock";
 import { httpService } from "./http";
+import { logger } from "./logger";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
@@ -58,19 +59,22 @@ export class AuthService {
 
         // Solo loguear si no es un error esperado o si hay información útil
         if (statusCode && statusCode !== 401) {
-          console.error("Error getting current user:", {
-            message: errorMessage,
-            code: errorCode,
-            statusCode: statusCode,
-            details: error.details || {},
-          });
+          logger.error(
+            {
+              message: errorMessage,
+              code: errorCode,
+              statusCode: statusCode,
+              details: error.details || {},
+            },
+            "Error getting current user"
+          );
         }
       } else if (error instanceof Error) {
         // Si es un Error estándar, loguear el mensaje
-        console.error("Error getting current user:", error.message || error.toString());
+        logger.error({ error: error.message }, "Error getting current user");
       } else if (error) {
         // Si es otro tipo de error, intentar convertirlo a string
-        console.error("Error getting current user:", String(error));
+        logger.error({ error: String(error) }, "Error getting current user");
       }
 
       return null;
@@ -123,32 +127,34 @@ export class AuthService {
 
   // Registro
   static async register(credentials: RegisterCredentials): Promise<AuthResponse> {
-    console.log("🟡 [AUTH-SERVICE] register llamado con:", {
-      email: credentials.email,
-      userType: credentials.userType,
-    });
+    if (process.env.NODE_ENV === "development") {
+      logger.debug(
+        {
+          email: credentials.email,
+          userType: credentials.userType,
+        },
+        "Register called"
+      );
+    }
 
     if (!isDatabaseConfigured) {
-      console.log("⚠️ [AUTH-SERVICE] Base de datos no configurada, usando mock");
+      if (process.env.NODE_ENV === "development") {
+        logger.warn({}, "Database not configured, using mock");
+      }
       return MockAuthService.register(credentials);
     }
 
     try {
-      console.log("🟡 [AUTH-SERVICE] Llamando a httpService.post /api/auth/register...");
-      console.log("🟡 [AUTH-SERVICE] Datos completos:", JSON.stringify(credentials, null, 2));
+      if (process.env.NODE_ENV === "development") {
+        logger.debug({ email: credentials.email }, "Calling register endpoint");
+      }
 
       const data = await httpService.post("/api/auth/register", credentials, {
         requireAuth: false,
       });
 
-      console.log("🟡 [AUTH-SERVICE] Respuesta del servidor:", {
-        success: data.success,
-        hasData: !!data.data,
-        error: data.error,
-      });
-
       if (!data.success) {
-        console.log("❌ [AUTH-SERVICE] Error en respuesta del servidor:", data.error);
+        logger.warn({ error: data.error }, "Register failed");
         return {
           user: null as any,
           session: null,
@@ -158,7 +164,6 @@ export class AuthService {
 
       // El token se guarda automáticamente en cookie HttpOnly por el servidor
       // No necesitamos guardar nada en localStorage
-      console.log("✅ [AUTH-SERVICE] Token guardado en cookie HttpOnly por el servidor");
 
       const authUser: AuthUser = {
         id: data.data.user.id,
@@ -170,14 +175,24 @@ export class AuthService {
         membershipId: data.data.user.membershipId,
       };
 
-      console.log("✅ [AUTH-SERVICE] Registro completado exitosamente");
+      if (process.env.NODE_ENV === "development") {
+        logger.info(
+          { userId: authUser.id, email: authUser.email },
+          "Register completed successfully"
+        );
+      }
 
       return {
         user: authUser,
         session: { access_token: data.data.accessToken },
       };
     } catch (error) {
-      console.error("❌ [AUTH-SERVICE] Excepción en register:", error);
+      logger.error(
+        {
+          error: error instanceof Error ? error.message : String(error),
+        },
+        "Register exception"
+      );
       return {
         user: null as any,
         session: null,

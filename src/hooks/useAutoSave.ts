@@ -39,7 +39,9 @@ export function useAutoSave(options: UseAutoSaveOptions = {}) {
 
     // Crear nuevo timeout
     timeoutRef.current = setTimeout(() => {
-      console.log("💾 [AUTO_SAVE] Guardando datos automáticamente...");
+      if (process.env.NODE_ENV === "development") {
+        console.log("[AUTO_SAVE] Guardando datos automáticamente...");
+      }
       saveCurrentMembershipData();
     }, debounceMs);
 

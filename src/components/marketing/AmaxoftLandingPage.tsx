@@ -167,7 +167,6 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
       // Verificar que se abrió correctamente
       const state = useQuotationStore.getState();
       if (!state.isOpen) {
-        console.error("Error: El modal no se abrió correctamente");
         // Intentar abrir manualmente
         useQuotationStore.setState({
           isOpen: true,
@@ -181,7 +180,7 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
         });
       }
     } catch (error) {
-      console.error("Error al abrir modal de servicios:", error);
+      // Error silencioso - el toast maneja los errores visibles
     }
   };
 

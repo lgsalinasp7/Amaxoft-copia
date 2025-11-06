@@ -3,6 +3,7 @@ import { z } from "zod";
 import { withAuth } from "@/middleware/auth";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
 import { logDataChange } from "@/middleware/audit";
+import { handleApiError } from "@/lib/error-handler";
 import { discountCodeService } from "@/services/discountCodeService";
 
 // Esquemas de validación
@@ -174,11 +175,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       data: discountData,
     });
   } catch (error) {
-    console.error("Error en GET /api/discount-codes/[code]:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -233,11 +230,7 @@ export async function POST(
       },
     });
   } catch (error) {
-    console.error("Error en POST /api/discount-codes/[code]:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -323,11 +316,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       message: "Código de descuento actualizado exitosamente",
     });
   } catch (error) {
-    console.error("Error en PUT /api/discount-codes/[code]:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -399,10 +388,6 @@ export async function DELETE(
       message: "Código de descuento desactivado exitosamente",
     });
   } catch (error) {
-    console.error("Error en DELETE /api/discount-codes/[code]:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

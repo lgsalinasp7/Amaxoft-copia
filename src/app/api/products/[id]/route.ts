@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
 
 const productIdSchema = z.object({
@@ -121,15 +122,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       data: product,
     });
   } catch (error) {
-    console.error("Error en GET /api/products/[id]:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Error al obtener producto",
-        details: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -247,15 +240,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       data: product,
     });
   } catch (error) {
-    console.error("Error en PUT /api/products/[id]:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Error al actualizar producto",
-        details: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -323,14 +308,6 @@ export async function DELETE(
       message: "Producto eliminado exitosamente",
     });
   } catch (error) {
-    console.error("Error en DELETE /api/products/[id]:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Error al eliminar producto",
-        details: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

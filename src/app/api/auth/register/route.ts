@@ -4,6 +4,8 @@ import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
 import { prisma } from "@/lib/prisma";
 import { userService } from "@/services/userService";
 import { EmailService } from "@/services/emailService";
+import { logger } from "@/lib/logger";
+import { handleApiError } from "@/lib/error-handler";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { UserType, DocumentType, TaxRegime, CompanyTaxRegime, UserRole } from "@prisma/client";
@@ -154,25 +156,25 @@ const registerSchema = z
  *         description: Error interno del servidor
  */
 export async function POST(request: NextRequest) {
-  console.log("🔐 [REGISTER] Inicio del proceso de registro");
+  const requestId = request.headers.get("x-request-id") || "unknown";
+  const requestLogger = logger.child({ requestId, action: "register" });
 
   try {
+    requestLogger.info({}, "Registration process started");
+
     // Rate limiting
-    console.log("🔐 [REGISTER] Verificando rate limit...");
     const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.AUTH);
     if (!rateLimitResult.success) {
-      console.log("❌ [REGISTER] Rate limit excedido");
+      requestLogger.warn({}, "Rate limit exceeded");
       return rateLimitResult.response!;
     }
-    console.log("✅ [REGISTER] Rate limit OK");
 
     // Parsear y validar datos
-    console.log("🔐 [REGISTER] Parseando body...");
     const body = await request.json();
 
     const validationResult = registerSchema.safeParse(body);
     if (!validationResult.success) {
-      console.log("❌ [REGISTER] Validación fallida:", validationResult.error.issues);
+      requestLogger.warn({ issues: validationResult.error.issues }, "Validation failed");
       return NextResponse.json(
         {
           success: false,
@@ -184,7 +186,7 @@ export async function POST(request: NextRequest) {
     }
 
     const data = validationResult.data;
-    console.log("✅ [REGISTER] Datos validados para:", data.email);
+    requestLogger.debug({ email: data.email, userType: data.userType }, "Data validated");
 
     // Validar campos específicos según tipo de usuario
     if (data.userType === UserType.NATURAL) {
@@ -211,24 +213,20 @@ export async function POST(request: NextRequest) {
     }
 
     // Verificar si el email ya existe
-    console.log("🔐 [REGISTER] Verificando email existente...");
     const emailExists = await userService.emailExists(data.email);
     if (emailExists) {
-      console.log("❌ [REGISTER] Email ya registrado");
+      requestLogger.warn({ email: data.email }, "Email already registered");
       return NextResponse.json(
         { success: false, error: "Este email ya está registrado" },
         { status: 409 }
       );
     }
-    console.log("✅ [REGISTER] Email disponible");
 
     // Hash de la contraseña
-    console.log("🔐 [REGISTER] Hasheando contraseña...");
     const hashedPassword = await bcrypt.hash(data.password, 12);
-    console.log("✅ [REGISTER] Contraseña hasheada");
+    requestLogger.debug({}, "Password hashed");
 
     // Crear usuario (por defecto todos son USST - Usuario Estándar)
-    console.log("🔐 [REGISTER] Creando usuario...");
     const newUser = await userService.createUser({
       email: data.email,
       name: data.userType === UserType.NATURAL ? data.fullName : data.companyName,
@@ -258,10 +256,9 @@ export async function POST(request: NextRequest) {
       dataConsentDate: new Date(),
       termsConsentDate: new Date(),
     });
-    console.log("✅ [REGISTER] Usuario creado:", newUser.customId);
+    requestLogger.info({ userId: newUser.id, customId: newUser.customId }, "User created");
 
     // Generar token JWT
-    console.log("🔐 [REGISTER] Generando token JWT...");
     const jwtSecret =
       process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET || "fallback-secret-key";
     const tokenPayload = {
@@ -276,10 +273,10 @@ export async function POST(request: NextRequest) {
       algorithm: "HS256",
       expiresIn: "30d",
     });
-    console.log("✅ [REGISTER] Token generado");
+    requestLogger.debug({ userId: newUser.id }, "Token generated");
 
     // Registrar en audit log
-    console.log("🔐 [REGISTER] Creando audit log...");
+    const ipAddress = request.headers.get("x-forwarded-for") || "127.0.0.1";
     await prisma.auditLog.create({
       data: {
         userId: newUser.id,
@@ -291,15 +288,14 @@ export async function POST(request: NextRequest) {
           role: newUser.role,
           customId: newUser.customId,
         },
-        ipAddress: request.headers.get("x-forwarded-for") || "127.0.0.1",
+        ipAddress,
         userAgent: request.headers.get("user-agent") || "API",
         timestamp: new Date(),
       },
     });
-    console.log("✅ [REGISTER] Audit log creado");
+    requestLogger.debug({ userId: newUser.id }, "Audit log created");
 
     // Enviar email de confirmación
-    console.log("📧 [REGISTER] Enviando email de confirmación...");
     try {
       const confirmationToken = jwt.sign({ userId: newUser.id, email: newUser.email }, jwtSecret, {
         expiresIn: "24h",
@@ -314,9 +310,16 @@ export async function POST(request: NextRequest) {
         },
         confirmationToken
       );
-      console.log("✅ [REGISTER] Email de confirmación enviado");
+      requestLogger.debug({ userId: newUser.id, email: newUser.email }, "Confirmation email sent");
     } catch (emailError) {
-      console.error("⚠️ [REGISTER] Error enviando email de confirmación:", emailError);
+      requestLogger.warn(
+        {
+          userId: newUser.id,
+          email: newUser.email,
+          error: emailError instanceof Error ? emailError.message : String(emailError),
+        },
+        "Error sending confirmation email"
+      );
       // No fallar el registro si el email falla
     }
 
@@ -333,8 +336,6 @@ export async function POST(request: NextRequest) {
     ]
       .filter(Boolean)
       .join("; ");
-
-    console.log("✅ [REGISTER] Configurando cookie HttpOnly");
 
     // Crear respuesta con cookie HttpOnly
     const response = NextResponse.json(
@@ -363,19 +364,32 @@ export async function POST(request: NextRequest) {
 
     // Establecer cookie HttpOnly
     response.headers.set("Set-Cookie", cookieOptions);
+    response.headers.set("x-request-id", requestId);
+
+    requestLogger.info(
+      {
+        userId: newUser.id,
+        email: newUser.email,
+        role: newUser.role,
+        ip: ipAddress,
+      },
+      "Registration completed successfully"
+    );
 
     return response;
   } catch (error) {
-    console.error("❌ [REGISTER] Error en registro:", error);
+    requestLogger.error(
+      {
+        error: error instanceof Error ? error.message : String(error),
+      },
+      "Registration failed"
+    );
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { success: false, error: "Datos de entrada inválidos", details: error.issues },
         { status: 400 }
       );
     }
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

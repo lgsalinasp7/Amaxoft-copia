@@ -84,11 +84,15 @@ export default function RegisterPage() {
     e.preventDefault();
     setError("");
 
-    console.log("🔵 [REGISTER-FORM] Iniciando proceso de registro");
+    if (process.env.NODE_ENV === "development") {
+      console.log("[REGISTER-FORM] Starting registration process");
+    }
 
     // Validar aceptación de políticas (Ley 1581/2012)
     if (!formData.acceptDataPolicy) {
-      console.log("❌ [REGISTER-FORM] Política de datos no aceptada");
+      if (process.env.NODE_ENV === "development") {
+        console.warn("[REGISTER-FORM] Data policy not accepted");
+      }
       toast.error("Políticas requeridas", {
         description: "Debes aceptar la Política de Tratamiento de Datos Personales para continuar",
       });
@@ -96,7 +100,9 @@ export default function RegisterPage() {
     }
 
     if (!formData.acceptTerms) {
-      console.log("❌ [REGISTER-FORM] Términos no aceptados");
+      if (process.env.NODE_ENV === "development") {
+        console.warn("[REGISTER-FORM] Terms not accepted");
+      }
       toast.error("Términos requeridos", {
         description: "Debes aceptar los Términos y Condiciones para continuar",
       });
@@ -105,7 +111,9 @@ export default function RegisterPage() {
 
     // Validaciones básicas
     if (!formData.email || !formData.password || !formData.confirmPassword) {
-      console.log("❌ [REGISTER-FORM] Campos obligatorios faltantes");
+      if (process.env.NODE_ENV === "development") {
+        console.warn("[REGISTER-FORM] Required fields missing");
+      }
       toast.error("Campos incompletos", {
         description: "Por favor completa todos los campos obligatorios",
       });
@@ -113,7 +121,9 @@ export default function RegisterPage() {
     }
 
     if (formData.password !== formData.confirmPassword) {
-      console.log("❌ [REGISTER-FORM] Contraseñas no coinciden");
+      if (process.env.NODE_ENV === "development") {
+        console.warn("[REGISTER-FORM] Passwords do not match");
+      }
       toast.error("Error en contraseñas", {
         description: "Las contraseñas no coinciden",
       });
@@ -121,7 +131,9 @@ export default function RegisterPage() {
     }
 
     if (formData.password.length < 8) {
-      console.log("❌ [REGISTER-FORM] Contraseña muy corta");
+      if (process.env.NODE_ENV === "development") {
+        console.warn("[REGISTER-FORM] Password too short");
+      }
       toast.error("Contraseña insegura", {
         description: "La contraseña debe tener al menos 8 caracteres",
       });
@@ -131,7 +143,9 @@ export default function RegisterPage() {
     // Validar campos según tipo de persona
     if (userType === UserType.NATURAL) {
       if (!formData.fullName || !formData.documentNumber) {
-        console.log("❌ [REGISTER-FORM] Datos de persona natural incompletos");
+        if (process.env.NODE_ENV === "development") {
+          console.warn("[REGISTER-FORM] Natural person data incomplete");
+        }
         toast.error("Datos incompletos", {
           description: "Por favor completa nombre completo y número de documento",
         });
@@ -139,7 +153,9 @@ export default function RegisterPage() {
       }
     } else {
       if (!formData.companyName || !formData.nit || !formData.legalRepresentativeName) {
-        console.log("❌ [REGISTER-FORM] Datos de persona jurídica incompletos");
+        if (process.env.NODE_ENV === "development") {
+          console.warn("[REGISTER-FORM] Legal entity data incomplete");
+        }
         toast.error("Datos de empresa incompletos", {
           description: "Por favor completa los datos de la empresa",
         });
@@ -152,14 +168,18 @@ export default function RegisterPage() {
       userType,
     };
 
-    console.log("✅ [REGISTER-FORM] Validaciones pasadas, datos:", {
-      email: credentials.email,
-      userType: credentials.userType,
-      fullName: credentials.fullName,
-      companyName: credentials.companyName,
-    });
+    if (process.env.NODE_ENV === "development") {
+      console.log("[REGISTER-FORM] Validations passed, data:", {
+        email: credentials.email,
+        userType: credentials.userType,
+        fullName: credentials.fullName,
+        companyName: credentials.companyName,
+      });
+    }
 
-    console.log("🔵 [REGISTER-FORM] Llamando a signUp...");
+    if (process.env.NODE_ENV === "development") {
+      console.log("[REGISTER-FORM] Calling signUp...");
+    }
 
     // Mostrar toast de loading
     const loadingToast = toast.loading("Creando tu cuenta...", {
@@ -167,13 +187,17 @@ export default function RegisterPage() {
     });
 
     const result = await signUp(credentials);
-    console.log("🔵 [REGISTER-FORM] Resultado de signUp:", result);
+    if (process.env.NODE_ENV === "development") {
+      console.log("[REGISTER-FORM] signUp result:", result);
+    }
 
     // Dismiss loading toast
     toast.dismiss(loadingToast);
 
     if (result.success) {
-      console.log("✅ [REGISTER-FORM] Registro exitoso, redirigiendo a dashboard");
+      if (process.env.NODE_ENV === "development") {
+        console.log("[REGISTER-FORM] Registration successful, redirecting to dashboard");
+      }
 
       // Toast de éxito
       toast.success("¡Cuenta creada exitosamente!", {
@@ -186,7 +210,9 @@ export default function RegisterPage() {
         router.push("/dashboard");
       }, 1500);
     } else {
-      console.log("❌ [REGISTER-FORM] Error en registro:", result.error);
+      if (process.env.NODE_ENV === "development") {
+        console.error("[REGISTER-FORM] Registration error:", result.error);
+      }
 
       // Toast de error
       toast.error("Error al crear cuenta", {
@@ -279,10 +305,10 @@ export default function RegisterPage() {
                 <Image
                   src="/amasoftLogoRec.svg"
                   alt="Amaxoft Logo"
-                  width={120}
-                  height={60}
-                  className="h-16 w-auto"
-                  style={{ height: "auto" }}
+                  width={140}
+                  height={56}
+                  className="w-32 h-auto md:w-36 md:h-auto drop-shadow-lg"
+                  priority
                 />
               </div>
 

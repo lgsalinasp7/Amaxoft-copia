@@ -4,6 +4,7 @@ import { withAuth } from "@/middleware/auth";
 import { validateParams } from "@/middleware/validation";
 import { logDataChange } from "@/middleware/audit";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { handleApiError } from "@/lib/error-handler";
 import { userService } from "@/services/userService";
 
 // Esquemas de validación
@@ -139,11 +140,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       data: user,
     });
   } catch (error) {
-    console.error("Error en GET /api/users/[id]:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -274,15 +271,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const resolvedParams = await params;
 
     // Validación del body
-    console.log("🔧 PUT /api/users/[id] - Iniciando validación del body");
     const body = await request.json();
-    console.log("📝 Body recibido:", JSON.stringify(body, null, 2));
-
     const validatedData = updateUserSchema.parse(body);
-    console.log("✅ Body validado exitosamente:", JSON.stringify(validatedData, null, 2));
-
     const { id } = resolvedParams;
-    console.log("📝 ID del usuario:", id);
 
     // Obtener usuario actual para auditoría
     const currentUser = await userService.getUserById(id);
@@ -320,11 +311,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       );
     }
 
-    console.error("Error en PUT /api/users/[id]:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -445,10 +432,6 @@ export async function DELETE(
       message: "Usuario desactivado exitosamente",
     });
   } catch (error) {
-    console.error("Error en DELETE /api/users/[id]:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

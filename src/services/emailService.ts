@@ -1,17 +1,17 @@
 import { Resend } from "resend";
+import { logger } from "@/lib/logger";
 
 // Configuración de Resend con validación
 const getResendConfig = () => {
   const apiKey = process.env.RESEND_API_KEY;
 
   if (!apiKey) {
-    console.warn("⚠️ [EMAIL] RESEND_API_KEY no encontrada en variables de entorno");
-    console.warn("⚠️ [EMAIL] Asegúrate de configurar RESEND_API_KEY en .env.local");
+    logger.warn({}, "RESEND_API_KEY not found in environment variables");
     return null;
   }
 
   if (!apiKey.startsWith("re_")) {
-    console.warn('⚠️ [EMAIL] RESEND_API_KEY no tiene formato válido (debe empezar con "re_")');
+    logger.warn({}, 'RESEND_API_KEY has invalid format (must start with "re_")');
     return null;
   }
 
@@ -57,9 +57,7 @@ export class EmailService {
    */
   static async sendAccountConfirmation(user: User, confirmationToken: string): Promise<boolean> {
     if (!resend) {
-      console.error(
-        "❌ [EMAIL] Resend no configurado. Verifica RESEND_API_KEY en variables de entorno"
-      );
+      logger.error({}, "Resend not configured. Verify RESEND_API_KEY in environment variables");
       return false;
     }
 
@@ -122,10 +120,17 @@ export class EmailService {
         html: html,
       });
 
-      console.log(`✅ [EMAIL] Confirmación enviada a ${user.email}:`, result);
+      logger.info({ email: user.email, userId: user.id }, "Account confirmation email sent");
       return true;
     } catch (error) {
-      console.error(`❌ [EMAIL] Error enviando confirmación a ${user.email}:`, error);
+      logger.error(
+        {
+          email: user.email,
+          userId: user.id,
+          error: error instanceof Error ? error.message : String(error),
+        },
+        "Error sending account confirmation email"
+      );
       return false;
     }
   }
@@ -135,9 +140,7 @@ export class EmailService {
    */
   static async sendQuotationCreated(quotation: Quotation): Promise<boolean> {
     if (!resend) {
-      console.error(
-        "❌ [EMAIL] Resend no configurado. Verifica RESEND_API_KEY en variables de entorno"
-      );
+      logger.error({}, "Resend not configured. Verify RESEND_API_KEY in environment variables");
       return false;
     }
 
@@ -202,13 +205,20 @@ export class EmailService {
         html: html,
       });
 
-      console.log(
-        `✅ [EMAIL] Notificación de cotización enviada a ${quotation.clientEmail}:`,
-        result
+      logger.info(
+        { email: quotation.clientEmail, quotationId: quotation.id },
+        "Quotation notification email sent"
       );
       return true;
     } catch (error) {
-      console.error(`❌ [EMAIL] Error enviando notificación de cotización:`, error);
+      logger.error(
+        {
+          email: quotation.clientEmail,
+          quotationId: quotation.id,
+          error: error instanceof Error ? error.message : String(error),
+        },
+        "Error sending quotation notification email"
+      );
       return false;
     }
   }
@@ -222,9 +232,7 @@ export class EmailService {
     pin: string
   ): Promise<boolean> {
     if (!resend) {
-      console.error(
-        "❌ [EMAIL] Resend no configurado. Verifica RESEND_API_KEY en variables de entorno"
-      );
+      logger.error({}, "Resend not configured. Verify RESEND_API_KEY in environment variables");
       return false;
     }
 
@@ -279,10 +287,17 @@ export class EmailService {
         html: html,
       });
 
-      console.log(`✅ [EMAIL] PIN enviado a ${user.email}:`, result);
+      logger.info({ email: user.email, userId: user.id }, "PIN email sent");
       return true;
     } catch (error) {
-      console.error(`❌ [EMAIL] Error enviando PIN:`, error);
+      logger.error(
+        {
+          email: user.email,
+          userId: user.id,
+          error: error instanceof Error ? error.message : String(error),
+        },
+        "Error sending PIN email"
+      );
       return false;
     }
   }
@@ -295,9 +310,7 @@ export class EmailService {
     level: "YELLOW" | "RED" | "CRITICAL"
   ): Promise<boolean> {
     if (!resend) {
-      console.error(
-        "❌ [EMAIL] Resend no configurado. Verifica RESEND_API_KEY en variables de entorno"
-      );
+      logger.error({}, "Resend not configured. Verify RESEND_API_KEY in environment variables");
       return false;
     }
 
@@ -382,10 +395,19 @@ export class EmailService {
         html: html,
       });
 
-      console.log(`✅ [EMAIL] Alerta de escalamiento enviada:`, result);
+      logger.info(
+        { quotationId: quotation.id, consecutiveNumber: quotation.consecutiveNumber },
+        "Escalation alert email sent"
+      );
       return true;
     } catch (error) {
-      console.error(`❌ [EMAIL] Error enviando alerta de escalamiento:`, error);
+      logger.error(
+        {
+          quotationId: quotation.id,
+          error: error instanceof Error ? error.message : String(error),
+        },
+        "Error sending escalation alert email"
+      );
       return false;
     }
   }
@@ -395,9 +417,7 @@ export class EmailService {
    */
   static async sendTestEmail(to: string): Promise<boolean> {
     if (!resend) {
-      console.error(
-        "❌ [EMAIL] Resend no configurado. Verifica RESEND_API_KEY en variables de entorno"
-      );
+      logger.error({}, "Resend not configured. Verify RESEND_API_KEY in environment variables");
       return false;
     }
 
@@ -443,10 +463,16 @@ export class EmailService {
         html: html,
       });
 
-      console.log(`✅ [EMAIL] Email de prueba enviado a ${to}:`, result);
+      logger.info({ to }, "Test email sent");
       return true;
     } catch (error) {
-      console.error(`❌ [EMAIL] Error enviando email de prueba:`, error);
+      logger.error(
+        {
+          to,
+          error: error instanceof Error ? error.message : String(error),
+        },
+        "Error sending test email"
+      );
       return false;
     }
   }

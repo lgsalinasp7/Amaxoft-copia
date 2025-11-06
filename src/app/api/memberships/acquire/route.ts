@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { withAuth } from "@/middleware/auth";
+import { handleApiError } from "@/lib/error-handler";
 import { membershipService } from "@/services/membershipService";
 
 const acquireMembershipSchema = z.object({
@@ -120,14 +121,6 @@ export async function POST(request: NextRequest) {
       data: result.membershipHistory,
     });
   } catch (error) {
-    console.error("Error en POST /api/memberships/acquire:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Error interno del servidor",
-        details: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

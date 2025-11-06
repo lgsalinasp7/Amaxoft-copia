@@ -3,6 +3,7 @@ import { z } from "zod";
 import { withAuth } from "@/middleware/auth";
 import { validateBody } from "@/middleware/validation";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { handleApiError } from "@/lib/error-handler";
 import { discountCodeService } from "@/services/discountCodeService";
 
 // Esquemas de validación
@@ -135,10 +136,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.error("Error en POST /api/discount-codes/validate:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

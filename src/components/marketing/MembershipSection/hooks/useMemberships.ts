@@ -139,7 +139,9 @@ export function useMemberships() {
       // 🔄 FALLBACK: Cargar datos estáticos si falla el backend
       try {
         const { MEMBERSHIP_PLANS } = await import("@/constants/membership");
-        console.warn("⚠️ Usando datos estáticos como fallback para membresías");
+        if (process.env.NODE_ENV === "development") {
+          console.warn("[USE_MEMBERSHIPS] Using static data as fallback for memberships");
+        }
         // 🎯 Ordenar para que la membresía popular esté siempre en el medio
         const sortedFallback = sortMembershipsWithPopularInMiddle(MEMBERSHIP_PLANS);
         setMemberships(sortedFallback);

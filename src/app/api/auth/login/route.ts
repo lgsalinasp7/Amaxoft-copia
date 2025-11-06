@@ -6,6 +6,7 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { handleApiError } from "@/lib/error-handler";
 import { createError, ErrorCode } from "@/lib/errors";
+import { logger } from "@/lib/logger";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -97,24 +98,24 @@ const loginSchema = z.object({
  *               $ref: '#/components/schemas/Error'
  */
 export async function POST(request: NextRequest) {
-  console.log("🔐 [LOGIN] Inicio del proceso de login");
+  const requestId = request.headers.get("x-request-id") || "unknown";
+  const requestLogger = logger.child({ requestId, action: "login" });
+
   try {
+    requestLogger.info({}, "Login process started");
+
     // Rate limiting
-    console.log("🔐 [LOGIN] Verificando rate limit...");
     const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.AUTH);
     if (!rateLimitResult.success) {
-      console.log("❌ [LOGIN] Rate limit excedido");
+      requestLogger.warn({}, "Rate limit exceeded");
       return rateLimitResult.response!;
     }
-    console.log("✅ [LOGIN] Rate limit OK");
 
-    console.log("🔐 [LOGIN] Parseando body...");
     const body = await request.json();
     const { email, password } = loginSchema.parse(body);
-    console.log("✅ [LOGIN] Body parseado:", email);
+    requestLogger.debug({ email }, "Body parsed");
 
     // Buscar usuario en la base de datos
-    console.log("🔐 [LOGIN] Buscando usuario en BD...");
     const user = await prisma.user.findUnique({
       where: { email },
       include: {
@@ -122,33 +123,35 @@ export async function POST(request: NextRequest) {
         advisor: true,
       },
     });
-    console.log("✅ [LOGIN] Usuario encontrado:", user ? user.email : "NO ENCONTRADO");
 
     if (!user || !user.isActive) {
-      console.log("❌ [LOGIN] Usuario no encontrado o inactivo");
+      requestLogger.warn({ email }, "User not found or inactive");
       throw createError.unauthorized("Credenciales inválidas", ErrorCode.INVALID_CREDENTIALS);
     }
 
+    requestLogger.debug({ userId: user.id, email: user.email }, "User found");
+
     // Verificar contraseña hasheada
-    console.log("🔐 [LOGIN] Verificando contraseña...");
     if (!user.password) {
       // Para usuarios sin password (migración), usar password temporal
       const isValidPassword = password === "password123";
       if (!isValidPassword) {
+        requestLogger.warn({ userId: user.id, email: user.email }, "Invalid password (no hash)");
         throw createError.unauthorized("Credenciales inválidas", ErrorCode.INVALID_CREDENTIALS);
       }
     } else {
       // Verificar con bcrypt
       const isValidPassword = await bcrypt.compare(password, user.password);
-      console.log("✅ [LOGIN] Contraseña válida:", isValidPassword);
 
       if (!isValidPassword) {
+        requestLogger.warn({ userId: user.id, email: user.email }, "Invalid password");
         throw createError.unauthorized("Credenciales inválidas", ErrorCode.INVALID_CREDENTIALS);
       }
     }
 
+    requestLogger.debug({ userId: user.id }, "Password validated");
+
     // Generar token JWT real
-    console.log("🔐 [LOGIN] Generando token JWT...");
     const jwtSecret =
       process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET || "fallback-secret-key";
     const tokenPayload = {
@@ -168,10 +171,10 @@ export async function POST(request: NextRequest) {
       algorithm: "HS256",
       expiresIn: "30d",
     });
-    console.log("✅ [LOGIN] Token generado");
+    requestLogger.debug({ userId: user.id }, "Token generated");
 
     // Registrar login en auditoría
-    console.log("🔐 [LOGIN] Creando audit log...");
+    const ipAddress = request.headers.get("x-forwarded-for") || "127.0.0.1";
     await prisma.auditLog.create({
       data: {
         userId: user.id,
@@ -179,12 +182,12 @@ export async function POST(request: NextRequest) {
         entityType: "User",
         entityId: user.id,
         newValue: { email: user.email, role: user.role },
-        ipAddress: request.headers.get("x-forwarded-for") || "127.0.0.1",
+        ipAddress,
         userAgent: request.headers.get("user-agent") || "API",
         timestamp: new Date(),
       },
     });
-    console.log("✅ [LOGIN] Audit log creado");
+    requestLogger.debug({ userId: user.id }, "Audit log created");
 
     // Configurar cookie HttpOnly con el token JWT
     const cookieExpires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 días
@@ -200,9 +203,8 @@ export async function POST(request: NextRequest) {
       .filter(Boolean)
       .join("; ");
 
-    console.log("✅ [LOGIN] Configurando cookie HttpOnly");
-
     // Crear respuesta con cookie HttpOnly
+
     const response = NextResponse.json({
       success: true,
       data: {
@@ -226,9 +228,26 @@ export async function POST(request: NextRequest) {
 
     // Establecer cookie HttpOnly
     response.headers.set("Set-Cookie", cookieOptions);
+    response.headers.set("x-request-id", requestId);
+
+    requestLogger.info(
+      {
+        userId: user.id,
+        email: user.email,
+        role: user.role,
+        ip: ipAddress,
+      },
+      "Login successful"
+    );
 
     return response;
   } catch (error) {
+    requestLogger.error(
+      {
+        error: error instanceof Error ? error.message : String(error),
+      },
+      "Login failed"
+    );
     return handleApiError(error);
   }
 }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
 import { withAuth } from "@/middleware/auth";
 import { validateQuery } from "@/middleware/validation";
@@ -171,11 +172,7 @@ export async function GET(request: NextRequest) {
       data: users,
     });
   } catch (error) {
-    console.error("Error en GET /api/users:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -358,10 +355,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.error("Error en POST /api/users:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

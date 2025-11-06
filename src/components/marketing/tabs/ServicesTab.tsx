@@ -2,7 +2,16 @@
 
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Check, Headphones, Briefcase, GraduationCap, Plus, Minus } from "lucide-react";
+import {
+  Check,
+  Headphones,
+  Briefcase,
+  GraduationCap,
+  Plus,
+  Minus,
+  Info,
+  Sparkles,
+} from "lucide-react";
 import Image from "next/image";
 import { ServiceItem, ServiceCategory } from "@/types/membership";
 import { useQuotationStore } from "@/stores/quotation-store";
@@ -229,6 +238,29 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
           </div>
         </div>
 
+        {/* Información adicional para Servicios Profesionales */}
+        {category.id === "profesionales" && (
+          <div className="bg-blue-50 border-b border-blue-200 p-4">
+            <div className="flex items-start gap-3">
+              <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <p className="text-sm text-blue-900 font-medium mb-1">
+                  Servicios Personalizados Disponibles
+                </p>
+                <p className="text-xs text-blue-700 leading-relaxed">
+                  En esta categoría puedes solicitar{" "}
+                  <strong>ajustes personalizados a aplicaciones existentes</strong>,{" "}
+                  <strong>desarrollo a la medida</strong> para necesidades específicas, e{" "}
+                  <strong>implementación de procesos o modelos personalizados</strong>. El servicio
+                  de "Análisis, Configuración y Estructuración de Proyectos" te permitirá definir
+                  exactamente lo que necesitas. Todos estos servicios requieren cotización
+                  personalizada.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Content */}
         <div className="p-4 overflow-y-auto max-h-[50vh]">
           <div className="space-y-3">
@@ -277,16 +309,35 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
-                          <h5 className="font-bold text-slate-800 mb-0.5 text-sm">
-                            {service.name}
-                          </h5>
-                          <p className="text-xs text-slate-600 mb-1.5 line-clamp-2">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h5 className="font-bold text-slate-800 text-sm">{service.name}</h5>
+                            {service.price === 0 && (
+                              <span className="px-2 py-0.5 bg-amber-100 text-amber-700 text-xs font-semibold rounded-full">
+                                Requiere Cotización
+                              </span>
+                            )}
+                          </div>
+                          <p
+                            className={`text-xs mb-1.5 ${service.price === 0 ? "text-slate-700" : "text-slate-600"} ${service.id === "prof-003" ? "" : "line-clamp-2"}`}
+                          >
                             {service.description}
                           </p>
-                          <div className="flex items-center gap-3">
+                          {service.id === "prof-003" && (
+                            <div className="mt-2 p-2 bg-blue-50 border border-blue-200 rounded-lg">
+                              <p className="text-xs text-blue-800 font-medium mb-1">
+                                💡 Servicio Personalizado:
+                              </p>
+                              <ul className="text-xs text-blue-700 space-y-0.5 ml-3 list-disc">
+                                <li>Ajustes a aplicaciones existentes</li>
+                                <li>Desarrollo a la medida</li>
+                                <li>Implementación de procesos personalizados</li>
+                              </ul>
+                            </div>
+                          )}
+                          <div className="flex items-center gap-3 mt-1.5">
                             <span
-                              className="text-sm font-bold"
-                              style={{ color: selectedPlanColor }}
+                              className={`text-sm font-bold ${service.price === 0 ? "text-slate-600" : ""}`}
+                              style={service.price === 0 ? {} : { color: selectedPlanColor }}
                             >
                               {formatServicePrice(service)}
                             </span>
@@ -364,7 +415,8 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
   onContinue,
   selectedPlanColor = "#166099",
 }) => {
-  const { selectedServices, setSelectedServices, selectedMembership } = useQuotationStore();
+  const { selectedServices, setSelectedServices, selectedMembership, showCustomServiceBanner } =
+    useQuotationStore();
   const [openModal, setOpenModal] = useState<string | null>(null);
 
   // Icon mapping
@@ -376,6 +428,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
 
   const handleCategoryClick = (categoryId: string) => {
     setOpenModal(categoryId);
+    // Si se hace clic en Servicios Profesionales desde el banner, podría hacer scroll o destacar
   };
 
   const handleAddServices = (services: ServiceItem[]) => {
@@ -415,6 +468,50 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                 Elige los servicios profesionales que necesitas para tu empresa
               </p>
             </div>
+
+            {/* Banner informativo para servicios personalizados */}
+            {showCustomServiceBanner && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
+                className="max-w-6xl mx-auto mb-6"
+              >
+                <div className="bg-gradient-to-r from-blue-50 via-purple-50 to-blue-50 border-2 border-blue-200 rounded-xl p-5 shadow-lg">
+                  <div className="flex items-start gap-4">
+                    <div className="flex-shrink-0 mt-1">
+                      <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center">
+                        <Sparkles className="w-5 h-5 text-white" />
+                      </div>
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="text-lg font-bold text-slate-800 mb-2 flex items-center gap-2">
+                        <Info className="w-5 h-5 text-blue-600" />
+                        ¿Necesitas una solución personalizada?
+                      </h4>
+                      <p className="text-sm text-slate-700 mb-3 leading-relaxed">
+                        Si necesitas{" "}
+                        <strong>ajustes personalizados a aplicaciones existentes</strong> o{" "}
+                        <strong>desarrollo a la medida</strong> para tu empresa, te invitamos a
+                        explorar <strong className="text-blue-700">Servicios Profesionales</strong>.
+                      </p>
+                      <p className="text-sm text-slate-600 mb-3">
+                        Allí encontrarás el servicio de{" "}
+                        <strong>"Análisis, Configuración y Estructuración de Proyectos"</strong> que
+                        te permitirá solicitar implementación de procesos o modelos personalizados
+                        según tus necesidades específicas.
+                      </p>
+                      <div className="flex items-center gap-2 text-sm text-blue-700 font-semibold">
+                        <Briefcase className="w-4 h-4" />
+                        <span>
+                          Haz clic en la tarjeta de "Servicios Profesionales" para más información
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
 
             {/* Grid de categorías de servicios */}
             <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">

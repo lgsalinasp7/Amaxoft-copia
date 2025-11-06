@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logger } from "@/lib/logger";
+import { handleApiError } from "@/lib/error-handler";
 import { notificationService } from "@/services/notificationService";
 import { EmailService } from "@/services/emailService";
 import fs from "fs";
@@ -370,12 +372,16 @@ export async function GET(request: NextRequest): Promise<NextResponse<HealthChec
     };
 
     // Log del health check para monitoreo
-    console.log(`Health check completed in ${Date.now() - startTime}ms:`, {
-      overall: overallHealthy ? "HEALTHY" : "UNHEALTHY",
-      database: database.status,
-      notifications: notifications.status,
-      filesystem: filesystem.status,
-    });
+    logger.debug(
+      {
+        duration: Date.now() - startTime,
+        overall: overallHealthy ? "HEALTHY" : "UNHEALTHY",
+        database: database.status,
+        notifications: notifications.status,
+        filesystem: filesystem.status,
+      },
+      "Health check completed"
+    );
 
     return NextResponse.json(response, {
       status: overallHealthy ? 200 : 503,
@@ -385,7 +391,10 @@ export async function GET(request: NextRequest): Promise<NextResponse<HealthChec
       },
     });
   } catch (error) {
-    console.error("Error en GET /api/health:", error);
+    logger.error(
+      { error: error instanceof Error ? error.message : String(error) },
+      "Health check failed"
+    );
 
     const errorResponse: HealthCheckResult = {
       success: false,

@@ -19,6 +19,7 @@ import {
   InternalServerError,
   createError,
 } from "./errors";
+import { logger } from "./logger";
 
 /**
  * Interfaz para respuestas de error estandarizadas
@@ -135,8 +136,6 @@ export function isCriticalError(statusCode: number, errorCode: ErrorCode): boole
  * @returns NextResponse con formato estandarizado
  */
 export function handleApiError(error: unknown): NextResponse<ApiErrorResponse> {
-  console.error("[API Error Handler]", error);
-
   let appError: AppError;
 
   // Manejar diferentes tipos de errores
@@ -183,16 +182,17 @@ export function handleApiError(error: unknown): NextResponse<ApiErrorResponse> {
     });
   }
 
-  // Log del error para debugging (solo en desarrollo)
-  if (process.env.NODE_ENV === "development") {
-    console.error("[API Error Details]", {
+  // Log del error estructurado
+  logger.error(
+    {
       message: appError.message,
       statusCode: appError.statusCode,
       errorCode: appError.errorCode,
       details: appError.details,
       stack: appError.stack,
-    });
-  }
+    },
+    "API error handled"
+  );
 
   // Retornar respuesta estandarizada
   const response: ApiErrorResponse = {

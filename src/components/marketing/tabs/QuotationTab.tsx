@@ -77,11 +77,8 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    console.log("🔵 [QUOTATION-REGISTER] Iniciando proceso de registro desde cotización");
-
     // Validar aceptación de políticas (Ley 1581/2012)
     if (!formData.acceptDataPolicy) {
-      console.log("❌ [QUOTATION-REGISTER] Política de datos no aceptada");
       toast.error("Políticas requeridas", {
         description: "Debes aceptar la Política de Tratamiento de Datos Personales para continuar",
       });
@@ -89,7 +86,6 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
     }
 
     if (!formData.acceptTerms) {
-      console.log("❌ [QUOTATION-REGISTER] Términos no aceptados");
       toast.error("Términos requeridos", {
         description: "Debes aceptar los Términos y Condiciones para continuar",
       });
@@ -98,7 +94,6 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
 
     // Validaciones básicas
     if (!formData.email || !formData.password || !formData.confirmPassword) {
-      console.log("❌ [QUOTATION-REGISTER] Campos obligatorios faltantes");
       toast.error("Campos incompletos", {
         description: "Por favor completa todos los campos obligatorios",
       });
@@ -106,7 +101,6 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
     }
 
     if (formData.password !== formData.confirmPassword) {
-      console.log("❌ [QUOTATION-REGISTER] Contraseñas no coinciden");
       toast.error("Error en contraseñas", {
         description: "Las contraseñas no coinciden",
       });
@@ -114,7 +108,6 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
     }
 
     if (formData.password.length < 8) {
-      console.log("❌ [QUOTATION-REGISTER] Contraseña muy corta");
       toast.error("Contraseña insegura", {
         description: "La contraseña debe tener al menos 8 caracteres",
       });
@@ -124,7 +117,6 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
     // Validar campos según tipo de persona
     if (userType === UserType.NATURAL) {
       if (!formData.fullName || !formData.documentNumber) {
-        console.log("❌ [QUOTATION-REGISTER] Datos de persona natural incompletos");
         toast.error("Datos incompletos", {
           description: "Por favor completa nombre completo y número de documento",
         });
@@ -132,7 +124,6 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
       }
     } else {
       if (!formData.companyName || !formData.nit || !formData.legalRepresentativeName) {
-        console.log("❌ [QUOTATION-REGISTER] Datos de persona jurídica incompletos");
         toast.error("Datos de empresa incompletos", {
           description: "Por favor completa los datos de la empresa",
         });
@@ -145,40 +136,17 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
       userType,
     };
 
-    console.log("✅ [QUOTATION-REGISTER] Validaciones pasadas, datos completos:", {
-      email: credentials.email,
-      userType: credentials.userType,
-      fullName: credentials.fullName,
-      companyName: credentials.companyName,
-      phone: credentials.phone,
-      address: credentials.address,
-      city: credentials.city,
-      department: credentials.department,
-      acceptDataPolicy: credentials.acceptDataPolicy,
-      acceptTerms: credentials.acceptTerms,
-    });
-
-    console.log(
-      "🔍 [QUOTATION-REGISTER] Datos completos del formulario:",
-      JSON.stringify(credentials, null, 2)
-    );
-
-    console.log("🔵 [QUOTATION-REGISTER] Llamando a signUp...");
-
     // Mostrar toast de loading
     const loadingToast = toast.loading("Creando tu cuenta y generando cotización...", {
       description: "Por favor espera un momento",
     });
 
     const result = await signUp(credentials);
-    console.log("🔵 [QUOTATION-REGISTER] Resultado de signUp:", result);
 
     // Dismiss loading toast
     toast.dismiss(loadingToast);
 
     if (result.success) {
-      console.log("✅ [QUOTATION-REGISTER] Registro exitoso, generando cotización");
-
       // Actualizar estado de autenticación - solo una vez, sin re-renderizar
       // Esperar un poco para que el servidor procese la cookie
       await new Promise((resolve) => setTimeout(resolve, 500));
@@ -192,11 +160,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
           currentUser = useAuthStore.getState().user;
         } catch (error: any) {
           // Si es un 401, es normal - el usuario acaba de registrarse y la cookie puede no estar lista aún
-          if (error?.statusCode === 401) {
-            console.log("⚠️ [QUOTATION-REGISTER] Cookie aún no disponible, continuando...");
-          } else {
-            console.warn("⚠️ [QUOTATION-REGISTER] Advertencia al verificar autenticación:", error);
-          }
+          // Continuar con el flujo normalmente
 
           // Intentar obtener el usuario desde el resultado del registro
           // El registro exitoso debería haber devuelto el usuario
@@ -209,7 +173,6 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
 
       // Si aún no hay usuario, mostrar error
       if (!currentUser) {
-        console.error("❌ [QUOTATION-REGISTER] Usuario no encontrado después del registro");
         toast.error("Error", {
           description: "No se pudo obtener la información del usuario. Por favor, inicia sesión.",
           duration: 5000,
@@ -221,7 +184,6 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
       // Si no hay membresía, solo requerir servicios
       if (!selectedMembership) {
         if (selectedServices.length === 0) {
-          console.error("❌ [QUOTATION-REGISTER] No hay servicios seleccionados");
           toast.error("Servicios requeridos", {
             description: "Por favor selecciona al menos un servicio",
             duration: 5000,
@@ -232,7 +194,6 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
         // Si hay membresía, requerir plan de contrato
         // Servicios son opcionales en este flujo
         if (!selectedContractPlan?.id) {
-          console.error("❌ [QUOTATION-REGISTER] Plan de contrato requerido");
           toast.error("Datos incompletos", {
             description: "Por favor selecciona un plan de contrato",
             duration: 5000,
@@ -295,19 +256,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
         clientCompany: formData.companyName || undefined,
       };
 
-      console.log("🔵 [QUOTATION-REGISTER] Datos preparados para cotización:", {
-        ...quotationData,
-        productsCount: quotationData.products.length,
-      });
-
-      console.log("🔵 [QUOTATION-REGISTER] Generando cotización con datos:", quotationData);
-
       try {
-        // El token se envía automáticamente desde cookies HttpOnly
-        // No necesitamos leerlo desde localStorage
-
-        console.log("🔵 [QUOTATION-REGISTER] Llamando a /api/quotations");
-
         // Llamar al endpoint de creación de cotización
         // El token se envía automáticamente desde cookies HttpOnly
         const quotationResponse = await fetch("/api/quotations", {
@@ -319,30 +268,15 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
           body: JSON.stringify(quotationData),
         });
 
-        console.log("🔵 [QUOTATION-REGISTER] Respuesta del servidor:", {
-          status: quotationResponse.status,
-          statusText: quotationResponse.statusText,
-          ok: quotationResponse.ok,
-        });
-
         const quotationResult = await quotationResponse.json();
 
         if (!quotationResponse.ok || !quotationResult.success) {
-          console.error(
-            "❌ [QUOTATION-REGISTER] Error generando cotización:",
-            quotationResult.error
-          );
           toast.error("Error al generar cotización", {
             description: quotationResult.error || "No se pudo generar la cotización",
             duration: 5000,
           });
           return;
         }
-
-        console.log(
-          "✅ [QUOTATION-REGISTER] Cotización generada exitosamente:",
-          quotationResult.data
-        );
 
         // Toast de éxito
         toast.success("¡Cuenta creada y cotización generada!", {
@@ -360,15 +294,12 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
           window.location.reload();
         }, 2000);
       } catch (error) {
-        console.error("❌ [QUOTATION-REGISTER] Excepción al generar cotización:", error);
         toast.error("Error al generar cotización", {
           description: "Ocurrió un error inesperado",
           duration: 5000,
         });
       }
     } else {
-      console.log("❌ [QUOTATION-REGISTER] Error en registro:", result.error);
-
       // Toast de error
       toast.error("Error al crear cuenta", {
         description: result.error || "Ocurrió un error al registrarse",

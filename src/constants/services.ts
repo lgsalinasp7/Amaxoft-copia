@@ -84,7 +84,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
         id: "prof-003",
         name: "Análisis, Configuración y Estructuración de Proyectos",
         description:
-          "Se escucha la épica, historia y deseos, estado actual del proyecto, alcance y objetivos/logros/valores funcionales deseados por alcanzar",
+          "Servicio de consultoría personalizada que incluye: análisis de necesidades, escucha activa de la épica e historia del proyecto, evaluación del estado actual, definición de alcance y objetivos. Este servicio permite solicitar ajustes personalizados a aplicaciones existentes, desarrollo a la medida para necesidades específicas, e implementación de procesos o modelos personalizados según los requerimientos de su empresa.",
         price: 0,
         pricingType: "FIXED",
       },
@@ -162,6 +162,11 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
 
 // Función helper para formatear precio según tipo
 export const formatServicePrice = (service: ServiceItem): string => {
+  // Si el precio es 0, indicar que requiere cotización personalizada
+  if (service.price === 0) {
+    return "Cotización personalizada";
+  }
+
   switch (service.pricingType) {
     case "PER_HOUR":
       return `${service.price.toLocaleString("es-CO")} COP/hora`;

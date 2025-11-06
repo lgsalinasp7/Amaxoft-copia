@@ -60,13 +60,19 @@ class HybridStorageService {
       const storageKey = this.getStorageKey(membershipId);
       localStorage.setItem(storageKey, JSON.stringify(updatedData));
 
-      console.log(`💾 [HYBRID_STORAGE] Datos guardados para membresía ${membershipId}:`, {
-        products: updatedData.selectedProducts.length,
-        plan: !!updatedData.selectedContractPlan,
-        client: !!updatedData.clientData,
-      });
+      // Logs solo en desarrollo para debugging del cliente
+      if (process.env.NODE_ENV === "development") {
+        console.log(`[HYBRID_STORAGE] Datos guardados para membresía ${membershipId}:`, {
+          products: updatedData.selectedProducts.length,
+          plan: !!updatedData.selectedContractPlan,
+          client: !!updatedData.clientData,
+        });
+      }
     } catch (error) {
-      console.error("❌ [HYBRID_STORAGE] Error guardando datos:", error);
+      if (process.env.NODE_ENV === "development") {
+        console.error("[HYBRID_STORAGE] Error saving data:", error);
+      }
+      // En producción, los errores de localStorage se ignoran silenciosamente
     }
   }
 
@@ -91,16 +97,20 @@ class HybridStorageService {
         return null;
       }
 
-      console.log(`📂 [HYBRID_STORAGE] Datos recuperados para membresía ${membershipId}:`, {
-        products: data.selectedProducts.length,
-        plan: !!data.selectedContractPlan,
-        client: !!data.clientData,
-        age: this.getDataAge(data.timestamp),
-      });
+      if (process.env.NODE_ENV === "development") {
+        console.log(`[HYBRID_STORAGE] Datos recuperados para membresía ${membershipId}:`, {
+          products: data.selectedProducts.length,
+          plan: !!data.selectedContractPlan,
+          client: !!data.clientData,
+          age: this.getDataAge(data.timestamp),
+        });
+      }
 
       return data;
     } catch (error) {
-      console.error("❌ [HYBRID_STORAGE] Error obteniendo datos:", error);
+      if (process.env.NODE_ENV === "development") {
+        console.error("[HYBRID_STORAGE] Error getting data:", error);
+      }
       return null;
     }
   }
@@ -112,9 +122,13 @@ class HybridStorageService {
     try {
       const storageKey = this.getStorageKey(membershipId);
       localStorage.removeItem(storageKey);
-      console.log(`🗑️ [HYBRID_STORAGE] Datos limpiados para membresía ${membershipId}`);
+      if (process.env.NODE_ENV === "development") {
+        console.log(`[HYBRID_STORAGE] Data cleared for membership ${membershipId}`);
+      }
     } catch (error) {
-      console.error("❌ [HYBRID_STORAGE] Error limpiando datos:", error);
+      if (process.env.NODE_ENV === "development") {
+        console.error("[HYBRID_STORAGE] Error clearing data:", error);
+      }
     }
   }
 
@@ -130,11 +144,13 @@ class HybridStorageService {
         localStorage.removeItem(key);
       });
 
-      console.log(
-        `🗑️ [HYBRID_STORAGE] Todos los datos de cotizaciones limpiados (${quotationKeys.length} elementos)`
-      );
+      if (process.env.NODE_ENV === "development") {
+        console.log(`[HYBRID_STORAGE] All quotation data cleared (${quotationKeys.length} items)`);
+      }
     } catch (error) {
-      console.error("❌ [HYBRID_STORAGE] Error limpiando todos los datos:", error);
+      if (process.env.NODE_ENV === "development") {
+        console.error("[HYBRID_STORAGE] Error clearing all data:", error);
+      }
     }
   }
 
@@ -161,13 +177,13 @@ class HybridStorageService {
         }
       });
 
-      if (cleanedCount > 0) {
-        console.log(
-          `🧹 [HYBRID_STORAGE] Limpieza automática completada: ${cleanedCount} elementos eliminados`
-        );
+      if (cleanedCount > 0 && process.env.NODE_ENV === "development") {
+        console.log(`[HYBRID_STORAGE] Automatic cleanup completed: ${cleanedCount} items removed`);
       }
     } catch (error) {
-      console.error("❌ [HYBRID_STORAGE] Error en limpieza automática:", error);
+      if (process.env.NODE_ENV === "development") {
+        console.error("[HYBRID_STORAGE] Error in automatic cleanup:", error);
+      }
     }
   }
 
@@ -223,7 +239,9 @@ class HybridStorageService {
         totalSize: Math.round(totalSize / 1024), // KB
       };
     } catch (error) {
-      console.error("❌ [HYBRID_STORAGE] Error obteniendo estadísticas:", error);
+      if (process.env.NODE_ENV === "development") {
+        console.error("[HYBRID_STORAGE] Error getting statistics:", error);
+      }
       return { totalMemberships: 0, expiredMemberships: 0, totalSize: 0 };
     }
   }
@@ -249,7 +267,9 @@ class HybridStorageService {
 
       return allData;
     } catch (error) {
-      console.error("❌ [HYBRID_STORAGE] Error exportando datos:", error);
+      if (process.env.NODE_ENV === "development") {
+        console.error("[HYBRID_STORAGE] Error exporting data:", error);
+      }
       return {};
     }
   }

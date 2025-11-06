@@ -1,4 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { logger } from "@/lib/logger";
+
+/**
+ * Genera un request ID único
+ */
+function generateRequestId(): string {
+  return crypto.randomUUID();
+}
 
 /**
  * Aplica security headers a todas las respuestas
@@ -57,8 +65,14 @@ const protectedPaths = [
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const requestId = generateRequestId();
+  const requestLogger = logger.child({ requestId, path: pathname, method: request.method });
 
-  console.log(`🔍 MIDDLEWARE: ${request.method} ${pathname}`);
+  requestLogger.debug({}, "Middleware processing request");
+
+  // Agregar request ID a los headers
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-request-id", requestId);
 
   // Verificar si la ruta es pública
   const isPublicPath = publicPaths.some(
@@ -66,8 +80,13 @@ export async function middleware(request: NextRequest) {
   );
 
   if (isPublicPath) {
-    console.log(`✅ RUTA PÚBLICA: ${pathname}`);
-    const response = NextResponse.next();
+    requestLogger.debug({}, "Public route access");
+    const response = NextResponse.next({
+      request: {
+        headers: requestHeaders,
+      },
+    });
+    response.headers.set("x-request-id", requestId);
     return applySecurityHeaders(response);
   }
 
@@ -76,7 +95,12 @@ export async function middleware(request: NextRequest) {
 
   if (!isProtectedPath) {
     // Si no es pública ni protegida, permitir acceso
-    const response = NextResponse.next();
+    const response = NextResponse.next({
+      request: {
+        headers: requestHeaders,
+      },
+    });
+    response.headers.set("x-request-id", requestId);
     return applySecurityHeaders(response);
   }
 
@@ -89,29 +113,30 @@ export async function middleware(request: NextRequest) {
     const cookieToken = request.cookies.get("accessToken")?.value;
     if (cookieToken) {
       token = cookieToken;
-      console.log(`🍪 TOKEN ENCONTRADO EN COOKIES`);
+      requestLogger.debug({}, "Token found in cookies");
     }
   }
 
   if (!token) {
-    console.log(`❌ NO AUTORIZADO: Sin token en ${pathname}`);
+    requestLogger.warn({}, "Unauthorized: No token found");
 
     // Si es una ruta de dashboard, redirigir a login
     if (pathname.startsWith("/dashboard")) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("redirect", pathname);
       const response = NextResponse.redirect(loginUrl);
+      response.headers.set("x-request-id", requestId);
       return applySecurityHeaders(response);
     }
 
     // Si es una ruta de API, retornar 401
     const response = NextResponse.json({ success: false, error: "No autorizado" }, { status: 401 });
+    response.headers.set("x-request-id", requestId);
     return applySecurityHeaders(response);
   }
 
   try {
-    console.log(`🔍 [MIDDLEWARE] Verificando token JWT (Edge Runtime)...`);
-    console.log(`🔍 [MIDDLEWARE] Token length: ${token.length}`);
+    requestLogger.debug({ tokenLength: token.length }, "Verifying JWT token");
 
     // Decodificar JWT sin verificar firma (compatible con Edge Runtime)
     const parts = token.split(".");
@@ -144,7 +169,14 @@ export async function middleware(request: NextRequest) {
       throw new Error("Token muy antiguo");
     }
 
-    console.log(`✅ TOKEN VÁLIDO: Usuario ${payload.email} (${payload.role})`);
+    requestLogger.info(
+      {
+        userId: payload.userId,
+        email: payload.email,
+        role: payload.role,
+      },
+      "Token validated successfully"
+    );
 
     // Extraer estado de compra del payload
     const hasCompletedPurchase = payload.hasCompletedPurchase || false;
@@ -152,8 +184,13 @@ export async function middleware(request: NextRequest) {
     // CONTROL DE ACCESO AL DASHBOARD - Verificar estado de compra
     if (pathname.startsWith("/dashboard")) {
       if (!hasCompletedPurchase) {
-        console.log(
-          `🚫 ACCESO DENEGADO: Usuario sin compra completada intentando acceder al dashboard`
+        requestLogger.warn(
+          {
+            userId: payload.userId,
+            email: payload.email,
+            path: pathname,
+          },
+          "Access denied: User without completed purchase attempting to access dashboard"
         );
 
         // Redirigir a landing page con mensaje explicativo
@@ -161,14 +198,20 @@ export async function middleware(request: NextRequest) {
         landingUrl.searchParams.set("message", "complete-purchase");
         landingUrl.searchParams.set("user", payload.email);
         const response = NextResponse.redirect(landingUrl);
+        response.headers.set("x-request-id", requestId);
         return applySecurityHeaders(response);
       }
 
-      console.log(`✅ ACCESO PERMITIDO: Usuario con compra completada accediendo al dashboard`);
+      requestLogger.info(
+        {
+          userId: payload.userId,
+          email: payload.email,
+        },
+        "Access granted: User with completed purchase accessing dashboard"
+      );
     }
 
     // Agregar información del usuario al header para las rutas de API
-    const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-user-id", payload.userId);
     requestHeaders.set("x-user-email", payload.email);
     requestHeaders.set("x-user-role", payload.role);
@@ -179,12 +222,16 @@ export async function middleware(request: NextRequest) {
         headers: requestHeaders,
       },
     });
+    response.headers.set("x-request-id", requestId);
     return applySecurityHeaders(response);
   } catch (error) {
-    console.log(`❌ TOKEN INVÁLIDO: ${pathname}`);
-    console.log(
-      `❌ [MIDDLEWARE] Error JWT:`,
-      error instanceof Error ? error.message : "Error desconocido"
+    const errorMessage = error instanceof Error ? error.message : "Error desconocido";
+    requestLogger.error(
+      {
+        error: errorMessage,
+        path: pathname,
+      },
+      "Token validation failed"
     );
 
     // Si es una ruta de dashboard, redirigir a login
@@ -192,6 +239,7 @@ export async function middleware(request: NextRequest) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("redirect", pathname);
       const response = NextResponse.redirect(loginUrl);
+      response.headers.set("x-request-id", requestId);
       return applySecurityHeaders(response);
     }
 
@@ -200,6 +248,7 @@ export async function middleware(request: NextRequest) {
       { success: false, error: "Token inválido o expirado" },
       { status: 401 }
     );
+    response.headers.set("x-request-id", requestId);
     return applySecurityHeaders(response);
   }
 }

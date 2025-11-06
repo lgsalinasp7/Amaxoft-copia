@@ -74,7 +74,9 @@ export function useProducts(options?: UseProductsOptions) {
 
       // 🔧 TEMPORARY: Load static data immediately
       const { PRODUCTS } = await import("@/constants/membership");
-      console.warn("⚠️ Usando datos estáticos para productos (API no disponible)");
+      if (process.env.NODE_ENV === "development") {
+        console.warn("[USE_PRODUCTS] Using static data for products (API unavailable)");
+      }
       setProducts(PRODUCTS);
       setIsLoading(false);
       return;
@@ -183,7 +185,9 @@ export function useProducts(options?: UseProductsOptions) {
       // 🔄 FALLBACK: Cargar datos estáticos si falla el backend
       try {
         const { PRODUCTS } = await import("@/constants/membership");
-        console.warn("⚠️ Usando datos estáticos como fallback para productos");
+        if (process.env.NODE_ENV === "development") {
+          console.warn("[USE_PRODUCTS] Using static data as fallback for products");
+        }
         setProducts(PRODUCTS);
         setError("Mostrando datos estáticos (error de conexión con el servidor)");
       } catch (fallbackError) {

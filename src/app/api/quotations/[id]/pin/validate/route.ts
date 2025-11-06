@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/middleware/auth";
+import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
 import { PinService } from "@/services/pinService";
 
@@ -156,10 +157,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       },
     });
   } catch (error) {
-    console.error("Error en POST /api/quotations/[id]/pin/validate:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

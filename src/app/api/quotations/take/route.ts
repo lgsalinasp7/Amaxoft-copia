@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/middleware/auth";
+import { handleApiError } from "@/lib/error-handler";
+import { logger } from "@/lib/logger";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 
@@ -244,8 +246,14 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    console.log(
-      `✅ [COTIZACIÓN TOMADA] ${quotation.consecutiveNumber} asignada a ${advisor.user.name}`
+    logger.info(
+      {
+        quotationId: quotation.id,
+        consecutiveNumber: quotation.consecutiveNumber,
+        advisorId: advisor.id,
+        advisorName: advisor.user.name,
+      },
+      "Quotation taken by advisor"
     );
 
     return NextResponse.json({
@@ -263,10 +271,6 @@ export async function POST(request: NextRequest) {
       message: "Cotización tomada exitosamente. Tienes 24 horas para aprobarla.",
     });
   } catch (error) {
-    console.error("Error en POST /api/quotations/take:", error);
-    return NextResponse.json(
-      { success: false, error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }

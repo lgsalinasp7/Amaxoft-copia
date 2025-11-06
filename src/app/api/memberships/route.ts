@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
 
 // Schema de validación para crear/actualizar membresía
@@ -126,15 +127,7 @@ export async function GET(request: NextRequest) {
       data: serializedMemberships,
     });
   } catch (error) {
-    console.error("Error en GET /api/memberships:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Error al obtener membresías",
-        details: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
 
@@ -247,14 +240,6 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("Error en POST /api/memberships:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Error al crear membresía",
-        details: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 }
-    );
+    return handleApiError(error);
   }
 }
