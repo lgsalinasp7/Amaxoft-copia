@@ -48,7 +48,7 @@ export const MembershipPlansGrid: React.FC<MembershipPlansGridProps> = ({
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-8xl mx-auto pt-8 pb-8 px-4">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 md:gap-8 max-w-8xl mx-auto pt-8 pb-8 px-2 sm:px-4">
       {memberships.map((membership, index) => {
         const colors = getButtonColors(membership.name, membership.popular || false);
         const hasDiscount = membership.discount > 0;

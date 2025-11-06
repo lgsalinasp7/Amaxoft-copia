@@ -370,7 +370,7 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
               : {}
           }
         >
-          Siguiente: Ver Cotización ({selectedProducts.length} seleccionados)
+          Siguiente: Seleccionar Servicios ({selectedProducts.length} seleccionados)
         </button>
       </div>
     </div>

@@ -143,7 +143,7 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({ selectedPlan, 
               </h2>
               <p className="text-slate-600 mt-1">
                 {selectedPlan
-                  ? "Selecciona tu membresía, plan de contrato y productos"
+                  ? "Selecciona tu membresía, plan de contrato, productos y servicios"
                   : "Elige los servicios profesionales que necesitas para tu empresa"}
               </p>
             </div>
