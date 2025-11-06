@@ -19,11 +19,11 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
 }) => {
   // Usar el store directamente
   const { selectedProducts, toggleProduct, selectedMembership } = useQuotationStore();
-  
+
   // Usar el color de la membresía seleccionada para los bordes de los cards
   // Priorizar el color del store (selectedMembership) sobre el prop
   const borderColor = selectedMembership?.color || selectedPlanColor;
-  
+
   // Función para convertir hex a rgba
   const hexToRgba = (hex: string, alpha: number) => {
     const r = parseInt(hex.slice(1, 3), 16);
@@ -182,7 +182,9 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                   >
                     <div
                       className={`relative overflow-hidden rounded-2xl p-3 shadow-lg hover:shadow-xl transition-all duration-300 ${
-                        isSelected ? "scale-105" : "border-slate-300 bg-gradient-to-br from-slate-50 to-slate-100"
+                        isSelected
+                          ? "scale-105"
+                          : "border-slate-300 bg-gradient-to-br from-slate-50 to-slate-100"
                       }`}
                       style={
                         isSelected

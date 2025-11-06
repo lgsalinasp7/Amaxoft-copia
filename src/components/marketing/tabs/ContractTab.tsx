@@ -16,7 +16,7 @@ export const ContractTab: React.FC<ContractTabProps> = ({
 }) => {
   // Usar el store directamente
   const { selectedContractPlan, setSelectedContractPlan, selectedProducts } = useQuotationStore();
-  
+
   // Si hay productos seleccionados, usar azul uniforme para los bordes
   const borderColor = selectedProducts.length > 0 ? "#166099" : selectedPlanColor;
   const contractPlans = [
@@ -102,10 +102,7 @@ export const ContractTab: React.FC<ContractTabProps> = ({
                         <Check className="w-4 h-4 text-white" />
                       </div>
                     )}
-                    <Calendar
-                      className="w-10 h-10 mx-auto mb-3"
-                      style={{ color: borderColor }}
-                    />
+                    <Calendar className="w-10 h-10 mx-auto mb-3" style={{ color: borderColor }} />
                     <h4 className="text-lg font-bold text-slate-800 mb-2">{plan.name}</h4>
                     <div className="mb-3">
                       <span className="text-2xl font-bold text-slate-800">{plan.duration}</span>
