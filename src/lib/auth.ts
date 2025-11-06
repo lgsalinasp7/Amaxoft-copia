@@ -46,10 +46,33 @@ export class AuthService {
       return null;
     } catch (error: any) {
       // Si es un 401, es normal (usuario no autenticado) - no es un error
-      if (error?.statusCode === 401) {
+      if (error?.statusCode === 401 || error?.errorCode === "UNAUTHORIZED") {
         return null; // Usuario no autenticado, retornar null silenciosamente
       }
-      console.error("Error getting current user:", error);
+
+      // Solo loguear errores reales (no 401) y solo si hay información útil
+      if (error && typeof error === "object") {
+        const errorMessage = error.error || error.message || "Error desconocido";
+        const errorCode = error.errorCode || error.code || "UNKNOWN_ERROR";
+        const statusCode = error.statusCode || error.status;
+
+        // Solo loguear si no es un error esperado o si hay información útil
+        if (statusCode && statusCode !== 401) {
+          console.error("Error getting current user:", {
+            message: errorMessage,
+            code: errorCode,
+            statusCode: statusCode,
+            details: error.details || {},
+          });
+        }
+      } else if (error instanceof Error) {
+        // Si es un Error estándar, loguear el mensaje
+        console.error("Error getting current user:", error.message || error.toString());
+      } else if (error) {
+        // Si es otro tipo de error, intentar convertirlo a string
+        console.error("Error getting current user:", String(error));
+      }
+
       return null;
     }
   }

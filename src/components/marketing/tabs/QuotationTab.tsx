@@ -695,6 +695,8 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                       >
                         <div className="flex-1">
                           <span className="font-medium text-slate-800 text-sm">{service.name}</span>
+                          {/* Mostrar COP/Unidad para todos los servicios en la cotización */}
+                          <span className="text-xs text-slate-500 ml-1">COP/Unidad</span>
                           {service.quantity && service.quantity > 1 && (
                             <span className="text-xs text-slate-500 ml-2">
                               (Cantidad: {service.quantity})
@@ -768,7 +770,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                           className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50"
                         >
                           <div className="px-4 py-3 text-slate-600 text-sm pl-6">
-                            • Producto: {product.name}
+                            • Producto: {product.name} COP/mes
                           </div>
                           <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
                             {formatCOP(product.basePrice)}
@@ -804,6 +806,8 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                         >
                           <div className="px-4 py-3 text-slate-600 text-sm pl-6">
                             • Servicio: {service.name}
+                            {/* Mostrar COP/Unidad para todos los servicios en la cotización */}
+                            <span className="text-xs text-slate-500 ml-1">COP/Unidad</span>
                             {service.quantity && service.quantity > 1 && (
                               <span className="text-xs text-slate-400 ml-2">
                                 x{service.quantity}

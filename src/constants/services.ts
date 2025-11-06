@@ -169,7 +169,11 @@ export const formatServicePrice = (service: ServiceItem): string => {
       return `${service.price.toLocaleString("es-CO")} COP/mes`;
     case "PER_MODULE":
       return `${service.price.toLocaleString("es-CO")} COP/módulo`;
+    case "FIXED":
+      // Todos los servicios FIXED muestran COP/Unidad
+      return `${service.price.toLocaleString("es-CO")} COP/Unidad`;
     default:
-      return `${service.price.toLocaleString("es-CO")} COP`;
+      // Por defecto, también mostrar COP/Unidad
+      return `${service.price.toLocaleString("es-CO")} COP/Unidad`;
   }
 };
