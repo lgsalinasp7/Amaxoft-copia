@@ -252,7 +252,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                   <strong>ajustes personalizados a aplicaciones existentes</strong>,{" "}
                   <strong>desarrollo a la medida</strong> para necesidades específicas, e{" "}
                   <strong>implementación de procesos o modelos personalizados</strong>. El servicio
-                  de "Análisis, Configuración y Estructuración de Proyectos" te permitirá definir
+                  de &ldquo;Análisis, Configuración y Estructuración de Proyectos&rdquo; te permitirá definir
                   exactamente lo que necesitas. Todos estos servicios requieren cotización
                   personalizada.
                 </p>
@@ -497,14 +497,14 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                       </p>
                       <p className="text-sm text-slate-600 mb-3">
                         Allí encontrarás el servicio de{" "}
-                        <strong>"Análisis, Configuración y Estructuración de Proyectos"</strong> que
+                        <strong>&ldquo;Análisis, Configuración y Estructuración de Proyectos&rdquo;</strong> que
                         te permitirá solicitar implementación de procesos o modelos personalizados
                         según tus necesidades específicas.
                       </p>
                       <div className="flex items-center gap-2 text-sm text-blue-700 font-semibold">
                         <Briefcase className="w-4 h-4" />
                         <span>
-                          Haz clic en la tarjeta de "Servicios Profesionales" para más información
+                          Haz clic en la tarjeta de &ldquo;Servicios Profesionales&rdquo; para más información
                         </span>
                       </div>
                     </div>
