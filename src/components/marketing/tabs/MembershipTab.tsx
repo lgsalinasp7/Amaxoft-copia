@@ -2,7 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { Check, CheckCircle, Calendar, MessageCircle } from "lucide-react";
+import { Check, CheckCircle, MessageCircle } from "lucide-react";
 import { MembershipPlan } from "@/types/membership";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 
@@ -18,32 +18,6 @@ export const MembershipTab: React.FC<MembershipTabProps> = ({ selectedPlan, onCo
     } catch {
       return `$${String(value)}`;
     }
-  };
-
-  // Función para agendar en Google Calendar
-  const handleScheduleConsultation = () => {
-    // Crear evento para Google Calendar
-    const eventTitle = `Consulta AMAXOFT - Membresía ${selectedPlan.name}`;
-    const eventDetails = `Consulta sobre la membresía ${selectedPlan.name} de AMAXOFT. Precio: ${formatCOP(selectedPlan.price)} ${selectedPlan.period}`;
-
-    // Fecha de inicio (mañana a las 9:00 AM)
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() + 1);
-    startDate.setHours(9, 0, 0, 0);
-
-    // Fecha de fin (1 hora después)
-    const endDate = new Date(startDate);
-    endDate.setHours(10, 0, 0, 0);
-
-    // Formatear fechas para Google Calendar
-    const formatDate = (date: Date) => {
-      return date.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-    };
-
-    const googleCalendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(eventTitle)}&dates=${formatDate(startDate)}/${formatDate(endDate)}&details=${encodeURIComponent(eventDetails)}&location=Consulta Virtual AMAXOFT`;
-
-    // Abrir Google Calendar en nueva pestaña
-    window.open(googleCalendarUrl, "_blank");
   };
 
   // Función para contactar por WhatsApp
@@ -175,17 +149,10 @@ export const MembershipTab: React.FC<MembershipTabProps> = ({ selectedPlan, onCo
               <p className="text-slate-600 mb-3 text-sm">
                 Nuestros especialistas pueden ayudarte a encontrar el plan perfecto para tu empresa.
               </p>
-              <div className="flex flex-col sm:flex-row gap-2">
-                <button
-                  onClick={handleScheduleConsultation}
-                  className="flex-1 py-2 px-4 rounded-lg font-semibold transition-all border-2 border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white text-sm flex items-center justify-center gap-2"
-                >
-                  <Calendar className="w-4 h-4" />
-                  Agendar Consulta
-                </button>
+              <div className="flex justify-start">
                 <button
                   onClick={handleContactSales}
-                  className="flex-1 py-2 px-4 rounded-lg font-semibold transition-all bg-green-600 text-white hover:bg-green-700 text-sm flex items-center justify-center gap-2"
+                  className="py-2 px-4 rounded-lg font-semibold transition-all bg-green-600 text-white hover:bg-green-700 text-sm flex items-center justify-center gap-2"
                 >
                   <MessageCircle className="w-4 h-4" />
                   Contactar Ventas
