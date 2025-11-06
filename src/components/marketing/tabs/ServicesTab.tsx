@@ -177,8 +177,10 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
 
   const calculateTotal = () => {
     return localSelections.reduce((total, service) => {
-      const basePrice = service.price;
-      const quantity = service.quantity || 1;
+      // Buscar la cantidad actualizada en tempServices
+      const tempService = tempServices.find((s) => s.id === service.id);
+      const quantity = tempService?.quantity || service.quantity || 1;
+      const basePrice = service.price || 0;
       return total + basePrice * quantity;
     }, 0);
   };
