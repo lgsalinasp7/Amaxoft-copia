@@ -508,7 +508,8 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
             {selectedMembership && (
               <div className="bg-white rounded-xl p-4 shadow-lg border border-slate-200">
                 <h4 className="text-lg font-bold text-slate-800 mb-3 flex items-center">
-                  {selectedMembership?.name === "PRO" || selectedMembership?.name?.includes("PRO") ? (
+                  {selectedMembership?.name === "PRO" ||
+                  selectedMembership?.name?.includes("PRO") ? (
                     <OptimizedImage
                       src="/optimized/estrella_sm.webp"
                       alt="Icono Pro"

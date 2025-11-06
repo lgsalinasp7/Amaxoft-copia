@@ -406,9 +406,10 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
 
       {/* Modal de Cotización (para servicios sin membresía) */}
       {/* Renderizar si isOpen es true Y (hay membresía seleccionada O está en pestaña de servicios o cotización) */}
-      {isOpen && (selectedMembership !== null || activeTab === "services" || activeTab === "quotation") && (
-        <MembershipModal selectedPlan={selectedMembership} onClose={closeModal} />
-      )}
+      {isOpen &&
+        (selectedMembership !== null || activeTab === "services" || activeTab === "quotation") && (
+          <MembershipModal selectedPlan={selectedMembership} onClose={closeModal} />
+        )}
     </div>
   );
 };

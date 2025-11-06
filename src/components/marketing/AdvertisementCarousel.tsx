@@ -65,7 +65,6 @@ const AdvertisementCarousel: React.FC = () => {
     return () => clearInterval(interval);
   }, [isAutoPlaying]);
 
-
   const currentAd = advertisements[currentIndex];
 
   return (

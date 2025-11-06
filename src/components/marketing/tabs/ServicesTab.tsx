@@ -162,7 +162,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
   };
 
   return (
-    <div 
+    <div
       className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[60] p-4"
       onClick={handleBackdropClick}
     >
@@ -408,9 +408,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
             }}
             disabled={selectedServices.length === 0}
             className={`px-6 py-3 text-sm rounded-lg font-semibold text-white transition-all shadow-lg ${
-              selectedServices.length === 0
-                ? "opacity-50 cursor-not-allowed"
-                : "hover:shadow-xl"
+              selectedServices.length === 0 ? "opacity-50 cursor-not-allowed" : "hover:shadow-xl"
             }`}
             style={{
               backgroundColor: selectedServices.length === 0 ? "#9ca3af" : selectedPlanColor,

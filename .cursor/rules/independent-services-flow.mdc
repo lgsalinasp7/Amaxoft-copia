@@ -1,0 +1,423 @@
+---
+globs: *.tsx,*.ts
+description: Flujo de compra de servicios independientes sin membresía
+---
+
+# Flujo de Servicios Independientes - Sin Membresía
+
+## 🎯 Concepto Principal
+
+Los usuarios pueden **comprar servicios profesionales de forma independiente** sin necesidad de adquirir una membresía. Este flujo permite:
+
+- Seleccionar servicios directamente desde la landing page
+- Generar cotizaciones solo con servicios
+- Completar el proceso de compra sin membresía
+- Acceder al dashboard después de completar la compra
+
+## 📋 Flujo Completo del Usuario
+
+### **Paso 1: Acceso a Servicios**
+```
+Usuario (autenticado o no) → Landing Page → Sección de Servicios
+```
+
+**Implementación:**
+- Usuario hace clic en cualquier servicio o botón "Ver Servicios"
+- Se llama a `openServicesModal()` desde el store
+- Modal se abre directamente en pestaña "services" (sin membresía)
+
+**Código clave:**
+```typescript
+// En src/stores/quotation-store.ts
+openServicesModal: () => {
+  set({
+    isOpen: true,
+    activeTab: "services", // Abrir directamente en pestaña de servicios
+    selectedMembership: null, // Sin membresía
+    selectedContractPlan: null, // Sin plan de contrato
+    selectedProducts: [],
+    selectedServices: [],
+    isAuthenticated: false,
+    clientData: null,
+  });
+}
+```
+
+### **Paso 2: Selección de Servicios**
+```
+Modal de Servicios → Seleccionar categoría → Seleccionar servicios específicos → Añadir a cotización
+```
+
+**Componentes involucrados:**
+- `ServicesTab`: Muestra categorías de servicios
+- `ServiceModal`: Modal para seleccionar servicios dentro de una categoría
+- `useQuotationStore`: Almacena servicios seleccionados
+
+**Validaciones:**
+- Usuario debe seleccionar al menos un servicio
+- Botón "Siguiente: Ver Cotización" se deshabilita si no hay servicios
+
+**Código clave:**
+```typescript
+// En src/components/marketing/tabs/ServicesTab.tsx
+const handleAddServices = (services: ServiceItem[]) => {
+  // Remover servicios de esta categoría de la selección actual
+  const category = SERVICE_CATEGORIES.find((c) => c.id === openModal);
+  if (category) {
+    const updatedServices = selectedServices.filter(
+      (s) => !category.items.some((item) => item.id === s.id)
+    );
+    const finalServices = [...updatedServices, ...services];
+    setSelectedServices(finalServices);
+  }
+  setOpenModal(null);
+};
+```
+
+### **Paso 3: Ver Cotización**
+```
+Servicios seleccionados → Clic en "Siguiente: Ver Cotización" → Pestaña de Cotización
+```
+
+**Validaciones:**
+- Debe haber al menos un servicio seleccionado
+- Modal permanece abierto al cambiar de pestaña
+- Pestaña "quotation" es accesible sin membresía si hay servicios
+
+**Código clave:**
+```typescript
+// En src/components/marketing/MembershipModal.tsx
+const handleContinueToQuotation = () => {
+  if (!selectedPlan) {
+    // Flujo sin membresía: requiere servicios seleccionados
+    if (selectedServices.length > 0) {
+      handleTabChange("quotation");
+    }
+  }
+};
+
+const canAccessTab = (tab: string) => {
+  if (!selectedPlan) {
+    switch (tab) {
+      case "services":
+        return true; // Siempre accesible sin membresía
+      case "quotation":
+        return selectedServices.length > 0; // Requiere servicios seleccionados
+      default:
+        return false;
+    }
+  }
+};
+```
+
+**Renderizado del modal:**
+```typescript
+// En src/components/marketing/AmaxoftLandingPage.tsx
+{isOpen && (selectedMembership !== null || activeTab === "services" || activeTab === "quotation") && (
+  <MembershipModal selectedPlan={selectedMembership} onClose={closeModal} />
+)}
+```
+
+### **Paso 4: Generar Cotización**
+```
+Pestaña de Cotización → Revisar servicios → Clic en "Generar Cotización" → Registro/Login → Cotización generada
+```
+
+**Proceso:**
+1. Usuario revisa servicios seleccionados y precios
+2. Hace clic en "Generar Cotización"
+3. Si no está autenticado, aparece `WarningCard` y luego formulario de registro
+4. Se genera cotización con solo servicios (sin membresía)
+5. Usuario recibe email de confirmación
+
+**Código clave:**
+```typescript
+// En src/components/marketing/tabs/QuotationTab.tsx
+// Validación para flujo sin membresía
+if (!selectedMembership) {
+  if (selectedServices.length === 0) {
+    toast.error("Servicios requeridos", {
+      description: "Por favor selecciona al menos un servicio",
+    });
+    return;
+  }
+}
+
+// Preparar productos/servicios para cotización
+if (!selectedMembership) {
+  // Flujo sin membresía: solo servicios
+  productsArray = selectedServices.map((service) => ({
+    productId: service.id,
+    quantity: service.quantity || 1,
+    unitPrice: service.price,
+  }));
+}
+
+// Datos de la cotización
+const quotationData = {
+  userId: currentUser.id,
+  membershipId: null, // Sin membresía
+  contractPlanId: null, // Sin plan de contrato
+  products: productsArray, // Solo servicios
+  clientName: formData.fullName || formData.companyName || currentUser.name || "",
+  clientEmail: currentUser.email,
+  clientPhone: formData.phone || "",
+  clientCompany: formData.companyName || undefined,
+};
+```
+
+## 🔧 Implementación Técnica
+
+### **Store (quotation-store.ts)**
+
+**Estado inicial para servicios:**
+```typescript
+openServicesModal: () => {
+  set({
+    isOpen: true,
+    activeTab: "services",
+    selectedMembership: null,
+    selectedContractPlan: null,
+    selectedProducts: [],
+    selectedServices: [],
+    isAuthenticated: false,
+    clientData: null,
+  });
+}
+```
+
+**Validación de navegación:**
+```typescript
+canProceedToNext: () => {
+  const { activeTab, selectedMembership, selectedServices } = get();
+  
+  switch (activeTab) {
+    case "services":
+      // Permitir continuar si hay servicios seleccionados (con o sin membresía)
+      return selectedServices.length > 0;
+    case "quotation":
+      // Si no hay membresía, solo requiere servicios y autenticación
+      if (!selectedMembership) {
+        return isAuthenticated && selectedServices.length > 0;
+      }
+      // Si hay membresía, requiere contrato, productos y autenticación
+      return (
+        isAuthenticated &&
+        !!selectedMembership &&
+        !!selectedContractPlan &&
+        selectedProducts.length > 0
+      );
+  }
+}
+```
+
+### **Componentes Clave**
+
+#### **1. ServicesTab**
+- Muestra categorías de servicios
+- Permite seleccionar servicios por categoría
+- Valida que haya servicios antes de continuar
+- Botón deshabilitado si no hay servicios
+
+#### **2. ServiceModal**
+- Modal para seleccionar servicios dentro de una categoría
+- Z-index `z-[60]` para estar por encima del modal principal
+- Prevención de propagación de eventos
+- Manejo correcto del backdrop
+
+#### **3. QuotationTab**
+- Renderiza condicionalmente sección de membresía (solo si hay)
+- Calcula precios correctamente sin membresía
+- Muestra solo servicios seleccionados
+- Genera cotización con `membershipId: null`
+
+#### **4. MembershipModal**
+- Permite abrir sin membresía (`selectedPlan: null`)
+- Valida acceso a pestañas según flujo (con/sin membresía)
+- Maneja cambio de pestañas correctamente
+
+## 🎨 UI/UX del Flujo
+
+### **Pestañas Visibles Sin Membresía**
+- ✅ **Servicios**: Siempre visible y accesible
+- ✅ **Cotización**: Visible y accesible si hay servicios seleccionados
+- ❌ **Membresía**: Oculto
+- ❌ **Planes**: Oculto
+- ❌ **Productos**: Oculto
+
+### **Header del Modal**
+```typescript
+// Sin membresía
+<h2>Selecciona tus Servicios</h2>
+<p>Elige los servicios profesionales que necesitas para tu empresa</p>
+
+// Con membresía
+<h2>Configura tu Cotización</h2>
+<p>Selecciona tu membresía, plan de contrato y productos</p>
+```
+
+### **Resumen de Cotización**
+- Sin membresía: Solo muestra servicios seleccionados
+- Con membresía: Muestra membresía, plan, productos y servicios
+
+## 📊 Cálculo de Precios Sin Membresía
+
+```typescript
+// En QuotationTab.tsx - calculatePricing()
+const calculatePricing = () => {
+  // Sin membresía: membershipPrice = 0, membershipDiscountPercent = 0
+  const membershipPrice = selectedMembership?.price || 0;
+  const membershipDiscountPercent = selectedMembership?.discount || 0;
+
+  // Solo servicios
+  const subtotalServices = selectedServices.reduce((sum, service) => {
+    const servicePrice = service?.price || 0;
+    const quantity = service?.quantity || 1;
+    return sum + servicePrice * quantity;
+  }, 0);
+
+  // Sin descuentos de membresía
+  const membershipDiscount = 0;
+  const contractDiscount = 0;
+  const totalDiscounts = 0;
+
+  // Total Base = Solo servicios (sin membresía)
+  const totalBaseImpuesto = subtotalServices;
+
+  // IVA (19%)
+  const ivaAmount = totalBaseImpuesto * 0.19;
+
+  // Total a Pagar
+  const totalToPay = totalBaseImpuesto + ivaAmount;
+
+  return {
+    membershipPrice: 0,
+    subtotalServices,
+    totalDiscounts: 0,
+    totalBaseImpuesto,
+    ivaAmount,
+    totalToPay,
+  };
+};
+```
+
+## 🔐 Validaciones y Reglas de Negocio
+
+### **Validaciones en el Flujo**
+
+1. **Selección de Servicios:**
+   - ✅ Mínimo 1 servicio requerido
+   - ✅ Botón "Siguiente" deshabilitado sin servicios
+   - ✅ Mensaje indicativo si no hay servicios
+
+2. **Acceso a Cotización:**
+   - ✅ Requiere servicios seleccionados
+   - ✅ Modal permanece abierto al cambiar de pestaña
+   - ✅ Validación en `canAccessTab("quotation")`
+
+3. **Generación de Cotización:**
+   - ✅ Requiere autenticación (registro/login)
+   - ✅ Requiere servicios seleccionados
+   - ✅ `membershipId: null` en la cotización
+   - ✅ Solo servicios en el array de productos
+
+### **Reglas de Negocio**
+
+1. **Servicios Independientes:**
+   - Los servicios se pueden comprar sin membresía
+   - No se aplican descuentos de membresía
+   - Precio final = Suma de servicios + IVA (19%)
+
+2. **Proceso de Compra:**
+   - Usuario puede comprar servicios directamente
+   - Después de completar compra, obtiene acceso al dashboard
+   - Puede comprar membresía después si lo desea
+
+3. **Cotización:**
+   - Cotización generada con `membershipId: null`
+   - Solo incluye servicios seleccionados
+   - Proceso de autorización y pago igual que con membresía
+
+## 📁 Archivos Clave
+
+### **Store:**
+- [src/stores/quotation-store.ts](mdc:src/stores/quotation-store.ts)
+  - `openServicesModal()`: Abre modal en pestaña de servicios
+  - `canProceedToNext()`: Valida navegación sin membresía
+
+### **Componentes:**
+- [src/components/marketing/MembershipModal.tsx](mdc:src/components/marketing/MembershipModal.tsx)
+  - Maneja flujo con y sin membresía
+  - Valida acceso a pestañas según flujo
+
+- [src/components/marketing/tabs/ServicesTab.tsx](mdc:src/components/marketing/tabs/ServicesTab.tsx)
+  - Selección de servicios
+  - Validación antes de continuar
+
+- [src/components/marketing/tabs/QuotationTab.tsx](mdc:src/components/marketing/tabs/QuotationTab.tsx)
+  - Renderizado condicional sin membresía
+  - Generación de cotización solo con servicios
+
+- [src/components/marketing/AmaxoftLandingPage.tsx](mdc:src/components/marketing/AmaxoftLandingPage.tsx)
+  - Renderizado condicional del modal
+  - Incluye `activeTab === "quotation"` en condición
+
+## 🚀 Flujo Completo Resumido
+
+```
+1. Usuario → Landing Page → Clic en "Servicios"
+2. openServicesModal() → Modal abre en pestaña "services"
+3. Usuario selecciona categoría → ServiceModal se abre
+4. Usuario selecciona servicios → Clic en "Añadir a Cotización"
+5. ServiceModal se cierra → Servicios agregados
+6. Usuario → Clic en "Siguiente: Ver Cotización"
+7. handleContinueToQuotation() → Valida servicios
+8. handleTabChange("quotation") → Cambia a pestaña cotización
+9. Modal permanece abierto (condición incluye "quotation")
+10. Usuario revisa cotización → Clic en "Generar Cotización"
+11. Si no autenticado → Registro/Login
+12. Cotización generada con membershipId: null
+13. Usuario completa pago → Acceso al dashboard
+```
+
+## ⚠️ Consideraciones Importantes
+
+1. **Z-index de Modales:**
+   - `MembershipModal`: `z-50`
+   - `ServiceModal`: `z-[60]` (debe estar por encima)
+
+2. **Prevención de Propagación:**
+   - Todos los botones en `ServiceModal` deben usar `stopPropagation()`
+   - Backdrop debe manejar clics correctamente
+
+3. **Renderizado Condicional:**
+   - Modal debe renderizarse si `activeTab === "quotation"` (sin membresía)
+   - Sección de membresía solo se muestra si `selectedMembership !== null`
+
+4. **Validaciones:**
+   - Siempre validar `selectedServices.length > 0` antes de continuar
+   - Validar autenticación antes de generar cotización
+
+## 🔄 Diferencias con Flujo de Membresía
+
+| Aspecto | Con Membresía | Sin Membresía (Servicios) |
+|---------|---------------|---------------------------|
+| Pestañas visibles | 5 (membership, contract, products, services, quotation) | 2 (services, quotation) |
+| Requisitos cotización | Membresía + Plan + Productos | Solo Servicios |
+| Descuentos | Aplican descuentos de membresía y plan | Sin descuentos |
+| membershipId | ID de membresía | `null` |
+| Precio base | Membresía + Productos + Servicios | Solo Servicios |
+| Acceso dashboard | Después de compra | Después de compra (igual) |
+
+## ✅ Checklist de Implementación
+
+- [x] `openServicesModal()` en store
+- [x] Validación de pestañas sin membresía
+- [x] Renderizado condicional de sección membresía
+- [x] Cálculo de precios sin membresía
+- [x] Generación de cotización con `membershipId: null`
+- [x] Prevención de propagación en ServiceModal
+- [x] Z-index correcto de modales
+- [x] Condición de renderizado incluye "quotation"
+- [x] Validaciones en cada paso del flujo
+- [x] UI/UX diferenciada según flujo
