@@ -30,8 +30,14 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
   const [selectedServiceCategory, setSelectedServiceCategory] = useState<ServiceCategory | null>(
     null
   );
-  const { isOpen, openServicesModal, closeModal, selectedMembership, resetQuotation } =
-    useQuotationStore();
+  const {
+    isOpen,
+    openServicesModal,
+    closeModal,
+    selectedMembership,
+    resetQuotation,
+    activeTab,
+  } = useQuotationStore();
 
   // Asegurar que el modal esté cerrado al cargar la página
   useEffect(() => {
@@ -39,17 +45,27 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
     const state = useQuotationStore.getState();
 
     // Si está abierto sin razón válida, cerrarlo inmediatamente
-    if (state.isOpen && !state.selectedMembership && state.selectedServices.length === 0) {
+    // PERO permitir si está en pestaña de servicios (flujo de servicios sin membresía)
+    if (
+      state.isOpen &&
+      !state.selectedMembership &&
+      state.selectedServices.length === 0 &&
+      state.activeTab !== "services"
+    ) {
       resetQuotation();
     }
 
-    // Limpiar localStorage si tiene isOpen: true
+    // Limpiar localStorage si tiene isOpen: true Y no está en flujo de servicios
     if (typeof window !== "undefined") {
       try {
         const stored = localStorage.getItem("quotation-store");
         if (stored) {
           const parsed = JSON.parse(stored);
-          if (parsed.state?.isOpen === true) {
+          // Solo limpiar si no está en el flujo de servicios
+          if (
+            parsed.state?.isOpen === true &&
+            parsed.state?.activeTab !== "services"
+          ) {
             parsed.state.isOpen = false;
             localStorage.setItem("quotation-store", JSON.stringify(parsed));
           }
@@ -155,7 +171,27 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
 
   const handleServiceClick = (serviceTitle: string) => {
     // Abrir modal de cotización directamente en pestaña de servicios (sin membresía)
-    openServicesModal();
+    try {
+      openServicesModal();
+      // Verificar que se abrió correctamente
+      const state = useQuotationStore.getState();
+      if (!state.isOpen) {
+        console.error("Error: El modal no se abrió correctamente");
+        // Intentar abrir manualmente
+        useQuotationStore.setState({
+          isOpen: true,
+          activeTab: "services",
+          selectedMembership: null,
+          selectedContractPlan: null,
+          selectedProducts: [],
+          selectedServices: [],
+          isAuthenticated: false,
+          clientData: null,
+        });
+      }
+    } catch (error) {
+      console.error("Error al abrir modal de servicios:", error);
+    }
   };
 
   const closeServiceModal = () => {
@@ -378,15 +414,11 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
       />
 
       {/* Modal de Cotización (para servicios sin membresía) */}
-      {/* Solo renderizar si isOpen es true Y hay una razón válida (membresía o servicios seleccionados) */}
-      {(() => {
-        const state = useQuotationStore.getState();
-        const hasValidReason =
-          state.selectedMembership !== null || state.selectedServices.length > 0;
-        return state.isOpen && hasValidReason ? (
-          <MembershipModal selectedPlan={state.selectedMembership} onClose={closeModal} />
-        ) : null;
-      })()}
+      {/* Renderizar si isOpen es true Y (hay membresía seleccionada O está en pestaña de servicios) */}
+      {isOpen &&
+        (selectedMembership !== null || activeTab === "services") && (
+          <MembershipModal selectedPlan={selectedMembership} onClose={closeModal} />
+        )}
     </div>
   );
 };

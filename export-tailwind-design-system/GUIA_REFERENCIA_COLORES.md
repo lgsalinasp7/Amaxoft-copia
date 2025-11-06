@@ -215,3 +215,5 @@ Para cambiar los colores corporativos, edita las variables en `globals.css`:
 ---
 
 **Nota**: Todos los colores están optimizados para uso en pantallas digitales y cumplen con las mejores prácticas de diseño web moderno.
+
+
