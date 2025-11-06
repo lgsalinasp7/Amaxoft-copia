@@ -104,7 +104,7 @@ export const MembershipTab: React.FC<MembershipTabProps> = ({ selectedPlan, onCo
                         height={32}
                         className="w-8 h-8 object-contain"
                         style={{
-                          filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.1))"
+                          filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.1))",
                         }}
                       />
                     </div>
@@ -117,7 +117,8 @@ export const MembershipTab: React.FC<MembershipTabProps> = ({ selectedPlan, onCo
                         height={32}
                         className="w-8 h-8 object-contain"
                         style={{
-                          filter: "brightness(0) saturate(100%) invert(52%) sepia(98%) saturate(3180%) hue-rotate(197deg) brightness(98%) contrast(93%)"
+                          filter:
+                            "brightness(0) saturate(100%) invert(52%) sepia(98%) saturate(3180%) hue-rotate(197deg) brightness(98%) contrast(93%)",
                         }}
                       />
                     </div>

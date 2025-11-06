@@ -618,7 +618,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                     }
 
                     const serviceTotal = (service.price || 0) * (service.quantity || 1);
-                    
+
                     // Obtener la unidad de medida según el tipo de precio
                     const getServiceUnit = (pricingType: string) => {
                       switch (pricingType) {
