@@ -47,7 +47,7 @@ const createQuotationSchema = z
           unitPrice: z.number().min(0),
         })
       )
-      .min(1),
+      .min(0), // Permitir array vacío (se validará condicionalmente)
     clientName: z.string().min(1),
     clientEmail: z.string().email(),
     clientPhone: z.string().min(1),
@@ -61,6 +61,7 @@ const createQuotationSchema = z
         return data.products.length >= 1;
       }
       // Si hay membershipId, contractPlanId es requerido
+      // Los productos/servicios son opcionales cuando hay membresía
       if (data.membershipId && !data.contractPlanId) {
         return false;
       }
@@ -68,7 +69,7 @@ const createQuotationSchema = z
     },
     {
       message:
-        "Si no hay membresía, se requieren servicios. Si hay membresía, se requiere plan de contrato.",
+        "Si no hay membresía, se requieren servicios. Si hay membresía, se requiere plan de contrato (servicios son opcionales).",
     }
   );
 

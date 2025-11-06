@@ -57,7 +57,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
   {
     id: "profesionales",
     name: "Servicios Profesionales",
-    description: "Asesoría empresarial, contable, tributaria y marketing",
+    description: "Asesoría empresarial, contable, jurídica, tributaria y marketing",
     image: "/publicidad2_md.jpg",
     color: "#cc131c",
     icon: "Briefcase",
@@ -108,7 +108,8 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
   {
     id: "capacitacion",
     name: "Servicios de Capacitación (Certificada)",
-    description: "Capacitación certificada en sistemas AMAXOFT y metodologías PMP",
+    description:
+      "Capacitación certificada en sistemas AMAXOFT y en metodologías gerenciales de proyectos TI, PMP, Ágiles, SCRUM, CAMVA y Project de Microsoft",
     image: "/optimized/CONTA1_md.jpg",
     color: "#3698d0",
     icon: "GraduationCap",

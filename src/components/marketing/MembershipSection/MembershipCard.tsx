@@ -123,7 +123,10 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
                 }}
               />
             ) : (
-              <CheckCircle className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8" style={{ color: color }} />
+              <CheckCircle
+                className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8"
+                style={{ color: color }}
+              />
             )}
           </div>
         </div>
@@ -143,7 +146,9 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
         <ul className="space-y-1.5 mb-0 flex-grow overflow-hidden">
           {features.map((feature, index) => (
             <li key={index} className="flex items-start text-slate-700 text-xs sm:text-sm">
-              <CheckCircle className={`w-3 h-3 sm:w-4 sm:h-4 ${textColor} mr-2 mt-0.5 flex-shrink-0`} />
+              <CheckCircle
+                className={`w-3 h-3 sm:w-4 sm:h-4 ${textColor} mr-2 mt-0.5 flex-shrink-0`}
+              />
               <span className="break-words hyphens-auto">{feature}</span>
             </li>
           ))}

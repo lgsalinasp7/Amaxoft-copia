@@ -324,7 +324,7 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
                     </div>
                   ),
                   title: "Servicios / Profesionales",
-                  description: "Asesoría empresarial, contable, tributaria y marketing",
+                  description: "Asesoría empresarial, contable, jurídica, tributaria y marketing",
                   color: "#cc131c",
                   bgGradient: "from-red-500/10 to-red-600/5",
                 },
@@ -336,7 +336,8 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
                     </div>
                   ),
                   title: "Capacitaciones",
-                  description: "Capacitación certificada en sistemas AMAXOFT y metodologías PMP",
+                  description:
+                    "Capacitación certificada en sistemas AMAXOFT y en metodologías gerenciales de proyectos TI, PMP, Ágiles, SCRUM, CAMVA y Project de Microsoft",
                   color: "#3698d0",
                   bgGradient: "from-cyan-500/10 to-cyan-600/5",
                 },
@@ -359,10 +360,10 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
                     scale: 1.05,
                     y: -10,
                   }}
-                  className="bg-white rounded-2xl shadow-lg hover:shadow-2xl border border-slate-200 p-6 transition-all duration-300 group"
+                  className="bg-white rounded-2xl shadow-lg hover:shadow-2xl border border-slate-200 p-6 transition-all duration-300 group flex flex-col h-full"
                 >
                   <div
-                    className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 mx-auto"
+                    className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 mx-auto flex-shrink-0"
                     style={{
                       backgroundColor: `${service.color}10`,
                     }}
@@ -375,13 +376,17 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
                       {service.icon}
                     </div>
                   </div>
-                  <h3 className="text-xl font-bold text-slate-800 mb-3">{service.title}</h3>
-                  <p className="text-slate-600 leading-relaxed text-sm">{service.description}</p>
+                  <h3 className="text-xl font-bold text-slate-800 mb-3 text-center flex-shrink-0">
+                    {service.title}
+                  </h3>
+                  <p className="text-slate-600 leading-relaxed text-sm flex-grow mb-4 min-h-[60px]">
+                    {service.description}
+                  </p>
 
                   {/* Botón de call-to-action */}
                   <button
                     onClick={() => handleServiceClick(service.title)}
-                    className="mt-4 px-4 py-2 bg-amaxoft-blue text-white rounded-lg font-semibold hover:bg-amaxoft-blue-dark transition-colors w-full"
+                    className="mt-auto px-4 py-2 bg-amaxoft-blue text-white rounded-lg font-semibold hover:bg-amaxoft-blue-dark transition-colors w-full flex-shrink-0"
                   >
                     Ver Servicios
                   </button>

@@ -362,7 +362,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
   onContinue,
   selectedPlanColor = "#166099",
 }) => {
-  const { selectedServices, setSelectedServices } = useQuotationStore();
+  const { selectedServices, setSelectedServices, selectedMembership } = useQuotationStore();
   const [openModal, setOpenModal] = useState<string | null>(null);
 
   // Icon mapping
@@ -456,20 +456,32 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              if (selectedServices.length > 0) {
+              // Si hay membresía, siempre permitir continuar (servicios opcionales)
+              // Si no hay membresía, solo permitir si hay servicios
+              if (selectedMembership || selectedServices.length > 0) {
                 onContinue();
               }
             }}
-            disabled={selectedServices.length === 0}
+            disabled={!selectedMembership && selectedServices.length === 0}
             className={`px-6 py-3 text-sm rounded-lg font-semibold text-white transition-all shadow-lg ${
-              selectedServices.length === 0 ? "opacity-50 cursor-not-allowed" : "hover:shadow-xl"
+              !selectedMembership && selectedServices.length === 0
+                ? "opacity-50 cursor-not-allowed"
+                : "hover:shadow-xl"
             }`}
             style={{
-              backgroundColor: selectedServices.length === 0 ? "#9ca3af" : selectedPlanColor,
+              backgroundColor:
+                !selectedMembership && selectedServices.length === 0
+                  ? "#9ca3af"
+                  : selectedPlanColor,
             }}
           >
             Siguiente: Ver Cotización
-            {selectedServices.length === 0 && " (Selecciona al menos un servicio)"}
+            {!selectedMembership &&
+              selectedServices.length === 0 &&
+              " (Selecciona al menos un servicio)"}
+            {selectedMembership &&
+              selectedServices.length === 0 &&
+              " (Los servicios son opcionales)"}
           </button>
         </div>
       </div>

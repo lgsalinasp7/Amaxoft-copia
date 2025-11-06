@@ -221,14 +221,19 @@ export const useQuotationStore = create<QuotationStore>()(
           case "products":
             return selectedProducts.length > 0;
           case "services":
-            // Permitir continuar si hay servicios seleccionados (con o sin membresía)
-            return selectedServices.length > 0;
+            // Con membresía: servicios son opcionales, siempre se puede continuar
+            // Sin membresía: requiere al menos un servicio
+            if (selectedMembership) {
+              return true; // Servicios opcionales cuando hay membresía
+            }
+            return selectedServices.length > 0; // Sin membresía: requiere servicios
           case "quotation":
             // Si no hay membresía, solo requiere servicios y autenticación
             if (!selectedMembership) {
               return isAuthenticated && selectedServices.length > 0;
             }
             // Si hay membresía, requiere contrato, productos y autenticación
+            // Servicios son opcionales
             return (
               isAuthenticated &&
               !!selectedMembership &&

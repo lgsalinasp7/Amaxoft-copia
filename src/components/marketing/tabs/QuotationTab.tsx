@@ -230,6 +230,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
         }
       } else {
         // Si hay membresía, requerir plan de contrato
+        // Servicios son opcionales en este flujo
         if (!selectedContractPlan?.id) {
           console.error("❌ [QUOTATION-REGISTER] Plan de contrato requerido");
           toast.error("Datos incompletos", {
@@ -418,6 +419,53 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
     }
   };
 
+  // Función para aplicar el color de la membresía al icono usando filtro CSS
+  const getColorFilter = (hexColor: string) => {
+    // Mapeo de colores conocidos a filtros CSS predefinidos para mejor precisión
+    const colorFilters: Record<string, string> = {
+      "#166099":
+        "brightness(0) saturate(100%) invert(27%) sepia(98%) saturate(3180%) hue-rotate(197deg) brightness(98%) contrast(93%)", // Azul BÁSICA
+      "#cc131c":
+        "brightness(0) saturate(100%) invert(15%) sepia(98%) saturate(3180%) hue-rotate(340deg) brightness(98%) contrast(93%)", // Rojo PRO
+      "#3698d0":
+        "brightness(0) saturate(100%) invert(52%) sepia(98%) saturate(3180%) hue-rotate(197deg) brightness(98%) contrast(93%)", // Azul claro PLUS
+    };
+
+    // Si tenemos un filtro predefinido, usarlo
+    if (colorFilters[hexColor]) {
+      return colorFilters[hexColor];
+    }
+
+    // Si no, usar un filtro genérico basado en el color
+    // Convertir hex a RGB
+    const r = parseInt(hexColor.slice(1, 3), 16);
+    const g = parseInt(hexColor.slice(3, 5), 16);
+    const b = parseInt(hexColor.slice(5, 7), 16);
+
+    // Calcular valores para el filtro
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const delta = max - min;
+
+    let hue = 0;
+    if (delta !== 0) {
+      if (max === r) {
+        hue = ((g - b) / delta) % 6;
+      } else if (max === g) {
+        hue = (b - r) / delta + 2;
+      } else {
+        hue = (r - g) / delta + 4;
+      }
+    }
+    hue = Math.round(hue * 60);
+    if (hue < 0) hue += 360;
+
+    const saturation = max === 0 ? 0 : Math.round((delta / max) * 100);
+    const brightness = Math.round((max / 255) * 100);
+
+    return `brightness(0) saturate(100%) sepia(${saturation}%) saturate(${brightness}%) hue-rotate(${hue - 60}deg) brightness(${brightness / 100}) contrast(1.2)`;
+  };
+
   // Calcular precios con descuentos - SIGUIENDO EL FORMATO DE LA IMAGEN
   const calculatePricing = () => {
     // Validar que selectedProducts y selectedServices sean arrays válidos
@@ -525,6 +573,9 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                       width={20}
                       height={20}
                       className="w-5 h-5 mr-2 object-contain"
+                      style={{
+                        filter: getColorFilter(selectedMembership?.color || "#166099"),
+                      }}
                     />
                   ) : (
                     <CheckCircle className="w-5 h-5 mr-2 text-blue-600" />
@@ -537,7 +588,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                       {selectedMembership?.name || "Membresía"}
                     </p>
                     <p className="text-slate-600 text-sm">
-                      {formatCOP(selectedMembership?.price || 0)} {selectedMembership?.period || ""}
+                      {formatCOP(selectedMembership?.price || 0)} COP/año
                     </p>
                   </div>
                   <div className="text-right">
@@ -545,7 +596,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                       className="text-xl font-bold"
                       style={{ color: selectedMembership?.color || "#166099" }}
                     >
-                      {formatCOP(selectedMembership?.price || 0)}
+                      {formatCOP(selectedMembership?.price || 0)} COP/año
                     </p>
                   </div>
                 </div>
@@ -683,7 +734,8 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                 {selectedMembership && (
                   <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
                     <div className="px-4 py-3 text-slate-700 text-sm">
-                      Membresía {selectedMembership?.name || "Membresía"}
+                      Membresía {selectedMembership?.name || "Membresía"} COP/año (desc.{" "}
+                      {selectedMembership?.discount || 0}%)
                     </div>
                     <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
                       {formatCOP(pricing.membershipPrice)}
@@ -775,14 +827,18 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                   </>
                 )}
 
-                {/* Total Productos y Servicios */}
-                {pricing.totalProductsAndServices > 0 && (
+                {/* Total Membresía, Productos y Servicios */}
+                {(pricing.membershipPrice > 0 || pricing.totalProductsAndServices > 0) && (
                   <div className="grid grid-cols-2 border-b-2 border-slate-300 bg-blue-50">
                     <div className="px-4 py-3 text-slate-800 text-sm font-bold">
-                      Total Productos y Servicios
+                      Total Membresía, Productos y Servicios
                     </div>
                     <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono font-bold">
-                      {formatCOP(pricing.totalProductsAndServices)}
+                      {formatCOP(
+                        pricing.membershipPrice +
+                          pricing.subtotalProducts +
+                          pricing.subtotalServices
+                      )}
                     </div>
                   </div>
                 )}
@@ -826,7 +882,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                 {/* Total Base de Impuesto */}
                 <div className="grid grid-cols-2 border-b-2 border-slate-300 bg-blue-50">
                   <div className="px-4 py-3 text-slate-800 text-sm font-bold">
-                    Total Base de Impuesto
+                    Total Base de Impuesto (Membresía, productos, servicios)
                   </div>
                   <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono font-bold">
                     {formatCOP(pricing.totalBaseImpuesto)}

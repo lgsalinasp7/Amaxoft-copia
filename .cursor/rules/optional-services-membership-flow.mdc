@@ -1,0 +1,337 @@
+---
+globs: *.tsx,*.ts
+description: Servicios opcionales en flujo de membresía - Regla vital del proyecto
+---
+
+# Servicios Opcionales en Flujo de Membresía
+
+## 🎯 Concepto Principal
+
+En el flujo de compra con membresía, los **servicios son opcionales**. Los usuarios pueden continuar a la cotización sin seleccionar servicios, generando una cotización solo con membresía + plan de contrato + productos.
+
+**IMPORTANTE:** Esta regla es **VITAL** para el proyecto y debe mantenerse en todas las implementaciones futuras.
+
+## 📋 Flujos de Usuario
+
+### **Flujo CON Membresía (Servicios Opcionales)**
+
+```
+Usuario → Selecciona Membresía (obligatorio)
+       → Selecciona Plan de Contrato (obligatorio)
+       → Selecciona Productos (obligatorio)
+       → Selecciona Servicios (OPCIONAL)
+       → Genera Cotización
+```
+
+**Validaciones:**
+- ✅ Membresía: **OBLIGATORIO**
+- ✅ Plan de Contrato: **OBLIGATORIO**
+- ✅ Productos: **OBLIGATORIO**
+- ⚪ Servicios: **OPCIONAL** (puede continuar sin seleccionar)
+
+**Resultado de Cotización:**
+- Con servicios: Muestra membresía + plan + productos + servicios
+- Sin servicios: Muestra membresía + plan + productos (sin sección de servicios)
+
+### **Flujo SIN Membresía (Servicios Obligatorios)**
+
+```
+Usuario → Selecciona Servicios (obligatorio)
+       → Genera Cotización
+```
+
+**Validaciones:**
+- ✅ Servicios: **OBLIGATORIO** (al menos uno)
+- Este flujo es exclusivo para usuarios que van a seleccionar servicios
+
+## 🔧 Implementación Técnica
+
+### **1. ServicesTab.tsx**
+
+El botón "Siguiente: Ver Cotización" debe estar habilitado cuando hay membresía, incluso sin servicios seleccionados.
+
+```typescript
+// En src/components/marketing/tabs/ServicesTab.tsx
+const { selectedServices, selectedMembership } = useQuotationStore();
+
+// Botón siempre habilitado si hay membresía
+disabled={!selectedMembership && selectedServices.length === 0}
+
+// Texto condicional
+{selectedMembership && selectedServices.length === 0 && " (Los servicios son opcionales)"}
+```
+
+### **2. MembershipModal.tsx**
+
+Permitir acceso a cotización sin servicios cuando hay membresía.
+
+```typescript
+// En src/components/marketing/MembershipModal.tsx
+const handleContinueToQuotation = () => {
+  if (!selectedPlan) {
+    // Flujo sin membresía: requiere servicios
+    if (selectedServices.length > 0) {
+      handleTabChange("quotation");
+    }
+  } else {
+    // Flujo con membresía: requiere plan de contrato, servicios son opcionales
+    if (selectedContractPlan) {
+      handleTabChange("quotation");
+    }
+  }
+};
+
+// canAccessTab para quotation
+case "quotation":
+  // Con membresía: requiere plan de contrato, servicios son opcionales
+  return selectedPlan !== null && selectedContractPlan !== null;
+```
+
+### **3. quotation-store.ts**
+
+Actualizar `canProceedToNext()` para permitir continuar sin servicios cuando hay membresía.
+
+```typescript
+// En src/stores/quotation-store.ts
+case "services":
+  // Con membresía: servicios son opcionales, siempre se puede continuar
+  // Sin membresía: requiere al menos un servicio
+  if (selectedMembership) {
+    return true; // Servicios opcionales cuando hay membresía
+  }
+  return selectedServices.length > 0; // Sin membresía: requiere servicios
+
+case "quotation":
+  // Si no hay membresía, solo requiere servicios y autenticación
+  if (!selectedMembership) {
+    return isAuthenticated && selectedServices.length > 0;
+  }
+  // Si hay membresía, requiere contrato, productos y autenticación
+  // Servicios son opcionales
+  return (
+    isAuthenticated &&
+    !!selectedMembership &&
+    !!selectedContractPlan &&
+    selectedProducts.length > 0
+  );
+```
+
+### **4. QuotationTab.tsx**
+
+Remover validación de servicios cuando hay membresía.
+
+```typescript
+// En src/components/marketing/tabs/QuotationTab.tsx
+// Validar que tenemos los datos necesarios para la cotización
+if (!selectedMembership) {
+  // Flujo sin membresía: requiere servicios
+  if (selectedServices.length === 0) {
+    toast.error("Servicios requeridos", {
+      description: "Por favor selecciona al menos un servicio",
+    });
+    return;
+  }
+} else {
+  // Si hay membresía, requerir plan de contrato
+  // Servicios son opcionales en este flujo
+  if (!selectedContractPlan?.id) {
+    toast.error("Datos incompletos", {
+      description: "Por favor selecciona un plan de contrato",
+    });
+    return;
+  }
+}
+
+// Preparar productos/servicios
+if (!selectedMembership) {
+  // Flujo sin membresía: solo servicios
+  productsArray = selectedServices.map((service) => ({
+    productId: service.id,
+    quantity: service.quantity || 1,
+    unitPrice: service.price,
+  }));
+} else {
+  // Flujo con membresía: productos + servicios (opcionales)
+  if (selectedProducts.length > 0) {
+    productsArray = selectedProducts.map((product) => ({
+      productId: product.id,
+      quantity: 1,
+      unitPrice: product.basePrice || 0,
+    }));
+  }
+
+  // Agregar servicios si hay (opcionales)
+  if (selectedServices.length > 0) {
+    const servicesArray = selectedServices.map((service) => ({
+      productId: service.id,
+      quantity: service.quantity || 1,
+      unitPrice: service.price,
+    }));
+    productsArray = [...productsArray, ...servicesArray];
+  }
+
+  // Si no hay productos ni servicios, crear un producto dummy con la membresía
+  if (productsArray.length === 0) {
+    productsArray = [
+      {
+        productId: selectedMembership.id,
+        quantity: 1,
+        unitPrice: selectedMembership.price || 0,
+      },
+    ];
+  }
+}
+```
+
+### **5. API Route (quotations/route.ts)**
+
+Permitir array de productos vacío cuando hay membresía.
+
+```typescript
+// En src/app/api/quotations/route.ts
+const createQuotationSchema = z
+  .object({
+    userId: z.string().min(1),
+    membershipId: z.string().min(1).optional(),
+    contractPlanId: z.string().min(1).optional(),
+    products: z
+      .array(
+        z.object({
+          productId: z.string().min(1),
+          quantity: z.number().min(1),
+          unitPrice: z.number().min(0),
+        })
+      )
+      .min(0), // Permitir array vacío (se validará condicionalmente)
+    // ... otros campos
+  })
+  .refine(
+    (data) => {
+      // Si no hay membershipId, debe haber al menos un producto (servicio)
+      if (!data.membershipId) {
+        return data.products.length >= 1;
+      }
+      // Si hay membershipId, contractPlanId es requerido
+      // Los productos/servicios son opcionales cuando hay membresía
+      if (data.membershipId && !data.contractPlanId) {
+        return false;
+      }
+      return true;
+    },
+    {
+      message:
+        "Si no hay membresía, se requieren servicios. Si hay membresía, se requiere plan de contrato (servicios son opcionales).",
+    }
+  );
+```
+
+## 📊 Cálculo de Precios
+
+### **Con Membresía y Sin Servicios**
+
+```typescript
+// En QuotationTab.tsx - calculatePricing()
+const calculatePricing = () => {
+  const membershipPrice = selectedMembership?.price || 0;
+  const subtotalProducts = hasProducts
+    ? selectedProducts.reduce((sum, product) => sum + (product?.basePrice || 0), 0)
+    : 0;
+  
+  // Sin servicios
+  const subtotalServices = 0;
+  
+  // Aplicar descuentos solo a productos (no hay servicios)
+  const membershipDiscount = subtotalProducts * (membershipDiscountPercent / 100);
+  const contractDiscount = selectedContractPlan
+    ? subtotalProducts * (contractDiscountPercent / 100)
+    : 0;
+  
+  const totalDiscounts = membershipDiscount + contractDiscount;
+  const totalBaseImpuesto = membershipPrice + subtotalProducts - totalDiscounts;
+  const ivaAmount = totalBaseImpuesto * 0.19;
+  const totalToPay = totalBaseImpuesto + ivaAmount;
+  
+  return {
+    membershipPrice,
+    subtotalProducts,
+    subtotalServices: 0, // Sin servicios
+    totalDiscounts,
+    totalBaseImpuesto,
+    ivaAmount,
+    totalToPay,
+  };
+};
+```
+
+## 🔐 Reglas de Validación
+
+### **Validaciones en el Flujo**
+
+1. **Con Membresía:**
+   - ✅ Membresía seleccionada → obligatorio
+   - ✅ Plan de contrato seleccionado → obligatorio
+   - ✅ Productos seleccionados → obligatorio
+   - ⚪ Servicios seleccionados → **OPCIONAL**
+   - ✅ Puede continuar a cotización sin servicios
+
+2. **Sin Membresía:**
+   - ✅ Al menos un servicio seleccionado → obligatorio
+   - ✅ No puede continuar sin servicios
+
+### **Validaciones en la Generación de Cotización**
+
+1. **Con Membresía:**
+   - ✅ Requiere: membresía + plan de contrato + productos
+   - ⚪ Servicios: opcionales
+   - ✅ Puede generar cotización sin servicios
+
+2. **Sin Membresía:**
+   - ✅ Requiere: al menos un servicio
+   - ❌ No puede generar cotización sin servicios
+
+## 🎨 UI/UX
+
+### **Mensajes al Usuario**
+
+**En ServicesTab (con membresía, sin servicios):**
+- Botón habilitado: "Siguiente: Ver Cotización (Los servicios son opcionales)"
+- Permite continuar sin seleccionar servicios
+
+**En ServicesTab (sin membresía, sin servicios):**
+- Botón deshabilitado: "Siguiente: Ver Cotización (Selecciona al menos un servicio)"
+- No permite continuar sin servicios
+
+### **Visualización en Cotización**
+
+**Con servicios:**
+- Muestra sección completa de servicios con detalles
+- Incluye subtotal de servicios en el cálculo
+
+**Sin servicios:**
+- No muestra sección de servicios (o muestra mensaje indicando que no hay servicios)
+- Cálculo solo incluye membresía + productos
+
+## ⚠️ Puntos Críticos
+
+1. **NUNCA** hacer servicios obligatorios en el flujo con membresía
+2. **SIEMPRE** validar que hay membresía antes de permitir continuar sin servicios
+3. **MANTENER** servicios obligatorios en el flujo sin membresía
+4. **ASEGURAR** que el API acepta array de productos vacío cuando hay membresía
+5. **VERIFICAR** que el cálculo de precios funciona correctamente sin servicios
+
+## 📝 Archivos Clave
+
+- `src/components/marketing/tabs/ServicesTab.tsx` - Botón de continuar
+- `src/components/marketing/MembershipModal.tsx` - Navegación entre pestañas
+- `src/stores/quotation-store.ts` - Validaciones de navegación
+- `src/components/marketing/tabs/QuotationTab.tsx` - Generación de cotización
+- `src/app/api/quotations/route.ts` - Validación del API
+
+## 🔄 Compatibilidad
+
+Esta regla es compatible con:
+- ✅ Flujo de servicios independientes (sin membresía)
+- ✅ Flujo completo de membresía (con servicios)
+- ✅ Flujo de membresía sin servicios (nuevo)
+- ✅ Sistema de cálculo de precios existente
+- ✅ Sistema de descuentos existente
