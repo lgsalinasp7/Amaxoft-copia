@@ -15,7 +15,10 @@ export const ContractTab: React.FC<ContractTabProps> = ({
   selectedPlanColor = "#166099",
 }) => {
   // Usar el store directamente
-  const { selectedContractPlan, setSelectedContractPlan } = useQuotationStore();
+  const { selectedContractPlan, setSelectedContractPlan, selectedProducts } = useQuotationStore();
+  
+  // Si hay productos seleccionados, usar azul uniforme para los bordes
+  const borderColor = selectedProducts.length > 0 ? "#166099" : selectedPlanColor;
   const contractPlans = [
     {
       id: "plan-1",
@@ -79,12 +82,12 @@ export const ContractTab: React.FC<ContractTabProps> = ({
                   style={
                     isSelected
                       ? {
-                          borderColor: selectedPlanColor,
-                          backgroundColor: `${selectedPlanColor}10`,
+                          borderColor: borderColor,
+                          backgroundColor: `${borderColor}10`,
                         }
                       : ({
                           borderColor: "rgb(226 232 240)",
-                          "--hover-border-color": selectedPlanColor,
+                          "--hover-border-color": borderColor,
                         } as React.CSSProperties)
                   }
                   onClick={() => setSelectedContractPlan(plan)}
@@ -94,14 +97,14 @@ export const ContractTab: React.FC<ContractTabProps> = ({
                     {isSelected && (
                       <div
                         className="absolute top-4 right-4 w-6 h-6 rounded-full flex items-center justify-center"
-                        style={{ backgroundColor: selectedPlanColor }}
+                        style={{ backgroundColor: borderColor }}
                       >
                         <Check className="w-4 h-4 text-white" />
                       </div>
                     )}
                     <Calendar
                       className="w-10 h-10 mx-auto mb-3"
-                      style={{ color: selectedPlanColor }}
+                      style={{ color: borderColor }}
                     />
                     <h4 className="text-lg font-bold text-slate-800 mb-2">{plan.name}</h4>
                     <div className="mb-3">

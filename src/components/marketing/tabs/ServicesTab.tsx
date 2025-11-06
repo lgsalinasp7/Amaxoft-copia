@@ -17,13 +17,16 @@ interface ServiceCategoryCardProps {
   category: ServiceCategory;
   onClick: () => void;
   selectedCount: number;
+  selectedPlanColor?: string;
 }
 
 const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
   category,
   onClick,
   selectedCount,
+  selectedPlanColor = "#166099",
 }) => {
+  const isSelected = selectedCount > 0;
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -32,11 +35,38 @@ const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
       className="relative cursor-pointer transition-all duration-300"
       onClick={onClick}
     >
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 p-6 shadow-lg hover:shadow-xl transition-all duration-300 border-[3px] border-slate-300 hover:border-amaxoft-blue/70">
+      <div
+        className={`relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 p-6 shadow-lg hover:shadow-xl transition-all duration-300 border-[3px] ${
+          isSelected ? "shadow-xl" : "border-slate-300"
+        }`}
+        style={
+          isSelected
+            ? {
+                borderColor: selectedPlanColor,
+                backgroundColor: `${selectedPlanColor}10`,
+              }
+            : ({
+                "--hover-border-color": `${selectedPlanColor}B3`,
+              } as React.CSSProperties)
+        }
+        onMouseEnter={(e) => {
+          if (!isSelected) {
+            e.currentTarget.style.borderColor = `${selectedPlanColor}B3`;
+          }
+        }}
+        onMouseLeave={(e) => {
+          if (!isSelected) {
+            e.currentTarget.style.borderColor = "rgb(226 232 240)";
+          }
+        }}
+      >
         {/* Badge de conteo */}
         {selectedCount > 0 && (
           <div className="absolute top-3 right-3 z-10">
-            <div className="w-6 h-6 rounded-full bg-amaxoft-blue text-white flex items-center justify-center text-xs font-bold shadow-lg">
+            <div
+              className="w-6 h-6 rounded-full text-white flex items-center justify-center text-xs font-bold shadow-lg"
+              style={{ backgroundColor: selectedPlanColor }}
+            >
               {selectedCount}
             </div>
           </div>
@@ -58,7 +88,13 @@ const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
             {category.items.length} servicios disponibles
           </p>
           <div className="mt-4">
-            <span className="inline-flex items-center gap-1 px-3 py-1.5 bg-amaxoft-blue/10 text-amaxoft-blue rounded-lg text-sm font-semibold">
+            <span
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-semibold"
+              style={{
+                backgroundColor: `${selectedPlanColor}10`,
+                color: selectedPlanColor,
+              }}
+            >
               Ver servicios →
             </span>
           </div>
@@ -202,10 +238,16 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                 <div
                   key={service.id}
                   className={`border rounded-xl p-3 transition-all ${
-                    isSelected
-                      ? "border-amaxoft-blue bg-blue-50"
-                      : "border-slate-200 hover:border-slate-300"
+                    isSelected ? "bg-blue-50" : "border-slate-200 hover:border-slate-300"
                   }`}
+                  style={
+                    isSelected
+                      ? {
+                          borderColor: selectedPlanColor,
+                          backgroundColor: `${selectedPlanColor}10`,
+                        }
+                      : {}
+                  }
                 >
                   <div className="flex items-start gap-3">
                     {/* Checkbox */}
@@ -215,8 +257,16 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                         handleToggleService(service);
                       }}
                       className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all mt-0.5 flex-shrink-0 ${
-                        isSelected ? "border-amaxoft-blue bg-amaxoft-blue" : "border-slate-300"
+                        isSelected ? "" : "border-slate-300"
                       }`}
+                      style={
+                        isSelected
+                          ? {
+                              borderColor: selectedPlanColor,
+                              backgroundColor: selectedPlanColor,
+                            }
+                          : {}
+                      }
                     >
                       {isSelected && <Check className="w-2.5 h-2.5 text-white" />}
                     </button>
@@ -232,7 +282,10 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                             {service.description}
                           </p>
                           <div className="flex items-center gap-3">
-                            <span className="text-sm font-bold text-amaxoft-blue">
+                            <span
+                              className="text-sm font-bold"
+                              style={{ color: selectedPlanColor }}
+                            >
                               {formatServicePrice(service)}
                             </span>
                           </div>
@@ -372,6 +425,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                     category={category}
                     onClick={() => handleCategoryClick(category.id)}
                     selectedCount={selectedCount}
+                    selectedPlanColor={selectedPlanColor}
                   />
                 );
               })}

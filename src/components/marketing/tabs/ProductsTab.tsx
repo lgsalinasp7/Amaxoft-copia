@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import Image from "next/image";
 import { Product } from "@/types/membership";
 import { useProducts } from "@/hooks/useProducts";
@@ -19,12 +19,27 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
 }) => {
   // Usar el store directamente
   const { selectedProducts, toggleProduct, selectedMembership } = useQuotationStore();
+  
+  // Usar el color de la membresía seleccionada para los bordes de los cards
+  // Priorizar el color del store (selectedMembership) sobre el prop
+  const borderColor = selectedMembership?.color || selectedPlanColor;
+  
+  // Función para convertir hex a rgba
+  const hexToRgba = (hex: string, alpha: number) => {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  };
 
   // Debug: Log cuando cambian los productos seleccionados
   useEffect(() => {
     console.log("ProductsTab - selectedProducts changed:", selectedProducts);
     console.log("ProductsTab - selectedMembership:", selectedMembership?.name);
-  }, [selectedProducts, selectedMembership]);
+    console.log("ProductsTab - selectedMembership.color:", selectedMembership?.color);
+    console.log("ProductsTab - selectedPlanColor prop:", selectedPlanColor);
+    console.log("ProductsTab - borderColor final:", borderColor);
+  }, [selectedProducts, selectedMembership, selectedPlanColor, borderColor]);
 
   // ⭐ Cargar productos dinámicamente desde la API (MISMO HOOK que ProductsSection)
   const { products, isLoading, error } = useProducts();
@@ -59,13 +74,34 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
     });
   }, [products]);
 
+  // ⭐ Estado de búsqueda
+  const [searchTerm, setSearchTerm] = useState<string>("");
+
+  // ⭐ Lógica de filtrado por búsqueda
+  const filteredProducts = useMemo(() => {
+    let filtered = sortedProducts;
+
+    // Filtro por texto de búsqueda
+    if (searchTerm.trim()) {
+      const searchLower = searchTerm.toLowerCase().trim();
+      filtered = filtered.filter(
+        (product) =>
+          product.name.toLowerCase().includes(searchLower) ||
+          product.description.toLowerCase().includes(searchLower) ||
+          product.features?.some((feature) => feature.toLowerCase().includes(searchLower))
+      );
+    }
+
+    return filtered;
+  }, [sortedProducts, searchTerm]);
+
   // ⭐ Paginación
   const [currentPage, setCurrentPage] = useState(1);
   const productsPerPage = 3;
-  const totalPages = Math.ceil(sortedProducts.length / productsPerPage);
+  const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
   const startIndex = (currentPage - 1) * productsPerPage;
   const endIndex = startIndex + productsPerPage;
-  const currentProducts = sortedProducts.slice(startIndex, endIndex);
+  const currentProducts = filteredProducts.slice(startIndex, endIndex);
 
   const formatPrice = (price: number) => {
     return `$${price.toLocaleString("es-CO")}`;
@@ -75,15 +111,45 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
     setCurrentPage(page);
   };
 
+  const clearSearch = () => {
+    setSearchTerm("");
+    setCurrentPage(1);
+  };
+
   return (
     <div className="h-full flex flex-col">
       <div className="flex-1 overflow-y-auto p-4">
         <div className="space-y-3">
-          <div className="text-center">
+          <div className="text-center mb-3">
             <h3 className="text-xl font-bold text-slate-800 mb-1">Selecciona tus Productos</h3>
             <p className="text-slate-600 text-sm max-w-2xl mx-auto">
               Elige los sistemas de software que tu negocio necesita.
             </p>
+          </div>
+
+          {/* Campo de búsqueda */}
+          <div className="bg-white rounded-xl p-3 shadow-md border border-slate-200 mb-3">
+            <div className="relative">
+              <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-500" />
+              <input
+                type="text"
+                placeholder="Buscar producto..."
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setCurrentPage(1); // Reset a la primera página al buscar
+                }}
+                className="w-full pl-8 pr-8 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amaxoft-blue focus:border-transparent transition-all duration-200 text-sm"
+              />
+              {searchTerm && (
+                <button
+                  onClick={clearSearch}
+                  className="absolute right-2 top-1/2 transform -translate-y-1/2 text-slate-500 hover:text-slate-700 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Estados de carga */}
@@ -100,7 +166,7 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
             </div>
           )}
 
-          {!isLoading && !error && sortedProducts.length > 0 && (
+          {!isLoading && !error && filteredProducts.length > 0 && (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3 max-w-5xl mx-auto">
               {currentProducts.map((product, index) => {
                 const isSelected = selectedProducts.some((p) => p.id === product.id);
@@ -111,23 +177,23 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3, delay: index * 0.1 }}
                     whileHover={{ scale: 1.02, y: -5 }}
-                    className={`relative group cursor-pointer transition-all duration-300 ${
-                      isSelected ? "ring-offset-2" : "hover:ring-offset-2"
-                    }`}
-                    style={
-                      isSelected
-                        ? {
-                            outline: `2px solid ${selectedPlanColor}`,
-                            outlineOffset: "2px",
-                          }
-                        : {}
-                    }
+                    className="relative group cursor-pointer transition-all duration-300"
                     onClick={() => toggleProduct(product)}
                   >
                     <div
-                      className={`relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 p-3 shadow-lg hover:shadow-xl transition-all duration-300 border-[3px] ${
-                        isSelected ? "scale-105 border-amaxoft-blue" : "border-slate-300"
+                      className={`relative overflow-hidden rounded-2xl p-3 shadow-lg hover:shadow-xl transition-all duration-300 ${
+                        isSelected ? "scale-105" : "border-slate-300 bg-gradient-to-br from-slate-50 to-slate-100"
                       }`}
+                      style={
+                        isSelected
+                          ? {
+                              border: `3px solid ${borderColor}`,
+                              background: `linear-gradient(135deg, ${hexToRgba(borderColor, 0.1)}, ${hexToRgba(borderColor, 0.05)})`,
+                            }
+                          : {
+                              border: "3px solid rgb(226 232 240)",
+                            }
+                      }
                     >
                       {/* Checkbox de selección */}
                       <div className="absolute top-3 right-3 z-10">
@@ -139,7 +205,7 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                           }`}
                         >
                           {isSelected && (
-                            <Check className="w-3 h-3" style={{ color: selectedPlanColor }} />
+                            <Check className="w-3 h-3" style={{ color: borderColor }} />
                           )}
                         </div>
                       </div>
@@ -188,7 +254,7 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                         <div
                           className="absolute inset-0 rounded-2xl"
                           style={{
-                            background: `linear-gradient(135deg, ${selectedPlanColor}20, ${selectedPlanColor}10)`,
+                            background: `linear-gradient(135deg, ${hexToRgba(borderColor, 0.125)}, ${hexToRgba(borderColor, 0.063)})`,
                           }}
                         />
                       )}
@@ -199,8 +265,25 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
             </div>
           )}
 
+          {/* Mensaje cuando no hay resultados */}
+          {!isLoading && !error && filteredProducts.length === 0 && (
+            <div className="text-center py-8">
+              <p className="text-slate-600 text-sm mb-2">
+                No se encontraron productos con la búsqueda realizada.
+              </p>
+              {searchTerm && (
+                <button
+                  onClick={clearSearch}
+                  className="text-sm text-amaxoft-blue hover:text-amaxoft-blue-dark transition-colors"
+                >
+                  Limpiar búsqueda
+                </button>
+              )}
+            </div>
+          )}
+
           {/* Paginador */}
-          {!isLoading && !error && sortedProducts.length > 0 && totalPages > 1 && (
+          {!isLoading && !error && filteredProducts.length > 0 && totalPages > 1 && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
