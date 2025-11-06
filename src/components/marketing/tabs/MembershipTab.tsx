@@ -155,7 +155,7 @@ export const MembershipTab: React.FC<MembershipTabProps> = ({ selectedPlan, onCo
                   className="py-2 px-4 rounded-lg font-semibold transition-all bg-green-600 text-white hover:bg-green-700 text-sm flex items-center justify-center gap-2"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  Contactar Ventas
+                  Contactar Soporte
                 </button>
               </div>
             </div>

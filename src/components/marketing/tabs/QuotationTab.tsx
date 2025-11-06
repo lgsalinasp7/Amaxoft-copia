@@ -504,50 +504,52 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
           </div>
 
           <div className="max-w-4xl mx-auto space-y-4">
-            {/* Resumen de Membresía */}
-            <div className="bg-white rounded-xl p-4 shadow-lg border border-slate-200">
-              <h4 className="text-lg font-bold text-slate-800 mb-3 flex items-center">
-                {selectedMembership?.name === "PRO" || selectedMembership?.name?.includes("PRO") ? (
-                  <OptimizedImage
-                    src="/optimized/estrella_sm.webp"
-                    alt="Icono Pro"
-                    width={20}
-                    height={20}
-                    className="w-5 h-5 mr-2 object-contain"
-                  />
-                ) : selectedMembership?.name === "PLUS" ||
-                  selectedMembership?.name?.includes("PLUS") ? (
-                  <OptimizedImage
-                    src="/optimized/diamondPlus_sm.webp"
-                    alt="Icono Plus"
-                    width={20}
-                    height={20}
-                    className="w-5 h-5 mr-2 object-contain"
-                  />
-                ) : (
-                  <CheckCircle className="w-5 h-5 mr-2 text-blue-600" />
-                )}
-                Membresía Seleccionada
-              </h4>
-              <div className="flex justify-between items-center">
-                <div>
-                  <p className="text-base font-semibold text-slate-800">
-                    {selectedMembership?.name || "Membresía"}
-                  </p>
-                  <p className="text-slate-600 text-sm">
-                    {formatCOP(selectedMembership?.price || 0)} {selectedMembership?.period || ""}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p
-                    className="text-xl font-bold"
-                    style={{ color: selectedMembership?.color || "#166099" }}
-                  >
-                    {formatCOP(selectedMembership?.price || 0)}
-                  </p>
+            {/* Resumen de Membresía - Solo mostrar si hay membresía */}
+            {selectedMembership && (
+              <div className="bg-white rounded-xl p-4 shadow-lg border border-slate-200">
+                <h4 className="text-lg font-bold text-slate-800 mb-3 flex items-center">
+                  {selectedMembership?.name === "PRO" || selectedMembership?.name?.includes("PRO") ? (
+                    <OptimizedImage
+                      src="/optimized/estrella_sm.webp"
+                      alt="Icono Pro"
+                      width={20}
+                      height={20}
+                      className="w-5 h-5 mr-2 object-contain"
+                    />
+                  ) : selectedMembership?.name === "PLUS" ||
+                    selectedMembership?.name?.includes("PLUS") ? (
+                    <OptimizedImage
+                      src="/optimized/diamondPlus_sm.webp"
+                      alt="Icono Plus"
+                      width={20}
+                      height={20}
+                      className="w-5 h-5 mr-2 object-contain"
+                    />
+                  ) : (
+                    <CheckCircle className="w-5 h-5 mr-2 text-blue-600" />
+                  )}
+                  Membresía Seleccionada
+                </h4>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <p className="text-base font-semibold text-slate-800">
+                      {selectedMembership?.name || "Membresía"}
+                    </p>
+                    <p className="text-slate-600 text-sm">
+                      {formatCOP(selectedMembership?.price || 0)} {selectedMembership?.period || ""}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p
+                      className="text-xl font-bold"
+                      style={{ color: selectedMembership?.color || "#166099" }}
+                    >
+                      {formatCOP(selectedMembership?.price || 0)}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             {/* Resumen de Plan de Contrato */}
             {selectedContractPlan && (
@@ -676,15 +678,17 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                   </div>
                 </div>
 
-                {/* 1. Membresía */}
-                <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
-                  <div className="px-4 py-3 text-slate-700 text-sm">
-                    Membresía {selectedMembership?.name || "Membresía"}
+                {/* 1. Membresía - Solo mostrar si hay membresía */}
+                {selectedMembership && (
+                  <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
+                    <div className="px-4 py-3 text-slate-700 text-sm">
+                      Membresía {selectedMembership?.name || "Membresía"}
+                    </div>
+                    <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
+                      {formatCOP(pricing.membershipPrice)}
+                    </div>
                   </div>
-                  <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
-                    {formatCOP(pricing.membershipPrice)}
-                  </div>
-                </div>
+                )}
 
                 {/* 2. Plan de Contrato (solo si existe) */}
                 {selectedContractPlan && (
@@ -924,9 +928,23 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                 <span className="font-medium text-blue-800">Cotización Preseleccionada</span>
               </div>
               <p className="text-blue-700 text-sm">
-                Membresía: <strong>{selectedMembership?.name || "Membresía"}</strong>
-                {selectedProducts.length > 0 && (
-                  <span> • {selectedProducts.length} productos seleccionados</span>
+                {selectedMembership ? (
+                  <>
+                    Membresía: <strong>{selectedMembership?.name || "Membresía"}</strong>
+                    {selectedProducts.length > 0 && (
+                      <span> • {selectedProducts.length} productos seleccionados</span>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {selectedServices.length > 0 && (
+                      <span>
+                        <strong>{selectedServices.length}</strong> servicio
+                        {selectedServices.length > 1 ? "s" : ""} seleccionado
+                        {selectedServices.length > 1 ? "s" : ""}
+                      </span>
+                    )}
+                  </>
                 )}
               </p>
             </div>

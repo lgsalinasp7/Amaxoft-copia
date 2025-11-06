@@ -125,7 +125,11 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
     );
   };
 
-  const handleConfirm = () => {
+  const handleConfirm = (e?: React.MouseEvent<HTMLButtonElement>) => {
+    // Prevenir propagación de eventos
+    if (e) {
+      e.stopPropagation();
+    }
     // Mantener las cantidades actualizadas de los servicios seleccionados
     const servicesWithQuantity = localSelections.map((service) => {
       const tempService = tempServices.find((s) => s.id === service.id);
@@ -145,11 +149,27 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
 
   if (!isOpen) return null;
 
+  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Solo cerrar si se hace clic directamente en el backdrop, no en el contenido
+    if (e.target === e.currentTarget) {
+      onClose();
+    }
+  };
+
+  const handleModalContentClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Prevenir que los clics dentro del modal se propaguen al modal principal
+    e.stopPropagation();
+  };
+
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div 
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[60] p-4"
+      onClick={handleBackdropClick}
+    >
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
+        onClick={handleModalContentClick}
         className="bg-white rounded-3xl w-full max-w-4xl max-h-[85vh] overflow-hidden shadow-2xl flex flex-col"
       >
         {/* Header */}
@@ -160,7 +180,10 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
               <p className="text-slate-600 text-xs mt-1">{category.description}</p>
             </div>
             <button
-              onClick={onClose}
+              onClick={(e) => {
+                e.stopPropagation();
+                onClose();
+              }}
               className="px-3 py-1.5 text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
             >
               <span className="text-xl">×</span>
@@ -187,7 +210,10 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                   <div className="flex items-start gap-3">
                     {/* Checkbox */}
                     <button
-                      onClick={() => handleToggleService(service)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleToggleService(service);
+                      }}
                       className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all mt-0.5 flex-shrink-0 ${
                         isSelected ? "border-amaxoft-blue bg-amaxoft-blue" : "border-slate-300"
                       }`}
@@ -257,7 +283,10 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
           </div>
           <div className="flex gap-2">
             <button
-              onClick={onClose}
+              onClick={(e) => {
+                e.stopPropagation();
+                onClose();
+              }}
               className="flex-1 px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-semibold transition-colors text-sm"
             >
               Cancelar
@@ -370,11 +399,25 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
 
         <div className="text-center pt-2 border-t border-slate-200 bg-white p-3">
           <button
-            onClick={onContinue}
-            className="px-6 py-3 text-sm rounded-lg font-semibold text-white transition-all shadow-lg hover:shadow-xl"
-            style={{ backgroundColor: selectedPlanColor }}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (selectedServices.length > 0) {
+                onContinue();
+              }
+            }}
+            disabled={selectedServices.length === 0}
+            className={`px-6 py-3 text-sm rounded-lg font-semibold text-white transition-all shadow-lg ${
+              selectedServices.length === 0
+                ? "opacity-50 cursor-not-allowed"
+                : "hover:shadow-xl"
+            }`}
+            style={{
+              backgroundColor: selectedServices.length === 0 ? "#9ca3af" : selectedPlanColor,
+            }}
           >
             Siguiente: Ver Cotización
+            {selectedServices.length === 0 && " (Selecciona al menos un servicio)"}
           </button>
         </div>
       </div>

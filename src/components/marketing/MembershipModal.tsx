@@ -47,7 +47,25 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({ selectedPlan, 
   };
 
   const handleContinueToQuotation = () => {
-    setActiveTab("quotation");
+    // Validar antes de cambiar a la pestaña de cotización
+    if (!selectedPlan) {
+      // Flujo sin membresía: requiere servicios seleccionados
+      if (selectedServices.length > 0) {
+        // Usar handleTabChange para asegurar que pase por la validación
+        handleTabChange("quotation");
+      } else {
+        // Mostrar mensaje si no hay servicios
+        console.warn("No hay servicios seleccionados");
+      }
+    } else {
+      // Flujo con membresía: requiere plan de contrato
+      if (selectedContractPlan) {
+        // Usar handleTabChange para asegurar que pase por la validación
+        handleTabChange("quotation");
+      } else {
+        console.warn("Se requiere un plan de contrato");
+      }
+    }
   };
 
   // Función para cerrar el modal y limpiar datos
