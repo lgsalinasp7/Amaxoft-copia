@@ -103,6 +103,9 @@ export const MembershipTab: React.FC<MembershipTabProps> = ({ selectedPlan, onCo
                         width={32}
                         height={32}
                         className="w-8 h-8 object-contain"
+                        style={{
+                          filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.1))"
+                        }}
                       />
                     </div>
                   ) : selectedPlan.name === "PLUS" || selectedPlan.name.includes("PLUS") ? (
@@ -113,6 +116,9 @@ export const MembershipTab: React.FC<MembershipTabProps> = ({ selectedPlan, onCo
                         width={32}
                         height={32}
                         className="w-8 h-8 object-contain"
+                        style={{
+                          filter: "brightness(0) saturate(100%) invert(52%) sepia(98%) saturate(3180%) hue-rotate(197deg) brightness(98%) contrast(93%)"
+                        }}
                       />
                     </div>
                   ) : (

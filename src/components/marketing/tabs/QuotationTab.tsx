@@ -618,6 +618,21 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                     }
 
                     const serviceTotal = (service.price || 0) * (service.quantity || 1);
+                    
+                    // Obtener la unidad de medida según el tipo de precio
+                    const getServiceUnit = (pricingType: string) => {
+                      switch (pricingType) {
+                        case "PER_HOUR":
+                          return "COP/hora";
+                        case "PER_MONTH":
+                          return "COP/mes";
+                        case "PER_MODULE":
+                          return "COP/módulo";
+                        case "FIXED":
+                        default:
+                          return "COP/Unidad";
+                      }
+                    };
 
                     return (
                       <div
@@ -626,20 +641,23 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                       >
                         <div className="flex-1">
                           <span className="font-medium text-slate-800 text-sm">{service.name}</span>
-                          {/* Mostrar COP/Unidad para todos los servicios en la cotización */}
-                          <span className="text-xs text-slate-500 ml-1">COP/Unidad</span>
                           {service.quantity && service.quantity > 1 && (
                             <span className="text-xs text-slate-500 ml-2">
                               (Cantidad: {service.quantity})
                             </span>
                           )}
                         </div>
-                        <span
-                          className="font-semibold text-sm"
-                          style={{ color: selectedMembership?.color || "#166099" }}
-                        >
-                          {formatCOP(serviceTotal)}
-                        </span>
+                        <div className="text-right">
+                          <span
+                            className="font-semibold text-sm"
+                            style={{ color: selectedMembership?.color || "#166099" }}
+                          >
+                            {formatCOP(serviceTotal)}{" "}
+                            <span className="text-xs font-normal">
+                              {getServiceUnit(service.pricingType || "FIXED")}
+                            </span>
+                          </span>
+                        </div>
                       </div>
                     );
                   })}

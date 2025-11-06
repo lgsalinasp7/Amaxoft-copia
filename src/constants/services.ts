@@ -6,7 +6,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     id: "soporte",
     name: "Soporte",
     description: "Consultas de soporte y asistencia continua para tu sistema",
-    image: "/publicidad1_md.jpg",
+    image: "/optimized/publicidad1_md.jpg",
     color: "#166099",
     icon: "Headphones",
     items: [
@@ -58,7 +58,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     id: "profesionales",
     name: "Servicios Profesionales",
     description: "Asesoría empresarial, contable, jurídica, tributaria y marketing",
-    image: "/publicidad2_md.jpg",
+    image: "/optimized/publicidad2_md.jpg",
     color: "#cc131c",
     icon: "Briefcase",
     items: [

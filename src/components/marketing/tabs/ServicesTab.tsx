@@ -40,12 +40,12 @@ const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ scale: 1.02, y: -5 }}
-      className="relative cursor-pointer transition-all duration-300"
+      whileHover={{ scale: 1.02 }}
+      className="relative cursor-pointer transition-all duration-300 h-full flex"
       onClick={onClick}
     >
       <div
-        className={`relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 p-6 shadow-lg hover:shadow-xl transition-all duration-300 border-[3px] ${
+        className={`relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 p-6 shadow-lg hover:shadow-xl transition-all duration-300 border-[3px] h-full flex flex-col ${
           isSelected ? "shadow-xl" : "border-slate-300"
         }`}
         style={
@@ -81,22 +81,34 @@ const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
           </div>
         )}
 
-        {/* Imagen de la categoría */}
-        <div className="flex justify-center mb-4">
+        {/* Imagen de la categoría - Tamaño fijo */}
+        <div className="flex justify-center mb-4 flex-shrink-0">
           <div className="relative w-32 h-32 rounded-xl overflow-hidden shadow-lg group-hover:scale-110 transition-transform duration-300">
             <Image src={category.image} alt={category.name} fill className="object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
           </div>
         </div>
 
-        {/* Contenido */}
-        <div className="text-center">
-          <h4 className="text-lg font-bold text-slate-800 mb-2">{category.name}</h4>
-          <p className="text-slate-600 text-sm leading-relaxed">{category.description}</p>
-          <p className="text-xs text-slate-500 mt-2">
+        {/* Contenido - Ocupa el espacio restante */}
+        <div className="text-center flex flex-col flex-1">
+          {/* Título - Tamaño fijo */}
+          <h4 className="text-lg font-bold text-slate-800 mb-3 flex-shrink-0">{category.name}</h4>
+
+          {/* Descripción - Se expande solo lo necesario */}
+          <div className="mb-4 flex-shrink-0">
+            <p className="text-slate-600 text-sm leading-relaxed">{category.description}</p>
+          </div>
+
+          {/* Espaciador flexible - Ocupa el espacio restante */}
+          <div className="flex-1 min-h-[40px]"></div>
+
+          {/* Contador - Tamaño fijo */}
+          <p className="text-xs text-slate-500 mb-3 flex-shrink-0">
             {category.items.length} servicios disponibles
           </p>
-          <div className="mt-4">
+
+          {/* Botón - Siempre al final */}
+          <div className="flex-shrink-0">
             <span
               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-semibold"
               style={{
@@ -252,9 +264,9 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                   <strong>ajustes personalizados a aplicaciones existentes</strong>,{" "}
                   <strong>desarrollo a la medida</strong> para necesidades específicas, e{" "}
                   <strong>implementación de procesos o modelos personalizados</strong>. El servicio
-                  de &ldquo;Análisis, Configuración y Estructuración de Proyectos&rdquo; te permitirá definir
-                  exactamente lo que necesitas. Todos estos servicios requieren cotización
-                  personalizada.
+                  de &ldquo;Análisis, Configuración y Estructuración de Proyectos&rdquo; te
+                  permitirá definir exactamente lo que necesitas. Todos estos servicios requieren
+                  cotización personalizada.
                 </p>
               </div>
             </div>
@@ -497,14 +509,17 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                       </p>
                       <p className="text-sm text-slate-600 mb-3">
                         Allí encontrarás el servicio de{" "}
-                        <strong>&ldquo;Análisis, Configuración y Estructuración de Proyectos&rdquo;</strong> que
-                        te permitirá solicitar implementación de procesos o modelos personalizados
-                        según tus necesidades específicas.
+                        <strong>
+                          &ldquo;Análisis, Configuración y Estructuración de Proyectos&rdquo;
+                        </strong>{" "}
+                        que te permitirá solicitar implementación de procesos o modelos
+                        personalizados según tus necesidades específicas.
                       </p>
                       <div className="flex items-center gap-2 text-sm text-blue-700 font-semibold">
                         <Briefcase className="w-4 h-4" />
                         <span>
-                          Haz clic en la tarjeta de &ldquo;Servicios Profesionales&rdquo; para más información
+                          Haz clic en la tarjeta de &ldquo;Servicios Profesionales&rdquo; para más
+                          información
                         </span>
                       </div>
                     </div>
@@ -514,7 +529,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
             )}
 
             {/* Grid de categorías de servicios */}
-            <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto items-stretch">
               {SERVICE_CATEGORIES.map((category, index) => {
                 const selectedCount = getSelectedCountForCategory(category.id);
 
