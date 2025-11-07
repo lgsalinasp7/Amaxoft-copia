@@ -1,5 +1,4 @@
 import React from "react";
-import { DocsThemeConfig } from "nextra-theme-docs";
 
 // Logo profesional mejorado
 const Logo = () => (
@@ -36,7 +35,7 @@ const Logo = () => (
   </div>
 );
 
-const config: DocsThemeConfig = {
+const config = {
   logo: <Logo />,
 
   // Configuración del proyecto
@@ -84,7 +83,7 @@ const config: DocsThemeConfig = {
 
   // Sidebar mejorado estilo Microsoft Docs
   sidebar: {
-    titleComponent({ title, type }) {
+    titleComponent({ title, type }: { title: string; type: string }) {
       if (type === "separator") {
         return (
           <div
@@ -212,7 +211,7 @@ const config: DocsThemeConfig = {
   },
 
   // Timestamp de Git
-  gitTimestamp: ({ timestamp }) => (
+  gitTimestamp: ({ timestamp }: { timestamp: Date }) => (
     <div
       style={{
         fontSize: "0.875rem",

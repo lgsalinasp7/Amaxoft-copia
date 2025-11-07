@@ -112,6 +112,7 @@ export default function DashboardSidebar({
   const filteredItems = sidebarItems.filter((item) => item.roles.includes(userRole));
 
   const isActive = (href: string) => {
+    if (!pathname) return false;
     if (href === "/dashboard") {
       return pathname === "/dashboard";
     }

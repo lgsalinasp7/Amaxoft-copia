@@ -53,8 +53,10 @@ export default function LoginPage() {
       await checkAuth();
       
       // Toast de éxito
+      const hasCompletedPurchase = 'hasCompletedPurchase' in result ? result.hasCompletedPurchase : false;
+      
       toast.success("¡Bienvenido de nuevo!", {
-        description: result.hasCompletedPurchase 
+        description: hasCompletedPurchase 
           ? "Ingresando al dashboard..." 
           : "Redirigiendo a la página principal...",
         duration: 2000,
@@ -62,7 +64,7 @@ export default function LoginPage() {
 
       setTimeout(() => {
         // Redirigir según estado de compra
-        if (result.hasCompletedPurchase) {
+        if (hasCompletedPurchase) {
           router.push("/dashboard");
         } else {
           router.push("/"); // Landing page para usuarios sin compra
