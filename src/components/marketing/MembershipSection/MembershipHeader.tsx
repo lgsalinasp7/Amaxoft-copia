@@ -3,8 +3,11 @@
 import React from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
+import { useI18n } from "@/hooks/useI18n";
 
 export const MembershipHeader: React.FC = () => {
+  const { t } = useI18n();
+
   return (
     <motion.div
       initial={{
@@ -21,10 +24,11 @@ export const MembershipHeader: React.FC = () => {
       className="text-center mb-6"
     >
       <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-2">
-        Nuestras <span className="text-amaxoft-blue">Membresías</span>
+        {t("membership.title")}{" "}
+        <span className="text-amaxoft-blue">{t("membership.titleHighlight")}</span>
       </h2>
       <p className="text-base md:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
-        Elige la membresía ideal para tu empresa y optimiza tus procesos hoy mismo.
+        {t("membership.subtitle")}
       </p>
     </motion.div>
   );

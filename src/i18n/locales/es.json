@@ -1,0 +1,439 @@
+{
+  "common": {
+    "buttons": {
+      "getStarted": "Comenzar Gratis",
+      "seeDemo": "Ver Demo",
+      "learnMore": "Conocer Más",
+      "continue": "Continuar",
+      "back": "Atrás",
+      "next": "Siguiente",
+      "close": "Cerrar",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "confirm": "Confirmar",
+      "generate": "Generar",
+      "select": "Seleccionar",
+      "add": "Agregar",
+      "remove": "Eliminar",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "search": "Buscar",
+      "filter": "Filtrar",
+      "apply": "Aplicar",
+      "reset": "Restablecer"
+    },
+    "labels": {
+      "loading": "Cargando...",
+      "optional": "opcional",
+      "required": "requerido",
+      "name": "Nombre",
+      "email": "Correo Electrónico",
+      "phone": "Teléfono",
+      "address": "Dirección",
+      "city": "Ciudad",
+      "department": "Departamento",
+      "company": "Empresa",
+      "price": "Precio",
+      "total": "Total",
+      "subtotal": "Subtotal",
+      "discount": "Descuento",
+      "tax": "Impuesto",
+      "iva": "IVA"
+    },
+    "messages": {
+      "success": "Operación exitosa",
+      "error": "Ha ocurrido un error",
+      "noData": "No hay datos disponibles",
+      "comingSoon": "Próximamente",
+      "trustedBy": "Confiado por más de 1,000+ empresas"
+    }
+  },
+  "header": {
+    "navigation": {
+      "home": "Inicio",
+      "about": "Nosotros",
+      "history": "Historia",
+      "membership": "Membresía",
+      "products": "Productos",
+      "services": "Servicios",
+      "contact": "Contacto"
+    },
+    "buttons": {
+      "login": "Iniciar Sesión",
+      "register": "Registrarse",
+      "dashboard": "Dashboard"
+    },
+    "language": {
+      "current": "ES",
+      "switch": "Idioma"
+    }
+  },
+  "hero": {
+    "badge": "🚀 Nuevo: Dashboard Analytics v2.0",
+    "title": {
+      "part1": "El futuro del",
+      "highlight": "comercio digital",
+      "part2": "está aquí"
+    },
+    "subtitle": "Sistema completo de gestión administrativa con tienda en línea, pasarela de pagos integrada y dashboard analytics. Todo lo que necesitas para hacer crecer tu negocio.",
+    "stats": {
+      "companies": {
+        "value": "1,000+",
+        "label": "Empresas Activas"
+      },
+      "transactions": {
+        "value": "50k+",
+        "label": "Transacciones/mes"
+      },
+      "uptime": {
+        "value": "99.9%",
+        "label": "Uptime"
+      },
+      "support": {
+        "value": "24/7",
+        "label": "Soporte"
+      }
+    }
+  },
+  "aboutUs": {
+    "title": "Sobre Nosotros",
+    "subtitle": "Conoce nuestra historia y valores",
+    "mission": {
+      "title": "Misión",
+      "content": "Brindar soluciones tecnológicas innovadoras que impulsen el crecimiento de las empresas."
+    },
+    "vision": {
+      "title": "Visión",
+      "content": "Ser la empresa líder en soluciones administrativas para empresas en Colombia."
+    }
+  },
+  "adn": {
+    "title": "ADN",
+    "description": "Nuestra esencia se basa en valores y principios éticos, tecnológicos y culturales, siempre enfocados en el beneficio de nuestros clientes y usuarios.",
+    "values": {
+      "label": "Valores:",
+      "content": "Innovación, compromiso, calidad y trabajo en equipo."
+    },
+    "principles": {
+      "label": "Principios:",
+      "content": "Adaptabilidad, transparencia, excelencia y comunicación efectiva."
+    }
+  },
+  "membership": {
+    "title": "Nuestras",
+    "titleHighlight": "Membresías",
+    "subtitle": "Elige la membresía ideal para tu empresa y optimiza tus procesos hoy mismo.",
+    "loading": "Cargando membresías...",
+    "error": "Error al cargar membresías",
+    "noMemberships": "No hay membresías disponibles",
+    "selectPlan": "Seleccionar Plan",
+    "mostPopular": "Más Popular",
+    "recommended": "Recomendado",
+    "benefits": "Beneficios",
+    "includes": "Incluye",
+    "perMonth": "/mes",
+    "perYear": "/año"
+  },
+  "products": {
+    "title": "Nuestros Productos",
+    "subtitle": "Descubre nuestros productos y soluciones",
+    "filter": {
+      "all": "Todos",
+      "category": "Categoría",
+      "priceRange": "Rango de Precio",
+      "search": "Buscar productos..."
+    },
+    "categories": {
+      "all": "Todos",
+      "accounting": "Contabilidad",
+      "pos": "Punto de Venta",
+      "admin": "Administrativo",
+      "hotel": "Hotelería",
+      "restaurant": "Restaurante"
+    },
+    "viewDetails": "Ver Detalles",
+    "addToQuote": "Agregar a Cotización",
+    "features": "Características",
+    "price": "Precio",
+    "from": "Desde",
+    "loading": "Cargando productos...",
+    "noProducts": "No hay productos disponibles",
+    "pagination": {
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "page": "Página"
+    }
+  },
+  "services": {
+    "title": "Nuestros Servicios",
+    "subtitle": "Servicios profesionales para tu empresa",
+    "categories": {
+      "support": {
+        "name": "Soporte",
+        "description": "Consultas de soporte y asistencia continua para tu sistema"
+      },
+      "professional": {
+        "name": "Servicios Profesionales",
+        "description": "Asesoría empresarial, contable, jurídica, tributaria y marketing"
+      },
+      "training": {
+        "name": "Capacitación",
+        "description": "Formación y entrenamiento para tu equipo"
+      },
+      "consulting": {
+        "name": "Consultoría",
+        "description": "Análisis y optimización de procesos empresariales"
+      }
+    },
+    "pricing": {
+      "perHour": "/hora",
+      "perMonth": "/mes",
+      "fixed": "Precio fijo",
+      "custom": "Personalizado"
+    },
+    "viewServices": "Ver Servicios",
+    "selectService": "Seleccionar Servicio",
+    "addToQuote": "Agregar a Cotización"
+  },
+  "footer": {
+    "companyInfo": {
+      "title": "Soluciones Premium",
+      "description": "Innovando el futuro de la gestión empresarial con tecnología de vanguardia."
+    },
+    "products": {
+      "title": "Productos",
+      "items": [
+        "Sistema Contable Premium",
+        "POS Almacén Inteligente",
+        "POS Restaurante Elite",
+        "POS Hotel Executive",
+        "Sistema ADM Enterprise"
+      ]
+    },
+    "company": {
+      "title": "Empresa",
+      "about": "Acerca de",
+      "team": "Equipo",
+      "careers": "Carreras",
+      "contact": "Contacto"
+    },
+    "support": {
+      "title": "Soporte",
+      "documentation": "Documentación",
+      "help": "Centro de Ayuda",
+      "status": "Estado del Sistema"
+    },
+    "legal": {
+      "title": "Legal",
+      "privacy": "Privacidad",
+      "terms": "Términos",
+      "cookies": "Cookies"
+    },
+    "contact": {
+      "title": "Contacto",
+      "phone": "Teléfono",
+      "email": "Email",
+      "address": "Dirección",
+      "location": "Colombia, Neiva"
+    },
+    "social": {
+      "title": "Síguenos",
+      "instagram": "Instagram"
+    },
+    "badges": {
+      "quality": "Calidad Premium",
+      "certified": "Certificado",
+      "secure": "Seguro"
+    },
+    "newsletter": {
+      "title": "Suscríbete a nuestro newsletter",
+      "placeholder": "Tu correo electrónico",
+      "button": "Suscribirse"
+    },
+    "copyright": "© 2025 AMAXOFT IT SOLUTIONS. Todos los derechos reservados.",
+    "paymentMethods": "Métodos de pago:",
+    "directContact": "Contacto Directo"
+  },
+  "modal": {
+    "membership": {
+      "title": "Configura tu Cotización",
+      "titleServices": "Selecciona tus Servicios",
+      "subtitle": "Selecciona tu membresía, plan de contrato, productos y servicios",
+      "subtitleServices": "Elige los servicios profesionales que necesitas para tu empresa",
+      "tabs": {
+        "membership": "Membresía",
+        "contract": "Plan de Contrato",
+        "products": "Productos",
+        "services": "Servicios",
+        "quotation": "Cotización"
+      },
+      "close": "Cerrar"
+    },
+    "product": {
+      "title": "Detalles del Producto",
+      "features": "Características",
+      "description": "Descripción",
+      "price": "Precio",
+      "addToQuote": "Agregar a Cotización",
+      "close": "Cerrar"
+    },
+    "service": {
+      "title": "Información del Servicio",
+      "description": "Descripción",
+      "price": "Precio",
+      "selectService": "Seleccionar Servicio",
+      "close": "Cerrar"
+    }
+  },
+  "tabs": {
+    "membership": {
+      "title": "Selecciona tu Membresía",
+      "subtitle": "Elige el plan que mejor se adapte a las necesidades de tu empresa",
+      "selectButton": "Seleccionar Membresía",
+      "selected": "Seleccionada",
+      "features": "Beneficios incluidos",
+      "continueToContract": "Continuar a Plan de Contrato"
+    },
+    "contract": {
+      "title": "Plan de Contrato",
+      "subtitle": "Selecciona la duración del contrato",
+      "monthly": "Mensual",
+      "quarterly": "Trimestral",
+      "semiannual": "Semestral",
+      "annual": "Anual",
+      "discount": "de descuento",
+      "selectButton": "Seleccionar Plan",
+      "selected": "Seleccionado",
+      "continueToProducts": "Continuar a Productos"
+    },
+    "products": {
+      "title": "Selecciona tus Productos",
+      "subtitle": "Elige los productos que necesitas para tu empresa",
+      "searchPlaceholder": "Buscar productos...",
+      "filter": {
+        "all": "Todos",
+        "accounting": "Contabilidad",
+        "pos": "POS",
+        "admin": "Administrativo"
+      },
+      "addProduct": "Agregar Producto",
+      "removeProduct": "Remover Producto",
+      "selected": "seleccionado(s)",
+      "noProducts": "No hay productos disponibles",
+      "continueToServices": "Continuar a Servicios"
+    },
+    "services": {
+      "title": "Servicios Adicionales",
+      "subtitle": "Agrega servicios profesionales a tu cotización",
+      "optional": "Los servicios son opcionales",
+      "categories": "Categorías de Servicios",
+      "selectServices": "Seleccionar Servicios",
+      "addServices": "Agregar a Cotización",
+      "selectedServices": "Servicios Seleccionados",
+      "quantity": "Cantidad",
+      "remove": "Remover",
+      "continueToQuotation": "Siguiente: Ver Cotización",
+      "selectAtLeastOne": "Selecciona al menos un servicio"
+    },
+    "quotation": {
+      "title": "Resumen de Cotización",
+      "subtitle": "Revisa tu cotización antes de generarla",
+      "membershipDetails": "Detalles de Membresía",
+      "contractPlan": "Plan de Contrato",
+      "selectedProducts": "Productos Seleccionados",
+      "selectedServices": "Servicios Seleccionados",
+      "pricing": {
+        "membership": "Membresía",
+        "products": "Subtotal Productos",
+        "services": "Subtotal Servicios",
+        "discounts": "Descuentos Totales",
+        "subtotal": "Total Base (Sin IVA)",
+        "iva": "IVA (19%)",
+        "total": "Total a Pagar"
+      },
+      "clientInfo": {
+        "title": "Información del Cliente",
+        "fullName": "Nombre Completo",
+        "companyName": "Nombre de la Empresa",
+        "email": "Correo Electrónico",
+        "phone": "Teléfono",
+        "address": "Dirección"
+      },
+      "generateQuotation": "Generar Cotización",
+      "warningTitle": "Registro Requerido",
+      "warningMessage": "Para generar tu cotización, necesitamos algunos datos personales requeridos por la ley. Este proceso es rápido y seguro, y te permitirá acceder a tu cotización personalizada.",
+      "continueRegistration": "Continuar con Registro",
+      "cancelRegistration": "Cancelar"
+    }
+  },
+  "forms": {
+    "registration": {
+      "title": "Registro de Usuario",
+      "subtitle": "Completa tu información para continuar",
+      "userType": {
+        "label": "Tipo de Usuario",
+        "natural": "Persona Natural",
+        "legal": "Persona Jurídica"
+      },
+      "natural": {
+        "fullName": "Nombre Completo",
+        "documentType": "Tipo de Documento",
+        "documentNumber": "Número de Documento",
+        "taxRegime": "Régimen Tributario"
+      },
+      "legal": {
+        "companyName": "Razón Social",
+        "nit": "NIT",
+        "companyTaxRegime": "Régimen Tributario",
+        "legalRepresentative": "Representante Legal",
+        "legalRepresentativeDocument": "Documento del Representante"
+      },
+      "contact": {
+        "email": "Correo Electrónico",
+        "phone": "Teléfono",
+        "address": "Dirección",
+        "city": "Ciudad",
+        "department": "Departamento",
+        "password": "Contraseña",
+        "confirmPassword": "Confirmar Contraseña"
+      },
+      "legal": {
+        "dataPolicy": "Acepto la Política de Tratamiento de Datos Personales (Ley 1581/2012)",
+        "terms": "Acepto los Términos y Condiciones",
+        "marketing": "Acepto recibir información comercial y promocional"
+      },
+      "buttons": {
+        "submit": "Registrarse",
+        "submitting": "Registrando...",
+        "cancel": "Cancelar"
+      },
+      "errors": {
+        "required": "Este campo es requerido",
+        "invalidEmail": "Correo electrónico inválido",
+        "passwordMismatch": "Las contraseñas no coinciden",
+        "dataPolicyRequired": "Debes aceptar la Política de Tratamiento de Datos Personales",
+        "termsRequired": "Debes aceptar los Términos y Condiciones"
+      }
+    }
+  },
+  "userAvatar": {
+    "login": "Iniciar Sesión",
+    "menu": {
+      "dashboard": "Ir al Dashboard",
+      "payment": "Pago en Línea",
+      "completePayment": "Completar Pago",
+      "profile": "Mi Perfil",
+      "settings": "Configuración",
+      "logout": "Cerrar Sesión",
+      "testPurchase": "🧪 Simular Compra (Test)"
+    },
+    "badges": {
+      "new": "NUEVO"
+    }
+  },
+  "payment": {
+    "title": "Pago en Línea",
+    "subtitle": "Gestiona tus pagos y cotizaciones",
+    "methods": "Métodos de pago"
+  }
+}

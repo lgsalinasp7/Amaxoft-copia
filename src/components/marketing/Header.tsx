@@ -6,6 +6,7 @@ import { Menu, X, Phone, CreditCard } from "lucide-react";
 import Image from "next/image";
 import UserAvatar from "./UserAvatar";
 import { useAuthStore } from "@/stores/auth-store";
+import { useI18n } from "@/hooks/useI18n";
 
 interface HeaderProps {
   onLoginClick: () => void;
@@ -15,9 +16,9 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection = "inicio" }) => {
   const { isAuthenticated, user } = useAuthStore();
+  const { t, changeLanguage, currentLanguage } = useI18n();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [currentLanguage, setCurrentLanguage] = useState<"es" | "en">("es");
 
   useEffect(() => {
     const handleScroll = () => {
@@ -28,43 +29,44 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
   }, []);
 
   interface NavigationItem {
-    label: string;
+    labelKey: string;
     id: string;
   }
 
   const navigationItems: NavigationItem[] = [
     {
-      label: "Inicio",
+      labelKey: "header.navigation.home",
       id: "inicio",
     },
     {
-      label: "Nosotros",
+      labelKey: "header.navigation.about",
       id: "nosotros",
     },
     {
-      label: "Historia",
+      labelKey: "header.navigation.history",
       id: "historia",
     },
     {
-      label: "Membresía",
+      labelKey: "header.navigation.membership",
       id: "membresia",
     },
     {
-      label: "Productos",
+      labelKey: "header.navigation.products",
       id: "productos",
     },
     {
-      label: "Servicios",
+      labelKey: "header.navigation.services",
       id: "servicios",
     },
     {
-      label: "Contacto",
+      labelKey: "header.navigation.contact",
       id: "contacto",
     },
   ];
 
   const toggleLanguage = () => {
-    setCurrentLanguage((prev) => (prev === "es" ? "en" : "es"));
+    const newLang = currentLanguage === "es" ? "en" : "es";
+    changeLanguage(newLang);
   };
 
   return (
@@ -135,7 +137,7 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
                         : "text-slate-700 hover:text-amaxoft-blue hover:bg-amaxoft-blue/10"
                     }`}
                   >
-                    {item.label}
+                    {t(item.labelKey)}
                     <motion.span
                       className="absolute -bottom-1 left-0 h-0.5 amaxoft-gradient-primary rounded-full"
                       initial={{
@@ -176,7 +178,7 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
                       : "text-slate-700 hover:text-amaxoft-blue hover:bg-amaxoft-blue/10"
                   }`}
                 >
-                  {item.label}
+                  {t(item.labelKey)}
                   <motion.span
                     className="absolute -bottom-1 left-0 h-0.5 amaxoft-gradient-primary rounded-full"
                     initial={{
@@ -267,7 +269,7 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
                   className="flex items-center space-x-2 px-3 py-2 rounded-lg bg-gradient-to-r from-green-600 to-green-700 text-white hover:from-green-700 hover:to-green-800 transition-all duration-300 shadow-md hover:shadow-lg"
                 >
                   <CreditCard className="w-4 h-4" />
-                  <span className="font-semibold text-sm">Dashboard</span>
+                  <span className="font-semibold text-sm">{t("header.buttons.dashboard")}</span>
                 </motion.button>
               </div>
             )}
@@ -342,7 +344,7 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
                         : "text-slate-700 hover:text-amaxoft-blue hover:bg-gradient-to-r hover:from-amaxoft-blue/10 hover:to-amaxoft-red/10"
                     }`}
                   >
-                    {item.label}
+                    {t(item.labelKey)}
                   </motion.button>
                 );
               })}
@@ -383,7 +385,7 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
                       </div>
                     )}
                   </div>
-                  <span>Idioma</span>
+                  <span>{t("header.language.switch")}</span>
                 </div>
                 <span className="text-sm font-bold">
                   {currentLanguage === "es" ? "Español" : "English"}
@@ -413,7 +415,7 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
                   className="w-full flex items-center justify-center space-x-3 px-6 py-4 text-slate-700 hover:text-amaxoft-blue transition-all duration-300 border border-amaxoft-blue/20 rounded-xl hover:bg-amaxoft-blue/10 mb-4"
                 >
                   <Phone size={18} />
-                  <span className="font-semibold">Contacto Directo</span>
+                  <span className="font-semibold">{t("footer.directContact")}</span>
                 </motion.button>
 
                 <div className="space-y-3">
@@ -426,7 +428,7 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
                     }}
                     className="w-full px-6 py-3 rounded-xl font-semibold text-white amaxoft-gradient-primary shadow-lg hover:shadow-xl transition-all text-sm"
                   >
-                    INICIAR SESIÓN
+                    {t("header.buttons.login").toUpperCase()}
                   </motion.button>
                 </div>
               </div>

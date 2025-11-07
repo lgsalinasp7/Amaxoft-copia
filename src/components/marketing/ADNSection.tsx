@@ -2,8 +2,11 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import { useI18n } from "@/hooks/useI18n";
 
 const ADNSection: React.FC = () => {
+  const { t } = useI18n();
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
@@ -19,22 +22,19 @@ const ADNSection: React.FC = () => {
       <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 pt-[120px] pb-6 px-8 flex flex-col h-full border-[3px] border-slate-300 group-hover:border-amaxoft-blue/70">
         {/* Título */}
         <h3 className="text-xl md:text-2xl font-bold text-slate-800 text-center mb-3 uppercase tracking-wide">
-          ADN
+          {t("adn.title")}
         </h3>
 
         {/* Contenido */}
         <div className="text-sm md:text-base text-slate-600 leading-relaxed text-left flex-grow">
+          <p className="mb-3">{t("adn.description")}</p>
           <p className="mb-3">
-            Nuestra esencia se basa en valores y principios éticos, tecnológicos y culturales,
-            siempre enfocados en el beneficio de nuestros clientes y usuarios.
-          </p>
-          <p className="mb-3">
-            <strong className="text-slate-800">Valores:</strong> Innovación, compromiso, calidad y
-            trabajo en equipo.
+            <strong className="text-slate-800">{t("adn.values.label")}</strong>{" "}
+            {t("adn.values.content")}
           </p>
           <p>
-            <strong className="text-slate-800">Principios:</strong> Adaptabilidad, transparencia,
-            excelencia y comunicación efectiva.
+            <strong className="text-slate-800">{t("adn.principles.label")}</strong>{" "}
+            {t("adn.principles.content")}
           </p>
         </div>
       </div>

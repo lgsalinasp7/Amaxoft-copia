@@ -1,0 +1,439 @@
+{
+  "common": {
+    "buttons": {
+      "getStarted": "Get Started",
+      "seeDemo": "See Demo",
+      "learnMore": "Learn More",
+      "continue": "Continue",
+      "back": "Back",
+      "next": "Next",
+      "close": "Close",
+      "save": "Save",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "generate": "Generate",
+      "select": "Select",
+      "add": "Add",
+      "remove": "Remove",
+      "edit": "Edit",
+      "delete": "Delete",
+      "search": "Search",
+      "filter": "Filter",
+      "apply": "Apply",
+      "reset": "Reset"
+    },
+    "labels": {
+      "loading": "Loading...",
+      "optional": "optional",
+      "required": "required",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "city": "City",
+      "department": "Department",
+      "company": "Company",
+      "price": "Price",
+      "total": "Total",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "tax": "Tax",
+      "iva": "VAT"
+    },
+    "messages": {
+      "success": "Operation successful",
+      "error": "An error has occurred",
+      "noData": "No data available",
+      "comingSoon": "Coming Soon",
+      "trustedBy": "Trusted by 1,000+ companies"
+    }
+  },
+  "header": {
+    "navigation": {
+      "home": "Home",
+      "about": "About Us",
+      "history": "History",
+      "membership": "Membership",
+      "products": "Products",
+      "services": "Services",
+      "contact": "Contact"
+    },
+    "buttons": {
+      "login": "Login",
+      "register": "Sign Up",
+      "dashboard": "Dashboard"
+    },
+    "language": {
+      "current": "EN",
+      "switch": "Language"
+    }
+  },
+  "hero": {
+    "badge": "🚀 New: Dashboard Analytics v2.0",
+    "title": {
+      "part1": "The future of",
+      "highlight": "digital commerce",
+      "part2": "is here"
+    },
+    "subtitle": "Complete administrative management system with online store, integrated payment gateway, and analytics dashboard. Everything you need to grow your business.",
+    "stats": {
+      "companies": {
+        "value": "1,000+",
+        "label": "Active Companies"
+      },
+      "transactions": {
+        "value": "50k+",
+        "label": "Transactions/month"
+      },
+      "uptime": {
+        "value": "99.9%",
+        "label": "Uptime"
+      },
+      "support": {
+        "value": "24/7",
+        "label": "Support"
+      }
+    }
+  },
+  "aboutUs": {
+    "title": "About Us",
+    "subtitle": "Learn about our history and values",
+    "mission": {
+      "title": "Mission",
+      "content": "Provide innovative technological solutions that drive business growth."
+    },
+    "vision": {
+      "title": "Vision",
+      "content": "To be the leading company in administrative solutions for businesses in Colombia."
+    }
+  },
+  "adn": {
+    "title": "DNA",
+    "description": "Our essence is based on ethical, technological and cultural values and principles, always focused on the benefit of our customers and users.",
+    "values": {
+      "label": "Values:",
+      "content": "Innovation, commitment, quality and teamwork."
+    },
+    "principles": {
+      "label": "Principles:",
+      "content": "Adaptability, transparency, excellence and effective communication."
+    }
+  },
+  "membership": {
+    "title": "Our",
+    "titleHighlight": "Memberships",
+    "subtitle": "Choose the ideal membership for your business and optimize your processes today.",
+    "loading": "Loading memberships...",
+    "error": "Error loading memberships",
+    "noMemberships": "No memberships available",
+    "selectPlan": "Select Plan",
+    "mostPopular": "Most Popular",
+    "recommended": "Recommended",
+    "benefits": "Benefits",
+    "includes": "Includes",
+    "perMonth": "/month",
+    "perYear": "/year"
+  },
+  "products": {
+    "title": "Our Products",
+    "subtitle": "Discover our products and solutions",
+    "filter": {
+      "all": "All",
+      "category": "Category",
+      "priceRange": "Price Range",
+      "search": "Search products..."
+    },
+    "categories": {
+      "all": "All",
+      "accounting": "Accounting",
+      "pos": "Point of Sale",
+      "admin": "Administrative",
+      "hotel": "Hotel",
+      "restaurant": "Restaurant"
+    },
+    "viewDetails": "View Details",
+    "addToQuote": "Add to Quote",
+    "features": "Features",
+    "price": "Price",
+    "from": "From",
+    "loading": "Loading products...",
+    "noProducts": "No products available",
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page"
+    }
+  },
+  "services": {
+    "title": "Our Services",
+    "subtitle": "Professional services for your business",
+    "categories": {
+      "support": {
+        "name": "Support",
+        "description": "Support inquiries and continuous assistance for your system"
+      },
+      "professional": {
+        "name": "Professional Services",
+        "description": "Business, accounting, legal, tax and marketing consulting"
+      },
+      "training": {
+        "name": "Training",
+        "description": "Training and coaching for your team"
+      },
+      "consulting": {
+        "name": "Consulting",
+        "description": "Analysis and optimization of business processes"
+      }
+    },
+    "pricing": {
+      "perHour": "/hour",
+      "perMonth": "/month",
+      "fixed": "Fixed price",
+      "custom": "Custom"
+    },
+    "viewServices": "View Services",
+    "selectService": "Select Service",
+    "addToQuote": "Add to Quote"
+  },
+  "footer": {
+    "companyInfo": {
+      "title": "Premium Solutions",
+      "description": "Innovating the future of business management with cutting-edge technology."
+    },
+    "products": {
+      "title": "Products",
+      "items": [
+        "Premium Accounting System",
+        "Smart Warehouse POS",
+        "Elite Restaurant POS",
+        "Executive Hotel POS",
+        "Enterprise ADM System"
+      ]
+    },
+    "company": {
+      "title": "Company",
+      "about": "About",
+      "team": "Team",
+      "careers": "Careers",
+      "contact": "Contact"
+    },
+    "support": {
+      "title": "Support",
+      "documentation": "Documentation",
+      "help": "Help Center",
+      "status": "System Status"
+    },
+    "legal": {
+      "title": "Legal",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "cookies": "Cookies"
+    },
+    "contact": {
+      "title": "Contact",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "location": "Colombia, Neiva"
+    },
+    "social": {
+      "title": "Follow Us",
+      "instagram": "Instagram"
+    },
+    "badges": {
+      "quality": "Premium Quality",
+      "certified": "Certified",
+      "secure": "Secure"
+    },
+    "newsletter": {
+      "title": "Subscribe to our newsletter",
+      "placeholder": "Your email address",
+      "button": "Subscribe"
+    },
+    "copyright": "© 2025 AMAXOFT IT SOLUTIONS. All rights reserved.",
+    "paymentMethods": "Payment methods:",
+    "directContact": "Direct Contact"
+  },
+  "modal": {
+    "membership": {
+      "title": "Configure Your Quote",
+      "titleServices": "Select Your Services",
+      "subtitle": "Select your membership, contract plan, products and services",
+      "subtitleServices": "Choose the professional services you need for your business",
+      "tabs": {
+        "membership": "Membership",
+        "contract": "Contract Plan",
+        "products": "Products",
+        "services": "Services",
+        "quotation": "Quote"
+      },
+      "close": "Close"
+    },
+    "product": {
+      "title": "Product Details",
+      "features": "Features",
+      "description": "Description",
+      "price": "Price",
+      "addToQuote": "Add to Quote",
+      "close": "Close"
+    },
+    "service": {
+      "title": "Service Information",
+      "description": "Description",
+      "price": "Price",
+      "selectService": "Select Service",
+      "close": "Close"
+    }
+  },
+  "tabs": {
+    "membership": {
+      "title": "Select Your Membership",
+      "subtitle": "Choose the plan that best suits your business needs",
+      "selectButton": "Select Membership",
+      "selected": "Selected",
+      "features": "Included benefits",
+      "continueToContract": "Continue to Contract Plan"
+    },
+    "contract": {
+      "title": "Contract Plan",
+      "subtitle": "Select the contract duration",
+      "monthly": "Monthly",
+      "quarterly": "Quarterly",
+      "semiannual": "Semi-annual",
+      "annual": "Annual",
+      "discount": "discount",
+      "selectButton": "Select Plan",
+      "selected": "Selected",
+      "continueToProducts": "Continue to Products"
+    },
+    "products": {
+      "title": "Select Your Products",
+      "subtitle": "Choose the products you need for your business",
+      "searchPlaceholder": "Search products...",
+      "filter": {
+        "all": "All",
+        "accounting": "Accounting",
+        "pos": "POS",
+        "admin": "Administrative"
+      },
+      "addProduct": "Add Product",
+      "removeProduct": "Remove Product",
+      "selected": "selected",
+      "noProducts": "No products available",
+      "continueToServices": "Continue to Services"
+    },
+    "services": {
+      "title": "Additional Services",
+      "subtitle": "Add professional services to your quote",
+      "optional": "Services are optional",
+      "categories": "Service Categories",
+      "selectServices": "Select Services",
+      "addServices": "Add to Quote",
+      "selectedServices": "Selected Services",
+      "quantity": "Quantity",
+      "remove": "Remove",
+      "continueToQuotation": "Next: View Quote",
+      "selectAtLeastOne": "Select at least one service"
+    },
+    "quotation": {
+      "title": "Quote Summary",
+      "subtitle": "Review your quote before generating it",
+      "membershipDetails": "Membership Details",
+      "contractPlan": "Contract Plan",
+      "selectedProducts": "Selected Products",
+      "selectedServices": "Selected Services",
+      "pricing": {
+        "membership": "Membership",
+        "products": "Products Subtotal",
+        "services": "Services Subtotal",
+        "discounts": "Total Discounts",
+        "subtotal": "Base Total (Before VAT)",
+        "iva": "VAT (19%)",
+        "total": "Total to Pay"
+      },
+      "clientInfo": {
+        "title": "Client Information",
+        "fullName": "Full Name",
+        "companyName": "Company Name",
+        "email": "Email",
+        "phone": "Phone",
+        "address": "Address"
+      },
+      "generateQuotation": "Generate Quote",
+      "warningTitle": "Registration Required",
+      "warningMessage": "To generate your quote, we need some personal data required by law. This process is quick and secure, and will allow you to access your personalized quote.",
+      "continueRegistration": "Continue with Registration",
+      "cancelRegistration": "Cancel"
+    }
+  },
+  "forms": {
+    "registration": {
+      "title": "User Registration",
+      "subtitle": "Complete your information to continue",
+      "userType": {
+        "label": "User Type",
+        "natural": "Individual",
+        "legal": "Business Entity"
+      },
+      "natural": {
+        "fullName": "Full Name",
+        "documentType": "Document Type",
+        "documentNumber": "Document Number",
+        "taxRegime": "Tax Regime"
+      },
+      "legal": {
+        "companyName": "Company Name",
+        "nit": "Tax ID (NIT)",
+        "companyTaxRegime": "Tax Regime",
+        "legalRepresentative": "Legal Representative",
+        "legalRepresentativeDocument": "Representative's Document"
+      },
+      "contact": {
+        "email": "Email",
+        "phone": "Phone",
+        "address": "Address",
+        "city": "City",
+        "department": "State/Department",
+        "password": "Password",
+        "confirmPassword": "Confirm Password"
+      },
+      "legal": {
+        "dataPolicy": "I accept the Personal Data Processing Policy (Law 1581/2012)",
+        "terms": "I accept the Terms and Conditions",
+        "marketing": "I agree to receive commercial and promotional information"
+      },
+      "buttons": {
+        "submit": "Sign Up",
+        "submitting": "Signing up...",
+        "cancel": "Cancel"
+      },
+      "errors": {
+        "required": "This field is required",
+        "invalidEmail": "Invalid email",
+        "passwordMismatch": "Passwords do not match",
+        "dataPolicyRequired": "You must accept the Personal Data Processing Policy",
+        "termsRequired": "You must accept the Terms and Conditions"
+      }
+    }
+  },
+  "userAvatar": {
+    "login": "Login",
+    "menu": {
+      "dashboard": "Go to Dashboard",
+      "payment": "Online Payment",
+      "completePayment": "Complete Payment",
+      "profile": "My Profile",
+      "settings": "Settings",
+      "logout": "Logout",
+      "testPurchase": "🧪 Simulate Purchase (Test)"
+    },
+    "badges": {
+      "new": "NEW"
+    }
+  },
+  "payment": {
+    "title": "Online Payment",
+    "subtitle": "Manage your payments and quotes",
+    "methods": "Payment methods"
+  }
+}

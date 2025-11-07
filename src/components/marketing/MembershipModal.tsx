@@ -12,6 +12,7 @@ import { ProductsTab } from "./tabs/ProductsTab";
 import { ServicesTab } from "./tabs/ServicesTab";
 import { QuotationTab } from "./tabs/QuotationTab";
 import { useQuotationStore } from "@/stores/quotation-store";
+import { useI18n } from "@/hooks/useI18n";
 
 interface MembershipModalProps {
   selectedPlan: MembershipPlan | null;
@@ -19,6 +20,7 @@ interface MembershipModalProps {
 }
 
 export const MembershipModal: React.FC<MembershipModalProps> = ({ selectedPlan, onClose }) => {
+  const { t } = useI18n();
   // Usar el store para obtener los datos y el activeTab
   const {
     selectedContractPlan,
@@ -139,12 +141,12 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({ selectedPlan, 
           <div className="sticky top-0 bg-white/95 backdrop-blur-sm border-b border-slate-200 p-6 flex justify-between items-center rounded-t-3xl flex-shrink-0">
             <div>
               <h2 className="text-3xl font-bold text-slate-800">
-                {selectedPlan ? "Configura tu Cotización" : "Selecciona tus Servicios"}
+                {selectedPlan ? t("modal.membership.title") : t("modal.membership.titleServices")}
               </h2>
               <p className="text-slate-600 mt-1">
                 {selectedPlan
-                  ? "Selecciona tu membresía, plan de contrato, productos y servicios"
-                  : "Elige los servicios profesionales que necesitas para tu empresa"}
+                  ? t("modal.membership.subtitle")
+                  : t("modal.membership.subtitleServices")}
               </p>
             </div>
             <button

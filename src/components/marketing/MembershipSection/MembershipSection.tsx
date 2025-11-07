@@ -8,6 +8,7 @@ import { MembershipHeader } from "./MembershipHeader";
 import { MembershipPlansGrid } from "./MembershipPlansGrid";
 import { useMemberships } from "./hooks/useMemberships";
 import { useQuotationStore } from "@/stores/quotation-store";
+import { useI18n } from "@/hooks/useI18n";
 
 interface MembershipSectionProps {
   onLoginClick?: () => void;
@@ -18,6 +19,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
   onLoginClick,
   onRegisterClick,
 }) => {
+  const { t } = useI18n();
   // Cargar membresías dinámicamente desde la API
   const { memberships, isLoading, error } = useMemberships();
 
@@ -51,7 +53,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
         {isLoading && (
           <div className="flex justify-center items-center py-20">
             <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-amaxoft-blue"></div>
-            <span className="ml-4 text-slate-600 text-lg">Cargando membresías...</span>
+            <span className="ml-4 text-slate-600 text-lg">{t("membership.loading")}</span>
           </div>
         )}
 
@@ -71,7 +73,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
               >
                 {error.includes("datos estáticos")
                   ? "Modo Offline - Usando datos estáticos"
-                  : "Error al cargar membresías"}
+                  : t("membership.error")}
               </h3>
               <p className={error.includes("datos estáticos") ? "text-yellow-700" : "text-red-600"}>
                 {error}
@@ -95,7 +97,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
           <div className="max-w-2xl mx-auto">
             <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6">
               <h3 className="text-yellow-800 font-bold text-lg mb-2">
-                ⚠️ No hay membresías disponibles
+                ⚠️ {t("membership.noMemberships")}
               </h3>
               <p className="text-yellow-600">
                 Por favor, agrega membresías desde el panel de administración.

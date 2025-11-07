@@ -13,8 +13,11 @@ import {
   Shield,
 } from "lucide-react";
 import Image from "next/image";
+import { useI18n } from "@/hooks/useI18n";
 
 const Footer: React.FC = () => {
+  const { t } = useI18n();
+
   const products = [
     "Sistema Contable Premium",
     "POS Almacén Inteligente",
@@ -95,7 +98,7 @@ const Footer: React.FC = () => {
             <div className="space-y-6">
               <div className="flex items-center space-x-3">
                 <Sparkles className="w-6 h-6 text-amaxoft-blue-light" />
-                <h3 className="text-2xl font-bold text-white">Soluciones Premium</h3>
+                <h3 className="text-2xl font-bold text-white">{t("footer.companyInfo.title")}</h3>
               </div>
 
               <p className="text-blue-100 leading-relaxed text-lg">

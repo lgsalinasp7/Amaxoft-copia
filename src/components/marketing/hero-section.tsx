@@ -10,12 +10,15 @@ import { motion } from "framer-motion";
 import { ArrowRight, PlayCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ANIMATION_CONFIG } from "@/constants";
+import { useI18n } from "@/hooks/useI18n";
 
 interface HeroSectionProps {
   className?: string;
 }
 
 export function HeroSection({ className }: HeroSectionProps) {
+  const { t } = useI18n();
+
   return (
     <section
       className={`relative min-h-screen flex items-center justify-center overflow-hidden ${className}`}
@@ -36,7 +39,7 @@ export function HeroSection({ className }: HeroSectionProps) {
             transition={{ duration: ANIMATION_CONFIG.durations.normal, delay: 0.1 }}
           >
             <div className="inline-flex items-center px-4 py-2 rounded-full bg-blue-100 text-blue-700 text-sm font-medium">
-              🚀 Nuevo: Dashboard Analytics v2.0
+              {t("hero.badge")}
             </div>
           </motion.div>
 
@@ -48,16 +51,15 @@ export function HeroSection({ className }: HeroSectionProps) {
             className="space-y-4"
           >
             <h1 className="text-4xl sm:text-5xl lg:text-7xl font-bold tracking-tight text-gray-900">
-              El futuro del{" "}
+              {t("hero.title.part1")}{" "}
               <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                comercio digital
+                {t("hero.title.highlight")}
               </span>{" "}
-              está aquí
+              {t("hero.title.part2")}
             </h1>
 
             <p className="max-w-3xl mx-auto text-lg sm:text-xl text-gray-600 leading-relaxed">
-              Sistema completo de gestión administrativa con tienda en línea, pasarela de pagos
-              integrada y dashboard analytics. Todo lo que necesitas para hacer crecer tu negocio.
+              {t("hero.subtitle")}
             </p>
           </motion.div>
 
@@ -72,7 +74,7 @@ export function HeroSection({ className }: HeroSectionProps) {
               size="lg"
               className="px-8 py-3 text-base bg-blue-600 hover:bg-blue-700 transition-colors"
             >
-              Comenzar Gratis
+              {t("common.buttons.getStarted")}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
 
@@ -82,7 +84,7 @@ export function HeroSection({ className }: HeroSectionProps) {
               className="px-8 py-3 text-base border-gray-300 hover:border-gray-400 transition-colors"
             >
               <PlayCircle className="mr-2 h-4 w-4" />
-              Ver Demo
+              {t("common.buttons.seeDemo")}
             </Button>
           </motion.div>
 
@@ -94,7 +96,7 @@ export function HeroSection({ className }: HeroSectionProps) {
             className="pt-8"
           >
             <div className="flex flex-col items-center space-y-4">
-              <p className="text-sm text-gray-500">Confiado por más de 1,000+ empresas</p>
+              <p className="text-sm text-gray-500">{t("common.messages.trustedBy")}</p>
 
               {/* Company logos placeholder */}
               <div className="flex items-center space-x-8 grayscale opacity-60">
@@ -122,11 +124,13 @@ export function HeroSection({ className }: HeroSectionProps) {
 
 // Componente auxiliar para estadísticas
 export function HeroStats() {
+  const { t } = useI18n();
+
   const stats = [
-    { label: "Empresas Activas", value: "1,000+" },
-    { label: "Transacciones/mes", value: "50k+" },
-    { label: "Uptime", value: "99.9%" },
-    { label: "Soporte", value: "24/7" },
+    { labelKey: "hero.stats.companies.label", value: t("hero.stats.companies.value") },
+    { labelKey: "hero.stats.transactions.label", value: t("hero.stats.transactions.value") },
+    { labelKey: "hero.stats.uptime.label", value: t("hero.stats.uptime.value") },
+    { labelKey: "hero.stats.support.label", value: t("hero.stats.support.value") },
   ];
 
   return (
@@ -139,7 +143,7 @@ export function HeroStats() {
       {stats.map((stat, index) => (
         <div key={index} className="text-center">
           <div className="text-2xl lg:text-3xl font-bold text-gray-900">{stat.value}</div>
-          <div className="text-sm text-gray-600 mt-1">{stat.label}</div>
+          <div className="text-sm text-gray-600 mt-1">{t(stat.labelKey)}</div>
         </div>
       ))}
     </motion.div>

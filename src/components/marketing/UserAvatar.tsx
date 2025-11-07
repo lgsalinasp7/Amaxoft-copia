@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { User, CreditCard, LogOut, Settings, ChevronDown } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/hooks/useI18n";
 
 interface UserAvatarProps {
   onLoginClick: () => void;
@@ -12,6 +13,7 @@ interface UserAvatarProps {
 }
 
 export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarProps) {
+  const { t } = useI18n();
   const { user, isAuthenticated, logout } = useAuthStore();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const router = useRouter();
@@ -43,7 +45,7 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
           onClick={onLoginClick}
           className="px-4 py-2 text-sm font-bold text-white bg-amaxoft-blue rounded-lg hover:bg-amaxoft-blue-dark transition-all duration-300 shadow-md hover:shadow-lg"
         >
-          Iniciar Sesión
+          {t("userAvatar.login")}
         </motion.button>
       </div>
     );
@@ -159,7 +161,7 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                       className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                     >
                       <User className="w-4 h-4 text-amaxoft-blue" />
-                      <span>Ir al Dashboard</span>
+                      <span>{t("userAvatar.menu.dashboard")}</span>
                     </motion.button>
 
                     {/* Pago en Línea */}
@@ -169,7 +171,7 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                       className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                     >
                       <CreditCard className="w-4 h-4 text-amaxoft-blue" />
-                      <span>Pago en Línea</span>
+                      <span>{t("userAvatar.menu.payment")}</span>
                     </motion.button>
                   </>
                 ) : (
@@ -184,9 +186,9 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                       className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-amaxoft-blue hover:bg-blue-50 transition-colors font-medium"
                     >
                       <CreditCard className="w-4 h-4 text-amaxoft-blue" />
-                      <span>Completar Pago</span>
+                      <span>{t("userAvatar.menu.completePayment")}</span>
                       <span className="ml-auto text-xs bg-amaxoft-blue text-white px-2 py-1 rounded-full">
-                        NUEVO
+                        {t("userAvatar.badges.new")}
                       </span>
                     </motion.button>
                   </>
@@ -199,7 +201,7 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                   className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                 >
                   <User className="w-4 h-4 text-gray-500" />
-                  <span>Mi Perfil</span>
+                  <span>{t("userAvatar.menu.profile")}</span>
                 </motion.button>
 
                 {/* Configuración - Solo para usuarios con compra */}
@@ -213,7 +215,7 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                     className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                   >
                     <Settings className="w-4 h-4 text-gray-500" />
-                    <span>Configuración</span>
+                    <span>{t("userAvatar.menu.settings")}</span>
                   </motion.button>
                 )}
 
@@ -241,7 +243,7 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                     className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-blue-600 hover:bg-blue-50 transition-colors font-medium"
                   >
                     <CreditCard className="w-4 h-4 text-blue-600" />
-                    <span>🧪 Simular Compra (Test)</span>
+                    <span>{t("userAvatar.menu.testPurchase")}</span>
                   </motion.button>
                 )}
               </div>
@@ -254,7 +256,7 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                   className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50 transition-colors"
                 >
                   <LogOut className="w-4 h-4" />
-                  <span>Cerrar Sesión</span>
+                  <span>{t("userAvatar.menu.logout")}</span>
                 </motion.button>
               </div>
             </motion.div>

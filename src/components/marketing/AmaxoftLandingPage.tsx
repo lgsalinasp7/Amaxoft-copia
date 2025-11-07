@@ -20,6 +20,7 @@ import { SERVICE_CATEGORIES } from "@/constants/services";
 import { ServiceCategory } from "@/types/membership";
 import { MembershipModal } from "./MembershipModal";
 import { useQuotationStore } from "@/stores/quotation-store";
+import { I18nProvider } from "@/providers/I18nProvider";
 
 export interface AmaxoftLandingPageProps {
   onLoginClick?: () => void;
@@ -193,228 +194,232 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
   };
 
   return (
-    <div className="min-h-screen amaxoft-clean">
-      <Header
-        onLoginClick={handleLoginClick}
-        onNavigate={scrollToSection}
-        activeSection={activeSection}
-      />
+    <I18nProvider>
+      <div className="min-h-screen amaxoft-clean">
+        <Header
+          onLoginClick={handleLoginClick}
+          onNavigate={scrollToSection}
+          activeSection={activeSection}
+        />
 
-      <main className="pt-20 md:pt-24 lg:pt-28">
-        <AdvertisementCarousel />
+        <main className="pt-20 md:pt-24 lg:pt-28">
+          <AdvertisementCarousel />
 
-        {/* Sección Nosotros - Conoce a AMAXOFT */}
-        <section id="nosotros" className="py-12 bg-slate-50 relative overflow-hidden">
-          <DiamondDecoration position="bottom-left" />
-          <DiamondDecoration position="bottom-right" />
-          <div className="container mx-auto px-4 relative z-10">
-            <motion.div
-              initial={{
-                opacity: 0,
-                y: 30,
-              }}
-              whileInView={{
-                opacity: 1,
-                y: 0,
-              }}
-              transition={{
-                duration: 0.8,
-              }}
-              className="text-center mb-6"
-            >
-              <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-2">
-                Conoce a <span className="text-amaxoft-blue">AMAXOFT</span>
-              </h2>
-              <p className="text-base md:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
-                Más de 30 años innovando con soluciones tecnológicas empresariales
-              </p>
-            </motion.div>
+          {/* Sección Nosotros - Conoce a AMAXOFT */}
+          <section id="nosotros" className="py-12 bg-slate-50 relative overflow-hidden">
+            <DiamondDecoration position="bottom-left" />
+            <DiamondDecoration position="bottom-right" />
+            <div className="container mx-auto px-4 relative z-10">
+              <motion.div
+                initial={{
+                  opacity: 0,
+                  y: 30,
+                }}
+                whileInView={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                transition={{
+                  duration: 0.8,
+                }}
+                className="text-center mb-6"
+              >
+                <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-2">
+                  Conoce a <span className="text-amaxoft-blue">AMAXOFT</span>
+                </h2>
+                <p className="text-base md:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
+                  Más de 30 años innovando con soluciones tecnológicas empresariales
+                </p>
+              </motion.div>
 
-            {/* Grid de 4 tarjetas */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 lg:gap-20 max-w-[1500px] mx-auto pt-8 items-stretch">
-              <AboutUsCard
-                image="/optimized/ImageVision_md.webp"
-                title="Visión"
-                content="Ser una empresa líder en soluciones de software integrales que faciliten la gestión empresarial en diversas industrias, con un enfoque en la innovación, eficiencia y satisfacción del cliente."
-                delay={0.1}
-              />
-              <AboutUsCard
-                image="/optimized/ImageMision_md.webp"
-                title="Misión"
-                content="Desarrollar y ofrecer sistemas de gestión empresarial que optimicen los procesos administrativos y operativos de nuestros clientes, con un equipo comprometido y tecnologías de vanguardia."
-                delay={0.2}
-              />
-              <AboutUsCard
-                image="/optimized/ImageObjetivos_md.webp"
-                title="Objetivos"
-                content="Unificar y optimizar los procesos empresariales mediante una plataforma integral que acompañe al cliente en todo su ciclo comercial. Automatizamos operaciones clave, integramos las áreas de soporte, desarrollo, administración y proyectos, y garantizamos transparencia total en cada gestión."
-                delay={0.3}
-                isLongContent={true}
-                useScroll={true}
-              />
-              <ADNSection />
+              {/* Grid de 4 tarjetas */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 lg:gap-20 max-w-[1500px] mx-auto pt-8 items-stretch">
+                <AboutUsCard
+                  image="/optimized/ImageVision_md.webp"
+                  title="Visión"
+                  content="Ser una empresa líder en soluciones de software integrales que faciliten la gestión empresarial en diversas industrias, con un enfoque en la innovación, eficiencia y satisfacción del cliente."
+                  delay={0.1}
+                />
+                <AboutUsCard
+                  image="/optimized/ImageMision_md.webp"
+                  title="Misión"
+                  content="Desarrollar y ofrecer sistemas de gestión empresarial que optimicen los procesos administrativos y operativos de nuestros clientes, con un equipo comprometido y tecnologías de vanguardia."
+                  delay={0.2}
+                />
+                <AboutUsCard
+                  image="/optimized/ImageObjetivos_md.webp"
+                  title="Objetivos"
+                  content="Unificar y optimizar los procesos empresariales mediante una plataforma integral que acompañe al cliente en todo su ciclo comercial. Automatizamos operaciones clave, integramos las áreas de soporte, desarrollo, administración y proyectos, y garantizamos transparencia total en cada gestión."
+                  delay={0.3}
+                  isLongContent={true}
+                  useScroll={true}
+                />
+                <ADNSection />
+              </div>
             </div>
+          </section>
+
+          {/* About Us Section - Complete Timeline */}
+          <div className="relative">
+            <AboutUsSection />
           </div>
-        </section>
 
-        {/* About Us Section - Complete Timeline */}
-        <div className="relative">
-          <AboutUsSection />
-        </div>
+          {/* Membership Section - Dynamic from API */}
+          <MembershipSection onLoginClick={handleLoginClick} />
 
-        {/* Membership Section - Dynamic from API */}
-        <MembershipSection onLoginClick={handleLoginClick} />
+          {/* Products Section */}
+          <ProductsSection onLoginClick={handleLoginClick} />
 
-        {/* Products Section */}
-        <ProductsSection onLoginClick={handleLoginClick} />
+          {/* Payment Section - Solo para usuarios autenticados */}
+          <PaymentSection />
 
-        {/* Payment Section - Solo para usuarios autenticados */}
-        <PaymentSection />
+          {/* Premium Services Section */}
+          <section
+            id="servicios"
+            className="py-16 bg-gradient-to-br from-blue-50 to-purple-50 relative overflow-hidden"
+          >
+            <div className="container mx-auto px-4 relative z-10">
+              <motion.div
+                initial={{
+                  opacity: 0,
+                  y: 30,
+                }}
+                whileInView={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                transition={{
+                  duration: 0.8,
+                }}
+                className="text-center mb-6"
+              >
+                <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-2">
+                  Servicios y Soluciones Empresariales
+                </h2>
+                <p className="text-base md:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
+                  Transformamos tu negocio con tecnología de vanguardia y soporte especializado
+                </p>
+              </motion.div>
 
-        {/* Premium Services Section */}
-        <section
-          id="servicios"
-          className="py-16 bg-gradient-to-br from-blue-50 to-purple-50 relative overflow-hidden"
-        >
-          <div className="container mx-auto px-4 relative z-10">
-            <motion.div
-              initial={{
-                opacity: 0,
-                y: 30,
-              }}
-              whileInView={{
-                opacity: 1,
-                y: 0,
-              }}
-              transition={{
-                duration: 0.8,
-              }}
-              className="text-center mb-6"
-            >
-              <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-2">
-                Servicios y Soluciones Empresariales
-              </h2>
-              <p className="text-base md:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
-                Transformamos tu negocio con tecnología de vanguardia y soporte especializado
-              </p>
-            </motion.div>
-
-            <div className="grid lg:grid-cols-3 gap-6 mb-8">
-              {[
-                {
-                  icon: (
-                    <div className="relative">
-                      <Headphones className="w-8 h-8" />
-                      <div className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">
-                        24
+              <div className="grid lg:grid-cols-3 gap-6 mb-8">
+                {[
+                  {
+                    icon: (
+                      <div className="relative">
+                        <Headphones className="w-8 h-8" />
+                        <div className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">
+                          24
+                        </div>
                       </div>
-                    </div>
-                  ),
-                  title: "Servicios / Soporte",
-                  description: "Consultas de soporte y asistencia continua para tu sistema",
-                  color: "#166099",
-                  bgGradient: "from-blue-500/10 to-blue-600/5",
-                },
-                {
-                  icon: (
-                    <div className="relative">
-                      <Users className="w-6 h-6" />
-                      <MessageCircle className="w-4 h-4 absolute -top-1 -right-1" />
-                    </div>
-                  ),
-                  title: "Servicios / Profesionales",
-                  description: "Asesoría empresarial, contable, jurídica, tributaria y marketing",
-                  color: "#cc131c",
-                  bgGradient: "from-red-500/10 to-red-600/5",
-                },
-                {
-                  icon: (
-                    <div className="relative">
-                      <GraduationCap className="w-6 h-6" />
-                      <Laptop className="w-4 h-4 absolute -bottom-1 -right-1" />
-                    </div>
-                  ),
-                  title: "Capacitaciones",
-                  description:
-                    "Capacitación certificada en sistemas AMAXOFT y en metodologías gerenciales de proyectos TI, PMP, Ágiles, SCRUM, CAMVA y Project de Microsoft",
-                  color: "#3698d0",
-                  bgGradient: "from-cyan-500/10 to-cyan-600/5",
-                },
-              ].map((service, index) => (
-                <motion.div
-                  key={index}
-                  initial={{
-                    opacity: 0,
-                    y: 30,
-                  }}
-                  whileInView={{
-                    opacity: 1,
-                    y: 0,
-                  }}
-                  transition={{
-                    duration: 0.6,
-                    delay: index * 0.2,
-                  }}
-                  whileHover={{
-                    scale: 1.05,
-                    y: -10,
-                  }}
-                  className="bg-white rounded-2xl shadow-lg hover:shadow-2xl border border-slate-200 p-6 transition-all duration-300 group flex flex-col h-full"
-                >
-                  <div
-                    className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 mx-auto flex-shrink-0"
-                    style={{
-                      backgroundColor: `${service.color}10`,
+                    ),
+                    title: "Servicios / Soporte",
+                    description: "Consultas de soporte y asistencia continua para tu sistema",
+                    color: "#166099",
+                    bgGradient: "from-blue-500/10 to-blue-600/5",
+                  },
+                  {
+                    icon: (
+                      <div className="relative">
+                        <Users className="w-6 h-6" />
+                        <MessageCircle className="w-4 h-4 absolute -top-1 -right-1" />
+                      </div>
+                    ),
+                    title: "Servicios / Profesionales",
+                    description: "Asesoría empresarial, contable, jurídica, tributaria y marketing",
+                    color: "#cc131c",
+                    bgGradient: "from-red-500/10 to-red-600/5",
+                  },
+                  {
+                    icon: (
+                      <div className="relative">
+                        <GraduationCap className="w-6 h-6" />
+                        <Laptop className="w-4 h-4 absolute -bottom-1 -right-1" />
+                      </div>
+                    ),
+                    title: "Capacitaciones",
+                    description:
+                      "Capacitación certificada en sistemas AMAXOFT y en metodologías gerenciales de proyectos TI, PMP, Ágiles, SCRUM, CAMVA y Project de Microsoft",
+                    color: "#3698d0",
+                    bgGradient: "from-cyan-500/10 to-cyan-600/5",
+                  },
+                ].map((service, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{
+                      opacity: 0,
+                      y: 30,
                     }}
+                    whileInView={{
+                      opacity: 1,
+                      y: 0,
+                    }}
+                    transition={{
+                      duration: 0.6,
+                      delay: index * 0.2,
+                    }}
+                    whileHover={{
+                      scale: 1.05,
+                      y: -10,
+                    }}
+                    className="bg-white rounded-2xl shadow-lg hover:shadow-2xl border border-slate-200 p-6 transition-all duration-300 group flex flex-col h-full"
                   >
                     <div
+                      className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 mx-auto flex-shrink-0"
                       style={{
-                        color: service.color,
+                        backgroundColor: `${service.color}10`,
                       }}
                     >
-                      {service.icon}
+                      <div
+                        style={{
+                          color: service.color,
+                        }}
+                      >
+                        {service.icon}
+                      </div>
                     </div>
-                  </div>
-                  <h3 className="text-xl font-bold text-slate-800 mb-3 text-center flex-shrink-0">
-                    {service.title}
-                  </h3>
-                  <p className="text-slate-600 leading-relaxed text-sm flex-grow mb-4 min-h-[60px]">
-                    {service.description}
-                  </p>
+                    <h3 className="text-xl font-bold text-slate-800 mb-3 text-center flex-shrink-0">
+                      {service.title}
+                    </h3>
+                    <p className="text-slate-600 leading-relaxed text-sm flex-grow mb-4 min-h-[60px]">
+                      {service.description}
+                    </p>
 
-                  {/* Botón de call-to-action */}
-                  <button
-                    onClick={() => handleServiceClick(service.title)}
-                    className="mt-auto px-4 py-2 bg-amaxoft-blue text-white rounded-lg font-semibold hover:bg-amaxoft-blue-dark transition-colors w-full flex-shrink-0"
-                  >
-                    Ver Servicios
-                  </button>
-                </motion.div>
-              ))}
+                    {/* Botón de call-to-action */}
+                    <button
+                      onClick={() => handleServiceClick(service.title)}
+                      className="mt-auto px-4 py-2 bg-amaxoft-blue text-white rounded-lg font-semibold hover:bg-amaxoft-blue-dark transition-colors w-full flex-shrink-0"
+                    >
+                      Ver Servicios
+                    </button>
+                  </motion.div>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Gestión de Membresía - Solo para usuarios autenticados */}
-        <MembershipManagement onNavigate={handleNavigate} />
-      </main>
+          {/* Gestión de Membresía - Solo para usuarios autenticados */}
+          <MembershipManagement onNavigate={handleNavigate} />
+        </main>
 
-      <Footer />
+        <Footer />
 
-      {/* Modal de Información de Servicios */}
-      <ServiceInfoModal
-        selectedCategory={selectedServiceCategory}
-        onClose={closeServiceModal}
-        onGoToMembership={handleGoToMembershipFromModal}
-      />
+        {/* Modal de Información de Servicios */}
+        <ServiceInfoModal
+          selectedCategory={selectedServiceCategory}
+          onClose={closeServiceModal}
+          onGoToMembership={handleGoToMembershipFromModal}
+        />
 
-      {/* Modal de Cotización (para servicios sin membresía) */}
-      {/* Renderizar si isOpen es true Y (hay membresía seleccionada O está en pestaña de servicios o cotización) */}
-      {isOpen &&
-        (selectedMembership !== null || activeTab === "services" || activeTab === "quotation") && (
-          <MembershipModal selectedPlan={selectedMembership} onClose={closeModal} />
-        )}
-    </div>
+        {/* Modal de Cotización (para servicios sin membresía) */}
+        {/* Renderizar si isOpen es true Y (hay membresía seleccionada O está en pestaña de servicios o cotización) */}
+        {isOpen &&
+          (selectedMembership !== null ||
+            activeTab === "services" ||
+            activeTab === "quotation") && (
+            <MembershipModal selectedPlan={selectedMembership} onClose={closeModal} />
+          )}
+      </div>
+    </I18nProvider>
   );
 };
 
