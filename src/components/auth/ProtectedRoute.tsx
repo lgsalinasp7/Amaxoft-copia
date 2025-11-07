@@ -36,7 +36,7 @@ export function ProtectedRoute({
     if (!isChecking && !isLoading) {
       // Si no está autenticado, redirigir a login
       if (!isAuthenticated || !user) {
-        const loginUrl = pathname 
+        const loginUrl = pathname
           ? `${redirectTo}?redirect=${encodeURIComponent(pathname)}`
           : redirectTo;
         router.push(loginUrl);

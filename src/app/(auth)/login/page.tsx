@@ -51,13 +51,14 @@ export default function LoginPage() {
     if (result.success) {
       // Actualizar el store de autenticación para que el Header detecte la sesión
       await checkAuth();
-      
+
       // Toast de éxito
-      const hasCompletedPurchase = 'hasCompletedPurchase' in result ? result.hasCompletedPurchase : false;
-      
+      const hasCompletedPurchase =
+        "hasCompletedPurchase" in result ? result.hasCompletedPurchase : false;
+
       toast.success("¡Bienvenido de nuevo!", {
-        description: hasCompletedPurchase 
-          ? "Ingresando al dashboard..." 
+        description: hasCompletedPurchase
+          ? "Ingresando al dashboard..."
           : "Redirigiendo a la página principal...",
         duration: 2000,
       });
