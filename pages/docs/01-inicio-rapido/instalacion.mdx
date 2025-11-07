@@ -318,22 +318,23 @@ npx prisma generate
 
 **Solución:**
 
-1. Verifica que PostgreSQL está corriendo:
+Verifica que PostgreSQL está corriendo:
 
-   ```bash
-   # Windows
-   Get-Service postgresql*
+```bash
+# Windows
+Get-Service postgresql*
 
-   # macOS/Linux
-   sudo service postgresql status
-   ```
+# macOS/Linux
+sudo service postgresql status
+```
 
-2. Verifica DATABASE_URL en `.env`
-3. Intenta conectar manualmente:
-   ```bash
-   psql -h localhost -U usuario -d amaxoft
-   ```
-   </Callout>
+Luego verifica DATABASE_URL en `.env` e intenta conectar manualmente:
+
+```bash
+psql -h localhost -U usuario -d amaxoft
+```
+
+</Callout>
 
 ### Error: "Port 3000 is already in use"
 
