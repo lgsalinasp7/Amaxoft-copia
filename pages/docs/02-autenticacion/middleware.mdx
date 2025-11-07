@@ -1,0 +1,113 @@
+# Middleware de Autenticación
+
+## Ubicación
+
+`src/middleware.ts`
+
+## Funcionamiento
+
+El middleware intercepta todas las requests a rutas protegidas y verifica autenticación antes de permitir acceso.
+
+## Flujo Completo
+
+```
+Request → Middleware
+  ↓
+¿Ruta pública? → Sí → Permitir
+  ↓ No
+¿Tiene token? → No → Redirect /login
+  ↓ Sí
+Verificar JWT
+  ↓
+¿Token válido? → No → Redirect /login
+  ↓ Sí
+¿Dashboard? → Sí → ¿Tiene compra? → No → Redirect /
+  ↓ Sí                ↓ Sí
+Agregar headers → Continuar
+```
+
+## Rutas Públicas
+
+```typescript
+const publicPaths = [
+  "/",
+  "/login",
+  "/register",
+  "/api/auth/login",
+  "/api/auth/register",
+  "/api/health",
+  "/api/products",
+  "/api/memberships",
+];
+```
+
+## Rutas Protegidas
+
+```typescript
+const protectedPaths = [
+  "/dashboard",
+  "/docs",
+  "/api/quotations",
+  "/api/users",
+  "/api/payments",
+  "/api/projects",
+];
+```
+
+## Configuración
+
+```typescript
+export const config = {
+  matcher: [
+    "/dashboard/:path*",
+    "/docs/:path*",
+    "/api/quotations/:path*",
+    "/api/users/:path*",
+    "/api/payments/:path*",
+    "/api/projects/:path*",
+  ],
+};
+```
+
+## Verificación JWT
+
+```typescript
+// Decodificar sin verificar firma (Edge Runtime compatible)
+const parts = token.split(".");
+const payload = JSON.parse(atob(parts[1]));
+
+// Verificar expiración
+if (payload.exp < Date.now() / 1000) {
+  throw new Error("Token expirado");
+}
+```
+
+## Headers Agregados
+
+```typescript
+requestHeaders.set("x-user-id", payload.userId);
+requestHeaders.set("x-user-email", payload.email);
+requestHeaders.set("x-user-role", payload.role);
+requestHeaders.set("x-user-has-purchase", payload.hasCompletedPurchase);
+```
+
+## Control de Acceso al Dashboard
+
+```typescript
+if (pathname.startsWith("/dashboard")) {
+  if (!hasCompletedPurchase) {
+    const url = new URL("/", request.url);
+    url.searchParams.set("message", "complete-purchase");
+    return NextResponse.redirect(url);
+  }
+}
+```
+
+## Próximos Pasos
+
+- **[Cotizaciones](/docs/03-cotizaciones/estados)** - Sistema de cotizaciones
+- **[API Reference](/docs/06-referencia-api/auth-endpoints)** - Endpoints
+
+---
+
+**Última actualización**: {new Date().toLocaleDateString('es-ES')}

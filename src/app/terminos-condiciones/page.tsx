@@ -13,10 +13,10 @@ export default function TerminosCondiciones() {
       {/* Header */}
       <header className="bg-white shadow-sm sticky top-0 z-10">
         <div className="container mx-auto px-4 py-4">
-          <Link href="/register">
+          <Link href="/">
             <Button variant="ghost" className="gap-2">
               <ArrowLeft className="h-4 w-4" />
-              Volver al registro
+              Volver al inicio
             </Button>
           </Link>
         </div>

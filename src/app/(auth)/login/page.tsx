@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
+import { useAuthStore } from "@/stores/auth-store";
 import { LoginCredentials } from "@/types/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,7 @@ import { toast } from "sonner";
 export default function LoginPage() {
   const router = useRouter();
   const { signIn, loading: isLoading } = useAuth();
+  const { checkAuth } = useAuthStore();
 
   const [formData, setFormData] = useState<LoginCredentials>({
     email: "",
@@ -47,14 +49,24 @@ export default function LoginPage() {
     toast.dismiss(loadingToast);
 
     if (result.success) {
+      // Actualizar el store de autenticación para que el Header detecte la sesión
+      await checkAuth();
+      
       // Toast de éxito
       toast.success("¡Bienvenido de nuevo!", {
-        description: "Ingresando al dashboard...",
+        description: result.hasCompletedPurchase 
+          ? "Ingresando al dashboard..." 
+          : "Redirigiendo a la página principal...",
         duration: 2000,
       });
 
       setTimeout(() => {
-        router.push("/dashboard");
+        // Redirigir según estado de compra
+        if (result.hasCompletedPurchase) {
+          router.push("/dashboard");
+        } else {
+          router.push("/"); // Landing page para usuarios sin compra
+        }
       }, 1000);
     } else {
       // Toast de error

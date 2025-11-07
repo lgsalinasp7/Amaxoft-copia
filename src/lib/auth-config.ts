@@ -57,7 +57,7 @@ export const authOptions: any = {
   ],
   pages: {
     signIn: "/login",
-    signUp: "/register",
+    // signUp: No se usa ruta directa, el registro es a través del flujo de membresías
   },
   callbacks: {
     async jwt({ token, user }: any) {

@@ -1,0 +1,102 @@
+# Endpoints de Autenticación
+
+## POST /api/auth/login
+
+Autentica usuario y retorna token JWT.
+
+**Body:**
+
+```json
+{
+  "email": "usuario@example.com",
+  "password": "password123"
+}
+```
+
+**Respuesta (200):**
+
+```json
+{
+  "success": true,
+  "data": {
+    "user": {
+      "id": "clx123",
+      "email": "usuario@example.com",
+      "role": "USST"
+    },
+    "accessToken": "eyJhbGc..."
+  }
+}
+```
+
+## POST /api/auth/register
+
+Registra nuevo usuario.
+
+**Body:**
+
+```json
+{
+  "email": "nuevo@example.com",
+  "password": "password123",
+  "name": "Nombre Completo",
+  "userType": "NATURAL",
+  "phone": "+573001234567",
+  "address": "Calle 123",
+  "city": "Bogotá",
+  "department": "Cundinamarca"
+}
+```
+
+**Respuesta (201):**
+
+```json
+{
+  "success": true,
+  "data": {
+    "user": {...},
+    "accessToken": "eyJhbGc..."
+  }
+}
+```
+
+## POST /api/auth/logout
+
+Cierra sesión del usuario.
+
+**Respuesta (200):**
+
+```json
+{
+  "success": true,
+  "message": "Sesión cerrada exitosamente"
+}
+```
+
+## GET /api/auth/me
+
+Obtiene información del usuario autenticado.
+
+**Headers:**
+
+```
+Authorization: Bearer {token}
+```
+
+**Respuesta (200):**
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "clx123",
+    "email": "usuario@example.com",
+    "role": "USST",
+    "hasCompletedPurchase": false
+  }
+}
+```
+
+---
+
+**Última actualización**: {new Date().toLocaleDateString('es-ES')}

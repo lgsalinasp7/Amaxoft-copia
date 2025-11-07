@@ -1,0 +1,60 @@
+# Asignación de Asesores
+
+## Sistema Híbrido
+
+Amaxoft utiliza un sistema **híbrido** de asignación:
+
+- Asignación automática por defecto
+- Asignación manual por supervisores
+- Escalamiento automático cuando es necesario
+
+## Asignación Automática
+
+### Algoritmo
+
+1. Buscar asesores activos y disponibles
+2. Calcular carga de trabajo actual
+3. Asignar al asesor con menos cotizaciones pendientes
+4. Crear registro en `AdvisorQuotation`
+5. Enviar notificación por email
+
+### Criterios de Selección
+
+- **Disponibilidad**: Asesor activo (`isActive: true`)
+- **Capacidad**: Menos de 10 cotizaciones pendientes
+- **Balance**: Distribución equitativa
+
+## Asignación Manual
+
+### Por Supervisor
+
+Supervisores pueden asignar o reasignar cotizaciones manualmente desde su dashboard.
+
+**Casos de uso:**
+
+- Clientes VIP o especiales
+- Reasignación por problemas
+- Distribución estratégica
+
+## Escalamiento
+
+### Cuando Escalar
+
+- Cotización sin atender por 2 horas
+- Asesor no responde
+- Cliente solicita supervisor
+
+### Proceso
+
+1. Detectar inactividad
+2. Notificar al supervisor
+3. Reasignar automáticamente si es necesario
+
+## Próximos Pasos
+
+- **[Timer](/docs/03-cotizaciones/sistema-timer)** - Control de tiempo
+- **[PIN](/docs/03-cotizaciones/autorizacion-pin)** - Autorización
+
+---
+
+**Última actualización**: {new Date().toLocaleDateString('es-ES')}

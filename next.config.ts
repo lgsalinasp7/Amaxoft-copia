@@ -1,5 +1,16 @@
 import type { NextConfig } from "next";
 
+// Configurar Nextra con el tema de documentación
+const withNextra = require("nextra")({
+  theme: "nextra-theme-docs",
+  themeConfig: "./theme.config.tsx",
+  defaultShowCopyCode: true,
+  flexsearch: {
+    codeblocks: true,
+  },
+  staticImage: true,
+});
+
 const nextConfig: NextConfig = {
   /* config options here */
 
@@ -64,4 +75,5 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Exportar configuración con Nextra
+export default withNextra(nextConfig);

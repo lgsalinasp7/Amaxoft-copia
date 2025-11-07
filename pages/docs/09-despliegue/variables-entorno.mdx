@@ -1,0 +1,53 @@
+# Variables de Entorno en Producción
+
+## Configuración en Vercel
+
+### Desde Dashboard
+
+1. Project Settings → Environment Variables
+2. Add New:
+   - **Name**: Variable name
+   - **Value**: Variable value (encriptado)
+   - **Environment**: Production
+
+### Desde CLI
+
+```bash
+vercel env add DATABASE_URL production
+vercel env add JWT_SECRET production
+```
+
+## Listar Variables
+
+```bash
+vercel env ls
+```
+
+## Remover Variables
+
+```bash
+vercel env rm VARIABLE_NAME production
+```
+
+## Mejores Prácticas
+
+- ✅ Diferentes valores por entorno
+- ✅ Rotar secretos periódicamente
+- ✅ No exponer claves en logs
+- ✅ Usar servicios de secrets management
+
+## Variables Requeridas
+
+```
+DATABASE_URL              # PostgreSQL connection
+JWT_SECRET                # Min 32 caracteres
+RESEND_API_KEY           # Email service
+MERCADOPAGO_ACCESS_TOKEN # Payments
+MERCADOPAGO_PUBLIC_KEY   # Payments (public)
+NEXT_PUBLIC_APP_URL      # App URL
+NODE_ENV                 # production
+```
+
+---
+
+**Última actualización**: {new Date().toLocaleDateString('es-ES')}

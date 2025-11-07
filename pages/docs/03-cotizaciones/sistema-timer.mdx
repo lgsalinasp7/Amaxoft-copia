@@ -1,0 +1,73 @@
+# Sistema de Timer
+
+## Timer de 24 Horas
+
+Cada cotización tiene un timer de **24 horas** desde su creación para ser autorizada y procesada.
+
+## Funcionamiento
+
+```
+Cotización creada → Timer inicia (24h)
+  ↓
+Cada hora → Verificar estado
+  ↓
+< 24h → Activa
+  ↓
+= 24h → Enviar alerta
+  ↓
+> 24h → Estado EXPIRED
+```
+
+## Campos en Base de Datos
+
+```prisma
+model Quotation {
+  expiresAt DateTime?  // 24h desde createdAt
+  extendedAt DateTime? // Si se extendió el plazo
+  extensionReason String? // Motivo de extensión
+}
+```
+
+## Cálculo del Timer
+
+```typescript
+const expiresAt = new Date(quotation.createdAt);
+expiresAt.setHours(expiresAt.getHours() + 24);
+```
+
+## Extensiones
+
+Supervisores pueden extender el plazo:
+
+```typescript
+await prisma.quotation.update({
+  where: { id },
+  data: {
+    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    extendedAt: new Date(),
+    extensionReason: "Cliente solicitó más tiempo",
+  },
+});
+```
+
+## Alertas
+
+### A las 20 horas
+
+- Email al asesor asignado
+- Notificación en dashboard
+
+### A las 24 horas
+
+- Email al supervisor
+- Estado cambia a EXPIRED
+- Requiere acción manual para reactivar
+
+## Próximos Pasos
+
+- **[Autorización PIN](/docs/03-cotizaciones/autorizacion-pin)** - Sistema de PIN
+- **[Pagos](/docs/04-pagos/mercadopago)** - Procesamiento
+
+---
+
+**Última actualización**: {new Date().toLocaleDateString('es-ES')}

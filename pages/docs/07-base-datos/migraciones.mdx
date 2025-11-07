@@ -1,0 +1,49 @@
+# Migraciones
+
+## Crear Migración
+
+```bash
+npx prisma migrate dev --name descripcion_del_cambio
+```
+
+## Aplicar Migraciones
+
+```bash
+# Desarrollo
+npx prisma migrate dev
+
+# Producción
+npx prisma migrate deploy
+```
+
+## Ver Estado
+
+```bash
+npx prisma migrate status
+```
+
+## Resetear Base de Datos
+
+⚠️ **CUIDADO**: Elimina todos los datos
+
+```bash
+npx prisma migrate reset
+```
+
+## Generar Cliente
+
+```bash
+npx prisma generate
+```
+
+## Prisma Studio
+
+```bash
+npx prisma studio
+```
+
+Abre en [http://localhost:5555](http://localhost:5555)
+
+---
+
+**Última actualización**: {new Date().toLocaleDateString('es-ES')}

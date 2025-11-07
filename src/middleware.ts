@@ -45,9 +45,9 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
 const publicPaths = [
   "/",
   "/login",
-  "/register",
+  // "/register", // ELIMINADO: El registro solo se hace a través del flujo de membresías
   "/api/auth/login",
-  "/api/auth/register",
+  "/api/auth/register", // API endpoint usado por RegistrationModal
   "/api/health",
   "/api/products",
   "/api/memberships",
@@ -57,6 +57,7 @@ const publicPaths = [
 // Rutas que requieren autenticación
 const protectedPaths = [
   "/dashboard",
+  "/docs", // Documentación protegida
   "/api/quotations",
   "/api/users",
   "/api/payments",
@@ -120,8 +121,8 @@ export async function middleware(request: NextRequest) {
   if (!token) {
     requestLogger.warn({}, "Unauthorized: No token found");
 
-    // Si es una ruta de dashboard, redirigir a login
-    if (pathname.startsWith("/dashboard")) {
+    // Si es una ruta de dashboard o docs, redirigir a login
+    if (pathname.startsWith("/dashboard") || pathname.startsWith("/docs")) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("redirect", pathname);
       const response = NextResponse.redirect(loginUrl);
@@ -234,8 +235,8 @@ export async function middleware(request: NextRequest) {
       "Token validation failed"
     );
 
-    // Si es una ruta de dashboard, redirigir a login
-    if (pathname.startsWith("/dashboard")) {
+    // Si es una ruta de dashboard o docs, redirigir a login
+    if (pathname.startsWith("/dashboard") || pathname.startsWith("/docs")) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("redirect", pathname);
       const response = NextResponse.redirect(loginUrl);
@@ -257,6 +258,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/dashboard/:path*",
+    "/docs/:path*", // Proteger documentación
     "/api/quotations/:path*",
     "/api/users/:path*",
     "/api/payments/:path*",

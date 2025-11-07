@@ -1,0 +1,62 @@
+# Componentes UI
+
+## ShadCN UI
+
+Todos los componentes base provienen de [ShadCN UI](https://ui.shadcn.com).
+
+## Componentes Principales
+
+### Button
+
+```tsx
+import { Button } from '@/components/ui/button';
+
+<Button variant="default">Click me</Button>
+<Button variant="destructive">Delete</Button>
+<Button variant="outline">Cancel</Button>
+<Button variant="ghost">Link</Button>
+```
+
+### Card
+
+```tsx
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+
+<Card>
+  <CardHeader>
+    <CardTitle>Título</CardTitle>
+  </CardHeader>
+  <CardContent>Contenido aquí</CardContent>
+</Card>;
+```
+
+### Dialog
+
+```tsx
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+<Dialog open={isOpen} onOpenChange={setIsOpen}>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Título del Modal</DialogTitle>
+    </DialogHeader>
+    {/* Contenido */}
+  </DialogContent>
+</Dialog>;
+```
+
+### Input
+
+```tsx
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+<div>
+  <Label htmlFor="email">Email</Label>
+  <Input id="email" type="email" placeholder="usuario@example.com" />
+</div>;
+```
+
+---
+
+**Última actualización**: {new Date().toLocaleDateString('es-ES')}

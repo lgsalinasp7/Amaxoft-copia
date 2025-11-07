@@ -1,0 +1,342 @@
+# Arquitectura del Sistema
+
+## Visión General
+
+Amaxoft Admin utiliza una arquitectura moderna basada en **Next.js App Router**, que combina renderizado del lado del servidor (SSR), generación estática (SSG) y componentes del lado del cliente para obtener el mejor rendimiento y experiencia de usuario.
+
+## Diagrama de Arquitectura
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    FRONTEND (React 19)                      │
+│  ┌─────────────┐  ┌──────────────┐  ┌──────────────────┐  │
+│  │   Pages/    │  │  Components  │  │  Stores (Zustand) │  │
+│  │  App Router │  │  (ShadCN UI) │  │                  │  │
+│  └──────┬──────┘  └──────┬───────┘  └──────┬───────────┘  │
+└─────────┼────────────────┼──────────────────┼──────────────┘
+          │                │                  │
+          ▼                ▼                  ▼
+┌─────────────────────────────────────────────────────────────┐
+│                   MIDDLEWARE (Edge)                          │
+│  - Autenticación JWT                                        │
+│  - Protección de rutas                                      │
+│  - Headers de seguridad                                     │
+└───────────────────────────┬─────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│              BACKEND (Next.js API Routes)                   │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────────┐  │
+│  │ Auth Routes  │  │  Quotations  │  │    Payments      │  │
+│  │  /api/auth   │  │    Routes    │  │     Routes       │  │
+│  └──────┬───────┘  └──────┬───────┘  └──────┬───────────┘  │
+└─────────┼──────────────────┼──────────────────┼──────────────┘
+          │                  │                  │
+          ▼                  ▼                  ▼
+┌─────────────────────────────────────────────────────────────┐
+│                  PRISMA ORM (Type-Safe)                     │
+│  - Modelos de datos                                         │
+│  - Validaciones                                             │
+│  - Relaciones                                               │
+└───────────────────────────┬─────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│            BASE DE DATOS (PostgreSQL)                       │
+│  - Users, Quotations, Products, Payments                   │
+│  - Índices optimizados                                      │
+│  - Constraints y triggers                                   │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## Capas de la Aplicación
+
+### 1. Capa de Presentación
+
+**Ubicación**: `src/app/` y `src/components/`
+
+**Responsabilidades:**
+
+- Renderizar UI responsive y accesible
+- Gestionar el estado local del cliente
+- Manejar interacciones del usuario
+- Validación de formularios
+
+**Tecnologías:**
+
+- React 19 con Server Components
+- ShadCN UI para componentes
+- Tailwind CSS para estilos
+- Zustand para estado global
+
+**Estructura:**
+
+```
+src/
+├── app/
+│   ├── (marketing)/          # Landing page pública
+│   ├── dashboard/            # Dashboard protegido
+│   ├── login/                # Autenticación
+│   └── api/                  # API Routes
+├── components/
+│   ├── ui/                   # Componentes base (ShadCN)
+│   ├── auth/                 # Componentes de autenticación
+│   ├── marketing/            # Componentes de marketing
+│   └── dashboard/            # Componentes del dashboard
+└── stores/                   # Estado global (Zustand)
+```
+
+### 2. Capa de Middleware
+
+**Ubicación**: `src/middleware.ts`
+
+**Responsabilidades:**
+
+- Interceptar requests antes de llegar a las rutas
+- Verificar autenticación con JWT
+- Proteger rutas según roles
+- Aplicar headers de seguridad
+- Logging de requests
+
+**Flujo del Middleware:**
+
+```typescript
+1. Request entrante
+2. ¿Es ruta pública? → Permitir
+3. ¿Tiene token válido? → Continuar : Redirect a /login
+4. ¿Token expirado? → Redirect a /login
+5. ¿Dashboard + sin compra? → Redirect a landing
+6. Agregar headers de usuario
+7. Continuar al destino
+```
+
+### 3. Capa de API (Backend)
+
+**Ubicación**: `src/app/api/`
+
+**Responsabilidades:**
+
+- Procesar requests del cliente
+- Validar datos con Zod
+- Ejecutar lógica de negocio
+- Interactuar con la base de datos vía Prisma
+- Retornar respuestas estandarizadas
+
+**Endpoints Principales:**
+
+| Ruta                 | Métodos          | Descripción                 |
+| -------------------- | ---------------- | --------------------------- |
+| `/api/auth/login`    | POST             | Autenticación de usuarios   |
+| `/api/auth/register` | POST             | Registro de nuevos usuarios |
+| `/api/quotations`    | GET, POST        | Gestión de cotizaciones     |
+| `/api/payments`      | POST             | Procesamiento de pagos      |
+| `/api/users`         | GET, PUT, DELETE | CRUD de usuarios            |
+| `/api/products`      | GET              | Listado de productos        |
+| `/api/memberships`   | GET              | Listado de membresías       |
+
+### 4. Capa de Datos (ORM)
+
+**Ubicación**: `prisma/schema.prisma`
+
+**Responsabilidades:**
+
+- Definir modelos de datos
+- Gestionar relaciones entre entidades
+- Ejecutar migraciones
+- Proveer type-safety a nivel de BD
+
+**Modelos Principales:**
+
+- `User`: Usuarios del sistema
+- `Quotation`: Cotizaciones generadas
+- `Product`: Productos disponibles
+- `Membership`: Planes de membresía
+- `Payment`: Transacciones de pago
+- `Project`: Proyectos de clientes
+
+### 5. Capa de Base de Datos
+
+**PostgreSQL** con las siguientes características:
+
+- Índices optimizados para consultas frecuentes
+- Foreign keys para integridad referencial
+- Triggers para lógica automática
+- Backups automáticos
+
+## Patrones de Arquitectura Utilizados
+
+### Server Components (React 19)
+
+Componentes que se ejecutan solo en el servidor:
+
+```tsx
+// src/app/dashboard/page.tsx
+export default async function DashboardPage() {
+  // Fetching de datos directamente en el componente
+  const quotations = await prisma.quotation.findMany();
+
+  return <QuotationList quotations={quotations} />;
+}
+```
+
+**Ventajas:**
+
+- Menos JavaScript en el cliente
+- Acceso directo a la base de datos
+- SEO mejorado
+
+### API Routes Pattern
+
+Endpoints serverless con validación centralizada:
+
+```typescript
+// src/app/api/quotations/route.ts
+export async function POST(request: NextRequest) {
+  try {
+    // 1. Validar body con Zod
+    const body = await validateBody(request, quotationSchema);
+
+    // 2. Ejecutar lógica de negocio
+    const quotation = await createQuotation(body.data);
+
+    // 3. Retornar respuesta estandarizada
+    return NextResponse.json({ success: true, data: quotation });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+```
+
+### Repository Pattern
+
+Abstracción de acceso a datos (opcional, en crecimiento):
+
+```typescript
+// src/lib/repositories/user-repository.ts
+export class UserRepository {
+  async findByEmail(email: string) {
+    return await prisma.user.findUnique({ where: { email } });
+  }
+
+  async create(data: CreateUserInput) {
+    return await prisma.user.create({ data });
+  }
+}
+```
+
+### Middleware Pattern
+
+Composición de middlewares para reutilización:
+
+```typescript
+// src/middleware/compose.ts
+export function composeMiddlewares(...middlewares) {
+  return async (request, context) => {
+    for (const middleware of middlewares) {
+      const result = await middleware(request, context);
+      if (result) return result;
+    }
+  };
+}
+```
+
+## Flujos de Datos
+
+### Flujo de Autenticación
+
+```
+1. Usuario ingresa credenciales
+2. POST /api/auth/login
+3. Validar con Zod
+4. Verificar en BD (Prisma)
+5. Generar JWT
+6. Guardar en cookie HttpOnly
+7. Actualizar store de Zustand
+8. Redirect al dashboard
+```
+
+### Flujo de Creación de Cotización
+
+```
+1. Usuario completa formulario
+2. Validación client-side (React Hook Form + Zod)
+3. POST /api/quotations
+4. Middleware verifica autenticación
+5. Validación server-side (Zod)
+6. Crear cotización en BD (Prisma)
+7. Asignar asesor automáticamente
+8. Enviar email de confirmación (Resend)
+9. Retornar cotización creada
+10. Actualizar UI
+```
+
+### Flujo de Procesamiento de Pago
+
+```
+1. Usuario autoriza cotización con PIN
+2. POST /api/payments/mercadopago
+3. Crear preferencia en MercadoPago
+4. Redirigir a checkout de MP
+5. Usuario completa pago
+6. Webhook de MP notifica al sistema
+7. POST /api/webhooks/mercadopago
+8. Verificar firma del webhook
+9. Actualizar estado de pago en BD
+10. Habilitar acceso al dashboard
+11. Enviar email de confirmación
+```
+
+## Seguridad
+
+### Autenticación
+
+- **JWT** almacenado en cookies HttpOnly
+- Tokens con expiración de 30 días
+- Refresh tokens (futuro)
+
+### Autorización
+
+- Middleware verifica roles en cada request
+- Permisos granulares por recurso
+- Control de acceso basado en estado de compra
+
+### Validación
+
+- Client-side: React Hook Form + Zod
+- Server-side: Zod schemas obligatorios
+- Validación doble para máxima seguridad
+
+### Headers de Seguridad
+
+```typescript
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Strict-Transport-Security: max-age=31536000
+Content-Security-Policy: ...
+```
+
+## Escalabilidad
+
+### Estrategias Actuales
+
+1. **Edge Functions**: Middleware ejecutado en edge
+2. **Static Generation**: Páginas estáticas cuando es posible
+3. **API Routes Serverless**: Escala automáticamente
+4. **Database Pooling**: Conexiones optimizadas con Prisma
+
+### Futuras Mejoras
+
+1. **Redis Cache**: Para datos frecuentes
+2. **CDN**: Para assets estáticos
+3. **Database Read Replicas**: Para consultas pesadas
+4. **Background Jobs**: Para tareas asíncronas
+
+## Próximos Pasos
+
+- **[Stack Tecnológico](/docs/00-vision-general/stack-tecnologico)**: Detalle de cada tecnología
+- **[Instalación](/docs/01-inicio-rapido/instalacion)**: Configura tu entorno
+- **[Base de Datos](/docs/07-base-datos/esquema)**: Explora los modelos
+
+---
+
+**Última actualización**: {new Date().toLocaleDateString('es-ES')}

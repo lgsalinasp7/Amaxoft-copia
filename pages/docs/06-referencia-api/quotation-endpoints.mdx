@@ -1,0 +1,94 @@
+# Endpoints de Cotizaciones
+
+## GET /api/quotations
+
+Lista todas las cotizaciones del usuario autenticado.
+
+**Headers:**
+
+```
+Authorization: Bearer {token}
+```
+
+**Query Params:**
+
+- `status`: Filtrar por estado (opcional)
+- `page`: Número de página (default: 1)
+- `limit`: Resultados por página (default: 10)
+
+**Respuesta (200):**
+
+```json
+{
+  "success": true,
+  "data": {
+    "quotations": [...],
+    "pagination": {
+      "total": 25,
+      "page": 1,
+      "pages": 3
+    }
+  }
+}
+```
+
+## POST /api/quotations
+
+Crea nueva cotización.
+
+**Body:**
+
+```json
+{
+  "userId": "clx123",
+  "membershipId": "mem123",
+  "contractPlanId": "plan123",
+  "products": [
+    {
+      "productId": "prod123",
+      "quantity": 1,
+      "unitPrice": 100000
+    }
+  ],
+  "clientName": "Cliente Ejemplo",
+  "clientEmail": "cliente@example.com",
+  "clientPhone": "+573001234567"
+}
+```
+
+**Respuesta (201):**
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "quot123",
+    "status": "OPEN",
+    "total": 250000,
+    "expiresAt": "2025-01-08T10:00:00Z"
+  }
+}
+```
+
+## GET /api/quotations/[id]
+
+Obtiene cotización por ID.
+
+**Respuesta (200):**
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "quot123",
+    "status": "OPEN",
+    "total": 250000,
+    "products": [...],
+    "membership": {...}
+  }
+}
+```
+
+---
+
+**Última actualización**: {new Date().toLocaleDateString('es-ES')}

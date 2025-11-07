@@ -1,0 +1,444 @@
+# Primera Ejecución
+
+## Pre-requisitos
+
+Antes de la primera ejecución, asegúrate de haber completado:
+
+- ✅ [Instalación](/docs/01-inicio-rapido/instalacion) de dependencias
+- ✅ [Configuración](/docs/01-inicio-rapido/variables) de variables de entorno
+- ✅ Migraciones de base de datos ejecutadas
+
+## Ejecutar Seeds
+
+Los seeds poblan la base de datos con datos iniciales necesarios para el funcionamiento del sistema.
+
+### Seed Básico
+
+```bash
+npm run db:seed
+```
+
+**Crea:**
+
+- Secuencias de IDs personalizados
+- Categorías de productos
+- Membresías básicas
+- 1 usuario ADMIN
+
+**Salida esperada:**
+
+```
+🌱 Iniciando seed...
+✅ Secuencias de IDs creadas
+✅ Categorías creadas: 5
+✅ Membresías creadas: 3
+✅ Usuario admin creado
+🎉 Seed completado exitosamente
+```
+
+### Seed Completo
+
+```bash
+npm run db:seed-complete
+```
+
+**Además del seed básico, crea:**
+
+- Productos de ejemplo (15-20 productos)
+- Planes de contrato
+- Servicios profesionales
+- Códigos de descuento de ejemplo
+
+**Uso recomendado:** Desarrollo y staging
+
+### Seed con Datos Mock
+
+```bash
+npm run db:seed-mock
+```
+
+**Además de todo lo anterior, crea:**
+
+- 10 usuarios de diferentes roles
+- 20 cotizaciones de ejemplo
+- 10 proyectos
+- Pagos y evidencias de ejemplo
+
+**Uso recomendado:** Solo desarrollo local
+
+⚠️ **Nunca ejecutar en producción** - Contiene datos ficticios
+
+## Usuarios Creados
+
+### Usuario Admin
+
+```
+Email: admin@amaxoft.com
+Password: Admin123!
+Rol: ADMIN
+Custom ID: ADMIN-000001
+```
+
+**Permisos:**
+
+- Acceso total al sistema
+- Gestión de usuarios
+- Configuración de productos y membresías
+- Ver todas las cotizaciones y pagos
+- Reportes y estadísticas
+
+### Usuarios Mock (solo con db:seed-mock)
+
+```
+# Supervisor
+Email: supervisor@amaxoft.com
+Password: Supervisor123!
+Rol: SUPV
+
+# Asesor 1
+Email: asesor1@amaxoft.com
+Password: Asesor123!
+Rol: ADVS
+
+# Asesor 2
+Email: asesor2@amaxoft.com
+Password: Asesor123!
+Rol: ADVS
+
+# Cliente Premium
+Email: cliente.premium@example.com
+Password: Cliente123!
+Rol: USPR
+Tiene compra completada: Sí
+
+# Cliente Estándar
+Email: cliente.estandar@example.com
+Password: Cliente123!
+Rol: USST
+Tiene compra completada: No
+```
+
+## Primera Ejecución del Servidor
+
+```bash
+npm run dev
+```
+
+### Verificar Instalación
+
+#### 1. Landing Page
+
+Visita [http://localhost:3000](http://localhost:3000)
+
+**Deberías ver:**
+
+- Header con logo de Amaxoft
+- Secciones de membresías
+- Footer con enlaces
+
+**Si ves error 404:**
+
+- Verifica que estás en la raíz correcta
+- Revisa la consola por errores de build
+
+#### 2. Login
+
+Visita [http://localhost:3000/login](http://localhost:3000/login)
+
+**Prueba credenciales del admin:**
+
+1. Email: `admin@amaxoft.com`
+2. Password: `Admin123!`
+3. Click en "Iniciar Sesión"
+
+**Resultado esperado:**
+
+- Redirección a `/dashboard`
+- Ver panel administrativo
+
+**Si falla:**
+
+- Verifica que el seed se ejecutó correctamente
+- Revisa logs de consola
+- Verifica DATABASE_URL en `.env`
+
+#### 3. Dashboard Admin
+
+Después del login exitoso, deberías estar en [http://localhost:3000/dashboard](http://localhost:3000/dashboard)
+
+**Verifica:**
+
+- ✅ Sidebar con navegación
+- ✅ Estadísticas en cards
+- ✅ Gráficos de cotizaciones
+- ✅ Tabla de últimas actividades
+
+#### 4. Crear Primera Cotización
+
+1. Ve a la landing page: [http://localhost:3000](http://localhost:3000)
+2. Click en una membresía (ej: "Plus")
+3. Selecciona plan de contrato
+4. Agrega productos
+5. Click en "Generar Cotización"
+
+**Si no estás autenticado:**
+
+- Aparecerá modal de registro
+- Completa el formulario
+- La cotización se generará automáticamente
+
+**Verificar en dashboard:**
+
+1. Login como admin
+2. Ve a "Cotizaciones"
+3. Deberías ver tu cotización recién creada
+
+## Verificar Funcionalidades
+
+### Autenticación
+
+✅ **Login**
+
+```bash
+# Prueba en consola del navegador
+fetch('/api/auth/login', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    email: 'admin@amaxoft.com',
+    password: 'Admin123!'
+  })
+}).then(r => r.json()).then(console.log)
+```
+
+✅ **Middleware de protección**
+
+- Intenta acceder a `/dashboard` sin login → Redirect a `/login`
+- Login y accede a `/dashboard` → Acceso permitido
+
+### Base de Datos
+
+✅ **Prisma Studio**
+
+```bash
+npm run db:studio
+```
+
+Abre [http://localhost:5555](http://localhost:5555)
+
+**Verifica tablas:**
+
+- User (debe tener al menos 1 registro)
+- Membership (debe tener 3 registros)
+- Product (si ejecutaste seed completo)
+- Category (debe tener 5+ registros)
+
+### APIs
+
+✅ **Health Check**
+
+```bash
+curl http://localhost:3000/api/health
+```
+
+**Respuesta esperada:**
+
+```json
+{
+  "status": "ok",
+  "timestamp": "2025-01-01T00:00:00.000Z"
+}
+```
+
+✅ **Productos públicos**
+
+```bash
+curl http://localhost:3000/api/products
+```
+
+✅ **Membresías públicas**
+
+```bash
+curl http://localhost:3000/api/memberships
+```
+
+## Flujo Completo de Usuario
+
+### 1. Registro e Inicio
+
+1. **Visita la landing page**
+   - [http://localhost:3000](http://localhost:3000)
+
+2. **Selecciona membresía Plus**
+   - Click en card de membresía Plus
+   - Modal se abre mostrando planes
+
+3. **Selecciona plan de contrato**
+   - Plan Anual (12 meses)
+
+4. **Agrega productos**
+   - Pestaña "Productos"
+   - Selecciona 2-3 productos
+
+5. **Genera cotización**
+   - Pestaña "Cotización"
+   - Click "Generar Cotización"
+   - Completa formulario de registro
+
+### 2. Dashboard de Asesor
+
+1. **Login como supervisor**
+
+   ```
+   Email: supervisor@amaxoft.com
+   Password: Supervisor123!
+   ```
+
+2. **Ver cotizaciones pendientes**
+   - Dashboard → Cotizaciones
+   - Verás la cotización recién creada
+
+3. **Asignar a asesor**
+   - Si no está asignada, el sistema asigna automáticamente
+   - O puedes asignar manualmente
+
+4. **Autorizar con PIN**
+   - Como SUPV, generas PIN de 6 dígitos
+   - Cliente usa este PIN para autorizar
+
+### 3. Pago
+
+1. **Cliente autoriza cotización**
+   - Ingresa PIN recibido por email
+   - Cotización pasa a estado AUTHORIZED
+
+2. **Procesa pago**
+   - Click en "Pagar con MercadoPago"
+   - Completa pago en sandbox de MP
+   - Webhook actualiza estado
+
+3. **Acceso habilitado**
+   - user.hasCompletedPurchase = true
+   - Puede acceder al dashboard
+
+## Build de Producción
+
+Antes de desplegar, verifica que todo compila:
+
+```bash
+npm run build
+```
+
+**Proceso:**
+
+1. Linting automático
+2. Type-checking de TypeScript
+3. Compilación de componentes
+4. Generación de páginas estáticas
+5. Optimización de assets
+
+**Salida esperada:**
+
+```
+✓ Linting and checking validity of types
+✓ Creating an optimized production build
+✓ Compiled successfully
+
+Route (app)                              Size     First Load JS
+┌ ○ /                                   142 kB          185 kB
+├ ○ /dashboard                          45 kB           88 kB
+├ ○ /login                              32 kB           75 kB
+└ ○ /api/health                         0 kB            43 kB
+
+○  (Static)  automatically rendered as static HTML
+```
+
+**Si falla:**
+
+- Revisa errores de TypeScript
+- Verifica imports faltantes
+- Chequea errores de ESLint
+
+## Solución de Problemas
+
+### "Prisma Client not generated"
+
+```bash
+npx prisma generate
+npm run dev
+```
+
+### "No se pueden crear usuarios"
+
+```bash
+# Verifica migraciones
+npx prisma migrate status
+
+# Resetea si es necesario (CUIDADO: borra datos)
+npx prisma migrate reset
+
+# Re-ejecuta seed
+npm run db:seed
+```
+
+### "Error al enviar emails"
+
+**Causa:** Resend API key inválida o missing
+
+**Solución:**
+
+1. Verifica `RESEND_API_KEY` en `.env`
+2. En desarrollo, los emails aparecen en dashboard de Resend
+3. No necesitas dominio verificado en desarrollo
+
+### "Port 3000 already in use"
+
+```bash
+# Usa otro puerto
+PORT=3001 npm run dev
+
+# O mata el proceso existente (Windows PowerShell)
+netstat -ano | findstr :3000
+taskkill /PID <PID> /F
+```
+
+### Dashboard vacío después de login
+
+**Causa:** Usuario sin rol ADMIN o datos sin cargar
+
+**Solución:**
+
+```bash
+# Verifica en Prisma Studio
+npm run db:studio
+
+# Chequea rol del usuario
+# Debería ser ADMIN, SUPV, o ADVS para ver dashboard completo
+```
+
+## Comandos de Desarrollo
+
+```bash
+# Desarrollo
+npm run dev                  # Servidor en modo desarrollo
+
+# Base de datos
+npm run db:studio            # Interfaz visual de BD
+npm run db:seed              # Crear datos iniciales
+npm run db:seed-mock         # Crear datos de prueba
+
+# Calidad
+npm run lint                 # Verificar código
+npm run type-check           # Verificar tipos
+npm run build                # Build de producción
+```
+
+## Próximos Pasos
+
+- **[Autenticación](/docs/02-autenticacion/vision-general)** - Entender el sistema de auth
+- **[Cotizaciones](/docs/03-cotizaciones/estados)** - Flujo de cotizaciones
+- **[API Reference](/docs/06-referencia-api/auth-endpoints)** - Documentación de endpoints
+
+---
+
+**Última actualización**: {new Date().toLocaleDateString('es-ES')}

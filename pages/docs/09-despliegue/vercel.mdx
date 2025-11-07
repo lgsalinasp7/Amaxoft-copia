@@ -1,0 +1,65 @@
+# Despliegue en Vercel
+
+## Conectar Repositorio
+
+1. Ve a [vercel.com](https://vercel.com)
+2. Importa tu repositorio de GitHub
+3. Vercel detecta automáticamente Next.js
+
+## Configuración
+
+### Build Command
+
+```bash
+npm run build
+```
+
+### Output Directory
+
+```
+.next
+```
+
+### Install Command
+
+```bash
+npm install
+```
+
+## Variables de Entorno
+
+Configura en Project Settings → Environment Variables:
+
+```
+DATABASE_URL
+JWT_SECRET
+RESEND_API_KEY
+MERCADOPAGO_ACCESS_TOKEN
+MERCADOPAGO_PUBLIC_KEY
+NEXT_PUBLIC_APP_URL
+NODE_ENV=production
+```
+
+## Dominios Personalizados
+
+1. Project Settings → Domains
+2. Agrega tu dominio
+3. Configura DNS según instrucciones
+
+## Deploy
+
+```bash
+# Via Git (automático)
+git push origin main
+
+# Via CLI
+vercel --prod
+```
+
+## Preview Deployments
+
+Cada PR genera un preview deployment automáticamente.
+
+---
+
+**Última actualización**: {new Date().toLocaleDateString('es-ES')}

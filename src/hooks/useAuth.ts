@@ -90,7 +90,10 @@ export const useAuth = (): AuthState & AuthActions => {
 
       setUser(response.user);
       setSession(response.session);
-      return { success: true };
+      return {
+        success: true,
+        hasCompletedPurchase: response.user?.hasCompletedPurchase || false,
+      };
     } catch (err) {
       const errorMessage = "Error al iniciar sesión";
       setError(errorMessage);

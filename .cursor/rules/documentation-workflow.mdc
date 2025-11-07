@@ -1,0 +1,167 @@
+# Flujo de Documentación Automática
+
+## Principio Fundamental
+
+**DESPUÉS DE CREAR CUALQUIER COMPONENTE, FEATURE O FUNCIONALIDAD, SIEMPRE DOCUMENTAR.**
+
+Esta regla se aplica a:
+- ✅ Nuevos componentes React
+- ✅ Nuevos endpoints de API
+- ✅ Nuevos hooks personalizados
+- ✅ Nuevos flujos de usuario
+- ✅ Cambios en arquitectura
+- ✅ Nuevas integraciones
+- ✅ Modificaciones de esquema de base de datos
+
+## Flujo de Trabajo
+
+### 1. Desarrollo
+Crear el componente/funcionalidad siguiendo las mejores prácticas.
+
+### 2. Testing
+Probar que funciona correctamente.
+
+### 3. Documentación (OBLIGATORIO)
+Actualizar la documentación en `pages/docs/` según corresponda:
+
+**Para Componentes UI:**
+- Ubicación: `pages/docs/08-componentes/ui-components.mdx`
+- Incluir: Props, ejemplos de uso, variantes, cuándo usarlo
+
+**Para Endpoints API:**
+- Ubicación: `pages/docs/06-referencia-api/`
+- Incluir: Ruta, método, parámetros, respuestas, ejemplos
+
+**Para Hooks:**
+- Ubicación: `pages/docs/08-componentes/ui-components.mdx` (sección Hooks)
+- Incluir: Parámetros, retorno, ejemplos de uso
+
+**Para Flujos:**
+- Ubicación: Sección correspondiente en `pages/docs/`
+- Incluir: Diagrama, pasos, validaciones, casos edge
+
+**Para Base de Datos:**
+- Ubicación: `pages/docs/07-base-datos/esquema.mdx`
+- Incluir: Modelo actualizado, relaciones, índices
+
+### 4. Verificación
+Comprobar que la documentación:
+- ✅ Es clara y concisa
+- ✅ Incluye ejemplos funcionales
+- ✅ Está en español
+- ✅ Tiene sintaxis MDX correcta
+- ✅ Links funcionan correctamente
+
+## Plantillas de Documentación
+
+### Componente React
+
+\`\`\`mdx
+# NombreComponente
+
+## Descripción
+Breve descripción de qué hace el componente y cuándo usarlo.
+
+## Props
+| Prop | Tipo | Requerido | Default | Descripción |
+|------|------|-----------|---------|-------------|
+| name | string | ✅ | - | Descripción del prop |
+
+## Ejemplo de Uso
+\`\`\`tsx
+import { NombreComponente } from '@/components/...';
+
+export function Example() {
+  return <NombreComponente name="Valor" />;
+}
+\`\`\`
+
+## Variantes
+- **Variante 1**: Descripción
+- **Variante 2**: Descripción
+
+## Notas
+Consideraciones especiales, warnings, etc.
+\`\`\`
+
+### Endpoint de API
+
+\`\`\`mdx
+# POST /api/recurso
+
+## Descripción
+Qué hace este endpoint.
+
+## Autenticación
+- ✅ Requiere autenticación
+- Roles permitidos: USST, ADVS, ADMIN
+
+## Parámetros (Body)
+\`\`\`json
+{
+  "campo": "string",
+  "otroCampo": "number"
+}
+\`\`\`
+
+## Respuesta Exitosa (200)
+\`\`\`json
+{
+  "success": true,
+  "data": {
+    "id": "clx123...",
+    "campo": "valor"
+  }
+}
+\`\`\`
+
+## Errores Posibles
+- 400: Validación fallida
+- 401: No autenticado
+- 403: Sin permisos
+
+## Ejemplo de Uso
+\`\`\`typescript
+const response = await httpService.post('/api/recurso', {
+  campo: 'valor'
+});
+\`\`\`
+\`\`\`
+
+## Checklist Pre-Commit
+
+Antes de hacer commit, verificar:
+- [ ] Código implementado y funcionando
+- [ ] Tests pasando (si aplica)
+- [ ] **Documentación creada/actualizada**
+- [ ] Documentación revisada (sin typos)
+- [ ] Ejemplos de código probados
+- [ ] Links verificados
+
+## Comandos Útiles
+
+**Servir documentación en desarrollo:**
+\`\`\`bash
+npm run dev
+# Navegar a http://localhost:3000/docs
+\`\`\`
+
+**Buscar en documentación:**
+Usar la barra de búsqueda en `/docs` (Ctrl/Cmd + K)
+
+## Beneficios
+
+✅ Documentación siempre actualizada
+✅ Onboarding más rápido para nuevos desarrolladores
+✅ Menos preguntas repetitivas
+✅ Mejor mantenibilidad del código
+✅ Conocimiento del sistema siempre accesible
+
+## Responsabilidad
+
+**Cada desarrollador es responsable de documentar lo que crea.**
+
+No delegar la documentación a "después" - hacerlo inmediatamente después de terminar la feature garantiza que:
+- Los detalles están frescos en la memoria
+- No se olvidan edge cases
+- La documentación es precisa y completa

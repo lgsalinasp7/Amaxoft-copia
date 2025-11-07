@@ -1,0 +1,110 @@
+# Esquema de Base de Datos
+
+## Modelos Principales
+
+### User
+
+```prisma
+model User {
+  id                    String    @id @default(cuid())
+  email                 String    @unique
+  name                  String?
+  password              String?
+  role                  UserRole  @default(USST)
+  customId              String    @unique
+  hasCompletedPurchase  Boolean   @default(false)
+  purchaseDate          DateTime?
+  membershipId          String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  // Relaciones
+  quotations            Quotation[]
+  profile               Profile?
+  projects              Project[]
+}
+```
+
+### Quotation
+
+```prisma
+model Quotation {
+  id                String           @id @default(cuid())
+  userId            String
+  membershipId      String?
+  contractPlanId    String?
+  status            QuotationStatus  @default(OPEN)
+  total             Float
+  expiresAt         DateTime?
+  authorizationPin  String?
+  createdAt         DateTime         @default(now())
+
+  // Relaciones
+  user              User             @relation(fields: [userId], references: [id])
+  products          QuotationProduct[]
+  payment           Payment?
+}
+```
+
+### Product
+
+```prisma
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  basePrice   Float
+  category    Category
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+```
+
+### Membership
+
+```prisma
+model Membership {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  price       Float
+  discount    Float    @default(0)
+  features    Json
+  color       String
+  bgGradient  String
+  isActive    Boolean  @default(true)
+}
+```
+
+## Enums
+
+```prisma
+enum UserRole {
+  USST   // Usuario Estándar
+  USPR   // Usuario Premium
+  ADVS   // Asesor
+  SUPV   // Supervisor
+  SUAD   // Super Admin
+  ADMIN  // Administrador
+}
+
+enum QuotationStatus {
+  OPEN
+  ASSIGNED
+  AUTHORIZED
+  PAID
+  DISMISSED
+  EXPIRED
+}
+```
+
+## Índices
+
+```prisma
+@@index([status, createdAt])
+@@index([userId, createdAt])
+@@index([status, userId])
+```
+
+---
+
+**Última actualización**: {new Date().toLocaleDateString('es-ES')}
