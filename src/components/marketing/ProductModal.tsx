@@ -72,7 +72,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition-colors duration-200 flex items-center space-x-2 text-sm"
             >
-              <span>Regresar</span>
+              <span>Cerrar</span>
             </button>
           </div>
 

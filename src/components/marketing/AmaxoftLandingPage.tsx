@@ -15,9 +15,7 @@ import DiamondDecoration from "./DiamondDecoration";
 import { Footer } from "./footer";
 import PaymentSection from "./PaymentSection";
 import MembershipManagement from "./MembershipManagement";
-import { ServiceInfoModal } from "./ServiceInfoModal";
 import { SERVICE_CATEGORIES } from "@/constants/services";
-import { ServiceCategory } from "@/types/membership";
 import { MembershipModal } from "./MembershipModal";
 import { useQuotationStore } from "@/stores/quotation-store";
 import { I18nProvider } from "@/providers/I18nProvider";
@@ -28,9 +26,6 @@ export interface AmaxoftLandingPageProps {
 
 const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick }) => {
   const [activeSection, setActiveSection] = useState<string>("inicio");
-  const [selectedServiceCategory, setSelectedServiceCategory] = useState<ServiceCategory | null>(
-    null
-  );
   const { isOpen, openServicesModal, closeModal, selectedMembership, resetQuotation, activeTab } =
     useQuotationStore();
 
@@ -162,35 +157,22 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
   };
 
   const handleServiceClick = (serviceTitle: string) => {
-    // Abrir modal de cotización directamente en pestaña de servicios (sin membresía)
-    try {
+    // Mapear el título del servicio al ID de categoría
+    const titleToCategoryId: { [key: string]: string } = {
+      "Servicios / Soporte": "soporte",
+      "Servicios / Profesionales": "profesionales",
+      Capacitaciones: "capacitacion",
+    };
+
+    const categoryId = titleToCategoryId[serviceTitle];
+
+    if (categoryId) {
+      // Abrir modal de cotización directamente en pestaña de servicios con la categoría preseleccionada
+      openServicesModal(false, categoryId);
+    } else {
+      // Si no se encuentra el mapeo, abrir sin categoría preseleccionada
       openServicesModal();
-      // Verificar que se abrió correctamente
-      const state = useQuotationStore.getState();
-      if (!state.isOpen) {
-        // Intentar abrir manualmente
-        useQuotationStore.setState({
-          isOpen: true,
-          activeTab: "services",
-          selectedMembership: null,
-          selectedContractPlan: null,
-          selectedProducts: [],
-          selectedServices: [],
-          isAuthenticated: false,
-          clientData: null,
-        });
-      }
-    } catch (error) {
-      // Error silencioso - el toast maneja los errores visibles
     }
-  };
-
-  const closeServiceModal = () => {
-    setSelectedServiceCategory(null);
-  };
-
-  const handleGoToMembershipFromModal = () => {
-    handleNavigate("membresia");
   };
 
   return (
@@ -402,13 +384,6 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
         </main>
 
         <Footer />
-
-        {/* Modal de Información de Servicios */}
-        <ServiceInfoModal
-          selectedCategory={selectedServiceCategory}
-          onClose={closeServiceModal}
-          onGoToMembership={handleGoToMembershipFromModal}
-        />
 
         {/* Modal de Cotización (para servicios sin membresía) */}
         {/* Renderizar si isOpen es true Y (hay membresía seleccionada O está en pestaña de servicios o cotización) */}

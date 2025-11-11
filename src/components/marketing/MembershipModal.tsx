@@ -116,6 +116,122 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({ selectedPlan, 
     }
   };
 
+  // Función helper para calcular el progreso
+  const calculateProgress = () => {
+    if (!selectedPlan) {
+      // Flujo sin membresía: solo servicios y cotización (2 pasos)
+      const steps = [
+        { completed: selectedServices.length > 0, step: "services" },
+        { completed: activeTab === "quotation" && selectedServices.length > 0, step: "quotation" },
+      ];
+      const completedSteps = steps.filter((s) => s.completed).length;
+      const currentStep = activeTab === "services" ? 1 : activeTab === "quotation" ? 2 : 1;
+      return {
+        currentStep,
+        totalSteps: 2,
+        completedSteps,
+        percentage: (completedSteps / 2) * 100,
+      };
+    }
+
+    // Flujo con membresía: 5 pasos
+    // Servicios solo cuenta como completado si:
+    // 1. El usuario ha visitado la pestaña de servicios, O
+    // 2. Ha seleccionado servicios (aunque sean opcionales)
+    const servicesCompleted =
+      activeTab === "services" || activeTab === "quotation" || selectedServices.length > 0;
+
+    // Cotización solo cuenta como completado cuando:
+    // 1. El usuario está en la pestaña de cotización Y tiene todo lo necesario
+    const quotationCompleted =
+      activeTab === "quotation" && selectedContractPlan !== null && selectedProducts.length > 0;
+
+    const steps = [
+      { completed: !!selectedPlan, step: "membership" },
+      { completed: selectedContractPlan !== null, step: "contract" },
+      { completed: selectedProducts.length > 0, step: "products" },
+      { completed: servicesCompleted, step: "services" },
+      { completed: quotationCompleted, step: "quotation" },
+    ];
+    const completedSteps = steps.filter((s) => s.completed).length;
+
+    const stepMap: { [key: string]: number } = {
+      membership: 1,
+      contract: 2,
+      products: 3,
+      services: 4,
+      quotation: 5,
+    };
+
+    return {
+      currentStep: stepMap[activeTab] || 1,
+      totalSteps: 5,
+      completedSteps,
+      percentage: (completedSteps / 5) * 100,
+    };
+  };
+
+  const progress = calculateProgress();
+
+  // Función para obtener el tooltip de una pestaña
+  const getTabTooltip = (tab: string): string | null => {
+    if (!canAccessTab(tab)) return null;
+
+    switch (tab) {
+      case "membership":
+        if (selectedPlan) {
+          return `Membresía seleccionada: ${selectedPlan.name}`;
+        }
+        return null;
+      case "contract":
+        if (selectedContractPlan) {
+          return `Plan de contrato: ${selectedContractPlan.duration} meses`;
+        }
+        return null;
+      case "products":
+        if (selectedProducts.length > 0) {
+          return `Productos seleccionados: ${selectedProducts.length}`;
+        }
+        return null;
+      case "services":
+        if (selectedServices.length > 0) {
+          return `Servicios seleccionados: ${selectedServices.length}`;
+        }
+        return null;
+      case "quotation":
+        if (
+          (selectedPlan && selectedContractPlan) ||
+          (!selectedPlan && selectedServices.length > 0)
+        ) {
+          return "Cotización lista para generar";
+        }
+        return null;
+      default:
+        return null;
+    }
+  };
+
+  // Función para verificar si una pestaña está completada
+  const isTabCompleted = (tab: string): boolean => {
+    switch (tab) {
+      case "membership":
+        return !!selectedPlan;
+      case "contract":
+        return selectedContractPlan !== null;
+      case "products":
+        return selectedProducts.length > 0;
+      case "services":
+        return selectedServices.length > 0;
+      case "quotation":
+        return (
+          (selectedPlan !== null && selectedContractPlan !== null) ||
+          (selectedPlan === null && selectedServices.length > 0)
+        );
+      default:
+        return false;
+    }
+  };
+
   // Solo renderizar el modal si realmente está abierto
   // Obtener isOpen del store para verificar el estado real
   const { isOpen: storeIsOpen } = useQuotationStore();
@@ -153,7 +269,7 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({ selectedPlan, 
               onClick={handleCloseModal}
               className="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition-colors duration-200 flex items-center space-x-2"
             >
-              <span>Regresar</span>
+              <span>Cerrar</span>
             </button>
           </div>
 
@@ -164,108 +280,194 @@ export const MembershipModal: React.FC<MembershipModalProps> = ({ selectedPlan, 
                 className={`grid w-full ${selectedPlan ? "grid-cols-5" : "grid-cols-2"} bg-slate-100`}
               >
                 {selectedPlan && (
-                  <TabsTrigger
-                    value="membership"
-                    className={`flex items-center space-x-2 ${
-                      !canAccessTab("membership") ? "opacity-50 cursor-not-allowed" : ""
-                    }`}
-                    disabled={!canAccessTab("membership")}
+                  <div
+                    className="relative group"
+                    title={isTabCompleted("membership") ? getTabTooltip("membership") || "" : ""}
                   >
-                    {selectedPlan.name === "PRO" || selectedPlan.name.includes("PRO") ? (
-                      <OptimizedImage
-                        src="/optimized/estrella_sm.webp"
-                        alt="Icono Pro"
-                        width={16}
-                        height={16}
-                        className="w-4 h-4 object-contain"
-                        style={{ filter: "brightness(0)" }}
-                      />
-                    ) : selectedPlan.name === "PLUS" || selectedPlan.name.includes("PLUS") ? (
-                      <OptimizedImage
-                        src="/optimized/diamondPlus_sm.webp"
-                        alt="Icono Plus"
-                        width={16}
-                        height={16}
-                        className="w-4 h-4 object-contain"
-                        style={{ filter: "brightness(0)" }}
-                      />
-                    ) : (
-                      <CheckCircle className="w-4 h-4" />
-                    )}
-                    <span>Membresía</span>
-                    {selectedPlan && (
-                      <div className="flex items-center space-x-1">
-                        <span className="text-xs text-green-600 font-semibold">
-                          {selectedPlan.discount}%
-                        </span>
-                        <Check className="w-4 h-4 text-green-600" />
+                    <TabsTrigger
+                      value="membership"
+                      className={`flex items-center space-x-2 ${
+                        !canAccessTab("membership") ? "opacity-50 cursor-not-allowed" : ""
+                      }`}
+                      disabled={!canAccessTab("membership")}
+                    >
+                      <span className="text-xs text-slate-500 font-semibold">1.</span>
+                      {selectedPlan.name === "PRO" || selectedPlan.name.includes("PRO") ? (
+                        <OptimizedImage
+                          src="/optimized/estrella_sm.webp"
+                          alt="Icono Pro"
+                          width={16}
+                          height={16}
+                          className="w-4 h-4 object-contain"
+                          style={{ filter: "brightness(0)" }}
+                        />
+                      ) : selectedPlan.name === "PLUS" || selectedPlan.name.includes("PLUS") ? (
+                        <OptimizedImage
+                          src="/optimized/diamondPlus_sm.webp"
+                          alt="Icono Plus"
+                          width={16}
+                          height={16}
+                          className="w-4 h-4 object-contain"
+                          style={{ filter: "brightness(0)" }}
+                        />
+                      ) : (
+                        <CheckCircle className="w-4 h-4" />
+                      )}
+                      <span>Membresía</span>
+                      {selectedPlan && (
+                        <div className="flex items-center space-x-1">
+                          <span className="text-xs text-green-600 font-semibold">
+                            {selectedPlan.discount}%
+                          </span>
+                          <Check className="w-4 h-4 text-green-600" />
+                        </div>
+                      )}
+                    </TabsTrigger>
+                    {isTabCompleted("membership") && getTabTooltip("membership") && (
+                      <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">
+                        {getTabTooltip("membership")}
+                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-slate-800"></div>
                       </div>
                     )}
-                  </TabsTrigger>
+                  </div>
                 )}
                 {selectedPlan && (
-                  <TabsTrigger
-                    value="contract"
-                    className={`flex items-center space-x-2 ${
-                      !canAccessTab("contract") ? "opacity-50 cursor-not-allowed" : ""
-                    }`}
-                    disabled={!canAccessTab("contract")}
+                  <div
+                    className="relative group"
+                    title={isTabCompleted("contract") ? getTabTooltip("contract") || "" : ""}
                   >
-                    <Calendar className="w-4 h-4" />
-                    <span>Planes</span>
-                    {selectedContractPlan && (
-                      <div className="flex items-center space-x-1">
-                        <span className="text-xs text-green-600 font-semibold">
-                          {selectedContractPlan.discount}%
-                        </span>
-                        <span className="text-xs text-green-600">
-                          {selectedContractPlan.duration}m
-                        </span>
-                        <Check className="w-4 h-4 text-green-600" />
+                    <TabsTrigger
+                      value="contract"
+                      className={`flex items-center space-x-2 ${
+                        !canAccessTab("contract") ? "opacity-50 cursor-not-allowed" : ""
+                      }`}
+                      disabled={!canAccessTab("contract")}
+                    >
+                      <span className="text-xs text-slate-500 font-semibold">2.</span>
+                      <Calendar className="w-4 h-4" />
+                      <span>Planes</span>
+                      {selectedContractPlan && (
+                        <div className="flex items-center space-x-1">
+                          <span className="text-xs text-green-600 font-semibold">
+                            {selectedContractPlan.discount}%
+                          </span>
+                          <span className="text-xs text-green-600">
+                            {selectedContractPlan.duration}m
+                          </span>
+                          <Check className="w-4 h-4 text-green-600" />
+                        </div>
+                      )}
+                    </TabsTrigger>
+                    {isTabCompleted("contract") && getTabTooltip("contract") && (
+                      <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">
+                        {getTabTooltip("contract")}
+                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-slate-800"></div>
                       </div>
                     )}
-                  </TabsTrigger>
+                  </div>
                 )}
                 {selectedPlan && (
-                  <TabsTrigger
-                    value="products"
-                    className={`flex items-center space-x-2 ${
-                      !canAccessTab("products") ? "opacity-50 cursor-not-allowed" : ""
-                    }`}
-                    disabled={!canAccessTab("products")}
+                  <div
+                    className="relative group"
+                    title={isTabCompleted("products") ? getTabTooltip("products") || "" : ""}
                   >
-                    <Package className="w-4 h-4" />
-                    <span>Productos</span>
-                    {selectedProducts.length > 0 && <Check className="w-4 h-4 text-green-600" />}
-                  </TabsTrigger>
+                    <TabsTrigger
+                      value="products"
+                      className={`flex items-center space-x-2 ${
+                        !canAccessTab("products") ? "opacity-50 cursor-not-allowed" : ""
+                      }`}
+                      disabled={!canAccessTab("products")}
+                    >
+                      <span className="text-xs text-slate-500 font-semibold">3.</span>
+                      <Package className="w-4 h-4" />
+                      <span>Productos</span>
+                      {selectedProducts.length > 0 && <Check className="w-4 h-4 text-green-600" />}
+                    </TabsTrigger>
+                    {isTabCompleted("products") && getTabTooltip("products") && (
+                      <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">
+                        {getTabTooltip("products")}
+                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-slate-800"></div>
+                      </div>
+                    )}
+                  </div>
                 )}
-                <TabsTrigger
-                  value="services"
-                  className={`flex items-center space-x-2 ${
-                    !canAccessTab("services") ? "opacity-50 cursor-not-allowed" : ""
-                  }`}
-                  disabled={!canAccessTab("services")}
+                <div
+                  className="relative group"
+                  title={isTabCompleted("services") ? getTabTooltip("services") || "" : ""}
                 >
-                  <Wrench className="w-4 h-4" />
-                  <span>Servicios</span>
-                  {selectedServices.length > 0 && <Check className="w-4 h-4 text-green-600" />}
-                </TabsTrigger>
-                <TabsTrigger
-                  value="quotation"
-                  className={`flex items-center space-x-2 ${
-                    !canAccessTab("quotation") ? "opacity-50 cursor-not-allowed" : ""
-                  }`}
-                  disabled={!canAccessTab("quotation")}
+                  <TabsTrigger
+                    value="services"
+                    className={`flex items-center space-x-2 ${
+                      !canAccessTab("services") ? "opacity-50 cursor-not-allowed" : ""
+                    }`}
+                    disabled={!canAccessTab("services")}
+                  >
+                    <span className="text-xs text-slate-500 font-semibold">
+                      {selectedPlan ? "4." : "1."}
+                    </span>
+                    <Wrench className="w-4 h-4" />
+                    <span>Servicios</span>
+                    {selectedServices.length > 0 && <Check className="w-4 h-4 text-green-600" />}
+                  </TabsTrigger>
+                  {isTabCompleted("services") && getTabTooltip("services") && (
+                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">
+                      {getTabTooltip("services")}
+                      <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-slate-800"></div>
+                    </div>
+                  )}
+                </div>
+                <div
+                  className="relative group"
+                  title={isTabCompleted("quotation") ? getTabTooltip("quotation") || "" : ""}
                 >
-                  <FileText className="w-4 h-4" />
-                  <span>Cotización</span>
-                  {(selectedPlan && selectedContractPlan) ||
-                  (!selectedPlan && selectedServices.length > 0) ? (
-                    <Check className="w-4 h-4 text-green-600" />
-                  ) : null}
-                </TabsTrigger>
+                  <TabsTrigger
+                    value="quotation"
+                    className={`flex items-center space-x-2 ${
+                      !canAccessTab("quotation") ? "opacity-50 cursor-not-allowed" : ""
+                    }`}
+                    disabled={!canAccessTab("quotation")}
+                  >
+                    <span className="text-xs text-slate-500 font-semibold">
+                      {selectedPlan ? "5." : "2."}
+                    </span>
+                    <FileText className="w-4 h-4" />
+                    <span>Cotización</span>
+                    {(selectedPlan && selectedContractPlan) ||
+                    (!selectedPlan && selectedServices.length > 0) ? (
+                      <Check className="w-4 h-4 text-green-600" />
+                    ) : null}
+                  </TabsTrigger>
+                  {isTabCompleted("quotation") && getTabTooltip("quotation") && (
+                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">
+                      {getTabTooltip("quotation")}
+                      <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-slate-800"></div>
+                    </div>
+                  )}
+                </div>
               </TabsList>
             </Tabs>
+            {/* Indicador de Progreso */}
+            <div className="mt-4 space-y-2">
+              <div className="flex justify-between items-center text-xs text-slate-600">
+                <span className="font-semibold">
+                  Paso {progress.currentStep} de {progress.totalSteps}
+                </span>
+                <span>{Math.round(progress.percentage)}% completado</span>
+              </div>
+              <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${progress.percentage}%` }}
+                  transition={{ duration: 0.5, ease: "easeOut" }}
+                  className="h-full rounded-full"
+                  style={{
+                    background: selectedPlan
+                      ? `linear-gradient(90deg, ${selectedPlan.color}, ${selectedPlan.color}dd)`
+                      : "linear-gradient(90deg, #166099, #3698d0)",
+                  }}
+                />
+              </div>
+            </div>
           </div>
 
           {/* Contenido del Modal con Scroll */}

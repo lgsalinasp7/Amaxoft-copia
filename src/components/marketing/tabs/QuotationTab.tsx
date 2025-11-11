@@ -350,6 +350,21 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
     }
   };
 
+  // Función helper para obtener la unidad de medida según el tipo de precio
+  const getServiceUnitLabel = (pricingType?: string): string => {
+    switch (pricingType) {
+      case "PER_HOUR":
+        return "COP/hora";
+      case "PER_MONTH":
+        return "COP/mes";
+      case "PER_MODULE":
+        return "COP/módulo";
+      case "FIXED":
+      default:
+        return "COP/Unidad";
+    }
+  };
+
   // Función para aplicar el color de la membresía al icono usando filtro CSS
   const getColorFilter = (hexColor: string) => {
     // Mapeo de colores conocidos a filtros CSS predefinidos para mejor precisión
@@ -747,6 +762,15 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                       }
 
                       const serviceTotal = (service.price || 0) * (service.quantity || 1);
+                      const unitPrice = service.price || 0;
+                      const quantity = service.quantity || 1;
+                      const unitLabel = getServiceUnitLabel(service.pricingType);
+
+                      // Formatear el concepto según la cantidad
+                      const conceptText =
+                        quantity > 1
+                          ? `${service.name} ${formatCOP(unitPrice)} ${unitLabel} x${quantity}`
+                          : `${service.name} ${formatCOP(unitPrice)} ${unitLabel}`;
 
                       return (
                         <div
@@ -754,14 +778,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                           className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50"
                         >
                           <div className="px-4 py-3 text-slate-600 text-sm pl-6">
-                            • Servicio: {service.name}
-                            {/* Mostrar COP/Unidad para todos los servicios en la cotización */}
-                            <span className="text-xs text-slate-500 ml-1">COP/Unidad</span>
-                            {service.quantity && service.quantity > 1 && (
-                              <span className="text-xs text-slate-400 ml-2">
-                                x{service.quantity}
-                              </span>
-                            )}
+                            {conceptText}
                           </div>
                           <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
                             {formatCOP(serviceTotal)}

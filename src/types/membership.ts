@@ -138,6 +138,7 @@ export interface QuotationModalState {
   isAuthenticated: boolean;
   clientData: ClientData | null;
   showCustomServiceBanner: boolean;
+  preselectedCategoryId: string | null;
 }
 
 // Props para componentes

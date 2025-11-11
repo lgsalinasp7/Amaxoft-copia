@@ -243,9 +243,9 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                 e.stopPropagation();
                 onClose();
               }}
-              className="px-3 py-1.5 text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition-colors duration-200 flex items-center space-x-2 text-sm"
             >
-              <span className="text-xl">×</span>
+              <span>Cerrar</span>
             </button>
           </div>
         </div>
@@ -260,13 +260,15 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                   Servicios Personalizados Disponibles
                 </p>
                 <p className="text-xs text-blue-700 leading-relaxed">
-                  En esta categoría puedes solicitar{" "}
-                  <strong>ajustes personalizados a aplicaciones existentes</strong>,{" "}
-                  <strong>desarrollo a la medida</strong> para necesidades específicas, e{" "}
-                  <strong>implementación de procesos o modelos personalizados</strong>. El servicio
-                  de &ldquo;Análisis, Configuración y Estructuración de Proyectos&rdquo; te
-                  permitirá definir exactamente lo que necesitas. Todos estos servicios requieren
-                  cotización personalizada.
+                  Antes de implementar cualquier solución personalizada, te recomendamos comenzar
+                  con <strong>&ldquo;Asesoría Empresarial para Diagnóstico&rdquo;</strong>. Este
+                  servicio permite que un especialista o ingeniero realice un análisis profundo de
+                  las verdaderas necesidades de tu empresa. Una vez identificadas las necesidades,
+                  podrás solicitar <strong>ajustes personalizados a aplicaciones existentes</strong>
+                  , <strong>desarrollo a la medida</strong> para necesidades específicas, e{" "}
+                  <strong>implementación de procesos o modelos personalizados</strong> a través del
+                  servicio de &ldquo;Análisis, Configuración y Estructuración de Proyectos&rdquo;.
+                  Todos estos servicios requieren cotización personalizada.
                 </p>
               </div>
             </div>
@@ -427,8 +429,14 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
   onContinue,
   selectedPlanColor = "#166099",
 }) => {
-  const { selectedServices, setSelectedServices, selectedMembership, showCustomServiceBanner } =
-    useQuotationStore();
+  const {
+    selectedServices,
+    setSelectedServices,
+    selectedMembership,
+    showCustomServiceBanner,
+    preselectedCategoryId,
+    setPreselectedCategoryId,
+  } = useQuotationStore();
   const [openModal, setOpenModal] = useState<string | null>(null);
 
   // Icon mapping
@@ -437,6 +445,15 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
     Briefcase,
     GraduationCap,
   };
+
+  // Auto-abrir el modal cuando hay una categoría preseleccionada
+  useEffect(() => {
+    if (preselectedCategoryId && !openModal) {
+      setOpenModal(preselectedCategoryId);
+      // Limpiar la categoría preseleccionada después de abrir el modal
+      setPreselectedCategoryId(null);
+    }
+  }, [preselectedCategoryId, openModal, setPreselectedCategoryId]);
 
   const handleCategoryClick = (categoryId: string) => {
     setOpenModal(categoryId);
@@ -509,11 +526,10 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                       </p>
                       <p className="text-sm text-slate-600 mb-3">
                         Allí encontrarás el servicio de{" "}
-                        <strong>
-                          &ldquo;Análisis, Configuración y Estructuración de Proyectos&rdquo;
-                        </strong>{" "}
-                        que te permitirá solicitar implementación de procesos o modelos
-                        personalizados según tus necesidades específicas.
+                        <strong>&ldquo;Asesoría Empresarial para Diagnóstico&rdquo;</strong> que te
+                        permitirá que un especialista o ingeniero realice un análisis de las
+                        verdaderas necesidades de tu empresa antes de implementar cualquier solución
+                        personalizada.
                       </p>
                       <div className="flex items-center gap-2 text-sm text-blue-700 font-semibold">
                         <Briefcase className="w-4 h-4" />

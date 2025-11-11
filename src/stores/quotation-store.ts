@@ -17,7 +17,7 @@ import { ServiceItem } from "@/types/membership";
 interface QuotationStore extends QuotationModalState {
   // Actions
   openModal: (membership: MembershipPlan) => void;
-  openServicesModal: (showBanner?: boolean) => void;
+  openServicesModal: (showBanner?: boolean, categoryId?: string) => void;
   closeModal: () => void;
   setActiveTab: (tab: QuotationModalState["activeTab"]) => void;
   setSelectedMembership: (membership: MembershipPlan) => void;
@@ -29,6 +29,7 @@ interface QuotationStore extends QuotationModalState {
   setAuthenticated: (isAuth: boolean) => void;
   setClientData: (client: ClientData | null) => void;
   resetQuotation: () => void;
+  setPreselectedCategoryId: (categoryId: string | null) => void;
 
   // Hybrid Storage Actions
   saveCurrentMembershipData: () => void;
@@ -54,6 +55,7 @@ const initialState: QuotationModalState = {
   isAuthenticated: false,
   clientData: null,
   showCustomServiceBanner: false,
+  preselectedCategoryId: null,
 };
 
 export const useQuotationStore = create<QuotationStore>()(
@@ -76,7 +78,7 @@ export const useQuotationStore = create<QuotationStore>()(
         });
       },
 
-      openServicesModal: (showBanner: boolean = false) => {
+      openServicesModal: (showBanner: boolean = false, categoryId?: string) => {
         set({
           isOpen: true,
           activeTab: "services", // Abrir directamente en pestaña de servicios
@@ -87,6 +89,7 @@ export const useQuotationStore = create<QuotationStore>()(
           isAuthenticated: false,
           clientData: null,
           showCustomServiceBanner: showBanner,
+          preselectedCategoryId: categoryId || null,
         });
       },
 
@@ -95,6 +98,10 @@ export const useQuotationStore = create<QuotationStore>()(
           ...initialState,
           showCustomServiceBanner: false,
         });
+      },
+
+      setPreselectedCategoryId: (categoryId: string | null) => {
+        set({ preselectedCategoryId: categoryId });
       },
 
       setActiveTab: (tab: QuotationModalState["activeTab"]) => {
@@ -317,6 +324,7 @@ export const useQuotationStore = create<QuotationStore>()(
           selectedServices: [],
           activeTab: "membership",
           showCustomServiceBanner: false,
+          preselectedCategoryId: null,
         });
 
         // Limpiar el almacenamiento híbrido
