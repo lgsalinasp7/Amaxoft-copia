@@ -109,7 +109,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     id: "capacitacion",
     name: "Servicios de Capacitación (Certificada)",
     description:
-      "Capacitación certificada en sistemas AMAXOFT y en metodologías gerenciales de proyectos TI, PMP, Ágiles, SCRUM, CAMVA y Project de Microsoft",
+      "Capacitación certificada en sistemas AMAXOFT y entrenamiento en Metodologías Gerenciales de Proyectos TI(PMP, AGIL_SCRUM, Canva y Project de Microsoft).",
     image: "/optimized/CONTA1_md.jpg",
     color: "#3698d0",
     icon: "GraduationCap",

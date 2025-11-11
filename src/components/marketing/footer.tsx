@@ -221,10 +221,10 @@ const Footer: React.FC = () => {
                     Contacto CEO Administrativo
                   </p>
                   <a
-                    href="tel:+573001234569"
+                    href="tel:+573103661498"
                     className="text-white text-lg font-bold hover:text-amaxoft-blue-light transition-colors block"
                   >
-                    +57 300 123 4569
+                    +57 3103661498
                   </a>
                   <p className="text-white/85 text-xs mt-1">WhatsApp • Llamadas • SMS</p>
                   <a

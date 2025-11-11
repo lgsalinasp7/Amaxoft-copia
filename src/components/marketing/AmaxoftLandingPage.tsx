@@ -320,7 +320,7 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
                     ),
                     title: "Capacitaciones",
                     description:
-                      "Capacitación certificada en sistemas AMAXOFT y en metodologías gerenciales de proyectos TI, PMP, Ágiles, SCRUM, CAMVA y Project de Microsoft",
+                      "Capacitación certificada en sistemas AMAXOFT y entrenamiento en Metodologías Gerenciales de Proyectos TI(PMP, AGIL_SCRUM, Canva y Project de Microsoft).",
                     color: "#3698d0",
                     bgGradient: "from-cyan-500/10 to-cyan-600/5",
                   },
