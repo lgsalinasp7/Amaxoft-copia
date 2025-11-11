@@ -91,33 +91,29 @@ const Footer: React.FC = () => {
                 de tu negocio.
               </p>
 
-              {/* Map Placeholder */}
+              {/* Google Maps Interactive */}
               <div className="mt-3">
                 <h4 className="text-white font-bold mb-2 flex items-center space-x-2 text-sm">
                   <MapPin className="w-4 h-4 text-amaxoft-blue-light" />
                   <span>Ubicación</span>
                 </h4>
                 <div className="bg-white/10 backdrop-blur-sm rounded-lg overflow-hidden shadow-lg border border-white/20">
-                  <div className="aspect-[2/1] amaxoft-gradient-primary flex items-center justify-center">
-                    <div className="text-center text-white px-2 py-1">
-                      <motion.div
-                        animate={{
-                          scale: [1, 1.1, 1],
-                        }}
-                        transition={{
-                          duration: 2,
-                          repeat: Infinity,
-                        }}
-                      >
-                        <MapPin size={24} className="mx-auto mb-1 text-white" />
-                      </motion.div>
-                      <p className="font-bold mb-0.5 text-xs">Mapa Interactivo</p>
-                      <p className="text-xs font-semibold mb-0.5 text-white">
-                        Av. San Martin, Bocagrande
-                      </p>
-                      <p className="text-xs font-semibold mb-0.5 text-white">
-                        Carrera. 2 # 91 - 24
-                      </p>
+                  <div className="aspect-[16/10] relative">
+                    <iframe
+                      src="https://www.google.com/maps?q=Av.+San+Martin,+Bocagrande,+Carrera.+2+%2391+-+24,+Cartagena,+Colombia&output=embed"
+                      width="100%"
+                      height="100%"
+                      style={{ border: 0 }}
+                      allowFullScreen
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      className="absolute inset-0 w-full h-full"
+                      title="Ubicación AMAXOFT - Cartagena, Colombia"
+                    />
+                    {/* Overlay con información de dirección */}
+                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/60 to-transparent p-3 text-white">
+                      <p className="text-xs font-semibold mb-0.5">Av. San Martin, Bocagrande</p>
+                      <p className="text-xs font-semibold mb-0.5">Carrera. 2 # 91 - 24</p>
                       <p className="text-xs text-white/95">Cartagena, Colombia</p>
                       <p className="text-xs text-white/90 mt-0.5">Horario: Lun-Vie 8AM-6PM</p>
                     </div>
@@ -187,8 +183,8 @@ const Footer: React.FC = () => {
                 }}
                 className="flex items-center space-x-4 p-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 group hover:bg-white/15 transition-all flex-1"
               >
-                <div className="w-14 h-14 rounded-xl flex items-center justify-center bg-gradient-to-r from-amaxoft-blue-light to-amaxoft-blue shadow-lg group-hover:shadow-xl transition-shadow flex-shrink-0">
-                  <Phone size={20} />
+                <div className="w-14 h-14 rounded-xl flex items-center justify-center amaxoft-gradient-primary shadow-lg group-hover:shadow-xl transition-shadow flex-shrink-0">
+                  <Phone size={20} className="text-white drop-shadow-sm" />
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-center">
                   <p className="text-white text-sm font-semibold mb-1.5">Contacto Comercial</p>
@@ -240,6 +236,28 @@ const Footer: React.FC = () => {
                   </a>
                 </div>
               </motion.div>
+
+              {/* Información de Dirección y Horarios */}
+              <motion.div
+                whileHover={{
+                  scale: 1.02,
+                  x: 5,
+                }}
+                className="flex items-start space-x-4 p-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 group hover:bg-white/15 transition-all flex-1"
+              >
+                <div className="w-14 h-14 rounded-xl flex items-center justify-center bg-gradient-to-r from-amaxoft-blue-light to-amaxoft-blue shadow-lg group-hover:shadow-xl transition-shadow flex-shrink-0">
+                  <MapPin size={20} />
+                </div>
+                <div className="flex-1 min-w-0 flex flex-col justify-center">
+                  <p className="text-white text-sm font-semibold mb-2">Ubicación</p>
+                  <p className="text-white text-sm font-semibold mb-1">
+                    Av. San Martin, Bocagrande
+                  </p>
+                  <p className="text-white text-sm font-semibold mb-1">Carrera. 2 # 91 - 24</p>
+                  <p className="text-white/95 text-sm mb-2">Cartagena, Colombia</p>
+                  <p className="text-white/90 text-xs font-medium">Horario: Lun-Vie 8AM-6PM</p>
+                </div>
+              </motion.div>
             </div>
           </motion.div>
         </div>
@@ -263,7 +281,7 @@ const Footer: React.FC = () => {
           <div className="flex flex-col lg:flex-row justify-between items-center space-y-4 lg:space-y-0 gap-4">
             <div className="text-center lg:text-left">
               <p className="text-white text-base font-semibold">
-                © 2024 AMAXOFT IT Solutions. Todos los derechos reservados.
+                © 2025-2026 AMAXOFT IT Solutions. Todos los derechos reservados.
               </p>
               <p className="text-white/90 text-sm mt-1">
                 Desarrollado con ❤️ para impulsar tu éxito empresarial
