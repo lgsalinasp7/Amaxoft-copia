@@ -90,6 +90,3 @@ Si tienes problemas con la implementación:
 
 **Versión**: 1.0.0  
 **Basado en**: AMAXOFT Admin v0.1.0
-
-
-

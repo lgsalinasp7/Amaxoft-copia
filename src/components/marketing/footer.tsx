@@ -2,22 +2,19 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import {
-  Phone,
-  Mail,
-  MapPin,
-  Instagram,
-  Youtube,
-  Linkedin,
-} from "lucide-react";
+import { Phone, Mail, MapPin, Instagram, Youtube, Linkedin } from "lucide-react";
 import Image from "next/image";
 
 const Footer: React.FC = () => {
-
   return (
-    <footer id="contacto" className="relative text-white overflow-hidden" style={{
-      background: 'radial-gradient(ellipse at top left, rgba(255,255,255,0.2) 0%, rgba(54,152,208,0.3) 15%, rgba(22,96,153,0.95) 40%, #166099 70%, #0d4a6b 100%)'
-    }}>
+    <footer
+      id="contacto"
+      className="relative text-white overflow-hidden"
+      style={{
+        background:
+          "radial-gradient(ellipse at top left, rgba(255,255,255,0.2) 0%, rgba(54,152,208,0.3) 15%, rgba(22,96,153,0.95) 40%, #166099 70%, #0d4a6b 100%)",
+      }}
+    >
       {/* Floating Elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div
@@ -115,8 +112,12 @@ const Footer: React.FC = () => {
                         <MapPin size={24} className="mx-auto mb-1 text-white" />
                       </motion.div>
                       <p className="font-bold mb-0.5 text-xs">Mapa Interactivo</p>
-                      <p className="text-xs font-semibold mb-0.5 text-white">Av. San Martin, Bocagrande</p>
-                      <p className="text-xs font-semibold mb-0.5 text-white">Carrera. 2 # 91 - 24</p>
+                      <p className="text-xs font-semibold mb-0.5 text-white">
+                        Av. San Martin, Bocagrande
+                      </p>
+                      <p className="text-xs font-semibold mb-0.5 text-white">
+                        Carrera. 2 # 91 - 24
+                      </p>
                       <p className="text-xs text-white/95">Cartagena, Colombia</p>
                       <p className="text-xs text-white/90 mt-0.5">Horario: Lun-Vie 8AM-6PM</p>
                     </div>
@@ -220,7 +221,9 @@ const Footer: React.FC = () => {
                   <Phone size={20} />
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-center">
-                  <p className="text-white text-sm font-semibold mb-1.5">Contacto CEO Administrativo</p>
+                  <p className="text-white text-sm font-semibold mb-1.5">
+                    Contacto CEO Administrativo
+                  </p>
                   <a
                     href="tel:+573001234569"
                     className="text-white text-lg font-bold hover:text-amaxoft-blue-light transition-colors block"
