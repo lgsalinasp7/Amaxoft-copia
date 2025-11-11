@@ -777,9 +777,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                           key={service.id || index}
                           className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50"
                         >
-                          <div className="px-4 py-3 text-slate-600 text-sm pl-6">
-                            {conceptText}
-                          </div>
+                          <div className="px-4 py-3 text-slate-600 text-sm pl-6">{conceptText}</div>
                           <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
                             {formatCOP(serviceTotal)}
                           </div>
