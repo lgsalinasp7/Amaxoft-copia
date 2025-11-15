@@ -331,6 +331,11 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                       ? capacitacionImages[service.id]
                       : null;
 
+              // Debug: Verificar que la imagen se obtiene correctamente
+              if (serviceImage && process.env.NODE_ENV === "development") {
+                console.log(`[ServiceModal] ${service.name} (${service.id}): ${serviceImage}`);
+              }
+
               return (
                 <div
                   key={service.id}
@@ -370,14 +375,18 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
 
                     {/* Imagen del servicio (soporte, profesionales y capacitación) */}
                     {serviceImage && (
-                      <div className="flex-shrink-0 mt-0.5">
-                        <div className="relative w-16 h-16 rounded-lg overflow-hidden shadow-md">
+                      <div className="flex-shrink-0">
+                        <div className="relative w-12 h-12 rounded-lg overflow-hidden shadow-md bg-slate-100">
                           <Image
                             src={serviceImage}
                             alt={service.name}
                             fill
                             className="object-cover"
-                            sizes="64px"
+                            sizes="48px"
+                            unoptimized={false}
+                            onError={(e) => {
+                              console.error("Error loading image:", serviceImage, e);
+                            }}
                           />
                         </div>
                       </div>

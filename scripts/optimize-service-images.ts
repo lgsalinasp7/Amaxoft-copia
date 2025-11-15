@@ -73,13 +73,9 @@ async function optimizeImage(
   sourcePath: string,
   baseName: string,
   size: keyof typeof sizes,
-  format: typeof formats[number]
+  format: (typeof formats)[number]
 ): Promise<void> {
-  const outputPath = join(
-    "public",
-    "optimized",
-    `${baseName}_${size}.${format.ext}`
-  );
+  const outputPath = join("public", "optimized", `${baseName}_${size}.${format.ext}`);
 
   try {
     const width = sizes[size];
@@ -147,4 +143,3 @@ main().catch((error) => {
   console.error("❌ Error fatal:", error);
   process.exit(1);
 });
-

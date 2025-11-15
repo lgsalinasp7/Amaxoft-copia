@@ -322,12 +322,12 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
                         duration: 0.6,
                         delay: index * 0.2,
                       }}
-                    whileHover={{
-                      scale: 1.02,
-                      y: -5,
-                    }}
-                    className="bg-white rounded-2xl shadow-lg hover:shadow-xl border-[3px] border-slate-300 hover:border-amaxoft-blue/80 transition-all duration-300 group flex flex-col h-full p-6"
-                  >
+                      whileHover={{
+                        scale: 1.02,
+                        y: -5,
+                      }}
+                      className="bg-white rounded-2xl shadow-lg hover:shadow-xl border-[3px] border-slate-300 hover:border-amaxoft-blue/80 transition-all duration-300 group flex flex-col h-full p-6"
+                    >
                       {serviceImage && (
                         <div className="flex justify-center mb-4 flex-shrink-0">
                           <div className="relative w-40 h-40 rounded-xl overflow-hidden shadow-lg group-hover:scale-105 transition-transform duration-300">
