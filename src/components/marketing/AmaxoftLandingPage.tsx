@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { Headphones, Users, MessageCircle, GraduationCap, Laptop } from "lucide-react";
 import Header from "./Header";
 import AdvertisementCarousel from "./AdvertisementCarousel";
 import ProductsSection from "./ProductsSection";
@@ -286,95 +285,79 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
               <div className="grid lg:grid-cols-3 gap-6 mb-8">
                 {[
                   {
-                    icon: (
-                      <div className="relative">
-                        <Headphones className="w-8 h-8" />
-                        <div className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">
-                          24
-                        </div>
-                      </div>
-                    ),
                     title: "Servicios / Soporte",
                     description: "Consultas de soporte y asistencia continua para tu sistema",
-                    color: "#166099",
-                    bgGradient: "from-blue-500/10 to-blue-600/5",
                   },
                   {
-                    icon: (
-                      <div className="relative">
-                        <Users className="w-6 h-6" />
-                        <MessageCircle className="w-4 h-4 absolute -top-1 -right-1" />
-                      </div>
-                    ),
                     title: "Servicios / Profesionales",
                     description: "Asesoría empresarial, contable, jurídica, tributaria y marketing",
-                    color: "#cc131c",
-                    bgGradient: "from-red-500/10 to-red-600/5",
                   },
                   {
-                    icon: (
-                      <div className="relative">
-                        <GraduationCap className="w-6 h-6" />
-                        <Laptop className="w-4 h-4 absolute -bottom-1 -right-1" />
-                      </div>
-                    ),
                     title: "Capacitaciones",
                     description:
                       "Capacitación certificada en sistemas AMAXOFT y entrenamiento en Metodologías Gerenciales de Proyectos TI(PMP, AGIL_SCRUM, Canva y Project de Microsoft).",
-                    color: "#3698d0",
-                    bgGradient: "from-cyan-500/10 to-cyan-600/5",
                   },
-                ].map((service, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{
-                      opacity: 0,
-                      y: 30,
-                    }}
-                    whileInView={{
-                      opacity: 1,
-                      y: 0,
-                    }}
-                    transition={{
-                      duration: 0.6,
-                      delay: index * 0.2,
-                    }}
-                    whileHover={{
-                      scale: 1.05,
-                      y: -10,
-                    }}
-                    className="bg-white rounded-2xl shadow-lg hover:shadow-2xl border border-slate-200 p-6 transition-all duration-300 group flex flex-col h-full"
-                  >
-                    <div
-                      className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 mx-auto flex-shrink-0"
-                      style={{
-                        backgroundColor: `${service.color}10`,
-                      }}
-                    >
-                      <div
-                        style={{
-                          color: service.color,
-                        }}
-                      >
-                        {service.icon}
-                      </div>
-                    </div>
-                    <h3 className="text-xl font-bold text-slate-800 mb-3 text-center flex-shrink-0">
-                      {service.title}
-                    </h3>
-                    <p className="text-slate-600 leading-relaxed text-sm flex-grow mb-4 min-h-[60px]">
-                      {service.description}
-                    </p>
+                ].map((service, index) => {
+                  // Mapear imágenes según el servicio
+                  const serviceImages: { [key: string]: string } = {
+                    "Servicios / Soporte": "/optimized/soportes1_md.webp",
+                    "Servicios / Profesionales": "/optimized/profesionales1_md.webp",
+                    Capacitaciones: "/optimized/entrenamiento1_md.webp",
+                  };
 
-                    {/* Botón de call-to-action */}
-                    <button
-                      onClick={() => handleServiceClick(service.title)}
-                      className="mt-auto px-4 py-2 bg-amaxoft-blue text-white rounded-lg font-semibold hover:bg-amaxoft-blue-dark transition-colors w-full flex-shrink-0"
-                    >
-                      Ver Servicios
-                    </button>
-                  </motion.div>
-                ))}
+                  const serviceImage = serviceImages[service.title];
+
+                  return (
+                    <motion.div
+                      key={index}
+                      initial={{
+                        opacity: 0,
+                        y: 30,
+                      }}
+                      whileInView={{
+                        opacity: 1,
+                        y: 0,
+                      }}
+                      transition={{
+                        duration: 0.6,
+                        delay: index * 0.2,
+                      }}
+                    whileHover={{
+                      scale: 1.02,
+                      y: -5,
+                    }}
+                    className="bg-white rounded-2xl shadow-lg hover:shadow-xl border-[3px] border-slate-300 hover:border-amaxoft-blue/80 transition-all duration-300 group flex flex-col h-full p-6"
+                  >
+                      {serviceImage && (
+                        <div className="flex justify-center mb-4 flex-shrink-0">
+                          <div className="relative w-40 h-40 rounded-xl overflow-hidden shadow-lg group-hover:scale-105 transition-transform duration-300">
+                            <Image
+                              src={serviceImage}
+                              alt={service.title}
+                              fill
+                              className="object-cover"
+                              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                            />
+                          </div>
+                        </div>
+                      )}
+                      <h3 className="text-xl font-bold text-slate-800 mb-3 text-center flex-shrink-0">
+                        {service.title}
+                      </h3>
+                      <p className="text-slate-600 leading-relaxed text-sm flex-grow mb-4 min-h-[60px]">
+                        {service.description}
+                      </p>
+
+                      {/* Botón de call-to-action */}
+                      <button
+                        onClick={() => handleServiceClick(service.title)}
+                        className="mt-auto px-4 py-2 bg-amaxoft-blue text-white rounded-lg font-semibold hover:bg-amaxoft-blue-dark transition-colors w-full flex-shrink-0"
+                      >
+                        Ver Servicios
+                      </button>
+                    </motion.div>
+                  );
+                })}
               </div>
             </div>
           </section>

@@ -36,6 +36,17 @@ const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
   selectedPlanColor = "#166099",
 }) => {
   const isSelected = selectedCount > 0;
+
+  // Mapeo de imágenes de la landing page para las categorías
+  const landingPageImages: { [key: string]: string } = {
+    soporte: "/optimized/soportes1_md.webp",
+    profesionales: "/optimized/profesionales1_md.webp",
+    capacitacion: "/optimized/entrenamiento1_md.webp",
+  };
+
+  // Usar la imagen de la landing page si existe, sino usar la imagen por defecto
+  const displayImage = landingPageImages[category.id] || category.image;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -84,7 +95,7 @@ const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
         {/* Imagen de la categoría - Tamaño fijo */}
         <div className="flex justify-center mb-4 flex-shrink-0">
           <div className="relative w-32 h-32 rounded-xl overflow-hidden shadow-lg group-hover:scale-110 transition-transform duration-300">
-            <Image src={category.image} alt={category.name} fill className="object-cover" />
+            <Image src={displayImage} alt={category.name} fill className="object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
           </div>
         </div>
@@ -282,6 +293,44 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
               const isSelected = localSelections.some((s) => s.id === service.id);
               const currentService = tempServices.find((s) => s.id === service.id) || service;
 
+              // Mapeo de imágenes para servicios de soporte (usando sm para imágenes pequeñas en modal)
+              const soporteImages: { [key: string]: string } = {
+                "soporte-001": "/optimized/soportes1_sm.webp", // Consulta de Soporte
+                "soporte-002": "/optimized/soportes2_sm.webp", // Soporte Continuo
+                "soporte-003": "/optimized/soportes3_sm.webp", // Montaje Tipo 1
+                "soporte-004": "/optimized/soportes4_sm.webp", // Montaje Tipo 2
+                "soporte-005": "/optimized/soportes2_sm.webp", // Montaje Tipo 3
+              };
+
+              // Mapeo de imágenes para servicios profesionales (usando sm para imágenes pequeñas en modal)
+              const profesionalesImages: { [key: string]: string } = {
+                "prof-001": "/optimized/profesionales1_sm.webp", // Asesoría Empresarial para Diagnóstico
+                "prof-002": "/optimized/profesionales4_sm.webp", // Asesoría Contable/Tributaria/Jurídica
+                "prof-003": "/optimized/profesionales2_sm.webp", // Análisis, Configuración y Estructuración de Proyectos
+                "prof-004": "/optimized/profesionales3_sm.webp", // Servicios Profesionales de Marketing - Medios y Estrategias
+                "prof-005": "/optimized/profesionales4_sm.webp", // Servicios Técnicos
+              };
+
+              // Mapeo de imágenes para servicios de capacitación (usando sm para imágenes pequeñas en modal)
+              const capacitacionImages: { [key: string]: string } = {
+                "cap-001": "/optimized/entrenamiento1_sm.webp", // Sistema Contable AMAXOFT
+                "cap-002": "/optimized/entrenamiento2_sm.webp", // Sistemas POS AMAXOFT
+                "cap-003": "/optimized/entrenamiento1_sm.webp", // Sistema ADM AMAXOFT
+                "cap-004": "/optimized/entrenamiento2_sm.webp", // Análisis Contable - Financiero Gerencial
+                "cap-005": "/optimized/entrenamiento3_sm.webp", // PMP - Gerencia, Dirección y Administración de Proyectos
+                "cap-006": "/optimized/entrenamiento4_sm.webp", // PMP ÁGIL - Product Owner, Scrum, Developed Team
+              };
+
+              // Obtener la imagen según la categoría
+              const serviceImage =
+                category.id === "soporte"
+                  ? soporteImages[service.id]
+                  : category.id === "profesionales"
+                    ? profesionalesImages[service.id]
+                    : category.id === "capacitacion"
+                      ? capacitacionImages[service.id]
+                      : null;
+
               return (
                 <div
                   key={service.id}
@@ -318,6 +367,21 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                     >
                       {isSelected && <Check className="w-2.5 h-2.5 text-white" />}
                     </button>
+
+                    {/* Imagen del servicio (soporte, profesionales y capacitación) */}
+                    {serviceImage && (
+                      <div className="flex-shrink-0 mt-0.5">
+                        <div className="relative w-16 h-16 rounded-lg overflow-hidden shadow-md">
+                          <Image
+                            src={serviceImage}
+                            alt={service.name}
+                            fill
+                            className="object-cover"
+                            sizes="64px"
+                          />
+                        </div>
+                      </div>
+                    )}
 
                     {/* Contenido */}
                     <div className="flex-1 min-w-0">

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { CheckCircle, Calendar, Package, Wrench } from "lucide-react";
 import { MembershipPlan, Product, ServiceItem } from "@/types/membership";
 import OptimizedImage from "@/components/ui/OptimizedImage";
+import Image from "next/image";
 import WarningCard from "@/components/ui/WarningCard";
 // RegistrationForm integrado directamente
 import { useQuotationStore } from "@/stores/quotation-store";
@@ -648,20 +649,71 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                       }
                     };
 
+                    // Mapeo de imágenes para servicios de soporte (usando sm para imágenes pequeñas en lista)
+                    const soporteImages: { [key: string]: string } = {
+                      "soporte-001": "/optimized/soportes1_sm.webp", // Consulta de Soporte
+                      "soporte-002": "/optimized/soportes2_sm.webp", // Soporte Continuo
+                      "soporte-003": "/optimized/soportes3_sm.webp", // Montaje Tipo 1
+                      "soporte-004": "/optimized/soportes4_sm.webp", // Montaje Tipo 2
+                      "soporte-005": "/optimized/soportes2_sm.webp", // Montaje Tipo 3
+                    };
+
+                    // Mapeo de imágenes para servicios profesionales (usando sm para imágenes pequeñas en lista)
+                    const profesionalesImages: { [key: string]: string } = {
+                      "prof-001": "/optimized/profesionales1_sm.webp", // Asesoría Empresarial para Diagnóstico
+                      "prof-002": "/optimized/profesionales4_sm.webp", // Asesoría Contable/Tributaria/Jurídica
+                      "prof-003": "/optimized/profesionales2_sm.webp", // Análisis, Configuración y Estructuración de Proyectos
+                      "prof-004": "/optimized/profesionales3_sm.webp", // Servicios Profesionales de Marketing - Medios y Estrategias
+                      "prof-005": "/optimized/profesionales4_sm.webp", // Servicios Técnicos
+                    };
+
+                    // Mapeo de imágenes para servicios de capacitación (usando sm para imágenes pequeñas en lista)
+                    const capacitacionImages: { [key: string]: string } = {
+                      "cap-001": "/optimized/entrenamiento1_sm.webp", // Sistema Contable AMAXOFT
+                      "cap-002": "/optimized/entrenamiento2_sm.webp", // Sistemas POS AMAXOFT
+                      "cap-003": "/optimized/entrenamiento1_sm.webp", // Sistema ADM AMAXOFT
+                      "cap-004": "/optimized/entrenamiento2_sm.webp", // Análisis Contable - Financiero Gerencial
+                      "cap-005": "/optimized/entrenamiento3_sm.webp", // PMP - Gerencia, Dirección y Administración de Proyectos
+                      "cap-006": "/optimized/entrenamiento4_sm.webp", // PMP ÁGIL - Product Owner, Scrum, Developed Team
+                    };
+
+                    // Obtener la imagen según el ID del servicio
+                    const serviceImage =
+                      soporteImages[service.id || ""] ||
+                      profesionalesImages[service.id || ""] ||
+                      capacitacionImages[service.id || ""] ||
+                      null;
+
                     return (
                       <div
                         key={service.id || index}
-                        className="flex justify-between items-center p-2 bg-slate-50 rounded-lg"
+                        className="flex justify-between items-center p-2 bg-slate-50 rounded-lg gap-3"
                       >
-                        <div className="flex-1">
-                          <span className="font-medium text-slate-800 text-sm">{service.name}</span>
-                          {service.quantity && service.quantity > 1 && (
-                            <span className="text-xs text-slate-500 ml-2">
-                              (Cantidad: {service.quantity})
-                            </span>
+                        <div className="flex items-center gap-3 flex-1">
+                          {/* Imagen del servicio (soporte, profesionales y capacitación) */}
+                          {serviceImage && (
+                            <div className="flex-shrink-0">
+                              <div className="relative w-12 h-12 rounded-lg overflow-hidden shadow-md">
+                                <Image
+                                  src={serviceImage}
+                                  alt={service.name}
+                                  fill
+                                  className="object-cover"
+                                  sizes="48px"
+                                />
+                              </div>
+                            </div>
                           )}
+                          <div className="flex-1 min-w-0">
+                            <span className="font-medium text-slate-800 text-sm">{service.name}</span>
+                            {service.quantity && service.quantity > 1 && (
+                              <span className="text-xs text-slate-500 ml-2">
+                                (Cantidad: {service.quantity})
+                              </span>
+                            )}
+                          </div>
                         </div>
-                        <div className="text-right">
+                        <div className="text-right flex-shrink-0">
                           <span
                             className="font-semibold text-sm"
                             style={{ color: selectedMembership?.color || "#166099" }}
