@@ -3,8 +3,8 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Eye, EyeOff, Mail, Lock, User, Building, Phone } from "lucide-react";
-import { useAuth } from "@/hooks/useAuth";
-import { UserType } from "@/types/auth";
+import { useAuthStore } from "@/stores/auth-store";
+import { RegisterCredentials, UserType } from "@/types/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,9 +18,10 @@ interface AuthModalProps {
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess }) => {
-  const { signIn, signUp, loading, error, clearError } = useAuth();
+  const { login, register, isLoading } = useAuthStore();
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState<string>("");
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -31,12 +32,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    if (error) clearError();
+    if (error) setError("");
   };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const result = await signIn(formData.email, formData.password);
+    setError("");
+    const result = await login({ email: formData.email, password: formData.password });
 
     if (result.success) {
       // Obtener datos del usuario autenticado
@@ -47,12 +49,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
         company: formData.company || "",
       });
       onClose();
+    } else {
+      setError(result.error || "Error al iniciar sesión");
     }
   };
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    const result = await signUp({
+    setError("");
+    const credentials: RegisterCredentials = {
       email: formData.email,
       password: formData.password,
       confirmPassword: formData.password,
@@ -65,7 +70,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
       fullName: formData.name,
       acceptDataPolicy: true, // Usuario acepta al registrarse
       acceptTerms: true, // Usuario acepta al registrarse
-    });
+    };
+
+    const result = await register(credentials);
 
     if (result.success) {
       onSuccess({
@@ -75,6 +82,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
         company: formData.company,
       });
       onClose();
+    } else {
+      setError(result.error || "Error al registrarse");
     }
   };
 
@@ -86,7 +95,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
       phone: "",
       company: "",
     });
-    clearError();
+    setError("");
   };
 
   const handleClose = () => {
@@ -190,9 +199,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
                     <Button
                       type="submit"
                       className="w-full bg-blue-600 hover:bg-blue-700"
-                      disabled={loading}
+                      disabled={isLoading}
                     >
-                      {loading ? "Iniciando sesión..." : "Iniciar Sesión"}
+                      {isLoading ? "Iniciando sesión..." : "Iniciar Sesión"}
                     </Button>
                   </form>
                 </TabsContent>
@@ -303,9 +312,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
                     <Button
                       type="submit"
                       className="w-full bg-blue-600 hover:bg-blue-700"
-                      disabled={loading}
+                      disabled={isLoading}
                     >
-                      {loading ? "Registrando..." : "Registrarse"}
+                      {isLoading ? "Registrando..." : "Registrarse"}
                     </Button>
                   </form>
                 </TabsContent>

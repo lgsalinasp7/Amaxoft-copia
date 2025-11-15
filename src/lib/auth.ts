@@ -1,4 +1,3 @@
-import { PrismaClient, UserRole as PrismaUserRole } from "@prisma/client";
 import {
   AuthUser,
   LoginCredentials,
@@ -9,14 +8,47 @@ import {
 import { MockAuthService } from "./auth-mock";
 import { httpService } from "./http";
 import { logger } from "./logger";
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-
-const prisma = new PrismaClient();
+import { transformUserToAuthUser } from "./user-transformers";
 
 // En el cliente, siempre usar los endpoints reales (no mock)
 // El mock solo se usa en tests o cuando explícitamente se configura
 const isDatabaseConfigured = typeof window !== "undefined" ? true : !!process.env.DATABASE_URL;
+
+/**
+ * Helper para manejar errores de autenticación de forma consistente
+ */
+function handleAuthError(error: any, context: string): null {
+  // Si es un 401, es normal (usuario no autenticado) - no es un error
+  if (error?.statusCode === 401 || error?.errorCode === "UNAUTHORIZED") {
+    return null; // Usuario no autenticado, retornar null silenciosamente
+  }
+
+  // Solo loguear errores reales (no 401) y solo si hay información útil
+  if (error && typeof error === "object") {
+    const errorMessage = error.error || error.message || "Error desconocido";
+    const errorCode = error.errorCode || error.code || "UNKNOWN_ERROR";
+    const statusCode = error.statusCode || error.status;
+
+    // Solo loguear si no es un error esperado o si hay información útil
+    if (statusCode && statusCode !== 401) {
+      logger.error(
+        {
+          message: errorMessage,
+          code: errorCode,
+          statusCode: statusCode,
+          details: error.details || {},
+        },
+        `Error in ${context}`
+      );
+    }
+  } else if (error instanceof Error) {
+    logger.error({ error: error.message }, `Error in ${context}`);
+  } else if (error) {
+    logger.error({ error: String(error) }, `Error in ${context}`);
+  }
+
+  return null;
+}
 
 export class AuthService {
   // Obtener usuario actual
@@ -32,52 +64,13 @@ export class AuthService {
         const response = await httpService.get("/api/auth/me", { requireAuth: true });
 
         if (response.success && response.data) {
-          const user = response.data;
-          return {
-            id: user.id,
-            email: user.email,
-            role: user.role as UserRole,
-            profile: undefined,
-            hasCompletedPurchase: user.hasCompletedPurchase || false,
-            purchaseDate: user.purchaseDate,
-            membershipId: user.membershipId,
-          };
+          // Transformar respuesta del API a AuthUser usando helper
+          return transformUserToAuthUser(response.data);
         }
       }
       return null;
     } catch (error: any) {
-      // Si es un 401, es normal (usuario no autenticado) - no es un error
-      if (error?.statusCode === 401 || error?.errorCode === "UNAUTHORIZED") {
-        return null; // Usuario no autenticado, retornar null silenciosamente
-      }
-
-      // Solo loguear errores reales (no 401) y solo si hay información útil
-      if (error && typeof error === "object") {
-        const errorMessage = error.error || error.message || "Error desconocido";
-        const errorCode = error.errorCode || error.code || "UNKNOWN_ERROR";
-        const statusCode = error.statusCode || error.status;
-
-        // Solo loguear si no es un error esperado o si hay información útil
-        if (statusCode && statusCode !== 401) {
-          logger.error(
-            {
-              message: errorMessage,
-              code: errorCode,
-              statusCode: statusCode,
-              details: error.details || {},
-            },
-            "Error getting current user"
-          );
-        }
-      } else if (error instanceof Error) {
-        // Si es un Error estándar, loguear el mensaje
-        logger.error({ error: error.message }, "Error getting current user");
-      } else if (error) {
-        // Si es otro tipo de error, intentar convertirlo a string
-        logger.error({ error: String(error) }, "Error getting current user");
-      }
-
-      return null;
+      return handleAuthError(error, "getCurrentUser");
     }
   }
 
@@ -102,15 +95,7 @@ export class AuthService {
       // El token se guarda automáticamente en cookie HttpOnly por el servidor
       // No necesitamos guardar nada en localStorage
 
-      const authUser: AuthUser = {
-        id: data.data.user.id,
-        email: data.data.user.email,
-        role: data.data.user.role as UserRole,
-        profile: undefined,
-        hasCompletedPurchase: data.data.user.hasCompletedPurchase || false,
-        purchaseDate: data.data.user.purchaseDate,
-        membershipId: data.data.user.membershipId,
-      };
+      const authUser = transformUserToAuthUser(data.data.user);
 
       return {
         user: authUser,
@@ -165,15 +150,7 @@ export class AuthService {
       // El token se guarda automáticamente en cookie HttpOnly por el servidor
       // No necesitamos guardar nada en localStorage
 
-      const authUser: AuthUser = {
-        id: data.data.user.id,
-        email: data.data.user.email,
-        role: data.data.user.role as UserRole,
-        profile: undefined,
-        hasCompletedPurchase: data.data.user.hasCompletedPurchase || false,
-        purchaseDate: data.data.user.purchaseDate,
-        membershipId: data.data.user.membershipId,
-      };
+      const authUser = transformUserToAuthUser(data.data.user);
 
       if (process.env.NODE_ENV === "development") {
         logger.info(
@@ -213,13 +190,9 @@ export class AuthService {
         try {
           await httpService.post("/api/auth/logout", {}, { requireAuth: true });
         } catch (error) {
-          // Si falla, continuar con la limpieza local
+          // Si falla, log para debugging pero no falla el logout
           console.warn("Error al llamar endpoint de logout:", error);
         }
-
-        // Limpiar cualquier dato local que pueda quedar
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("user");
       }
 
       return {};
@@ -229,51 +202,32 @@ export class AuthService {
   }
 
   // Verificar si el usuario está autenticado
+  // Implementación: verifica si hay un usuario actual
   static async isAuthenticated(): Promise<boolean> {
     if (!isDatabaseConfigured) {
       return MockAuthService.isAuthenticated();
     }
 
     try {
-      // En una implementación real, verificarías el token JWT
-      return false;
+      const user = await this.getCurrentUser();
+      return user !== null;
     } catch (error) {
       return false;
     }
   }
 
   // Obtener sesión actual
+  // Implementación: retorna el usuario actual como sesión
   static async getSession() {
     if (!isDatabaseConfigured) {
       return MockAuthService.getSession();
     }
 
     try {
-      // En una implementación real, verificarías el token JWT
-      return null;
+      const user = await this.getCurrentUser();
+      return user ? { user } : null;
     } catch (error) {
       return null;
     }
-  }
-
-  // Generar ID personalizado
-  private static async generateCustomId(role: UserRole): Promise<string> {
-    const sequence = await prisma.userIdSequence.findUnique({
-      where: { rolePrefix: role },
-    });
-
-    if (!sequence) {
-      throw new Error(`Secuencia no encontrada para el rol: ${role}`);
-    }
-
-    const newNumber = sequence.lastNumber + 1;
-    const customId = `${role}-${newNumber.toString().padStart(6, "0")}`;
-
-    await prisma.userIdSequence.update({
-      where: { rolePrefix: role },
-      data: { lastNumber: newNumber },
-    });
-
-    return customId;
   }
 }

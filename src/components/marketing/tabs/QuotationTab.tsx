@@ -7,7 +7,6 @@ import OptimizedImage from "@/components/ui/OptimizedImage";
 import WarningCard from "@/components/ui/WarningCard";
 // RegistrationForm integrado directamente
 import { useQuotationStore } from "@/stores/quotation-store";
-import { useAuth } from "@/hooks/useAuth";
 import { useAuthStore } from "@/stores/auth-store";
 import {
   RegisterCredentials,
@@ -61,7 +60,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const { signUp, loading: isLoading } = useAuth();
+  const { register, isLoading } = useAuthStore();
 
   // Funciones del formulario
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -141,7 +140,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
       description: "Por favor espera un momento",
     });
 
-    const result = await signUp(credentials);
+    const result = await register(credentials);
 
     // Dismiss loading toast
     toast.dismiss(loadingToast);

@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { handleApiError } from "@/lib/error-handler";
-import jwt from "jsonwebtoken";
+import { verifyConfirmationToken } from "@/lib/jwt-utils";
+import { createEmailConfirmedAuditLog } from "@/lib/audit-helpers";
 
 /**
  * @swagger
@@ -51,14 +52,9 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Verificar y decodificar el token
-    const jwtSecret =
-      process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET || "fallback-secret-key";
-    let decoded: any;
-
-    try {
-      decoded = jwt.verify(token, jwtSecret);
-    } catch (jwtError) {
+    // Verificar y decodificar el token usando helper
+    const decoded = verifyConfirmationToken(token);
+    if (!decoded) {
       return NextResponse.json(
         { success: false, error: "Token inválido o expirado" },
         { status: 400 }
@@ -110,23 +106,8 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    // Crear audit log
-    await prisma.auditLog.create({
-      data: {
-        userId: user.id,
-        action: "EMAIL_CONFIRMED",
-        entityType: "User",
-        entityId: user.id,
-        newValue: {
-          isActive: true,
-          emailVerified: true,
-          emailVerifiedAt: new Date(),
-        },
-        ipAddress: request.headers.get("x-forwarded-for") || "127.0.0.1",
-        userAgent: request.headers.get("user-agent") || "API",
-        timestamp: new Date(),
-      },
-    });
+    // Crear audit log usando helper
+    await createEmailConfirmedAuditLog(user.id, request);
 
     logger.info({ userId: user.id, email: user.email }, "Account confirmed via email");
 

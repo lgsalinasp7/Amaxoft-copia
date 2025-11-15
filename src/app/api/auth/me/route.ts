@@ -3,6 +3,8 @@ import { withAuth } from "@/middleware/auth";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
 import { handleApiError } from "@/lib/error-handler";
 import { prisma } from "@/lib/prisma";
+import { ALLOWED_AUTH_ROLES } from "@/lib/constants/roles";
+import { USER_BASIC_SELECT, createUserResponse } from "@/lib/user-transformers";
 
 /**
  * @swagger
@@ -84,21 +86,9 @@ export async function GET(request: NextRequest) {
       return rateLimitResult.response!;
     }
 
-    // Autenticación
+    // Autenticación usando constantes de roles
     const authResult = await withAuth(request, {
-      requiredRoles: [
-        "USST",
-        "USPR",
-        "USPL",
-        "ASIN",
-        "ASEX",
-        "ADM1",
-        "ADM2",
-        "CEO1",
-        "CEO2",
-        "CEO3",
-        "CEOM",
-      ],
+      requiredRoles: ALLOWED_AUTH_ROLES,
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -106,24 +96,10 @@ export async function GET(request: NextRequest) {
 
     const authUser = authResult.context!.user;
 
-    // Obtener datos completos del usuario desde la base de datos
+    // Obtener datos completos del usuario desde la base de datos usando selector
     const dbUser = await prisma.user.findUnique({
       where: { id: authUser.id },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        role: true,
-        customId: true,
-        currentMembershipId: true,
-        companyName: true,
-        profilePhoto: true,
-        hasCompletedPurchase: true,
-        purchaseDate: true,
-        membershipId: true,
-        isActive: true,
-        createdAt: true,
-      },
+      select: USER_BASIC_SELECT,
     });
 
     if (!dbUser) {
@@ -132,21 +108,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: {
-        id: dbUser.id,
-        email: dbUser.email,
-        name: dbUser.name,
-        role: dbUser.role,
-        customId: dbUser.customId,
-        currentMembershipId: dbUser.currentMembershipId,
-        companyName: dbUser.companyName,
-        profilePhoto: dbUser.profilePhoto,
-        hasCompletedPurchase: dbUser.hasCompletedPurchase || false,
-        purchaseDate: dbUser.purchaseDate,
-        membershipId: dbUser.membershipId,
-        isActive: dbUser.isActive,
-        createdAt: dbUser.createdAt,
-      },
+      data: createUserResponse(dbUser),
     });
   } catch (error) {
     return handleApiError(error);

@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
-import Image from "next/image";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import { Product } from "@/types/membership";
 import { useProducts } from "@/hooks/useProducts";
 import { useQuotationStore } from "@/stores/quotation-store";
@@ -215,13 +215,23 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                       {/* Imagen del producto */}
                       <div className="flex justify-center mb-3">
                         <div className="relative w-24 h-24 rounded-lg overflow-hidden shadow-lg group-hover:scale-110 transition-transform duration-300">
-                          <Image
-                            src={product.image}
-                            alt={product.name}
-                            fill
-                            className="object-cover"
-                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                          />
+                          {product.image ? (
+                            <OptimizedImage
+                              src={product.image}
+                              alt={product.name}
+                              fill
+                              className="object-cover"
+                              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                              priority={index < 3}
+                              quality={90}
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-gradient-to-br from-slate-200 to-slate-300 flex items-center justify-center">
+                              <span className="text-slate-500 text-xs text-center px-2">
+                                Sin imagen
+                              </span>
+                            </div>
+                          )}
                           {/* Overlay sutil para mejor contraste */}
                           <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
                         </div>

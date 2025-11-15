@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
@@ -38,9 +38,18 @@ const OptimizedImage: React.FC<OptimizedImageProps> = ({
   style,
   ...props
 }) => {
+  const [hasError, setHasError] = useState(false);
+  const [imageSrc, setImageSrc] = useState(src);
+
   // Generar blur placeholder si no se proporciona
   const defaultBlurDataURL =
     "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=";
+
+  // Resetear error cuando cambia el src
+  React.useEffect(() => {
+    setHasError(false);
+    setImageSrc(src);
+  }, [src]);
 
   const imageProps = fill
     ? {
@@ -55,15 +64,34 @@ const OptimizedImage: React.FC<OptimizedImageProps> = ({
         style: { objectPosition, ...style },
       };
 
+  // Si hay error o no hay src, mostrar placeholder
+  if (hasError || !imageSrc) {
+    return (
+      <div
+        {...(fill ? {} : { width, height })}
+        className={cn(
+          "bg-gradient-to-br from-slate-200 to-slate-300 flex items-center justify-center",
+          className
+        )}
+        style={fill ? { ...style, position: "absolute", inset: 0 } : style}
+      >
+        <span className="text-slate-500 text-xs text-center px-2">Sin imagen</span>
+      </div>
+    );
+  }
+
   return (
     <Image
-      src={src}
+      src={imageSrc}
       alt={alt}
       priority={priority}
       quality={quality}
       sizes={sizes}
       placeholder={placeholder}
       blurDataURL={blurDataURL || defaultBlurDataURL}
+      onError={() => {
+        setHasError(true);
+      }}
       {...imageProps}
       {...props}
     />

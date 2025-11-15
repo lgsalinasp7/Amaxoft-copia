@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getToken } from "next-auth/jwt";
 import { UserRole, AuthMiddlewareOptions, hasPermission } from "@/types/auth-extended";
 import jwt from "jsonwebtoken";
 
+// Interfaz para el contexto de autenticación
 export interface AuthContext {
   user: {
     id: string;
@@ -35,18 +35,6 @@ async function verifyJWTToken(request: NextRequest): Promise<any | null> {
   }
 }
 
-export interface AuthContext {
-  user: {
-    id: string;
-    email: string;
-    role: UserRole;
-    customId: string;
-    currentMembershipId?: string;
-    companyName?: string;
-  };
-  permissions: string[];
-}
-
 export class AuthMiddleware {
   private static instance: AuthMiddleware;
 
@@ -59,42 +47,22 @@ export class AuthMiddleware {
 
   async authenticate(request: NextRequest): Promise<AuthContext | null> {
     try {
-      // Primero intentar con JWT real
+      // Verificar JWT token
       const jwtToken = await verifyJWTToken(request);
-      if (jwtToken) {
-        return {
-          user: {
-            id: jwtToken.userId,
-            email: jwtToken.email,
-            role: jwtToken.role as UserRole,
-            customId: jwtToken.customId,
-            currentMembershipId: jwtToken.currentMembershipId,
-            companyName: jwtToken.companyName,
-          },
-          permissions: this.getUserPermissions(jwtToken.role as UserRole),
-        };
-      }
-
-      // Fallback a NextAuth si no hay JWT
-      const token = await getToken({
-        req: request,
-        secret: process.env.NEXTAUTH_SECRET,
-      });
-
-      if (!token || !token.sub) {
+      if (!jwtToken) {
         return null;
       }
 
       return {
         user: {
-          id: token.sub,
-          email: token.email as string,
-          role: token.role as UserRole,
-          customId: token.customId as string,
-          currentMembershipId: token.currentMembershipId as string,
-          companyName: token.companyName as string,
+          id: jwtToken.userId,
+          email: jwtToken.email,
+          role: jwtToken.role as UserRole,
+          customId: jwtToken.customId,
+          currentMembershipId: jwtToken.currentMembershipId,
+          companyName: jwtToken.companyName,
         },
-        permissions: this.getUserPermissions(token.role as UserRole),
+        permissions: this.getUserPermissions(jwtToken.role as UserRole),
       };
     } catch (error) {
       console.error("Error en autenticación:", error);

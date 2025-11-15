@@ -9,7 +9,6 @@ import {
   QuotationPricing,
 } from "@/types/membership";
 import { calculateQuotationPricing } from "@/constants/membership";
-import { useAuth } from "@/hooks/useAuth";
 import { hybridStorageService } from "@/services/hybridStorageService";
 
 import { ServiceItem } from "@/types/membership";

@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 // Configurar Nextra con el tema de documentación
+// TEMPORALMENTE DESHABILITADO: Nextra tiene un problema con Next.js 15.5.0
+// El error es: <Html> should not be imported outside of pages/_document
+// TODO: Actualizar Nextra cuando haya una versión compatible con Next.js 15.5.0
+/*
 const withNextra = require("nextra")({
   theme: "nextra-theme-docs",
   themeConfig: "./theme.config.tsx",
@@ -10,6 +14,7 @@ const withNextra = require("nextra")({
   },
   staticImage: true,
 });
+*/
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -75,5 +80,6 @@ const nextConfig: NextConfig = {
   },
 };
 
-// Exportar configuración con Nextra
-export default withNextra(nextConfig);
+// Exportar configuración (sin Nextra temporalmente)
+export default nextConfig;
+// export default withNextra(nextConfig); // Habilitar cuando Nextra sea compatible con Next.js 15.5.0

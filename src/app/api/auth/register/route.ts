@@ -7,8 +7,12 @@ import { EmailService } from "@/services/emailService";
 import { logger } from "@/lib/logger";
 import { handleApiError } from "@/lib/error-handler";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import { UserType, DocumentType, TaxRegime, CompanyTaxRegime, UserRole } from "@prisma/client";
+import { generateAuthToken, generateConfirmationToken } from "@/lib/jwt-utils";
+import { setAuthCookie, getCookieExpirationDate } from "@/lib/auth-cookies";
+import { createRegisterAuditLog } from "@/lib/audit-helpers";
+import { validateUserRegistrationResponse } from "@/lib/user-validation";
+import { createUserResponse, createTokenPayload } from "@/lib/user-transformers";
 
 // Schema de validación para registro
 const registerSchema = z
@@ -188,28 +192,10 @@ export async function POST(request: NextRequest) {
     const data = validationResult.data;
     requestLogger.debug({ email: data.email, userType: data.userType }, "Data validated");
 
-    // Validar campos específicos según tipo de usuario
-    if (data.userType === UserType.NATURAL) {
-      if (!data.fullName || !data.documentNumber) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: "Para persona natural se requiere nombre completo y número de documento",
-          },
-          { status: 400 }
-        );
-      }
-    } else if (data.userType === UserType.JURIDICA) {
-      if (!data.companyName || !data.nit || !data.legalRepresentativeName) {
-        return NextResponse.json(
-          {
-            success: false,
-            error:
-              "Para persona jurídica se requiere razón social, NIT y datos del representante legal",
-          },
-          { status: 400 }
-        );
-      }
+    // Validar campos específicos según tipo de usuario usando helper
+    const validationResponse = validateUserRegistrationResponse(data);
+    if (validationResponse) {
+      return validationResponse;
     }
 
     // Verificar si el email ya existe
@@ -258,48 +244,24 @@ export async function POST(request: NextRequest) {
     });
     requestLogger.info({ userId: newUser.id, customId: newUser.customId }, "User created");
 
-    // Generar token JWT
-    const jwtSecret =
-      process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET || "fallback-secret-key";
-    const tokenPayload = {
-      userId: newUser.id,
-      email: newUser.email,
-      role: newUser.role,
-      customId: newUser.customId,
-      iat: Math.floor(Date.now() / 1000),
-    };
-
-    const token = jwt.sign(tokenPayload, jwtSecret, {
-      algorithm: "HS256",
-      expiresIn: "30d",
-    });
+    // Generar token JWT usando helper
+    const tokenPayload = createTokenPayload(newUser);
+    const token = generateAuthToken(tokenPayload);
     requestLogger.debug({ userId: newUser.id }, "Token generated");
 
-    // Registrar en audit log
-    const ipAddress = request.headers.get("x-forwarded-for") || "127.0.0.1";
-    await prisma.auditLog.create({
-      data: {
-        userId: newUser.id,
-        action: "REGISTER",
-        entityType: "User",
-        entityId: newUser.id,
-        newValue: {
-          email: newUser.email,
-          role: newUser.role,
-          customId: newUser.customId,
-        },
-        ipAddress,
-        userAgent: request.headers.get("user-agent") || "API",
-        timestamp: new Date(),
-      },
-    });
+    // Registrar en audit log usando helper
+    await createRegisterAuditLog(
+      newUser.id,
+      newUser.email,
+      newUser.role,
+      newUser.customId,
+      request
+    );
     requestLogger.debug({ userId: newUser.id }, "Audit log created");
 
     // Enviar email de confirmación
     try {
-      const confirmationToken = jwt.sign({ userId: newUser.id, email: newUser.email }, jwtSecret, {
-        expiresIn: "24h",
-      });
+      const confirmationToken = generateConfirmationToken(newUser.id, newUser.email);
 
       await EmailService.sendAccountConfirmation(
         {
@@ -323,37 +285,27 @@ export async function POST(request: NextRequest) {
       // No fallar el registro si el email falla
     }
 
-    // Configurar cookie HttpOnly con el token JWT
-    const cookieExpires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 días
-    const isProduction = process.env.NODE_ENV === "production";
-    const cookieOptions = [
-      `accessToken=${token}`,
-      `Path=/`,
-      `Max-Age=${30 * 24 * 60 * 60}`, // 30 días en segundos
-      `HttpOnly`, // No accesible desde JavaScript
-      `SameSite=Strict`, // Protección CSRF
-      isProduction ? `Secure` : "", // Solo HTTPS en producción
-    ]
-      .filter(Boolean)
-      .join("; ");
-
     // Crear respuesta con cookie HttpOnly
+    const cookieExpires = getCookieExpirationDate();
     const response = NextResponse.json(
       {
         success: true,
         data: {
-          user: {
+          user: createUserResponse({
             id: newUser.id,
             email: newUser.email,
             name: newUser.name,
             role: newUser.role,
             customId: newUser.customId,
+            currentMembershipId: newUser.currentMembershipId,
             companyName: newUser.companyName,
             profilePhoto: newUser.profilePhoto,
-            hasCompletedPurchase: newUser.hasCompletedPurchase || false,
+            hasCompletedPurchase: newUser.hasCompletedPurchase,
             purchaseDate: newUser.purchaseDate,
             membershipId: newUser.membershipId,
-          },
+            isActive: newUser.isActive,
+            createdAt: newUser.createdAt,
+          }),
           // No enviar token en el body por seguridad (solo en cookie HttpOnly)
           expires: cookieExpires.toISOString(),
         },
@@ -362,10 +314,11 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
 
-    // Establecer cookie HttpOnly
-    response.headers.set("Set-Cookie", cookieOptions);
+    // Establecer cookie HttpOnly usando helper
+    setAuthCookie(response, token);
     response.headers.set("x-request-id", requestId);
 
+    const ipAddress = request.headers.get("x-forwarded-for") || "127.0.0.1";
     requestLogger.info(
       {
         userId: newUser.id,

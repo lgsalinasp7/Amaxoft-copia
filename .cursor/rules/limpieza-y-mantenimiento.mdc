@@ -1,0 +1,188 @@
+---
+alwaysApply: true
+description: Reglas para mantener el proyecto limpio y evitar archivos temporales innecesarios
+---
+
+# 🧹 Reglas de Limpieza y Mantenimiento del Proyecto
+
+## 🎯 PRINCIPIO FUNDAMENTAL
+
+**NO crear archivos temporales, de debug, o de documentación innecesarios que ensucien el proyecto.**
+
+---
+
+## ❌ PROHIBIDO CREAR
+
+### **1. Archivos de Documentación Temporales**
+- ❌ **NO crear** archivos `.md` en la raíz del proyecto para análisis temporales
+- ❌ **NO crear** archivos `.md` para planificación que luego queden olvidados
+- ❌ **NO crear** múltiples archivos `.md` para la misma funcionalidad
+- ✅ **SÍ crear** documentación solo cuando sea **permanente y esencial** para el proyecto
+
+### **2. Scripts Temporales**
+- ❌ **NO crear** scripts de debug (`debug-*.js`, `test-*.mjs`) en la raíz
+- ❌ **NO crear** scripts de setup temporales que solo se usan una vez
+- ❌ **NO crear** scripts de migración que ya completaron su tarea
+- ❌ **NO crear** scripts de testing manual que no se ejecutan regularmente
+- ✅ **SÍ crear** scripts solo si son **reutilizables y esenciales** para el proyecto
+
+### **3. Archivos de Configuración Duplicados**
+- ❌ **NO crear** backups de configuración (`.backup`, `.old`, `.bak`)
+- ❌ **NO crear** múltiples templates de `.env` (solo mantener `env.example`)
+- ❌ **NO crear** configuraciones Jest duplicadas (solo mantener las esenciales)
+- ✅ **SÍ usar** control de versiones (Git) para historial de cambios
+
+### **4. Carpetas Temporales**
+- ❌ **NO crear** carpetas `temp/`, `tmp/`, `backup-*/` en el proyecto
+- ❌ **NO crear** carpetas de exportación temporal que no se usan
+- ❌ **NO crear** carpetas vacías o con un solo archivo temporal
+- ✅ **SÍ usar** `.gitignore` para archivos temporales si son necesarios
+
+---
+
+## ✅ REGLAS DE CREACIÓN
+
+### **Antes de Crear Cualquier Archivo:**
+
+1. **¿Es realmente necesario?**
+   - ¿Se usará más de una vez?
+   - ¿Es parte del código de producción?
+   - ¿Es documentación permanente?
+
+2. **¿Dónde debe ir?**
+   - Scripts reutilizables → `scripts/`
+   - Documentación permanente → `pages/docs/` o `.cursor/rules/`
+   - Configuración → Raíz del proyecto (solo si es esencial)
+
+3. **¿Cuándo se eliminará?**
+   - Si es temporal → **Eliminar inmediatamente después de usar**
+   - Si es de análisis → **Eliminar después de completar la tarea**
+   - Si es de migración → **Eliminar después de migrar**
+
+---
+
+## 🧹 LIMPIEZA AUTOMÁTICA
+
+### **Después de Completar una Tarea:**
+
+1. **Revisar archivos creados:**
+   ```bash
+   # Verificar archivos nuevos
+   git status
+   ```
+
+2. **Eliminar archivos temporales:**
+   - Scripts de debug → Eliminar
+   - Archivos `.md` de análisis → Eliminar
+   - Scripts de migración completados → Eliminar
+   - Archivos de configuración duplicados → Eliminar
+
+3. **Mantener solo lo esencial:**
+   - Scripts reutilizables en `scripts/`
+   - Documentación permanente en `pages/docs/`
+   - Configuración esencial en la raíz
+
+---
+
+## 📋 CHECKLIST DE LIMPIEZA
+
+Antes de hacer commit o push, verificar:
+
+- [ ] ¿Hay archivos `debug-*.js` en la raíz? → Eliminar
+- [ ] ¿Hay archivos `test-*.mjs` o `test-*.js` en la raíz? → Eliminar
+- [ ] ¿Hay archivos `.md` temporales de análisis? → Eliminar
+- [ ] ¿Hay scripts de migración ya completados? → Eliminar
+- [ ] ¿Hay archivos `.backup` o `.old`? → Eliminar
+- [ ] ¿Hay carpetas `temp/` o `backup-*/`? → Eliminar
+- [ ] ¿Hay configuraciones duplicadas? → Eliminar duplicados
+
+---
+
+## 🎯 ARCHIVOS PERMITIDOS
+
+### **En la Raíz del Proyecto:**
+- ✅ `package.json` - Configuración de dependencias
+- ✅ `tsconfig.json` - Configuración TypeScript
+- ✅ `next.config.ts` - Configuración Next.js
+- ✅ `eslint.config.mjs` - Configuración ESLint
+- ✅ `postcss.config.mjs` - Configuración PostCSS
+- ✅ `jest.config.js` - Configuración Jest (solo una)
+- ✅ `jest.setup.js` - Setup Jest (solo uno)
+- ✅ `env.example` - Template de variables de entorno (solo uno)
+- ✅ `README.md` - Documentación principal del proyecto (si es necesario)
+
+### **En `scripts/`:**
+- ✅ Scripts reutilizables para testing (`test-database.js`, `test-endpoints.js`, `test-flows.js`)
+- ✅ Scripts de utilidad (`activate-dashboard-users.ts`, `release-prod.ps1`)
+- ❌ NO scripts temporales de debug, migración, o setup
+
+### **En `pages/docs/`:**
+- ✅ Documentación permanente del proyecto
+- ✅ Guías de uso y referencia
+- ❌ NO análisis temporales o planificaciones
+
+---
+
+## 🔄 FLUJO DE TRABAJO RECOMENDADO
+
+### **Para Análisis o Planificación:**
+1. Usar archivos temporales **solo si es absolutamente necesario**
+2. **Eliminar inmediatamente** después de completar la tarea
+3. Si necesitas documentar algo permanente → Usar `pages/docs/` o `.cursor/rules/`
+
+### **Para Scripts:**
+1. Crear en `scripts/` solo si es **reutilizable**
+2. Si es temporal → **Eliminar después de usar**
+3. Si es de migración → **Eliminar después de migrar**
+
+### **Para Documentación:**
+1. Crear `.md` solo si es **permanente y esencial**
+2. Usar `pages/docs/` para documentación del proyecto
+3. Usar `.cursor/rules/` para reglas de desarrollo
+4. **NO crear** archivos `.md` temporales de análisis
+
+---
+
+## ⚠️ EXCEPCIONES
+
+### **Se pueden crear temporalmente si:**
+- Son necesarios para debugging crítico (eliminar después)
+- Son parte de una migración compleja (eliminar después de migrar)
+- Son necesarios para análisis de performance (eliminar después)
+
+### **Pero SIEMPRE:**
+- ✅ Documentar en el código o comentarios por qué existe
+- ✅ Eliminar después de completar la tarea
+- ✅ No dejar archivos "por si acaso"
+
+---
+
+## 📝 EJEMPLOS
+
+### ❌ MAL:
+```bash
+# Crear archivo temporal de análisis
+echo "Análisis de autenticación" > ANALISIS_AUTH.md
+# ... trabajar ...
+# Olvidar eliminar → Archivo queda en el proyecto
+```
+
+### ✅ BIEN:
+```bash
+# Usar documentación permanente
+# Crear en pages/docs/02-autenticacion/vision-general.mdx
+# O usar .cursor/rules/ para reglas
+# Eliminar archivos temporales después de usar
+```
+
+---
+
+## 🎯 OBJETIVO FINAL
+
+**Mantener el proyecto limpio, organizado y fácil de mantener.**
+
+- ✅ Solo archivos esenciales
+- ✅ Sin archivos temporales olvidados
+- ✅ Sin scripts de una sola vez
+- ✅ Sin documentación duplicada o temporal
+- ✅ Proyecto profesional y mantenible

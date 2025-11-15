@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { useAuth } from "@/hooks/useAuth";
 import { useAuthStore } from "@/stores/auth-store";
 import { LoginCredentials } from "@/types/auth";
 import { Button } from "@/components/ui/button";
@@ -17,8 +16,7 @@ import { toast } from "sonner";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { signIn, loading: isLoading } = useAuth();
-  const { checkAuth } = useAuthStore();
+  const { login, isLoading, checkAuth } = useAuthStore();
 
   const [formData, setFormData] = useState<LoginCredentials>({
     email: "",
@@ -43,7 +41,7 @@ export default function LoginPage() {
       description: "Verificando tus credenciales",
     });
 
-    const result = await signIn(formData.email, formData.password);
+    const result = await login(formData);
 
     // Dismiss loading toast
     toast.dismiss(loadingToast);
@@ -52,10 +50,11 @@ export default function LoginPage() {
       // Actualizar el store de autenticación para que el Header detecte la sesión
       await checkAuth();
 
-      // Toast de éxito
-      const hasCompletedPurchase =
-        "hasCompletedPurchase" in result ? result.hasCompletedPurchase : false;
+      // Obtener usuario del store para verificar estado de compra
+      const { user } = useAuthStore.getState();
+      const hasCompletedPurchase = user?.hasCompletedPurchase || false;
 
+      // Toast de éxito
       toast.success("¡Bienvenido de nuevo!", {
         description: hasCompletedPurchase
           ? "Ingresando al dashboard..."

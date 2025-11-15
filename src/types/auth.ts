@@ -41,12 +41,9 @@ export interface Profile {
   updatedAt: Date;
 }
 
-export enum UserRole {
-  USER = "USER",
-  ADVISOR = "ADVISOR",
-  ADMIN = "ADMIN",
-  SUPERADMIN = "SUPERADMIN",
-}
+// UserRole importado desde Prisma para mantener consistencia
+// Los roles reales del sistema son: USST, USPR, USPL, ASIN, ASEX, ADM1, ADM2, CEO1, CEO2, CEO3, CEOM
+export type { UserRole } from "@prisma/client";
 
 export enum UserType {
   NATURAL = "NATURAL",

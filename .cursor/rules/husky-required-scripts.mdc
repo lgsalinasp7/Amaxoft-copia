@@ -1,0 +1,192 @@
+---
+alwaysApply: true
+description: Scripts requeridos en package.json para que funcionen los hooks de Husky
+---
+
+# 🔧 Scripts Requeridos para Husky
+
+## ⚠️ IMPORTANTE
+
+**Estos scripts SON NECESARIOS y NO deben eliminarse del `package.json` porque son usados por los hooks de Husky.**
+
+---
+
+## 📋 SCRIPTS REQUERIDOS POR HUSKY
+
+### **1. Scripts para Pre-Commit Hook (`.husky/pre-commit`)**
+
+Los siguientes scripts son ejecutados automáticamente antes de cada `git commit`:
+
+#### **`lint`** ✅ REQUERIDO
+```json
+"lint": "eslint"
+```
+- **Uso:** Ejecutado con `--fix` para corregir errores automáticamente
+- **Hook:** `.husky/pre-commit` línea 5
+- **Acción:** `npm run lint -- --fix`
+- **NO eliminar** - Esencial para validación de código
+
+#### **`format:check`** ✅ REQUERIDO
+```json
+"format:check": "prettier --check ."
+```
+- **Uso:** Verifica formato de código sin modificarlo
+- **Hook:** `.husky/pre-commit` línea 8
+- **Acción:** `npm run format:check`
+- **NO eliminar** - Esencial para verificar formato
+
+#### **`format`** ✅ REQUERIDO (mencionado en mensajes de ayuda)
+```json
+"format": "prettier --write ."
+```
+- **Uso:** Formatea código automáticamente
+- **Hook:** Mencionado en mensaje de ayuda cuando `format:check` falla
+- **NO eliminar** - Necesario para formatear código
+
+---
+
+### **2. Scripts para Pre-Push Hook (`.husky/pre-push`)**
+
+El siguiente script es ejecutado automáticamente antes de cada `git push`:
+
+#### **`validate:prepush`** ✅ REQUERIDO
+```json
+"validate:prepush": "npm run lint && npm run type-check && npm run build"
+```
+- **Uso:** Validación completa antes de push
+- **Hook:** `.husky/pre-push` línea 3
+- **Acción:** `npm run validate:prepush`
+- **NO eliminar** - Esencial para validación pre-push
+
+Este script ejecuta internamente:
+- `npm run lint` - Validación ESLint
+- `npm run type-check` - Verificación TypeScript
+- `npm run build` - Build de producción
+
+#### **`type-check`** ✅ REQUERIDO (usado por validate:prepush)
+```json
+"type-check": "tsc --noEmit"
+```
+- **Uso:** Verifica tipos TypeScript sin compilar
+- **Hook:** Usado por `validate:prepush`
+- **NO eliminar** - Esencial para verificación de tipos
+
+#### **`build`** ✅ REQUERIDO (usado por validate:prepush)
+```json
+"build": "next build"
+```
+- **Uso:** Build de producción
+- **Hook:** Usado por `validate:prepush`
+- **NO eliminar** - Esencial para verificar que el proyecto compila
+
+---
+
+### **3. Script para Inicialización de Husky**
+
+#### **`prepare`** ✅ REQUERIDO
+```json
+"prepare": "husky"
+```
+- **Uso:** Inicializa Husky después de `npm install`
+- **Hook:** Se ejecuta automáticamente después de instalar dependencias
+- **NO eliminar** - Esencial para que Husky funcione
+
+---
+
+## 📊 RESUMEN DE SCRIPTS REQUERIDOS
+
+### **Scripts Críticos (NO eliminar nunca):**
+1. ✅ `lint` - Usado por pre-commit
+2. ✅ `format` - Usado por pre-commit (mensajes de ayuda)
+3. ✅ `format:check` - Usado por pre-commit
+4. ✅ `type-check` - Usado por validate:prepush
+5. ✅ `build` - Usado por validate:prepush
+6. ✅ `validate:prepush` - Usado por pre-push
+7. ✅ `prepare` - Inicializa Husky
+
+### **Scripts Opcionales (pueden eliminarse si no se usan):**
+- `test` - Tests con Jest (opcional)
+- `test:watch` - Tests en modo watch (opcional)
+- `test:coverage` - Coverage de tests (opcional)
+- `test:db` - Tests de base de datos (opcional)
+- `test:endpoints` - Tests de endpoints (opcional)
+- `test:flows` - Tests de flujos (opcional)
+- `test:all` - Todos los tests (opcional)
+
+---
+
+## ⚠️ REGLAS IMPORTANTES
+
+### **NO eliminar scripts que:**
+- ✅ Son usados por `.husky/pre-commit`
+- ✅ Son usados por `.husky/pre-push`
+- ✅ Son usados por `validate:prepush`
+- ✅ Son necesarios para inicialización (`prepare`)
+
+### **SÍ se pueden eliminar scripts que:**
+- ❌ No son referenciados por ningún hook
+- ❌ Son temporales o de una sola vez
+- ❌ Ya completaron su propósito (migraciones, fixes temporales)
+
+---
+
+## 🔍 VERIFICACIÓN
+
+Antes de eliminar cualquier script del `package.json`:
+
+1. **Verificar si es usado por Husky:**
+   ```bash
+   # Buscar en hooks de Husky
+   grep -r "npm run <script-name>" .husky/
+   ```
+
+2. **Verificar si es usado por otro script:**
+   ```bash
+   # Buscar en package.json
+   grep "<script-name>" package.json
+   ```
+
+3. **Si es usado → NO eliminar**
+4. **Si NO es usado → Puede eliminarse**
+
+---
+
+## 📝 EJEMPLO DE package.json MÍNIMO CON HUSKY
+
+```json
+{
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "type-check": "tsc --noEmit",
+    "validate:prepush": "npm run lint && npm run type-check && npm run build",
+    "prepare": "husky"
+  }
+}
+```
+
+**Estos 8 scripts son el mínimo necesario para que Husky funcione correctamente.**
+
+---
+
+## ✅ CHECKLIST ANTES DE ELIMINAR SCRIPTS
+
+Antes de eliminar cualquier script, verificar:
+
+- [ ] ¿Es usado por `.husky/pre-commit`? → **NO eliminar**
+- [ ] ¿Es usado por `.husky/pre-push`? → **NO eliminar**
+- [ ] ¿Es usado por `validate:prepush`? → **NO eliminar**
+- [ ] ¿Es `prepare`? → **NO eliminar** (necesario para Husky)
+- [ ] ¿Es usado por otro script? → **NO eliminar**
+- [ ] ¿Es temporal/debug? → **SÍ eliminar** (después de usar)
+- [ ] ¿Es de migración completada? → **SÍ eliminar**
+
+---
+
+## 🎯 OBJETIVO
+
+**Mantener solo los scripts esenciales para Husky y el proyecto, eliminando scripts temporales pero preservando los críticos.**

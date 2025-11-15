@@ -1,18 +1,13 @@
 // Mock de autenticación para pruebas sin Supabase
-import {
-  AuthUser,
-  LoginCredentials,
-  RegisterCredentials,
-  AuthResponse,
-  UserRole,
-} from "@/types/auth";
+import { AuthUser, LoginCredentials, RegisterCredentials, AuthResponse } from "@/types/auth";
+import { UserRole } from "@prisma/client";
 
 // Usuarios de prueba en memoria
 const mockUsers: AuthUser[] = [
   {
     id: "1",
     email: "visitante@amaxoft.com",
-    role: UserRole.USER,
+    role: UserRole.USST, // Usuario Estándar
     profile: {
       id: "1",
       userId: "1",
@@ -33,7 +28,7 @@ const mockUsers: AuthUser[] = [
   {
     id: "2",
     email: "usuario@amaxoft.com",
-    role: UserRole.USER,
+    role: UserRole.USPR, // Usuario Premium
     profile: {
       id: "2",
       userId: "2",
@@ -54,7 +49,7 @@ const mockUsers: AuthUser[] = [
   {
     id: "3",
     email: "asesor@amaxoft.com",
-    role: UserRole.ADVISOR,
+    role: UserRole.ASIN, // Asesor Interno
     profile: {
       id: "3",
       userId: "3",
@@ -75,7 +70,7 @@ const mockUsers: AuthUser[] = [
   {
     id: "4",
     email: "admin@amaxoft.com",
-    role: UserRole.ADMIN,
+    role: UserRole.ADM1, // Administrador Nivel 1
     profile: {
       id: "4",
       userId: "4",

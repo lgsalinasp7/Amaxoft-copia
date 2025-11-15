@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { withAuth } from "@/middleware/auth";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
 import { handleApiError } from "@/lib/error-handler";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { removeAuthCookie } from "@/lib/auth-cookies";
 
 /**
  * @swagger
@@ -50,26 +47,13 @@ export async function POST(request: NextRequest) {
       return rateLimitResult.response!;
     }
 
-    // Limpiar cookie HttpOnly
-    const isProduction = process.env.NODE_ENV === "production";
-    const cookieOptions = [
-      `accessToken=`,
-      `Path=/`,
-      `Max-Age=0`, // Expirar inmediatamente
-      `HttpOnly`,
-      `SameSite=Strict`,
-      isProduction ? `Secure` : "",
-    ]
-      .filter(Boolean)
-      .join("; ");
-
     const response = NextResponse.json({
       success: true,
       message: "Sesión cerrada exitosamente",
     });
 
-    // Establecer cookie vacía para limpiarla
-    response.headers.set("Set-Cookie", cookieOptions);
+    // Limpiar cookie HttpOnly usando helper
+    removeAuthCookie(response);
 
     return response;
   } catch (error) {

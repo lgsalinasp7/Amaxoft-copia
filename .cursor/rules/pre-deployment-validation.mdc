@@ -20,7 +20,9 @@ Esta regla se aplica SIEMPRE. Antes de realizar cualquier `git push` o deploymen
 ## Flujo recomendado
 1) Desarrollo → `npm run dev`
 2) Pre-commit → `npm run lint` y `npm run build`
-3) Pre-push → `npm run build` (debe pasar) → `git push`
+3) Pre-push → 
+   - Verificar y eliminar archivos temporales (ver regla de limpieza)
+   - `npm run build` (debe pasar) → `git push`
 
 ## Referencia ampliada
 Consulta la guía completa: [GUIA_VALIDACION_PRE_DEPLOYMENT.md](mdc:GUIA_VALIDACION_PRE_DEPLOYMENT.md)

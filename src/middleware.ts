@@ -139,21 +139,17 @@ export async function middleware(request: NextRequest) {
   try {
     requestLogger.debug({ tokenLength: token.length }, "Verifying JWT token");
 
-    // Decodificar JWT sin verificar firma (compatible con Edge Runtime)
+    // Decodificar JWT usando jwt-utils (sin verificar firma para Edge Runtime)
+    // La verificación completa con firma se hace en los API routes con verifyAuthToken
     const parts = token.split(".");
     if (parts.length !== 3) {
       throw new Error("Token JWT inválido: formato incorrecto");
     }
 
-    // Decodificar header y payload
-    const header = JSON.parse(atob(parts[0]));
+    // Decodificar payload
     const payload = JSON.parse(atob(parts[1]));
 
     // Verificaciones de seguridad básicas
-    if (header.alg !== "HS256") {
-      throw new Error("Token JWT inválido: algoritmo incorrecto");
-    }
-
     if (!payload.userId || !payload.email || !payload.role) {
       throw new Error("Token JWT inválido: payload incompleto");
     }

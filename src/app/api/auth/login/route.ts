@@ -2,11 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
 import { prisma } from "@/lib/prisma";
-import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { handleApiError } from "@/lib/error-handler";
 import { createError, ErrorCode } from "@/lib/errors";
 import { logger } from "@/lib/logger";
+import { generateAuthToken } from "@/lib/jwt-utils";
+import { setAuthCookie, getCookieExpirationDate } from "@/lib/auth-cookies";
+import { createLoginAuditLog } from "@/lib/audit-helpers";
+import { createUserResponse, createTokenPayload } from "@/lib/user-transformers";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -151,64 +154,21 @@ export async function POST(request: NextRequest) {
 
     requestLogger.debug({ userId: user.id }, "Password validated");
 
-    // Generar token JWT real
-    const jwtSecret =
-      process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET || "fallback-secret-key";
-    const tokenPayload = {
-      userId: user.id,
-      email: user.email,
-      role: user.role,
-      customId: user.customId,
-      currentMembershipId: user.currentMembershipId,
-      companyName: user.companyName,
-      hasCompletedPurchase: user.hasCompletedPurchase || false,
-      purchaseDate: user.purchaseDate,
-      membershipId: user.membershipId,
-      iat: Math.floor(Date.now() / 1000),
-    };
-
-    const token = jwt.sign(tokenPayload, jwtSecret, {
-      algorithm: "HS256",
-      expiresIn: "30d",
-    });
+    // Generar token JWT usando helper
+    const tokenPayload = createTokenPayload(user);
+    const token = generateAuthToken(tokenPayload);
     requestLogger.debug({ userId: user.id }, "Token generated");
 
-    // Registrar login en auditoría
-    const ipAddress = request.headers.get("x-forwarded-for") || "127.0.0.1";
-    await prisma.auditLog.create({
-      data: {
-        userId: user.id,
-        action: "LOGIN",
-        entityType: "User",
-        entityId: user.id,
-        newValue: { email: user.email, role: user.role },
-        ipAddress,
-        userAgent: request.headers.get("user-agent") || "API",
-        timestamp: new Date(),
-      },
-    });
+    // Registrar login en auditoría usando helper
+    await createLoginAuditLog(user.id, user.email, user.role, request);
     requestLogger.debug({ userId: user.id }, "Audit log created");
 
-    // Configurar cookie HttpOnly con el token JWT
-    const cookieExpires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 días
-    const isProduction = process.env.NODE_ENV === "production";
-    const cookieOptions = [
-      `accessToken=${token}`,
-      `Path=/`,
-      `Max-Age=${30 * 24 * 60 * 60}`, // 30 días en segundos
-      `HttpOnly`, // No accesible desde JavaScript
-      `SameSite=Strict`, // Protección CSRF
-      isProduction ? `Secure` : "", // Solo HTTPS en producción
-    ]
-      .filter(Boolean)
-      .join("; ");
-
     // Crear respuesta con cookie HttpOnly
-
+    const cookieExpires = getCookieExpirationDate();
     const response = NextResponse.json({
       success: true,
       data: {
-        user: {
+        user: createUserResponse({
           id: user.id,
           email: user.email,
           name: user.name,
@@ -217,19 +177,22 @@ export async function POST(request: NextRequest) {
           currentMembershipId: user.currentMembershipId,
           companyName: user.companyName,
           profilePhoto: user.profilePhoto,
-          hasCompletedPurchase: user.hasCompletedPurchase || false,
+          hasCompletedPurchase: user.hasCompletedPurchase,
           purchaseDate: user.purchaseDate,
           membershipId: user.membershipId,
-        },
+          isActive: user.isActive,
+          createdAt: user.createdAt,
+        }),
         // No enviar token en el body por seguridad (solo en cookie HttpOnly)
         expires: cookieExpires.toISOString(),
       },
     });
 
-    // Establecer cookie HttpOnly
-    response.headers.set("Set-Cookie", cookieOptions);
+    // Establecer cookie HttpOnly usando helper
+    setAuthCookie(response, token);
     response.headers.set("x-request-id", requestId);
 
+    const ipAddress = request.headers.get("x-forwarded-for") || "127.0.0.1";
     requestLogger.info(
       {
         userId: user.id,
