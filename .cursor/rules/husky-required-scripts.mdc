@@ -26,22 +26,23 @@ Los siguientes scripts son ejecutados automáticamente antes de cada `git commit
 - **Acción:** `npm run lint -- --fix`
 - **NO eliminar** - Esencial para validación de código
 
-#### **`format:check`** ✅ REQUERIDO
-```json
-"format:check": "prettier --check ."
-```
-- **Uso:** Verifica formato de código sin modificarlo
-- **Hook:** `.husky/pre-commit` línea 8
-- **Acción:** `npm run format:check`
-- **NO eliminar** - Esencial para verificar formato
-
-#### **`format`** ✅ REQUERIDO (mencionado en mensajes de ayuda)
+#### **`format`** ✅ REQUERIDO
 ```json
 "format": "prettier --write ."
 ```
 - **Uso:** Formatea código automáticamente
-- **Hook:** Mencionado en mensaje de ayuda cuando `format:check` falla
-- **NO eliminar** - Necesario para formatear código
+- **Hook:** `.husky/pre-commit` línea 9
+- **Acción:** `npm run format`
+- **NO eliminar** - Esencial para formatear código automáticamente antes del commit
+
+#### **`format:check`** ✅ REQUERIDO
+```json
+"format:check": "prettier --check ."
+```
+- **Uso:** Verifica formato de código sin modificarlo (después del formateo automático)
+- **Hook:** `.husky/pre-commit` línea 12
+- **Acción:** `npm run format:check`
+- **NO eliminar** - Esencial para verificar que el formato sea correcto
 
 ---
 
@@ -96,9 +97,9 @@ Este script ejecuta internamente:
 ## 📊 RESUMEN DE SCRIPTS REQUERIDOS
 
 ### **Scripts Críticos (NO eliminar nunca):**
-1. ✅ `lint` - Usado por pre-commit
-2. ✅ `format` - Usado por pre-commit (mensajes de ayuda)
-3. ✅ `format:check` - Usado por pre-commit
+1. ✅ `lint` - Usado por pre-commit (con --fix)
+2. ✅ `format` - Usado por pre-commit (formateo automático)
+3. ✅ `format:check` - Usado por pre-commit (verificación después del formateo)
 4. ✅ `type-check` - Usado por validate:prepush
 5. ✅ `build` - Usado por validate:prepush
 6. ✅ `validate:prepush` - Usado por pre-push

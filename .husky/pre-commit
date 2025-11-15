@@ -4,12 +4,15 @@ echo "🔍 Ejecutando validaciones pre-commit..."
 # Ejecutar lint (con fix automático)
 npm run lint -- --fix
 
-# Verificar formato (warning solo, no bloquea)
+# Formatear archivos automáticamente
+echo "🎨 Formateando archivos..."
+npm run format
+
+# Verificar formato (debería pasar después del formateo automático)
 npm run format:check || {
   echo ""
-  echo "⚠️  Algunos archivos necesitan formato."
-  echo "💡 Ejecuta 'npm run format' para corregirlos automáticamente."
-  echo "💡 El commit continuará, pero considera formatear antes de push."
+  echo "⚠️  Algunos archivos aún necesitan formato."
+  echo "💡 El commit continuará, pero considera revisar manualmente."
   echo ""
 }
 
