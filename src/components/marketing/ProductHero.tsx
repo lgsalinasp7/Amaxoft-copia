@@ -52,7 +52,9 @@ export const ProductHero: React.FC<ProductHeroProps> = ({
   }
 
   return (
-    <div className={`relative w-full h-full rounded-xl overflow-hidden shadow-lg bg-gradient-to-br from-slate-50 to-slate-100 ${className}`}>
+    <div
+      className={`relative w-full h-full rounded-xl overflow-hidden shadow-lg bg-gradient-to-br from-slate-50 to-slate-100 ${className}`}
+    >
       {/* Contenedor principal de imágenes */}
       <div
         className="relative w-full h-full p-4"
