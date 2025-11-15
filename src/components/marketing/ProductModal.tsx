@@ -88,7 +88,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   className="space-y-4"
                 >
                   {/* Hero de Imágenes del Producto */}
-                  <div className="relative p-4 rounded-xl shadow-lg bg-gradient-to-br from-white to-gray-50 h-64">
+                  <div className="relative rounded-xl shadow-lg bg-gradient-to-br from-white to-gray-50 min-h-[320px] max-h-[480px] aspect-video">
                     {hasProductCarousel(selectedProduct.id) ? (
                       <ProductHero
                         images={getProductImages(selectedProduct.id).images}
@@ -97,7 +97,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                       />
                     ) : (
                       <div
-                        className={`relative w-full h-full rounded-xl overflow-hidden bg-gradient-to-br ${selectedProduct.bgColor} p-4 shadow-lg`}
+                        className={`relative w-full h-full rounded-xl overflow-hidden bg-gradient-to-br ${selectedProduct.bgColor} p-6 shadow-lg flex items-center justify-center`}
                       >
                         <div className="relative w-full h-full flex items-center justify-center">
                           <Image
@@ -105,7 +105,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                             alt={selectedProduct.name}
                             width={200}
                             height={200}
-                            className="object-contain drop-shadow-lg"
+                            className="object-contain drop-shadow-lg max-w-full max-h-full"
                             priority
                           />
                         </div>

@@ -52,34 +52,34 @@ export const ProductHero: React.FC<ProductHeroProps> = ({
   }
 
   return (
-    <div className={`relative w-full h-full rounded-xl overflow-hidden shadow-lg ${className}`}>
+    <div className={`relative w-full h-full rounded-xl overflow-hidden shadow-lg bg-gradient-to-br from-slate-50 to-slate-100 ${className}`}>
       {/* Contenedor principal de imágenes */}
       <div
-        className="relative w-full h-full"
+        className="relative w-full h-full p-4"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
         <AnimatePresence mode="wait">
           <motion.div
             key={currentIndex}
-            initial={{ opacity: 0, scale: 1.1 }}
+            initial={{ opacity: 0, scale: 1.05 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
+            exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.5, ease: "easeInOut" }}
-            className="relative w-full h-full"
+            className="relative w-full h-full flex items-center justify-center"
           >
             <Image
               src={images[currentIndex]}
               alt={`${productName} - Imagen ${currentIndex + 1}`}
               fill
-              className="object-cover"
+              className="object-contain"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 40vw"
               priority={currentIndex === 0}
               quality={90}
             />
 
             {/* Overlay sutil */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent pointer-events-none" />
           </motion.div>
         </AnimatePresence>
 

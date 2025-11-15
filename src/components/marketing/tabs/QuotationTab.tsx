@@ -619,7 +619,9 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                             </div>
                           )}
                           <div className="flex-1 min-w-0">
-                            <span className="font-medium text-slate-800 text-sm">{product.name}</span>
+                            <span className="font-medium text-slate-800 text-sm">
+                              {product.name}
+                            </span>
                           </div>
                         </div>
                         <div className="text-right flex-shrink-0">
@@ -814,26 +816,8 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                           key={product.id || index}
                           className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50"
                         >
-                          <div className="px-4 py-3 text-slate-600 text-sm pl-6 flex items-center gap-3">
-                            {/* Imagen del producto */}
-                            {product.image && (
-                              <div className="flex-shrink-0">
-                                <div className="relative w-12 h-12 rounded-lg overflow-hidden shadow-md bg-slate-100">
-                                  <Image
-                                    src={product.image}
-                                    alt={product.name}
-                                    fill
-                                    className="object-cover"
-                                    sizes="48px"
-                                    unoptimized={false}
-                                    onError={(e) => {
-                                      console.error("Error loading product image:", product.image, e);
-                                    }}
-                                  />
-                                </div>
-                              </div>
-                            )}
-                            <span>• Producto: {product.name} COP/mes</span>
+                          <div className="px-4 py-3 text-slate-600 text-sm pl-6">
+                            • Producto: {product.name} COP/mes
                           </div>
                           <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
                             {formatCOP(product.basePrice)}
