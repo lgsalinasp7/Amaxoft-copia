@@ -21,7 +21,15 @@ export const authOptions: NextAuthConfig = {
     }),
   ],
   callbacks: {
-    async signIn({ user, account, profile }: { user: User | any; account?: Account | null; profile?: NextAuthProfile }) {
+    async signIn({
+      user,
+      account,
+      profile,
+    }: {
+      user: User | any;
+      account?: Account | null;
+      profile?: NextAuthProfile;
+    }) {
       try {
         if (account?.provider === "google" && account?.id_token) {
           const googleId = account.providerAccountId;

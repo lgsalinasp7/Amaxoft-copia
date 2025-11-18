@@ -1,5 +1,11 @@
 // Mock de autenticación para pruebas sin Supabase
-import { AuthUser, LoginCredentials, RegisterCredentials, AuthResponse, UserType } from "@/types/auth";
+import {
+  AuthUser,
+  LoginCredentials,
+  RegisterCredentials,
+  AuthResponse,
+  UserType,
+} from "@/types/auth";
 import { UserRole } from "@prisma/client";
 
 // Usuarios de prueba en memoria

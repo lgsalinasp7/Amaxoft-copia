@@ -63,14 +63,10 @@ export function generateConfirmationToken(
 ): string {
   const secret = getJwtSecret();
 
-  return jwt.sign(
-    { userId, email },
-    secret,
-    {
-      algorithm: "HS256",
-      expiresIn,
-    } as jwt.SignOptions
-  );
+  return jwt.sign({ userId, email }, secret, {
+    algorithm: "HS256",
+    expiresIn,
+  } as jwt.SignOptions);
 }
 
 /**
