@@ -38,7 +38,7 @@ const advertisements: Advertisement[] = [
     title: "Contabilidad Empresarial",
     description:
       "Plataforma contable de clase empresarial con automatización completa, cumplimiento fiscal garantizado y reportes ejecutivos en tiempo real.",
-    image: "/optimized/publicidad2_lg.jpg",
+    image: "/publicidad2.jpg",
     icon: <TrendingUp size={24} />,
     color: "#cc131c",
     bgColor: "linear-gradient(135deg, #cc131c 0%, #a01824 100%)",

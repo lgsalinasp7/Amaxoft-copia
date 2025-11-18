@@ -24,6 +24,10 @@ model User {
   hasCompletedPurchase  Boolean             @default(false)
   purchaseDate          DateTime?
   membershipId          String?
+  // Autenticación Google OAuth (preparado para futuro)
+  googleId              String?             @unique
+  // Perfil completo para facturación DIAN
+  profileCompleted      Boolean             @default(false)
   // Campos de consentimiento legal (Ley 1581/2012)
   acceptedDataPolicy    Boolean             @default(false)
   acceptedTerms         Boolean             @default(false)
@@ -732,7 +736,7 @@ model DiscountCode {
 
 model Quotation {
   id                 String                   @id @default(cuid())
-  userId             String
+  userId             String?
   membershipId       String?
   contractPlanId    String?
   subtotal           Decimal                  @db.Decimal(10, 2)
@@ -754,6 +758,9 @@ model Quotation {
   authorizedBy       String?
   authorizedAt       DateTime?
   paidAt             DateTime?
+  // Campos para cotizaciones temporales (sin usuario)
+  temporaryEmail     String?
+  temporaryPhone     String?
   createdAt          DateTime                 @default(now())
   updatedAt          DateTime                 @updatedAt
   advisorQuotations  AdvisorQuotation[]
@@ -765,7 +772,7 @@ model Quotation {
   contractPlan       ContractPlan?            @relation(fields: [contractPlanId], references: [id])
   discountCode       DiscountCode?            @relation(fields: [discountCodeId], references: [id])
   membership         Membership?              @relation(fields: [membershipId], references: [id])
-  user               User                     @relation(fields: [userId], references: [id])
+  user               User?                    @relation(fields: [userId], references: [id])
 
   @@index([status, userId, createdAt])
   @@index([status, createdAt])

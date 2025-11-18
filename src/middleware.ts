@@ -48,10 +48,14 @@ const publicPaths = [
   // "/register", // ELIMINADO: El registro solo se hace a través del flujo de membresías
   "/api/auth/login",
   "/api/auth/register", // API endpoint usado por RegistrationModal
+  "/api/auth/[...nextauth]", // NextAuth routes (Google OAuth, session, etc.)
+  "/api/auth/google", // Google OAuth callback
+  "/api/auth/google/callback", // Google OAuth callback personalizado
   "/api/health",
   "/api/products",
   "/api/memberships",
   "/api/categories",
+  "/api/quotations/temporary", // Cotizaciones temporales sin autenticación
 ];
 
 // Rutas que requieren autenticación

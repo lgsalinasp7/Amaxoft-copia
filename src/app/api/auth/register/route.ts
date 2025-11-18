@@ -13,9 +13,26 @@ import { setAuthCookie, getCookieExpirationDate } from "@/lib/auth-cookies";
 import { createRegisterAuditLog } from "@/lib/audit-helpers";
 import { validateUserRegistrationResponse } from "@/lib/user-validation";
 import { createUserResponse, createTokenPayload } from "@/lib/user-transformers";
+import { linkTemporaryQuotationsToUser } from "@/lib/quotation-temporary";
 
-// Schema de validación para registro
-const registerSchema = z
+// Schema de validación para registro simplificado (rápido)
+const quickRegisterSchema = z.object({
+  email: z.string().email("Email inválido"),
+  phone: z.string().min(1, "El teléfono es requerido"),
+  password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres").optional(),
+  confirmPassword: z.string().optional(),
+  // Consentimientos legales (Ley 1581/2012 - OBLIGATORIOS)
+  acceptDataPolicy: z.boolean().refine((val) => val === true, {
+    message: "Debes aceptar la Política de Tratamiento de Datos Personales",
+  }),
+  acceptTerms: z.boolean().refine((val) => val === true, {
+    message: "Debes aceptar los Términos y Condiciones",
+  }),
+  acceptMarketing: z.boolean().optional(),
+});
+
+// Schema de validación para registro completo (tradicional)
+const fullRegisterSchema = z
   .object({
     email: z.string().email("Email inválido"),
     password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
@@ -173,29 +190,64 @@ export async function POST(request: NextRequest) {
       return rateLimitResult.response!;
     }
 
-    // Parsear y validar datos
+    // Parsear datos
     const body = await request.json();
 
-    const validationResult = registerSchema.safeParse(body);
-    if (!validationResult.success) {
-      requestLogger.warn({ issues: validationResult.error.issues }, "Validation failed");
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Datos de entrada inválidos",
-          details: validationResult.error.issues,
-        },
-        { status: 400 }
-      );
-    }
+    // Detectar tipo de registro: simplificado o completo
+    const isQuickRegister =
+      !body.userType &&
+      !body.address &&
+      !body.city &&
+      !body.department &&
+      body.email &&
+      body.phone;
 
-    const data = validationResult.data;
-    requestLogger.debug({ email: data.email, userType: data.userType }, "Data validated");
+    let data: any;
 
-    // Validar campos específicos según tipo de usuario usando helper
-    const validationResponse = validateUserRegistrationResponse(data);
-    if (validationResponse) {
-      return validationResponse;
+    if (isQuickRegister) {
+      // Registro rápido (simplificado)
+      const quickValidation = quickRegisterSchema.safeParse(body);
+      if (!quickValidation.success) {
+        requestLogger.warn(
+          { issues: quickValidation.error.issues },
+          "Quick registration validation failed"
+        );
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Datos de entrada inválidos",
+            details: quickValidation.error.issues,
+          },
+          { status: 400 }
+        );
+      }
+      data = quickValidation.data;
+      requestLogger.debug({ email: data.email }, "Quick registration validated");
+    } else {
+      // Registro completo (tradicional)
+      const fullValidation = fullRegisterSchema.safeParse(body);
+      if (!fullValidation.success) {
+        requestLogger.warn(
+          { issues: fullValidation.error.issues },
+          "Full registration validation failed"
+        );
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Datos de entrada inválidos",
+            details: fullValidation.error.issues,
+          },
+          { status: 400 }
+        );
+      }
+      data = fullValidation.data;
+      requestLogger.debug({ email: data.email, userType: data.userType }, "Full registration validated");
+
+      // Validar campos específicos según tipo de usuario usando helper
+      const validationResponse = validateUserRegistrationResponse(data);
+      if (validationResponse) {
+        return validationResponse;
+      }
     }
 
     // Verificar si el email ya existe
@@ -208,41 +260,70 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Hash de la contraseña
-    const hashedPassword = await bcrypt.hash(data.password, 12);
-    requestLogger.debug({}, "Password hashed");
+    // Hash de la contraseña (si se proporciona)
+    const hashedPassword = data.password ? await bcrypt.hash(data.password, 12) : null;
+    requestLogger.debug({}, "Password processed");
 
-    // Crear usuario (por defecto todos son USST - Usuario Estándar)
-    const newUser = await userService.createUser({
+    // Preparar datos para crear usuario
+    const userData: any = {
       email: data.email,
-      name: data.userType === UserType.NATURAL ? data.fullName : data.companyName,
+      phone: data.phone,
       password: hashedPassword,
       role: UserRole.USST, // Por defecto Usuario Estándar
-      userType: data.userType,
-      phone: data.phone,
-      address: data.address,
-      city: data.city,
-      department: data.department,
-      // Persona Natural
-      fullName: data.fullName,
-      documentType: data.documentType,
-      documentNumber: data.documentNumber,
-      taxRegime: data.taxRegime,
-      rutNumber: data.rutNumber,
-      // Persona Jurídica
-      companyName: data.companyName,
-      nit: data.nit,
-      companyTaxRegime: data.companyTaxRegime,
-      legalRepresentativeName: data.legalRepresentativeName,
-      legalRepresentativeDocument: data.legalRepresentativeDocument,
       // Consentimientos legales (Ley 1581/2012)
       acceptedDataPolicy: data.acceptDataPolicy,
       acceptedTerms: data.acceptTerms,
       acceptedMarketing: data.acceptMarketing || false,
       dataConsentDate: new Date(),
       termsConsentDate: new Date(),
-    });
-    requestLogger.info({ userId: newUser.id, customId: newUser.customId }, "User created");
+    };
+
+    if (isQuickRegister) {
+      // Registro rápido: solo datos mínimos
+      userData.userType = UserType.NATURAL; // Por defecto, se puede cambiar después
+      userData.name = null; // Se completará después
+      userData.address = "";
+      userData.city = "";
+      userData.department = "";
+    } else {
+      // Registro completo: todos los datos
+      userData.name = data.userType === UserType.NATURAL ? data.fullName : data.companyName;
+      userData.userType = data.userType;
+      userData.address = data.address;
+      userData.city = data.city;
+      userData.department = data.department;
+      // Persona Natural
+      userData.fullName = data.fullName;
+      userData.documentType = data.documentType;
+      userData.documentNumber = data.documentNumber;
+      userData.taxRegime = data.taxRegime;
+      userData.rutNumber = data.rutNumber;
+      // Persona Jurídica
+      userData.companyName = data.companyName;
+      userData.nit = data.nit;
+      userData.companyTaxRegime = data.companyTaxRegime;
+      userData.legalRepresentativeName = data.legalRepresentativeName;
+      userData.legalRepresentativeDocument = data.legalRepresentativeDocument;
+    }
+
+    // Crear usuario
+    const newUser = await userService.createUser(userData);
+    requestLogger.info({ userId: newUser.id, customId: newUser.customId, isQuickRegister }, "User created");
+
+    // Vincular cotizaciones temporales si es registro rápido
+    if (isQuickRegister) {
+      const linkedCount = await linkTemporaryQuotationsToUser(
+        newUser.id,
+        data.email,
+        data.phone
+      );
+      if (linkedCount > 0) {
+        requestLogger.info(
+          { userId: newUser.id, linkedCount },
+          "Temporary quotations linked to user"
+        );
+      }
+    }
 
     // Generar token JWT usando helper
     const tokenPayload = createTokenPayload(newUser);

@@ -2,11 +2,12 @@ import { PrismaClient, QuotationStatus, UserRole } from "@prisma/client";
 import { ExtendedUser } from "@/types/auth-extended";
 import { EmailService } from "./emailService";
 import { logger } from "@/lib/logger";
+import { ValidationError } from "@/lib/errors";
 
 const prisma = new PrismaClient();
 
 export interface CreateQuotationData {
-  userId: string;
+  userId: string | null; // null para cotizaciones temporales
   membershipId?: string | null;
   contractPlanId?: string | null;
   products: {
@@ -19,6 +20,8 @@ export interface CreateQuotationData {
   clientPhone: string;
   clientCompany: string;
   discountCodeId?: string;
+  temporaryEmail?: string | null; // Para cotizaciones temporales
+  temporaryPhone?: string | null; // Para cotizaciones temporales
 }
 
 export interface UpdateQuotationData {
@@ -128,12 +131,38 @@ export class QuotationService {
     }
 
     // Flujo con membresía (comportamiento original)
-    const [membership, contractPlan] = await Promise.all([
-      prisma.membership.findUnique({ where: { id: membershipId } }),
-      contractPlanId
-        ? prisma.contractPlan.findUnique({ where: { id: contractPlanId } })
-        : Promise.resolve(null),
-    ]);
+    // Buscar plan de contrato: primero por ID, si no se encuentra y el ID parece ser hardcodeado (empieza con "plan-"),
+    // intentar buscar por nombre basado en la duración
+    let contractPlan = null;
+    if (contractPlanId) {
+      // Intentar buscar por ID primero
+      contractPlan = await prisma.contractPlan.findUnique({ where: { id: contractPlanId } });
+      
+      // Si no se encuentra y el ID parece ser hardcodeado, buscar por nombre basado en la duración
+      if (!contractPlan && contractPlanId.startsWith("plan-")) {
+        // Los planes en el frontend tienen IDs hardcodeados pero nombres diferentes
+        // Buscar por duración que es más confiable
+        const durationMap: Record<string, number> = {
+          "plan-1": 3,   // Plan 1 = 3 meses
+          "plan-2": 6,   // Plan 2 = 6 meses
+          "plan-3": 12,  // Plan 3 = 12 meses
+          "plan-4": 24,  // Plan 4 = 24 meses
+        };
+        
+        const duration = durationMap[contractPlanId];
+        if (duration) {
+          // Buscar por duración (más confiable que el nombre)
+          contractPlan = await prisma.contractPlan.findFirst({
+            where: {
+              duration: duration,
+              isActive: true,
+            },
+          });
+        }
+      }
+    }
+    
+    const membership = await prisma.membership.findUnique({ where: { id: membershipId } });
 
     logger.debug(
       {
@@ -155,7 +184,7 @@ export class QuotationService {
         { membershipId, contractPlanId },
         "Contract plan not found (required when membership exists)"
       );
-      throw new Error("Plan de contrato no encontrado");
+      throw new ValidationError("Se requiere un plan de contrato cuando hay una membresía seleccionada");
     }
 
     // Calcular subtotal
@@ -219,10 +248,41 @@ export class QuotationService {
       {
         userId: data.userId,
         membershipId: data.membershipId,
+        contractPlanId: data.contractPlanId,
         productsCount: data.products.length,
       },
       "Starting quotation creation"
     );
+
+    // Resolver el ID real del plan de contrato si es necesario
+    let realContractPlanId = data.contractPlanId;
+    if (data.contractPlanId && data.contractPlanId.startsWith("plan-")) {
+      // Buscar el plan real por duración
+      const durationMap: Record<string, number> = {
+        "plan-1": 3,
+        "plan-2": 6,
+        "plan-3": 12,
+        "plan-4": 24,
+      };
+      
+      const duration = durationMap[data.contractPlanId];
+      if (duration) {
+        const realPlan = await prisma.contractPlan.findFirst({
+          where: {
+            duration: duration,
+            isActive: true,
+          },
+        });
+        
+        if (realPlan) {
+          realContractPlanId = realPlan.id;
+          logger.debug(
+            { originalId: data.contractPlanId, realId: realContractPlanId, duration },
+            "Contract plan ID resolved"
+          );
+        }
+      }
+    }
 
     const consecutiveNumber = await this.generateConsecutiveNumber();
     logger.debug({ consecutiveNumber }, "Consecutive number generated");
@@ -230,7 +290,7 @@ export class QuotationService {
     const pricing = await this.calculatePricing(
       data.products,
       data.membershipId || null,
-      data.contractPlanId || null,
+      realContractPlanId || null,
       data.discountCodeId
     );
     logger.debug(
@@ -245,7 +305,7 @@ export class QuotationService {
       data: {
         userId: data.userId,
         membershipId: data.membershipId || null,
-        contractPlanId: data.contractPlanId || null,
+        contractPlanId: realContractPlanId || null,
         subtotal: pricing.subtotal,
         membershipDiscount: pricing.membershipDiscount,
         contractDiscount: pricing.contractDiscount,
@@ -259,6 +319,8 @@ export class QuotationService {
         clientCompany: data.clientCompany,
         consecutiveNumber,
         discountCodeId: data.discountCodeId,
+        temporaryEmail: data.temporaryEmail || null,
+        temporaryPhone: data.temporaryPhone || null,
         quotationItems: {
           create: data.products.map((product) => ({
             productId: product.productId,

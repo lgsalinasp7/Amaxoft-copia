@@ -5,17 +5,10 @@ import { CheckCircle, Calendar, Package, Wrench } from "lucide-react";
 import { MembershipPlan, Product, ServiceItem } from "@/types/membership";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import Image from "next/image";
-import WarningCard from "@/components/ui/WarningCard";
-// RegistrationForm integrado directamente
+import { EmailPhoneForm } from "@/components/marketing/EmailPhoneForm";
+import { QuickRegistrationModal } from "@/components/auth/QuickRegistrationModal";
 import { useQuotationStore } from "@/stores/quotation-store";
 import { useAuthStore } from "@/stores/auth-store";
-import {
-  RegisterCredentials,
-  UserType,
-  DocumentType,
-  TaxRegime,
-  CompanyTaxRegime,
-} from "@/types/auth";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
@@ -27,298 +20,215 @@ interface QuotationTabProps {
 export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClose }) => {
   const router = useRouter();
   const { setUser, checkAuth, user } = useAuthStore();
-  const [showWarningCard, setShowWarningCard] = useState(false);
-  const [showRegistrationForm, setShowRegistrationForm] = useState(false);
-
-  // Estado del formulario de registro
-  const [userType, setUserType] = useState<UserType>(UserType.NATURAL);
-  const [formData, setFormData] = useState<Partial<RegisterCredentials>>({
-    email: "",
-    password: "",
-    confirmPassword: "",
-    phone: "",
-    address: "",
-    city: "",
-    department: "",
-    // Natural
-    fullName: "",
-    documentType: DocumentType.CEDULA_CIUDADANIA,
-    documentNumber: "",
-    taxRegime: TaxRegime.SIMPLIFICADO,
-    rutNumber: "",
-    // Juridica
-    companyName: "",
-    nit: "",
-    companyTaxRegime: CompanyTaxRegime.NO_RESPONSABLE_IVA,
-    legalRepresentativeName: "",
-    legalRepresentativeDocument: "",
-    // Consentimientos legales (Ley 1581/2012)
-    acceptDataPolicy: false,
-    acceptTerms: false,
-    acceptMarketing: false,
-  });
-
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  const { register, isLoading } = useAuthStore();
-
-  // Funciones del formulario
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value, type } = e.target;
-    if (type === "checkbox") {
-      const checked = (e.target as HTMLInputElement).checked;
-      setFormData((prev) => ({ ...prev, [name]: checked }));
-    } else {
-      setFormData((prev) => ({ ...prev, [name]: value }));
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    // Validar aceptación de políticas (Ley 1581/2012)
-    if (!formData.acceptDataPolicy) {
-      toast.error("Políticas requeridas", {
-        description: "Debes aceptar la Política de Tratamiento de Datos Personales para continuar",
-      });
-      return;
-    }
-
-    if (!formData.acceptTerms) {
-      toast.error("Términos requeridos", {
-        description: "Debes aceptar los Términos y Condiciones para continuar",
-      });
-      return;
-    }
-
-    // Validaciones básicas
-    if (!formData.email || !formData.password || !formData.confirmPassword) {
-      toast.error("Campos incompletos", {
-        description: "Por favor completa todos los campos obligatorios",
-      });
-      return;
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      toast.error("Error en contraseñas", {
-        description: "Las contraseñas no coinciden",
-      });
-      return;
-    }
-
-    if (formData.password.length < 8) {
-      toast.error("Contraseña insegura", {
-        description: "La contraseña debe tener al menos 8 caracteres",
-      });
-      return;
-    }
-
-    // Validar campos según tipo de persona
-    if (userType === UserType.NATURAL) {
-      if (!formData.fullName || !formData.documentNumber) {
-        toast.error("Datos incompletos", {
-          description: "Por favor completa nombre completo y número de documento",
-        });
-        return;
-      }
-    } else {
-      if (!formData.companyName || !formData.nit || !formData.legalRepresentativeName) {
-        toast.error("Datos de empresa incompletos", {
-          description: "Por favor completa los datos de la empresa",
-        });
-        return;
-      }
-    }
-
-    const credentials: RegisterCredentials = {
-      ...(formData as RegisterCredentials),
-      userType,
-    };
-
-    // Mostrar toast de loading
-    const loadingToast = toast.loading("Creando tu cuenta y generando cotización...", {
-      description: "Por favor espera un momento",
-    });
-
-    const result = await register(credentials);
-
-    // Dismiss loading toast
-    toast.dismiss(loadingToast);
-
-    if (result.success) {
-      // Actualizar estado de autenticación - solo una vez, sin re-renderizar
-      // Esperar un poco para que el servidor procese la cookie
-      await new Promise((resolve) => setTimeout(resolve, 500));
-
-      let currentUser = useAuthStore.getState().user;
-
-      // Si no hay usuario, intentar verificar autenticación
-      if (!currentUser) {
-        try {
-          await checkAuth();
-          currentUser = useAuthStore.getState().user;
-        } catch (error: any) {
-          // Si es un 401, es normal - el usuario acaba de registrarse y la cookie puede no estar lista aún
-          // Continuar con el flujo normalmente
-
-          // Intentar obtener el usuario desde el resultado del registro
-          // El registro exitoso debería haber devuelto el usuario
-          if (result && "user" in result && result.user) {
-            currentUser = result.user as any;
-            setUser(currentUser);
-          }
-        }
-      }
-
-      // Si aún no hay usuario, mostrar error
-      if (!currentUser) {
-        toast.error("Error", {
-          description: "No se pudo obtener la información del usuario. Por favor, inicia sesión.",
-          duration: 5000,
-        });
-        return;
-      }
-
-      // Validar que tenemos los datos necesarios para la cotización
-      // Si no hay membresía, solo requerir servicios
-      if (!selectedMembership) {
-        if (selectedServices.length === 0) {
-          toast.error("Servicios requeridos", {
-            description: "Por favor selecciona al menos un servicio",
-            duration: 5000,
-          });
-          return;
-        }
-      } else {
-        // Si hay membresía, requerir plan de contrato
-        // Servicios son opcionales en este flujo
-        if (!selectedContractPlan?.id) {
-          toast.error("Datos incompletos", {
-            description: "Por favor selecciona un plan de contrato",
-            duration: 5000,
-          });
-          return;
-        }
-      }
-
-      // Preparar productos/servicios
-      let productsArray: { productId: string; quantity: number; unitPrice: number }[] = [];
-
-      if (!selectedMembership) {
-        // Flujo sin membresía: solo servicios
-        productsArray = selectedServices.map((service) => ({
-          productId: service.id,
-          quantity: service.quantity || 1,
-          unitPrice: service.price,
-        }));
-      } else {
-        // Flujo con membresía: productos + servicios
-        if (selectedProducts.length > 0) {
-          productsArray = selectedProducts.map((product) => ({
-            productId: product.id,
-            quantity: 1,
-            unitPrice: product.basePrice || 0,
-          }));
-        }
-
-        // Agregar servicios si hay
-        if (selectedServices.length > 0) {
-          const servicesArray = selectedServices.map((service) => ({
-            productId: service.id,
-            quantity: service.quantity || 1,
-            unitPrice: service.price,
-          }));
-          productsArray = [...productsArray, ...servicesArray];
-        }
-
-        // Si no hay productos ni servicios, crear un producto dummy con la membresía
-        if (productsArray.length === 0) {
-          productsArray = [
-            {
-              productId: selectedMembership.id,
-              quantity: 1,
-              unitPrice: selectedMembership.price || 0,
-            },
-          ];
-        }
-      }
-
-      // Preparar datos de la cotización
-      const quotationData = {
-        userId: currentUser.id,
-        membershipId: selectedMembership?.id || null,
-        contractPlanId: selectedContractPlan?.id || null,
-        products: productsArray,
-        clientName: formData.fullName || formData.companyName || currentUser.name || "",
-        clientEmail: currentUser.email,
-        clientPhone: (formData.phone || "").replace(/^:\s*/, "").trim(), // Limpiar formato si tiene ":" al inicio
-        clientCompany: formData.companyName || undefined,
-      };
-
-      try {
-        // Llamar al endpoint de creación de cotización
-        // El token se envía automáticamente desde cookies HttpOnly
-        const quotationResponse = await fetch("/api/quotations", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include", // Incluir cookies automáticamente
-          body: JSON.stringify(quotationData),
-        });
-
-        const quotationResult = await quotationResponse.json();
-
-        if (!quotationResponse.ok || !quotationResult.success) {
-          toast.error("Error al generar cotización", {
-            description: quotationResult.error || "No se pudo generar la cotización",
-            duration: 5000,
-          });
-          return;
-        }
-
-        // Toast de éxito
-        toast.success("¡Cuenta creada y cotización generada!", {
-          description: `Bienvenido a Amaxoft. Tu cotización está lista.`,
-          duration: 3000,
-        });
-
-        // Cerrar el modal después de un breve delay
-        setTimeout(() => {
-          if (onClose) {
-            onClose();
-          }
-          // Redirigir a la landing page o recargar para mostrar el avatar
-          router.push("/");
-          window.location.reload();
-        }, 2000);
-      } catch (error) {
-        toast.error("Error al generar cotización", {
-          description: "Ocurrió un error inesperado",
-          duration: 5000,
-        });
-      }
-    } else {
-      // Toast de error
-      toast.error("Error al crear cuenta", {
-        description: result.error || "Ocurrió un error al registrarse",
-        duration: 5000,
-      });
-    }
-  };
-
-  // Usar el store directamente para manejar el estado
   const {
     selectedMembership,
     selectedContractPlan,
     selectedProducts,
     selectedServices,
+  } = useQuotationStore();
+  
+  const [showEmailPhoneForm, setShowEmailPhoneForm] = useState(false);
+  const [showQuickRegistrationModal, setShowQuickRegistrationModal] = useState(false);
+  const [temporaryQuotationCreated, setTemporaryQuotationCreated] = useState(false);
+  const [temporaryQuotationEmail, setTemporaryQuotationEmail] = useState<string>("");
+  const [temporaryQuotationPhone, setTemporaryQuotationPhone] = useState<string>("");
+
+  // Función para generar cotización temporal
+  const handleGenerateTemporaryQuotation = async () => {
+    // Validar que hay datos para generar cotización
+    if (!selectedMembership && selectedServices.length === 0) {
+      toast.error("Datos incompletos", {
+        description: "Por favor selecciona una membresía o al menos un servicio",
+      });
+      return;
+    }
+
+    if (selectedMembership && !selectedContractPlan?.id) {
+      toast.error("Datos incompletos", {
+        description: "Por favor selecciona un plan de contrato",
+      });
+      return;
+    }
+
+    // Preparar productos/servicios
+    let productsArray: { productId: string; quantity: number; unitPrice: number }[] = [];
+
+    if (!selectedMembership) {
+      // Flujo sin membresía: solo servicios
+      productsArray = selectedServices.map((service) => ({
+        productId: service.id,
+        quantity: service.quantity || 1,
+        unitPrice: service.price,
+      }));
+    } else {
+      // Flujo con membresía: productos + servicios
+      if (selectedProducts.length > 0) {
+        productsArray = selectedProducts.map((product) => ({
+          productId: product.id,
+          quantity: 1,
+          unitPrice: product.basePrice || 0,
+        }));
+      }
+
+      // Agregar servicios si hay
+      if (selectedServices.length > 0) {
+        const servicesArray = selectedServices.map((service) => ({
+          productId: service.id,
+          quantity: service.quantity || 1,
+          unitPrice: service.price,
+        }));
+        productsArray = [...productsArray, ...servicesArray];
+      }
+
+      // Si no hay productos ni servicios, crear un producto dummy con la membresía
+      if (productsArray.length === 0) {
+        productsArray = [
+          {
+            productId: selectedMembership.id,
+            quantity: 1,
+            unitPrice: selectedMembership.price || 0,
+          },
+        ];
+      }
+    }
+
+    // Solicitar email y teléfono para la cotización temporal
+    setShowEmailPhoneForm(true);
+  };
+
+  // Función que se ejecuta después de que el usuario proporciona email y teléfono
+  const handleContinueAfterEmailPhone = async (email: string, phone: string) => {
+    // Validar nuevamente antes de enviar (por si acaso el estado cambió)
+    if (selectedMembership && !selectedContractPlan?.id) {
+      toast.error("Datos incompletos", {
+        description: "Por favor selecciona un plan de contrato antes de continuar",
+        duration: 5000,
+      });
+      setShowEmailPhoneForm(false);
+      return;
+    }
+
+    setTemporaryQuotationEmail(email);
+    setTemporaryQuotationPhone(phone);
+    setShowEmailPhoneForm(false);
+
+    // Preparar productos/servicios (mismo código que arriba)
+    let productsArray: { productId: string; quantity: number; unitPrice: number }[] = [];
+
+    if (!selectedMembership) {
+      productsArray = selectedServices.map((service) => ({
+        productId: service.id,
+        quantity: service.quantity || 1,
+        unitPrice: service.price,
+      }));
+    } else {
+      if (selectedProducts.length > 0) {
+        productsArray = selectedProducts.map((product) => ({
+          productId: product.id,
+          quantity: 1,
+          unitPrice: product.basePrice || 0,
+        }));
+      }
+
+      if (selectedServices.length > 0) {
+        const servicesArray = selectedServices.map((service) => ({
+          productId: service.id,
+          quantity: service.quantity || 1,
+          unitPrice: service.price,
+        }));
+        productsArray = [...productsArray, ...servicesArray];
+      }
+
+      if (productsArray.length === 0) {
+        productsArray = [
+          {
+            productId: selectedMembership.id,
+            quantity: 1,
+            unitPrice: selectedMembership.price || 0,
+          },
+        ];
+      }
+    }
+
+    // Preparar datos de la cotización temporal
+    // IMPORTANTE: Si hay membresía, contractPlanId NO debe ser null
+    const quotationData = {
+      membershipId: selectedMembership?.id || null,
+      contractPlanId: selectedMembership?.id 
+        ? (selectedContractPlan?.id || undefined) // Si hay membresía, enviar undefined en lugar de null
+        : null, // Si no hay membresía, null está bien
+      products: productsArray,
+      clientEmail: email,
+      clientPhone: phone,
+      clientName: email.split("@")[0], // Usar parte del email como nombre temporal
+    };
+
+    try {
+      const loadingToast = toast.loading("Generando tu cotización...", {
+        description: "Por favor espera un momento",
+      });
+
+      // Llamar al endpoint de cotizaciones temporales
+      const quotationResponse = await fetch("/api/quotations/temporary", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(quotationData),
+      });
+
+      toast.dismiss(loadingToast);
+
+      const quotationResult = await quotationResponse.json();
+
+      if (!quotationResponse.ok || !quotationResult.success) {
+        toast.error("Error al generar cotización", {
+          description: quotationResult.error || "No se pudo generar la cotización",
+          duration: 5000,
+        });
+        return;
+      }
+
+      // Cotización temporal creada exitosamente
+      setTemporaryQuotationCreated(true);
+      toast.success("¡Cotización generada!", {
+        description: "Regístrate para ver el estado y recibir actualizaciones",
+        duration: 3000,
+      });
+
+      // Mostrar modal de registro rápido
+      setShowQuickRegistrationModal(true);
+    } catch (error) {
+      toast.error("Error al generar cotización", {
+        description: "Ocurrió un error inesperado",
+        duration: 5000,
+      });
+    }
+  };
+
+  // Función que se ejecuta después del registro exitoso
+  const handleRegistrationSuccess = async () => {
+    setShowQuickRegistrationModal(false);
+    
+    // La cotización temporal se vinculará automáticamente en el backend
+    // cuando el usuario se registre (por email/teléfono)
+    
+    toast.success("¡Registro exitoso!", {
+      description: "Tu cotización ha sido vinculada a tu cuenta",
+      duration: 3000,
+    });
+
+    // Recargar para actualizar el estado de autenticación
+    setTimeout(() => {
+      router.push("/");
+      window.location.reload();
+    }, 1500);
+  };
+
+  // Obtener funciones del store
+  const {
     saveCurrentMembershipData,
-    loadMembershipData,
     setSelectedMembership,
-    setSelectedContractPlan,
-    setSelectedProducts,
   } = useQuotationStore();
 
   // Sincronizar con la membresía seleccionada (solo si hay selectedPlan)
@@ -486,6 +396,9 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
 
   const pricing = calculatePricing();
 
+  // Validar que si hay membresía, también haya plan de contrato
+  const isMissingContractPlan = selectedMembership && !selectedContractPlan?.id;
+
   return (
     <div className="h-full flex flex-col">
       <div className="flex-1 overflow-y-auto p-6">
@@ -496,6 +409,50 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
               Revisa los detalles de tu selección y genera tu cotización.
             </p>
           </div>
+
+          {/* Advertencia si falta plan de contrato */}
+          {isMissingContractPlan && (
+            <div className="max-w-4xl mx-auto">
+              <div className="bg-amber-50 border-2 border-amber-300 rounded-xl p-6 shadow-lg">
+                <div className="flex items-start">
+                  <div className="flex-shrink-0">
+                    <svg
+                      className="h-6 w-6 text-amber-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                      />
+                    </svg>
+                  </div>
+                  <div className="ml-3 flex-1">
+                    <h4 className="text-lg font-semibold text-amber-800 mb-2">
+                      Plan de Contrato Requerido
+                    </h4>
+                    <p className="text-amber-700 mb-4">
+                      Para generar una cotización con membresía, necesitas seleccionar un plan de contrato.
+                    </p>
+                    <button
+                      onClick={() => {
+                        // Navegar a la pestaña de plan de contrato
+                        const { setActiveTab } = useQuotationStore.getState();
+                        setActiveTab("contract");
+                      }}
+                      className="inline-flex items-center px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg transition-colors"
+                    >
+                      <Calendar className="w-5 h-5 mr-2" />
+                      Seleccionar Plan de Contrato
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className="max-w-4xl mx-auto space-y-4">
             {/* Resumen de Membresía - Solo mostrar si hay membresía */}
@@ -977,11 +934,16 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
       </div>
 
       <div className="text-center pt-3 border-t border-slate-200 bg-white p-4">
-        {!showWarningCard && !showRegistrationForm ? (
+        {!showEmailPhoneForm && !showQuickRegistrationModal && !temporaryQuotationCreated ? (
           <div className="flex justify-center">
             <button
-              onClick={() => setShowWarningCard(true)}
-              className="px-8 py-3 text-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center space-x-2"
+              onClick={handleGenerateTemporaryQuotation}
+              disabled={isMissingContractPlan}
+              className={`px-8 py-3 text-lg rounded-lg font-semibold shadow-lg transition-all duration-300 flex items-center space-x-2 ${
+                isMissingContractPlan
+                  ? "bg-gray-400 text-gray-600 cursor-not-allowed"
+                  : "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white hover:shadow-xl"
+              }`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -994,853 +956,34 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
               <span>Generar Cotización</span>
             </button>
           </div>
-        ) : showWarningCard ? (
-          <WarningCard
-            onContinue={() => {
-              setShowWarningCard(false);
-              setShowRegistrationForm(true);
-            }}
-            onCancel={() => setShowWarningCard(false)}
+        ) : showEmailPhoneForm ? (
+          <EmailPhoneForm
+            onContinue={handleContinueAfterEmailPhone}
+            onCancel={() => setShowEmailPhoneForm(false)}
           />
-        ) : (
-          <div className="bg-white rounded-xl border border-gray-200 p-6">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h3 className="text-xl font-bold text-gray-900">Completar Registro</h3>
-                <p className="text-gray-600 text-sm mt-1">Último paso para generar tu cotización</p>
-              </div>
-              <button
-                onClick={() => setShowRegistrationForm(false)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-              >
-                <svg
-                  className="w-5 h-5 text-gray-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
+        ) : temporaryQuotationCreated && showQuickRegistrationModal ? (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+            <div className="flex items-center mb-2">
+              <CheckCircle className="w-5 h-5 text-blue-600 mr-2" />
+              <span className="font-medium text-blue-800">¡Cotización generada!</span>
             </div>
-
-            {/* Información de la cotización */}
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-              <div className="flex items-center mb-2">
-                <CheckCircle className="w-4 h-4 text-blue-600 mr-2" />
-                <span className="font-medium text-blue-800">Cotización Preseleccionada</span>
-              </div>
-              <p className="text-blue-700 text-sm">
-                {selectedMembership ? (
-                  <>
-                    Membresía: <strong>{selectedMembership?.name || "Membresía"}</strong>
-                    {selectedProducts.length > 0 && (
-                      <span> • {selectedProducts.length} productos seleccionados</span>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    {selectedServices.length > 0 && (
-                      <span>
-                        <strong>{selectedServices.length}</strong> servicio
-                        {selectedServices.length > 1 ? "s" : ""} seleccionado
-                        {selectedServices.length > 1 ? "s" : ""}
-                      </span>
-                    )}
-                  </>
-                )}
-              </p>
-            </div>
-
-            {/* Formulario completo de registro */}
-            <form className="space-y-6">
-              {/* Tipo de Persona */}
-              <div className="space-y-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Tipo de Persona *
-                </label>
-                <div className="grid grid-cols-2 gap-4">
-                  <button
-                    type="button"
-                    className={`p-4 rounded-lg border-2 transition-all ${
-                      userType === UserType.NATURAL
-                        ? "border-blue-500 bg-blue-50 text-blue-700"
-                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
-                    }`}
-                    onClick={() => setUserType(UserType.NATURAL)}
-                  >
-                    <div className="flex items-center space-x-2">
-                      <svg
-                        className="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                        />
-                      </svg>
-                      <span className="font-medium">Persona Natural</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    className={`p-4 rounded-lg border-2 transition-all ${
-                      userType === UserType.JURIDICA
-                        ? "border-blue-500 bg-blue-50 text-blue-700"
-                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
-                    }`}
-                    onClick={() => setUserType(UserType.JURIDICA)}
-                  >
-                    <div className="flex items-center space-x-2">
-                      <svg
-                        className="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                        />
-                      </svg>
-                      <span className="font-medium">Persona Jurídica</span>
-                    </div>
-                  </button>
-                </div>
-              </div>
-
-              {/* Datos Comunes */}
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="col-span-2 space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">
-                      Correo electrónico *
-                    </label>
-                    <div className="relative">
-                      <svg
-                        className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                        />
-                      </svg>
-                      <input
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        placeholder="tu@email.com"
-                        className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">Contraseña *</label>
-                    <div className="relative">
-                      <svg
-                        className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                        />
-                      </svg>
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        name="password"
-                        value={formData.password}
-                        onChange={handleInputChange}
-                        placeholder="Mínimo 8 caracteres"
-                        className="w-full pl-10 pr-12 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        required
-                      />
-                      <button
-                        type="button"
-                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                        onClick={() => setShowPassword(!showPassword)}
-                      >
-                        {showPassword ? (
-                          <svg
-                            className="h-5 w-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"
-                            />
-                          </svg>
-                        ) : (
-                          <svg
-                            className="h-5 w-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                            />
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                            />
-                          </svg>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">
-                      Confirmar contraseña *
-                    </label>
-                    <div className="relative">
-                      <svg
-                        className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                        />
-                      </svg>
-                      <input
-                        type={showConfirmPassword ? "text" : "password"}
-                        name="confirmPassword"
-                        value={formData.confirmPassword}
-                        onChange={handleInputChange}
-                        placeholder="Repite tu contraseña"
-                        className="w-full pl-10 pr-12 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        required
-                      />
-                      <button
-                        type="button"
-                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      >
-                        {showConfirmPassword ? (
-                          <svg
-                            className="h-5 w-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"
-                            />
-                          </svg>
-                        ) : (
-                          <svg
-                            className="h-5 w-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                            />
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                            />
-                          </svg>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">Teléfono *</label>
-                    <div className="relative">
-                      <svg
-                        className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                        />
-                      </svg>
-                      <input
-                        type="tel"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleInputChange}
-                        placeholder="+57 300 123 4567"
-                        className="w-full pl-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">Ciudad *</label>
-                    <div className="relative">
-                      <svg
-                        className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                      </svg>
-                      <input
-                        type="text"
-                        name="city"
-                        value={formData.city}
-                        onChange={handleInputChange}
-                        placeholder="Bogotá"
-                        className="w-full pl-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">
-                      Departamento *
-                    </label>
-                    <div className="relative">
-                      <svg
-                        className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                      </svg>
-                      <input
-                        type="text"
-                        name="department"
-                        value={formData.department}
-                        onChange={handleInputChange}
-                        placeholder="Cundinamarca"
-                        className="w-full pl-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="col-span-2 space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">Dirección *</label>
-                    <div className="relative">
-                      <svg
-                        className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                        />
-                      </svg>
-                      <input
-                        type="text"
-                        name="address"
-                        value={formData.address}
-                        onChange={handleInputChange}
-                        placeholder="Calle 123 #45-67"
-                        className="w-full pl-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        required
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Datos Persona Natural */}
-              {userType === UserType.NATURAL && (
-                <div className="space-y-4">
-                  <h4 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-2">
-                    Datos Persona Natural
-                  </h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="col-span-2 space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        Nombre completo *
-                      </label>
-                      <div className="relative">
-                        <svg
-                          className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                          />
-                        </svg>
-                        <input
-                          type="text"
-                          name="fullName"
-                          value={formData.fullName}
-                          onChange={handleInputChange}
-                          placeholder="Juan Pérez González"
-                          className="w-full pl-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        Tipo de documento *
-                      </label>
-                      <select
-                        name="documentType"
-                        value={formData.documentType}
-                        onChange={handleInputChange}
-                        className="w-full py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        required
-                      >
-                        <option value="CEDULA_CIUDADANIA">Cédula de Ciudadanía</option>
-                        <option value="CEDULA_EXTRANJERIA">Cédula de Extranjería</option>
-                        <option value="PASAPORTE">Pasaporte</option>
-                      </select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        Número de documento *
-                      </label>
-                      <div className="relative">
-                        <svg
-                          className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                          />
-                        </svg>
-                        <input
-                          type="text"
-                          name="documentNumber"
-                          value={formData.documentNumber}
-                          onChange={handleInputChange}
-                          placeholder="1234567890"
-                          className="w-full pl-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        Régimen tributario
-                      </label>
-                      <select
-                        name="taxRegime"
-                        value={formData.taxRegime}
-                        onChange={handleInputChange}
-                        className="w-full py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      >
-                        <option value="SIMPLIFICADO">Simplificado</option>
-                        <option value="COMUN">Común</option>
-                      </select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        Número RUT (opcional)
-                      </label>
-                      <div className="relative">
-                        <svg
-                          className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                          />
-                        </svg>
-                        <input
-                          type="text"
-                          name="rutNumber"
-                          value={formData.rutNumber}
-                          onChange={handleInputChange}
-                          placeholder="123456789-0"
-                          className="w-full pl-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Datos Persona Jurídica */}
-              {userType === UserType.JURIDICA && (
-                <div className="space-y-4">
-                  <h4 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-2">
-                    Datos Persona Jurídica
-                  </h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="col-span-2 space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        Razón social *
-                      </label>
-                      <div className="relative">
-                        <svg
-                          className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                          />
-                        </svg>
-                        <input
-                          type="text"
-                          name="companyName"
-                          value={formData.companyName}
-                          onChange={handleInputChange}
-                          placeholder="Empresa S.A.S."
-                          className="w-full pl-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">NIT *</label>
-                      <div className="relative">
-                        <svg
-                          className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                          />
-                        </svg>
-                        <input
-                          type="text"
-                          name="nit"
-                          value={formData.nit}
-                          onChange={handleInputChange}
-                          placeholder="900123456-7"
-                          className="w-full pl-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        Régimen tributario *
-                      </label>
-                      <select
-                        name="companyTaxRegime"
-                        value={formData.companyTaxRegime}
-                        onChange={handleInputChange}
-                        className="w-full py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        required
-                      >
-                        <option value="RESPONSABLE_IVA">Responsable de IVA</option>
-                        <option value="NO_RESPONSABLE_IVA">No Responsable de IVA</option>
-                        <option value="GRAN_CONTRIBUYENTE">Gran Contribuyente</option>
-                      </select>
-                    </div>
-
-                    <div className="col-span-2 space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        Nombre del representante legal *
-                      </label>
-                      <div className="relative">
-                        <svg
-                          className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                          />
-                        </svg>
-                        <input
-                          type="text"
-                          name="legalRepresentativeName"
-                          value={formData.legalRepresentativeName}
-                          onChange={handleInputChange}
-                          placeholder="María González"
-                          className="w-full pl-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="col-span-2 space-y-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        Cédula del representante legal *
-                      </label>
-                      <div className="relative">
-                        <svg
-                          className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                          />
-                        </svg>
-                        <input
-                          type="text"
-                          name="legalRepresentativeDocument"
-                          value={formData.legalRepresentativeDocument}
-                          onChange={handleInputChange}
-                          placeholder="1234567890"
-                          className="w-full pl-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          required
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Consentimientos Legales */}
-              <div className="space-y-4 pt-6 border-t border-gray-200">
-                <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-                  <svg
-                    className="h-4 w-4 text-blue-600"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                    />
-                  </svg>
-                  Consentimientos y Políticas
-                </h4>
-
-                <div className="space-y-3">
-                  <div className="flex items-start">
-                    <input
-                      type="checkbox"
-                      id="acceptDataPolicy"
-                      checked={formData.acceptDataPolicy}
-                      onChange={(e) =>
-                        setFormData((prev) => ({ ...prev, acceptDataPolicy: e.target.checked }))
-                      }
-                      className="mt-1 mr-3"
-                    />
-                    <label
-                      htmlFor="acceptDataPolicy"
-                      className="text-sm text-gray-700 leading-relaxed"
-                    >
-                      He leído y acepto la{" "}
-                      <a
-                        href="/politica-datos-personales"
-                        target="_blank"
-                        className="text-blue-600 hover:text-blue-700 underline font-medium"
-                      >
-                        Política de Tratamiento de Datos Personales
-                      </a>{" "}
-                      y autorizo a Amaxoft a recolectar, almacenar, usar, circular y tratar mis
-                      datos personales conforme a la Ley 1581 de 2012 de Colombia. *
-                    </label>
-                  </div>
-
-                  <div className="flex items-start">
-                    <input
-                      type="checkbox"
-                      id="acceptTerms"
-                      checked={formData.acceptTerms}
-                      onChange={(e) =>
-                        setFormData((prev) => ({ ...prev, acceptTerms: e.target.checked }))
-                      }
-                      className="mt-1 mr-3"
-                    />
-                    <label htmlFor="acceptTerms" className="text-sm text-gray-700 leading-relaxed">
-                      He leído y acepto los{" "}
-                      <a
-                        href="/terminos-condiciones"
-                        target="_blank"
-                        className="text-blue-600 hover:text-blue-700 underline font-medium"
-                      >
-                        Términos y Condiciones
-                      </a>{" "}
-                      de uso de la plataforma. *
-                    </label>
-                  </div>
-
-                  <div className="flex items-start">
-                    <input
-                      type="checkbox"
-                      id="acceptMarketing"
-                      checked={formData.acceptMarketing}
-                      onChange={(e) =>
-                        setFormData((prev) => ({ ...prev, acceptMarketing: e.target.checked }))
-                      }
-                      className="mt-1 mr-3"
-                    />
-                    <label
-                      htmlFor="acceptMarketing"
-                      className="text-sm text-gray-600 leading-relaxed"
-                    >
-                      Deseo recibir comunicaciones comerciales, promociones y novedades de Amaxoft
-                      (Opcional)
-                    </label>
-                  </div>
-                </div>
-
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <div className="flex items-start">
-                    <svg
-                      className="h-4 w-4 text-blue-600 mt-0.5 mr-2 flex-shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                      />
-                    </svg>
-                    <div className="text-xs text-gray-600 leading-relaxed">
-                      <strong>Protección de datos:</strong> Tus datos personales serán tratados
-                      conforme a la Ley 1581 de 2012. Tienes derecho a conocer, actualizar,
-                      rectificar y suprimir tu información. Para ejercer estos derechos, contáctanos
-                      en{" "}
-                      <a
-                        href="mailto:datospersonales@amaxoft.com"
-                        className="text-blue-600 hover:text-blue-700 underline font-medium"
-                      >
-                        datospersonales@amaxoft.com
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Botones */}
-              <div className="flex flex-col sm:flex-row gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={handleSubmit}
-                  className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all duration-300 shadow-md hover:shadow-lg"
-                >
-                  Completar Registro y Generar Cotización
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShowRegistrationForm(false)}
-                  className="flex-1 bg-gray-100 text-gray-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-200 transition-all duration-300 border border-gray-300"
-                >
-                  Cancelar
-                </button>
-              </div>
-            </form>
+            <p className="text-blue-700 text-sm">
+              Regístrate para ver el estado de tu cotización y recibir actualizaciones
+            </p>
           </div>
-        )}
+        ) : null}
       </div>
+
+      {/* QuickRegistrationModal */}
+      {showQuickRegistrationModal && (
+        <QuickRegistrationModal
+          isOpen={showQuickRegistrationModal}
+          onClose={() => setShowQuickRegistrationModal(false)}
+          onSuccess={handleRegistrationSuccess}
+          email={temporaryQuotationEmail}
+          phone={temporaryQuotationPhone}
+        />
+      )}
     </div>
   );
 };
