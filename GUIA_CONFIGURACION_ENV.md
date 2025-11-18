@@ -11,6 +11,7 @@ Tu archivo `.env.local` tiene valores de ejemplo en lugar de valores reales. Nec
 ### 1. **DATABASE_URL** ❌
 
 **Problema actual:**
+
 ```env
 DATABASE_URL="postgresql://username:password@host:port/database..."
 ```
@@ -32,11 +33,13 @@ DATABASE_URL="postgresql://usuario:contraseña@ep-jolly-morning-ahqdm7y6-pooler.
 ```
 
 **Ejemplo completo:**
+
 ```env
 DATABASE_URL="postgresql://neondb_owner:TuPassword123@ep-jolly-morning-ahqdm7y6-pooler.c-3.us-east-1.aws.neon.tech:5432/neondb?sslmode=require&pgbouncer=true&connect_timeout=15"
 ```
 
 **⚠️ Importante:**
+
 - Si tu contraseña tiene caracteres especiales (`@`, `#`, `%`, etc.), deben estar **codificados** (URL encoded)
 - El puerto debe estar presente (generalmente `:5432` para PostgreSQL)
 - Usa comillas dobles alrededor de toda la URL
@@ -51,11 +54,13 @@ Probablemente está vacío o tiene un valor inválido.
 **Solución:**
 
 Para desarrollo local:
+
 ```env
 NEXTAUTH_URL="http://localhost:3000"
 ```
 
 Para producción (cuando despliegues):
+
 ```env
 NEXTAUTH_URL="https://tu-dominio.vercel.app"
 ```
@@ -65,6 +70,7 @@ NEXTAUTH_URL="https://tu-dominio.vercel.app"
 ## ✅ Variables que Ya Están Correctas
 
 Estas variables ya están configuradas correctamente:
+
 - ✅ `JWT_SECRET`
 - ✅ `NEXTAUTH_SECRET`
 - ✅ `GOOGLE_CLIENT_ID`
@@ -98,6 +104,7 @@ postgresql://[USUARIO]:[CONTRASEÑA]@[HOST]:[PUERTO]/[BASE_DE_DATOS]?sslmode=req
 ```
 
 **Ejemplo:**
+
 - Usuario: `neondb_owner`
 - Contraseña: `MiPassword123!`
 - Host: `ep-jolly-morning-ahqdm7y6-pooler.c-3.us-east-1.aws.neon.tech`
@@ -105,6 +112,7 @@ postgresql://[USUARIO]:[CONTRASEÑA]@[HOST]:[PUERTO]/[BASE_DE_DATOS]?sslmode=req
 - Base de datos: `neondb`
 
 **Resultado:**
+
 ```env
 DATABASE_URL="postgresql://neondb_owner:MiPassword123!@ep-jolly-morning-ahqdm7y6-pooler.c-3.us-east-1.aws.neon.tech:5432/neondb?sslmode=require&pgbouncer=true&connect_timeout=15"
 ```
@@ -115,20 +123,21 @@ DATABASE_URL="postgresql://neondb_owner:MiPassword123!@ep-jolly-morning-ahqdm7y6
 
 Si tu contraseña tiene caracteres especiales, codifícalos así:
 
-| Carácter | Código URL |
-|----------|------------|
-| `@` | `%40` |
-| `#` | `%23` |
-| `%` | `%25` |
-| `&` | `%26` |
-| `+` | `%2B` |
-| `=` | `%3D` |
-| `?` | `%3F` |
-| `/` | `%2F` |
-| `:` | `%3A` |
-| ` ` (espacio) | `%20` |
+| Carácter      | Código URL |
+| ------------- | ---------- |
+| `@`           | `%40`      |
+| `#`           | `%23`      |
+| `%`           | `%25`      |
+| `&`           | `%26`      |
+| `+`           | `%2B`      |
+| `=`           | `%3D`      |
+| `?`           | `%3F`      |
+| `/`           | `%2F`      |
+| `:`           | `%3A`      |
+| ` ` (espacio) | `%20`      |
 
 **Ejemplo:**
+
 - Contraseña original: `Mi@Pass#123`
 - Contraseña codificada: `Mi%40Pass%23123`
 - DATABASE_URL: `postgresql://user:Mi%40Pass%23123@host:5432/db`
@@ -140,11 +149,13 @@ Si tu contraseña tiene caracteres especiales, codifícalos así:
 Después de corregir tu `.env.local`:
 
 1. **Ejecuta el script de verificación:**
+
    ```bash
    node scripts/check-env.js
    ```
 
 2. **Deberías ver:**
+
    ```
    ✅ DATABASE_URL: Configurado correctamente (puerto: 5432)
    ✅ NEXTAUTH_URL: http://localhost:3000
@@ -203,4 +214,3 @@ RESEND_FROM_NAME="Amaxoft"
 3. ✅ Ejecuta `node scripts/check-env.js` para verificar
 4. ✅ Reinicia el servidor con `npm run dev`
 5. ✅ Prueba la aplicación
-

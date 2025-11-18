@@ -18,7 +18,7 @@ export interface CreateQuotationData {
   clientName: string;
   clientEmail: string;
   clientPhone: string;
-  clientCompany: string;
+  clientCompany?: string;
   discountCodeId?: string;
   temporaryEmail?: string | null; // Para cotizaciones temporales
   temporaryPhone?: string | null; // Para cotizaciones temporales
@@ -137,18 +137,18 @@ export class QuotationService {
     if (contractPlanId) {
       // Intentar buscar por ID primero
       contractPlan = await prisma.contractPlan.findUnique({ where: { id: contractPlanId } });
-      
+
       // Si no se encuentra y el ID parece ser hardcodeado, buscar por nombre basado en la duración
       if (!contractPlan && contractPlanId.startsWith("plan-")) {
         // Los planes en el frontend tienen IDs hardcodeados pero nombres diferentes
         // Buscar por duración que es más confiable
         const durationMap: Record<string, number> = {
-          "plan-1": 3,   // Plan 1 = 3 meses
-          "plan-2": 6,   // Plan 2 = 6 meses
-          "plan-3": 12,  // Plan 3 = 12 meses
-          "plan-4": 24,  // Plan 4 = 24 meses
+          "plan-1": 3, // Plan 1 = 3 meses
+          "plan-2": 6, // Plan 2 = 6 meses
+          "plan-3": 12, // Plan 3 = 12 meses
+          "plan-4": 24, // Plan 4 = 24 meses
         };
-        
+
         const duration = durationMap[contractPlanId];
         if (duration) {
           // Buscar por duración (más confiable que el nombre)
@@ -161,7 +161,7 @@ export class QuotationService {
         }
       }
     }
-    
+
     const membership = await prisma.membership.findUnique({ where: { id: membershipId } });
 
     logger.debug(
@@ -184,7 +184,9 @@ export class QuotationService {
         { membershipId, contractPlanId },
         "Contract plan not found (required when membership exists)"
       );
-      throw new ValidationError("Se requiere un plan de contrato cuando hay una membresía seleccionada");
+      throw new ValidationError(
+        "Se requiere un plan de contrato cuando hay una membresía seleccionada"
+      );
     }
 
     // Calcular subtotal
@@ -264,7 +266,7 @@ export class QuotationService {
         "plan-3": 12,
         "plan-4": 24,
       };
-      
+
       const duration = durationMap[data.contractPlanId];
       if (duration) {
         const realPlan = await prisma.contractPlan.findFirst({
@@ -273,7 +275,7 @@ export class QuotationService {
             isActive: true,
           },
         });
-        
+
         if (realPlan) {
           realContractPlanId = realPlan.id;
           logger.debug(
@@ -316,7 +318,7 @@ export class QuotationService {
         clientName: data.clientName,
         clientEmail: data.clientEmail,
         clientPhone: data.clientPhone,
-        clientCompany: data.clientCompany,
+        clientCompany: data.clientCompany || "",
         consecutiveNumber,
         discountCodeId: data.discountCodeId,
         temporaryEmail: data.temporaryEmail || null,
@@ -355,7 +357,7 @@ export class QuotationService {
       data: {
         quotationId: quotation.id,
         status: QuotationStatus.OPEN,
-        changedBy: data.userId,
+        changedBy: data.userId || "system",
         reason: "Cotización creada",
       },
     });

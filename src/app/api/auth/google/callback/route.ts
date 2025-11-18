@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
+import NextAuth from "next-auth";
 import { authOptions } from "@/lib/auth-google";
 import { setAuthCookie } from "@/lib/auth-cookies";
 import { logger } from "@/lib/logger";
@@ -15,10 +15,11 @@ export async function GET(request: NextRequest) {
   try {
     requestLogger.info({}, "Google OAuth callback started");
 
-    // Obtener sesión de NextAuth
-    const session = await getServerSession(authOptions);
+    // Obtener sesión de NextAuth v5
+    const { auth } = NextAuth(authOptions);
+    const session = await auth();
 
-    if (!session || !session.accessToken) {
+    if (!session || !(session as any).accessToken) {
       requestLogger.warn({}, "No session or access token found");
       return NextResponse.redirect(new URL("/auth/error?error=no_session", request.url));
     }
@@ -27,7 +28,7 @@ export async function GET(request: NextRequest) {
     const response = NextResponse.redirect(new URL("/", request.url));
 
     // Establecer cookie de autenticación HttpOnly
-    setAuthCookie(response, session.accessToken as string);
+    setAuthCookie(response, (session as any).accessToken as string);
 
     requestLogger.info(
       {
@@ -45,9 +46,6 @@ export async function GET(request: NextRequest) {
       },
       "Google OAuth callback failed"
     );
-    return NextResponse.redirect(
-      new URL("/auth/error?error=callback_failed", request.url)
-    );
+    return NextResponse.redirect(new URL("/auth/error?error=callback_failed", request.url));
   }
 }
-

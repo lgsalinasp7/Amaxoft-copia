@@ -141,10 +141,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
               Completa estos datos para continuar con tu cotización
             </p>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-          >
+          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
             <X className="w-5 h-5 text-gray-400" />
           </button>
         </div>
@@ -272,11 +269,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
               >
-                {showConfirmPassword ? (
-                  <EyeOff className="w-5 h-5" />
-                ) : (
-                  <Eye className="w-5 h-5" />
-                )}
+                {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
               </button>
             </div>
           </div>
@@ -295,7 +288,11 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
               />
               <label htmlFor="acceptDataPolicy" className="text-sm text-gray-700">
                 Acepto la{" "}
-                <a href="/politica-datos" target="_blank" className="text-amaxoft-blue hover:underline">
+                <a
+                  href="/politica-datos"
+                  target="_blank"
+                  className="text-amaxoft-blue hover:underline"
+                >
                   Política de Tratamiento de Datos Personales
                 </a>{" "}
                 <span className="text-red-500">*</span>
@@ -358,4 +355,3 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
     </div>
   );
 };
-

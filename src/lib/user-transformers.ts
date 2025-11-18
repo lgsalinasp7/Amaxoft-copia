@@ -1,5 +1,6 @@
 import { User, UserRole } from "@prisma/client";
 import { AuthUser, UserRole as AuthUserRole } from "@/types/auth";
+import { ExtendedUser } from "@/types/auth-extended";
 
 /**
  * Transforma un usuario de Prisma a AuthUser para el cliente
@@ -13,8 +14,8 @@ export function transformUserToAuthUser(user: User): AuthUser {
     role: user.role as AuthUserRole,
     profile: undefined, // No se incluye el perfil completo en AuthUser
     hasCompletedPurchase: user.hasCompletedPurchase || false,
-    purchaseDate: user.purchaseDate,
-    membershipId: user.membershipId,
+    purchaseDate: user.purchaseDate ?? undefined,
+    membershipId: user.membershipId ?? undefined,
   };
 }
 
@@ -75,20 +76,20 @@ export function createUserResponse(user: {
 }
 
 /**
- * Crea el payload del token JWT desde un usuario de Prisma
- * @param user - Usuario de Prisma
+ * Crea el payload del token JWT desde un usuario de Prisma o ExtendedUser
+ * @param user - Usuario de Prisma o ExtendedUser
  * @returns Payload para token JWT
  */
-export function createTokenPayload(user: User) {
+export function createTokenPayload(user: User | ExtendedUser) {
   return {
     userId: user.id,
     email: user.email,
     role: user.role,
     customId: user.customId,
-    currentMembershipId: user.currentMembershipId,
-    companyName: user.companyName,
+    currentMembershipId: user.currentMembershipId ?? null,
+    companyName: user.companyName ?? null,
     hasCompletedPurchase: user.hasCompletedPurchase || false,
-    purchaseDate: user.purchaseDate,
-    membershipId: user.membershipId,
+    purchaseDate: user.purchaseDate ?? null,
+    membershipId: user.membershipId ?? null,
   };
 }

@@ -15,12 +15,14 @@
 ### 1. Registro de Usuario Nuevo
 
 **Archivos involucrados:**
+
 - `src/app/api/auth/register/route.ts` - Endpoint de registro
 - `src/lib/auth.ts` - Servicio de autenticación
 - `src/services/userService.ts` - Creación de usuario en BD
 - `src/components/marketing/tabs/QuotationTab.tsx` - UI de registro
 
 **Proceso actual:**
+
 ```
 1. Usuario selecciona membresía/productos/servicios
    ↓
@@ -64,6 +66,7 @@
 ```
 
 **Campos requeridos en registro:**
+
 - ✅ Email (único)
 - ✅ Password (mínimo 8 caracteres)
 - ✅ Tipo usuario (Natural/Jurídica)
@@ -79,11 +82,13 @@
 ### 2. Login de Usuario Existente
 
 **Archivos involucrados:**
+
 - `src/app/api/auth/login/route.ts` - Endpoint de login
 - `src/middleware.ts` - Verificación de rutas protegidas
 - `src/lib/auth.ts` - Servicio de autenticación
 
 **Proceso actual:**
+
 ```
 1. Usuario ingresa email + password
    ↓
@@ -115,11 +120,13 @@
 ### 3. Verificación de Autenticación
 
 **Archivos involucrados:**
+
 - `src/middleware.ts` - Middleware principal
 - `src/middleware/auth.ts` - Middleware de autenticación
 - `src/lib/jwt-utils.ts` - Utilidades JWT
 
 **Proceso actual:**
+
 ```
 1. Request a ruta protegida
    ↓
@@ -167,20 +174,20 @@ model User {
   customId              String              @unique
   isActive              Boolean             @default(true)
   emailVerified         DateTime?
-  
+
   // Control de acceso
   hasCompletedPurchase  Boolean             @default(false)
   purchaseDate          DateTime?
   membershipId          String?
   currentMembershipId   String?
-  
+
   // Consentimientos legales
   acceptedDataPolicy    Boolean             @default(false)
   acceptedTerms         Boolean             @default(false)
   acceptedMarketing     Boolean             @default(false)
   dataConsentDate       DateTime?
   termsConsentDate      DateTime?
-  
+
   // Relaciones
   profile               Profile?            // 1:1
   quotations            Quotation[]
@@ -196,28 +203,28 @@ model Profile {
   id                          String            @id @default(cuid())
   userId                      String            @unique
   userType                    UserType          @default(NATURAL)
-  
+
   // Datos comunes
   email                       String
   phone                       String
   address                     String
   city                        String
   department                  String
-  
+
   // Persona Natural
   fullName                    String?
   documentType                DocumentType?
   documentNumber              String?
   taxRegime                   TaxRegime?
   rutNumber                   String?
-  
+
   // Persona Jurídica
   companyName                 String?
   nit                         String?
   companyTaxRegime            CompanyTaxRegime?
   legalRepresentativeName     String?
   legalRepresentativeDocument String?
-  
+
   user                        User              @relation(...)
 }
 ```
@@ -263,14 +270,16 @@ model Profile {
 El registro completo se hace ANTES de generar la cotización, lo que puede causar fricción en el usuario.
 
 **Flujo actual:**
+
 ```
 Usuario → Selecciona membresía → Registro completo → Cotización
 ```
 
 **Flujo deseado:**
+
 ```
-Usuario → Selecciona membresía → Cotización (sin registro) → 
-Usuario hace clic "Registrarse" → Registro rápido → 
+Usuario → Selecciona membresía → Cotización (sin registro) →
+Usuario hace clic "Registrarse" → Registro rápido →
 Ver cotización → Asesor contacta → Pago → Formulario completo DIAN
 ```
 
@@ -281,6 +290,7 @@ Ver cotización → Asesor contacta → Pago → Formulario completo DIAN
 ### Opción 1: Sistema Actual Mejorado (Sin Clerk)
 
 **Ventajas:**
+
 - ✅ Ya está implementado y funcionando
 - ✅ Control total sobre el flujo
 - ✅ Sin dependencias externas
@@ -288,12 +298,14 @@ Ver cotización → Asesor contacta → Pago → Formulario completo DIAN
 - ✅ No requiere migración de usuarios existentes
 
 **Desventajas:**
+
 - ❌ Registro completo antes de cotización (fricción)
 - ❌ No hay verificación SMS integrada
 - ❌ Más código a mantener
 - ❌ Gestión manual de autenticación
 
 **Cambios necesarios:**
+
 1. Permitir cotizaciones "temporales" sin usuario
 2. Registro simplificado inicial (email + teléfono)
 3. Formulario completo antes del pago
@@ -308,6 +320,7 @@ Ver cotización → Asesor contacta → Pago → Formulario completo DIAN
 ### Opción 2: Clerk Híbrido (Clerk + JWT)
 
 **Ventajas:**
+
 - ✅ Registro rápido con Clerk (email + SMS)
 - ✅ Verificación SMS integrada
 - ✅ UI moderna y probada
@@ -315,6 +328,7 @@ Ver cotización → Asesor contacta → Pago → Formulario completo DIAN
 - ✅ Soporte para múltiples métodos de autenticación
 
 **Desventajas:**
+
 - ❌ Dependencia externa (Clerk)
 - ❌ Costo mensual (después de free tier)
 - ❌ Complejidad de sincronización Clerk ↔ Prisma
@@ -322,6 +336,7 @@ Ver cotización → Asesor contacta → Pago → Formulario completo DIAN
 - ❌ Migración de usuarios existentes (opcional pero compleja)
 
 **Cambios necesarios:**
+
 1. Instalar y configurar Clerk
 2. Crear sistema de sincronización Clerk → Prisma
 3. Modificar middleware para detectar tipo de auth
@@ -337,12 +352,14 @@ Ver cotización → Asesor contacta → Pago → Formulario completo DIAN
 ### Opción 3: Sistema Actual con Mejoras Incrementales
 
 **Ventajas:**
+
 - ✅ Mantiene arquitectura actual
 - ✅ Mejoras graduales sin romper funcionalidad
 - ✅ Sin dependencias externas
 - ✅ Control total
 
 **Mejoras propuestas:**
+
 1. **Cotizaciones temporales/anónimas:**
    - Crear modelo `TemporaryQuotation` sin userId
    - Vincular con email/teléfono temporal
@@ -370,18 +387,18 @@ Ver cotización → Asesor contacta → Pago → Formulario completo DIAN
 
 ## 📈 Comparación Detallada
 
-| Aspecto | Sistema Actual | Clerk Híbrido | Sistema Mejorado |
-|---------|---------------|---------------|------------------|
-| **Registro inicial** | Completo (12-14 campos) | Rápido (email + SMS) | Rápido (email + teléfono) |
-| **Verificación SMS** | ❌ No | ✅ Sí (integrado) | ✅ Sí (Twilio opcional) |
-| **Cotización sin registro** | ❌ No | ✅ Sí | ✅ Sí (temporal) |
-| **Complejidad técnica** | Media | Alta | Media |
-| **Dependencias externas** | 0 | 1 (Clerk) | 1 (Twilio opcional) |
-| **Costo mensual** | $0 | $25-100+ | $0-20 |
-| **Tiempo implementación** | - | 4-6 semanas | 2-3 semanas |
-| **Mantenimiento** | Medio | Alto | Medio |
-| **Control total** | ✅ Sí | ⚠️ Parcial | ✅ Sí |
-| **Migración usuarios** | - | Compleja | No necesaria |
+| Aspecto                     | Sistema Actual          | Clerk Híbrido        | Sistema Mejorado          |
+| --------------------------- | ----------------------- | -------------------- | ------------------------- |
+| **Registro inicial**        | Completo (12-14 campos) | Rápido (email + SMS) | Rápido (email + teléfono) |
+| **Verificación SMS**        | ❌ No                   | ✅ Sí (integrado)    | ✅ Sí (Twilio opcional)   |
+| **Cotización sin registro** | ❌ No                   | ✅ Sí                | ✅ Sí (temporal)          |
+| **Complejidad técnica**     | Media                   | Alta                 | Media                     |
+| **Dependencias externas**   | 0                       | 1 (Clerk)            | 1 (Twilio opcional)       |
+| **Costo mensual**           | $0                      | $25-100+             | $0-20                     |
+| **Tiempo implementación**   | -                       | 4-6 semanas          | 2-3 semanas               |
+| **Mantenimiento**           | Medio                   | Alto                 | Medio                     |
+| **Control total**           | ✅ Sí                   | ⚠️ Parcial           | ✅ Sí                     |
+| **Migración usuarios**      | -                       | Compleja             | No necesaria              |
 
 ---
 
@@ -401,24 +418,28 @@ Ver cotización → Asesor contacta → Pago → Formulario completo DIAN
 **Implementación sugerida:**
 
 **Fase 1: Cotizaciones Temporales (1 semana)**
+
 - Crear modelo `TemporaryQuotation`
 - Modificar endpoint de cotizaciones para aceptar cotizaciones sin userId
 - Vincular con email/teléfono temporal
 - Conversión automática al registrarse
 
 **Fase 2: Registro Simplificado (1 semana)**
+
 - Modificar formulario de registro para dos pasos
 - Paso 1: Email + teléfono (mínimo)
 - Crear usuario con datos mínimos
 - Permitir generar cotización inmediatamente
 
 **Fase 3: Formulario Completo Antes de Pago (1 semana)**
+
 - Validar perfil completo antes de procesar pago
 - Modal de "Completar perfil" al hacer clic en "Pagar"
 - Validar datos DIAN según tipo de usuario
 - Bloquear pago hasta completar formulario
 
 **Fase 4: Verificación SMS Opcional (opcional, 1 semana)**
+
 - Integrar Twilio
 - Campo `phoneVerified` en User
 - Verificación opcional pero recomendada
@@ -445,6 +466,7 @@ Ver cotización → Asesor contacta → Pago → Formulario completo DIAN
 ## 📝 Conclusión
 
 El sistema actual es sólido y funcional. La mejor opción es mejorarlo incrementalmente para:
+
 - Reducir fricción en el registro
 - Permitir cotizaciones sin registro completo
 - Mantener control total sobre la implementación
@@ -452,8 +474,8 @@ El sistema actual es sólido y funcional. La mejor opción es mejorarlo incremen
 - Implementar cambios de forma gradual y segura
 
 **Próximos pasos sugeridos:**
+
 1. Validar con el equipo si esta es la dirección correcta
 2. Priorizar fases de implementación
 3. Definir datos mínimos para registro inicial
 4. Decidir si SMS es necesario o solo opcional
-

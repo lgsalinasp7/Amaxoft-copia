@@ -5,4 +5,3 @@ import { authOptions } from "@/lib/auth-google";
 const { handlers } = NextAuth(authOptions);
 
 export const { GET, POST } = handlers;
-

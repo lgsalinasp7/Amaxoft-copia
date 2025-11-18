@@ -3,6 +3,7 @@
 ## Objetivo General
 
 Mejorar el sistema de autenticación JWT existente para:
+
 - Reducir fricción en el registro inicial
 - Permitir cotizaciones sin registro completo
 - Recopilar datos DIAN solo cuando son necesarios (antes del pago)
@@ -48,16 +49,19 @@ Mejorar el sistema de autenticación JWT existente para:
 ## Fase 1: Actualización del Schema de Prisma
 
 ### 1.1 Cambios en Modelo User
+
 - Agregar campo `googleId` (String?, unique) - Para autenticación Google OAuth
 - Agregar campo `profileCompleted` (Boolean, default: false) - Indica si perfil está completo para facturación
 
 ### 1.2 Cambios en Modelo Quotation
+
 - Cambiar `userId` de requerido a opcional (String?)
 - Agregar campo `temporaryEmail` (String?) - Para cotizaciones temporales
 - Agregar campo `temporaryPhone` (String?) - Para cotizaciones temporales
 - Cambiar relación `user` de requerida a opcional (User?)
 
 ### 1.3 Migración
+
 ```bash
 npx prisma migrate dev --name add_google_auth_and_temporary_quotations
 npx prisma generate
@@ -66,6 +70,7 @@ npx prisma generate
 ## Fase 2: Autenticación con Google OAuth
 
 ### 2.1 Configuración en Google Cloud Console
+
 1. Crear proyecto en Google Cloud Console
 2. Habilitar Google+ API
 3. Configurar pantalla de consentimiento OAuth (External)
@@ -75,7 +80,9 @@ npx prisma generate
    - Producción: `https://tu-dominio.vercel.app/api/auth/google/callback`
 
 ### 2.2 Variables de Entorno
+
 Agregar a `.env.local`:
+
 ```env
 GOOGLE_CLIENT_ID=tu-client-id.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=tu-client-secret
@@ -87,6 +94,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 ### 2.3 Archivos a Crear
 
 #### `src/app/api/auth/google/callback/route.ts`
+
 - Maneja callback de Google OAuth
 - Intercambia código por access_token
 - Obtiene datos del usuario desde Google API
@@ -96,11 +104,13 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 - Redirige a landing page
 
 #### `src/lib/auth-google.ts`
+
 - Utilidades para construcción de URL de autorización Google
 - Validación de tokens de Google
 - Transformación de datos de Google a formato Prisma
 
 #### `src/components/auth/GoogleAuthButton.tsx`
+
 - Componente de botón "Continuar con Google"
 - Maneja redirección a Google OAuth
 - Estados de carga y error
@@ -110,6 +120,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 ### 3.1 Archivos a Crear
 
 #### `src/components/auth/QuickRegistrationModal.tsx`
+
 - Modal de registro rápido con dos opciones:
   - Formulario simplificado (email + teléfono)
   - Botón "Continuar con Google"
@@ -120,6 +131,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 ### 3.2 Modificar Endpoint de Registro
 
 #### `src/app/api/auth/register/route.ts`
+
 - Modificar para aceptar registro simplificado
 - Campos mínimos requeridos:
   - email
@@ -137,6 +149,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 ### 4.1 Archivos a Crear
 
 #### `src/app/api/quotations/temporary/route.ts`
+
 - Endpoint POST para crear cotizaciones temporales
 - No requiere userId
 - Requiere temporaryEmail y temporaryPhone
@@ -144,6 +157,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 - Crear cotización con estado OPEN
 
 #### `src/lib/quotation-temporary.ts`
+
 - Utilidades para manejo de cotizaciones temporales
 - Función para convertir cotización temporal a real
 - Función para limpiar cotizaciones temporales antiguas (7 días)
@@ -151,6 +165,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 ### 4.2 Modificar Endpoint Existente
 
 #### `src/app/api/quotations/route.ts`
+
 - Modificar POST para aceptar cotizaciones sin userId
 - Si no hay userId, validar temporaryEmail y temporaryPhone
 - Permitir crear cotización temporal
@@ -158,6 +173,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 ### 4.3 Modificar Componente de Cotización
 
 #### `src/components/marketing/tabs/QuotationTab.tsx`
+
 - Modificar para permitir generar cotización sin usuario
 - Si usuario no autenticado:
   - Generar cotización temporal
@@ -168,6 +184,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 ## Fase 5: Conversión de Cotizaciones Temporales
 
 ### 5.1 Lógica de Conversión
+
 - Al registrarse usuario nuevo:
   - Buscar cotizaciones temporales con mismo email o teléfono
   - Vincular cotizaciones al nuevo usuario
@@ -175,6 +192,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
   - Limpiar temporaryEmail y temporaryPhone
 
 ### 5.2 Implementación
+
 - En `src/app/api/auth/register/route.ts`:
   - Después de crear usuario, buscar cotizaciones temporales
   - Vincular cotizaciones al usuario
@@ -186,6 +204,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 ### 6.1 Archivos a Crear
 
 #### `src/components/auth/CompleteProfileModal.tsx`
+
 - Modal con formulario completo según tipo de usuario
 - Campos para Persona Natural:
   - fullName
@@ -208,6 +227,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 - Validación según requisitos DIAN
 
 #### `src/app/api/users/complete-profile/route.ts`
+
 - Endpoint POST para completar perfil
 - Validar que usuario existe y está autenticado
 - Validar datos según tipo de usuario (Natural/Jurídica)
@@ -218,6 +238,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 ### 6.2 Modificar Servicio de Usuario
 
 #### `src/services/userService.ts`
+
 - Agregar método `completeProfile(userId, profileData)`
 - Validar datos según tipo de usuario
 - Actualizar Profile existente o crear nuevo
@@ -228,6 +249,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 ### 7.1 Modificar Endpoint de Pagos
 
 #### `src/app/api/payments/route.ts`
+
 - Antes de procesar pago, validar:
   - Usuario existe y está autenticado
   - Usuario tiene Profile
@@ -239,6 +261,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 ### 7.2 Componente de Bloqueo de Pago
 
 #### Modificar componente de pago
+
 - Antes de mostrar opciones de pago, verificar profileCompleted
 - Si false, mostrar modal "Completar perfil"
 - Bloquear acceso a opciones de pago hasta completar perfil
@@ -246,12 +269,14 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 ## Fase 8: Limpieza de Cotizaciones Temporales
 
 ### 8.1 Implementar Limpieza Automática
+
 - Crear función para limpiar cotizaciones temporales antiguas
 - Ejecutar diariamente o semanalmente
 - Eliminar cotizaciones temporales con más de 7 días sin registro
 - Mantener registro en logs
 
 ### 8.2 Opciones de Implementación
+
 - Cron job en Vercel (usando Vercel Cron)
 - Endpoint manual para ejecutar limpieza
 - Script de mantenimiento
@@ -259,6 +284,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 ## Fase 9: Actualización de Variables de Entorno
 
 ### 9.1 Archivo `.env.local`
+
 ```env
 # Google OAuth
 GOOGLE_CLIENT_ID=tu-client-id.apps.googleusercontent.com
@@ -271,6 +297,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 ```
 
 ### 9.2 Archivo `env.example`
+
 - Documentar nuevas variables de entorno
 - Agregar comentarios explicativos
 
@@ -279,6 +306,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 ### 10.1 Casos de Prueba
 
 #### Registro Rápido con Email/Teléfono
+
 1. Usuario genera cotización sin estar autenticado
 2. Hace clic en "Registrarse"
 3. Completa formulario rápido (email + teléfono)
@@ -286,6 +314,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 5. Verificar que cotización se vincula al usuario
 
 #### Registro con Google
+
 1. Usuario genera cotización sin estar autenticado
 2. Hace clic en "Continuar con Google"
 3. Autoriza aplicación en Google
@@ -293,6 +322,7 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 5. Verificar que cotización se vincula al usuario
 
 #### Completar Perfil Antes de Pago
+
 1. Usuario autenticado con perfil incompleto
 2. Intenta hacer pago
 3. Verificar que se muestra modal de completar perfil
@@ -300,20 +330,22 @@ NEXTAUTH_SECRET=tu-secret-generado-con-openssl
 5. Verificar que puede proceder con pago
 
 #### Validación de Datos DIAN
+
 1. Persona Natural: Verificar campos requeridos
 2. Persona Jurídica: Verificar campos requeridos
 3. Validar que factura se genera correctamente con datos completos
 
 ### 10.2 Verificación en Base de Datos
+
 ```sql
 -- Verificar usuarios con Google
-SELECT id, email, name, googleId, profileCompleted 
-FROM users 
+SELECT id, email, name, googleId, profileCompleted
+FROM users
 WHERE googleId IS NOT NULL;
 
 -- Verificar cotizaciones temporales
-SELECT id, temporaryEmail, temporaryPhone, userId 
-FROM quotations 
+SELECT id, temporaryEmail, temporaryPhone, userId
+FROM quotations
 WHERE temporaryEmail IS NOT NULL;
 
 -- Verificar perfiles completos
@@ -326,6 +358,7 @@ WHERE u.profileCompleted = true;
 ## Resumen de Archivos
 
 ### Nuevos Archivos
+
 1. `src/app/api/auth/google/callback/route.ts` - Callback Google OAuth
 2. `src/lib/auth-google.ts` - Utilidades Google OAuth
 3. `src/components/auth/GoogleAuthButton.tsx` - Botón Google
@@ -336,6 +369,7 @@ WHERE u.profileCompleted = true;
 8. `src/lib/quotation-temporary.ts` - Utilidades cotizaciones temporales
 
 ### Archivos a Modificar
+
 1. `prisma/schema.prisma` - Agregar campos nuevos
 2. `src/app/api/auth/register/route.ts` - Registro simplificado
 3. `src/app/api/quotations/route.ts` - Aceptar cotizaciones sin userId
@@ -362,23 +396,27 @@ WHERE u.profileCompleted = true;
 ## Consideraciones Importantes
 
 ### Compatibilidad con Usuarios Existentes
+
 - Usuarios existentes no se ven afectados
 - Ya tienen Profile completo
 - Continúan usando sistema actual
 - No requieren migración
 
 ### Seguridad
+
 - Validar todos los inputs con Zod
 - Verificar autenticación en todos los endpoints
 - Validar datos DIAN antes de generar factura
 - Proteger endpoints de Google OAuth
 
 ### Performance
+
 - Indexar campos nuevos en Prisma
 - Optimizar búsqueda de cotizaciones temporales
 - Limitar frecuencia de limpieza automática
 
 ### UX
+
 - Mensajes claros y amigables
 - Progreso visual durante registro
 - Manejo de errores robusto
@@ -392,4 +430,3 @@ WHERE u.profileCompleted = true;
 4. Comenzar implementación fase por fase
 5. Testing continuo durante desarrollo
 6. Documentación de cambios
-

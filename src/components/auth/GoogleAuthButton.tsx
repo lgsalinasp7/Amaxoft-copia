@@ -10,10 +10,7 @@ interface GoogleAuthButtonProps {
   onError?: (error: string) => void;
 }
 
-export const GoogleAuthButton: React.FC<GoogleAuthButtonProps> = ({
-  onSuccess,
-  onError,
-}) => {
+export const GoogleAuthButton: React.FC<GoogleAuthButtonProps> = ({ onSuccess, onError }) => {
   const handleGoogleSignIn = async () => {
     try {
       // Iniciar el flujo de autenticación con Google
@@ -22,7 +19,7 @@ export const GoogleAuthButton: React.FC<GoogleAuthButtonProps> = ({
         redirect: true,
         callbackUrl: "/api/auth/google/callback",
       });
-      
+
       // Nota: El código después de signIn no se ejecutará porque NextAuth
       // redirige automáticamente. El callback personalizado manejará el éxito.
     } catch (error: any) {
@@ -65,4 +62,3 @@ export const GoogleAuthButton: React.FC<GoogleAuthButtonProps> = ({
     </button>
   );
 };
-

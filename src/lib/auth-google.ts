@@ -1,4 +1,4 @@
-import { NextAuthOptions } from "next-auth";
+import type { NextAuthConfig } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import { prisma } from "@/lib/prisma";
 import { UserRole, UserType } from "@prisma/client";
@@ -6,11 +6,14 @@ import { generateAuthToken } from "@/lib/jwt-utils";
 import { createTokenPayload } from "@/lib/user-transformers";
 import { linkTemporaryQuotationsToUser } from "@/lib/quotation-temporary";
 import { logger } from "@/lib/logger";
+import type { User, Account, Profile as NextAuthProfile } from "next-auth";
+import type { JWT } from "next-auth/jwt";
+import type { Session } from "next-auth";
 
 /**
  * Configuración de NextAuth para Google OAuth
  */
-export const authOptions: NextAuthOptions = {
+export const authOptions: NextAuthConfig = {
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
@@ -18,7 +21,7 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async signIn({ user, account, profile }) {
+    async signIn({ user, account, profile }: { user: User | any; account?: Account | null; profile?: NextAuthProfile }) {
       try {
         if (account?.provider === "google" && account?.id_token) {
           const googleId = account.providerAccountId;
@@ -44,6 +47,18 @@ export const authOptions: NextAuthOptions = {
             // Crear nuevo usuario con Google OAuth
             logger.info({ email, googleId }, "Creating new user from Google OAuth");
 
+            // Generar customId para el usuario
+            const seq = await prisma.userIdSequence.findUnique({
+              where: { rolePrefix: UserRole.USST },
+            });
+            const newNumber = seq ? seq.lastNumber + 1 : 1;
+            await prisma.userIdSequence.upsert({
+              where: { rolePrefix: UserRole.USST },
+              update: { lastNumber: newNumber },
+              create: { rolePrefix: UserRole.USST, lastNumber: newNumber },
+            });
+            const customId = `USST-${newNumber.toString().padStart(6, "0")}`;
+
             dbUser = await prisma.user.create({
               data: {
                 email,
@@ -51,7 +66,7 @@ export const authOptions: NextAuthOptions = {
                 googleId,
                 password: null, // Sin contraseña, solo Google OAuth
                 role: UserRole.USST, // Usuario Estándar por defecto
-                userType: UserType.NATURAL, // Por defecto, se puede cambiar después
+                customId,
                 profile: {
                   create: {
                     email,
@@ -75,7 +90,9 @@ export const authOptions: NextAuthOptions = {
             });
 
             // Vincular cotizaciones temporales si existen
-            await linkTemporaryQuotationsToUser(dbUser.id, email, undefined);
+            if (dbUser) {
+              await linkTemporaryQuotationsToUser(dbUser.id, email, undefined);
+            }
           } else if (!dbUser.googleId) {
             // Usuario existe pero no tiene googleId, actualizar
             logger.info({ userId: dbUser.id, email }, "Linking Google account to existing user");
@@ -103,7 +120,7 @@ export const authOptions: NextAuthOptions = {
         return false;
       }
     },
-    async jwt({ token, user, account }) {
+    async jwt({ token, user, account }: { token: JWT; user?: User; account?: Account | null }) {
       if (account?.provider === "google" && user?.email) {
         try {
           // Buscar usuario en la base de datos
@@ -137,18 +154,18 @@ export const authOptions: NextAuthOptions = {
 
       return token;
     },
-    async session({ session, token }) {
+    async session({ session, token }: { session: Session; token: JWT }) {
       if (token.userId) {
-        session.user = {
+        (session.user as any) = {
+          ...session.user,
           id: token.userId as string,
           email: token.email as string,
-          role: token.role as string,
         };
-        session.accessToken = token.accessToken as string;
+        (session as any).accessToken = token.accessToken as string;
       }
       return session;
     },
-    async redirect({ url, baseUrl }) {
+    async redirect({ url, baseUrl }: { url: string; baseUrl: string }) {
       // Redirigir al callback personalizado después del login con Google
       if (url.startsWith("/")) return `${baseUrl}${url}`;
       if (new URL(url).origin === baseUrl) return url;
@@ -165,4 +182,3 @@ export const authOptions: NextAuthOptions = {
   },
   secret: process.env.NEXTAUTH_SECRET,
 };
-

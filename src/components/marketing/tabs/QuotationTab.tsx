@@ -20,13 +20,9 @@ interface QuotationTabProps {
 export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClose }) => {
   const router = useRouter();
   const { setUser, checkAuth, user } = useAuthStore();
-  const {
-    selectedMembership,
-    selectedContractPlan,
-    selectedProducts,
-    selectedServices,
-  } = useQuotationStore();
-  
+  const { selectedMembership, selectedContractPlan, selectedProducts, selectedServices } =
+    useQuotationStore();
+
   const [showEmailPhoneForm, setShowEmailPhoneForm] = useState(false);
   const [showQuickRegistrationModal, setShowQuickRegistrationModal] = useState(false);
   const [temporaryQuotationCreated, setTemporaryQuotationCreated] = useState(false);
@@ -154,8 +150,8 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
     // IMPORTANTE: Si hay membresía, contractPlanId NO debe ser null
     const quotationData = {
       membershipId: selectedMembership?.id || null,
-      contractPlanId: selectedMembership?.id 
-        ? (selectedContractPlan?.id || undefined) // Si hay membresía, enviar undefined en lugar de null
+      contractPlanId: selectedMembership?.id
+        ? selectedContractPlan?.id || undefined // Si hay membresía, enviar undefined en lugar de null
         : null, // Si no hay membresía, null está bien
       products: productsArray,
       clientEmail: email,
@@ -209,10 +205,10 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
   // Función que se ejecuta después del registro exitoso
   const handleRegistrationSuccess = async () => {
     setShowQuickRegistrationModal(false);
-    
+
     // La cotización temporal se vinculará automáticamente en el backend
     // cuando el usuario se registre (por email/teléfono)
-    
+
     toast.success("¡Registro exitoso!", {
       description: "Tu cotización ha sido vinculada a tu cuenta",
       duration: 3000,
@@ -226,10 +222,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
   };
 
   // Obtener funciones del store
-  const {
-    saveCurrentMembershipData,
-    setSelectedMembership,
-  } = useQuotationStore();
+  const { saveCurrentMembershipData, setSelectedMembership } = useQuotationStore();
 
   // Sincronizar con la membresía seleccionada (solo si hay selectedPlan)
   useEffect(() => {
@@ -397,7 +390,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
   const pricing = calculatePricing();
 
   // Validar que si hay membresía, también haya plan de contrato
-  const isMissingContractPlan = selectedMembership && !selectedContractPlan?.id;
+  const isMissingContractPlan = Boolean(selectedMembership && !selectedContractPlan?.id);
 
   return (
     <div className="h-full flex flex-col">
@@ -435,7 +428,8 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
                       Plan de Contrato Requerido
                     </h4>
                     <p className="text-amber-700 mb-4">
-                      Para generar una cotización con membresía, necesitas seleccionar un plan de contrato.
+                      Para generar una cotización con membresía, necesitas seleccionar un plan de
+                      contrato.
                     </p>
                     <button
                       onClick={() => {

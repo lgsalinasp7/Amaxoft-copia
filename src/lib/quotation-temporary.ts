@@ -22,10 +22,7 @@ export function getTemporaryQuotationExpiryDate(): Date {
  * @param phone - Teléfono a buscar
  * @returns Array de cotizaciones temporales encontradas
  */
-export async function findTemporaryQuotationsByContact(
-  email?: string,
-  phone?: string
-) {
+export async function findTemporaryQuotationsByContact(email?: string, phone?: string) {
   if (!email && !phone) {
     return [];
   }
@@ -66,10 +63,7 @@ export async function linkTemporaryQuotationsToUser(
   phone?: string
 ): Promise<number> {
   try {
-    const temporaryQuotations = await findTemporaryQuotationsByContact(
-      email,
-      phone
-    );
+    const temporaryQuotations = await findTemporaryQuotationsByContact(email, phone);
 
     if (temporaryQuotations.length === 0) {
       return 0;
@@ -119,9 +113,7 @@ export async function linkTemporaryQuotationsToUser(
 export async function cleanupExpiredTemporaryQuotations(): Promise<number> {
   try {
     const expiryDate = new Date();
-    expiryDate.setDate(
-      expiryDate.getDate() - TEMPORARY_QUOTATION_VALIDITY_DAYS
-    );
+    expiryDate.setDate(expiryDate.getDate() - TEMPORARY_QUOTATION_VALIDITY_DAYS);
 
     const result = await prisma.quotation.deleteMany({
       where: {
@@ -168,4 +160,3 @@ export function isTemporaryQuotation(quotation: {
     (quotation.temporaryEmail !== null || quotation.temporaryPhone !== null)
   );
 }
-

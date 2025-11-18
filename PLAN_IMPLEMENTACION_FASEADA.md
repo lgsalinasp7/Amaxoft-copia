@@ -3,6 +3,7 @@
 ## Estrategia de Implementación
 
 **Decisión:** Implementar todo el plan EXCEPTO Google OAuth, que se dejará preparado pero inactivo. Esto permite:
+
 - ✅ Implementar registro rápido con email + teléfono inmediatamente
 - ✅ Continuar con todos los demás procesos sin bloqueos
 - ✅ Agregar Google OAuth después sin afectar lo ya implementado
@@ -11,12 +12,14 @@
 ## Fase de Implementación Inmediata (Sin Google OAuth)
 
 ### ✅ FASE 1: Base de Datos
+
 - [x] Actualizar `prisma/schema.prisma`
 - [ ] Crear migración
 - [ ] Ejecutar migración
 - [ ] Generar Prisma Client
 
 ### ✅ FASE 2: Registro Rápido con Email/Teléfono (Sin Google)
+
 - [ ] Crear `QuickRegistrationModal.tsx` (solo formulario manual)
 - [ ] Modificar endpoint de registro para aceptar registro simplificado
 - [ ] Validación mínima (email + teléfono)
@@ -24,6 +27,7 @@
 - [ ] Integrar en QuotationTab
 
 ### ✅ FASE 3: Cotizaciones Temporales
+
 - [ ] Crear endpoint `POST /api/quotations/temporary`
 - [ ] Modificar endpoint `POST /api/quotations` para aceptar sin userId
 - [ ] Crear utilidades `quotation-temporary.ts`
@@ -31,17 +35,20 @@
 - [ ] Configurar validez de 30 días
 
 ### ✅ FASE 4: Formulario Completo Antes de Pago
+
 - [ ] Crear `CompleteProfileModal.tsx`
 - [ ] Crear endpoint `POST /api/users/complete-profile`
 - [ ] Agregar método `completeProfile` en userService
 - [ ] Validar datos DIAN según tipo de usuario
 
 ### ✅ FASE 5: Validación Antes de Pago
+
 - [ ] Modificar endpoint de pagos para validar perfil completo
 - [ ] Implementar bloqueo de pago si profileCompleted = false
 - [ ] Integrar CompleteProfileModal en flujo de pago
 
 ### ✅ FASE 6: Limpieza Automática
+
 - [ ] Crear función de limpieza de cotizaciones temporales (30 días)
 - [ ] Implementar cron job o endpoint manual
 - [ ] Probar limpieza
@@ -49,6 +56,7 @@
 ## Fase Futura: Google OAuth (Preparado pero Inactivo)
 
 ### 🔄 PREPARACIÓN (Sin Activar)
+
 - [ ] Crear estructura de archivos para Google OAuth:
   - `src/app/api/auth/google/callback/route.ts` (comentado/preparado)
   - `src/lib/auth-google.ts` (comentado/preparado)
@@ -57,6 +65,7 @@
 - [ ] Documentar configuración necesaria
 
 ### ⏸️ ACTIVACIÓN FUTURA (Cuando se Configure Google Cloud)
+
 - [ ] Configurar Google Cloud Console
 - [ ] Agregar variables de entorno
 - [ ] Activar componentes de Google OAuth
@@ -115,6 +124,7 @@
 ## Archivos a Crear (Sin Google OAuth)
 
 ### Componentes:
+
 1. ✅ `src/components/auth/QuickRegistrationModal.tsx`
    - Solo formulario manual (email + teléfono)
    - Sin botón Google (se agregará después)
@@ -127,6 +137,7 @@
    - Solo se muestra antes de pago
 
 ### Endpoints API:
+
 3. ✅ `src/app/api/quotations/temporary/route.ts`
    - Crear cotizaciones temporales
    - No requiere autenticación
@@ -138,6 +149,7 @@
    - Valida datos según tipo
 
 ### Utilidades:
+
 5. ✅ `src/lib/quotation-temporary.ts`
    - Utilidades para cotizaciones temporales
    - Conversión a cotizaciones reales
@@ -145,6 +157,7 @@
    - Constante de validez configurable
 
 ### Archivos Preparados (Inactivos) para Google OAuth:
+
 6. 🔄 `src/app/api/auth/google/callback/route.ts`
    - Estructura creada pero comentada
    - Se activará cuando se configure Google Cloud
@@ -195,18 +208,21 @@
 ## Orden de Implementación
 
 ### Prioridad 1: Base de Datos
+
 1. Actualizar schema.prisma
 2. Crear migración
 3. Ejecutar migración
 4. Generar Prisma Client
 
 ### Prioridad 2: Registro Rápido
+
 1. Crear QuickRegistrationModal (solo email/teléfono)
 2. Modificar endpoint de registro
 3. Integrar en QuotationTab
 4. Probar flujo de registro rápido
 
 ### Prioridad 3: Cotizaciones Temporales
+
 1. Crear utilidades quotation-temporary.ts
 2. Crear endpoint cotizaciones temporales
 3. Modificar endpoint cotizaciones existente
@@ -214,18 +230,21 @@
 5. Probar flujo completo
 
 ### Prioridad 4: Completar Perfil
+
 1. Crear CompleteProfileModal
 2. Crear endpoint completar perfil
 3. Agregar método en userService
 4. Validar datos DIAN
 
 ### Prioridad 5: Validación Antes de Pago
+
 1. Modificar endpoint de pagos
 2. Implementar bloqueo de pago
 3. Integrar CompleteProfileModal
 4. Probar flujo de pago
 
 ### Prioridad 6: Limpieza Automática
+
 1. Crear función de limpieza
 2. Implementar cron job o endpoint manual
 3. Probar limpieza
@@ -241,12 +260,14 @@
 ## Cuando Activar Google OAuth
 
 Una vez que:
+
 - ✅ El flujo principal esté funcionando
 - ✅ Se haya configurado Google Cloud Console
 - ✅ Se tengan las credenciales OAuth
 - ✅ Se hayan agregado las variables de entorno
 
 Entonces:
+
 1. Descomentar código de Google OAuth
 2. Agregar botón Google en QuickRegistrationModal
 3. Activar endpoints de Google
@@ -255,6 +276,7 @@ Entonces:
 ## Resumen
 
 **Implementar ahora:**
+
 - ✅ Registro rápido con email + teléfono
 - ✅ Cotizaciones temporales
 - ✅ Completar perfil antes de pago
@@ -262,7 +284,7 @@ Entonces:
 - ✅ Limpieza automática
 
 **Dejar preparado pero inactivo:**
+
 - 🔄 Google OAuth (estructura lista, se activa después)
 
 ¿Procedemos con esta implementación?
-

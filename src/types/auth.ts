@@ -1,3 +1,5 @@
+import { UserRole } from "@prisma/client";
+
 export interface User {
   id: string;
   email: string;
@@ -90,7 +92,7 @@ export interface RegisterCredentials {
   email: string;
   password: string;
   confirmPassword: string;
-  userType: UserType;
+  userType?: UserType; // Opcional para registro rápido
   // Datos persona natural
   fullName?: string;
   documentType?: DocumentType;
@@ -105,9 +107,9 @@ export interface RegisterCredentials {
   legalRepresentativeDocument?: string;
   // Datos comunes
   phone: string;
-  address: string;
-  city: string;
-  department: string;
+  address?: string; // Opcional para registro rápido
+  city?: string; // Opcional para registro rápido
+  department?: string; // Opcional para registro rápido
   // Consentimientos legales (Ley 1581/2012)
   acceptDataPolicy: boolean;
   acceptTerms: boolean;

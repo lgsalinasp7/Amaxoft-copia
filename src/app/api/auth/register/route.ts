@@ -195,12 +195,7 @@ export async function POST(request: NextRequest) {
 
     // Detectar tipo de registro: simplificado o completo
     const isQuickRegister =
-      !body.userType &&
-      !body.address &&
-      !body.city &&
-      !body.department &&
-      body.email &&
-      body.phone;
+      !body.userType && !body.address && !body.city && !body.department && body.email && body.phone;
 
     let data: any;
 
@@ -241,7 +236,10 @@ export async function POST(request: NextRequest) {
         );
       }
       data = fullValidation.data;
-      requestLogger.debug({ email: data.email, userType: data.userType }, "Full registration validated");
+      requestLogger.debug(
+        { email: data.email, userType: data.userType },
+        "Full registration validated"
+      );
 
       // Validar campos específicos según tipo de usuario usando helper
       const validationResponse = validateUserRegistrationResponse(data);
@@ -308,15 +306,14 @@ export async function POST(request: NextRequest) {
 
     // Crear usuario
     const newUser = await userService.createUser(userData);
-    requestLogger.info({ userId: newUser.id, customId: newUser.customId, isQuickRegister }, "User created");
+    requestLogger.info(
+      { userId: newUser.id, customId: newUser.customId, isQuickRegister },
+      "User created"
+    );
 
     // Vincular cotizaciones temporales si es registro rápido
     if (isQuickRegister) {
-      const linkedCount = await linkTemporaryQuotationsToUser(
-        newUser.id,
-        data.email,
-        data.phone
-      );
+      const linkedCount = await linkTemporaryQuotationsToUser(newUser.id, data.email, data.phone);
       if (linkedCount > 0) {
         requestLogger.info(
           { userId: newUser.id, linkedCount },
@@ -375,15 +372,15 @@ export async function POST(request: NextRequest) {
           user: createUserResponse({
             id: newUser.id,
             email: newUser.email,
-            name: newUser.name,
+            name: newUser.name ?? null,
             role: newUser.role,
             customId: newUser.customId,
-            currentMembershipId: newUser.currentMembershipId,
-            companyName: newUser.companyName,
-            profilePhoto: newUser.profilePhoto,
-            hasCompletedPurchase: newUser.hasCompletedPurchase,
-            purchaseDate: newUser.purchaseDate,
-            membershipId: newUser.membershipId,
+            currentMembershipId: newUser.currentMembershipId ?? null,
+            companyName: newUser.companyName ?? null,
+            profilePhoto: newUser.profilePhoto ?? null,
+            hasCompletedPurchase: newUser.hasCompletedPurchase ?? false,
+            purchaseDate: newUser.purchaseDate ?? null,
+            membershipId: newUser.membershipId ?? null,
             isActive: newUser.isActive,
             createdAt: newUser.createdAt,
           }),

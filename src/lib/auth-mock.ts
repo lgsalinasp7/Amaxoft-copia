@@ -1,5 +1,5 @@
 // Mock de autenticación para pruebas sin Supabase
-import { AuthUser, LoginCredentials, RegisterCredentials, AuthResponse } from "@/types/auth";
+import { AuthUser, LoginCredentials, RegisterCredentials, AuthResponse, UserType } from "@/types/auth";
 import { UserRole } from "@prisma/client";
 
 // Usuarios de prueba en memoria
@@ -148,16 +148,16 @@ export class MockAuthService {
       const newUser: AuthUser = {
         id: (mockUsers.length + 1).toString(),
         email: credentials.email,
-        role: UserRole.USER,
+        role: UserRole.USST,
         profile: {
           id: (mockUsers.length + 1).toString(),
           userId: (mockUsers.length + 1).toString(),
-          userType: credentials.userType,
+          userType: credentials.userType || UserType.NATURAL,
           email: credentials.email,
           phone: credentials.phone,
-          address: credentials.address,
-          city: credentials.city,
-          department: credentials.department,
+          address: credentials.address || "",
+          city: credentials.city || "",
+          department: credentials.department || "",
           fullName: credentials.fullName,
           documentType: credentials.documentType,
           documentNumber: credentials.documentNumber,

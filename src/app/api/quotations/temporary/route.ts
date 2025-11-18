@@ -109,14 +109,17 @@ export async function POST(request: NextRequest) {
       clientName: data.clientName || data.clientEmail.split("@")[0], // Usar parte del email si no hay nombre
       clientEmail: data.clientEmail,
       clientPhone: data.clientPhone,
-      clientCompany: data.clientCompany,
+      clientCompany: data.clientCompany || "",
       discountCodeId: data.discountCodeId,
       temporaryEmail: data.clientEmail,
       temporaryPhone: data.clientPhone,
     };
 
     const quotation = await quotationService.createQuotation(quotationData);
-    requestLogger.info({ quotationId: quotation.id, email: data.clientEmail }, "Temporary quotation created");
+    requestLogger.info(
+      { quotationId: quotation.id, email: data.clientEmail },
+      "Temporary quotation created"
+    );
 
     return NextResponse.json(
       {
@@ -140,4 +143,3 @@ export async function POST(request: NextRequest) {
     return handleApiError(error);
   }
 }
-

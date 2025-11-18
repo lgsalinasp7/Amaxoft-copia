@@ -1,7 +1,8 @@
 import { renderHook, act, waitFor } from "@testing-library/react";
 import { useAuthStore } from "../auth-store";
 import { AuthService } from "@/lib/auth";
-import { UserRole, UserType, DocumentType } from "@/types/auth";
+import { UserType, DocumentType } from "@/types/auth";
+import { UserRole } from "@prisma/client";
 
 // Mock del AuthService
 jest.mock("@/lib/auth", () => ({
@@ -45,7 +46,7 @@ describe("Auth Store", () => {
         id: "1",
         email: "test@example.com",
         name: "Test User",
-        role: UserRole.USER,
+        role: UserRole.USST,
       };
 
       // Mock de respuesta exitosa
@@ -137,7 +138,7 @@ describe("Auth Store", () => {
         id: "1",
         email: "newuser@example.com",
         name: "New User",
-        role: UserRole.USER,
+        role: UserRole.USST,
       };
 
       (AuthService.register as jest.Mock).mockResolvedValue({
@@ -214,7 +215,7 @@ describe("Auth Store", () => {
           id: "1",
           email: "test@example.com",
           name: "Test User",
-          role: UserRole.USER,
+          role: UserRole.USST,
         },
         isAuthenticated: true,
         isLoading: false,
@@ -236,7 +237,7 @@ describe("Auth Store", () => {
 
     it("debe manejar errores durante logout", async () => {
       useAuthStore.setState({
-        user: { id: "1", email: "test@example.com", name: "Test", role: UserRole.USER },
+        user: { id: "1", email: "test@example.com", name: "Test", role: UserRole.USST },
         isAuthenticated: true,
       });
 
@@ -261,7 +262,7 @@ describe("Auth Store", () => {
         id: "1",
         email: "test@example.com",
         name: "Test User",
-        role: UserRole.USER,
+        role: UserRole.USST,
       };
 
       act(() => {
@@ -275,7 +276,7 @@ describe("Auth Store", () => {
     it("debe limpiar el usuario cuando se pasa null", () => {
       // Setup: usuario logueado
       useAuthStore.setState({
-        user: { id: "1", email: "test@example.com", name: "Test", role: UserRole.USER },
+        user: { id: "1", email: "test@example.com", name: "Test", role: UserRole.USST },
         isAuthenticated: true,
       });
 
@@ -314,7 +315,7 @@ describe("Auth Store", () => {
         id: "1",
         email: "test@example.com",
         name: "Test User",
-        role: UserRole.USER,
+        role: UserRole.USST,
       };
 
       (AuthService.getCurrentUser as jest.Mock).mockResolvedValue(mockUser);
@@ -365,7 +366,7 @@ describe("Auth Store", () => {
         id: "1",
         email: "test@example.com",
         name: "Test User",
-        role: UserRole.USER,
+        role: UserRole.USST,
       };
 
       (AuthService.login as jest.Mock).mockResolvedValue({
@@ -396,7 +397,7 @@ describe("Auth Store", () => {
         id: "1",
         email: "test@example.com",
         name: "Test User",
-        role: UserRole.USER,
+        role: UserRole.USST,
       };
 
       (AuthService.login as jest.Mock).mockResolvedValue({
