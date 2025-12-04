@@ -908,12 +908,18 @@ async function main() {
   });
 
   // Administradores (2)
+  // Hash de contraseña para administradores: "password123"
+  const adminPasswordHash = await bcrypt.hash("password123", 10);
+
   const admin1 = await prisma.user.create({
     data: {
       email: "admin.general@amaxoft.com",
       name: "Admin General",
+      password: adminPasswordHash,
       role: UserRole.ADM1,
       customId: await generateCustomId(UserRole.ADM1),
+      isActive: true,
+      hasCompletedPurchase: true, // Los administradores tienen acceso completo
       profile: {
         create: {
           userType: UserType.NATURAL,
@@ -936,8 +942,11 @@ async function main() {
     data: {
       email: "admin.comercial@amaxoft.com",
       name: "Admin Comercial",
+      password: adminPasswordHash,
       role: UserRole.ADM2,
       customId: await generateCustomId(UserRole.ADM2),
+      isActive: true,
+      hasCompletedPurchase: true, // Los administradores tienen acceso completo
       profile: {
         create: {
           userType: UserType.NATURAL,
@@ -957,12 +966,16 @@ async function main() {
   });
 
   // Directivos (3)
+  // Usar el mismo hash de contraseña para CEO
   const ceo1 = await prisma.user.create({
     data: {
       email: "director.general@amaxoft.com",
       name: "Director General",
+      password: adminPasswordHash,
       role: UserRole.CEO1,
       customId: await generateCustomId(UserRole.CEO1),
+      isActive: true,
+      hasCompletedPurchase: true, // Los CEO tienen acceso completo
       profile: {
         create: {
           userType: UserType.NATURAL,
@@ -985,8 +998,11 @@ async function main() {
     data: {
       email: "director.financiero@amaxoft.com",
       name: "Director Financiero",
+      password: adminPasswordHash,
       role: UserRole.CEO2,
       customId: await generateCustomId(UserRole.CEO2),
+      isActive: true,
+      hasCompletedPurchase: true, // Los CEO tienen acceso completo
       profile: {
         create: {
           userType: UserType.NATURAL,
@@ -1009,8 +1025,11 @@ async function main() {
     data: {
       email: "gerente.general@amaxoft.com",
       name: "Gerente General",
+      password: adminPasswordHash,
       role: UserRole.CEOM,
       customId: await generateCustomId(UserRole.CEOM),
+      isActive: true,
+      hasCompletedPurchase: true, // Los CEO tienen acceso completo
       profile: {
         create: {
           userType: UserType.NATURAL,

@@ -1,31 +1,40 @@
 "use client";
 
 import { useAuthStore } from "@/stores/auth-store";
-import AmaxoftDashboard from "@/components/dashboard/AmaxoftDashboard";
-import { Loader2 } from "lucide-react";
 import { UserRole } from "@/types/auth-extended";
+import ClientDashboardCards from "@/components/dashboard/cards/ClientDashboardCards";
+import AsesorDashboardCards from "@/components/dashboard/cards/AsesorDashboardCards";
+import AdminDashboardCards from "@/components/dashboard/cards/AdminDashboardCards";
+import CEODashboardCards from "@/components/dashboard/cards/CEODashboardCards";
+import { mapUserRoleToDashboardRole } from "@/components/dashboard/hooks/useDashboardStats";
 
 export default function DashboardPage() {
-  const { user, isLoading } = useAuthStore();
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">Cargando dashboard...</p>
-        </div>
-      </div>
-    );
-  }
+  const { user } = useAuthStore();
 
   if (!user) {
     return null;
   }
 
-  const userName = user.name || user.email || "Usuario";
-  // Convertir el rol del usuario al tipo UserRole del dashboard
   const userRole = user.role as unknown as UserRole;
+  const dashboardRole = mapUserRoleToDashboardRole(userRole);
 
-  return <AmaxoftDashboard role={userRole} userName={userName} />;
+  const renderDashboardCards = () => {
+    switch (dashboardRole) {
+      case "USST":
+      case "USPR":
+      case "USPL":
+        return <ClientDashboardCards />;
+      case "ASIN":
+      case "ASEX":
+        return <AsesorDashboardCards />;
+      case "CEO":
+        return <CEODashboardCards />;
+      case "ADM1":
+      case "ADM2":
+      default:
+        return <AdminDashboardCards />;
+    }
+  };
+
+  return <div>{renderDashboardCards()}</div>;
 }

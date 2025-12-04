@@ -537,6 +537,26 @@ export class QuotationService {
               product: true,
             },
           },
+          quotationServiceItems: {
+            include: {
+              service: true,
+            },
+          },
+          advisorQuotations: {
+            include: {
+              advisor: {
+                include: {
+                  user: {
+                    select: {
+                      id: true,
+                      name: true,
+                      customId: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
         },
         skip,
         take: limit,

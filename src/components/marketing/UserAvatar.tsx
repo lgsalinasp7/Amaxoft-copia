@@ -197,7 +197,16 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
               <div className="py-2">
                 {/* Roles administrativos que siempre tienen acceso al dashboard */}
                 {(() => {
-                  const adminRoles = ["ADM1", "ADM2", "ASIN", "ASEX", "CEO1", "CEO2", "CEO3", "CEOM"];
+                  const adminRoles = [
+                    "ADM1",
+                    "ADM2",
+                    "ASIN",
+                    "ASEX",
+                    "CEO1",
+                    "CEO2",
+                    "CEO3",
+                    "CEOM",
+                  ];
                   const isAdminRole = adminRoles.includes(user.role || "");
                   const hasAccess = user.hasCompletedPurchase || isAdminRole;
 

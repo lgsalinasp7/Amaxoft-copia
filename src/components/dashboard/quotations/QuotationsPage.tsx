@@ -1,0 +1,502 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import {
+  FileText,
+  Clock,
+  CheckCircle,
+  AlertTriangle,
+  Search,
+  Filter,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  UserPlus,
+  Send,
+  CreditCard,
+  XCircle,
+  RotateCcw,
+  MessageSquare,
+  Key,
+} from "lucide-react";
+import { UserRole } from "@/types/auth-extended";
+import KPICard from "../shared/KPICard";
+
+interface QuotationsPageProps {
+  userRole: UserRole;
+  userId: string;
+}
+
+interface Quotation {
+  id: string;
+  consecutiveNumber: string;
+  clientName: string;
+  clientEmail: string;
+  membership: string | null;
+  plan: string | null;
+  services: string[];
+  total: number;
+  status: string;
+  advisorName: string | null;
+  advisorId: string | null;
+  createdAt: string;
+  timerExpiresAt: string | null;
+}
+
+// Roles administrativos que tienen acceso completo
+const ADMIN_ROLES: UserRole[] = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
+const ADVISOR_ROLES: UserRole[] = ["ASIN", "ASEX"];
+
+// Colores de estado
+const STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: string }> = {
+  OPEN: { label: "Abierta", color: "text-blue-700", bgColor: "bg-blue-100" },
+  ASSIGNED: { label: "Asignada", color: "text-purple-700", bgColor: "bg-purple-100" },
+  PENDING_AUTHORIZATION: { label: "Por Autorizar", color: "text-amber-700", bgColor: "bg-amber-100" },
+  AUTHORIZED: { label: "Autorizada", color: "text-green-700", bgColor: "bg-green-100" },
+  PAID: { label: "Pagada", color: "text-emerald-700", bgColor: "bg-emerald-100" },
+  CLOSED: { label: "Cerrada", color: "text-gray-700", bgColor: "bg-gray-100" },
+  DISMISSED: { label: "Desestimada", color: "text-red-700", bgColor: "bg-red-100" },
+  EXPIRED: { label: "Expirada", color: "text-orange-700", bgColor: "bg-orange-100" },
+};
+
+export default function QuotationsPage({ userRole, userId }: QuotationsPageProps) {
+  const [quotations, setQuotations] = useState<Quotation[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const itemsPerPage = 10;
+
+  const isAdmin = ADMIN_ROLES.includes(userRole);
+  const isAdvisor = ADVISOR_ROLES.includes(userRole);
+
+  // Cargar cotizaciones
+  useEffect(() => {
+    loadQuotations();
+  }, [currentPage, statusFilter]);
+
+  const loadQuotations = async () => {
+    setIsLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (statusFilter !== "ALL") {
+        params.append("status", statusFilter);
+      }
+      params.append("page", currentPage.toString());
+      params.append("limit", itemsPerPage.toString());
+
+      const response = await fetch(`/api/quotations?${params.toString()}`);
+      if (response.ok) {
+        const responseData = await response.json();
+        
+        // La API retorna { success: true, data: { quotations: [...], total, page, limit, totalPages } }
+        const quotationsData = responseData.data || {};
+        const quotationsArray = quotationsData.quotations || [];
+        
+        // Transformar datos de la API
+        const transformedQuotations: Quotation[] = quotationsArray.map((q: any) => ({
+          id: q.id,
+          consecutiveNumber: q.consecutiveNumber || "COT-000000",
+          clientName: q.clientName || q.user?.name || "Sin nombre",
+          clientEmail: q.clientEmail || q.user?.email || "Sin email",
+          membership: q.membership?.name || null,
+          plan: q.contractPlan?.name || null,
+          services: q.quotationServiceItems?.map((s: any) => s.service?.name) || [],
+          total: parseFloat(q.finalTotal || q.total || 0),
+          status: q.status || "OPEN",
+          advisorName: q.advisorQuotations?.[0]?.advisor?.user?.name || null,
+          advisorId: q.advisorQuotations?.[0]?.advisorId || null,
+          createdAt: q.createdAt,
+          timerExpiresAt: q.timerExpiresAt,
+        }));
+
+        setQuotations(transformedQuotations);
+        setTotalPages(quotationsData.totalPages || Math.ceil((quotationsData.total || transformedQuotations.length) / itemsPerPage));
+      }
+    } catch (error) {
+      console.error("Error loading quotations:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Filtrar por búsqueda
+  const filteredQuotations = quotations.filter((q) => {
+    const searchLower = searchTerm.toLowerCase();
+    return (
+      q.consecutiveNumber.toLowerCase().includes(searchLower) ||
+      q.clientName.toLowerCase().includes(searchLower) ||
+      q.clientEmail.toLowerCase().includes(searchLower)
+    );
+  });
+
+  // Calcular estadísticas
+  const stats = {
+    total: quotations.length,
+    open: quotations.filter((q) => q.status === "OPEN").length,
+    inNegotiation: quotations.filter((q) => ["ASSIGNED", "PENDING_AUTHORIZATION"].includes(q.status)).length,
+    pendingPayment: quotations.filter((q) => q.status === "AUTHORIZED").length,
+    urgent: quotations.filter((q) => ["EXPIRED", "DISMISSED"].includes(q.status)).length,
+  };
+
+  // Formatear moneda
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat("es-CO", {
+      style: "currency",
+      currency: "COP",
+      minimumFractionDigits: 0,
+    }).format(amount);
+  };
+
+  // Formatear fecha
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString("es-CO", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
+  };
+
+  // Obtener acciones disponibles según estado y rol
+  const getAvailableActions = (quotation: Quotation) => {
+    const actions: { id: string; label: string; icon: React.ComponentType<any>; color: string }[] = [];
+
+    // Ver detalle siempre disponible
+    actions.push({ id: "view", label: "Ver detalle", icon: Eye, color: "text-gray-600" });
+
+    // Admin tiene todas las acciones (superusuario)
+    if (isAdmin) {
+      switch (quotation.status) {
+        case "OPEN":
+          actions.push({ id: "assign", label: "Asignar asesor", icon: UserPlus, color: "text-blue-600" });
+          actions.push({ id: "take", label: "Tomar cotización", icon: MessageSquare, color: "text-purple-600" });
+          actions.push({ id: "dismiss", label: "Desestimar", icon: XCircle, color: "text-red-600" });
+          break;
+        case "ASSIGNED":
+          actions.push({ id: "reassign", label: "Reasignar", icon: UserPlus, color: "text-blue-600" });
+          actions.push({ id: "contact", label: "Contactar cliente", icon: MessageSquare, color: "text-green-600" });
+          actions.push({ id: "start_negotiation", label: "Iniciar negociación", icon: Send, color: "text-purple-600" });
+          actions.push({ id: "dismiss", label: "Desestimar", icon: XCircle, color: "text-red-600" });
+          break;
+        case "PENDING_AUTHORIZATION":
+          actions.push({ id: "generate_pin", label: "Generar PIN", icon: Key, color: "text-amber-600" });
+          actions.push({ id: "send_pin", label: "Enviar PIN", icon: Send, color: "text-blue-600" });
+          actions.push({ id: "dismiss", label: "Desestimar", icon: XCircle, color: "text-red-600" });
+          break;
+        case "AUTHORIZED":
+          actions.push({ id: "confirm_payment", label: "Confirmar pago", icon: CreditCard, color: "text-green-600" });
+          actions.push({ id: "dismiss", label: "Desestimar", icon: XCircle, color: "text-red-600" });
+          break;
+        case "PAID":
+          actions.push({ id: "deliver_credentials", label: "Entregar credenciales", icon: Key, color: "text-emerald-600" });
+          actions.push({ id: "close", label: "Cerrar cotización", icon: CheckCircle, color: "text-gray-600" });
+          break;
+        case "DISMISSED":
+          actions.push({ id: "reopen", label: "Reabrir", icon: RotateCcw, color: "text-blue-600" });
+          break;
+      }
+    } else if (isAdvisor) {
+      // Asesor tiene acciones limitadas
+      switch (quotation.status) {
+        case "OPEN":
+          actions.push({ id: "take", label: "Tomar cotización", icon: MessageSquare, color: "text-purple-600" });
+          break;
+        case "ASSIGNED":
+          if (quotation.advisorId === userId) {
+            actions.push({ id: "contact", label: "Contactar cliente", icon: MessageSquare, color: "text-green-600" });
+            actions.push({ id: "start_negotiation", label: "Iniciar negociación", icon: Send, color: "text-purple-600" });
+          }
+          break;
+        case "PENDING_AUTHORIZATION":
+          if (quotation.advisorId === userId) {
+            actions.push({ id: "generate_pin", label: "Generar PIN", icon: Key, color: "text-amber-600" });
+            actions.push({ id: "send_pin", label: "Enviar PIN", icon: Send, color: "text-blue-600" });
+          }
+          break;
+        case "AUTHORIZED":
+          if (quotation.advisorId === userId) {
+            actions.push({ id: "confirm_payment", label: "Confirmar pago", icon: CreditCard, color: "text-green-600" });
+          }
+          break;
+        case "PAID":
+          if (quotation.advisorId === userId) {
+            actions.push({ id: "deliver_credentials", label: "Entregar credenciales", icon: Key, color: "text-emerald-600" });
+            actions.push({ id: "close", label: "Cerrar cotización", icon: CheckCircle, color: "text-gray-600" });
+          }
+          break;
+      }
+    }
+
+    return actions;
+  };
+
+  // Manejar acción
+  const handleAction = async (actionId: string, quotation: Quotation) => {
+    console.log(`Acción: ${actionId} para cotización: ${quotation.consecutiveNumber}`);
+    // TODO: Implementar cada acción
+    switch (actionId) {
+      case "view":
+        // Abrir modal de detalle
+        break;
+      case "assign":
+        // Abrir modal de asignación
+        break;
+      case "take":
+        // Tomar cotización
+        break;
+      // ... más acciones
+    }
+  };
+
+  return (
+    <div>
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
+        <div>
+          <h1 className="text-xl font-bold text-gray-900">Gestión de Cotizaciones</h1>
+          <p className="text-gray-500 text-sm mt-0.5">Administra y da seguimiento a las cotizaciones</p>
+        </div>
+      </div>
+
+      {/* Cards de KPIs */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+        <KPICard
+          title="Total Abiertas"
+          value={stats.open}
+          icon={FileText}
+          iconColor="text-blue-600"
+          iconBgColor="bg-blue-50"
+          footer={{ label: "Nuevas hoy", value: "0", color: "text-blue-600" }}
+        />
+        <KPICard
+          title="En Negociación"
+          value={stats.inNegotiation}
+          icon={Clock}
+          iconColor="text-amber-600"
+          iconBgColor="bg-amber-50"
+          footer={{ label: "Pendientes PIN", value: "0", color: "text-amber-600" }}
+        />
+        <KPICard
+          title="Pendientes Pago"
+          value={stats.pendingPayment}
+          icon={CheckCircle}
+          iconColor="text-green-600"
+          iconBgColor="bg-green-50"
+          footer={{ label: "Autorizadas", value: stats.pendingPayment.toString(), color: "text-green-600" }}
+        />
+        <KPICard
+          title="Urgentes"
+          value={stats.urgent}
+          icon={AlertTriangle}
+          iconColor="text-red-600"
+          iconBgColor="bg-red-50"
+          alert={stats.urgent > 0}
+          borderColor="border-red-200"
+          footer={{ label: "Expiradas/Desestimadas", value: stats.urgent.toString(), color: "text-red-600" }}
+        />
+      </div>
+
+      {/* Filtros y búsqueda */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-4">
+        <div className="p-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          {/* Búsqueda */}
+          <div className="relative flex-1 max-w-md">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Buscar por código, cliente o email..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#166099] focus:border-transparent text-sm"
+            />
+          </div>
+
+          {/* Filtro de estado */}
+          <div className="flex items-center gap-2">
+            <Filter className="w-4 h-4 text-gray-400" />
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-[#166099] focus:border-transparent"
+            >
+              <option value="ALL">Todos los estados</option>
+              <option value="OPEN">Abiertas</option>
+              <option value="ASSIGNED">Asignadas</option>
+              <option value="PENDING_AUTHORIZATION">Por Autorizar</option>
+              <option value="AUTHORIZED">Autorizadas</option>
+              <option value="PAID">Pagadas</option>
+              <option value="CLOSED">Cerradas</option>
+              <option value="DISMISSED">Desestimadas</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Tabla de cotizaciones */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="bg-gray-50 border-b border-gray-200">
+              <tr>
+                <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  Cotización
+                </th>
+                <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  Cliente
+                </th>
+                <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  Detalle
+                </th>
+                <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  Total
+                </th>
+                <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  Estado
+                </th>
+                <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  Asesor
+                </th>
+                <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  Fecha
+                </th>
+                <th className="px-4 py-2 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  Acciones
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {isLoading ? (
+                <tr>
+                  <td colSpan={8} className="px-4 py-8 text-center">
+                    <div className="flex items-center justify-center">
+                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#166099]"></div>
+                    </div>
+                  </td>
+                </tr>
+              ) : filteredQuotations.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="px-4 py-8 text-center text-gray-500 text-sm">
+                    No se encontraron cotizaciones
+                  </td>
+                </tr>
+              ) : (
+                filteredQuotations.map((quotation) => {
+                  const statusConfig = STATUS_CONFIG[quotation.status] || STATUS_CONFIG.OPEN;
+                  const actions = getAvailableActions(quotation);
+
+                  return (
+                    <tr key={quotation.id} className="hover:bg-gray-50 transition-colors">
+                      <td className="px-4 py-2">
+                        <span className="font-semibold text-sm text-[#166099]">{quotation.consecutiveNumber}</span>
+                      </td>
+                      <td className="px-4 py-2">
+                        <div>
+                          <p className="font-medium text-sm text-gray-900">{quotation.clientName}</p>
+                          <p className="text-xs text-gray-500">{quotation.clientEmail}</p>
+                        </div>
+                      </td>
+                      <td className="px-4 py-2">
+                        <div className="text-xs">
+                          {quotation.membership && (
+                            <p className="text-gray-700">
+                              📦 {quotation.membership} {quotation.plan && `+ ${quotation.plan}`}
+                            </p>
+                          )}
+                          {quotation.services.length > 0 && (
+                            <p className="text-gray-500">🛠️ {quotation.services.length} servicio(s)</p>
+                          )}
+                          {!quotation.membership && quotation.services.length === 0 && (
+                            <p className="text-gray-400">Sin detalles</p>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-4 py-2">
+                        <span className="font-semibold text-sm text-gray-900">{formatCurrency(quotation.total)}</span>
+                      </td>
+                      <td className="px-4 py-2">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${statusConfig.bgColor} ${statusConfig.color}`}
+                        >
+                          {statusConfig.label}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2">
+                        {quotation.advisorName ? (
+                          <span className="text-sm text-gray-700">{quotation.advisorName}</span>
+                        ) : (
+                          <span className="text-xs text-gray-400 italic">Sin asignar</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-2">
+                        <span className="text-sm text-gray-600">{formatDate(quotation.createdAt)}</span>
+                      </td>
+                      <td className="px-4 py-2">
+                        <div className="flex items-center justify-center gap-1">
+                          {actions.slice(0, 3).map((action) => {
+                            const Icon = action.icon;
+                            return (
+                              <button
+                                key={action.id}
+                                onClick={() => handleAction(action.id, quotation)}
+                                title={action.label}
+                                className={`p-1.5 rounded-lg hover:bg-gray-100 transition-colors ${action.color}`}
+                              >
+                                <Icon className="w-3.5 h-3.5" />
+                              </button>
+                            );
+                          })}
+                          {actions.length > 3 && (
+                            <div className="relative group">
+                              <button className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-400">
+                                <span className="text-xs">+{actions.length - 3}</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Paginación */}
+        {!isLoading && filteredQuotations.length > 0 && (
+          <div className="px-4 py-2 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
+            <p className="text-xs text-gray-600">
+              Mostrando {(currentPage - 1) * itemsPerPage + 1} a{" "}
+              {Math.min(currentPage * itemsPerPage, filteredQuotations.length)} de {filteredQuotations.length}{" "}
+              cotizaciones
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <span className="px-3 py-1 text-xs font-medium text-gray-700">
+                Página {currentPage} de {totalPages}
+              </span>
+              <button
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
