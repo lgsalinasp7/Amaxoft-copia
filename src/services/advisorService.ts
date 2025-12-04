@@ -411,8 +411,12 @@ export class AdvisorService {
     const assignedQuotations = quotations.filter(
       (q) => q.status === AdvisorQuotationStatus.ASSIGNED
     ).length;
-    const inProgressQuotations = quotations.filter((q) => q.status === AdvisorQuotationStatus.IN_NEGOTIATION).length;
-    const completedQuotations = quotations.filter((q) => q.status === AdvisorQuotationStatus.CLOSED).length;
+    const inProgressQuotations = quotations.filter(
+      (q) => q.status === AdvisorQuotationStatus.IN_NEGOTIATION
+    ).length;
+    const completedQuotations = quotations.filter(
+      (q) => q.status === AdvisorQuotationStatus.CLOSED
+    ).length;
 
     const totalQuotationValue = quotations.reduce(
       (sum, q) => sum + Number(q.quotation.finalTotal),

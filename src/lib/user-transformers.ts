@@ -8,7 +8,12 @@ import { ExtendedUser } from "@/types/auth-extended";
  * @returns AuthUser para el cliente
  */
 export function transformUserToAuthUser(
-  user: User & { name?: string | null; customId?: string; profilePhoto?: string | null; image?: string | null }
+  user: User & {
+    name?: string | null;
+    customId?: string;
+    profilePhoto?: string | null;
+    image?: string | null;
+  }
 ): AuthUser & { profilePhoto?: string; image?: string } {
   return {
     id: user.id,
