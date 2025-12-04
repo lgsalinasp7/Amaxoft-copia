@@ -195,51 +195,59 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
 
               {/* Menu Items */}
               <div className="py-2">
-                {/* Control de acceso basado en estado de compra */}
-                {user.hasCompletedPurchase ? (
-                  <>
-                    {/* Dashboard - Solo para usuarios con compra completada */}
-                    <motion.button
-                      whileHover={{ backgroundColor: "#f8fafc" }}
-                      onClick={() => {
-                        router.push("/dashboard");
-                        setIsDropdownOpen(false);
-                      }}
-                      className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                    >
-                      <User className="w-4 h-4 text-amaxoft-blue" />
-                      <span>{t("userAvatar.menu.dashboard")}</span>
-                    </motion.button>
+                {/* Roles administrativos que siempre tienen acceso al dashboard */}
+                {(() => {
+                  const adminRoles = ["ADM1", "ADM2", "ASIN", "ASEX", "CEO1", "CEO2", "CEO3", "CEOM"];
+                  const isAdminRole = adminRoles.includes(user.role || "");
+                  const hasAccess = user.hasCompletedPurchase || isAdminRole;
 
-                    {/* Pago en Línea */}
-                    <motion.button
-                      whileHover={{ backgroundColor: "#f8fafc" }}
-                      onClick={handlePaymentClick}
-                      className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                    >
-                      <CreditCard className="w-4 h-4 text-amaxoft-blue" />
-                      <span>{t("userAvatar.menu.payment")}</span>
-                    </motion.button>
-                  </>
-                ) : (
-                  <>
-                    {/* Completar Pago - Para usuarios sin compra */}
-                    <motion.button
-                      whileHover={{ backgroundColor: "#f8fafc" }}
-                      onClick={() => {
-                        router.push("/#pago-en-linea");
-                        setIsDropdownOpen(false);
-                      }}
-                      className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-amaxoft-blue hover:bg-blue-50 transition-colors font-medium"
-                    >
-                      <CreditCard className="w-4 h-4 text-amaxoft-blue" />
-                      <span>{t("userAvatar.menu.completePayment")}</span>
-                      <span className="ml-auto text-xs bg-amaxoft-blue text-white px-2 py-1 rounded-full">
-                        {t("userAvatar.badges.new")}
-                      </span>
-                    </motion.button>
-                  </>
-                )}
+                  return hasAccess ? (
+                    <>
+                      {/* Dashboard - Para usuarios con acceso */}
+                      <motion.button
+                        whileHover={{ backgroundColor: "#f8fafc" }}
+                        onClick={() => {
+                          router.push("/dashboard");
+                          setIsDropdownOpen(false);
+                        }}
+                        className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                      >
+                        <User className="w-4 h-4 text-amaxoft-blue" />
+                        <span>{t("userAvatar.menu.dashboard")}</span>
+                      </motion.button>
+
+                      {/* Pago en Línea - Solo para clientes, no para admins */}
+                      {!isAdminRole && (
+                        <motion.button
+                          whileHover={{ backgroundColor: "#f8fafc" }}
+                          onClick={handlePaymentClick}
+                          className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                        >
+                          <CreditCard className="w-4 h-4 text-amaxoft-blue" />
+                          <span>{t("userAvatar.menu.payment")}</span>
+                        </motion.button>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      {/* Completar Pago - Para usuarios sin compra */}
+                      <motion.button
+                        whileHover={{ backgroundColor: "#f8fafc" }}
+                        onClick={() => {
+                          router.push("/#pago-en-linea");
+                          setIsDropdownOpen(false);
+                        }}
+                        className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-amaxoft-blue hover:bg-blue-50 transition-colors font-medium"
+                      >
+                        <CreditCard className="w-4 h-4 text-amaxoft-blue" />
+                        <span>{t("userAvatar.menu.completePayment")}</span>
+                        <span className="ml-auto text-xs bg-amaxoft-blue text-white px-2 py-1 rounded-full">
+                          {t("userAvatar.badges.new")}
+                        </span>
+                      </motion.button>
+                    </>
+                  );
+                })()}
 
                 {/* Perfil */}
                 <motion.button
@@ -251,8 +259,11 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                   <span>{t("userAvatar.menu.profile")}</span>
                 </motion.button>
 
-                {/* Configuración - Solo para usuarios con compra */}
-                {user.hasCompletedPurchase && (
+                {/* Configuración - Para usuarios con acceso al dashboard */}
+                {(user.hasCompletedPurchase ||
+                  ["ADM1", "ADM2", "ASIN", "ASEX", "CEO1", "CEO2", "CEO3", "CEOM"].includes(
+                    user.role || ""
+                  )) && (
                   <motion.button
                     whileHover={{ backgroundColor: "#f8fafc" }}
                     onClick={() => {

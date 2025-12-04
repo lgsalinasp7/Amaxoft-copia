@@ -182,9 +182,24 @@ export async function middleware(request: NextRequest) {
     // Extraer estado de compra del payload
     const hasCompletedPurchase = payload.hasCompletedPurchase || false;
 
-    // CONTROL DE ACCESO AL DASHBOARD - Verificar estado de compra
+    // Roles administrativos que siempre tienen acceso al dashboard
+    const adminRoles = ["ADM1", "ADM2", "ASIN", "ASEX", "CEO1", "CEO2", "CEO3", "CEOM"];
+    const isAdminRole = adminRoles.includes(payload.role);
+
+    // CONTROL DE ACCESO AL DASHBOARD - Verificar estado de compra o rol administrativo
     if (pathname.startsWith("/dashboard")) {
-      if (!hasCompletedPurchase) {
+      // Los roles administrativos siempre tienen acceso
+      if (isAdminRole) {
+        requestLogger.info(
+          {
+            userId: payload.userId,
+            email: payload.email,
+            role: payload.role,
+          },
+          "Access granted: Admin role accessing dashboard"
+        );
+      } else if (!hasCompletedPurchase) {
+        // Usuarios clientes requieren compra completada
         requestLogger.warn(
           {
             userId: payload.userId,
@@ -201,15 +216,15 @@ export async function middleware(request: NextRequest) {
         const response = NextResponse.redirect(landingUrl);
         response.headers.set("x-request-id", requestId);
         return applySecurityHeaders(response);
+      } else {
+        requestLogger.info(
+          {
+            userId: payload.userId,
+            email: payload.email,
+          },
+          "Access granted: User with completed purchase accessing dashboard"
+        );
       }
-
-      requestLogger.info(
-        {
-          userId: payload.userId,
-          email: payload.email,
-        },
-        "Access granted: User with completed purchase accessing dashboard"
-      );
     }
 
     // Agregar información del usuario al header para las rutas de API
