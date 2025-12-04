@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, CreditCard, LogOut, Settings, ChevronDown } from "lucide-react";
+import { User, CreditCard, LogOut, ChevronDown, LayoutDashboard } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/hooks/useI18n";
@@ -65,11 +65,6 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
     setIsDropdownOpen(false);
     // Redirigir a landing page después del logout
     router.push("/");
-  };
-
-  const handlePaymentClick = () => {
-    router.push("/dashboard/payments");
-    setIsDropdownOpen(false);
   };
 
   const handleProfileClick = () => {
@@ -221,21 +216,9 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                         }}
                         className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                       >
-                        <User className="w-4 h-4 text-amaxoft-blue" />
+                        <LayoutDashboard className="w-4 h-4 text-amaxoft-blue" />
                         <span>{t("userAvatar.menu.dashboard")}</span>
                       </motion.button>
-
-                      {/* Pago en Línea - Solo para clientes, no para admins */}
-                      {!isAdminRole && (
-                        <motion.button
-                          whileHover={{ backgroundColor: "#f8fafc" }}
-                          onClick={handlePaymentClick}
-                          className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                        >
-                          <CreditCard className="w-4 h-4 text-amaxoft-blue" />
-                          <span>{t("userAvatar.menu.payment")}</span>
-                        </motion.button>
-                      )}
                     </>
                   ) : (
                     <>
@@ -254,11 +237,37 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                           {t("userAvatar.badges.new")}
                         </span>
                       </motion.button>
+
+                      {/* Botón de prueba - Solo para desarrollo */}
+                      <motion.button
+                        whileHover={{ backgroundColor: "#f0f9ff" }}
+                        onClick={async () => {
+                          try {
+                            const response = await fetch("/api/test/complete-purchase", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ email: user.email }),
+                            });
+
+                            if (response.ok) {
+                              // Recargar página para actualizar estado
+                              window.location.reload();
+                            }
+                          } catch (error) {
+                            console.error("Error simulando compra:", error);
+                          }
+                          setIsDropdownOpen(false);
+                        }}
+                        className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-blue-600 hover:bg-blue-50 transition-colors font-medium"
+                      >
+                        <CreditCard className="w-4 h-4 text-blue-600" />
+                        <span>{t("userAvatar.menu.testPurchase")}</span>
+                      </motion.button>
                     </>
                   );
                 })()}
 
-                {/* Perfil */}
+                {/* Perfil - Siempre visible */}
                 <motion.button
                   whileHover={{ backgroundColor: "#f8fafc" }}
                   onClick={handleProfileClick}
@@ -267,52 +276,6 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                   <User className="w-4 h-4 text-gray-500" />
                   <span>{t("userAvatar.menu.profile")}</span>
                 </motion.button>
-
-                {/* Configuración - Para usuarios con acceso al dashboard */}
-                {(user.hasCompletedPurchase ||
-                  ["ADM1", "ADM2", "ASIN", "ASEX", "CEO1", "CEO2", "CEO3", "CEOM"].includes(
-                    user.role || ""
-                  )) && (
-                  <motion.button
-                    whileHover={{ backgroundColor: "#f8fafc" }}
-                    onClick={() => {
-                      router.push("/dashboard/settings");
-                      setIsDropdownOpen(false);
-                    }}
-                    className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                  >
-                    <Settings className="w-4 h-4 text-gray-500" />
-                    <span>{t("userAvatar.menu.settings")}</span>
-                  </motion.button>
-                )}
-
-                {/* Botón de prueba - Solo para desarrollo */}
-                {!user.hasCompletedPurchase && (
-                  <motion.button
-                    whileHover={{ backgroundColor: "#f0f9ff" }}
-                    onClick={async () => {
-                      try {
-                        const response = await fetch("/api/test/complete-purchase", {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ email: user.email }),
-                        });
-
-                        if (response.ok) {
-                          // Recargar página para actualizar estado
-                          window.location.reload();
-                        }
-                      } catch (error) {
-                        console.error("Error simulando compra:", error);
-                      }
-                      setIsDropdownOpen(false);
-                    }}
-                    className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-blue-600 hover:bg-blue-50 transition-colors font-medium"
-                  >
-                    <CreditCard className="w-4 h-4 text-blue-600" />
-                    <span>{t("userAvatar.menu.testPurchase")}</span>
-                  </motion.button>
-                )}
               </div>
 
               {/* Logout */}

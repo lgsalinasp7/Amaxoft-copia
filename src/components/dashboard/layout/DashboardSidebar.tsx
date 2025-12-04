@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   BarChart3,
   Users,
@@ -15,9 +16,11 @@ import {
   ChevronDown,
   Menu,
   X,
+  LogOut,
 } from "lucide-react";
 import Image from "next/image";
 import { UserRole } from "@/types/auth-extended";
+import { useAuthStore } from "@/stores/auth-store";
 
 interface DashboardSidebarProps {
   userRole: UserRole;
@@ -109,6 +112,9 @@ export default function DashboardSidebar({
   const router = useRouter();
   const pathname = usePathname();
   const [isMobileOpen, setIsMobileOpen] = React.useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const { logout } = useAuthStore();
+  const userMenuRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = sidebarItems.filter((item) => item.roles.includes(userRole));
 
@@ -126,6 +132,31 @@ export default function DashboardSidebar({
     .join("")
     .toUpperCase()
     .slice(0, 2);
+
+  const handleLogout = async () => {
+    await logout();
+    setIsMobileOpen(false);
+    setIsUserMenuOpen(false);
+    // Redirigir a landing page después del logout
+    router.push("/");
+  };
+
+  // Cerrar dropdown al hacer clic fuera
+  const handleClickOutside = useCallback((event: MouseEvent) => {
+    if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+      setIsUserMenuOpen(false);
+    }
+  }, []);
+
+  // Event listener para cerrar dropdown al hacer clic fuera
+  useEffect(() => {
+    if (isUserMenuOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isUserMenuOpen, handleClickOutside]);
 
   return (
     <>
@@ -205,18 +236,46 @@ export default function DashboardSidebar({
           </div>
         </nav>
 
-        {/* User info */}
-        <div className="p-4 border-t border-gray-200">
-          <div className="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 cursor-pointer">
+        {/* User info with dropdown */}
+        <div className="p-4 border-t border-gray-200" ref={userMenuRef}>
+          <button
+            onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+            className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 cursor-pointer transition-all duration-200"
+          >
             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#166099] to-[#3698d0] flex items-center justify-center text-white text-sm font-bold shadow-sm">
               {initials}
             </div>
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-w-0 text-left">
               <div className="text-sm font-semibold text-gray-900 truncate">{userName}</div>
               <div className="text-xs text-[#166099] font-medium">{getRoleName(userRole)}</div>
             </div>
-            <ChevronDown className="w-4 h-4 text-gray-500" />
-          </div>
+            <ChevronDown
+              className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${
+                isUserMenuOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {/* Dropdown menu */}
+          <AnimatePresence>
+            {isUserMenuOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.2 }}
+                className="mt-2 bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden"
+              >
+                <button
+                  onClick={handleLogout}
+                  className="w-full px-4 py-3 text-left text-sm flex items-center gap-3 font-medium text-red-600 hover:bg-red-50 transition-all duration-200"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Cerrar sesión</span>
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </aside>
     </>

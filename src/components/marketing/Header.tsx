@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Menu, X, Phone, CreditCard } from "lucide-react";
+import { Menu, X, Phone } from "lucide-react";
 import Image from "next/image";
 import UserAvatar from "./UserAvatar";
 import { useAuthStore } from "@/stores/auth-store";
@@ -256,27 +256,6 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
                 />
               </motion.button>
             </motion.div>
-
-            {/* Menú Dinámico para Usuarios Autenticados */}
-            {isAuthenticated &&
-              (user?.hasCompletedPurchase ||
-                ["ADM1", "ADM2", "ASIN", "ASEX", "CEO1", "CEO2", "CEO3", "CEOM"].includes(
-                  user?.role || ""
-                )) && (
-                <div className="flex items-center space-x-3 mr-4">
-                  {/* Dashboard - Para usuarios con compra completada o roles administrativos */}
-                  <motion.button
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: (navigationItems.length + 1) * 0.1 }}
-                    onClick={() => (window.location.href = "/dashboard")}
-                    className="flex items-center space-x-2 px-3 py-2 rounded-lg bg-gradient-to-r from-[#166099] to-[#0d4a75] text-white hover:from-[#0d4a75] hover:to-[#083552] transition-all duration-300 shadow-md hover:shadow-lg"
-                  >
-                    <CreditCard className="w-4 h-4" />
-                    <span className="font-semibold text-sm">{t("header.buttons.dashboard")}</span>
-                  </motion.button>
-                </div>
-              )}
           </nav>
 
           {/* Premium Actions */}

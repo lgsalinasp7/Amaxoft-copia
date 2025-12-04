@@ -10,11 +10,12 @@ import {
   Download,
   Eye,
   AlertCircle,
-  Settings,
   ShoppingCart,
   Plus,
   ArrowRight,
   Star,
+  Sparkles,
+  TrendingUp,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -283,7 +284,7 @@ export default function UnifiedMembershipSection({
   return (
     <section
       id="gestion-membresia"
-      className={`py-20 bg-gradient-to-br from-slate-50 to-blue-50 relative overflow-hidden ${className}`}
+      className={`py-12 bg-gradient-to-br from-slate-50 to-blue-50 relative overflow-hidden ${className}`}
     >
       {/* Decoración de fondo */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5"></div>
@@ -294,20 +295,15 @@ export default function UnifiedMembershipSection({
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="text-center mb-12"
+          className="text-center mb-8"
         >
-          <div className="inline-flex items-center space-x-2 bg-gradient-to-r from-blue-100 to-purple-100 backdrop-blur-sm rounded-full px-4 py-2 mb-4">
-            <Settings className="w-5 h-5 text-blue-600" />
-            <span className="text-blue-600 font-medium text-sm">Gestión de Membresía</span>
-          </div>
-
-          <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">
-            Gestión de Membresía
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-3">
+            Gestión de Cotizaciones
           </h2>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto">
             {hasCompletedPurchase
-              ? "Administra tu membresía y realiza compras adicionales"
-              : "Gestiona tus cotizaciones y realiza tu primera compra"}
+              ? "Revisa el estado de tus cotizaciones, autoriza pagos y accede a tus documentos"
+              : "Sigue el progreso de tus cotizaciones, autoriza con PIN y completa tu compra"}
           </p>
         </motion.div>
 
@@ -316,7 +312,7 @@ export default function UnifiedMembershipSection({
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="mb-12"
+          className="mb-8"
         >
           <Tabs defaultValue="quotations" className="w-full">
             <TabsList className="grid w-full grid-cols-3 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-xl p-1">
@@ -505,51 +501,73 @@ export default function UnifiedMembershipSection({
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
+            className="mt-6"
           >
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
               {/* Info de Membresía */}
-              <div className="lg:col-span-2">
-                <Card className="shadow-lg rounded-xl border-none bg-white">
-                  <CardHeader>
-                    <CardTitle className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-                      <CreditCard className="w-6 h-6 text-blue-600" />
+              <div className="lg:col-span-3">
+                <Card className="shadow-lg rounded-xl border border-slate-200 bg-white hover:shadow-xl transition-shadow duration-300 h-full">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="text-xl md:text-2xl font-bold text-slate-800 flex items-center gap-3">
+                      <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-md">
+                        <CreditCard className="w-5 h-5 text-white" />
+                      </div>
                       Tu Membresía Actual
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-6">
-                    <div className="flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200">
-                      <div>
-                        <h3 className="text-xl font-bold text-gray-900">
+                  <CardContent className="space-y-5">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 bg-gradient-to-r from-blue-50 via-purple-50 to-blue-50 rounded-xl border border-blue-100">
+                      <div className="flex-1">
+                        <h3 className="text-xl font-bold text-slate-900 mb-2">
                           {currentMembership.name}
                         </h3>
-                        <p className="text-sm font-medium text-green-600 flex items-center gap-1">
-                          <CheckCircle className="w-4 h-4" /> Activa
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        {currentMembership.startDate && (
-                          <p className="text-sm text-gray-600">
-                            Desde: {currentMembership.startDate.toLocaleDateString("es-CO")}
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                          <p className="text-sm font-semibold text-green-700 flex items-center gap-1.5">
+                            <CheckCircle className="w-4 h-4" /> Activa
                           </p>
-                        )}
-                        {currentMembership.endDate && (
-                          <p className="text-sm text-gray-600">
-                            Hasta: {currentMembership.endDate.toLocaleDateString("es-CO")}
-                          </p>
-                        )}
+                        </div>
                       </div>
+                      {(currentMembership.startDate || currentMembership.endDate) && (
+                        <div className="text-left sm:text-right space-y-1">
+                          {currentMembership.startDate && (
+                            <p className="text-xs text-slate-600">
+                              <span className="font-medium">Desde:</span>{" "}
+                              {currentMembership.startDate.toLocaleDateString("es-CO", {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              })}
+                            </p>
+                          )}
+                          {currentMembership.endDate && (
+                            <p className="text-xs text-slate-600">
+                              <span className="font-medium">Hasta:</span>{" "}
+                              {currentMembership.endDate.toLocaleDateString("es-CO", {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              })}
+                            </p>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     {currentMembership.features.length > 0 && (
                       <div>
-                        <h4 className="text-lg font-semibold text-gray-800 mb-3">
+                        <h4 className="text-base font-semibold text-slate-800 mb-3 flex items-center gap-2">
+                          <Star className="w-4 h-4 text-blue-600" />
                           Beneficios Incluidos:
                         </h4>
-                        <ul className="grid grid-cols-2 gap-2">
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           {currentMembership.features.map((feature, index) => (
-                            <li key={index} className="flex items-center gap-2 text-gray-700">
+                            <li
+                              key={index}
+                              className="flex items-center gap-2.5 p-2.5 rounded-lg bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 transition-all duration-200"
+                            >
                               <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0" />
-                              <span className="text-sm">{feature}</span>
+                              <span className="text-sm text-slate-700 leading-relaxed">{feature}</span>
                             </li>
                           ))}
                         </ul>
@@ -559,95 +577,113 @@ export default function UnifiedMembershipSection({
                 </Card>
               </div>
 
-              {/* Acciones Rápidas */}
-              <div className="space-y-4">
-                {/* Dashboard */}
-                <Card className="shadow-lg rounded-xl border-none bg-gradient-to-br from-green-50 to-emerald-50">
-                  <CardContent className="p-5">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
-                        <Settings className="w-6 h-6 text-white" />
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="text-base font-bold text-gray-900">Dashboard</h3>
-                        <p className="text-xs text-gray-600">Panel de control</p>
-                      </div>
-                      <Button
-                        onClick={() => (window.location.href = "/dashboard")}
-                        size="sm"
-                        className="bg-green-600 hover:bg-green-700 text-white"
-                      >
-                        <ArrowRight className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Productos */}
-                <Card className="shadow-lg rounded-xl border-none bg-gradient-to-br from-purple-50 to-pink-50">
-                  <CardContent className="p-5">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
-                        <ShoppingCart className="w-6 h-6 text-white" />
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="text-base font-bold text-gray-900">Productos</h3>
-                        <p className="text-xs text-gray-600">Comprar más</p>
-                      </div>
-                      <Button
-                        onClick={() => onNavigate("productos")}
-                        size="sm"
-                        className="bg-purple-600 hover:bg-purple-700 text-white"
-                      >
-                        <ArrowRight className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Actualizar */}
-                <Card className="shadow-lg rounded-xl border-none bg-gradient-to-br from-yellow-50 to-orange-50">
-                  <CardContent className="p-5">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-yellow-600 rounded-full flex items-center justify-center flex-shrink-0">
-                        <Star className="w-6 h-6 text-white" />
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="text-base font-bold text-gray-900">Actualizar</h3>
-                        <p className="text-xs text-gray-600">Mejorar membresía</p>
-                      </div>
-                      <Button
+              {/* Acciones Rápidas - Compactas y atractivas */}
+              <div className="lg:col-span-2 flex flex-col gap-2.5">
+                {/* Actualizar Membresía - Destacada */}
+                <motion.div
+                  whileHover={{ scale: 1.01, y: -2 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <Card className="shadow-md rounded-lg border-2 border-amber-200 bg-gradient-to-br from-amber-50 via-orange-50 to-amber-50 hover:shadow-lg hover:border-amber-400 transition-all duration-300 cursor-pointer relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-amber-400/15 to-transparent rounded-full blur-xl"></div>
+                    <CardContent className="p-3.5 relative z-10">
+                      <button
                         onClick={() => onNavigate("membresia")}
-                        size="sm"
-                        className="bg-yellow-600 hover:bg-yellow-700 text-white"
+                        className="w-full flex items-center gap-3 group"
                       >
-                        <Plus className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                        <div className="w-11 h-11 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md group-hover:scale-105 transition-transform">
+                          <TrendingUp className="w-5 h-5 text-white" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h3 className="text-base font-bold text-slate-900 group-hover:text-amber-700 transition-colors">
+                              Actualizar Membresía
+                            </h3>
+                            <Badge className="bg-amber-600 text-white text-[10px] font-semibold px-1.5 py-0.5">
+                              Recomendado
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-slate-600 leading-snug mb-1.5">
+                            Mejora tu plan y obtén más beneficios
+                          </p>
+                          <div className="flex items-center text-amber-700 font-semibold text-xs group-hover:gap-1.5 transition-all">
+                            <span>Explorar planes</span>
+                            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                          </div>
+                        </div>
+                      </button>
+                    </CardContent>
+                  </Card>
+                </motion.div>
 
-                {/* Servicios */}
-                <Card className="shadow-lg rounded-xl border-none bg-gradient-to-br from-blue-50 to-cyan-50">
-                  <CardContent className="p-5">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
-                        <CreditCard className="w-6 h-6 text-white" />
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="text-base font-bold text-gray-900">Servicios</h3>
-                        <p className="text-xs text-gray-600">Contratar servicios</p>
-                      </div>
-                      <Button
-                        onClick={() => onNavigate("servicios")}
-                        size="sm"
-                        className="bg-blue-600 hover:bg-blue-700 text-white"
+                {/* Comprar Productos */}
+                <motion.div
+                  whileHover={{ scale: 1.01, y: -2 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <Card className="shadow-md rounded-lg border-2 border-purple-200 bg-gradient-to-br from-purple-50 via-pink-50 to-purple-50 hover:shadow-lg hover:border-purple-400 transition-all duration-300 cursor-pointer relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-purple-400/15 to-transparent rounded-full blur-xl"></div>
+                    <CardContent className="p-3.5 relative z-10">
+                      <button
+                        onClick={() => onNavigate("productos")}
+                        className="w-full flex items-center gap-3 group"
                       >
-                        <ArrowRight className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                        <div className="w-11 h-11 bg-gradient-to-br from-purple-600 to-pink-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md group-hover:scale-105 transition-transform">
+                          <ShoppingCart className="w-5 h-5 text-white" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h3 className="text-base font-bold text-slate-900 mb-1 group-hover:text-purple-700 transition-colors">
+                            Comprar Productos
+                          </h3>
+                          <p className="text-xs text-slate-600 leading-snug mb-1.5">
+                            Amplía tu catálogo con productos adicionales
+                          </p>
+                          <div className="flex items-center text-purple-700 font-semibold text-xs group-hover:gap-1.5 transition-all">
+                            <span>Ver productos</span>
+                            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                          </div>
+                        </div>
+                      </button>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+
+                {/* Contratar Servicios */}
+                <motion.div
+                  whileHover={{ scale: 1.01, y: -2 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <Card className="shadow-md rounded-lg border-2 border-blue-200 bg-gradient-to-br from-blue-50 via-cyan-50 to-blue-50 hover:shadow-lg hover:border-blue-400 transition-all duration-300 cursor-pointer relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-blue-400/15 to-transparent rounded-full blur-xl"></div>
+                    <CardContent className="p-3.5 relative z-10">
+                      <button
+                        onClick={() => onNavigate("servicios")}
+                        className="w-full flex items-center gap-3 group"
+                      >
+                        <div className="w-11 h-11 bg-gradient-to-br from-blue-600 to-cyan-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md group-hover:scale-105 transition-transform">
+                          <Sparkles className="w-5 h-5 text-white" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
+                              Contratar Servicios
+                            </h3>
+                            <Badge className="bg-blue-600 text-white text-[10px] font-semibold px-1.5 py-0.5">
+                              Nuevo
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-slate-600 leading-snug mb-1.5">
+                            Accede a servicios profesionales personalizados
+                          </p>
+                          <div className="flex items-center text-blue-700 font-semibold text-xs group-hover:gap-1.5 transition-all">
+                            <span>Explorar servicios</span>
+                            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                          </div>
+                        </div>
+                      </button>
+                    </CardContent>
+                  </Card>
+                </motion.div>
               </div>
             </div>
           </motion.div>
