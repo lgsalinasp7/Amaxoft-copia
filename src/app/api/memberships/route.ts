@@ -109,6 +109,7 @@ export async function GET(request: NextRequest) {
         modalDetailedFeatures: true,
         modalBenefits: true,
         modalImage: true,
+        isActive: true,
       },
       orderBy: [
         { popular: "desc" }, // Primero las populares

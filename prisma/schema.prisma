@@ -392,6 +392,8 @@ model Advisor {
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
   quotations       AdvisorQuotation[]
+  interactions     QuotationInteraction[]
+  tasks            QuotationTask[]
   user             User               @relation(fields: [userId], references: [id])
 
   @@index([userId])
@@ -484,6 +486,50 @@ model QuotationPin {
   quotation    Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
 
   @@map("quotation_pins")
+}
+
+model QuotationInteraction {
+  id            String      @id @default(cuid())
+  quotationId   String
+  advisorId     String
+  contactType   ContactType
+  type          String      // Tipo de interacción (llamada_inicial, seguimiento, etc.)
+  subject       String?     // Asunto/título
+  notes         String      // Notas de la interacción
+  duration      Int?        // Duración en minutos (para llamadas/reuniones)
+  scheduledAt   DateTime?   // Para reuniones programadas
+  completedAt   DateTime?   // Fecha de completación
+  outcome       String?     // Resultado de la interacción
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  
+  quotation     Quotation   @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  advisor       Advisor     @relation(fields: [advisorId], references: [id])
+  
+  @@index([quotationId, createdAt])
+  @@index([advisorId, createdAt])
+  @@map("quotation_interactions")
+}
+
+model QuotationTask {
+  id            String      @id @default(cuid())
+  quotationId   String
+  advisorId     String
+  title         String
+  description   String?
+  dueDate       DateTime?
+  priority      TaskPriority @default(MEDIUM)
+  status        TaskStatus   @default(PENDING)
+  completedAt   DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  
+  quotation     Quotation   @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  advisor       Advisor     @relation(fields: [advisorId], references: [id])
+  
+  @@index([quotationId, status, dueDate])
+  @@index([advisorId, status, dueDate])
+  @@map("quotation_tasks")
 }
 
 model OrderStatusHistory {
@@ -770,6 +816,24 @@ model QuotationServiceItem {
   @@map("quotation_service_items")
 }
 
+model Advertisement {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @db.Text
+  image       String
+  icon        String?  // Nombre del icono de lucide-react
+  color       String   // Color principal (hex)
+  bgColor     String?  // Gradiente de fondo
+  features    String[] // Array de características
+  displayOrder Int     @default(0) // Orden de visualización
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([displayOrder, isActive])
+  @@map("advertisements")
+}
+
 model DiscountCode {
   id                String       @id @default(cuid())
   code              String       @unique
@@ -830,6 +894,8 @@ model Quotation {
   quotationServiceItems QuotationServiceItem[]
   statusHistory         QuotationStatusHistory[]
   pins                  QuotationPin[]
+  interactions          QuotationInteraction[]
+  tasks                 QuotationTask[]
   contractPlan          ContractPlan?            @relation(fields: [contractPlanId], references: [id])
   discountCode          DiscountCode?            @relation(fields: [discountCodeId], references: [id])
   membership            Membership?              @relation(fields: [membershipId], references: [id])
@@ -1075,4 +1141,25 @@ enum DocumentStatus {
   VERIFIED
   REJECTED
   EXPIRED
+}
+
+enum ContactType {
+  EMAIL
+  PHONE
+  WHATSAPP
+  MEETING
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
 }

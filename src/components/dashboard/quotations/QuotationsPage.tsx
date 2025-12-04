@@ -18,12 +18,15 @@ import {
   RotateCcw,
   MessageSquare,
   Key,
+  LayoutDashboard,
+  Table,
 } from "lucide-react";
 import { UserRole } from "@/types/auth-extended";
 import KPICard from "../shared/KPICard";
 import AssignAdvisorModal from "./AssignAdvisorModal";
 import PINModal from "./PINModal";
 import QuotationDetailModal from "./QuotationDetailModal";
+import QuotationCRMView from "./QuotationCRMView";
 
 interface QuotationsPageProps {
   userRole: UserRole;
@@ -67,6 +70,9 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: str
 };
 
 export default function QuotationsPage({ userRole, userId }: QuotationsPageProps) {
+  const isAdmin = ADMIN_ROLES.includes(userRole);
+  const isAdvisor = ADVISOR_ROLES.includes(userRole);
+
   const [quotations, setQuotations] = useState<Quotation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -77,10 +83,9 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [isPINModalOpen, setIsPINModalOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<"table" | "crm">(isAdvisor ? "crm" : "table");
+  const [advisorId, setAdvisorId] = useState<string | null>(null);
   const itemsPerPage = 10;
-
-  const isAdmin = ADMIN_ROLES.includes(userRole);
-  const isAdvisor = ADVISOR_ROLES.includes(userRole);
 
   const loadQuotations = useCallback(async () => {
     setIsLoading(true);
@@ -629,9 +634,38 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
         />
       </div>
 
-      {/* Filtros y búsqueda */}
+      {/* Toggle de Vista y Filtros */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-4">
         <div className="p-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          {/* Toggle de Vista (solo para asesores y admins) */}
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-gray-700">Vista:</span>
+            <div className="flex bg-gray-100 rounded-lg p-1">
+              <button
+                onClick={() => setViewMode("table")}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                  viewMode === "table"
+                    ? "bg-white text-[#166099] shadow-sm"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                <Table className="w-4 h-4" />
+                Tabla
+              </button>
+              <button
+                onClick={() => setViewMode("crm")}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                  viewMode === "crm"
+                    ? "bg-white text-[#166099] shadow-sm"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                Seguimiento
+              </button>
+            </div>
+          </div>
+
           {/* Búsqueda */}
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -668,10 +702,22 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
         </div>
       </div>
 
-      {/* Tabla de cotizaciones */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
+      {/* Vista CRM o Tabla */}
+      {viewMode === "crm" ? (
+        <QuotationCRMView
+          quotations={filteredQuotations}
+          isLoading={isLoading}
+          userRole={userRole}
+          userId={userId}
+          advisorId={advisorId}
+          onRefresh={loadQuotations}
+        />
+      ) : (
+        <>
+          {/* Tabla de cotizaciones */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
                 <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
@@ -837,7 +883,9 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
             </div>
           </div>
         )}
-      </div>
+          </div>
+        </>
+      )}
 
       {/* Modales */}
       {selectedQuotation && (

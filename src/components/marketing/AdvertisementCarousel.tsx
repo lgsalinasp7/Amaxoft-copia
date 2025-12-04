@@ -4,26 +4,28 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { ShoppingCart, TrendingUp } from "lucide-react";
 import Image from "next/image";
+import * as LucideIcons from "lucide-react";
 
 interface Advertisement {
-  id: number;
+  id: string;
   title: string;
   description: string;
   image: string;
-  icon: React.ReactNode;
+  icon?: string;
   color: string;
-  bgColor: string;
+  bgColor?: string;
   features: string[];
 }
 
-const advertisements: Advertisement[] = [
+// Fallback advertisements si la API falla
+const fallbackAdvertisements: Advertisement[] = [
   {
-    id: 1,
+    id: "1",
     title: "Sistema POS Restaurantes",
     description:
       "Revoluciona tu restaurante con nuestro sistema POS de última generación. Control inteligente de mesas, inventario automatizado y análisis predictivo en tiempo real.",
     image: "/publicidadPpal.png",
-    icon: <ShoppingCart size={24} />,
+    icon: "ShoppingCart",
     color: "#166099",
     bgColor: "linear-gradient(135deg, #166099 0%, #3698d0 100%)",
     features: [
@@ -34,12 +36,12 @@ const advertisements: Advertisement[] = [
     ],
   },
   {
-    id: 2,
+    id: "2",
     title: "Contabilidad Empresarial",
     description:
       "Plataforma contable de clase empresarial con automatización completa, cumplimiento fiscal garantizado y reportes ejecutivos en tiempo real.",
     image: "/publicidad2.jpg",
-    icon: <TrendingUp size={24} />,
+    icon: "TrendingUp",
     color: "#cc131c",
     bgColor: "linear-gradient(135deg, #cc131c 0%, #a01824 100%)",
     features: [
@@ -52,20 +54,50 @@ const advertisements: Advertisement[] = [
 ];
 
 const AdvertisementCarousel: React.FC = () => {
+  const [advertisements, setAdvertisements] = useState<Advertisement[]>(fallbackAdvertisements);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (!isAutoPlaying) return;
+    const loadAdvertisements = async () => {
+      try {
+        const response = await fetch("/api/advertisements");
+        const data = await response.json();
+        if (data.success && data.data && data.data.length > 0) {
+          setAdvertisements(data.data);
+        }
+      } catch (error) {
+        console.error("Error loading advertisements:", error);
+        // Usar fallback si hay error
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadAdvertisements();
+  }, []);
+
+  useEffect(() => {
+    if (!isAutoPlaying || advertisements.length === 0) return;
 
     const interval = setInterval(() => {
       setCurrentIndex((prevIndex) => (prevIndex === advertisements.length - 1 ? 0 : prevIndex + 1));
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [isAutoPlaying]);
+  }, [isAutoPlaying, advertisements.length]);
+
+  if (isLoading || advertisements.length === 0) {
+    return null;
+  }
 
   const currentAd = advertisements[currentIndex];
+  
+  // Obtener el icono dinámicamente
+  const IconComponent = currentAd.icon
+    ? (LucideIcons[currentAd.icon as keyof typeof LucideIcons] as React.ComponentType<{ size?: number }>)
+    : ShoppingCart;
 
   return (
     <section

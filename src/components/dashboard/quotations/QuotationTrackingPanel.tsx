@@ -1,0 +1,426 @@
+"use client";
+
+import React, { useState, useEffect, useCallback } from "react";
+import { X, Filter, Phone } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import ActivityTimeline from "./ActivityTimeline";
+import TaskList from "./TaskList";
+import InteractionList from "./InteractionList";
+import CreateTaskModal from "./CreateTaskModal";
+import CreateInteractionModal from "./CreateInteractionModal";
+import { ContactType, TaskPriority, TaskStatus } from "@prisma/client";
+
+interface QuotationTrackingPanelProps {
+  quotationId: string;
+  isOpen: boolean;
+  onClose: () => void;
+  onRefresh?: () => void;
+  quotationData?: {
+    clientName: string;
+    clientEmail: string;
+    clientPhone?: string;
+  };
+}
+
+interface ActivityItem {
+  id: string;
+  type: "interaction" | "task" | "status_change" | "note";
+  title: string;
+  description?: string;
+  timestamp: Date | string;
+  user?: {
+    name: string | null;
+    customId: string;
+  };
+  metadata?: {
+    contactType?: ContactType;
+    status?: string;
+    outcome?: string;
+    completed?: boolean;
+  };
+}
+
+interface Task {
+  id: string;
+  title: string;
+  description?: string | null;
+  dueDate?: Date | string | null;
+  priority: TaskPriority;
+  status: TaskStatus;
+  completedAt?: Date | string | null;
+  createdAt: Date | string;
+  advisor: {
+    user: {
+      name: string | null;
+      customId: string;
+    };
+  };
+}
+
+interface Interaction {
+  id: string;
+  contactType: ContactType;
+  type: string;
+  subject?: string | null;
+  notes: string;
+  duration?: number | null;
+  scheduledAt?: Date | string | null;
+  completedAt?: Date | string | null;
+  outcome?: string | null;
+  createdAt: Date | string;
+  advisor: {
+    user: {
+      name: string | null;
+      customId: string;
+    };
+  };
+}
+
+export default function QuotationTrackingPanel({
+  quotationId,
+  isOpen,
+  onClose,
+  onRefresh,
+  quotationData,
+}: QuotationTrackingPanelProps) {
+  const [activeTab, setActiveTab] = useState("timeline");
+  const [interactions, setInteractions] = useState<Interaction[]>([]);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [activities, setActivities] = useState<ActivityItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isCreateTaskModalOpen, setIsCreateTaskModalOpen] = useState(false);
+  const [isCreateInteractionModalOpen, setIsCreateInteractionModalOpen] = useState(false);
+  const [quotationInfo, setQuotationInfo] = useState<{
+    clientName: string;
+    clientEmail: string;
+    clientPhone?: string;
+  } | null>(null);
+
+  const loadQuotationInfo = useCallback(async () => {
+    if (quotationData) {
+      setQuotationInfo(quotationData);
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/quotations/${quotationId}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.data) {
+          setQuotationInfo({
+            clientName: data.data.clientName || "Cliente",
+            clientEmail: data.data.clientEmail || "",
+            clientPhone: data.data.clientPhone || undefined,
+          });
+        }
+      }
+    } catch (error) {
+      console.error("Error loading quotation info:", error);
+    }
+  }, [quotationId, quotationData]);
+
+  const loadData = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      // Cargar historial completo
+      const historyRes = await fetch(`/api/quotations/${quotationId}/history`);
+      let statusHistory: any[] = [];
+      let advisorQuotations: any[] = [];
+      let historyInteractions: Interaction[] = [];
+      let historyTasks: Task[] = [];
+
+      if (historyRes.ok) {
+        const historyData = await historyRes.json();
+        statusHistory = historyData.data?.statusHistory || [];
+        advisorQuotations = historyData.data?.advisorQuotations || [];
+        historyInteractions = historyData.data?.interactions || [];
+        historyTasks = historyData.data?.tasks || [];
+      }
+
+      // Cargar interacciones
+      const interactionsRes = await fetch(`/api/quotations/${quotationId}/interactions`);
+      if (interactionsRes.ok) {
+        const interactionsData = await interactionsRes.json();
+        setInteractions(interactionsData.data?.interactions || []);
+      }
+
+      // Cargar tareas
+      const tasksRes = await fetch(`/api/quotations/${quotationId}/tasks`);
+      if (tasksRes.ok) {
+        const tasksData = await tasksRes.json();
+        setTasks(tasksData.data?.tasks || []);
+      }
+
+      // Construir timeline combinado
+      const combinedActivities: ActivityItem[] = [];
+      
+      // Agregar historial de estados
+      if (statusHistory && statusHistory.length > 0) {
+          statusHistory.forEach((statusItem: any, index: number) => {
+            const previousStatus = index < statusHistory.length - 1 
+              ? statusHistory[index + 1]?.status 
+              : null;
+            
+            const changedByUser = statusItem.changedByUser || {
+              name: null,
+              customId: statusItem.changedBy,
+            };
+            
+            combinedActivities.push({
+              id: `status-${statusItem.id}`,
+              type: "status_change",
+              title: `Estado cambiado a ${getStatusLabel(statusItem.status)}`,
+              description: statusItem.reason || undefined,
+              timestamp: statusItem.changedAt,
+              user: {
+                name: changedByUser.name,
+                customId: changedByUser.customId,
+              },
+              metadata: {
+                status: statusItem.status,
+                previousStatus: previousStatus,
+              },
+            });
+          });
+        }
+
+      // Agregar asignaciones de asesores
+      if (advisorQuotations && advisorQuotations.length > 0) {
+          advisorQuotations.forEach((assignment: any) => {
+            combinedActivities.push({
+              id: `assignment-${assignment.id}`,
+              type: "advisor_assignment",
+              title: `Cotización asignada a asesor`,
+              description: assignment.notes || undefined,
+              timestamp: assignment.assignedAt,
+              user: assignment.assigner || {
+                name: null,
+                customId: assignment.assignedBy || "Sistema",
+              },
+              metadata: {
+                advisorName: assignment.advisor?.user?.name || null,
+                advisorCustomId: assignment.advisor?.user?.customId || null,
+                assignedBy: assignment.assigner?.name || assignment.assigner?.customId || null,
+              },
+            });
+          });
+        }
+        
+      // Agregar interacciones
+      if (historyInteractions && historyInteractions.length > 0) {
+          historyInteractions.forEach((interaction: Interaction) => {
+            combinedActivities.push({
+              id: interaction.id,
+              type: "interaction",
+              title: interaction.subject || `${interaction.contactType} - ${interaction.type}`,
+              description: interaction.notes,
+              timestamp: interaction.createdAt,
+              user: interaction.advisor.user,
+              metadata: {
+                contactType: interaction.contactType,
+                outcome: interaction.outcome || undefined,
+              },
+            });
+          });
+        }
+
+      // Agregar tareas
+      if (historyTasks && historyTasks.length > 0) {
+          historyTasks.forEach((task: Task) => {
+            combinedActivities.push({
+              id: task.id,
+              type: "task",
+              title: task.title,
+              description: task.description || undefined,
+              timestamp: task.createdAt,
+              user: task.advisor.user,
+              metadata: {
+                completed: task.status === TaskStatus.COMPLETED,
+              },
+            });
+          });
+        }
+
+      // Ordenar por fecha
+      combinedActivities.sort((a, b) => {
+        const dateA = typeof a.timestamp === "string" ? new Date(a.timestamp) : a.timestamp;
+        const dateB = typeof b.timestamp === "string" ? new Date(b.timestamp) : b.timestamp;
+        return dateB.getTime() - dateA.getTime();
+      });
+
+      setActivities(combinedActivities);
+    } catch (error) {
+      console.error("Error loading tracking data:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [quotationId]);
+
+  useEffect(() => {
+    if (isOpen && quotationId) {
+      loadData();
+      loadQuotationInfo();
+    }
+  }, [isOpen, quotationId, loadData, loadQuotationInfo]);
+
+  const getStatusLabel = (status: string) => {
+    const statusMap: Record<string, string> = {
+      OPEN: "Abierta",
+      ASSIGNED: "Asignada",
+      PENDING_AUTHORIZATION: "Por Autorizar",
+      AUTHORIZED: "Autorizada",
+      PAID: "Pagada",
+      CLOSED: "Cerrada",
+      DISMISSED: "Desestimada",
+      EXPIRED: "Expirada",
+    };
+    return statusMap[status] || status;
+  };
+
+  const handleTaskComplete = async (taskId: string) => {
+    try {
+      const res = await fetch(`/api/quotations/${quotationId}/tasks/${taskId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: TaskStatus.COMPLETED }),
+      });
+      if (res.ok) {
+        loadData();
+        onRefresh?.();
+      }
+    } catch (error) {
+      console.error("Error completing task:", error);
+    }
+  };
+
+  const handleTaskDelete = async (taskId: string) => {
+    try {
+      const res = await fetch(`/api/quotations/${quotationId}/tasks/${taskId}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        loadData();
+        onRefresh?.();
+      }
+    } catch (error) {
+      console.error("Error deleting task:", error);
+    }
+  };
+
+  const handleInteractionDelete = async (interactionId: string) => {
+    try {
+      const res = await fetch(`/api/quotations/${quotationId}/interactions/${interactionId}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        loadData();
+        onRefresh?.();
+      }
+    } catch (error) {
+      console.error("Error deleting interaction:", error);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-y-0 right-0 z-50 w-full max-w-2xl bg-white shadow-xl flex flex-col">
+      {/* Header */}
+      <div className="flex items-center justify-between p-6 border-b bg-gradient-to-r from-[#166099] to-[#3698d0]">
+        <h2 className="text-xl font-bold text-white">Seguimiento de Cotización</h2>
+        <div className="flex items-center gap-3">
+          {quotationInfo && (
+            <Button
+              onClick={() => setIsCreateTaskModalOpen(true)}
+              variant="secondary"
+              size="sm"
+              className="bg-white text-[#166099] hover:bg-gray-100"
+            >
+              <Phone className="w-4 h-4 mr-2" />
+              Contactar Cliente
+            </Button>
+          )}
+          <button
+            onClick={onClose}
+            className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/20 transition-colors text-white"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 overflow-y-auto p-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="timeline">Cronología</TabsTrigger>
+            <TabsTrigger value="tasks">Tareas</TabsTrigger>
+            <TabsTrigger value="interactions">Interacciones</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="timeline" className="mt-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-lg font-semibold text-gray-900">Historial de línea de tiempo</h3>
+              <button className="p-2 hover:bg-gray-100 rounded-md transition-colors">
+                <Filter className="w-4 h-4 text-gray-500" />
+              </button>
+            </div>
+            <ActivityTimeline activities={activities} quotationId={quotationId} />
+          </TabsContent>
+
+          <TabsContent value="tasks" className="mt-6">
+            <TaskList
+              tasks={tasks}
+              quotationId={quotationId}
+              onTaskComplete={handleTaskComplete}
+              onTaskDelete={handleTaskDelete}
+              onCreateTask={() => setIsCreateTaskModalOpen(true)}
+            />
+          </TabsContent>
+
+          <TabsContent value="interactions" className="mt-6">
+            <InteractionList
+              interactions={interactions}
+              quotationId={quotationId}
+              onInteractionDelete={handleInteractionDelete}
+              onCreateInteraction={() => setIsCreateInteractionModalOpen(true)}
+            />
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      {/* Modal de Crear Tarea */}
+      {quotationInfo && (
+        <>
+          <CreateTaskModal
+            quotationId={quotationId}
+            clientName={quotationInfo.clientName}
+            clientEmail={quotationInfo.clientEmail}
+            clientPhone={quotationInfo.clientPhone}
+            isOpen={isCreateTaskModalOpen}
+            onClose={() => setIsCreateTaskModalOpen(false)}
+            onSuccess={() => {
+              loadData();
+              onRefresh?.();
+            }}
+          />
+          <CreateInteractionModal
+            quotationId={quotationId}
+            clientName={quotationInfo.clientName}
+            clientEmail={quotationInfo.clientEmail}
+            clientPhone={quotationInfo.clientPhone}
+            isOpen={isCreateInteractionModalOpen}
+            onClose={() => setIsCreateInteractionModalOpen(false)}
+            onSuccess={() => {
+              loadData();
+              onRefresh?.();
+            }}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+

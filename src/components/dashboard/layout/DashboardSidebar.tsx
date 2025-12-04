@@ -33,6 +33,7 @@ interface SidebarItem {
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   roles: UserRole[];
+  subItems?: SidebarItem[];
 }
 
 const sidebarItems: SidebarItem[] = [
@@ -83,6 +84,32 @@ const sidebarItems: SidebarItem[] = [
     href: "/dashboard/settings",
     icon: Settings,
     roles: ["USST", "USPR", "USPL", "ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+    subItems: [
+      {
+        name: "Membresías",
+        href: "/dashboard/settings/memberships",
+        icon: Users,
+        roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+      },
+      {
+        name: "Productos",
+        href: "/dashboard/settings/products",
+        icon: Package,
+        roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+      },
+      {
+        name: "Servicios",
+        href: "/dashboard/settings/services",
+        icon: Briefcase,
+        roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+      },
+      {
+        name: "Publicidades",
+        href: "/dashboard/settings/advertisements",
+        icon: MessageSquare,
+        roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+      },
+    ],
   },
 ];
 
@@ -113,6 +140,7 @@ export default function DashboardSidebar({
   const pathname = usePathname();
   const [isMobileOpen, setIsMobileOpen] = React.useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
   const { logout } = useAuthStore();
   const userMenuRef = useRef<HTMLDivElement>(null);
 
@@ -125,6 +153,25 @@ export default function DashboardSidebar({
     }
     return pathname.startsWith(href);
   };
+
+  const toggleSubmenu = (itemName: string) => {
+    setExpandedItems((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(itemName)) {
+        newSet.delete(itemName);
+      } else {
+        newSet.add(itemName);
+      }
+      return newSet;
+    });
+  };
+
+  // Auto-expand configuración si estamos en una ruta de settings
+  React.useEffect(() => {
+    if (pathname?.startsWith("/dashboard/settings")) {
+      setExpandedItems((prev) => new Set(prev).add("Configuración"));
+    }
+  }, [pathname]);
 
   const initials = userName
     .split(" ")
@@ -210,27 +257,81 @@ export default function DashboardSidebar({
             {filteredItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.href);
+              const hasSubItems = item.subItems && item.subItems.length > 0;
+              const isExpanded = expandedItems.has(item.name);
+              const filteredSubItems = hasSubItems
+                ? item.subItems!.filter((subItem) => subItem.roles.includes(userRole))
+                : [];
 
               return (
-                <button
-                  key={item.name}
-                  onClick={() => {
-                    router.push(item.href);
-                    setIsMobileOpen(false);
-                  }}
-                  className={`
-                    w-full px-4 py-3 text-left text-sm rounded-lg flex items-center gap-3 font-medium 
-                    transition-all duration-200
-                    ${
-                      active
-                        ? "bg-gradient-to-r from-[#166099] to-[#3698d0] text-white shadow-sm"
-                        : "text-gray-700 hover:bg-gray-50"
-                    }
-                  `}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span>{item.name}</span>
-                </button>
+                <div key={item.name}>
+                  <button
+                    onClick={() => {
+                      if (hasSubItems) {
+                        toggleSubmenu(item.name);
+                      } else {
+                        router.push(item.href);
+                        setIsMobileOpen(false);
+                      }
+                    }}
+                    className={`
+                      w-full px-4 py-3 text-left text-sm rounded-lg flex items-center gap-3 font-medium 
+                      transition-all duration-200
+                      ${
+                        active
+                          ? "bg-gradient-to-r from-[#166099] to-[#3698d0] text-white shadow-sm"
+                          : "text-gray-700 hover:bg-gray-50"
+                      }
+                    `}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span className="flex-1">{item.name}</span>
+                    {hasSubItems && (
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform duration-200 ${
+                          isExpanded ? "rotate-180" : ""
+                        }`}
+                      />
+                    )}
+                  </button>
+                  {hasSubItems && isExpanded && (
+                    <AnimatePresence>
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="ml-4 mt-1 space-y-1 border-l-2 border-gray-200 pl-2"
+                      >
+                        {filteredSubItems.map((subItem) => {
+                          const SubIcon = subItem.icon;
+                          const subActive = isActive(subItem.href);
+                          return (
+                            <button
+                              key={subItem.name}
+                              onClick={() => {
+                                router.push(subItem.href);
+                                setIsMobileOpen(false);
+                              }}
+                              className={`
+                                w-full px-4 py-2 text-left text-xs rounded-lg flex items-center gap-2 font-medium 
+                                transition-all duration-200
+                                ${
+                                  subActive
+                                    ? "bg-gradient-to-r from-[#166099] to-[#3698d0] text-white shadow-sm"
+                                    : "text-gray-600 hover:bg-gray-50"
+                                }
+                              `}
+                            >
+                              <SubIcon className="w-3 h-3" />
+                              <span>{subItem.name}</span>
+                            </button>
+                          );
+                        })}
+                      </motion.div>
+                    </AnimatePresence>
+                  )}
+                </div>
               );
             })}
           </div>

@@ -128,14 +128,18 @@ export async function GET(request: NextRequest) {
     const search = searchParams.get("search");
     const minPrice = searchParams.get("minPrice");
     const maxPrice = searchParams.get("maxPrice");
+    const includeInactive = searchParams.get("includeInactive") === "true";
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "12");
 
     const skip = (page - 1) * limit;
 
-    const where: any = {
-      isActive: true,
-    };
+    const where: any = {};
+
+    // Solo filtrar por isActive si no se solicita incluir inactivos
+    if (!includeInactive) {
+      where.isActive = true;
+    }
 
     // Filtros
     if (categoryId) {
