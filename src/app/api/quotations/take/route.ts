@@ -168,7 +168,7 @@ export async function POST(request: NextRequest) {
     // Para administradores, crear una asignación directa sin necesidad de perfil de asesor
     // Para asesores, verificar que tengan perfil de asesor activo
     let advisor;
-    
+
     if (["ASIN", "ASEX"].includes(user.role)) {
       // Buscar perfil de asesor
       advisor = await prisma.advisor.findFirst({

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   X,
   Eye,
@@ -74,13 +74,7 @@ export default function UserDetailModal({
     isActive: true,
   });
 
-  useEffect(() => {
-    if (isOpen && userId) {
-      loadUser();
-    }
-  }, [isOpen, userId]);
-
-  const loadUser = async () => {
+  const loadUser = useCallback(async () => {
     if (!userId) return;
     setIsLoading(true);
     setError(null);
@@ -121,7 +115,13 @@ export default function UserDetailModal({
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [userId]);
+
+  useEffect(() => {
+    if (isOpen && userId) {
+      loadUser();
+    }
+  }, [isOpen, userId, loadUser]);
 
   const handleSave = async () => {
     if (!userId) return;

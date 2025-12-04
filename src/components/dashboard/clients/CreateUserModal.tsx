@@ -234,9 +234,7 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
                         type="button"
                         onClick={() => copyToClipboard(createdUser.password)}
                         className={`text-xs font-medium transition-colors ${
-                          copied
-                            ? "text-green-600"
-                            : "text-[#166099] hover:text-[#0d4a75]"
+                          copied ? "text-green-600" : "text-[#166099] hover:text-[#0d4a75]"
                         }`}
                       >
                         {copied ? "✓ Copiada" : "Copiar"}
@@ -257,117 +255,121 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
 
             {!createdUser && (
               <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Nombre */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Nombre Completo <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#166099] focus:border-transparent"
-                  placeholder="Ej: Juan Pérez"
-                />
-              </div>
-
-              {/* Email */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Email <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#166099] focus:border-transparent"
-                  placeholder="usuario@amaxoft.com"
-                />
-              </div>
-
-              {/* Teléfono */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Teléfono <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="tel"
-                  required
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#166099] focus:border-transparent"
-                  placeholder="+57 300 123 4567"
-                />
-              </div>
-
-              {/* Rol */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Rol <span className="text-red-500">*</span>
-                </label>
-                <select
-                  required
-                  value={formData.role}
-                  onChange={(e) => setFormData({ ...formData, role: e.target.value as UserRole })}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#166099] focus:border-transparent"
-                >
-                  {TEAM_ROLES.map((role) => (
-                    <option key={role.value} value={role.value}>
-                      {role.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Contraseña */}
-              <div>
-                <label className="flex items-center gap-2 mb-2">
+                {/* Nombre */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Nombre Completo <span className="text-red-500">*</span>
+                  </label>
                   <input
-                    type="checkbox"
-                    checked={formData.generatePassword}
-                    onChange={(e) =>
-                      setFormData({ ...formData, generatePassword: e.target.checked, password: "" })
-                    }
-                    className="w-4 h-4 text-[#166099] border-gray-300 rounded focus:ring-[#166099]"
-                  />
-                  <span className="text-sm font-medium text-gray-700">
-                    Generar contraseña automáticamente
-                  </span>
-                </label>
-                {!formData.generatePassword && (
-                  <input
-                    type="password"
+                    type="text"
                     required
-                    value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#166099] focus:border-transparent"
-                    placeholder="Contraseña temporal"
-                    minLength={6}
+                    placeholder="Ej: Juan Pérez"
                   />
-                )}
-                {formData.generatePassword && (
-                  <p className="text-xs text-gray-500 mt-1">
-                    Se generará una contraseña temporal que el usuario deberá cambiar en el primer
-                    inicio de sesión.
-                  </p>
-                )}
-              </div>
+                </div>
 
-              {/* Estado */}
-              <div>
-                <label className="flex items-center gap-2">
+                {/* Email */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Email <span className="text-red-500">*</span>
+                  </label>
                   <input
-                    type="checkbox"
-                    checked={formData.isActive}
-                    onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                    className="w-4 h-4 text-[#166099] border-gray-300 rounded focus:ring-[#166099]"
+                    type="email"
+                    required
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#166099] focus:border-transparent"
+                    placeholder="usuario@amaxoft.com"
                   />
-                  <span className="text-sm font-medium text-gray-700">Usuario activo</span>
-                </label>
-              </div>
-            </form>
+                </div>
+
+                {/* Teléfono */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Teléfono <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#166099] focus:border-transparent"
+                    placeholder="+57 300 123 4567"
+                  />
+                </div>
+
+                {/* Rol */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Rol <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    required
+                    value={formData.role}
+                    onChange={(e) => setFormData({ ...formData, role: e.target.value as UserRole })}
+                    className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#166099] focus:border-transparent"
+                  >
+                    {TEAM_ROLES.map((role) => (
+                      <option key={role.value} value={role.value}>
+                        {role.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Contraseña */}
+                <div>
+                  <label className="flex items-center gap-2 mb-2">
+                    <input
+                      type="checkbox"
+                      checked={formData.generatePassword}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          generatePassword: e.target.checked,
+                          password: "",
+                        })
+                      }
+                      className="w-4 h-4 text-[#166099] border-gray-300 rounded focus:ring-[#166099]"
+                    />
+                    <span className="text-sm font-medium text-gray-700">
+                      Generar contraseña automáticamente
+                    </span>
+                  </label>
+                  {!formData.generatePassword && (
+                    <input
+                      type="password"
+                      required
+                      value={formData.password}
+                      onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                      className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#166099] focus:border-transparent"
+                      placeholder="Contraseña temporal"
+                      minLength={6}
+                    />
+                  )}
+                  {formData.generatePassword && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      Se generará una contraseña temporal que el usuario deberá cambiar en el primer
+                      inicio de sesión.
+                    </p>
+                  )}
+                </div>
+
+                {/* Estado */}
+                <div>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={formData.isActive}
+                      onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+                      className="w-4 h-4 text-[#166099] border-gray-300 rounded focus:ring-[#166099]"
+                    />
+                    <span className="text-sm font-medium text-gray-700">Usuario activo</span>
+                  </label>
+                </div>
+              </form>
             )}
           </div>
 

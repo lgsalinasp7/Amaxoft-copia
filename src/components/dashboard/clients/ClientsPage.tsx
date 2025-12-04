@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Users,
   UserPlus,
@@ -93,12 +93,7 @@ export default function ClientsPage({ userRole, userId }: ClientsPageProps) {
   const canCreateUser = ADMIN_ROLES.includes(userRole);
   const currentRoles = activeTab === "clients" ? CLIENT_ROLES : TEAM_ROLES;
 
-  // Cargar usuarios
-  useEffect(() => {
-    loadUsers();
-  }, [activeTab, currentPage, roleFilter, statusFilter]);
-
-  const loadUsers = async () => {
+  const loadUsers = useCallback(async () => {
     setIsLoading(true);
     try {
       // Cargar todos los usuarios sin filtro de rol (la API solo acepta un rol a la vez)
@@ -156,7 +151,12 @@ export default function ClientsPage({ userRole, userId }: ClientsPageProps) {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [currentPage, roleFilter, statusFilter, searchTerm, currentRoles]);
+
+  // Cargar usuarios
+  useEffect(() => {
+    loadUsers();
+  }, [loadUsers]);
 
   // Filtrar por búsqueda local
   const filteredUsers = users.filter((u) => {

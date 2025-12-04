@@ -185,7 +185,8 @@ export default function AssignAdvisorModal({
                     <option value="">Selecciona un asesor</option>
                     {advisors.map((advisor) => (
                       <option key={advisor.id} value={advisor.id}>
-                        {advisor.user.name} ({advisor.user.customId}) - {advisor.advisorType === "INTERNAL" ? "Interno" : "Externo"}
+                        {advisor.user.name} ({advisor.user.customId}) -{" "}
+                        {advisor.advisorType === "INTERNAL" ? "Interno" : "Externo"}
                         {advisor.region && ` - ${advisor.region}`}
                       </option>
                     ))}
@@ -242,4 +243,3 @@ export default function AssignAdvisorModal({
     </AnimatePresence>
   );
 }
-

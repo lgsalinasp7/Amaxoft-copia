@@ -12,7 +12,13 @@ interface PINModalProps {
   onSuccess: () => void;
 }
 
-export default function PINModal({ isOpen, onClose, quotationId, quotationNumber, onSuccess }: PINModalProps) {
+export default function PINModal({
+  isOpen,
+  onClose,
+  quotationId,
+  quotationNumber,
+  onSuccess,
+}: PINModalProps) {
   const [pin, setPin] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSending, setIsSending] = useState(false);
@@ -196,8 +202,8 @@ export default function PINModal({ isOpen, onClose, quotationId, quotationNumber
                 {/* Información */}
                 <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
                   <p className="text-sm text-amber-800">
-                    <strong>Importante:</strong> Este PIN es válido por 15 minutos y tiene 3 intentos de validación.
-                    Compártelo de forma segura con el cliente.
+                    <strong>Importante:</strong> Este PIN es válido por 15 minutos y tiene 3
+                    intentos de validación. Compártelo de forma segura con el cliente.
                   </p>
                 </div>
               </div>
@@ -239,4 +245,3 @@ export default function PINModal({ isOpen, onClose, quotationId, quotationNumber
     </AnimatePresence>
   );
 }
-

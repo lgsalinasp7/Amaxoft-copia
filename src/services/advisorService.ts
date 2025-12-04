@@ -408,7 +408,9 @@ export class AdvisorService {
 
     const quotations = advisor.quotations;
     const totalQuotations = quotations.length;
-    const assignedQuotations = quotations.filter((q) => q.status === AdvisorQuotationStatus.ASSIGNED).length;
+    const assignedQuotations = quotations.filter(
+      (q) => q.status === AdvisorQuotationStatus.ASSIGNED
+    ).length;
     const inProgressQuotations = quotations.filter((q) => q.status === "IN_PROGRESS").length;
     const completedQuotations = quotations.filter((q) => q.status === "COMPLETED").length;
 

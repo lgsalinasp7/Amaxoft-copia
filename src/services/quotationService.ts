@@ -549,7 +549,7 @@ export class QuotationService {
     } else {
       // Para otros roles (admin, clientes), aplicar filtros normalmente
       Object.assign(where, ...baseConditions);
-      
+
       if (advisorId) {
         where.advisorQuotations = {
           some: {

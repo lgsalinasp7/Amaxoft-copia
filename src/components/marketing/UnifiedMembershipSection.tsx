@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   CreditCard,
@@ -75,14 +75,7 @@ export default function UnifiedMembershipSection({
   const [currentMembership, setCurrentMembership] = useState<MembershipInfo | null>(null);
 
   // Cargar cotizaciones del usuario
-  useEffect(() => {
-    if (isAuthenticated && user) {
-      loadUserQuotations();
-      loadMembershipInfo();
-    }
-  }, [isAuthenticated, user]);
-
-  const loadUserQuotations = async () => {
+  const loadUserQuotations = useCallback(async () => {
     try {
       setLoading(true);
       const response = await fetch("/api/quotations/user", {
@@ -156,9 +149,9 @@ export default function UnifiedMembershipSection({
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const loadMembershipInfo = () => {
+  const loadMembershipInfo = useCallback(() => {
     if (user?.hasCompletedPurchase) {
       setCurrentMembership({
         name: "BÁSICO",
@@ -177,7 +170,14 @@ export default function UnifiedMembershipSection({
     } else {
       setCurrentMembership(null);
     }
-  };
+  }, [user]);
+
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      loadUserQuotations();
+      loadMembershipInfo();
+    }
+  }, [isAuthenticated, user, loadUserQuotations, loadMembershipInfo]);
 
   const mapQuotationStatus = (status: string): Quotation["status"] => {
     switch (status) {

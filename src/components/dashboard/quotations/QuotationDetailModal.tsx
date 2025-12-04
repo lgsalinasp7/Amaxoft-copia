@@ -1,7 +1,18 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { X, Eye, FileText, Loader2, User, Mail, Phone, Calendar, Package, Building2 } from "lucide-react";
+import React, { useState, useEffect, useCallback } from "react";
+import {
+  X,
+  Eye,
+  FileText,
+  Loader2,
+  User,
+  Mail,
+  Phone,
+  Calendar,
+  Package,
+  Building2,
+} from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface QuotationDetailModalProps {
@@ -10,18 +21,16 @@ interface QuotationDetailModalProps {
   quotationId: string | null;
 }
 
-export default function QuotationDetailModal({ isOpen, onClose, quotationId }: QuotationDetailModalProps) {
+export default function QuotationDetailModal({
+  isOpen,
+  onClose,
+  quotationId,
+}: QuotationDetailModalProps) {
   const [quotation, setQuotation] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (isOpen && quotationId) {
-      loadQuotation();
-    }
-  }, [isOpen, quotationId]);
-
-  const loadQuotation = async () => {
+  const loadQuotation = useCallback(async () => {
     if (!quotationId) return;
     setIsLoading(true);
     setError(null);
@@ -39,7 +48,13 @@ export default function QuotationDetailModal({ isOpen, onClose, quotationId }: Q
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [quotationId]);
+
+  useEffect(() => {
+    if (isOpen && quotationId) {
+      loadQuotation();
+    }
+  }, [isOpen, quotationId, loadQuotation]);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("es-CO", {
@@ -88,9 +103,7 @@ export default function QuotationDetailModal({ isOpen, onClose, quotationId }: Q
                   <Eye className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">
-                    Detalle de Cotización
-                  </h2>
+                  <h2 className="text-xl font-bold text-white">Detalle de Cotización</h2>
                   <p className="text-sm text-white/80">
                     {quotation?.consecutiveNumber || "Cargando..."}
                   </p>
@@ -164,13 +177,17 @@ export default function QuotationDetailModal({ isOpen, onClose, quotationId }: Q
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {quotation.membership && (
                         <div>
-                          <label className="block text-xs font-medium text-gray-500 mb-1">Membresía</label>
+                          <label className="block text-xs font-medium text-gray-500 mb-1">
+                            Membresía
+                          </label>
                           <p className="text-sm text-gray-900">{quotation.membership.name}</p>
                         </div>
                       )}
                       {quotation.contractPlan && (
                         <div>
-                          <label className="block text-xs font-medium text-gray-500 mb-1">Plan</label>
+                          <label className="block text-xs font-medium text-gray-500 mb-1">
+                            Plan
+                          </label>
                           <p className="text-sm text-gray-900">{quotation.contractPlan.name}</p>
                         </div>
                       )}
@@ -187,12 +204,19 @@ export default function QuotationDetailModal({ isOpen, onClose, quotationId }: Q
                     </h3>
                     <div className="space-y-2">
                       {quotation.quotationServiceItems.map((item: any, index: number) => (
-                        <div key={index} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <div
+                          key={index}
+                          className="flex justify-between items-center p-3 bg-gray-50 rounded-lg"
+                        >
                           <div>
-                            <p className="text-sm font-medium text-gray-900">{item.service?.name || "Servicio"}</p>
+                            <p className="text-sm font-medium text-gray-900">
+                              {item.service?.name || "Servicio"}
+                            </p>
                             <p className="text-xs text-gray-500">Cantidad: {item.quantity}</p>
                           </div>
-                          <p className="text-sm font-semibold text-gray-900">{formatCurrency(item.totalPrice)}</p>
+                          <p className="text-sm font-semibold text-gray-900">
+                            {formatCurrency(item.totalPrice)}
+                          </p>
                         </div>
                       ))}
                     </div>
@@ -205,17 +229,23 @@ export default function QuotationDetailModal({ isOpen, onClose, quotationId }: Q
                   <div className="bg-gray-50 rounded-lg p-4 space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Subtotal</span>
-                      <span className="text-gray-900">{formatCurrency(quotation.subtotal || 0)}</span>
+                      <span className="text-gray-900">
+                        {formatCurrency(quotation.subtotal || 0)}
+                      </span>
                     </div>
                     {quotation.discountAmount > 0 && (
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">Descuento</span>
-                        <span className="text-green-600">-{formatCurrency(quotation.discountAmount)}</span>
+                        <span className="text-green-600">
+                          -{formatCurrency(quotation.discountAmount)}
+                        </span>
                       </div>
                     )}
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">IVA (19%)</span>
-                      <span className="text-gray-900">{formatCurrency(quotation.taxAmount || 0)}</span>
+                      <span className="text-gray-900">
+                        {formatCurrency(quotation.taxAmount || 0)}
+                      </span>
                     </div>
                     <div className="border-t border-gray-300 pt-2 flex justify-between">
                       <span className="font-semibold text-gray-900">Total</span>
@@ -236,7 +266,9 @@ export default function QuotationDetailModal({ isOpen, onClose, quotationId }: Q
                   </div>
                   {quotation.advisorQuotations?.[0]?.advisor && (
                     <div>
-                      <label className="block text-xs font-medium text-gray-500 mb-1">Asesor Asignado</label>
+                      <label className="block text-xs font-medium text-gray-500 mb-1">
+                        Asesor Asignado
+                      </label>
                       <p className="text-sm text-gray-900">
                         {quotation.advisorQuotations[0].advisor.user?.name || "N/A"}
                       </p>
@@ -266,4 +298,3 @@ export default function QuotationDetailModal({ isOpen, onClose, quotationId }: Q
     </AnimatePresence>
   );
 }
-

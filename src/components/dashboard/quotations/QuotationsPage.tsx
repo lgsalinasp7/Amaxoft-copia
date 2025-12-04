@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   FileText,
   Clock,
@@ -82,12 +82,7 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
   const isAdmin = ADMIN_ROLES.includes(userRole);
   const isAdvisor = ADVISOR_ROLES.includes(userRole);
 
-  // Cargar cotizaciones
-  useEffect(() => {
-    loadQuotations();
-  }, [currentPage, statusFilter]);
-
-  const loadQuotations = async () => {
+  const loadQuotations = useCallback(async () => {
     setIsLoading(true);
     try {
       const params = new URLSearchParams();
@@ -133,7 +128,12 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [currentPage, statusFilter, itemsPerPage]);
+
+  // Cargar cotizaciones
+  useEffect(() => {
+    loadQuotations();
+  }, [loadQuotations]);
 
   // Filtrar por búsqueda
   const filteredQuotations = quotations.filter((q) => {
