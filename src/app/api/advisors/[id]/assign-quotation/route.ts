@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
+import { AdvisorQuotationStatus } from "@prisma/client";
 
 // Esquemas de validación
 const advisorIdParamsSchema = z.object({
@@ -127,7 +128,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       id: `assign-${Date.now()}`,
       advisorId,
       quotationId,
-      status: "ASSIGNED",
+      status: AdvisorQuotationStatus.ASSIGNED,
       assignedAt: new Date().toISOString(),
     };
 

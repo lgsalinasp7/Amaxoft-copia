@@ -1,7 +1,19 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Users, UserPlus, Search, Filter, ChevronLeft, ChevronRight, Eye, Edit, Mail, Phone, MapPin } from "lucide-react";
+import {
+  Users,
+  UserPlus,
+  Search,
+  Filter,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  Edit,
+  Mail,
+  Phone,
+  MapPin,
+} from "lucide-react";
 import { UserRole } from "@/types/auth-extended";
 import KPICard from "../shared/KPICard";
 import CreateUserModal from "./CreateUserModal";
@@ -92,11 +104,11 @@ export default function ClientsPage({ userRole, userId }: ClientsPageProps) {
       // Cargar todos los usuarios sin filtro de rol (la API solo acepta un rol a la vez)
       // Filtrarlos en el frontend según la pestaña activa
       const params = new URLSearchParams();
-      
+
       if (roleFilter !== "ALL") {
         params.append("role", roleFilter);
       }
-      
+
       if (statusFilter !== "ALL") {
         params.append("isActive", statusFilter === "ACTIVE" ? "true" : "false");
       }
@@ -131,11 +143,10 @@ export default function ClientsPage({ userRole, userId }: ClientsPageProps) {
 
         // Filtrar por roles según la pestaña activa
         const filteredByTab = transformedUsers.filter((u) => currentRoles.includes(u.role));
-        
+
         // Aplicar filtro de rol adicional si está seleccionado
-        const finalFiltered = roleFilter !== "ALL" 
-          ? filteredByTab.filter((u) => u.role === roleFilter)
-          : filteredByTab;
+        const finalFiltered =
+          roleFilter !== "ALL" ? filteredByTab.filter((u) => u.role === roleFilter) : filteredByTab;
 
         setUsers(finalFiltered);
         setTotalPages(Math.ceil(finalFiltered.length / itemsPerPage));
@@ -419,7 +430,9 @@ export default function ClientsPage({ userRole, userId }: ClientsPageProps) {
                         {user.city && (
                           <div className="flex items-center gap-1 mt-1">
                             <MapPin className="w-3 h-3" />
-                            <span>{user.city}, {user.department}</span>
+                            <span>
+                              {user.city}, {user.department}
+                            </span>
                           </div>
                         )}
                         {!user.phone && !user.city && (
@@ -430,9 +443,7 @@ export default function ClientsPage({ userRole, userId }: ClientsPageProps) {
                     <td className="px-4 py-2">
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
-                          user.isActive
-                            ? "bg-green-100 text-green-700"
-                            : "bg-red-100 text-red-700"
+                          user.isActive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
                         }`}
                       >
                         {user.isActive ? "Activo" : "Inactivo"}
@@ -518,4 +529,3 @@ export default function ClientsPage({ userRole, userId }: ClientsPageProps) {
     </div>
   );
 }
-

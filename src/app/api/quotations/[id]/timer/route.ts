@@ -4,6 +4,7 @@ import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { TimerService } from "@/services/timerService";
+import { AdvisorQuotationStatus } from "@prisma/client";
 
 const quotationIdParamsSchema = z.object({
   id: z.string().min(1),
@@ -122,7 +123,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       include: {
         advisorQuotations: {
           where: {
-            status: "ASSIGNED",
+            status: AdvisorQuotationStatus.ASSIGNED,
           },
           include: {
             advisor: {

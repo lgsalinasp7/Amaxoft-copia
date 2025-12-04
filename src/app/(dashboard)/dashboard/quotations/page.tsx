@@ -20,4 +20,3 @@ export default function DashboardQuotationsPage() {
 
   return <QuotationsPage userRole={user.role} userId={user.id} />;
 }
-

@@ -4,6 +4,7 @@ import { handleApiError } from "@/lib/error-handler";
 import { logger } from "@/lib/logger";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { AdvisorQuotationStatus } from "@prisma/client";
 
 const takeQuotationSchema = z.object({
   quotationId: z.string().min(1, "ID de cotización requerido"),
@@ -81,9 +82,9 @@ const takeQuotationSchema = z.object({
  */
 export async function POST(request: NextRequest) {
   try {
-    // Autenticación y autorización
+    // Autenticación y autorización - Permitir asesores y administradores
     const authResult = await withAuth(request, {
-      requiredRoles: ["ASIN", "ASEX"],
+      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -91,10 +92,11 @@ export async function POST(request: NextRequest) {
 
     const user = authResult.context!.user;
 
-    // Verificar que el usuario sea un asesor
-    if (!["ASIN", "ASEX"].includes(user.role)) {
+    // Verificar que el usuario sea un asesor o administrador
+    const allowedRoles = ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
+    if (!allowedRoles.includes(user.role)) {
       return NextResponse.json(
-        { success: false, error: "Solo los asesores pueden tomar cotizaciones" },
+        { success: false, error: "No tienes permisos para tomar cotizaciones" },
         { status: 403 }
       );
     }
@@ -163,32 +165,76 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Obtener el asesor actual
-    const advisor = await prisma.advisor.findFirst({
-      where: { userId: user.id },
-      include: {
-        user: {
-          select: {
-            name: true,
-            customId: true,
+    // Para administradores, crear una asignación directa sin necesidad de perfil de asesor
+    // Para asesores, verificar que tengan perfil de asesor activo
+    let advisor;
+    
+    if (["ASIN", "ASEX"].includes(user.role)) {
+      // Buscar perfil de asesor
+      advisor = await prisma.advisor.findFirst({
+        where: { userId: user.id },
+        include: {
+          user: {
+            select: {
+              name: true,
+              customId: true,
+            },
           },
         },
-      },
-    });
+      });
 
-    if (!advisor) {
-      return NextResponse.json(
-        { success: false, error: "No se encontró el perfil de asesor" },
-        { status: 404 }
-      );
-    }
+      if (!advisor) {
+        return NextResponse.json(
+          { success: false, error: "No se encontró el perfil de asesor" },
+          { status: 404 }
+        );
+      }
 
-    // Verificar que el asesor esté activo
-    if (!advisor.isActive) {
-      return NextResponse.json(
-        { success: false, error: "Tu cuenta de asesor está inactiva" },
-        { status: 403 }
-      );
+      // Verificar que el asesor esté activo
+      if (!advisor.isActive) {
+        return NextResponse.json(
+          { success: false, error: "Tu cuenta de asesor está inactiva" },
+          { status: 403 }
+        );
+      }
+    } else {
+      // Para administradores, crear un registro temporal de asesor si no existe
+      advisor = await prisma.advisor.findFirst({
+        where: { userId: user.id },
+        include: {
+          user: {
+            select: {
+              name: true,
+              customId: true,
+            },
+          },
+        },
+      });
+
+      // Si no existe, crear uno temporal para la asignación
+      if (!advisor) {
+        advisor = await prisma.advisor.create({
+          data: {
+            userId: user.id,
+            customId: user.customId,
+            advisorType: "INTERNAL" as any,
+            specialization: ["Administración"],
+            region: "General",
+            territory: ["General"],
+            commissionRate: 0,
+            isActive: true,
+            hireDate: new Date(),
+          },
+          include: {
+            user: {
+              select: {
+                name: true,
+                customId: true,
+              },
+            },
+          },
+        });
+      }
     }
 
     // Calcular fecha de expiración del timer (24 horas desde ahora)
@@ -201,7 +247,7 @@ export async function POST(request: NextRequest) {
         advisorId: advisor.id,
         quotationId: quotationId,
         assignedBy: user.id,
-        status: "ASSIGNED" as any,
+        status: AdvisorQuotationStatus.ASSIGNED,
         assignedAt: new Date(),
         timerExpiresAt: timerExpiresAt,
       },
@@ -230,7 +276,7 @@ export async function POST(request: NextRequest) {
     await prisma.quotation.update({
       where: { id: quotationId },
       data: {
-        status: "ASSIGNED" as any,
+        status: AdvisorQuotationStatus.ASSIGNED,
         updatedAt: new Date(),
       },
     });
@@ -239,7 +285,7 @@ export async function POST(request: NextRequest) {
     await prisma.quotationStatusHistory.create({
       data: {
         quotationId: quotationId,
-        status: "ASSIGNED" as any,
+        status: AdvisorQuotationStatus.ASSIGNED,
         changedBy: user.id,
         reason: `Asignada automáticamente a ${advisor.user.name} (${advisor.user.customId})`,
         changedAt: new Date(),
@@ -262,7 +308,7 @@ export async function POST(request: NextRequest) {
         assignmentId: assignment.id,
         quotationId: quotationId,
         advisorId: advisor.id,
-        status: "ASSIGNED" as any,
+        status: AdvisorQuotationStatus.ASSIGNED,
         assignedAt: assignment.assignedAt,
         timerExpiresAt: timerExpiresAt,
         quotation: assignment.quotation,

@@ -473,7 +473,7 @@ export class QuotationService {
   }
 
   // Listar cotizaciones con filtros
-  async getQuotations(filters: QuotationFilters = {}): Promise<QuotationListResponse> {
+  async getQuotations(filters: QuotationFilters = {}, user?: any): Promise<QuotationListResponse> {
     const {
       userId,
       status,
@@ -491,30 +491,72 @@ export class QuotationService {
 
     const where: any = {};
 
-    if (userId) where.userId = userId;
-    if (status) where.status = status;
-    if (membershipId) where.membershipId = membershipId;
-    if (contractPlanId) where.contractPlanId = contractPlanId;
-    if (search) {
-      where.OR = [
-        { consecutiveNumber: { contains: search, mode: "insensitive" } },
-        { clientName: { contains: search, mode: "insensitive" } },
-        { clientEmail: { contains: search, mode: "insensitive" } },
-        { clientCompany: { contains: search, mode: "insensitive" } },
-      ];
-    }
+    // Construir condiciones base
+    const baseConditions: any[] = [];
+
+    if (userId) baseConditions.push({ userId });
+    if (status) baseConditions.push({ status });
+    if (membershipId) baseConditions.push({ membershipId });
+    if (contractPlanId) baseConditions.push({ contractPlanId });
     if (dateFrom || dateTo) {
-      where.createdAt = {};
-      if (dateFrom) where.createdAt.gte = dateFrom;
-      if (dateTo) where.createdAt.lte = dateTo;
+      const dateCondition: any = {};
+      if (dateFrom) dateCondition.gte = dateFrom;
+      if (dateTo) dateCondition.lte = dateTo;
+      baseConditions.push({ createdAt: dateCondition });
     }
 
-    if (advisorId) {
-      where.advisorQuotations = {
-        some: {
-          advisorId,
+    // Manejar búsqueda
+    if (search) {
+      baseConditions.push({
+        OR: [
+          { consecutiveNumber: { contains: search, mode: "insensitive" } },
+          { clientName: { contains: search, mode: "insensitive" } },
+          { clientEmail: { contains: search, mode: "insensitive" } },
+          { clientCompany: { contains: search, mode: "insensitive" } },
+        ],
+      });
+    }
+
+    // Si es un asesor y tiene advisorId en filtros, mostrar sus asignadas + disponibles
+    if (advisorId && user && ["ASIN", "ASEX"].includes(user.role)) {
+      // Los asesores ven: sus cotizaciones asignadas + cotizaciones OPEN disponibles
+      const advisorConditions = [
+        {
+          AND: [
+            ...baseConditions,
+            {
+              advisorQuotations: {
+                some: {
+                  advisorId,
+                },
+              },
+            },
+          ],
         },
-      };
+        {
+          AND: [
+            ...baseConditions,
+            {
+              status: QuotationStatus.OPEN,
+              advisorQuotations: {
+                none: {}, // Sin asignar
+              },
+            },
+          ],
+        },
+      ];
+      where.OR = advisorConditions;
+    } else {
+      // Para otros roles (admin, clientes), aplicar filtros normalmente
+      Object.assign(where, ...baseConditions);
+      
+      if (advisorId) {
+        where.advisorQuotations = {
+          some: {
+            advisorId,
+          },
+        };
+      }
     }
 
     const [quotations, total] = await Promise.all([

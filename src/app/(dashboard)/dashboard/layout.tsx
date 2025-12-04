@@ -51,7 +51,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="w-full max-w-[1440px] mx-auto">
         <div className="flex min-h-screen">
           {/* Sidebar */}
-          <DashboardSidebar userRole={userRole} userName={userName} userAvatar={user.profilePhoto} />
+          <DashboardSidebar
+            userRole={userRole}
+            userName={userName}
+            userAvatar={user.profilePhoto}
+          />
 
           {/* Main Content */}
           <main className="flex-1 overflow-y-auto w-full">
@@ -59,13 +63,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <DashboardHeader roleName={roleName} />
 
             {/* Content */}
-            <div className="p-4 md:p-6 lg:p-8">
-              {children}
-            </div>
+            <div className="p-4 md:p-6 lg:p-8">{children}</div>
           </main>
         </div>
       </div>
     </div>
   );
 }
-

@@ -310,7 +310,29 @@ export async function GET(request: NextRequest) {
     }
 
     const filters = queryResult.data!;
-    const quotations = await quotationService.getQuotations(filters);
+    const user = authResult.context!.user;
+
+    // Si es un asesor, filtrar automáticamente por sus cotizaciones asignadas + disponibles
+    if (["ASIN", "ASEX"].includes(user.role)) {
+      // Buscar el perfil de asesor del usuario
+      const advisor = await prisma.advisor.findFirst({
+        where: { userId: user.id },
+      });
+
+      if (advisor) {
+        // Los asesores ven:
+        // 1. Cotizaciones asignadas a ellos
+        // 2. Cotizaciones disponibles (OPEN) para tomar
+        filters.advisorId = advisor.id;
+        // Si no hay filtro de estado, mostrar asignadas + disponibles
+        if (!filters.status) {
+          // Modificar el filtro para incluir OPEN y ASSIGNED
+          // Esto se manejará en el servicio
+        }
+      }
+    }
+
+    const quotations = await quotationService.getQuotations(filters, user);
 
     return NextResponse.json({
       success: true,

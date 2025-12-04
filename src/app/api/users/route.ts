@@ -7,6 +7,8 @@ import { logDataChange } from "@/middleware/audit";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
 import { userService } from "@/services/userService";
 import { UserRole } from "@prisma/client";
+import bcrypt from "bcryptjs";
+import crypto from "crypto";
 
 // Esquemas de validación
 const getUsersQuerySchema = z.object({
@@ -50,7 +52,35 @@ const createUserSchema = z.object({
   city: z.string().min(1),
   department: z.string().min(1),
   profilePhoto: z.string().url().optional(),
+  password: z.string().min(6).optional(), // Opcional: si no se envía, se genera automáticamente
 });
+
+// Función para generar contraseña aleatoria segura
+function generateRandomPassword(length: number = 12): string {
+  const uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const lowercase = "abcdefghijklmnopqrstuvwxyz";
+  const numbers = "0123456789";
+  const special = "!@#$%&*";
+  const allChars = uppercase + lowercase + numbers + special;
+
+  // Asegurar al menos un carácter de cada tipo
+  let password =
+    uppercase[Math.floor(Math.random() * uppercase.length)] +
+    lowercase[Math.floor(Math.random() * lowercase.length)] +
+    numbers[Math.floor(Math.random() * numbers.length)] +
+    special[Math.floor(Math.random() * special.length)];
+
+  // Completar el resto con caracteres aleatorios
+  for (let i = password.length; i < length; i++) {
+    password += allChars[Math.floor(Math.random() * allChars.length)];
+  }
+
+  // Mezclar los caracteres
+  return password
+    .split("")
+    .sort(() => Math.random() - 0.5)
+    .join("");
+}
 
 /**
  * @swagger
@@ -326,8 +356,25 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Crear usuario
-    const user = await userService.createUser(validatedData);
+    // Generar contraseña automáticamente si no se proporciona
+    let plainPassword: string | undefined;
+    let hashedPassword: string | undefined;
+
+    if (!validatedData.password) {
+      // Generar contraseña aleatoria de 12 caracteres
+      plainPassword = generateRandomPassword(12);
+      hashedPassword = await bcrypt.hash(plainPassword, 10);
+    } else {
+      // Hashear la contraseña proporcionada
+      hashedPassword = await bcrypt.hash(validatedData.password, 10);
+      plainPassword = validatedData.password; // Guardar para mostrar al admin
+    }
+
+    // Crear usuario con contraseña hasheada
+    const user = await userService.createUser({
+      ...validatedData,
+      password: hashedPassword,
+    });
 
     // Log de auditoría
     await logDataChange(request, authResult.context!, "User", user.id, "CREATE", null, {
@@ -339,7 +386,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: true,
-        data: user,
+        data: {
+          ...user,
+          // Incluir la contraseña en texto plano solo en la respuesta (esta vez)
+          // El admin debe compartirla con el usuario de forma segura
+          generatedPassword: plainPassword,
+        },
+        message: plainPassword
+          ? `Usuario creado exitosamente. Contraseña generada: ${plainPassword}`
+          : "Usuario creado exitosamente",
       },
       { status: 201 }
     );

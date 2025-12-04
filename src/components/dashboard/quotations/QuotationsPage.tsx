@@ -21,6 +21,9 @@ import {
 } from "lucide-react";
 import { UserRole } from "@/types/auth-extended";
 import KPICard from "../shared/KPICard";
+import AssignAdvisorModal from "./AssignAdvisorModal";
+import PINModal from "./PINModal";
+import QuotationDetailModal from "./QuotationDetailModal";
 
 interface QuotationsPageProps {
   userRole: UserRole;
@@ -51,7 +54,11 @@ const ADVISOR_ROLES: UserRole[] = ["ASIN", "ASEX"];
 const STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: string }> = {
   OPEN: { label: "Abierta", color: "text-blue-700", bgColor: "bg-blue-100" },
   ASSIGNED: { label: "Asignada", color: "text-purple-700", bgColor: "bg-purple-100" },
-  PENDING_AUTHORIZATION: { label: "Por Autorizar", color: "text-amber-700", bgColor: "bg-amber-100" },
+  PENDING_AUTHORIZATION: {
+    label: "Por Autorizar",
+    color: "text-amber-700",
+    bgColor: "bg-amber-100",
+  },
   AUTHORIZED: { label: "Autorizada", color: "text-green-700", bgColor: "bg-green-100" },
   PAID: { label: "Pagada", color: "text-emerald-700", bgColor: "bg-emerald-100" },
   CLOSED: { label: "Cerrada", color: "text-gray-700", bgColor: "bg-gray-100" },
@@ -66,6 +73,10 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [selectedQuotation, setSelectedQuotation] = useState<Quotation | null>(null);
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [isPINModalOpen, setIsPINModalOpen] = useState(false);
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const itemsPerPage = 10;
 
   const isAdmin = ADMIN_ROLES.includes(userRole);
@@ -89,11 +100,11 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
       const response = await fetch(`/api/quotations?${params.toString()}`);
       if (response.ok) {
         const responseData = await response.json();
-        
+
         // La API retorna { success: true, data: { quotations: [...], total, page, limit, totalPages } }
         const quotationsData = responseData.data || {};
         const quotationsArray = quotationsData.quotations || [];
-        
+
         // Transformar datos de la API
         const transformedQuotations: Quotation[] = quotationsArray.map((q: any) => ({
           id: q.id,
@@ -112,7 +123,10 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
         }));
 
         setQuotations(transformedQuotations);
-        setTotalPages(quotationsData.totalPages || Math.ceil((quotationsData.total || transformedQuotations.length) / itemsPerPage));
+        setTotalPages(
+          quotationsData.totalPages ||
+            Math.ceil((quotationsData.total || transformedQuotations.length) / itemsPerPage)
+        );
       }
     } catch (error) {
       console.error("Error loading quotations:", error);
@@ -135,7 +149,9 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
   const stats = {
     total: quotations.length,
     open: quotations.filter((q) => q.status === "OPEN").length,
-    inNegotiation: quotations.filter((q) => ["ASSIGNED", "PENDING_AUTHORIZATION"].includes(q.status)).length,
+    inNegotiation: quotations.filter((q) =>
+      ["ASSIGNED", "PENDING_AUTHORIZATION"].includes(q.status)
+    ).length,
     pendingPayment: quotations.filter((q) => q.status === "AUTHORIZED").length,
     urgent: quotations.filter((q) => ["EXPIRED", "DISMISSED"].includes(q.status)).length,
   };
@@ -160,7 +176,8 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
 
   // Obtener acciones disponibles según estado y rol
   const getAvailableActions = (quotation: Quotation) => {
-    const actions: { id: string; label: string; icon: React.ComponentType<any>; color: string }[] = [];
+    const actions: { id: string; label: string; icon: React.ComponentType<any>; color: string }[] =
+      [];
 
     // Ver detalle siempre disponible
     actions.push({ id: "view", label: "Ver detalle", icon: Eye, color: "text-gray-600" });
@@ -169,28 +186,93 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
     if (isAdmin) {
       switch (quotation.status) {
         case "OPEN":
-          actions.push({ id: "assign", label: "Asignar asesor", icon: UserPlus, color: "text-blue-600" });
-          actions.push({ id: "take", label: "Tomar cotización", icon: MessageSquare, color: "text-purple-600" });
-          actions.push({ id: "dismiss", label: "Desestimar", icon: XCircle, color: "text-red-600" });
+          actions.push({
+            id: "assign",
+            label: "Asignar asesor",
+            icon: UserPlus,
+            color: "text-blue-600",
+          });
+          actions.push({
+            id: "take",
+            label: "Tomar cotización",
+            icon: MessageSquare,
+            color: "text-purple-600",
+          });
+          actions.push({
+            id: "dismiss",
+            label: "Desestimar",
+            icon: XCircle,
+            color: "text-red-600",
+          });
           break;
         case "ASSIGNED":
-          actions.push({ id: "reassign", label: "Reasignar", icon: UserPlus, color: "text-blue-600" });
-          actions.push({ id: "contact", label: "Contactar cliente", icon: MessageSquare, color: "text-green-600" });
-          actions.push({ id: "start_negotiation", label: "Iniciar negociación", icon: Send, color: "text-purple-600" });
-          actions.push({ id: "dismiss", label: "Desestimar", icon: XCircle, color: "text-red-600" });
+          actions.push({
+            id: "reassign",
+            label: "Reasignar",
+            icon: UserPlus,
+            color: "text-blue-600",
+          });
+          actions.push({
+            id: "contact",
+            label: "Contactar cliente",
+            icon: MessageSquare,
+            color: "text-green-600",
+          });
+          actions.push({
+            id: "start_negotiation",
+            label: "Iniciar negociación",
+            icon: Send,
+            color: "text-purple-600",
+          });
+          actions.push({
+            id: "dismiss",
+            label: "Desestimar",
+            icon: XCircle,
+            color: "text-red-600",
+          });
           break;
         case "PENDING_AUTHORIZATION":
-          actions.push({ id: "generate_pin", label: "Generar PIN", icon: Key, color: "text-amber-600" });
+          actions.push({
+            id: "generate_pin",
+            label: "Generar PIN",
+            icon: Key,
+            color: "text-amber-600",
+          });
           actions.push({ id: "send_pin", label: "Enviar PIN", icon: Send, color: "text-blue-600" });
-          actions.push({ id: "dismiss", label: "Desestimar", icon: XCircle, color: "text-red-600" });
+          actions.push({
+            id: "dismiss",
+            label: "Desestimar",
+            icon: XCircle,
+            color: "text-red-600",
+          });
           break;
         case "AUTHORIZED":
-          actions.push({ id: "confirm_payment", label: "Confirmar pago", icon: CreditCard, color: "text-green-600" });
-          actions.push({ id: "dismiss", label: "Desestimar", icon: XCircle, color: "text-red-600" });
+          actions.push({
+            id: "confirm_payment",
+            label: "Confirmar pago",
+            icon: CreditCard,
+            color: "text-green-600",
+          });
+          actions.push({
+            id: "dismiss",
+            label: "Desestimar",
+            icon: XCircle,
+            color: "text-red-600",
+          });
           break;
         case "PAID":
-          actions.push({ id: "deliver_credentials", label: "Entregar credenciales", icon: Key, color: "text-emerald-600" });
-          actions.push({ id: "close", label: "Cerrar cotización", icon: CheckCircle, color: "text-gray-600" });
+          actions.push({
+            id: "deliver_credentials",
+            label: "Entregar credenciales",
+            icon: Key,
+            color: "text-emerald-600",
+          });
+          actions.push({
+            id: "close",
+            label: "Cerrar cotización",
+            icon: CheckCircle,
+            color: "text-gray-600",
+          });
           break;
         case "DISMISSED":
           actions.push({ id: "reopen", label: "Reabrir", icon: RotateCcw, color: "text-blue-600" });
@@ -200,29 +282,69 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
       // Asesor tiene acciones limitadas
       switch (quotation.status) {
         case "OPEN":
-          actions.push({ id: "take", label: "Tomar cotización", icon: MessageSquare, color: "text-purple-600" });
+          actions.push({
+            id: "take",
+            label: "Tomar cotización",
+            icon: MessageSquare,
+            color: "text-purple-600",
+          });
           break;
         case "ASSIGNED":
           if (quotation.advisorId === userId) {
-            actions.push({ id: "contact", label: "Contactar cliente", icon: MessageSquare, color: "text-green-600" });
-            actions.push({ id: "start_negotiation", label: "Iniciar negociación", icon: Send, color: "text-purple-600" });
+            actions.push({
+              id: "contact",
+              label: "Contactar cliente",
+              icon: MessageSquare,
+              color: "text-green-600",
+            });
+            actions.push({
+              id: "start_negotiation",
+              label: "Iniciar negociación",
+              icon: Send,
+              color: "text-purple-600",
+            });
           }
           break;
         case "PENDING_AUTHORIZATION":
           if (quotation.advisorId === userId) {
-            actions.push({ id: "generate_pin", label: "Generar PIN", icon: Key, color: "text-amber-600" });
-            actions.push({ id: "send_pin", label: "Enviar PIN", icon: Send, color: "text-blue-600" });
+            actions.push({
+              id: "generate_pin",
+              label: "Generar PIN",
+              icon: Key,
+              color: "text-amber-600",
+            });
+            actions.push({
+              id: "send_pin",
+              label: "Enviar PIN",
+              icon: Send,
+              color: "text-blue-600",
+            });
           }
           break;
         case "AUTHORIZED":
           if (quotation.advisorId === userId) {
-            actions.push({ id: "confirm_payment", label: "Confirmar pago", icon: CreditCard, color: "text-green-600" });
+            actions.push({
+              id: "confirm_payment",
+              label: "Confirmar pago",
+              icon: CreditCard,
+              color: "text-green-600",
+            });
           }
           break;
         case "PAID":
           if (quotation.advisorId === userId) {
-            actions.push({ id: "deliver_credentials", label: "Entregar credenciales", icon: Key, color: "text-emerald-600" });
-            actions.push({ id: "close", label: "Cerrar cotización", icon: CheckCircle, color: "text-gray-600" });
+            actions.push({
+              id: "deliver_credentials",
+              label: "Entregar credenciales",
+              icon: Key,
+              color: "text-emerald-600",
+            });
+            actions.push({
+              id: "close",
+              label: "Cerrar cotización",
+              icon: CheckCircle,
+              color: "text-gray-600",
+            });
           }
           break;
       }
@@ -233,19 +355,219 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
 
   // Manejar acción
   const handleAction = async (actionId: string, quotation: Quotation) => {
-    console.log(`Acción: ${actionId} para cotización: ${quotation.consecutiveNumber}`);
-    // TODO: Implementar cada acción
+    setSelectedQuotation(quotation);
+
     switch (actionId) {
       case "view":
-        // Abrir modal de detalle
+        setIsDetailModalOpen(true);
         break;
       case "assign":
-        // Abrir modal de asignación
+      case "reassign":
+        setIsAssignModalOpen(true);
         break;
       case "take":
-        // Tomar cotización
+        await handleTakeQuotation(quotation);
         break;
-      // ... más acciones
+      case "generate_pin":
+        setIsPINModalOpen(true);
+        break;
+      case "send_pin":
+        await handleSendPIN(quotation);
+        break;
+      case "contact":
+        await handleContactClient(quotation);
+        break;
+      case "start_negotiation":
+        await handleStartNegotiation(quotation);
+        break;
+      case "confirm_payment":
+        await handleConfirmPayment(quotation);
+        break;
+      case "deliver_credentials":
+        await handleDeliverCredentials(quotation);
+        break;
+      case "close":
+        await handleCloseQuotation(quotation);
+        break;
+      case "dismiss":
+        await handleDismissQuotation(quotation);
+        break;
+      case "reopen":
+        await handleReopenQuotation(quotation);
+        break;
+    }
+  };
+
+  // Tomar cotización
+  const handleTakeQuotation = async (quotation: Quotation) => {
+    try {
+      const response = await fetch("/api/quotations/take", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quotationId: quotation.id }),
+      });
+
+      const result = await response.json();
+      if (!response.ok) {
+        alert(result.error || result.message || "Error al tomar cotización");
+        return;
+      }
+
+      alert("Cotización tomada exitosamente. Tienes 24 horas para aprobarla.");
+      loadQuotations();
+    } catch (error: any) {
+      alert(error.message || "Error al tomar cotización");
+    }
+  };
+
+  // Enviar PIN (ya generado)
+  const handleSendPIN = async (quotation: Quotation) => {
+    try {
+      // Primero obtener el PIN actual
+      const pinResponse = await fetch(`/api/quotations/${quotation.id}/pin/status`);
+      if (!pinResponse.ok) {
+        alert("No hay PIN generado. Genera uno primero.");
+        return;
+      }
+
+      const pinData = await pinResponse.json();
+      const pin = pinData.data?.pin || pinData.pin;
+
+      if (!pin) {
+        alert("No hay PIN generado. Genera uno primero.");
+        return;
+      }
+
+      const response = await fetch("/api/pins/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quotationId: quotation.id, pin }),
+      });
+
+      const result = await response.json();
+      if (!response.ok) {
+        alert(result.error || result.message || "Error al enviar PIN");
+        return;
+      }
+
+      alert("PIN enviado exitosamente al cliente.");
+      loadQuotations();
+    } catch (error: any) {
+      alert(error.message || "Error al enviar PIN");
+    }
+  };
+
+  // Contactar cliente
+  const handleContactClient = async (quotation: Quotation) => {
+    const email = `mailto:${quotation.clientEmail}`;
+    window.open(email, "_blank");
+  };
+
+  // Iniciar negociación
+  const handleStartNegotiation = async (quotation: Quotation) => {
+    // Esto podría actualizar el estado o crear un registro
+    alert("Funcionalidad de negociación en desarrollo");
+  };
+
+  // Confirmar pago
+  const handleConfirmPayment = async (quotation: Quotation) => {
+    if (!confirm("¿Confirmas que el cliente ha realizado el pago?")) return;
+
+    try {
+      const response = await fetch(`/api/quotations/${quotation.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "PAID" }),
+      });
+
+      const result = await response.json();
+      if (!response.ok) {
+        alert(result.error || result.message || "Error al confirmar pago");
+        return;
+      }
+
+      alert("Pago confirmado exitosamente.");
+      loadQuotations();
+    } catch (error: any) {
+      alert(error.message || "Error al confirmar pago");
+    }
+  };
+
+  // Entregar credenciales
+  const handleDeliverCredentials = async (quotation: Quotation) => {
+    alert("Funcionalidad de entrega de credenciales en desarrollo");
+  };
+
+  // Cerrar cotización
+  const handleCloseQuotation = async (quotation: Quotation) => {
+    if (!confirm("¿Estás seguro de cerrar esta cotización?")) return;
+
+    try {
+      const response = await fetch(`/api/quotations/${quotation.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "CLOSED" }),
+      });
+
+      const result = await response.json();
+      if (!response.ok) {
+        alert(result.error || result.message || "Error al cerrar cotización");
+        return;
+      }
+
+      alert("Cotización cerrada exitosamente.");
+      loadQuotations();
+    } catch (error: any) {
+      alert(error.message || "Error al cerrar cotización");
+    }
+  };
+
+  // Desestimar cotización
+  const handleDismissQuotation = async (quotation: Quotation) => {
+    const reason = prompt("Ingresa la razón de desestimación:");
+    if (!reason) return;
+
+    try {
+      const response = await fetch(`/api/quotations/${quotation.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "DISMISSED", dismissalReason: reason }),
+      });
+
+      const result = await response.json();
+      if (!response.ok) {
+        alert(result.error || result.message || "Error al desestimar cotización");
+        return;
+      }
+
+      alert("Cotización desestimada exitosamente.");
+      loadQuotations();
+    } catch (error: any) {
+      alert(error.message || "Error al desestimar cotización");
+    }
+  };
+
+  // Reabrir cotización
+  const handleReopenQuotation = async (quotation: Quotation) => {
+    if (!confirm("¿Estás seguro de reabrir esta cotización?")) return;
+
+    try {
+      const response = await fetch(`/api/quotations/${quotation.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "OPEN" }),
+      });
+
+      const result = await response.json();
+      if (!response.ok) {
+        alert(result.error || result.message || "Error al reabrir cotización");
+        return;
+      }
+
+      alert("Cotización reabierta exitosamente.");
+      loadQuotations();
+    } catch (error: any) {
+      alert(error.message || "Error al reabrir cotización");
     }
   };
 
@@ -255,7 +577,9 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
       <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
         <div>
           <h1 className="text-xl font-bold text-gray-900">Gestión de Cotizaciones</h1>
-          <p className="text-gray-500 text-sm mt-0.5">Administra y da seguimiento a las cotizaciones</p>
+          <p className="text-gray-500 text-sm mt-0.5">
+            Administra y da seguimiento a las cotizaciones
+          </p>
         </div>
       </div>
 
@@ -283,7 +607,11 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
           icon={CheckCircle}
           iconColor="text-green-600"
           iconBgColor="bg-green-50"
-          footer={{ label: "Autorizadas", value: stats.pendingPayment.toString(), color: "text-green-600" }}
+          footer={{
+            label: "Autorizadas",
+            value: stats.pendingPayment.toString(),
+            color: "text-green-600",
+          }}
         />
         <KPICard
           title="Urgentes"
@@ -293,7 +621,11 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
           iconBgColor="bg-red-50"
           alert={stats.urgent > 0}
           borderColor="border-red-200"
-          footer={{ label: "Expiradas/Desestimadas", value: stats.urgent.toString(), color: "text-red-600" }}
+          footer={{
+            label: "Expiradas/Desestimadas",
+            value: stats.urgent.toString(),
+            color: "text-red-600",
+          }}
         />
       </div>
 
@@ -391,11 +723,15 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
                   return (
                     <tr key={quotation.id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-4 py-2">
-                        <span className="font-semibold text-sm text-[#166099]">{quotation.consecutiveNumber}</span>
+                        <span className="font-semibold text-sm text-[#166099]">
+                          {quotation.consecutiveNumber}
+                        </span>
                       </td>
                       <td className="px-4 py-2">
                         <div>
-                          <p className="font-medium text-sm text-gray-900">{quotation.clientName}</p>
+                          <p className="font-medium text-sm text-gray-900">
+                            {quotation.clientName}
+                          </p>
                           <p className="text-xs text-gray-500">{quotation.clientEmail}</p>
                         </div>
                       </td>
@@ -407,7 +743,9 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
                             </p>
                           )}
                           {quotation.services.length > 0 && (
-                            <p className="text-gray-500">🛠️ {quotation.services.length} servicio(s)</p>
+                            <p className="text-gray-500">
+                              🛠️ {quotation.services.length} servicio(s)
+                            </p>
                           )}
                           {!quotation.membership && quotation.services.length === 0 && (
                             <p className="text-gray-400">Sin detalles</p>
@@ -415,7 +753,9 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
                         </div>
                       </td>
                       <td className="px-4 py-2">
-                        <span className="font-semibold text-sm text-gray-900">{formatCurrency(quotation.total)}</span>
+                        <span className="font-semibold text-sm text-gray-900">
+                          {formatCurrency(quotation.total)}
+                        </span>
                       </td>
                       <td className="px-4 py-2">
                         <span
@@ -432,7 +772,9 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
                         )}
                       </td>
                       <td className="px-4 py-2">
-                        <span className="text-sm text-gray-600">{formatDate(quotation.createdAt)}</span>
+                        <span className="text-sm text-gray-600">
+                          {formatDate(quotation.createdAt)}
+                        </span>
                       </td>
                       <td className="px-4 py-2">
                         <div className="flex items-center justify-center gap-1">
@@ -471,8 +813,8 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
           <div className="px-4 py-2 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
             <p className="text-xs text-gray-600">
               Mostrando {(currentPage - 1) * itemsPerPage + 1} a{" "}
-              {Math.min(currentPage * itemsPerPage, filteredQuotations.length)} de {filteredQuotations.length}{" "}
-              cotizaciones
+              {Math.min(currentPage * itemsPerPage, filteredQuotations.length)} de{" "}
+              {filteredQuotations.length} cotizaciones
             </p>
             <div className="flex items-center gap-2">
               <button
@@ -496,7 +838,41 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
           </div>
         )}
       </div>
+
+      {/* Modales */}
+      {selectedQuotation && (
+        <>
+          <AssignAdvisorModal
+            isOpen={isAssignModalOpen}
+            onClose={() => setIsAssignModalOpen(false)}
+            quotationId={selectedQuotation.id}
+            quotationNumber={selectedQuotation.consecutiveNumber}
+            currentAdvisorId={selectedQuotation.advisorId}
+            onSuccess={() => {
+              loadQuotations();
+              setIsAssignModalOpen(false);
+            }}
+          />
+          <PINModal
+            isOpen={isPINModalOpen}
+            onClose={() => setIsPINModalOpen(false)}
+            quotationId={selectedQuotation.id}
+            quotationNumber={selectedQuotation.consecutiveNumber}
+            onSuccess={() => {
+              loadQuotations();
+              setIsPINModalOpen(false);
+            }}
+          />
+        </>
+      )}
+      <QuotationDetailModal
+        isOpen={isDetailModalOpen}
+        onClose={() => {
+          setIsDetailModalOpen(false);
+          setSelectedQuotation(null);
+        }}
+        quotationId={selectedQuotation?.id || null}
+      />
     </div>
   );
 }
-

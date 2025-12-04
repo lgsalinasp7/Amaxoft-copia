@@ -20,4 +20,3 @@ export default function DashboardClientsPage() {
 
   return <ClientsPage userRole={user.role} userId={user.id} />;
 }
-

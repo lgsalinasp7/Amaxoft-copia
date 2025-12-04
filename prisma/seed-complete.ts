@@ -721,12 +721,18 @@ async function main() {
   });
 
   // Asesores Internos (3)
+  // Hash de contraseña para asesores: "password123"
+  const advisorPasswordHash = await bcrypt.hash("password123", 10);
+
   const advisor1 = await prisma.user.create({
     data: {
       email: "sofia.ramirez@amaxoft.com",
       name: "Sofía Ramírez",
+      password: advisorPasswordHash,
       role: UserRole.ASIN,
       customId: await generateCustomId(UserRole.ASIN),
+      isActive: true,
+      hasCompletedPurchase: true, // Los asesores tienen acceso al dashboard
       profile: {
         create: {
           userType: UserType.NATURAL,
@@ -762,8 +768,11 @@ async function main() {
     data: {
       email: "miguel.rojas@amaxoft.com",
       name: "Miguel Ángel Rojas",
+      password: advisorPasswordHash,
       role: UserRole.ASIN,
       customId: await generateCustomId(UserRole.ASIN),
+      isActive: true,
+      hasCompletedPurchase: true,
       profile: {
         create: {
           userType: UserType.NATURAL,
@@ -799,8 +808,11 @@ async function main() {
     data: {
       email: "valentina.castro@amaxoft.com",
       name: "Valentina Castro",
+      password: advisorPasswordHash,
       role: UserRole.ASIN,
       customId: await generateCustomId(UserRole.ASIN),
+      isActive: true,
+      hasCompletedPurchase: true,
       profile: {
         create: {
           userType: UserType.NATURAL,
@@ -837,8 +849,11 @@ async function main() {
     data: {
       email: "roberto.mendoza@freelance.com",
       name: "Roberto Mendoza",
+      password: advisorPasswordHash,
       role: UserRole.ASEX,
       customId: await generateCustomId(UserRole.ASEX),
+      isActive: true,
+      hasCompletedPurchase: true,
       profile: {
         create: {
           userType: UserType.NATURAL,
@@ -874,8 +889,11 @@ async function main() {
     data: {
       email: "carolina.vargas@retail.com",
       name: "Carolina Vargas",
+      password: advisorPasswordHash,
       role: UserRole.ASEX,
       customId: await generateCustomId(UserRole.ASEX),
+      isActive: true,
+      hasCompletedPurchase: true,
       profile: {
         create: {
           userType: UserType.NATURAL,

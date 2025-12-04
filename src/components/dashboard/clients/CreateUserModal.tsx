@@ -34,6 +34,38 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [createdUser, setCreatedUser] = useState<{
+    email: string;
+    name: string;
+    password: string;
+    customId: string;
+  } | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const copyToClipboard = async (text: string) => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } else {
+        // Fallback para navegadores que no soportan clipboard API
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textArea);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+    } catch (err) {
+      console.error("Error al copiar:", err);
+      alert("No se pudo copiar la contraseña. Por favor, cópiala manualmente.");
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,8 +102,19 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
         throw new Error(result.error || result.message || "Error al crear usuario");
       }
 
-      onSuccess();
-      handleClose();
+      // Guardar información del usuario creado con su contraseña
+      if (result.data?.generatedPassword) {
+        setCreatedUser({
+          email: result.data.email,
+          name: result.data.name || formData.name,
+          password: result.data.generatedPassword,
+          customId: result.data.customId,
+        });
+      } else {
+        // Si no hay contraseña generada, cerrar normalmente
+        onSuccess();
+        handleClose();
+      }
     } catch (err: any) {
       setError(err.message || "Error al crear usuario");
     } finally {
@@ -90,7 +133,15 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
       isActive: true,
     });
     setError(null);
+    setCreatedUser(null);
+    setCopied(false);
     onClose();
+  };
+
+  const handleContinue = () => {
+    setCreatedUser(null);
+    onSuccess();
+    handleClose();
   };
 
   if (!isOpen) return null;
@@ -143,7 +194,69 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Mostrar información del usuario creado con contraseña */}
+            {createdUser && (
+              <div className="mb-6 p-6 bg-green-50 border-2 border-green-200 rounded-xl">
+                <div className="flex items-start gap-3 mb-4">
+                  <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                    <span className="text-white text-xl">✓</span>
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-lg font-bold text-green-900 mb-2">
+                      Usuario creado exitosamente
+                    </h3>
+                    <p className="text-sm text-green-700 mb-4">
+                      Se ha generado una contraseña temporal. Compártela de forma segura con el
+                      usuario.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-lg p-4 space-y-3 border border-green-200">
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm font-medium text-gray-600">Email:</span>
+                    <span className="text-sm font-semibold text-gray-900">{createdUser.email}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm font-medium text-gray-600">Nombre:</span>
+                    <span className="text-sm font-semibold text-gray-900">{createdUser.name}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm font-medium text-gray-600">ID:</span>
+                    <span className="text-sm font-semibold text-gray-900">
+                      {createdUser.customId}
+                    </span>
+                  </div>
+                  <div className="pt-3 border-t border-gray-200">
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="text-sm font-medium text-gray-600">Contraseña:</span>
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(createdUser.password)}
+                        className={`text-xs font-medium transition-colors ${
+                          copied
+                            ? "text-green-600"
+                            : "text-[#166099] hover:text-[#0d4a75]"
+                        }`}
+                      >
+                        {copied ? "✓ Copiada" : "Copiar"}
+                      </button>
+                    </div>
+                    <div className="bg-gray-50 rounded-lg p-3 border border-gray-300">
+                      <code className="text-lg font-mono font-bold text-gray-900 tracking-wider">
+                        {createdUser.password}
+                      </code>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-2">
+                      ⚠️ Esta contraseña solo se mostrará una vez. Guárdala de forma segura.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {!createdUser && (
+              <form onSubmit={handleSubmit} className="space-y-4">
               {/* Nombre */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -255,35 +368,48 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
                 </label>
               </div>
             </form>
+            )}
           </div>
 
           {/* Footer */}
           <div className="sticky bottom-0 bg-gray-50 border-t border-gray-200 p-4 flex items-center justify-end gap-3">
-            <button
-              type="button"
-              onClick={handleClose}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              onClick={handleSubmit}
-              disabled={isSubmitting}
-              className="px-4 py-2 text-sm font-medium text-white bg-[#166099] rounded-lg hover:bg-[#0d4a75] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Creando...
-                </>
-              ) : (
-                <>
-                  <UserPlus className="w-4 h-4" />
-                  Crear Usuario
-                </>
-              )}
-            </button>
+            {createdUser ? (
+              <button
+                type="button"
+                onClick={handleContinue}
+                className="px-4 py-2 text-sm font-medium text-white bg-[#166099] rounded-lg hover:bg-[#0d4a75] transition-colors flex items-center gap-2"
+              >
+                Continuar
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  onClick={handleSubmit}
+                  disabled={isSubmitting}
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#166099] rounded-lg hover:bg-[#0d4a75] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Creando...
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus className="w-4 h-4" />
+                      Crear Usuario
+                    </>
+                  )}
+                </button>
+              </>
+            )}
           </div>
         </motion.div>
       </div>

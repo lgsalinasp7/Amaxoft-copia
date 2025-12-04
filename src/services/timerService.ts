@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { AdvisorQuotationStatus } from "@prisma/client";
 
 export interface TimerStatus {
   status: "GREEN" | "YELLOW" | "RED" | "EXPIRED";
@@ -61,7 +62,7 @@ export class TimerService {
     // Cotizaciones expiradas (más de 24 horas asignadas)
     const expiredQuotations = await prisma.advisorQuotation.findMany({
       where: {
-        status: "ASSIGNED" as any,
+        status: AdvisorQuotationStatus.ASSIGNED,
         timerExpiresAt: {
           lt: now,
         },
@@ -206,7 +207,7 @@ export class TimerService {
       await prisma.quotationStatusHistory.create({
         data: {
           quotationId,
-          status: "ASSIGNED" as any,
+          status: AdvisorQuotationStatus.ASSIGNED,
           changedBy: extendedBy,
           reason: `Timer extendido por 24 horas adicionales - ${reason}`,
           changedAt: new Date(),

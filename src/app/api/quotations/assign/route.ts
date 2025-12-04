@@ -4,6 +4,7 @@ import { handleApiError } from "@/lib/error-handler";
 import { logger } from "@/lib/logger";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { AdvisorQuotationStatus } from "@prisma/client";
 
 const assignQuotationSchema = z.object({
   quotationId: z.string().min(1, "ID de cotización requerido"),
@@ -215,7 +216,7 @@ export async function POST(request: NextRequest) {
         advisorId: advisorId,
         quotationId: quotationId,
         assignedBy: user.id,
-        status: "ASSIGNED" as any,
+        status: AdvisorQuotationStatus.ASSIGNED,
         assignedAt: new Date(),
         timerExpiresAt: timerExpiresAt,
         notes: reason || "Asignación manual por administrador",
@@ -251,7 +252,7 @@ export async function POST(request: NextRequest) {
     await prisma.quotation.update({
       where: { id: quotationId },
       data: {
-        status: "ASSIGNED" as any,
+        status: AdvisorQuotationStatus.ASSIGNED,
         updatedAt: new Date(),
       },
     });
@@ -260,7 +261,7 @@ export async function POST(request: NextRequest) {
     await prisma.quotationStatusHistory.create({
       data: {
         quotationId: quotationId,
-        status: "ASSIGNED" as any,
+        status: AdvisorQuotationStatus.ASSIGNED,
         changedBy: user.id,
         reason: `Asignada manualmente a ${advisor.user.name} (${advisor.user.customId}) por ${user.customId}${reason ? ` - ${reason}` : ""}`,
         changedAt: new Date(),
@@ -284,7 +285,7 @@ export async function POST(request: NextRequest) {
         assignmentId: assignment.id,
         quotationId: quotationId,
         advisorId: advisorId,
-        status: "ASSIGNED" as any,
+        status: AdvisorQuotationStatus.ASSIGNED,
         assignedAt: assignment.assignedAt,
         timerExpiresAt: timerExpiresAt,
         assignedBy: assignment.assignedBy,

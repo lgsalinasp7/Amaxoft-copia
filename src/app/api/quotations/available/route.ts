@@ -3,11 +3,12 @@ import { withAuth } from "@/middleware/auth";
 import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { QuotationStatus } from "@prisma/client";
 
 const getAvailableQuotationsSchema = z.object({
   page: z.string().optional().default("1"),
   limit: z.string().optional().default("10"),
-  status: z.enum(["OPEN", "ASSIGNED", "PENDING_APPROVAL"]).optional(),
+  status: z.nativeEnum(QuotationStatus).optional(),
 });
 
 /**
@@ -171,7 +172,7 @@ export async function GET(request: NextRequest) {
     // Construir filtros
     const whereClause: any = {
       // Solo cotizaciones que no están asignadas o están en estado específico
-      OR: [{ status: "OPEN" }, { status: "ASSIGNED" }, { status: "PENDING_APPROVAL" }],
+      OR: [{ status: QuotationStatus.OPEN }, { status: QuotationStatus.ASSIGNED }],
     };
 
     if (status) {

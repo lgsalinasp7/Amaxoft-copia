@@ -59,6 +59,9 @@ model User {
   reviews               Review[]
   verificationCodes     VerificationCode[]
 
+  @@index([role, isActive])
+  @@index([email])
+  @@index([customId])
   @@map("users")
 }
 
@@ -104,7 +107,7 @@ model Address {
   city       String
   state      String
   postalCode String
-  country    String   @default("México")
+  country    String   @default("Colombia")
   isDefault  Boolean  @default(false)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
@@ -181,6 +184,8 @@ model Product {
   quotationItems QuotationItem[]
   reviews        Review[]
 
+  @@index([categoryId, isActive])
+  @@index([sku])
   @@map("products")
 }
 
@@ -199,7 +204,7 @@ model Order {
   invoices           ElectronicInvoice[]
   orderItems         OrderItem[]
   statusHistory      OrderStatusHistory[]
-  address            Address              @relation(fields: [addressId], references: [id])
+  address            Address              @relation(fields: [addressId], references: [id], onDelete: Restrict)
   user               User                 @relation(fields: [userId], references: [id])
   payment            Payment?
   projects           Project[]
@@ -261,7 +266,7 @@ model PaymentProof {
   createdAt       DateTime    @default(now())
   payment         Payment     @relation(fields: [paymentId], references: [id], onDelete: Cascade)
   uploader        User        @relation("UploadedProofs", fields: [uploadedBy], references: [id])
-  verifier        User?       @relation("VerifiedProofs", fields: [verifiedBy], references: [id])
+  verifier        User?       @relation("VerifiedProofs", fields: [verifiedBy], references: [id], onDelete: SetNull)
 
   @@index([status, paymentId])
   @@index([paymentId])
@@ -289,7 +294,7 @@ model AccountReceivable {
   order             Order?     @relation(fields: [orderId], references: [id])
   payment           Payment?   @relation(fields: [paymentId], references: [id])
   user              User       @relation(fields: [userId], references: [id])
-  verifier          User?      @relation("VerifiedCxC", fields: [verifiedBy], references: [id])
+  verifier          User?      @relation("VerifiedCxC", fields: [verifiedBy], references: [id], onDelete: SetNull)
 
   @@index([status, userId, createdAt])
   @@index([status, dueDate])
@@ -389,21 +394,24 @@ model Advisor {
   quotations       AdvisorQuotation[]
   user             User               @relation(fields: [userId], references: [id])
 
+  @@index([userId])
+  @@index([advisorType, isActive])
+  @@index([region])
   @@map("advisors")
 }
 
 model AdvisorQuotation {
-  id             String    @id @default(cuid())
+  id             String                 @id @default(cuid())
   advisorId      String
   quotationId    String
-  assignedAt     DateTime  @default(now())
+  assignedAt     DateTime               @default(now())
   assignedBy     String?
-  status         String    @default("ASSIGNED")
+  status         AdvisorQuotationStatus @default(ASSIGNED)
   notes          String?
   timerExpiresAt DateTime?
-  advisor        Advisor   @relation(fields: [advisorId], references: [id])
-  assigner       User?     @relation("AssignedQuotations", fields: [assignedBy], references: [id])
-  quotation      Quotation @relation(fields: [quotationId], references: [id])
+  advisor        Advisor                @relation(fields: [advisorId], references: [id])
+  assigner       User?                  @relation("AssignedQuotations", fields: [assignedBy], references: [id], onDelete: SetNull)
+  quotation      Quotation              @relation(fields: [quotationId], references: [id])
 
   @@unique([advisorId, quotationId])
   @@index([status, advisorId, assignedAt])
@@ -582,7 +590,7 @@ model Document {
   expirationDate   DateTime?
   createdAt        DateTime         @default(now())
   project          Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  verifier         User?            @relation("VerifiedDocuments", fields: [verifiedBy], references: [id])
+  verifier         User?            @relation("VerifiedDocuments", fields: [verifiedBy], references: [id], onDelete: SetNull)
 
   @@map("documents")
 }
@@ -670,6 +678,7 @@ model Membership {
   histories          MembershipHistory[]
   quotations         Quotation[]
 
+  @@index([isActive])
   @@map("memberships")
 }
 
@@ -686,7 +695,7 @@ model MembershipHistory {
   authorizedAt DateTime?
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
-  authorizer   User?            @relation("AuthorizedMemberships", fields: [authorizedBy], references: [id])
+  authorizer   User?            @relation("AuthorizedMemberships", fields: [authorizedBy], references: [id], onDelete: SetNull)
   membership   Membership       @relation(fields: [membershipId], references: [id])
   user         User             @relation(fields: [userId], references: [id])
 
@@ -707,6 +716,7 @@ model ContractPlan {
   updatedAt   DateTime    @updatedAt
   quotations  Quotation[]
 
+  @@index([isActive])
   @@map("contract_plans")
 }
 
@@ -740,6 +750,7 @@ model Service {
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
 
+  @@index([categoryId, isActive])
   @@map("services")
 }
 
@@ -754,6 +765,8 @@ model QuotationServiceItem {
   service     Service   @relation(fields: [serviceId], references: [id])
   createdAt   DateTime  @default(now())
 
+  @@index([quotationId])
+  @@index([serviceId])
   @@map("quotation_service_items")
 }
 
@@ -774,42 +787,42 @@ model DiscountCode {
   financialApproval String?
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
-  authorizer        User         @relation("AuthorizedDiscounts", fields: [authorizedBy], references: [id])
-  creator           User         @relation("CreatedDiscounts", fields: [createdBy], references: [id])
+  authorizer        User         @relation("AuthorizedDiscounts", fields: [authorizedBy], references: [id], onDelete: Restrict)
+  creator           User         @relation("CreatedDiscounts", fields: [createdBy], references: [id], onDelete: Restrict)
   quotations        Quotation[]
 
   @@map("discount_codes")
 }
 
 model Quotation {
-  id                 String                   @id @default(cuid())
-  userId             String?
-  membershipId       String?
-  contractPlanId    String?
-  subtotal           Decimal                  @db.Decimal(10, 2)
-  membershipDiscount Decimal                  @db.Decimal(10, 2)
-  contractDiscount   Decimal                  @db.Decimal(10, 2)
-  totalDiscount      Decimal                  @db.Decimal(10, 2)
-  finalTotal         Decimal                  @db.Decimal(10, 2)
-  status             QuotationStatus          @default(OPEN)
-  validity           DateTime
-  clientName         String
-  clientEmail        String
-  clientPhone        String
-  clientCompany      String
-  consecutiveNumber  String                   @unique
-  discountCodeId     String?
-  dismissalReason    String?
-  reopenedBy         String?
-  reopenedAt         DateTime?
-  authorizedBy       String?
-  authorizedAt       DateTime?
-  paidAt             DateTime?
+  id                    String                   @id @default(cuid())
+  userId                String?
+  membershipId          String?
+  contractPlanId        String?
+  subtotal              Decimal                  @db.Decimal(10, 2)
+  membershipDiscount    Decimal                  @db.Decimal(10, 2)
+  contractDiscount      Decimal                  @db.Decimal(10, 2)
+  totalDiscount         Decimal                  @db.Decimal(10, 2)
+  finalTotal            Decimal                  @db.Decimal(10, 2)
+  status                QuotationStatus          @default(OPEN)
+  validity              DateTime
+  clientName            String
+  clientEmail           String
+  clientPhone           String
+  clientCompany         String
+  consecutiveNumber     String                   @unique
+  discountCodeId        String?
+  dismissalReason       String?
+  reopenedBy            String?
+  reopenedAt            DateTime?
+  authorizedBy          String?
+  authorizedAt          DateTime?
+  paidAt                DateTime?
   // Campos para cotizaciones temporales (sin usuario)
-  temporaryEmail     String?
-  temporaryPhone     String?
-  createdAt          DateTime                 @default(now())
-  updatedAt          DateTime                 @updatedAt
+  temporaryEmail        String?
+  temporaryPhone        String?
+  createdAt             DateTime                 @default(now())
+  updatedAt             DateTime                 @updatedAt
   advisorQuotations     AdvisorQuotation[]
   contracts             Contract[]
   projects              Project[]
@@ -818,13 +831,17 @@ model Quotation {
   statusHistory         QuotationStatusHistory[]
   pins                  QuotationPin[]
   contractPlan          ContractPlan?            @relation(fields: [contractPlanId], references: [id])
-  discountCode       DiscountCode?            @relation(fields: [discountCodeId], references: [id])
-  membership         Membership?              @relation(fields: [membershipId], references: [id])
-  user               User?                    @relation(fields: [userId], references: [id])
+  discountCode          DiscountCode?            @relation(fields: [discountCodeId], references: [id])
+  membership            Membership?              @relation(fields: [membershipId], references: [id])
+  user                  User?                    @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([status, userId, createdAt])
   @@index([status, createdAt])
   @@index([userId, createdAt])
+  @@index([consecutiveNumber])
+  @@index([clientEmail])
+  @@index([membershipId])
+  @@index([contractPlanId])
   @@map("quotations")
 }
 
@@ -839,6 +856,8 @@ model QuotationItem {
   product     Product   @relation(fields: [productId], references: [id])
   quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
 
+  @@index([quotationId])
+  @@index([productId])
   @@map("quotation_items")
 }
 
@@ -977,16 +996,16 @@ enum PaymentProvider {
 // Ver documentación completa en: .cursor/rules/quotation-states.mdc
 enum QuotationStatus {
   // === ESTADOS PRINCIPALES DEL FLUJO ===
-  OPEN                  // Abierta - cotización creada por usuario
+  OPEN // Abierta - cotización creada por usuario
   PENDING_AUTHORIZATION // Por autorizar - asesor en proceso de negociación
-  AUTHORIZED            // Autorizada - cliente validó PIN + datos DIAN
-  PAID                  // Pagada - pago confirmado por Mercadopago
-  CLOSED                // Cerrada - credenciales entregadas al cliente
-  DISMISSED             // Desestimada - requiere dismissalReason obligatorio
-  
+  AUTHORIZED // Autorizada - cliente validó PIN + datos DIAN
+  PAID // Pagada - pago confirmado por Mercadopago
+  CLOSED // Cerrada - credenciales entregadas al cliente
+  DISMISSED // Desestimada - requiere dismissalReason obligatorio
+
   // === ESTADOS DE GESTIÓN INTERNA ===
-  ASSIGNED              // Asignada a un asesor (usado en AdvisorQuotation)
-  EXPIRED               // Expirada - timer venció sin acción
+  ASSIGNED // Asignada a un asesor (usado en AdvisorQuotation)
+  EXPIRED // Expirada - timer venció sin acción
 }
 
 enum MembershipStatus {
@@ -1027,6 +1046,17 @@ enum InvoiceStatus {
 enum AdvisorType {
   INTERNAL
   EXTERNAL
+}
+
+enum AdvisorQuotationStatus {
+  ASSIGNED
+  IN_NEGOTIATION
+  PENDING_AUTHORIZATION
+  AUTHORIZED
+  PAID
+  CLOSED
+  DISMISSED
+  EXPIRED
 }
 
 enum DocumentCategory {

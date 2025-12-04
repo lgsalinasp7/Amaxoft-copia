@@ -1,7 +1,19 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { X, Eye, Edit, Save, Loader2, Mail, Phone, MapPin, Calendar, User, Building } from "lucide-react";
+import {
+  X,
+  Eye,
+  Edit,
+  Save,
+  Loader2,
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  User,
+  Building,
+} from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { UserRole } from "@/types/auth-extended";
 
@@ -43,7 +55,13 @@ const ROLE_NAMES: Record<UserRole, string> = {
   CEOM: "CEO Master",
 };
 
-export default function UserDetailModal({ isOpen, onClose, userId, canEdit, onUpdate }: UserDetailModalProps) {
+export default function UserDetailModal({
+  isOpen,
+  onClose,
+  userId,
+  canEdit,
+  onUpdate,
+}: UserDetailModalProps) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -182,7 +200,11 @@ export default function UserDetailModal({ isOpen, onClose, userId, canEdit, onUp
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-                  {isEditing ? <Edit className="w-5 h-5 text-white" /> : <Eye className="w-5 h-5 text-white" />}
+                  {isEditing ? (
+                    <Edit className="w-5 h-5 text-white" />
+                  ) : (
+                    <Eye className="w-5 h-5 text-white" />
+                  )}
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-white">
@@ -271,7 +293,9 @@ export default function UserDetailModal({ isOpen, onClose, userId, canEdit, onUp
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-medium text-gray-500 mb-1">Teléfono</label>
+                      <label className="block text-xs font-medium text-gray-500 mb-1">
+                        Teléfono
+                      </label>
                       {isEditing ? (
                         <input
                           type="tel"
@@ -289,7 +313,9 @@ export default function UserDetailModal({ isOpen, onClose, userId, canEdit, onUp
                         Ubicación
                       </label>
                       <p className="text-sm text-gray-900">
-                        {user.city && user.department ? `${user.city}, ${user.department}` : "No especificado"}
+                        {user.city && user.department
+                          ? `${user.city}, ${user.department}`
+                          : "No especificado"}
                       </p>
                     </div>
                   </div>
@@ -309,7 +335,9 @@ export default function UserDetailModal({ isOpen, onClose, userId, canEdit, onUp
                           <input
                             type="checkbox"
                             checked={formData.isActive}
-                            onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+                            onChange={(e) =>
+                              setFormData({ ...formData, isActive: e.target.checked })
+                            }
                             className="w-4 h-4 text-[#166099] border-gray-300 rounded focus:ring-[#166099]"
                           />
                           <span className="text-sm text-gray-700">
@@ -319,7 +347,9 @@ export default function UserDetailModal({ isOpen, onClose, userId, canEdit, onUp
                       ) : (
                         <span
                           className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                            user.isActive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+                            user.isActive
+                              ? "bg-green-100 text-green-700"
+                              : "bg-red-100 text-red-700"
                           }`}
                         >
                           {user.isActive ? "Activo" : "Inactivo"}
@@ -335,7 +365,9 @@ export default function UserDetailModal({ isOpen, onClose, userId, canEdit, onUp
                     </div>
                     {user.hasCompletedPurchase && (
                       <div>
-                        <label className="block text-xs font-medium text-gray-500 mb-1">Compra Completada</label>
+                        <label className="block text-xs font-medium text-gray-500 mb-1">
+                          Compra Completada
+                        </label>
                         <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
                           Sí
                         </span>
@@ -418,4 +450,3 @@ export default function UserDetailModal({ isOpen, onClose, userId, canEdit, onUp
     </AnimatePresence>
   );
 }
-

@@ -190,3 +190,6 @@ LPT6
 LPT7
 LPT8
 LPT9
+
+# MCP configuration (contains API keys)
+.mcp.json
