@@ -32,11 +32,14 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
   };
 
   // Cerrar dropdown con ESC
-  const handleKeyDown = useCallback((event: KeyboardEvent) => {
-    if (event.key === "Escape" && isDropdownOpen) {
-      setIsDropdownOpen(false);
-    }
-  }, [isDropdownOpen]);
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      if (event.key === "Escape" && isDropdownOpen) {
+        setIsDropdownOpen(false);
+      }
+    },
+    [isDropdownOpen]
+  );
 
   // Cerrar dropdown al hacer clic fuera
   const handleClickOutside = useCallback((event: MouseEvent) => {
@@ -132,7 +135,9 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
           <span className="text-sm font-semibold text-slate-800 group-hover:text-amaxoft-blue transition-colors duration-300 truncate w-full text-left">
             {displayName}
           </span>
-          <span className="text-xs text-slate-500 truncate w-full text-left">{user.customId || user.role}</span>
+          <span className="text-xs text-slate-500 truncate w-full text-left">
+            {user.customId || user.role}
+          </span>
         </div>
 
         {/* Dropdown Arrow */}
@@ -179,11 +184,11 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                     {initials}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-gray-900 truncate">
-                      {displayName}
-                    </p>
+                    <p className="text-sm font-semibold text-gray-900 truncate">{displayName}</p>
                     <p className="text-xs text-gray-500 truncate">{user.email}</p>
-                    <p className="text-xs text-amaxoft-blue font-medium">{user.customId || user.role}</p>
+                    <p className="text-xs text-amaxoft-blue font-medium">
+                      {user.customId || user.role}
+                    </p>
                   </div>
                 </div>
               </div>

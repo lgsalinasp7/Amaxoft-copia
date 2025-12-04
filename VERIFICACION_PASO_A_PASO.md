@@ -7,30 +7,36 @@ Este documento te permite verificar cada punto del análisis de manera sistemát
 ## ✅ VERIFICACIÓN 1: Base de Datos (Schema Prisma)
 
 ### ¿Qué verificar?
+
 Que los campos necesarios existen en el schema de Prisma.
 
 ### Cómo verificar:
+
 1. Abre el archivo: `prisma/schema.prisma`
 2. Busca estas líneas:
 
 **En el modelo User (alrededor de la línea 28-30):**
+
 ```prisma
 googleId              String?             @unique
 profileCompleted      Boolean             @default(false)
 ```
 
 **En el modelo Quotation (alrededor de la línea 762-763):**
+
 ```prisma
 temporaryEmail     String?
 temporaryPhone     String?
 ```
 
 **Verificar que userId es opcional en Quotation:**
+
 ```prisma
 userId             String?  // Debe tener el ? que indica opcional
 ```
 
 ### ✅ Resultado Esperado:
+
 - [ ] `googleId` existe en User
 - [ ] `profileCompleted` existe en User
 - [ ] `temporaryEmail` existe en Quotation
@@ -44,14 +50,17 @@ userId             String?  // Debe tener el ? que indica opcional
 ## ✅ VERIFICACIÓN 2: QuickRegistrationModal
 
 ### ¿Qué verificar?
+
 Que el componente de registro rápido existe y funciona.
 
 ### Cómo verificar:
+
 1. Abre el archivo: `src/components/auth/QuickRegistrationModal.tsx`
 2. Verifica que existe el componente
 3. Verifica que tiene campos: email, phone, password
 
 ### ✅ Resultado Esperado:
+
 - [ ] Archivo existe: `src/components/auth/QuickRegistrationModal.tsx`
 - [ ] Tiene campo `email`
 - [ ] Tiene campo `phone`
@@ -67,9 +76,11 @@ Que el componente de registro rápido existe y funciona.
 ## ✅ VERIFICACIÓN 3: Cotizaciones Temporales
 
 ### ¿Qué verificar?
+
 Que las utilidades de cotizaciones temporales existen.
 
 ### Cómo verificar:
+
 1. Abre el archivo: `src/lib/quotation-temporary.ts`
 2. Verifica que tiene estas funciones:
    - `findTemporaryQuotationsByContact`
@@ -77,6 +88,7 @@ Que las utilidades de cotizaciones temporales existen.
    - `cleanupExpiredTemporaryQuotations`
 
 ### ✅ Resultado Esperado:
+
 - [ ] Archivo existe: `src/lib/quotation-temporary.ts`
 - [ ] Función `findTemporaryQuotationsByContact` existe
 - [ ] Función `linkTemporaryQuotationsToUser` existe
@@ -90,13 +102,16 @@ Que las utilidades de cotizaciones temporales existen.
 ## ✅ VERIFICACIÓN 4: Vinculación de Cotizaciones Temporales
 
 ### ¿Qué verificar?
+
 Que al registrarse, se vinculan automáticamente las cotizaciones temporales.
 
 ### Cómo verificar:
+
 1. Abre el archivo: `src/app/api/auth/register/route.ts`
 2. Busca la línea que dice `linkTemporaryQuotationsToUser` (alrededor de línea 316)
 
 ### ✅ Resultado Esperado:
+
 - [ ] Importa `linkTemporaryQuotationsToUser` (línea 16)
 - [ ] Llama a `linkTemporaryQuotationsToUser` después de crear usuario (línea 316)
 
@@ -107,13 +122,16 @@ Que al registrarse, se vinculan automáticamente las cotizaciones temporales.
 ## ❌ VERIFICACIÓN 5: CompleteProfileModal
 
 ### ¿Qué verificar?
+
 Que el componente para completar perfil NO existe.
 
 ### Cómo verificar:
+
 1. Busca el archivo: `src/components/auth/CompleteProfileModal.tsx`
 2. Verifica que NO existe
 
 ### ❌ Resultado Esperado:
+
 - [ ] Archivo NO existe: `src/components/auth/CompleteProfileModal.tsx`
 
 **Estado:** ❌ **CONFIRMADO** - El componente NO existe
@@ -125,13 +143,16 @@ Que el componente para completar perfil NO existe.
 ## ❌ VERIFICACIÓN 6: Endpoint complete-profile
 
 ### ¿Qué verificar?
+
 Que el endpoint para completar perfil NO existe.
 
 ### Cómo verificar:
+
 1. Busca el archivo: `src/app/api/users/complete-profile/route.ts`
 2. Verifica que NO existe
 
 ### ❌ Resultado Esperado:
+
 - [ ] Archivo NO existe: `src/app/api/users/complete-profile/route.ts`
 
 **Estado:** ❌ **CONFIRMADO** - El endpoint NO existe
@@ -143,14 +164,17 @@ Que el endpoint para completar perfil NO existe.
 ## ❌ VERIFICACIÓN 7: Método completeProfile en userService
 
 ### ¿Qué verificar?
+
 Que el método `completeProfile` NO existe en userService.
 
 ### Cómo verificar:
+
 1. Abre el archivo: `src/services/userService.ts`
 2. Busca la palabra `completeProfile`
 3. Verifica que NO existe
 
 ### ❌ Resultado Esperado:
+
 - [ ] Método `completeProfile` NO existe en `src/services/userService.ts`
 
 **Estado:** ❌ **CONFIRMADO** - El método NO existe
@@ -162,14 +186,17 @@ Que el método `completeProfile` NO existe en userService.
 ## ❌ VERIFICACIÓN 8: Validación antes de pago
 
 ### ¿Qué verificar?
+
 Que NO se valida `profileCompleted` antes de procesar pago.
 
 ### Cómo verificar:
+
 1. Abre el archivo: `src/app/api/payments/route.ts`
 2. Busca la palabra `profileCompleted` en el método POST (alrededor de línea 334)
 3. Verifica que NO existe validación
 
 ### ❌ Resultado Esperado:
+
 - [ ] NO hay validación de `profileCompleted` en `src/app/api/payments/route.ts` (POST)
 - [ ] NO hay validación de `profileCompleted` en `src/app/api/payments/complete/route.ts` (POST)
 
@@ -182,9 +209,11 @@ Que NO se valida `profileCompleted` antes de procesar pago.
 ## ✅ VERIFICACIÓN 9: Google OAuth (Implementado pero desactivado)
 
 ### ¿Qué verificar?
+
 Que Google OAuth está implementado pero desactivado.
 
 ### Cómo verificar:
+
 1. Abre el archivo: `src/components/auth/QuickRegistrationModal.tsx`
 2. Busca la línea 8: `// import { GoogleAuthButton } from "./GoogleAuthButton"; // DESACTIVADO TEMPORALMENTE`
 3. Verifica que existe el archivo: `src/components/auth/GoogleAuthButton.tsx`
@@ -192,6 +221,7 @@ Que Google OAuth está implementado pero desactivado.
 5. Verifica que existe: `src/lib/auth-google.ts`
 
 ### ✅ Resultado Esperado:
+
 - [ ] GoogleAuthButton está comentado en QuickRegistrationModal
 - [ ] Archivo existe: `src/components/auth/GoogleAuthButton.tsx`
 - [ ] Archivo existe: `src/app/api/auth/google/callback/route.ts`
@@ -225,6 +255,7 @@ Que Google OAuth está implementado pero desactivado.
 ## 🧪 PRUEBAS QUE PUEDES HACER
 
 ### Prueba 1: Verificar Registro Rápido
+
 1. Inicia el proyecto: `npm run dev`
 2. Ve a la landing page
 3. Selecciona una membresía
@@ -239,6 +270,7 @@ Que Google OAuth está implementado pero desactivado.
 ---
 
 ### Prueba 2: Verificar Cotización Temporal
+
 1. Genera una cotización sin estar autenticado
 2. Verifica en la base de datos que la cotización tiene:
    - `userId = null`
@@ -250,6 +282,7 @@ Que Google OAuth está implementado pero desactivado.
 ---
 
 ### Prueba 3: Verificar Vinculación
+
 1. Crea una cotización temporal (sin usuario)
 2. Regístrate con el mismo email/teléfono
 3. Verifica en la base de datos que la cotización ahora tiene:
@@ -262,6 +295,7 @@ Que Google OAuth está implementado pero desactivado.
 ---
 
 ### Prueba 4: Intentar Pagar sin Perfil Completo
+
 1. Regístrate con registro rápido (solo email, teléfono, password)
 2. Intenta pagar una cotización
 3. Verifica si te permite pagar sin completar perfil
@@ -280,4 +314,3 @@ Después de verificar cada punto:
 - ❌ **Lo que falta:** Componentes críticos para completar perfil y validar antes de pago
 
 **Próximo paso:** Si confirmas que esto es correcto, podemos empezar a implementar los componentes faltantes uno por uno.
-

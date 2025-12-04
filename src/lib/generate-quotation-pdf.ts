@@ -220,8 +220,16 @@ export function generateQuotationPDF(quotation: QuotationPdfData): void {
   doc.setTextColor(100, 100, 100);
   doc.setFontSize(8);
   doc.setFont("helvetica", "normal");
-  centerText("www.amaxoft.com | info@amaxoft.com | +57 300 000 0000", doc.internal.pageSize.getHeight() - 18, 8);
-  centerText("Este documento es una cotización y no representa una factura fiscal.", doc.internal.pageSize.getHeight() - 12, 8);
+  centerText(
+    "www.amaxoft.com | info@amaxoft.com | +57 300 000 0000",
+    doc.internal.pageSize.getHeight() - 18,
+    8
+  );
+  centerText(
+    "Este documento es una cotización y no representa una factura fiscal.",
+    doc.internal.pageSize.getHeight() - 12,
+    8
+  );
 
   // ========== GUARDAR ==========
   doc.save(`${quotation.number}.pdf`);
@@ -243,4 +251,3 @@ function getStatusText(status: string): string {
       return status;
   }
 }
-

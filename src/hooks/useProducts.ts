@@ -143,7 +143,8 @@ export function useProducts(options?: UseProductsOptions) {
             description: apiProduct.modalDescription || apiProduct.description,
             features: modalFeatures.length > 0 ? modalFeatures : cardFeatures,
             benefits: modalBenefits,
-            image: apiProduct.modalImageLarge || apiProduct.imageThumbnail || apiProduct.images || "",
+            image:
+              apiProduct.modalImageLarge || apiProduct.imageThumbnail || apiProduct.images || "",
           },
           // Datos de PDF
           pdfEnabled: apiProduct.pdfEnabled ?? true,

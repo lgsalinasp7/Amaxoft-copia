@@ -640,21 +640,21 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
 
             {/* Grid de categorías de servicios */}
             {!loadingServices && !servicesError && (
-            <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto items-stretch">
-              {serviceCategories.map((category, index) => {
-                const selectedCount = getSelectedCountForCategory(category.id);
+              <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto items-stretch">
+                {serviceCategories.map((category, index) => {
+                  const selectedCount = getSelectedCountForCategory(category.id);
 
-                return (
-                  <ServiceCategoryCard
-                    key={category.id}
-                    category={category}
-                    onClick={() => handleCategoryClick(category.id)}
-                    selectedCount={selectedCount}
-                    selectedPlanColor={selectedPlanColor}
-                  />
-                );
-              })}
-            </div>
+                  return (
+                    <ServiceCategoryCard
+                      key={category.id}
+                      category={category}
+                      onClick={() => handleCategoryClick(category.id)}
+                      selectedCount={selectedCount}
+                      selectedPlanColor={selectedPlanColor}
+                    />
+                  );
+                })}
+              </div>
             )}
 
             {/* Info sobre servicios seleccionados */}

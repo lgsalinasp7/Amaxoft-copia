@@ -284,5 +284,3 @@ Antes de probar la autenticación con Google, verifica:
 ## 🎉 ¡Listo!
 
 Una vez completados estos pasos, tu aplicación estará lista para usar Google OAuth. Los usuarios podrán hacer clic en "Continuar con Google" y serán redirigidos a Google para autenticarse.
-
-

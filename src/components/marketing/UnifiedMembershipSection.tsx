@@ -114,7 +114,8 @@ export default function UnifiedMembershipSection({
               return sum + parseFloat(item.totalPrice || 0);
             }, 0) || 0;
 
-          const baseBeforeTax = membershipPrice + subtotalProducts + servicesSubtotal - totalDiscount;
+          const baseBeforeTax =
+            membershipPrice + subtotalProducts + servicesSubtotal - totalDiscount;
           const calculatedTotal = baseBeforeTax + baseBeforeTax * 0.19;
 
           return {
@@ -125,8 +126,7 @@ export default function UnifiedMembershipSection({
             membershipPrice: membershipPrice,
             plan: q.contractPlan?.name || "Sin plan",
             planDiscount: planDiscount,
-            products:
-              q.quotationItems?.map((item: any) => item.product?.name || "Producto") || [],
+            products: q.quotationItems?.map((item: any) => item.product?.name || "Producto") || [],
             services:
               q.quotationServiceItems?.map((item: any) => item.service?.name || "Servicio") || [],
             productsSubtotal: subtotalProducts,
@@ -674,4 +674,3 @@ export default function UnifiedMembershipSection({
     </section>
   );
 }
-

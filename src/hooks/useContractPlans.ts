@@ -55,7 +55,8 @@ export function useContractPlans() {
 
       setContractPlans(transformedPlans);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Error al cargar planes de contrato";
+      const errorMessage =
+        err instanceof Error ? err.message : "Error al cargar planes de contrato";
       setError(errorMessage);
       console.error("Error loading contract plans:", err);
 
@@ -82,4 +83,3 @@ export function useContractPlans() {
     reload: loadContractPlans,
   };
 }
-

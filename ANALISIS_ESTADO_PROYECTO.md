@@ -38,6 +38,7 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 **Estado:** Implementado pero comentado/desactivado en QuickRegistrationModal
 
 **Archivos:**
+
 - `src/app/api/auth/google/callback/route.ts`
 - `src/lib/auth-google.ts`
 - `src/components/auth/GoogleAuthButton.tsx`
@@ -54,6 +55,7 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 - ✅ Vinculación automática de cotizaciones temporales
 
 **Archivos:**
+
 - `src/components/auth/QuickRegistrationModal.tsx`
 - `src/app/api/auth/register/route.ts` (líneas 18-32: quickRegisterSchema)
 
@@ -70,6 +72,7 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 - ✅ Conversión automática al registrarse
 
 **Archivos:**
+
 - `src/lib/quotation-temporary.ts`
 - `src/app/api/quotations/temporary/route.ts`
 - `src/components/marketing/tabs/QuotationTab.tsx`
@@ -85,6 +88,7 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 **Campos requeridos:**
 
 **Persona Natural:**
+
 - fullName (obligatorio)
 - documentType (obligatorio)
 - documentNumber (obligatorio)
@@ -95,6 +99,7 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 - department (obligatorio)
 
 **Persona Jurídica:**
+
 - companyName (obligatorio)
 - nit (obligatorio)
 - companyTaxRegime (obligatorio)
@@ -115,6 +120,7 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 **Descripción:** Endpoint POST para completar perfil con datos DIAN.
 
 **Funcionalidad requerida:**
+
 - Validar que usuario existe y está autenticado
 - Validar datos según tipo de usuario (Natural/Jurídica)
 - Actualizar Profile con todos los datos DIAN
@@ -132,6 +138,7 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 **Descripción:** Método en userService para completar perfil.
 
 **Funcionalidad requerida:**
+
 - Validar datos según tipo de usuario
 - Actualizar Profile existente o crear nuevo
 - Marcar profileCompleted = true
@@ -147,12 +154,14 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 **Descripción:** Validar que el perfil esté completo antes de procesar pago.
 
 **Validaciones requeridas:**
+
 - Usuario existe y está autenticado
 - Usuario tiene Profile
 - Profile está completo según tipo de usuario
 - profileCompleted = true
 
 **Archivos a modificar:**
+
 - `src/app/api/payments/route.ts` (POST)
 - `src/app/api/payments/complete/route.ts` (POST)
 - `src/components/marketing/PaymentModal.tsx`
@@ -166,6 +175,7 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 **Descripción:** Mostrar modal de completar perfil cuando usuario intenta pagar sin perfil completo.
 
 **Funcionalidad requerida:**
+
 - Verificar profileCompleted antes de mostrar opciones de pago
 - Si false, mostrar CompleteProfileModal
 - Bloquear acceso a opciones de pago hasta completar perfil
@@ -181,10 +191,12 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 **Descripción:** Limpieza automática de cotizaciones temporales expiradas.
 
 **Estado actual:**
+
 - ✅ Función `cleanupExpiredTemporaryQuotations()` implementada
 - ❌ No hay cron job o endpoint automático ejecutándola
 
 **Opciones de implementación:**
+
 - Cron job en Vercel (usando Vercel Cron)
 - Endpoint manual para ejecutar limpieza
 - Script de mantenimiento
@@ -243,14 +255,14 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 
 ### Plan: PLAN_IMPLEMENTACION_FASEADA.md
 
-| Fase | Estado | Completitud |
-|------|--------|-------------|
-| Fase 1: Base de Datos | ✅ COMPLETO | 100% |
-| Fase 2: Registro Rápido | ✅ COMPLETO | 100% |
-| Fase 3: Cotizaciones Temporales | ✅ COMPLETO | 100% |
-| Fase 4: Formulario Completo | ❌ FALTA | 0% |
-| Fase 5: Validación Antes de Pago | ❌ FALTA | 0% |
-| Fase 6: Limpieza Automática | ⚠️ PARCIAL | 50% |
+| Fase                             | Estado      | Completitud |
+| -------------------------------- | ----------- | ----------- |
+| Fase 1: Base de Datos            | ✅ COMPLETO | 100%        |
+| Fase 2: Registro Rápido          | ✅ COMPLETO | 100%        |
+| Fase 3: Cotizaciones Temporales  | ✅ COMPLETO | 100%        |
+| Fase 4: Formulario Completo      | ❌ FALTA    | 0%          |
+| Fase 5: Validación Antes de Pago | ❌ FALTA    | 0%          |
+| Fase 6: Limpieza Automática      | ⚠️ PARCIAL  | 50%         |
 
 **Progreso general:** 58% (3.5/6 fases completas)
 
@@ -258,16 +270,16 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 
 ### Plan: PLAN_COMPLETO_IMPLEMENTACION.md
 
-| Componente | Estado | Completitud |
-|------------|--------|-------------|
-| Base de Datos | ✅ COMPLETO | 100% |
-| Google OAuth | ✅ COMPLETO | 100% |
-| Registro Rápido | ✅ COMPLETO | 100% |
-| Cotizaciones Temporales | ✅ COMPLETO | 100% |
-| CompleteProfileModal | ❌ FALTA | 0% |
-| Endpoint complete-profile | ❌ FALTA | 0% |
-| Validación Antes de Pago | ❌ FALTA | 0% |
-| Limpieza Automática | ⚠️ PARCIAL | 50% |
+| Componente                | Estado      | Completitud |
+| ------------------------- | ----------- | ----------- |
+| Base de Datos             | ✅ COMPLETO | 100%        |
+| Google OAuth              | ✅ COMPLETO | 100%        |
+| Registro Rápido           | ✅ COMPLETO | 100%        |
+| Cotizaciones Temporales   | ✅ COMPLETO | 100%        |
+| CompleteProfileModal      | ❌ FALTA    | 0%          |
+| Endpoint complete-profile | ❌ FALTA    | 0%          |
+| Validación Antes de Pago  | ❌ FALTA    | 0%          |
+| Limpieza Automática       | ⚠️ PARCIAL  | 50%         |
 
 **Progreso general:** 62.5% (5/8 componentes completos)
 
@@ -279,7 +291,8 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 
 **Problema:** Los usuarios pueden intentar pagar sin tener perfil completo, lo que puede causar errores en la facturación DIAN.
 
-**Impacto:** 
+**Impacto:**
+
 - Errores en facturación electrónica
 - Incumplimiento de requisitos legales DIAN
 - Mala experiencia de usuario
@@ -293,6 +306,7 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 **Problema:** No hay forma de completar el perfil con datos DIAN después del registro rápido.
 
 **Impacto:**
+
 - No se pueden generar facturas electrónicas válidas
 - Incumplimiento de requisitos legales colombianos
 
@@ -305,6 +319,7 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 **Problema:** Google OAuth está implementado pero desactivado en QuickRegistrationModal.
 
 **Impacto:**
+
 - Usuarios no pueden usar registro rápido con Google
 - Funcionalidad implementada pero no disponible
 
@@ -338,6 +353,7 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 ## ✅ CHECKLIST DE IMPLEMENTACIÓN URGENTE
 
 ### CompleteProfileModal
+
 - [ ] Crear componente `src/components/auth/CompleteProfileModal.tsx`
 - [ ] Implementar formulario para Persona Natural
 - [ ] Implementar formulario para Persona Jurídica
@@ -346,6 +362,7 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 - [ ] Integración con endpoint complete-profile
 
 ### Endpoint complete-profile
+
 - [ ] Crear `src/app/api/users/complete-profile/route.ts`
 - [ ] Validación de autenticación
 - [ ] Validación de datos según tipo de usuario
@@ -354,12 +371,14 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 - [ ] Manejo de errores
 
 ### Método completeProfile en userService
+
 - [ ] Agregar método `completeProfile(userId, profileData)`
 - [ ] Validación de datos según tipo
 - [ ] Actualización de Profile existente o creación
 - [ ] Marcar profileCompleted = true
 
 ### Validación antes de pago
+
 - [ ] Modificar `src/app/api/payments/route.ts` (POST)
 - [ ] Modificar `src/app/api/payments/complete/route.ts` (POST)
 - [ ] Validar profileCompleted antes de procesar
@@ -367,6 +386,7 @@ El proyecto tiene una base sólida implementada, pero faltan componentes crític
 - [ ] Mensaje claro al usuario
 
 ### Integración en PaymentModal
+
 - [ ] Verificar profileCompleted antes de mostrar opciones
 - [ ] Mostrar CompleteProfileModal si false
 - [ ] Bloquear acceso a opciones de pago
@@ -400,4 +420,3 @@ El proyecto tiene una **base sólida implementada** (70%), pero faltan **compone
 **Tiempo estimado para completar funcionalidad crítica:** 4.5-5 días
 
 **Recomendación:** Priorizar la implementación de los componentes faltantes para completar el flujo de registro y pago antes de continuar con mejoras adicionales.
-

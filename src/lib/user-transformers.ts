@@ -7,7 +7,9 @@ import { ExtendedUser } from "@/types/auth-extended";
  * @param user - Usuario de Prisma
  * @returns AuthUser para el cliente
  */
-export function transformUserToAuthUser(user: User & { name?: string | null; customId?: string }): AuthUser {
+export function transformUserToAuthUser(
+  user: User & { name?: string | null; customId?: string }
+): AuthUser {
   return {
     id: user.id,
     email: user.email,

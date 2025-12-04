@@ -94,16 +94,15 @@ export default function QuotationDetailModal({
   const productsSubtotal = quotation.productsSubtotal || 0;
   const servicesSubtotal = quotation.servicesSubtotal || 0;
   const totalDiscount = quotation.totalDiscount || 0;
-  const subtotalBeforeTax = quotation.subtotalBeforeTax || (membershipPrice + productsSubtotal + servicesSubtotal - totalDiscount);
-  const iva = quotation.iva || (subtotalBeforeTax * 0.19);
+  const subtotalBeforeTax =
+    quotation.subtotalBeforeTax ||
+    membershipPrice + productsSubtotal + servicesSubtotal - totalDiscount;
+  const iva = quotation.iva || subtotalBeforeTax * 0.19;
 
   return (
     <div className="fixed inset-0 z-[9999]">
       {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/60"
-        onClick={onClose}
-      />
+      <div className="fixed inset-0 bg-black/60" onClick={onClose} />
 
       {/* Modal Container */}
       <div className="fixed inset-0 overflow-y-auto">
@@ -114,7 +113,7 @@ export default function QuotationDetailModal({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div 
+            <div
               className="p-6 rounded-t-2xl"
               style={{ background: "linear-gradient(to right, #166099, #0d4a75)" }}
             >
@@ -365,10 +364,7 @@ export default function QuotationDetailModal({
 
             {/* Footer */}
             <div className="bg-white border-t border-slate-200 p-4 rounded-b-2xl">
-              <Button
-                onClick={onClose}
-                className="w-full bg-blue-600 hover:bg-blue-700"
-              >
+              <Button onClick={onClose} className="w-full bg-blue-600 hover:bg-blue-700">
                 Cerrar
               </Button>
             </div>
