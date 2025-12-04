@@ -7,6 +7,7 @@ import { logDataChange } from "@/middleware/audit";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
 import { quotationService } from "@/services/quotationService";
 import { QuotationStatus } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 
 // Esquemas de validación
 const getQuotationsQuerySchema = z.object({

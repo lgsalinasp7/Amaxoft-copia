@@ -8,8 +8,8 @@ import { ExtendedUser } from "@/types/auth-extended";
  * @returns AuthUser para el cliente
  */
 export function transformUserToAuthUser(
-  user: User & { name?: string | null; customId?: string }
-): AuthUser {
+  user: User & { name?: string | null; customId?: string; profilePhoto?: string | null; image?: string | null }
+): AuthUser & { profilePhoto?: string; image?: string } {
   return {
     id: user.id,
     email: user.email,
@@ -20,6 +20,8 @@ export function transformUserToAuthUser(
     hasCompletedPurchase: user.hasCompletedPurchase || false,
     purchaseDate: user.purchaseDate ?? undefined,
     membershipId: user.membershipId ?? undefined,
+    profilePhoto: user.profilePhoto ?? user.image ?? undefined,
+    image: user.image ?? user.profilePhoto ?? undefined,
   };
 }
 

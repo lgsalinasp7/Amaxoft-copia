@@ -54,7 +54,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <DashboardSidebar
             userRole={userRole}
             userName={userName}
-            userAvatar={user.profilePhoto}
+            userAvatar={user.profilePhoto || user.image || undefined}
           />
 
           {/* Main Content */}

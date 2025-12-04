@@ -76,6 +76,8 @@ export interface AuthUser {
   name?: string;
   role: UserRole;
   customId?: string;
+  profilePhoto?: string;
+  image?: string;
   profile?: Profile;
   // Campos de control de acceso
   hasCompletedPurchase?: boolean;

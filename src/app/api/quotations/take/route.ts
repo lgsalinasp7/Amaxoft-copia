@@ -4,7 +4,7 @@ import { handleApiError } from "@/lib/error-handler";
 import { logger } from "@/lib/logger";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { AdvisorQuotationStatus } from "@prisma/client";
+import { AdvisorQuotationStatus, QuotationStatus } from "@prisma/client";
 
 const takeQuotationSchema = z.object({
   quotationId: z.string().min(1, "ID de cotización requerido"),
@@ -155,19 +155,21 @@ export async function POST(request: NextRequest) {
 
     // Verificar que no esté ya asignada
     if (quotation.advisorQuotations.length > 0) {
-      const assignedAdvisor = quotation.advisorQuotations[0].advisor.user;
-      return NextResponse.json(
-        {
-          success: false,
-          error: `La cotización ya está asignada a ${assignedAdvisor.name} (${assignedAdvisor.customId})`,
-        },
-        { status: 409 }
-      );
+      const assignedAdvisor = quotation.advisorQuotations[0].advisor?.user;
+      if (assignedAdvisor) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `La cotización ya está asignada a ${assignedAdvisor.name} (${assignedAdvisor.customId})`,
+          },
+          { status: 409 }
+        );
+      }
     }
 
     // Para administradores, crear una asignación directa sin necesidad de perfil de asesor
     // Para asesores, verificar que tengan perfil de asesor activo
-    let advisor;
+    let advisor: any;
 
     if (["ASIN", "ASEX"].includes(user.role)) {
       // Buscar perfil de asesor
@@ -222,6 +224,7 @@ export async function POST(request: NextRequest) {
             region: "General",
             territory: ["General"],
             commissionRate: 0,
+            performanceScore: 0,
             isActive: true,
             hireDate: new Date(),
           },
@@ -276,7 +279,7 @@ export async function POST(request: NextRequest) {
     await prisma.quotation.update({
       where: { id: quotationId },
       data: {
-        status: AdvisorQuotationStatus.ASSIGNED,
+        status: QuotationStatus.ASSIGNED,
         updatedAt: new Date(),
       },
     });
@@ -285,9 +288,9 @@ export async function POST(request: NextRequest) {
     await prisma.quotationStatusHistory.create({
       data: {
         quotationId: quotationId,
-        status: AdvisorQuotationStatus.ASSIGNED,
+        status: QuotationStatus.ASSIGNED,
         changedBy: user.id,
-        reason: `Asignada automáticamente a ${advisor.user.name} (${advisor.user.customId})`,
+        reason: `Asignada automáticamente a ${advisor.user?.name || user.email} (${advisor.user?.customId || user.customId})`,
         changedAt: new Date(),
       },
     });
@@ -297,7 +300,7 @@ export async function POST(request: NextRequest) {
         quotationId: quotation.id,
         consecutiveNumber: quotation.consecutiveNumber,
         advisorId: advisor.id,
-        advisorName: advisor.user.name,
+        advisorName: advisor.user?.name || (user as any).name || user.email,
       },
       "Quotation taken by advisor"
     );
