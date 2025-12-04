@@ -1,0 +1,62 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { handleApiError } from "@/lib/error-handler";
+
+/**
+ * @swagger
+ * /api/contract-plans:
+ *   get:
+ *     summary: Obtener planes de contrato disponibles
+ *     description: Lista todos los planes de contrato activos del sistema (endpoint público para landing page)
+ *     tags: [Planes de Contrato]
+ *     responses:
+ *       200:
+ *         description: Lista de planes de contrato obtenida exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: string
+ *                       name:
+ *                         type: string
+ *                       duration:
+ *                         type: integer
+ *                       discount:
+ *                         type: integer
+ *                       description:
+ *                         type: string
+ *                       isActive:
+ *                         type: boolean
+ *       500:
+ *         description: Error interno del servidor
+ */
+export async function GET() {
+  try {
+    const contractPlans = await prisma.contractPlan.findMany({
+      where: {
+        isActive: true,
+      },
+      orderBy: {
+        duration: "asc",
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      data: contractPlans,
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+

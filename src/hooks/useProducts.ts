@@ -68,31 +68,18 @@ export function useProducts(options?: UseProductsOptions) {
         params.append("includeInactive", "true");
       }
 
-      // 🧪 TEST: Descomentar esta línea para simular falla del backend
-      //const url = `/api/products-FAKE-ERROR${params.toString() ? '?' + params.toString() : ''}`;
       const url = `/api/products${params.toString() ? "?" + params.toString() : ""}`;
 
-      // 🔧 TEMPORARY: Load static data immediately
-      const { PRODUCTS } = await import("@/constants/membership");
-      if (process.env.NODE_ENV === "development") {
-        console.warn("[USE_PRODUCTS] Using static data for products (API unavailable)");
-      }
-      setProducts(PRODUCTS);
-      setIsLoading(false);
-      return;
-
-      // Original code commented out temporarily
-      /*
       const response = await fetch(url);
-      
+
       if (!response.ok) {
-        throw new Error('Error al cargar productos');
+        throw new Error("Error al cargar productos");
       }
 
       const data = await response.json();
-      
+
       if (!data.success) {
-        throw new Error(data.error || 'Error desconocido');
+        throw new Error(data.error || "Error desconocido");
       }
 
       // Transformar datos de API al formato del frontend
@@ -101,7 +88,6 @@ export function useProducts(options?: UseProductsOptions) {
         let cardFeatures: string[] = [];
         let modalFeatures: string[] = [];
         let modalBenefits: string[] = [];
-        let imageGallery: string[] = [];
 
         if (apiProduct.cardFeatures) {
           try {
@@ -127,16 +113,8 @@ export function useProducts(options?: UseProductsOptions) {
           }
         }
 
-        if (apiProduct.modalImageGallery) {
-          try {
-            imageGallery = JSON.parse(apiProduct.modalImageGallery);
-          } catch (e) {
-            console.warn(`Error parsing modalImageGallery for ${apiProduct.name}:`, e);
-          }
-        }
-
         // Determinar color basado en gradiente o usar default
-        let color = 'from-amaxoft-blue-light to-amaxoft-blue';
+        let color = "from-amaxoft-blue-light to-amaxoft-blue";
         if (apiProduct.gradientStart && apiProduct.gradientEnd) {
           color = `${apiProduct.gradientStart} ${apiProduct.gradientEnd}`;
         } else if (apiProduct.primaryColor) {
@@ -144,7 +122,7 @@ export function useProducts(options?: UseProductsOptions) {
         }
 
         // Determinar bgColor
-        let bgColor = 'from-amaxoft-blue-light/20 to-amaxoft-blue/10';
+        let bgColor = "from-amaxoft-blue-light/20 to-amaxoft-blue/10";
         if (apiProduct.cardBackgroundStyle) {
           bgColor = apiProduct.cardBackgroundStyle;
         }
@@ -154,10 +132,10 @@ export function useProducts(options?: UseProductsOptions) {
           name: apiProduct.name,
           description: apiProduct.description,
           basePrice: apiProduct.basePrice || apiProduct.price || 0,
-          category: apiProduct.category?.name as any || 'general',
+          category: (apiProduct.category?.name as any) || "general",
           features: cardFeatures,
           isActive: true,
-          image: apiProduct.imageThumbnail || apiProduct.images || '',
+          image: apiProduct.imageThumbnail || apiProduct.images || "",
           color: color,
           bgColor: bgColor,
           detailedSpecs: {
@@ -165,7 +143,7 @@ export function useProducts(options?: UseProductsOptions) {
             description: apiProduct.modalDescription || apiProduct.description,
             features: modalFeatures.length > 0 ? modalFeatures : cardFeatures,
             benefits: modalBenefits,
-            image: apiProduct.modalImageLarge || apiProduct.imageThumbnail || apiProduct.images || '',
+            image: apiProduct.modalImageLarge || apiProduct.imageThumbnail || apiProduct.images || "",
           },
           // Datos de PDF
           pdfEnabled: apiProduct.pdfEnabled ?? true,
@@ -176,7 +154,6 @@ export function useProducts(options?: UseProductsOptions) {
       });
 
       setProducts(transformedProducts);
-      */
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Error al cargar productos";
       setError(errorMessage);

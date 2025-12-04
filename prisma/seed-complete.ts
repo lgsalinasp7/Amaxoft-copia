@@ -15,6 +15,7 @@ import {
   DocumentStatus,
   NotificationType,
   NotificationChannel,
+  ServicePricingType,
 } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
@@ -34,8 +35,12 @@ async function main() {
   await prisma.project.deleteMany();
   await prisma.contract.deleteMany();
   await prisma.quotationStatusHistory.deleteMany();
+  await prisma.quotationServiceItem.deleteMany(); // Nueva tabla
   await prisma.quotationItem.deleteMany();
   await prisma.quotation.deleteMany();
+  // Limpiar servicios y categorías de servicios
+  await prisma.service.deleteMany();
+  await prisma.serviceCategory.deleteMany();
   await prisma.advisorQuotation.deleteMany();
   await prisma.advisor.deleteMany();
   await prisma.invoiceLine.deleteMany();
@@ -68,6 +73,7 @@ async function main() {
     { rolePrefix: "USST", lastNumber: 0 },
     { rolePrefix: "USPR", lastNumber: 0 },
     { rolePrefix: "USPL", lastNumber: 0 },
+    { rolePrefix: "USSS", lastNumber: 0 }, // Usuario de Servicios
     { rolePrefix: "ASIN", lastNumber: 0 },
     { rolePrefix: "ASEX", lastNumber: 0 },
     { rolePrefix: "ADM1", lastNumber: 0 },
@@ -193,6 +199,228 @@ async function main() {
         duration: 24,
         discount: 10,
         description: "Máximo ahorro y estabilidad a largo plazo",
+        isActive: true,
+      },
+    }),
+  ]);
+
+  // Crear categorías de servicios y servicios
+  console.log("🔧 Creando categorías de servicios...");
+
+  const soporteCategory = await prisma.serviceCategory.create({
+    data: {
+      name: "Soporte",
+      description: "Consultas de soporte y asistencia continua para tu sistema",
+      image: "/optimized/soportes1_md.webp",
+      color: "#166099",
+      icon: "Headphones",
+      isActive: true,
+    },
+  });
+
+  const profesionalesCategory = await prisma.serviceCategory.create({
+    data: {
+      name: "Servicios Profesionales",
+      description: "Asesoría empresarial, contable, jurídica, tributaria y marketing",
+      image: "/optimized/profesionales1_md.webp",
+      color: "#cc131c",
+      icon: "Briefcase",
+      isActive: true,
+    },
+  });
+
+  const capacitacionCategory = await prisma.serviceCategory.create({
+    data: {
+      name: "Servicios de Capacitación (Certificada)",
+      description:
+        "Capacitación certificada en sistemas AMAXOFT y entrenamiento en Metodologías Gerenciales de Proyectos TI(PMP, AGIL_SCRUM, Canva y Project de Microsoft).",
+      image: "/optimized/entrenamiento1_md.webp",
+      color: "#3698d0",
+      icon: "GraduationCap",
+      isActive: true,
+    },
+  });
+
+  console.log("🔧 Creando servicios...");
+
+  // Servicios de Soporte
+  await Promise.all([
+    prisma.service.create({
+      data: {
+        name: "Consulta de Soporte",
+        description: "Manejo/Activación de rutinas y procesos que el sistema brinda al usuario",
+        price: 120000,
+        pricingType: ServicePricingType.PER_HOUR,
+        minQuantity: 1,
+        maxQuantity: 999,
+        categoryId: soporteCategory.id,
+        isActive: true,
+      },
+    }),
+    prisma.service.create({
+      data: {
+        name: "Soporte Continuo",
+        description:
+          "Contrato de prestación de servicios con estructura pactada y valor mensual. Una visita o comunicación virtual semanal y seguimiento de ejecución de tareas o procesos",
+        price: 520000,
+        pricingType: ServicePricingType.PER_MONTH,
+        categoryId: soporteCategory.id,
+        isActive: true,
+      },
+    }),
+    prisma.service.create({
+      data: {
+        name: "Montaje Tipo 1",
+        description:
+          "Se asesora y se entrega un plan paso a paso de lo que se debe hacer y se supervisa con reportes de tareas cumplidas",
+        price: 520000,
+        pricingType: ServicePricingType.FIXED,
+        categoryId: soporteCategory.id,
+        isActive: true,
+      },
+    }),
+    prisma.service.create({
+      data: {
+        name: "Montaje Tipo 2",
+        description:
+          "Se asesora y se entrega un plan paso a paso de las tareas a realizar, se asesora en la ejecución de cada tarea. 2 visitas o comunicación virtual semanal",
+        price: 820000,
+        pricingType: ServicePricingType.FIXED,
+        categoryId: soporteCategory.id,
+        isActive: true,
+      },
+    }),
+    prisma.service.create({
+      data: {
+        name: "Montaje Tipo 3",
+        description:
+          "Se planifica, se ejecuta y se controla con responsabilidad de ejecución y calidad de información digital por un miembro del equipo de AMAXOFT. Visita o comunicación diaria y una revisión semanal con reporte a gerencia",
+        price: 1120000,
+        pricingType: ServicePricingType.FIXED,
+        categoryId: soporteCategory.id,
+        isActive: true,
+      },
+    }),
+  ]);
+
+  // Servicios Profesionales
+  await Promise.all([
+    prisma.service.create({
+      data: {
+        name: "Asesoría Empresarial para Diagnóstico",
+        description:
+          "Una visita - Por cada hora (60 minutos). Contable, tributaria, jurídica y marketing-medios",
+        price: 220000,
+        pricingType: ServicePricingType.PER_HOUR,
+        minQuantity: 1,
+        maxQuantity: 999,
+        categoryId: profesionalesCategory.id,
+        isActive: true,
+      },
+    }),
+    prisma.service.create({
+      data: {
+        name: "Asesoría Contable/Tributaria/Jurídica",
+        description: "Una (1) visita semanal presencial o virtual",
+        price: 2200000,
+        pricingType: ServicePricingType.PER_MONTH,
+        categoryId: profesionalesCategory.id,
+        isActive: true,
+      },
+    }),
+    prisma.service.create({
+      data: {
+        name: "Análisis, Configuración y Estructuración de Proyectos",
+        description:
+          "Servicio de consultoría personalizada que incluye: análisis de necesidades, escucha activa de la épica e historia del proyecto, evaluación del estado actual, definición de alcance y objetivos. Este servicio permite solicitar ajustes personalizados a aplicaciones existentes, desarrollo a la medida para necesidades específicas, e implementación de procesos o modelos personalizados según los requerimientos de su empresa.",
+        price: 0,
+        pricingType: ServicePricingType.FIXED,
+        categoryId: profesionalesCategory.id,
+        isActive: true,
+      },
+    }),
+    prisma.service.create({
+      data: {
+        name: "Servicios Profesionales de Marketing - Medios y Estrategias",
+        description: "Innovación e implementación",
+        price: 0,
+        pricingType: ServicePricingType.FIXED,
+        categoryId: profesionalesCategory.id,
+        isActive: true,
+      },
+    }),
+    prisma.service.create({
+      data: {
+        name: "Servicios Técnicos",
+        description:
+          "Instalaciones de herramientas y equipos, sistemas operacionales, sistemas de cámaras de vigilancia, redes y sistemas eléctricos complementarios. Visita diagnóstico (2 horas)",
+        price: 280000,
+        pricingType: ServicePricingType.FIXED,
+        categoryId: profesionalesCategory.id,
+        isActive: true,
+      },
+    }),
+  ]);
+
+  // Servicios de Capacitación
+  await Promise.all([
+    prisma.service.create({
+      data: {
+        name: "Sistema Contable AMAXOFT",
+        description: "6 módulos de capacitación certificada",
+        price: 500000,
+        pricingType: ServicePricingType.FIXED,
+        categoryId: capacitacionCategory.id,
+        isActive: true,
+      },
+    }),
+    prisma.service.create({
+      data: {
+        name: "Sistemas POS AMAXOFT",
+        description: "5 módulos de capacitación certificada",
+        price: 600000,
+        pricingType: ServicePricingType.FIXED,
+        categoryId: capacitacionCategory.id,
+        isActive: true,
+      },
+    }),
+    prisma.service.create({
+      data: {
+        name: "Sistema ADM AMAXOFT",
+        description: "2 módulos de capacitación certificada",
+        price: 300000,
+        pricingType: ServicePricingType.FIXED,
+        categoryId: capacitacionCategory.id,
+        isActive: true,
+      },
+    }),
+    prisma.service.create({
+      data: {
+        name: "Análisis Contable - Financiero Gerencial",
+        description: "2 módulos de capacitación certificada",
+        price: 400000,
+        pricingType: ServicePricingType.FIXED,
+        categoryId: capacitacionCategory.id,
+        isActive: true,
+      },
+    }),
+    prisma.service.create({
+      data: {
+        name: "PMP - Gerencia, Dirección y Administración de Proyectos",
+        description: "4 módulos PMP de capacitación certificada",
+        price: 800000,
+        pricingType: ServicePricingType.FIXED,
+        categoryId: capacitacionCategory.id,
+        isActive: true,
+      },
+    }),
+    prisma.service.create({
+      data: {
+        name: "PMP ÁGIL - Product Owner, Scrum, Developed Team",
+        description: "4 módulos PMP-ÁGIL de capacitación certificada",
+        price: 900000,
+        pricingType: ServicePricingType.FIXED,
+        categoryId: capacitacionCategory.id,
         isActive: true,
       },
     }),

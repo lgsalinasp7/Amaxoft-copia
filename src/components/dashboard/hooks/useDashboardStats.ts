@@ -94,14 +94,15 @@ export interface DashboardStats {
 // Mapeo de roles del sistema a roles del dashboard
 export function mapUserRoleToDashboardRole(
   role: UserRole
-): "USST" | "USPR" | "USPL" | "ASIN" | "ASEX" | "ADM1" | "ADM2" | "CEO" {
+): "USST" | "USPR" | "USPL" | "USSS" | "ASIN" | "ASEX" | "ADM1" | "ADM2" | "CEO" {
   const roleMap: Record<
     UserRole,
-    "USST" | "USPR" | "USPL" | "ASIN" | "ASEX" | "ADM1" | "ADM2" | "CEO"
+    "USST" | "USPR" | "USPL" | "USSS" | "ASIN" | "ASEX" | "ADM1" | "ADM2" | "CEO"
   > = {
     USST: "USST",
     USPR: "USPR",
     USPL: "USPL",
+    USSS: "USSS",
     ASIN: "ASIN",
     ASEX: "ASEX",
     ADM1: "ADM1",

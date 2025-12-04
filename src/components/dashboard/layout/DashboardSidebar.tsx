@@ -88,6 +88,7 @@ const getRoleName = (role: UserRole): string => {
     USST: "Cliente",
     USPR: "Cliente Premium",
     USPL: "Cliente Platinum",
+    USSS: "Cliente Servicios",
     ASIN: "Asesor Interno",
     ASEX: "Asesor Externo",
     ADM1: "Administrador",

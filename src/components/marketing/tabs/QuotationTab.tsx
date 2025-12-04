@@ -26,6 +26,8 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
   const [showEmailPhoneForm, setShowEmailPhoneForm] = useState(false);
   const [showQuickRegistrationModal, setShowQuickRegistrationModal] = useState(false);
   const [temporaryQuotationCreated, setTemporaryQuotationCreated] = useState(false);
+  const [temporaryQuotationFirstName, setTemporaryQuotationFirstName] = useState<string>("");
+  const [temporaryQuotationLastName, setTemporaryQuotationLastName] = useState<string>("");
   const [temporaryQuotationEmail, setTemporaryQuotationEmail] = useState<string>("");
   const [temporaryQuotationPhone, setTemporaryQuotationPhone] = useState<string>("");
 
@@ -76,24 +78,21 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
         productsArray = [...productsArray, ...servicesArray];
       }
 
-      // Si no hay productos ni servicios, crear un producto dummy con la membresía
-      if (productsArray.length === 0) {
-        productsArray = [
-          {
-            productId: selectedMembership.id,
-            quantity: 1,
-            unitPrice: selectedMembership.price || 0,
-          },
-        ];
-      }
+      // Si no hay productos ni servicios, el array queda vacío
+      // La cotización puede existir solo con membresía, sin items de productos
     }
 
     // Solicitar email y teléfono para la cotización temporal
     setShowEmailPhoneForm(true);
   };
 
-  // Función que se ejecuta después de que el usuario proporciona email y teléfono
-  const handleContinueAfterEmailPhone = async (email: string, phone: string) => {
+  // Función que se ejecuta después de que el usuario proporciona sus datos
+  const handleContinueAfterEmailPhone = async (
+    firstName: string,
+    lastName: string,
+    email: string,
+    phone: string
+  ) => {
     // Validar nuevamente antes de enviar (por si acaso el estado cambió)
     if (selectedMembership && !selectedContractPlan?.id) {
       toast.error("Datos incompletos", {
@@ -104,46 +103,32 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
       return;
     }
 
+    setTemporaryQuotationFirstName(firstName);
+    setTemporaryQuotationLastName(lastName);
     setTemporaryQuotationEmail(email);
     setTemporaryQuotationPhone(phone);
     setShowEmailPhoneForm(false);
 
-    // Preparar productos/servicios (mismo código que arriba)
+    // Preparar productos (solo productos, no servicios)
     let productsArray: { productId: string; quantity: number; unitPrice: number }[] = [];
 
-    if (!selectedMembership) {
-      productsArray = selectedServices.map((service) => ({
-        productId: service.id,
+    if (selectedMembership && selectedProducts.length > 0) {
+      productsArray = selectedProducts.map((product) => ({
+        productId: product.id,
+        quantity: 1,
+        unitPrice: product.basePrice || 0,
+      }));
+    }
+
+    // Preparar servicios en un array separado
+    let servicesArray: { serviceId: string; quantity: number; unitPrice: number }[] = [];
+
+    if (selectedServices.length > 0) {
+      servicesArray = selectedServices.map((service) => ({
+        serviceId: service.id,
         quantity: service.quantity || 1,
         unitPrice: service.price,
       }));
-    } else {
-      if (selectedProducts.length > 0) {
-        productsArray = selectedProducts.map((product) => ({
-          productId: product.id,
-          quantity: 1,
-          unitPrice: product.basePrice || 0,
-        }));
-      }
-
-      if (selectedServices.length > 0) {
-        const servicesArray = selectedServices.map((service) => ({
-          productId: service.id,
-          quantity: service.quantity || 1,
-          unitPrice: service.price,
-        }));
-        productsArray = [...productsArray, ...servicesArray];
-      }
-
-      if (productsArray.length === 0) {
-        productsArray = [
-          {
-            productId: selectedMembership.id,
-            quantity: 1,
-            unitPrice: selectedMembership.price || 0,
-          },
-        ];
-      }
     }
 
     // Preparar datos de la cotización temporal
@@ -154,9 +139,10 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
         ? selectedContractPlan?.id || undefined // Si hay membresía, enviar undefined en lugar de null
         : null, // Si no hay membresía, null está bien
       products: productsArray,
+      services: servicesArray,
       clientEmail: email,
       clientPhone: phone,
-      clientName: email.split("@")[0], // Usar parte del email como nombre temporal
+      clientName: `${firstName} ${lastName}`.trim() || email.split("@")[0], // Usar nombre completo o parte del email
     };
 
     try {
@@ -974,6 +960,8 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
           isOpen={showQuickRegistrationModal}
           onClose={() => setShowQuickRegistrationModal(false)}
           onSuccess={handleRegistrationSuccess}
+          firstName={temporaryQuotationFirstName}
+          lastName={temporaryQuotationLastName}
           email={temporaryQuotationEmail}
           phone={temporaryQuotationPhone}
         />

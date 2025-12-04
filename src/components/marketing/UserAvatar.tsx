@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { User, CreditCard, LogOut, Settings, ChevronDown } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
@@ -17,6 +17,45 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
   const { user, isAuthenticated, logout } = useAuthStore();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const router = useRouter();
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Función para obtener solo el primer nombre y primer apellido
+  const getShortName = (fullName: string): string => {
+    const parts = fullName.trim().split(/\s+/);
+    if (parts.length <= 2) return fullName;
+    // Primer nombre + primer apellido (asumiendo formato: "nombre1 nombre2 apellido1 apellido2")
+    // Tomamos el primer y el tercero si hay 4 partes, o primero y segundo si hay 3
+    if (parts.length === 4) {
+      return `${parts[0]} ${parts[2]}`; // Primer nombre + primer apellido
+    }
+    return `${parts[0]} ${parts[1]}`; // Primer nombre + siguiente palabra
+  };
+
+  // Cerrar dropdown con ESC
+  const handleKeyDown = useCallback((event: KeyboardEvent) => {
+    if (event.key === "Escape" && isDropdownOpen) {
+      setIsDropdownOpen(false);
+    }
+  }, [isDropdownOpen]);
+
+  // Cerrar dropdown al hacer clic fuera
+  const handleClickOutside = useCallback((event: MouseEvent) => {
+    if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      setIsDropdownOpen(false);
+    }
+  }, []);
+
+  // Event listeners para ESC y clic fuera
+  useEffect(() => {
+    if (isDropdownOpen) {
+      document.addEventListener("keydown", handleKeyDown);
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isDropdownOpen, handleKeyDown, handleClickOutside]);
 
   const handleLogout = async () => {
     await logout();
@@ -63,21 +102,24 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
 
   const initials = getInitials(user.name || user.email);
 
+  // Nombre corto para mostrar (primer nombre + primer apellido)
+  const displayName = user.name ? getShortName(user.name) : user.email;
+
   return (
-    <div className={`relative ${className}`} style={{ zIndex: 9999 }}>
+    <div ref={dropdownRef} className={`relative ${className}`} style={{ zIndex: 9999 }}>
       {/* Avatar Button */}
       <motion.button
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
         onClick={(e) => {
           e.stopPropagation();
           setIsDropdownOpen(!isDropdownOpen);
         }}
-        className="flex items-center space-x-3 px-4 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-amaxoft-blue/50 hover:shadow-lg transition-all duration-300 group shadow-sm"
+        className="flex items-center space-x-2 px-3 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-amaxoft-blue/50 hover:shadow-lg transition-all duration-300 group shadow-sm max-w-[280px]"
       >
         {/* Avatar Circle - Minimalista y atractivo */}
         <div
-          className="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg ring-2 ring-white/30 group-hover:ring-amaxoft-blue/20 transition-all duration-300"
+          className="w-9 h-9 min-w-[36px] rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg ring-2 ring-white/30 group-hover:ring-amaxoft-blue/20 transition-all duration-300"
           style={{
             background: "linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)",
           }}
@@ -86,16 +128,16 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
         </div>
 
         {/* User Name */}
-        <div className="flex flex-col items-start">
-          <span className="text-sm font-semibold text-slate-800 group-hover:text-amaxoft-blue transition-colors duration-300">
-            {user.name || user.email}
+        <div className="flex flex-col items-start min-w-0 flex-1">
+          <span className="text-sm font-semibold text-slate-800 group-hover:text-amaxoft-blue transition-colors duration-300 truncate w-full text-left">
+            {displayName}
           </span>
-          <span className="text-xs text-slate-500">{user.customId || user.role}</span>
+          <span className="text-xs text-slate-500 truncate w-full text-left">{user.customId || user.role}</span>
         </div>
 
         {/* Dropdown Arrow */}
         <ChevronDown
-          className={`w-4 h-4 text-slate-400 group-hover:text-amaxoft-blue transition-all duration-200 ${
+          className={`w-4 h-4 min-w-[16px] text-slate-400 group-hover:text-amaxoft-blue transition-all duration-200 ${
             isDropdownOpen ? "rotate-180" : ""
           }`}
         />
@@ -138,10 +180,10 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-gray-900 truncate">
-                      {user.name || "Usuario"}
+                      {displayName}
                     </p>
                     <p className="text-xs text-gray-500 truncate">{user.email}</p>
-                    <p className="text-xs text-amaxoft-blue font-medium">{user.id}</p>
+                    <p className="text-xs text-amaxoft-blue font-medium">{user.customId || user.role}</p>
                   </div>
                 </div>
               </div>

@@ -69,11 +69,16 @@ export const useAuthStore = create<AuthState>()(
           });
 
           return { success: true };
-        } catch (error) {
+        } catch (error: any) {
           set({ isLoading: false });
+          // Manejar tanto objetos de error del httpService como instancias de Error
+          const errorMessage =
+            error?.error || // Error del httpService (objeto con .error)
+            (error instanceof Error ? error.message : null) || // Instancia de Error
+            "Error desconocido";
           return {
             success: false,
-            error: error instanceof Error ? error.message : "Error desconocido",
+            error: errorMessage,
           };
         }
       },

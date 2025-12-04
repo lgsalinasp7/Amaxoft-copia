@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
+import { UserRole } from "@prisma/client";
 
 /**
  * Validez de cotizaciones temporales en días (configurable)
@@ -51,7 +52,31 @@ export async function findTemporaryQuotationsByContact(email?: string, phone?: s
 }
 
 /**
- * Vincula cotizaciones temporales a un usuario
+ * Determina el rol de usuario basándose en el nombre de la membresía
+ * @param membershipName - Nombre de la membresía (BÁSICA, PRO, PLUS, null)
+ * @returns Rol de usuario correspondiente
+ */
+export function getRoleFromMembership(membershipName: string | null | undefined): UserRole {
+  if (!membershipName) {
+    return UserRole.USSS; // Sin membresía = Usuario de Servicios
+  }
+
+  const name = membershipName.toUpperCase();
+
+  if (name.includes("PLUS")) {
+    return UserRole.USPL; // Usuario Plus
+  }
+
+  if (name.includes("PRO")) {
+    return UserRole.USPR; // Usuario Pro
+  }
+
+  // BÁSICA o cualquier otra membresía
+  return UserRole.USST; // Usuario Estándar
+}
+
+/**
+ * Vincula cotizaciones temporales a un usuario y actualiza su rol basándose en la membresía
  * @param userId - ID del usuario
  * @param email - Email del usuario
  * @param phone - Teléfono del usuario
@@ -83,11 +108,61 @@ export async function linkTemporaryQuotationsToUser(
       },
     });
 
+    // Determinar el rol basándose en la primera cotización con membresía
+    const quotationWithMembership = temporaryQuotations.find((q) => q.membership);
+    const newRole = getRoleFromMembership(quotationWithMembership?.membership?.name);
+
+    // Actualizar el rol del usuario si es diferente al actual
+    const currentUser = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { role: true, customId: true },
+    });
+
+    if (currentUser && currentUser.role !== newRole) {
+      // Generar nuevo customId con el prefijo correcto
+      const sequence = await prisma.userIdSequence.findUnique({
+        where: { rolePrefix: newRole },
+      });
+
+      const newNumber = sequence ? sequence.lastNumber + 1 : 1;
+      const newCustomId = `${newRole}-${newNumber.toString().padStart(6, "0")}`;
+
+      // Actualizar secuencia
+      await prisma.userIdSequence.upsert({
+        where: { rolePrefix: newRole },
+        update: { lastNumber: newNumber },
+        create: { rolePrefix: newRole, lastNumber: newNumber },
+      });
+
+      // Actualizar usuario con nuevo rol y customId
+      await prisma.user.update({
+        where: { id: userId },
+        data: {
+          role: newRole,
+          customId: newCustomId,
+        },
+      });
+
+      logger.info(
+        {
+          userId,
+          oldRole: currentUser.role,
+          newRole,
+          oldCustomId: currentUser.customId,
+          newCustomId,
+          membershipName: quotationWithMembership?.membership?.name,
+        },
+        "User role updated based on quotation membership"
+      );
+    }
+
     logger.info(
       {
         userId,
         email,
         linkedCount: updateResult.count,
+        membershipName: quotationWithMembership?.membership?.name,
+        role: newRole,
       },
       "Temporary quotations linked to user"
     );

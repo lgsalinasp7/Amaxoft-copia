@@ -2,8 +2,9 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { Calendar, Check } from "lucide-react";
+import { Calendar, Check, Loader2 } from "lucide-react";
 import { useQuotationStore } from "@/stores/quotation-store";
+import { useContractPlans } from "@/hooks/useContractPlans";
 
 interface ContractTabProps {
   onContinue: () => void;
@@ -17,42 +18,36 @@ export const ContractTab: React.FC<ContractTabProps> = ({
   // Usar el store directamente
   const { selectedContractPlan, setSelectedContractPlan, selectedProducts } = useQuotationStore();
 
+  // Cargar planes de contrato desde la API
+  const { contractPlans, isLoading, error } = useContractPlans();
+
   // Si hay productos seleccionados, usar azul uniforme para los bordes
   const borderColor = selectedProducts.length > 0 ? "#166099" : selectedPlanColor;
-  const contractPlans = [
-    {
-      id: "plan-1",
-      name: "Plan 1",
-      duration: 3,
-      discount: 0,
-      description: "Ideal para pruebas o proyectos cortos",
-      isActive: true,
-    },
-    {
-      id: "plan-2",
-      name: "Plan 2",
-      duration: 6,
-      discount: 3,
-      description: "Ahorro moderado con proyección media",
-      isActive: true,
-    },
-    {
-      id: "plan-3",
-      name: "Plan 3",
-      duration: 12,
-      discount: 5,
-      description: "Mejor relación costo-beneficio",
-      isActive: true,
-    },
-    {
-      id: "plan-4",
-      name: "Plan 4",
-      duration: 24,
-      discount: 10,
-      description: "Máximo ahorro y estabilidad a largo plazo",
-      isActive: true,
-    },
-  ];
+
+  // Mostrar loading
+  if (isLoading) {
+    return (
+      <div className="h-full flex flex-col items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600 mb-4" />
+        <p className="text-slate-600">Cargando planes de contrato...</p>
+      </div>
+    );
+  }
+
+  // Mostrar error
+  if (error && contractPlans.length === 0) {
+    return (
+      <div className="h-full flex flex-col items-center justify-center">
+        <p className="text-red-500 mb-4">{error}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+        >
+          Reintentar
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="h-full flex flex-col">

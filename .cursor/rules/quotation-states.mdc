@@ -1,0 +1,189 @@
+# Estados de Cotización - Flujo del Sistema
+
+## Estados Principales del Flujo de Cotización
+
+El sistema maneja **6 estados principales** para las cotizaciones:
+
+### 1. OPEN (ABIERTA)
+- **Descripción:** Estado inicial cuando el usuario realiza una cotización
+- **Flujos que aplican:**
+  - Usuario que pasa por: Membresía → Plan → Producto/Servicio
+  - Usuario que compra solo Servicios (sin membresía)
+- **Transiciones posibles:** → PENDING_AUTHORIZATION, → DISMISSED
+
+### 2. PENDING_AUTHORIZATION (POR AUTORIZAR)
+- **Descripción:** Cuando el asesor, admin o CEO contacta al usuario/cliente y comienza el proceso de negociación
+- **Acciones del asesor:**
+  - Contactar al cliente
+  - Revisar la cotización
+  - Negociar términos si es necesario
+- **Transiciones posibles:** → AUTHORIZED, → DISMISSED
+
+### 3. AUTHORIZED (AUTORIZADA)
+- **Descripción:** El cliente recibe un PIN de autorización para realizar la compra
+- **Requisitos previos:**
+  - El cliente debe ingresar **todos los datos requeridos por la ley** para hacer la compra (DIAN)
+- **Acciones:**
+  - Se genera y envía PIN al cliente
+  - Cliente valida PIN para autorizar
+- **Transiciones posibles:** → PAID, → DISMISSED
+
+### 4. PAID (PAGADA)
+- **Descripción:** El cliente completó el proceso de pago en Mercadopago
+- **Verificaciones:**
+  - Webhook de Mercadopago confirma pago exitoso
+  - Se registra en cuentas por cobrar
+- **Transiciones posibles:** → CLOSED
+
+### 5. CLOSED (CERRADA)
+- **Descripción:** Proceso completado - El cliente recibe credenciales para acceder al Dashboard
+- **Acciones automáticas:**
+  - Generación de credenciales de acceso
+  - Envío de email con datos de acceso
+  - Activación de membresía/servicios
+- **Estado final:** No tiene transiciones (excepto reabrir si es necesario)
+
+### 6. DISMISSED (DESESTIMADA/ANULADA)
+- **Descripción:** Cotización que no llegó a negociación o fue cancelada
+- **Requisito obligatorio:** Debe ingresarse el **motivo de desestimación** (`dismissalReason`)
+- **Ejemplos de motivos:**
+  - Cliente no respondió
+  - Presupuesto insuficiente
+  - Eligió competencia
+  - Datos incorrectos
+  - Solicitud duplicada
+- **Campo en BD:** `dismissalReason` (String, requerido al cambiar a este estado)
+
+---
+
+## Diagrama de Flujo
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                                                                             │
+│  [Usuario crea cotización]                                                  │
+│           │                                                                 │
+│           ▼                                                                 │
+│       ┌───────┐                                                             │
+│       │ OPEN  │ ◄─── Cotización creada (membresía+plan o solo servicios)    │
+│       └───┬───┘                                                             │
+│           │                                                                 │
+│           ▼                                                                 │
+│  ┌─────────────────────────┐                                                │
+│  │ PENDING_AUTHORIZATION   │ ◄─── Asesor contacta al cliente                │
+│  └───────────┬─────────────┘                                                │
+│              │                                                              │
+│              ▼                                                              │
+│       ┌────────────┐                                                        │
+│       │ AUTHORIZED │ ◄─── Cliente recibe PIN + completa datos DIAN          │
+│       └─────┬──────┘                                                        │
+│             │                                                               │
+│             ▼                                                               │
+│        ┌────────┐                                                           │
+│        │  PAID  │ ◄─── Pago exitoso en Mercadopago                          │
+│        └────┬───┘                                                           │
+│             │                                                               │
+│             ▼                                                               │
+│       ┌──────────┐                                                          │
+│       │  CLOSED  │ ◄─── Cliente recibe credenciales del Dashboard           │
+│       └──────────┘                                                          │
+│                                                                             │
+│   ┌─────────────┐                                                           │
+│   │  DISMISSED  │ ◄─── Puede ocurrir desde OPEN, PENDING o AUTHORIZED       │
+│   │  + motivo   │      (Requiere motivo obligatorio)                        │
+│   └─────────────┘                                                           │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Implementación Técnica
+
+### Enum en Prisma Schema
+```prisma
+enum QuotationStatus {
+  // === ESTADOS PRINCIPALES DEL FLUJO ===
+  OPEN                    // Abierta - cotización creada
+  PENDING_AUTHORIZATION   // Por autorizar - asesor en negociación
+  AUTHORIZED              // Autorizada - cliente validó PIN
+  PAID                    // Pagada - pago confirmado
+  CLOSED                  // Cerrada - credenciales entregadas
+  DISMISSED               // Desestimada - requiere motivo
+  
+  // === ESTADOS DE GESTIÓN INTERNA ===
+  ASSIGNED                // Asignada a un asesor
+  EXPIRED                 // Timer venció sin acción
+}
+```
+
+### Estados Adicionales de Gestión
+
+#### ASSIGNED (Asignada)
+- **Uso interno:** Cuando un asesor toma o es asignado a una cotización
+- **Relación:** Se usa principalmente en `AdvisorQuotation`
+- **Timer:** Inicia el contador de 24 horas
+
+#### EXPIRED (Expirada)
+- **Uso interno:** Cuando el timer de 24 horas vence sin acción
+- **Acción automática:** El sistema marca como expirada
+- **Puede reactivarse:** Un admin puede reabrir la cotización
+
+### Campos relacionados en modelo Quotation
+```prisma
+model Quotation {
+  status            QuotationStatus @default(OPEN)
+  dismissalReason   String?         // Obligatorio si status = DISMISSED
+  authorizedBy      String?         // Usuario que autorizó
+  authorizedAt      DateTime?       // Fecha de autorización
+  paidAt            DateTime?       // Fecha de pago
+  // ...
+}
+```
+
+### Validaciones Requeridas
+
+1. **Al cambiar a DISMISSED:**
+   - `dismissalReason` es **OBLIGATORIO**
+   - Registrar en `QuotationStatusHistory`
+
+2. **Al cambiar a AUTHORIZED:**
+   - Verificar datos DIAN completos
+   - PIN generado y enviado
+
+3. **Al cambiar a PAID:**
+   - Webhook de Mercadopago confirmado
+   - Crear registro en cuentas por cobrar
+
+4. **Al cambiar a CLOSED:**
+   - Generar credenciales
+   - Enviar email de bienvenida
+   - Activar membresía/servicios
+
+---
+
+## Historial de Cambios de Estado
+
+Cada cambio de estado debe registrarse en `QuotationStatusHistory`:
+
+```prisma
+model QuotationStatusHistory {
+  id          String          @id @default(cuid())
+  quotationId String
+  status      QuotationStatus
+  changedBy   String          // ID del usuario que cambió
+  reason      String?         // Motivo del cambio (obligatorio para DISMISSED)
+  changedAt   DateTime        @default(now())
+}
+```
+
+---
+
+## Reglas de Negocio
+
+1. **Solo asesores, admins o CEOs** pueden cambiar de OPEN a PENDING_AUTHORIZATION
+2. **El cliente** autoriza con PIN (PENDING_AUTHORIZATION → AUTHORIZED)
+3. **El sistema** cambia automáticamente a PAID cuando Mercadopago confirma
+4. **El sistema** cambia a CLOSED después de generar credenciales
+5. **Cualquier estado** (excepto CLOSED) puede pasar a DISMISSED con motivo
+6. **Reapertura:** Solo admins pueden reabrir cotizaciones DISMISSED

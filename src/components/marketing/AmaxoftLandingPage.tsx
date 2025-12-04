@@ -12,8 +12,7 @@ import ADNSection from "./ADNSection";
 import { MembershipSection } from "./MembershipSection";
 import DiamondDecoration from "./DiamondDecoration";
 import { Footer } from "./footer";
-import PaymentSection from "./PaymentSection";
-import MembershipManagement from "./MembershipManagement";
+import UnifiedMembershipSection from "./UnifiedMembershipSection";
 import { SERVICE_CATEGORIES } from "@/constants/services";
 import { MembershipModal } from "./MembershipModal";
 import { useQuotationStore } from "@/stores/quotation-store";
@@ -251,9 +250,6 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
           {/* Products Section */}
           <ProductsSection onLoginClick={handleLoginClick} />
 
-          {/* Payment Section - Solo para usuarios autenticados */}
-          <PaymentSection />
-
           {/* Premium Services Section */}
           <section
             id="servicios"
@@ -362,8 +358,8 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
             </div>
           </section>
 
-          {/* Gestión de Membresía - Solo para usuarios autenticados */}
-          <MembershipManagement onNavigate={handleNavigate} />
+          {/* Gestión de Membresía Unificada - Solo para usuarios autenticados */}
+          <UnifiedMembershipSection onNavigate={handleNavigate} />
         </main>
 
         <Footer />

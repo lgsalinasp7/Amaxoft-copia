@@ -17,6 +17,7 @@ import { linkTemporaryQuotationsToUser } from "@/lib/quotation-temporary";
 
 // Schema de validación para registro simplificado (rápido)
 const quickRegisterSchema = z.object({
+  name: z.string().min(1, "El nombre es requerido"),
   email: z.string().email("Email inválido"),
   phone: z.string().min(1, "El teléfono es requerido"),
   password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres").optional(),
@@ -249,11 +250,35 @@ export async function POST(request: NextRequest) {
     }
 
     // Verificar si el email ya existe
-    const emailExists = await userService.emailExists(data.email);
-    if (emailExists) {
+    const existingUser = await prisma.user.findUnique({
+      where: { email: data.email },
+    });
+
+    if (existingUser) {
       requestLogger.warn({ email: data.email }, "Email already registered");
+
+      // Si es registro rápido, vincular cotizaciones temporales al usuario existente
+      if (isQuickRegister) {
+        const linkedCount = await linkTemporaryQuotationsToUser(
+          existingUser.id,
+          data.email,
+          data.phone
+        );
+        if (linkedCount > 0) {
+          requestLogger.info(
+            { userId: existingUser.id, linkedCount },
+            "Temporary quotations linked to existing user"
+          );
+        }
+      }
+
       return NextResponse.json(
-        { success: false, error: "Este email ya está registrado" },
+        {
+          success: false,
+          error: "Este email ya está registrado. Por favor inicia sesión.",
+          errorCode: "EMAIL_EXISTS",
+          existingUser: true,
+        },
         { status: 409 }
       );
     }
@@ -279,7 +304,7 @@ export async function POST(request: NextRequest) {
     if (isQuickRegister) {
       // Registro rápido: solo datos mínimos
       userData.userType = UserType.NATURAL; // Por defecto, se puede cambiar después
-      userData.name = null; // Se completará después
+      userData.name = data.name; // Nombres y apellidos del usuario
       userData.address = "";
       userData.city = "";
       userData.department = "";
@@ -305,13 +330,14 @@ export async function POST(request: NextRequest) {
     }
 
     // Crear usuario
-    const newUser = await userService.createUser(userData);
+    let newUser = await userService.createUser(userData);
     requestLogger.info(
       { userId: newUser.id, customId: newUser.customId, isQuickRegister },
       "User created"
     );
 
     // Vincular cotizaciones temporales si es registro rápido
+    // Esto también actualiza el rol del usuario basándose en la membresía de la cotización
     if (isQuickRegister) {
       const linkedCount = await linkTemporaryQuotationsToUser(newUser.id, data.email, data.phone);
       if (linkedCount > 0) {
@@ -319,10 +345,26 @@ export async function POST(request: NextRequest) {
           { userId: newUser.id, linkedCount },
           "Temporary quotations linked to user"
         );
+
+        // Recargar usuario para obtener el rol actualizado (puede haber cambiado)
+        const updatedUser = await prisma.user.findUnique({
+          where: { id: newUser.id },
+        });
+        if (updatedUser) {
+          newUser = {
+            ...newUser,
+            role: updatedUser.role,
+            customId: updatedUser.customId,
+          };
+          requestLogger.info(
+            { userId: newUser.id, newRole: updatedUser.role, newCustomId: updatedUser.customId },
+            "User role updated based on quotation membership"
+          );
+        }
       }
     }
 
-    // Generar token JWT usando helper
+    // Generar token JWT usando helper (con rol actualizado si corresponde)
     const tokenPayload = createTokenPayload(newUser);
     const token = generateAuthToken(tokenPayload);
     requestLogger.debug({ userId: newUser.id }, "Token generated");

@@ -15,6 +15,11 @@ export interface CreateQuotationData {
     quantity: number;
     unitPrice: number;
   }[];
+  services?: {
+    serviceId: string;
+    quantity: number;
+    unitPrice: number;
+  }[];
   clientName: string;
   clientEmail: string;
   clientPhone: string;
@@ -176,7 +181,9 @@ export class QuotationService {
 
     if (!membership) {
       logger.error({ membershipId }, "Membership not found");
-      throw new Error("Membresía no encontrada");
+      throw new Error(
+        "Membresía no encontrada. Por favor recarga la página (F5) y vuelve a seleccionar la membresía."
+      );
     }
 
     if (membershipId && !contractPlan) {
@@ -331,6 +338,18 @@ export class QuotationService {
             totalPrice: product.unitPrice * product.quantity,
           })),
         },
+        // Crear items de servicios si hay
+        quotationServiceItems:
+          data.services && data.services.length > 0
+            ? {
+                create: data.services.map((service) => ({
+                  serviceId: service.serviceId,
+                  quantity: service.quantity,
+                  unitPrice: service.unitPrice,
+                  totalPrice: service.unitPrice * service.quantity,
+                })),
+              }
+            : undefined,
       },
       include: {
         user: {
@@ -347,6 +366,11 @@ export class QuotationService {
         quotationItems: {
           include: {
             product: true,
+          },
+        },
+        quotationServiceItems: {
+          include: {
+            service: true,
           },
         },
       },

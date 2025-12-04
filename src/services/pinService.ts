@@ -42,7 +42,7 @@ export class PinService {
         throw new Error("Cotización no encontrada");
       }
 
-      if (!["ASSIGNED", "PENDING_APPROVAL"].includes(quotation.status)) {
+      if (!["ASSIGNED", "PENDING_AUTHORIZATION"].includes(quotation.status)) {
         throw new Error("La cotización no está en estado válido para generar PIN");
       }
 

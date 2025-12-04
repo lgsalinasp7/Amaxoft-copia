@@ -21,6 +21,15 @@ const createTemporaryQuotationSchema = z
         })
       )
       .min(0),
+    services: z
+      .array(
+        z.object({
+          serviceId: z.string().min(1),
+          quantity: z.number().min(1),
+          unitPrice: z.number().min(0),
+        })
+      )
+      .optional(),
     clientName: z.string().min(1).optional(),
     clientEmail: z.string().email(),
     clientPhone: z.string().min(1),
@@ -29,9 +38,11 @@ const createTemporaryQuotationSchema = z
   })
   .refine(
     (data) => {
-      // Si no hay membershipId, debe haber al menos un producto (servicio)
+      // Si no hay membershipId, debe haber al menos un producto o servicio
       if (!data.membershipId) {
-        return data.products.length >= 1;
+        const hasProducts = data.products.length >= 1;
+        const hasServices = (data.services?.length || 0) >= 1;
+        return hasProducts || hasServices;
       }
       // Si hay membershipId, contractPlanId es requerido y no puede ser null
       if (data.membershipId && (!data.contractPlanId || data.contractPlanId === null)) {
@@ -41,7 +52,7 @@ const createTemporaryQuotationSchema = z
     },
     {
       message:
-        "Si no hay membresía, se requieren servicios. Si hay membresía, se requiere plan de contrato.",
+        "Si no hay membresía, se requieren productos o servicios. Si hay membresía, se requiere plan de contrato.",
       path: ["contractPlanId"], // Especificar el campo que falla
     }
   );
@@ -80,6 +91,7 @@ export async function POST(request: NextRequest) {
         membershipId: data.membershipId,
         contractPlanId: data.contractPlanId,
         productsCount: data.products.length,
+        servicesCount: data.services?.length || 0,
       },
       "Temporary quotation data validated"
     );
@@ -106,6 +118,7 @@ export async function POST(request: NextRequest) {
       membershipId: data.membershipId || null,
       contractPlanId: data.contractPlanId || null,
       products: data.products,
+      services: data.services || [],
       clientName: data.clientName || data.clientEmail.split("@")[0], // Usar parte del email si no hay nombre
       clientEmail: data.clientEmail,
       clientPhone: data.clientPhone,

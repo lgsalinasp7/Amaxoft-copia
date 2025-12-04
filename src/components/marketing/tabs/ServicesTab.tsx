@@ -15,7 +15,8 @@ import {
 import Image from "next/image";
 import { ServiceItem, ServiceCategory } from "@/types/membership";
 import { useQuotationStore } from "@/stores/quotation-store";
-import { SERVICE_CATEGORIES, formatServicePrice } from "@/constants/services";
+import { formatServicePrice } from "@/constants/services";
+import { useServices } from "@/hooks/useServices";
 
 interface ServicesTabProps {
   onContinue: () => void;
@@ -37,15 +38,17 @@ const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
 }) => {
   const isSelected = selectedCount > 0;
 
-  // Mapeo de imágenes de la landing page para las categorías
-  const landingPageImages: { [key: string]: string } = {
-    soporte: "/optimized/soportes1_md.webp",
-    profesionales: "/optimized/profesionales1_md.webp",
-    capacitacion: "/optimized/entrenamiento1_md.webp",
+  // Mapeo de imágenes fallback basado en el nombre de la categoría
+  const getFallbackImage = (categoryName: string): string => {
+    const nameLower = categoryName.toLowerCase();
+    if (nameLower.includes("soporte")) return "/optimized/soportes1_md.webp";
+    if (nameLower.includes("profesional")) return "/optimized/profesionales1_md.webp";
+    if (nameLower.includes("capacita")) return "/optimized/entrenamiento1_md.webp";
+    return "/optimized/soportes1_md.webp"; // Default
   };
 
-  // Usar la imagen de la landing page si existe, sino usar la imagen por defecto
-  const displayImage = landingPageImages[category.id] || category.image;
+  // Usar la imagen de la BD, o el fallback si no existe
+  const displayImage = category.image || getFallbackImage(category.name);
 
   return (
     <motion.div
@@ -512,6 +515,9 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
   } = useQuotationStore();
   const [openModal, setOpenModal] = useState<string | null>(null);
 
+  // Cargar servicios desde la API
+  const { serviceCategories, isLoading: loadingServices, error: servicesError } = useServices();
+
   // Icon mapping
   const iconMap: { [key: string]: any } = {
     Headphones,
@@ -535,7 +541,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
 
   const handleAddServices = (services: ServiceItem[]) => {
     // Remover servicios de esta categoría de la selección actual
-    const category = SERVICE_CATEGORIES.find((c) => c.id === openModal);
+    const category = serviceCategories.find((c) => c.id === openModal);
     if (category) {
       // Filtrar servicios que NO pertenecen a esta categoría
       const updatedServices = selectedServices.filter(
@@ -550,7 +556,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
   };
 
   const getSelectedCountForCategory = (categoryId: string): number => {
-    const category = SERVICE_CATEGORIES.find((c) => c.id === categoryId);
+    const category = serviceCategories.find((c) => c.id === categoryId);
     if (!category) return 0;
     return selectedServices.filter((s) => category.items.some((item) => item.id === s.id)).length;
   };
@@ -617,9 +623,25 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
               </motion.div>
             )}
 
+            {/* Loading state */}
+            {loadingServices && (
+              <div className="flex justify-center items-center py-12">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                <span className="ml-3 text-slate-600">Cargando servicios...</span>
+              </div>
+            )}
+
+            {/* Error state */}
+            {servicesError && (
+              <div className="text-center py-12 text-red-600">
+                <p>Error al cargar servicios: {servicesError}</p>
+              </div>
+            )}
+
             {/* Grid de categorías de servicios */}
+            {!loadingServices && !servicesError && (
             <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto items-stretch">
-              {SERVICE_CATEGORIES.map((category, index) => {
+              {serviceCategories.map((category, index) => {
                 const selectedCount = getSelectedCountForCategory(category.id);
 
                 return (
@@ -633,6 +655,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                 );
               })}
             </div>
+            )}
 
             {/* Info sobre servicios seleccionados */}
             {selectedServices.length > 0 && (
@@ -690,9 +713,9 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
       </div>
 
       {/* Modal para seleccionar servicios dentro de una categoría */}
-      {openModal && (
+      {openModal && serviceCategories.find((c) => c.id === openModal) && (
         <ServiceModal
-          category={SERVICE_CATEGORIES.find((c) => c.id === openModal)!}
+          category={serviceCategories.find((c) => c.id === openModal)!}
           isOpen={true}
           onClose={() => setOpenModal(null)}
           onAddServices={handleAddServices}

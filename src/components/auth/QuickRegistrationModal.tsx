@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Mail, Phone, Lock, Eye, EyeOff } from "lucide-react";
+import { X, Mail, Phone, Lock, Eye, EyeOff, User } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouter } from "next/navigation";
@@ -11,6 +11,8 @@ interface QuickRegistrationModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess?: () => void;
+  firstName?: string;
+  lastName?: string;
   email?: string;
   phone?: string;
 }
@@ -19,12 +21,16 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
   isOpen,
   onClose,
   onSuccess,
+  firstName: initialFirstName = "",
+  lastName: initialLastName = "",
   email: initialEmail = "",
   phone: initialPhone = "",
 }) => {
   const router = useRouter();
   const { register, isLoading } = useAuthStore();
   const [formData, setFormData] = useState({
+    firstName: initialFirstName,
+    lastName: initialLastName,
     email: initialEmail,
     phone: initialPhone,
     password: "",
@@ -65,6 +71,13 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
     }
 
     // Validaciones básicas
+    if (!formData.firstName || !formData.lastName) {
+      toast.error("Campos incompletos", {
+        description: "Por favor completa nombres y apellidos",
+      });
+      return;
+    }
+
     if (!formData.email || !formData.phone) {
       toast.error("Campos incompletos", {
         description: "Por favor completa email y teléfono",
@@ -104,8 +117,9 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
     }
 
     try {
-      // Registro rápido con email, teléfono y contraseña
+      // Registro rápido con nombres, email, teléfono y contraseña
       const registrationData = {
+        name: `${formData.firstName.trim()} ${formData.lastName.trim()}`,
         email: formData.email,
         phone: formData.phone,
         password: formData.password,
@@ -115,7 +129,25 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
         acceptMarketing: formData.acceptMarketing,
       };
 
-      await register(registrationData);
+      const result = await register(registrationData);
+
+      if (!result.success) {
+        // Manejar caso de email ya registrado
+        if (result.error?.includes("ya está registrado")) {
+          toast.info("Usuario existente", {
+            description:
+              "Este email ya está registrado. La cotización se ha vinculado a tu cuenta. Por favor inicia sesión.",
+            duration: 5000,
+          });
+          onClose();
+          // Redirigir al login después de un breve delay
+          setTimeout(() => {
+            router.push("/login?email=" + encodeURIComponent(formData.email));
+          }, 1000);
+          return;
+        }
+        throw new Error(result.error || "Error en el registro");
+      }
 
       toast.success("Registro exitoso", {
         description: "Tu cuenta ha sido creada correctamente",
@@ -133,8 +165,8 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
       <div className="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="sticky top-0 bg-white border-b border-gray-200 p-6 flex items-center justify-between">
+        {/* Header - sticky con z-index para no superponerse con el contenido */}
+        <div className="sticky top-0 z-10 bg-white border-b border-gray-200 p-6 flex items-center justify-between rounded-t-xl">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">Registro Rápido</h2>
             <p className="text-sm text-gray-600 mt-1">
@@ -176,6 +208,46 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
             </div>
           </div>
           */}
+
+          {/* Nombres */}
+          <div>
+            <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-2">
+              Nombres <span className="text-red-500">*</span>
+            </label>
+            <div className="relative">
+              <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input
+                type="text"
+                id="firstName"
+                name="firstName"
+                value={formData.firstName}
+                onChange={handleInputChange}
+                required
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amaxoft-blue focus:border-transparent"
+                placeholder="Ingresa tus nombres"
+              />
+            </div>
+          </div>
+
+          {/* Apellidos */}
+          <div>
+            <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-2">
+              Apellidos <span className="text-red-500">*</span>
+            </label>
+            <div className="relative">
+              <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input
+                type="text"
+                id="lastName"
+                name="lastName"
+                value={formData.lastName}
+                onChange={handleInputChange}
+                required
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amaxoft-blue focus:border-transparent"
+                placeholder="Ingresa tus apellidos"
+              />
+            </div>
+          </div>
 
           {/* Email */}
           <div>

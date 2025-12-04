@@ -18,12 +18,27 @@ export interface AuthContext {
 // Función para verificar JWT real
 async function verifyJWTToken(request: NextRequest): Promise<any | null> {
   try {
+    let token: string | null = null;
+
+    // 1. Buscar en header Authorization
     const authHeader = request.headers.get("authorization");
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      token = authHeader.substring(7);
+    }
+
+    // 2. Si no hay token en header, buscar en cookies
+    if (!token) {
+      const cookieToken = request.cookies.get("accessToken")?.value;
+      if (cookieToken) {
+        token = cookieToken;
+      }
+    }
+
+    // Si no hay token, retornar null
+    if (!token) {
       return null;
     }
 
-    const token = authHeader.substring(7);
     const jwtSecret =
       process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET || "fallback-secret-key";
 

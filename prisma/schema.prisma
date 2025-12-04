@@ -710,6 +710,53 @@ model ContractPlan {
   @@map("contract_plans")
 }
 
+model ServiceCategory {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  description String?
+  image       String?
+  color       String?
+  icon        String?
+  isActive    Boolean   @default(true)
+  services    Service[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("service_categories")
+}
+
+model Service {
+  id                    String                 @id @default(cuid())
+  name                  String
+  description           String?
+  price                 Decimal                @db.Decimal(10, 2)
+  pricingType           ServicePricingType     @default(FIXED)
+  minQuantity           Int?
+  maxQuantity           Int?
+  categoryId            String
+  isActive              Boolean                @default(true)
+  category              ServiceCategory        @relation(fields: [categoryId], references: [id])
+  quotationServiceItems QuotationServiceItem[]
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+
+  @@map("services")
+}
+
+model QuotationServiceItem {
+  id          String    @id @default(cuid())
+  quotationId String
+  serviceId   String
+  quantity    Int       @default(1)
+  unitPrice   Decimal   @db.Decimal(10, 2)
+  totalPrice  Decimal   @db.Decimal(10, 2)
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  service     Service   @relation(fields: [serviceId], references: [id])
+  createdAt   DateTime  @default(now())
+
+  @@map("quotation_service_items")
+}
+
 model DiscountCode {
   id                String       @id @default(cuid())
   code              String       @unique
@@ -763,13 +810,14 @@ model Quotation {
   temporaryPhone     String?
   createdAt          DateTime                 @default(now())
   updatedAt          DateTime                 @updatedAt
-  advisorQuotations  AdvisorQuotation[]
-  contracts          Contract[]
-  projects           Project[]
-  quotationItems     QuotationItem[]
-  statusHistory      QuotationStatusHistory[]
-  pins               QuotationPin[]
-  contractPlan       ContractPlan?            @relation(fields: [contractPlanId], references: [id])
+  advisorQuotations     AdvisorQuotation[]
+  contracts             Contract[]
+  projects              Project[]
+  quotationItems        QuotationItem[]
+  quotationServiceItems QuotationServiceItem[]
+  statusHistory         QuotationStatusHistory[]
+  pins                  QuotationPin[]
+  contractPlan          ContractPlan?            @relation(fields: [contractPlanId], references: [id])
   discountCode       DiscountCode?            @relation(fields: [discountCodeId], references: [id])
   membership         Membership?              @relation(fields: [membershipId], references: [id])
   user               User?                    @relation(fields: [userId], references: [id])
@@ -798,6 +846,7 @@ enum UserRole {
   USST
   USPR
   USPL
+  USSS // Usuario de Servicios (compra servicios sin membresía)
   ASIN
   ASEX
   ADM1
@@ -811,6 +860,13 @@ enum UserRole {
 enum UserType {
   NATURAL
   JURIDICA
+}
+
+enum ServicePricingType {
+  FIXED
+  PER_HOUR
+  PER_MONTH
+  PER_MODULE
 }
 
 enum DocumentType {
@@ -917,23 +973,20 @@ enum PaymentProvider {
   OXXO
 }
 
+// Estados del flujo de cotización
+// Ver documentación completa en: .cursor/rules/quotation-states.mdc
 enum QuotationStatus {
-  OPEN
-  CLOSED
-  DISMISSED
-  PENDING_AUTHORIZATION
-  AUTHORIZED
-  PAID
-  DOCUMENTATION
-  VALIDATION
-  PROJECT_GENERATION
-  SENT
-  VIEWED
-  CONTACTED
-  ACCEPTED
-  REJECTED
-  ASSIGNED
-  EXPIRED
+  // === ESTADOS PRINCIPALES DEL FLUJO ===
+  OPEN                  // Abierta - cotización creada por usuario
+  PENDING_AUTHORIZATION // Por autorizar - asesor en proceso de negociación
+  AUTHORIZED            // Autorizada - cliente validó PIN + datos DIAN
+  PAID                  // Pagada - pago confirmado por Mercadopago
+  CLOSED                // Cerrada - credenciales entregadas al cliente
+  DISMISSED             // Desestimada - requiere dismissalReason obligatorio
+  
+  // === ESTADOS DE GESTIÓN INTERNA ===
+  ASSIGNED              // Asignada a un asesor (usado en AdvisorQuotation)
+  EXPIRED               // Expirada - timer venció sin acción
 }
 
 enum MembershipStatus {
