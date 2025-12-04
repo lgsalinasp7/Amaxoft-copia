@@ -4,7 +4,7 @@ import { handleApiError } from "@/lib/error-handler";
 import { logger } from "@/lib/logger";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { AdvisorQuotationStatus } from "@prisma/client";
+import { AdvisorQuotationStatus, QuotationStatus } from "@prisma/client";
 
 const assignQuotationSchema = z.object({
   quotationId: z.string().min(1, "ID de cotización requerido"),
@@ -252,7 +252,7 @@ export async function POST(request: NextRequest) {
     await prisma.quotation.update({
       where: { id: quotationId },
       data: {
-        status: AdvisorQuotationStatus.ASSIGNED,
+        status: QuotationStatus.ASSIGNED,
         updatedAt: new Date(),
       },
     });
@@ -261,7 +261,7 @@ export async function POST(request: NextRequest) {
     await prisma.quotationStatusHistory.create({
       data: {
         quotationId: quotationId,
-        status: AdvisorQuotationStatus.ASSIGNED,
+        status: QuotationStatus.ASSIGNED,
         changedBy: user.id,
         reason: `Asignada manualmente a ${advisor.user.name} (${advisor.user.customId}) por ${user.customId}${reason ? ` - ${reason}` : ""}`,
         changedAt: new Date(),

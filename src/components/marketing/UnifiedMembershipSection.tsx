@@ -567,7 +567,9 @@ export default function UnifiedMembershipSection({
                               className="flex items-center gap-2.5 p-2.5 rounded-lg bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 transition-all duration-200"
                             >
                               <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0" />
-                              <span className="text-sm text-slate-700 leading-relaxed">{feature}</span>
+                              <span className="text-sm text-slate-700 leading-relaxed">
+                                {feature}
+                              </span>
                             </li>
                           ))}
                         </ul>
@@ -580,10 +582,7 @@ export default function UnifiedMembershipSection({
               {/* Acciones Rápidas - Compactas y atractivas */}
               <div className="lg:col-span-2 flex flex-col gap-2.5">
                 {/* Actualizar Membresía - Destacada */}
-                <motion.div
-                  whileHover={{ scale: 1.01, y: -2 }}
-                  transition={{ duration: 0.2 }}
-                >
+                <motion.div whileHover={{ scale: 1.01, y: -2 }} transition={{ duration: 0.2 }}>
                   <Card className="shadow-md rounded-lg border-2 border-amber-200 bg-gradient-to-br from-amber-50 via-orange-50 to-amber-50 hover:shadow-lg hover:border-amber-400 transition-all duration-300 cursor-pointer relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-amber-400/15 to-transparent rounded-full blur-xl"></div>
                     <CardContent className="p-3.5 relative z-10">
@@ -617,10 +616,7 @@ export default function UnifiedMembershipSection({
                 </motion.div>
 
                 {/* Comprar Productos */}
-                <motion.div
-                  whileHover={{ scale: 1.01, y: -2 }}
-                  transition={{ duration: 0.2 }}
-                >
+                <motion.div whileHover={{ scale: 1.01, y: -2 }} transition={{ duration: 0.2 }}>
                   <Card className="shadow-md rounded-lg border-2 border-purple-200 bg-gradient-to-br from-purple-50 via-pink-50 to-purple-50 hover:shadow-lg hover:border-purple-400 transition-all duration-300 cursor-pointer relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-purple-400/15 to-transparent rounded-full blur-xl"></div>
                     <CardContent className="p-3.5 relative z-10">
@@ -649,10 +645,7 @@ export default function UnifiedMembershipSection({
                 </motion.div>
 
                 {/* Contratar Servicios */}
-                <motion.div
-                  whileHover={{ scale: 1.01, y: -2 }}
-                  transition={{ duration: 0.2 }}
-                >
+                <motion.div whileHover={{ scale: 1.01, y: -2 }} transition={{ duration: 0.2 }}>
                   <Card className="shadow-md rounded-lg border-2 border-blue-200 bg-gradient-to-br from-blue-50 via-cyan-50 to-blue-50 hover:shadow-lg hover:border-blue-400 transition-all duration-300 cursor-pointer relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-blue-400/15 to-transparent rounded-full blur-xl"></div>
                     <CardContent className="p-3.5 relative z-10">

@@ -1,0 +1,612 @@
+# Flujo Completo de Estados de Cotizaciones - Asignación a Asesores
+
+## 📋 Resumen Ejecutivo
+
+Este documento define el flujo completo de estados que ocurre cuando una cotización es asignada a un asesor (ya sea manualmente por un administrador o automáticamente por el mismo asesor). Incluye las acciones permitidas por cada rol, las transiciones de estado, y las capacidades del usuario/cliente en cada etapa.
+
+---
+
+## 🔄 Estados del Sistema
+
+### Estados de `QuotationStatus` (Estado Principal de la Cotización)
+
+```prisma
+enum QuotationStatus {
+  OPEN                    // Abierta - cotización creada por usuario
+  ASSIGNED                // Asignada a un asesor (estado interno)
+  PENDING_AUTHORIZATION   // Por autorizar - asesor en proceso de negociación
+  AUTHORIZED              // Autorizada - cliente validó PIN + datos DIAN
+  PAID                    // Pagada - pago confirmado por Mercadopago
+  CLOSED                  // Cerrada - credenciales entregadas al cliente
+  DISMISSED               // Desestimada - requiere dismissalReason obligatorio
+  EXPIRED                 // Expirada - timer venció sin acción
+}
+```
+
+### Estados de `AdvisorQuotationStatus` (Estado de la Asignación Asesor-Cotización)
+
+```prisma
+enum AdvisorQuotationStatus {
+  ASSIGNED                // Asignada - recién asignada al asesor
+  IN_NEGOTIATION         // En negociación - asesor contactando al cliente
+  PENDING_AUTHORIZATION  // Por autorizar - esperando autorización del cliente
+  AUTHORIZED             // Autorizada - cliente autorizó con PIN
+  PAID                   // Pagada - pago confirmado
+  CLOSED                 // Cerrada - proceso completado
+  DISMISSED              // Desestimada - requiere motivo
+  EXPIRED                // Expirada - timer de 24 horas venció
+}
+```
+
+---
+
+## 🎯 Flujo Completo de Estados
+
+### **FASE 1: CREACIÓN Y ASIGNACIÓN**
+
+#### **Estado: OPEN → ASSIGNED**
+
+**Cuándo ocurre:**
+
+- Usuario crea una cotización (estado inicial: `OPEN`)
+- Administrador asigna manualmente a un asesor
+- Asesor toma automáticamente una cotización disponible
+
+**Cambios de Estado:**
+
+- `Quotation.status`: `OPEN` → `ASSIGNED`
+- `AdvisorQuotation.status`: `ASSIGNED` (nuevo registro creado)
+- `AdvisorQuotation.timerExpiresAt`: Se establece a 24 horas desde ahora
+
+**Acciones Automáticas:**
+
+- Se crea registro en `AdvisorQuotation`
+- Se inicia timer de 24 horas
+- Se registra en `QuotationStatusHistory`
+
+**¿Qué puede hacer cada rol?**
+
+| Rol                              | Acciones Permitidas                                                                                                                          |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Administrador (ADM1, ADM2)**   | ✅ Ver cotización<br>✅ Reasignar a otro asesor<br>✅ Ver historial<br>✅ Cancelar asignación                                                |
+| **CEO (CEO1, CEO2, CEO3, CEOM)** | ✅ Ver cotización<br>✅ Reasignar a otro asesor<br>✅ Ver historial<br>✅ Cancelar asignación                                                |
+| **Asesor Asignado (ASIN, ASEX)** | ✅ Ver detalles completos<br>✅ Contactar al cliente<br>✅ Cambiar estado a IN_NEGOTIATION<br>✅ Agregar notas<br>✅ Desestimar (con motivo) |
+| **Usuario/Cliente**              | ✅ Ver su cotización<br>✅ Ver estado "Asignada a asesor"<br>❌ No puede modificar<br>❌ No puede cancelar                                   |
+
+**¿Qué pasa con la cotización?**
+
+- La cotización queda "bloqueada" para otros asesores
+- El timer de 24 horas comienza a contar
+- El asesor recibe notificación (si está implementado)
+- El cliente puede ver que su cotización fue asignada
+
+---
+
+### **FASE 2: NEGOCIACIÓN**
+
+#### **Estado: ASSIGNED → IN_NEGOTIATION**
+
+**Cuándo ocurre:**
+
+- Asesor contacta al cliente y comienza negociación
+- Asesor actualiza manualmente el estado
+
+**Cambios de Estado:**
+
+- `AdvisorQuotation.status`: `ASSIGNED` → `IN_NEGOTIATION`
+- `Quotation.status`: Se mantiene en `ASSIGNED` (no cambia aún)
+
+**Acciones del Asesor:**
+
+- Contactar al cliente (teléfono, email, WhatsApp)
+- Revisar detalles de la cotización
+- Negociar términos si es necesario
+- Agregar notas sobre la negociación
+- Actualizar información del cliente si es necesario
+
+**¿Qué puede hacer cada rol?**
+
+| Rol                 | Acciones Permitidas                                                                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Asesor Asignado** | ✅ Contactar cliente<br>✅ Agregar notas<br>✅ Modificar detalles si necesario<br>✅ Cambiar a PENDING_AUTHORIZATION<br>✅ Desestimar con motivo |
+| **Administrador**   | ✅ Ver progreso<br>✅ Ver notas del asesor<br>✅ Intervenir si necesario<br>✅ Reasignar si el asesor no responde                                |
+| **CEO**             | ✅ Ver progreso<br>✅ Ver notas del asesor<br>✅ Intervenir si necesario<br>✅ Reasignar si el asesor no responde                                |
+| **Usuario/Cliente** | ✅ Recibir contacto del asesor<br>✅ Responder consultas<br>✅ Solicitar modificaciones<br>✅ Ver estado "En negociación"                        |
+
+**¿Qué pasa con la cotización?**
+
+- El timer de 24 horas continúa corriendo
+- Se registran las interacciones en notas
+- El cliente puede ser contactado
+- Se puede negociar precio, términos, productos adicionales
+
+**Transiciones Posibles:**
+
+- `IN_NEGOTIATION` → `PENDING_AUTHORIZATION` (cliente acepta)
+- `IN_NEGOTIATION` → `DISMISSED` (no hay acuerdo)
+
+---
+
+### **FASE 3: ESPERANDO AUTORIZACIÓN**
+
+#### **Estado: IN_NEGOTIATION → PENDING_AUTHORIZATION**
+
+**Cuándo ocurre:**
+
+- Cliente acepta la cotización
+- Asesor confirma que el cliente está listo para autorizar
+- Se requiere que el cliente complete datos DIAN
+
+**Cambios de Estado:**
+
+- `AdvisorQuotation.status`: `IN_NEGOTIATION` → `PENDING_AUTHORIZATION`
+- `Quotation.status`: `ASSIGNED` → `PENDING_AUTHORIZATION`
+
+**Acciones Automáticas:**
+
+- Se verifica que el cliente tenga datos DIAN completos
+- Se genera PIN de autorización
+- Se envía PIN al cliente por email
+
+**¿Qué puede hacer cada rol?**
+
+| Rol                 | Acciones Permitidas                                                                                                                                                               |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Asesor Asignado** | ✅ Ver estado de autorización<br>✅ Verificar datos DIAN<br>✅ Reenviar PIN si necesario<br>✅ Contactar cliente para recordar<br>✅ Cambiar a AUTHORIZED cuando cliente autoriza |
+| **Administrador**   | ✅ Ver estado<br>✅ Verificar datos DIAN<br>✅ Reenviar PIN<br>✅ Intervenir si hay problemas                                                                                     |
+| **CEO**             | ✅ Ver estado<br>✅ Verificar datos DIAN<br>✅ Reenviar PIN<br>✅ Intervenir si hay problemas                                                                                     |
+| **Usuario/Cliente** | ✅ Recibir PIN por email<br>✅ Ingresar PIN para autorizar<br>✅ Completar datos DIAN si faltan<br>✅ Ver estado "Por autorizar"<br>✅ Autorizar con PIN                          |
+
+**¿Qué pasa con la cotización?**
+
+- El timer de 24 horas puede extenderse o reiniciarse
+- El cliente debe ingresar PIN para autorizar
+- Se valida que todos los datos DIAN estén completos
+- Se prepara para el proceso de pago
+
+**Transiciones Posibles:**
+
+- `PENDING_AUTHORIZATION` → `AUTHORIZED` (cliente autoriza con PIN)
+- `PENDING_AUTHORIZATION` → `DISMISSED` (cliente no autoriza o asesor cancela)
+
+---
+
+### **FASE 4: AUTORIZADA**
+
+#### **Estado: PENDING_AUTHORIZATION → AUTHORIZED**
+
+**Cuándo ocurre:**
+
+- Cliente ingresa PIN correcto
+- Cliente completa datos DIAN si faltaban
+- Sistema valida y autoriza
+
+**Cambios de Estado:**
+
+- `AdvisorQuotation.status`: `PENDING_AUTHORIZATION` → `AUTHORIZED`
+- `Quotation.status`: `PENDING_AUTHORIZATION` → `AUTHORIZED`
+- `Quotation.authorizedBy`: Se registra ID del usuario
+- `Quotation.authorizedAt`: Se registra fecha/hora de autorización
+
+**Acciones Automáticas:**
+
+- Se valida PIN
+- Se verifica datos DIAN completos
+- Se registra autorización en historial
+- Se prepara para procesamiento de pago
+
+**¿Qué puede hacer cada rol?**
+
+| Rol                 | Acciones Permitidas                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **Asesor Asignado** | ✅ Ver que está autorizada<br>✅ Ver datos de autorización<br>✅ Guiar al cliente al pago<br>✅ Ver estado de pago |
+| **Administrador**   | ✅ Ver autorización<br>✅ Ver datos DIAN<br>✅ Verificar información<br>✅ Procesar pago manualmente si necesario  |
+| **CEO**             | ✅ Ver autorización<br>✅ Ver datos DIAN<br>✅ Verificar información<br>✅ Procesar pago manualmente si necesario  |
+| **Usuario/Cliente** | ✅ Ver estado "Autorizada"<br>✅ Proceder al pago<br>✅ Ver link de pago Mercadopago<br>✅ Completar pago          |
+
+**¿Qué pasa con la cotización?**
+
+- La cotización queda "bloqueada" para modificaciones
+- Se genera link de pago Mercadopago
+- El cliente puede proceder al pago
+- El timer puede detenerse o extenderse
+
+**Transiciones Posibles:**
+
+- `AUTHORIZED` → `PAID` (pago exitoso - automático)
+- `AUTHORIZED` → `DISMISSED` (pago fallido o cancelado - raro)
+
+---
+
+### **FASE 5: PAGADA**
+
+#### **Estado: AUTHORIZED → PAID**
+
+**Cuándo ocurre:**
+
+- Webhook de Mercadopago confirma pago exitoso
+- Administrador marca como pagada manualmente (si es necesario)
+
+**Cambios de Estado:**
+
+- `AdvisorQuotation.status`: `AUTHORIZED` → `PAID`
+- `Quotation.status`: `AUTHORIZED` → `PAID`
+- `Quotation.paidAt`: Se registra fecha/hora de pago
+
+**Acciones Automáticas:**
+
+- Se recibe confirmación de Mercadopago
+- Se crea registro en `AccountReceivable` (Cuentas por Cobrar)
+- Se registra pago en historial
+- Se prepara para entrega de credenciales
+
+**¿Qué puede hacer cada rol?**
+
+| Rol                 | Acciones Permitidas                                                                                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Asesor Asignado** | ✅ Ver confirmación de pago<br>✅ Ver detalles de pago<br>✅ Verificar estado<br>✅ Preparar entrega de credenciales                                           |
+| **Administrador**   | ✅ Ver pago confirmado<br>✅ Ver detalles de Mercadopago<br>✅ Verificar en cuentas por cobrar<br>✅ Procesar entrega de credenciales<br>✅ Marcar como CLOSED |
+| **CEO**             | ✅ Ver pago confirmado<br>✅ Ver detalles de Mercadopago<br>✅ Verificar en cuentas por cobrar<br>✅ Procesar entrega de credenciales<br>✅ Marcar como CLOSED |
+| **Usuario/Cliente** | ✅ Ver confirmación de pago<br>✅ Ver recibo de pago<br>✅ Esperar credenciales<br>✅ Contactar soporte si hay demora                                          |
+
+**¿Qué pasa con la cotización?**
+
+- El pago queda registrado
+- Se crea cuenta por cobrar
+- Se prepara activación de membresía/servicios
+- Se prepara generación de credenciales
+
+**Transiciones Posibles:**
+
+- `PAID` → `CLOSED` (credenciales entregadas - automático o manual)
+
+---
+
+### **FASE 6: CERRADA**
+
+#### **Estado: PAID → CLOSED**
+
+**Cuándo ocurre:**
+
+- Sistema genera credenciales automáticamente
+- Administrador marca como cerrada manualmente después de entregar credenciales
+
+**Cambios de Estado:**
+
+- `AdvisorQuotation.status`: `PAID` → `CLOSED`
+- `Quotation.status`: `PAID` → `CLOSED`
+
+**Acciones Automáticas:**
+
+- Se generan credenciales de acceso al Dashboard
+- Se activa membresía/servicios comprados
+- Se envía email con credenciales al cliente
+- Se actualiza `User.hasCompletedPurchase` a `true`
+- Se habilita acceso al Dashboard
+
+**¿Qué puede hacer cada rol?**
+
+| Rol                 | Acciones Permitidas                                                                                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Asesor Asignado** | ✅ Ver proceso completado<br>✅ Ver credenciales generadas<br>✅ Verificar activación<br>✅ Cerrar caso                                                        |
+| **Administrador**   | ✅ Ver proceso completado<br>✅ Ver credenciales<br>✅ Reenviar credenciales si necesario<br>✅ Verificar activación de membresía<br>✅ Ver historial completo |
+| **CEO**             | ✅ Ver proceso completado<br>✅ Ver credenciales<br>✅ Reenviar credenciales si necesario<br>✅ Verificar activación de membresía<br>✅ Ver historial completo |
+| **Usuario/Cliente** | ✅ Recibir credenciales por email<br>✅ Acceder al Dashboard<br>✅ Usar servicios/membresía<br>✅ Ver cotización cerrada<br>✅ Ver historial de compra         |
+
+**¿Qué pasa con la cotización?**
+
+- La cotización queda en estado final
+- El cliente tiene acceso completo
+- La membresía/servicios están activos
+- El proceso está completado
+
+**Transiciones Posibles:**
+
+- `CLOSED` es estado final (no hay más transiciones normales)
+- Solo administradores pueden reabrir en casos excepcionales
+
+---
+
+## 🚫 Estados de Desestimación y Expiración
+
+### **DISMISSED (Desestimada)**
+
+**Cuándo ocurre:**
+
+- Asesor determina que no hay interés del cliente
+- Cliente no responde después de múltiples intentos
+- Cliente elige competencia
+- Datos incorrectos o inválidos
+- Solicitud duplicada
+
+**Cambios de Estado:**
+
+- `AdvisorQuotation.status`: Cualquier estado → `DISMISSED`
+- `Quotation.status`: Cualquier estado (excepto CLOSED) → `DISMISSED`
+- `Quotation.dismissalReason`: **OBLIGATORIO** - motivo de desestimación
+
+**¿Qué puede hacer cada rol?**
+
+| Rol                 | Acciones Permitidas                                                                                                    |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Asesor Asignado** | ✅ Desestimar con motivo obligatorio<br>✅ Ver cotizaciones desestimadas<br>✅ Ver historial                           |
+| **Administrador**   | ✅ Desestimar con motivo<br>✅ Ver todas las desestimadas<br>✅ Reabrir cotización si necesario<br>✅ Ver estadísticas |
+| **CEO**             | ✅ Desestimar con motivo<br>✅ Ver todas las desestimadas<br>✅ Reabrir cotización si necesario<br>✅ Ver estadísticas |
+| **Usuario/Cliente** | ✅ Ver que fue desestimada<br>✅ Ver motivo (si se muestra)<br>✅ Crear nueva cotización si desea                      |
+
+**Motivos Comunes de Desestimación:**
+
+- "Cliente no respondió después de X intentos"
+- "Presupuesto insuficiente"
+- "Eligió competencia"
+- "Datos incorrectos o inválidos"
+- "Solicitud duplicada"
+- "Cliente canceló solicitud"
+- "Producto/servicio no disponible"
+
+---
+
+### **EXPIRED (Expirada)**
+
+**Cuándo ocurre:**
+
+- Timer de 24 horas vence sin acción del asesor
+- Sistema marca automáticamente como expirada
+
+**Cambios de Estado:**
+
+- `AdvisorQuotation.status`: `ASSIGNED` o `IN_NEGOTIATION` → `EXPIRED`
+- `Quotation.status`: `ASSIGNED` → `EXPIRED`
+
+**Acciones Automáticas:**
+
+- Sistema detecta que `timerExpiresAt` pasó
+- Se marca como expirada automáticamente
+- Se registra en historial
+
+**¿Qué puede hacer cada rol?**
+
+| Rol                 | Acciones Permitidas                                                                                       |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| **Asesor Asignado** | ✅ Ver que expiró<br>✅ Solicitar extensión a admin<br>❌ No puede reactivar solo                         |
+| **Administrador**   | ✅ Ver expiradas<br>✅ Reasignar a otro asesor<br>✅ Reabrir cotización<br>✅ Extender timer si necesario |
+| **CEO**             | ✅ Ver expiradas<br>✅ Reasignar a otro asesor<br>✅ Reabrir cotización<br>✅ Extender timer si necesario |
+| **Usuario/Cliente** | ✅ Ver que expiró<br>✅ Contactar soporte<br>✅ Crear nueva cotización                                    |
+
+**Reactivación:**
+
+- Solo administradores pueden reactivar cotizaciones expiradas
+- Se puede reasignar a otro asesor
+- Se puede extender el timer
+
+---
+
+## 📊 Matriz de Transiciones de Estado
+
+### Transiciones de `QuotationStatus`
+
+| Estado Actual           | Puede Cambiar A         | Quién Puede Cambiar   | Condiciones                    |
+| ----------------------- | ----------------------- | --------------------- | ------------------------------ |
+| `OPEN`                  | `ASSIGNED`              | Admin, CEO, Asesor    | Asignación manual o automática |
+| `ASSIGNED`              | `PENDING_AUTHORIZATION` | Asesor                | Cliente acepta negociación     |
+| `ASSIGNED`              | `EXPIRED`               | Sistema               | Timer vence sin acción         |
+| `ASSIGNED`              | `DISMISSED`             | Asesor, Admin, CEO    | Con motivo obligatorio         |
+| `PENDING_AUTHORIZATION` | `AUTHORIZED`            | Cliente (con PIN)     | PIN válido + datos DIAN        |
+| `PENDING_AUTHORIZATION` | `DISMISSED`             | Asesor, Admin, CEO    | Con motivo obligatorio         |
+| `AUTHORIZED`            | `PAID`                  | Sistema (Mercadopago) | Pago confirmado                |
+| `AUTHORIZED`            | `DISMISSED`             | Admin, CEO            | Raro - solo si pago falla      |
+| `PAID`                  | `CLOSED`                | Sistema, Admin        | Credenciales entregadas        |
+| `EXPIRED`               | `ASSIGNED`              | Admin, CEO            | Reasignación                   |
+| `DISMISSED`             | `OPEN`                  | Admin, CEO            | Reapertura excepcional         |
+
+### Transiciones de `AdvisorQuotationStatus`
+
+| Estado Actual           | Puede Cambiar A         | Quién Puede Cambiar | Condiciones             |
+| ----------------------- | ----------------------- | ------------------- | ----------------------- |
+| `ASSIGNED`              | `IN_NEGOTIATION`        | Asesor              | Contacta al cliente     |
+| `ASSIGNED`              | `EXPIRED`               | Sistema             | Timer vence             |
+| `ASSIGNED`              | `DISMISSED`             | Asesor, Admin, CEO  | Con motivo              |
+| `IN_NEGOTIATION`        | `PENDING_AUTHORIZATION` | Asesor              | Cliente acepta          |
+| `IN_NEGOTIATION`        | `DISMISSED`             | Asesor, Admin, CEO  | Sin acuerdo             |
+| `PENDING_AUTHORIZATION` | `AUTHORIZED`            | Cliente (con PIN)   | PIN válido              |
+| `PENDING_AUTHORIZATION` | `DISMISSED`             | Asesor, Admin, CEO  | Con motivo              |
+| `AUTHORIZED`            | `PAID`                  | Sistema             | Pago confirmado         |
+| `PAID`                  | `CLOSED`                | Sistema, Admin      | Credenciales entregadas |
+| `EXPIRED`               | `ASSIGNED`              | Admin, CEO          | Reasignación            |
+
+---
+
+## ⏱️ Timer de 24 Horas
+
+### ¿Cuándo se Inicia?
+
+- Cuando se crea `AdvisorQuotation` con estado `ASSIGNED`
+- Se establece `timerExpiresAt` = ahora + 24 horas
+
+### ¿Cuándo se Detiene/Extiende?
+
+- Se puede extender manualmente por administradores
+- Se puede reiniciar si se reasigna
+- Se detiene cuando cambia a estados finales (`CLOSED`, `PAID`, `DISMISSED`)
+
+### ¿Qué Pasa si Expira?
+
+- `AdvisorQuotation.status` → `EXPIRED`
+- `Quotation.status` → `EXPIRED`
+- Se registra en historial
+- Administradores pueden reactivar
+
+---
+
+## 🔐 Permisos por Rol
+
+### **Administradores (ADM1, ADM2)**
+
+- ✅ Ver todas las cotizaciones
+- ✅ Asignar manualmente a asesores
+- ✅ Reasignar cotizaciones
+- ✅ Ver historial completo
+- ✅ Desestimar con motivo
+- ✅ Reabrir cotizaciones desestimadas/expiradas
+- ✅ Extender timers
+- ✅ Marcar como pagadas manualmente
+- ✅ Cerrar cotizaciones
+
+### **CEO (CEO1, CEO2, CEO3, CEOM)**
+
+- ✅ Ver todas las cotizaciones
+- ✅ Asignar manualmente a asesores
+- ✅ Reasignar cotizaciones
+- ✅ Ver historial completo
+- ✅ Desestimar con motivo
+- ✅ Reabrir cotizaciones desestimadas/expiradas
+- ✅ Extender timers
+- ✅ Marcar como pagadas manualmente
+- ✅ Cerrar cotizaciones
+
+### **Asesores Internos (ASIN)**
+
+- ✅ Ver cotizaciones asignadas
+- ✅ Tomar cotizaciones disponibles
+- ✅ Contactar clientes
+- ✅ Cambiar estados: `ASSIGNED` → `IN_NEGOTIATION` → `PENDING_AUTHORIZATION`
+- ✅ Agregar notas
+- ✅ Desestimar con motivo
+- ✅ Ver historial de sus asignaciones
+- ❌ No puede reasignar
+- ❌ No puede reabrir expiradas
+
+### **Asesores Externos (ASEX)**
+
+- ✅ Ver cotizaciones asignadas
+- ✅ Tomar cotizaciones disponibles
+- ✅ Contactar clientes
+- ✅ Cambiar estados: `ASSIGNED` → `IN_NEGOTIATION` → `PENDING_AUTHORIZATION`
+- ✅ Agregar notas
+- ✅ Desestimar con motivo
+- ✅ Ver historial de sus asignaciones
+- ❌ No puede reasignar
+- ❌ No puede reabrir expiradas
+
+### **Usuarios/Clientes (USST, USPR, USPL, USSS)**
+
+- ✅ Ver sus propias cotizaciones
+- ✅ Ver estado actual
+- ✅ Autorizar con PIN
+- ✅ Completar pago
+- ✅ Ver historial de sus cotizaciones
+- ❌ No puede cambiar estados
+- ❌ No puede desestimar
+- ❌ No puede asignar asesores
+
+---
+
+## 📝 Notas Importantes
+
+1. **Sincronización de Estados:**
+   - `Quotation.status` y `AdvisorQuotation.status` pueden diferir temporalmente
+   - `AdvisorQuotation.status` refleja el progreso específico del asesor
+   - `Quotation.status` refleja el estado general del proceso
+
+2. **Timer de 24 Horas:**
+   - Solo aplica a estados `ASSIGNED` e `IN_NEGOTIATION`
+   - Se puede extender manualmente por administradores
+   - Si expira, la cotización queda disponible para reasignación
+
+3. **Motivo de Desestimación:**
+   - **OBLIGATORIO** cuando se cambia a `DISMISSED`
+   - Debe ser descriptivo y claro
+   - Se registra en `Quotation.dismissalReason`
+
+4. **Historial de Estados:**
+   - Todos los cambios se registran en `QuotationStatusHistory`
+   - Incluye quién cambió, cuándo, y el motivo
+   - Es auditado y no se puede modificar
+
+5. **Reapertura:**
+   - Solo administradores pueden reabrir cotizaciones `DISMISSED` o `EXPIRED`
+   - Se puede reasignar a otro asesor
+   - Se reinicia el proceso desde el estado apropiado
+
+---
+
+## 🎯 Flujo Visual Simplificado
+
+```
+[Usuario crea cotización]
+         │
+         ▼
+    ┌────────┐
+    │  OPEN  │
+    └───┬────┘
+        │
+        │ [Admin/CEO asigna] o [Asesor toma]
+        ▼
+   ┌───────────┐
+   │ ASSIGNED  │ ◄── Timer 24h inicia
+   └───┬───────┘
+       │
+       │ [Asesor contacta]
+       ▼
+┌──────────────────┐
+│ IN_NEGOTIATION   │
+└──────┬───────────┘
+       │
+       │ [Cliente acepta]
+       ▼
+┌──────────────────────────┐
+│ PENDING_AUTHORIZATION    │ ◄── Se genera PIN
+└──────┬───────────────────┘
+       │
+       │ [Cliente autoriza con PIN]
+       ▼
+┌─────────────┐
+│ AUTHORIZED  │
+└──────┬──────┘
+       │
+       │ [Pago Mercadopago]
+       ▼
+┌────────┐
+│  PAID  │
+└────┬───┘
+     │
+     │ [Credenciales entregadas]
+     ▼
+┌──────────┐
+│  CLOSED  │ ◄── Estado final
+└──────────┘
+
+[Desde cualquier estado (excepto CLOSED)]
+         │
+         ▼
+    ┌──────────┐
+    │ DISMISSED│ ◄── Con motivo obligatorio
+    └──────────┘
+
+[Si timer vence]
+         │
+         ▼
+    ┌──────────┐
+    │ EXPIRED  │ ◄── Puede reactivarse
+    └──────────┘
+```
+
+---
+
+## ✅ Checklist de Implementación
+
+Para cada cambio de estado, verificar:
+
+- [ ] Se actualiza `Quotation.status` correctamente
+- [ ] Se actualiza `AdvisorQuotation.status` correctamente
+- [ ] Se registra en `QuotationStatusHistory`
+- [ ] Se valida que el usuario tenga permisos
+- [ ] Se cumplen las condiciones requeridas (ej: motivo para DISMISSED)
+- [ ] Se ejecutan acciones automáticas necesarias
+- [ ] Se notifica a usuarios relevantes (si aplica)
+- [ ] Se actualiza timer si es necesario
+- [ ] Se registran campos relacionados (authorizedBy, paidAt, etc.)
+
+---
+
+Este documento define el flujo completo sin hacer cambios en el código. Es una guía de referencia para entender cómo funciona el sistema de estados de cotizaciones.
