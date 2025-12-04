@@ -81,9 +81,7 @@ export function PreviewCard({ type, data }: PreviewCardProps) {
           </div>
         </div>
         <CardContent className="p-6">
-          {description && (
-            <p className="text-sm text-gray-600 mb-4 line-clamp-2">{description}</p>
-          )}
+          {description && <p className="text-sm text-gray-600 mb-4 line-clamp-2">{description}</p>}
           {features.length > 0 && (
             <div className="space-y-2">
               <h4 className="text-sm font-semibold text-gray-800 mb-2">Características:</h4>
@@ -123,9 +121,7 @@ export function PreviewCard({ type, data }: PreviewCardProps) {
         )}
         <CardContent className="p-6">
           <h3 className="text-xl font-bold mb-2">{displayName}</h3>
-          {description && (
-            <p className="text-sm text-gray-600 mb-4 line-clamp-2">{description}</p>
-          )}
+          {description && <p className="text-sm text-gray-600 mb-4 line-clamp-2">{description}</p>}
           <div className="flex items-center justify-between mb-4">
             <span className="text-2xl font-bold" style={{ color }}>
               {displayPrice}
@@ -195,4 +191,3 @@ export function PreviewCard({ type, data }: PreviewCardProps) {
     </Card>
   );
 }
-

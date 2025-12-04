@@ -1,7 +1,19 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Eye, Search, Filter, Calendar, User, DollarSign, Clock, AlertCircle, Phone, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Eye,
+  Search,
+  Filter,
+  Calendar,
+  User,
+  DollarSign,
+  Clock,
+  AlertCircle,
+  Phone,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -208,9 +220,7 @@ export default function QuotationCRMView({
                     )}
                     <div className="flex items-center gap-2 text-sm text-gray-600">
                       <DollarSign className="w-4 h-4" />
-                      <span className="font-semibold">
-                        ${quotation.total.toLocaleString()}
-                      </span>
+                      <span className="font-semibold">${quotation.total.toLocaleString()}</span>
                     </div>
                     <div className="flex items-center gap-2 text-sm text-gray-600">
                       <Calendar className="w-4 h-4" />
@@ -324,9 +334,7 @@ export default function QuotationCRMView({
           clientName={
             filteredQuotations.find((q) => q.id === taskQuotationId)?.clientName || "Cliente"
           }
-          clientEmail={
-            filteredQuotations.find((q) => q.id === taskQuotationId)?.clientEmail || ""
-          }
+          clientEmail={filteredQuotations.find((q) => q.id === taskQuotationId)?.clientEmail || ""}
           clientPhone={undefined}
           isOpen={isCreateTaskModalOpen}
           onClose={() => {
@@ -341,4 +349,3 @@ export default function QuotationCRMView({
     </div>
   );
 }
-

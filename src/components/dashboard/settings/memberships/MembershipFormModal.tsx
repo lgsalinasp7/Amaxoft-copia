@@ -137,9 +137,7 @@ export function MembershipFormModal({
         isActive: formData.isActive,
       };
 
-      const url = membership
-        ? `/api/memberships/${membership.id}`
-        : "/api/memberships";
+      const url = membership ? `/api/memberships/${membership.id}` : "/api/memberships";
       const method = membership ? "PUT" : "POST";
 
       const response = await fetch(url, {
@@ -168,9 +166,7 @@ export function MembershipFormModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>
-            {membership ? "Editar Membresía" : "Nueva Membresía"}
-          </DialogTitle>
+          <DialogTitle>{membership ? "Editar Membresía" : "Nueva Membresía"}</DialogTitle>
           <DialogDescription>
             Completa la información de la membresía. Los cambios se reflejarán en la landing page.
           </DialogDescription>
@@ -241,18 +237,14 @@ export function MembershipFormModal({
                 <div className="flex items-center gap-2">
                   <Switch
                     checked={formData.popular}
-                    onCheckedChange={(checked) =>
-                      setFormData({ ...formData, popular: checked })
-                    }
+                    onCheckedChange={(checked) => setFormData({ ...formData, popular: checked })}
                   />
                   <Label>Marcar como &quot;Más Popular&quot;</Label>
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch
                     checked={formData.isActive}
-                    onCheckedChange={(checked) =>
-                      setFormData({ ...formData, isActive: checked })
-                    }
+                    onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
                   />
                   <Label>Activa</Label>
                 </div>
@@ -274,9 +266,7 @@ export function MembershipFormModal({
                     onChange={(e) => setFormData({ ...formData, bgGradient: e.target.value })}
                     placeholder="from-blue-500 to-blue-700"
                   />
-                  <p className="text-xs text-gray-500">
-                    Ejemplo: from-blue-500 to-blue-700
-                  </p>
+                  <p className="text-xs text-gray-500">Ejemplo: from-blue-500 to-blue-700</p>
                 </div>
                 <ImageUploader
                   label="Imagen de la Tarjeta"
@@ -306,9 +296,7 @@ export function MembershipFormModal({
                   <Label>Descripción Extendida</Label>
                   <Textarea
                     value={formData.modalDescription}
-                    onChange={(e) =>
-                      setFormData({ ...formData, modalDescription: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, modalDescription: e.target.value })}
                     placeholder="Descripción detallada de la membresía..."
                     rows={4}
                   />
@@ -383,4 +371,3 @@ export function MembershipFormModal({
     </Dialog>
   );
 }
-

@@ -128,16 +128,22 @@ export async function PATCH(
 
     // Actualizar interacción
     const updateData: any = {};
-    if (bodyValidation.data.contactType !== undefined) updateData.contactType = bodyValidation.data.contactType;
+    if (bodyValidation.data.contactType !== undefined)
+      updateData.contactType = bodyValidation.data.contactType;
     if (bodyValidation.data.type !== undefined) updateData.type = bodyValidation.data.type;
     if (bodyValidation.data.subject !== undefined) updateData.subject = bodyValidation.data.subject;
     if (bodyValidation.data.notes !== undefined) updateData.notes = bodyValidation.data.notes;
-    if (bodyValidation.data.duration !== undefined) updateData.duration = bodyValidation.data.duration;
+    if (bodyValidation.data.duration !== undefined)
+      updateData.duration = bodyValidation.data.duration;
     if (bodyValidation.data.scheduledAt !== undefined) {
-      updateData.scheduledAt = bodyValidation.data.scheduledAt ? new Date(bodyValidation.data.scheduledAt) : null;
+      updateData.scheduledAt = bodyValidation.data.scheduledAt
+        ? new Date(bodyValidation.data.scheduledAt)
+        : null;
     }
     if (bodyValidation.data.completedAt !== undefined) {
-      updateData.completedAt = bodyValidation.data.completedAt ? new Date(bodyValidation.data.completedAt) : null;
+      updateData.completedAt = bodyValidation.data.completedAt
+        ? new Date(bodyValidation.data.completedAt)
+        : null;
     }
     if (bodyValidation.data.outcome !== undefined) updateData.outcome = bodyValidation.data.outcome;
 
@@ -260,4 +266,3 @@ export async function DELETE(
     return handleApiError(error);
   }
 }
-

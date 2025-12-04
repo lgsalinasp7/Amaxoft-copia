@@ -22,10 +22,7 @@ const serviceUpdateSchema = z.object({
  * GET /api/services/{id}
  * Obtener un servicio por ID
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const resolvedParams = await params;
     const validation = serviceIdSchema.safeParse(resolvedParams);
@@ -75,10 +72,7 @@ export async function GET(
  * PUT /api/services/{id}
  * Actualizar un servicio
  */
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const resolvedParams = await params;
     const validation = serviceIdSchema.safeParse(resolvedParams);
@@ -204,4 +198,3 @@ export async function DELETE(
     return handleApiError(error);
   }
 }
-

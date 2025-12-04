@@ -1,7 +1,17 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { TrendingUp, Users, CheckCircle, Clock, DollarSign, Phone, Mail, MessageSquare, Calendar } from "lucide-react";
+import {
+  TrendingUp,
+  Users,
+  CheckCircle,
+  Clock,
+  DollarSign,
+  Phone,
+  Mail,
+  MessageSquare,
+  Calendar,
+} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import KPICard from "../shared/KPICard";
 
@@ -141,19 +151,27 @@ export default function AdvisorMetrics({ advisorId }: AdvisorMetricsProps) {
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="text-center p-4 bg-blue-50 rounded-lg">
-              <div className="text-2xl font-bold text-blue-700">{metrics.quotations.pipeline.assigned}</div>
+              <div className="text-2xl font-bold text-blue-700">
+                {metrics.quotations.pipeline.assigned}
+              </div>
               <div className="text-sm text-gray-600">Asignadas</div>
             </div>
             <div className="text-center p-4 bg-purple-50 rounded-lg">
-              <div className="text-2xl font-bold text-purple-700">{metrics.quotations.pipeline.inNegotiation}</div>
+              <div className="text-2xl font-bold text-purple-700">
+                {metrics.quotations.pipeline.inNegotiation}
+              </div>
               <div className="text-sm text-gray-600">En Negociación</div>
             </div>
             <div className="text-center p-4 bg-amber-50 rounded-lg">
-              <div className="text-2xl font-bold text-amber-700">{metrics.quotations.pipeline.pendingAuthorization}</div>
+              <div className="text-2xl font-bold text-amber-700">
+                {metrics.quotations.pipeline.pendingAuthorization}
+              </div>
               <div className="text-sm text-gray-600">Por Autorizar</div>
             </div>
             <div className="text-center p-4 bg-green-50 rounded-lg">
-              <div className="text-2xl font-bold text-green-700">{metrics.quotations.pipeline.paid}</div>
+              <div className="text-2xl font-bold text-green-700">
+                {metrics.quotations.pipeline.paid}
+              </div>
               <div className="text-sm text-gray-600">Pagadas</div>
             </div>
           </div>
@@ -169,22 +187,30 @@ export default function AdvisorMetrics({ advisorId }: AdvisorMetricsProps) {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="text-center p-4 bg-blue-50 rounded-lg">
               <Mail className="w-6 h-6 mx-auto mb-2 text-blue-600" />
-              <div className="text-xl font-bold text-blue-700">{metrics.interactions.byType.EMAIL || 0}</div>
+              <div className="text-xl font-bold text-blue-700">
+                {metrics.interactions.byType.EMAIL || 0}
+              </div>
               <div className="text-sm text-gray-600">Emails</div>
             </div>
             <div className="text-center p-4 bg-green-50 rounded-lg">
               <Phone className="w-6 h-6 mx-auto mb-2 text-green-600" />
-              <div className="text-xl font-bold text-green-700">{metrics.interactions.byType.PHONE || 0}</div>
+              <div className="text-xl font-bold text-green-700">
+                {metrics.interactions.byType.PHONE || 0}
+              </div>
               <div className="text-sm text-gray-600">Llamadas</div>
             </div>
             <div className="text-center p-4 bg-emerald-50 rounded-lg">
               <MessageSquare className="w-6 h-6 mx-auto mb-2 text-emerald-600" />
-              <div className="text-xl font-bold text-emerald-700">{metrics.interactions.byType.WHATSAPP || 0}</div>
+              <div className="text-xl font-bold text-emerald-700">
+                {metrics.interactions.byType.WHATSAPP || 0}
+              </div>
               <div className="text-sm text-gray-600">WhatsApp</div>
             </div>
             <div className="text-center p-4 bg-purple-50 rounded-lg">
               <Calendar className="w-6 h-6 mx-auto mb-2 text-purple-600" />
-              <div className="text-xl font-bold text-purple-700">{metrics.interactions.byType.MEETING || 0}</div>
+              <div className="text-xl font-bold text-purple-700">
+                {metrics.interactions.byType.MEETING || 0}
+              </div>
               <div className="text-sm text-gray-600">Reuniones</div>
             </div>
           </div>
@@ -193,4 +219,3 @@ export default function AdvisorMetrics({ advisorId }: AdvisorMetricsProps) {
     </div>
   );
 }
-

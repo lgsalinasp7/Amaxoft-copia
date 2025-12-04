@@ -47,4 +47,3 @@ export function ColorPicker({ label, value, onChange, required = false }: ColorP
     </div>
   );
 }
-

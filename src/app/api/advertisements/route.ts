@@ -26,10 +26,7 @@ export async function GET(request: NextRequest) {
 
     const advertisements = await prisma.advertisement.findMany({
       where: includeInactive ? {} : { isActive: true },
-      orderBy: [
-        { displayOrder: "asc" },
-        { createdAt: "asc" },
-      ],
+      orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
     });
 
     return NextResponse.json({
@@ -76,4 +73,3 @@ export async function POST(request: NextRequest) {
     return handleApiError(error);
   }
 }
-

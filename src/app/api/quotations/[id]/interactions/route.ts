@@ -16,8 +16,8 @@ const createInteractionSchema = z.object({
   subject: z.string().optional(),
   notes: z.string().min(1),
   duration: z.number().int().positive().optional(),
-  scheduledAt: z.string().datetime().optional(),
-  completedAt: z.string().datetime().optional(),
+  scheduledAt: z.string().optional(),
+  completedAt: z.string().optional(),
   outcome: z.string().optional(),
 });
 
@@ -30,10 +30,7 @@ const createInteractionSchema = z.object({
  *     security:
  *       - bearerAuth: []
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const authResult = await withAuth(request, {
       requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
@@ -101,9 +98,7 @@ export async function GET(
         );
       }
 
-      const hasAssignment = quotation.advisorQuotations.some(
-        (aq) => aq.advisorId === advisor.id
-      );
+      const hasAssignment = quotation.advisorQuotations.some((aq) => aq.advisorId === advisor.id);
 
       if (!hasAssignment) {
         return NextResponse.json(
@@ -154,10 +149,7 @@ export async function GET(
  *     security:
  *       - bearerAuth: []
  */
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const authResult = await withAuth(request, {
       requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
@@ -227,13 +219,14 @@ export async function POST(
         );
       }
 
-      const hasAssignment = quotation.advisorQuotations.some(
-        (aq) => aq.advisorId === advisor.id
-      );
+      const hasAssignment = quotation.advisorQuotations.some((aq) => aq.advisorId === advisor.id);
 
       if (!hasAssignment) {
         return NextResponse.json(
-          { success: false, error: "No tienes permisos para crear interacciones en esta cotización" },
+          {
+            success: false,
+            error: "No tienes permisos para crear interacciones en esta cotización",
+          },
           { status: 403 }
         );
       }
@@ -302,4 +295,3 @@ export async function POST(
     return handleApiError(error);
   }
 }
-

@@ -46,16 +46,16 @@ export default function AdvertisementsManager() {
     setIsLoading(true);
     try {
       const response = await fetch("/api/advertisements?includeInactive=true");
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      
+
       const contentType = response.headers.get("content-type");
       if (!contentType || !contentType.includes("application/json")) {
         throw new Error("Response is not JSON");
       }
-      
+
       const data = await response.json();
       if (data.success) {
         setAdvertisements(data.data || []);
@@ -226,7 +226,10 @@ export default function AdvertisementsManager() {
         </div>
       )}
 
-      <AlertDialog open={deleteConfirm.open} onOpenChange={(open) => setDeleteConfirm({ open, id: null })}>
+      <AlertDialog
+        open={deleteConfirm.open}
+        onOpenChange={(open) => setDeleteConfirm({ open, id: null })}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>¿Eliminar publicidad?</AlertDialogTitle>
@@ -248,4 +251,3 @@ export default function AdvertisementsManager() {
     </div>
   );
 }
-

@@ -52,9 +52,7 @@ function SettingsPageContent() {
           <Settings className="w-8 h-8 text-[#166099]" />
           Configuración
         </h1>
-        <p className="text-gray-600 mt-2">
-          Gestiona los contenidos principales de la plataforma
-        </p>
+        <p className="text-gray-600 mt-2">Gestiona los contenidos principales de la plataforma</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -68,16 +66,12 @@ function SettingsPageContent() {
             >
               <CardHeader>
                 <div className="flex items-center gap-4">
-                  <div
-                    className={`p-3 rounded-lg bg-gradient-to-br ${section.color} text-white`}
-                  >
+                  <div className={`p-3 rounded-lg bg-gradient-to-br ${section.color} text-white`}>
                     <Icon className="w-6 h-6" />
                   </div>
                   <div className="flex-1">
                     <CardTitle className="text-xl">{section.title}</CardTitle>
-                    <CardDescription className="mt-1">
-                      {section.description}
-                    </CardDescription>
+                    <CardDescription className="mt-1">{section.description}</CardDescription>
                   </div>
                 </div>
               </CardHeader>
@@ -107,4 +101,3 @@ export default function SettingsPage() {
     </ProtectedSettingsPage>
   );
 }
-

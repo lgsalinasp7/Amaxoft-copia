@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { X, Filter, Phone } from "lucide-react";
+import { X, Filter, Phone, Loader2, CheckCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,8 @@ import TaskList from "./TaskList";
 import InteractionList from "./InteractionList";
 import CreateTaskModal from "./CreateTaskModal";
 import CreateInteractionModal from "./CreateInteractionModal";
-import { ContactType, TaskPriority, TaskStatus } from "@prisma/client";
+import ChangeStatusModal from "./ChangeStatusModal";
+import { ContactType, TaskPriority, TaskStatus, QuotationStatus } from "@prisma/client";
 
 interface QuotationTrackingPanelProps {
   quotationId: string;
@@ -92,6 +93,8 @@ export default function QuotationTrackingPanel({
   const [isLoading, setIsLoading] = useState(false);
   const [isCreateTaskModalOpen, setIsCreateTaskModalOpen] = useState(false);
   const [isCreateInteractionModalOpen, setIsCreateInteractionModalOpen] = useState(false);
+  const [isChangeStatusModalOpen, setIsChangeStatusModalOpen] = useState(false);
+  const [currentStatus, setCurrentStatus] = useState<QuotationStatus | null>(null);
   const [quotationInfo, setQuotationInfo] = useState<{
     clientName: string;
     clientEmail: string;
@@ -114,6 +117,7 @@ export default function QuotationTrackingPanel({
             clientEmail: data.data.clientEmail || "",
             clientPhone: data.data.clientPhone || undefined,
           });
+          setCurrentStatus(data.data.status || null);
         }
       }
     } catch (error) {
@@ -155,93 +159,92 @@ export default function QuotationTrackingPanel({
 
       // Construir timeline combinado
       const combinedActivities: ActivityItem[] = [];
-      
+
       // Agregar historial de estados
       if (statusHistory && statusHistory.length > 0) {
-          statusHistory.forEach((statusItem: any, index: number) => {
-            const previousStatus = index < statusHistory.length - 1 
-              ? statusHistory[index + 1]?.status 
-              : null;
-            
-            const changedByUser = statusItem.changedByUser || {
-              name: null,
-              customId: statusItem.changedBy,
-            };
-            
-            combinedActivities.push({
-              id: `status-${statusItem.id}`,
-              type: "status_change",
-              title: `Estado cambiado a ${getStatusLabel(statusItem.status)}`,
-              description: statusItem.reason || undefined,
-              timestamp: statusItem.changedAt,
-              user: {
-                name: changedByUser.name,
-                customId: changedByUser.customId,
-              },
-              metadata: {
-                status: statusItem.status,
-                previousStatus: previousStatus,
-              },
-            });
+        statusHistory.forEach((statusItem: any, index: number) => {
+          const previousStatus =
+            index < statusHistory.length - 1 ? statusHistory[index + 1]?.status : null;
+
+          const changedByUser = statusItem.changedByUser || {
+            name: null,
+            customId: statusItem.changedBy,
+          };
+
+          combinedActivities.push({
+            id: `status-${statusItem.id}`,
+            type: "status_change",
+            title: `Estado cambiado a ${getStatusLabel(statusItem.status)}`,
+            description: statusItem.reason || undefined,
+            timestamp: statusItem.changedAt,
+            user: {
+              name: changedByUser.name,
+              customId: changedByUser.customId,
+            },
+            metadata: {
+              status: statusItem.status,
+              previousStatus: previousStatus,
+            },
           });
-        }
+        });
+      }
 
       // Agregar asignaciones de asesores
       if (advisorQuotations && advisorQuotations.length > 0) {
-          advisorQuotations.forEach((assignment: any) => {
-            combinedActivities.push({
-              id: `assignment-${assignment.id}`,
-              type: "advisor_assignment",
-              title: `Cotización asignada a asesor`,
-              description: assignment.notes || undefined,
-              timestamp: assignment.assignedAt,
-              user: assignment.assigner || {
-                name: null,
-                customId: assignment.assignedBy || "Sistema",
-              },
-              metadata: {
-                advisorName: assignment.advisor?.user?.name || null,
-                advisorCustomId: assignment.advisor?.user?.customId || null,
-                assignedBy: assignment.assigner?.name || assignment.assigner?.customId || null,
-              },
-            });
+        advisorQuotations.forEach((assignment: any) => {
+          combinedActivities.push({
+            id: `assignment-${assignment.id}`,
+            type: "advisor_assignment",
+            title: `Cotización asignada a asesor`,
+            description: assignment.notes || undefined,
+            timestamp: assignment.assignedAt,
+            user: assignment.assigner || {
+              name: null,
+              customId: assignment.assignedBy || "Sistema",
+            },
+            metadata: {
+              advisorName: assignment.advisor?.user?.name || null,
+              advisorCustomId: assignment.advisor?.user?.customId || null,
+              assignedBy: assignment.assigner?.name || assignment.assigner?.customId || null,
+            },
           });
-        }
-        
+        });
+      }
+
       // Agregar interacciones
       if (historyInteractions && historyInteractions.length > 0) {
-          historyInteractions.forEach((interaction: Interaction) => {
-            combinedActivities.push({
-              id: interaction.id,
-              type: "interaction",
-              title: interaction.subject || `${interaction.contactType} - ${interaction.type}`,
-              description: interaction.notes,
-              timestamp: interaction.createdAt,
-              user: interaction.advisor.user,
-              metadata: {
-                contactType: interaction.contactType,
-                outcome: interaction.outcome || undefined,
-              },
-            });
+        historyInteractions.forEach((interaction: Interaction) => {
+          combinedActivities.push({
+            id: interaction.id,
+            type: "interaction",
+            title: interaction.subject || `${interaction.contactType} - ${interaction.type}`,
+            description: interaction.notes,
+            timestamp: interaction.createdAt,
+            user: interaction.advisor.user,
+            metadata: {
+              contactType: interaction.contactType,
+              outcome: interaction.outcome || undefined,
+            },
           });
-        }
+        });
+      }
 
       // Agregar tareas
       if (historyTasks && historyTasks.length > 0) {
-          historyTasks.forEach((task: Task) => {
-            combinedActivities.push({
-              id: task.id,
-              type: "task",
-              title: task.title,
-              description: task.description || undefined,
-              timestamp: task.createdAt,
-              user: task.advisor.user,
-              metadata: {
-                completed: task.status === TaskStatus.COMPLETED,
-              },
-            });
+        historyTasks.forEach((task: Task) => {
+          combinedActivities.push({
+            id: task.id,
+            type: "task",
+            title: task.title,
+            description: task.description || undefined,
+            timestamp: task.createdAt,
+            user: task.advisor.user,
+            metadata: {
+              completed: task.status === TaskStatus.COMPLETED,
+            },
           });
-        }
+        });
+      }
 
       // Ordenar por fecha
       combinedActivities.sort((a, b) => {
@@ -329,7 +332,14 @@ export default function QuotationTrackingPanel({
     <div className="fixed inset-y-0 right-0 z-50 w-full max-w-2xl bg-white shadow-xl flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between p-6 border-b bg-gradient-to-r from-[#166099] to-[#3698d0]">
-        <h2 className="text-xl font-bold text-white">Seguimiento de Cotización</h2>
+        <div className="flex items-center gap-4">
+          <h2 className="text-xl font-bold text-white">Seguimiento de Cotización</h2>
+          {currentStatus && (
+            <span className="px-3 py-1 bg-white/20 rounded-full text-sm text-white font-medium">
+              {getStatusLabel(currentStatus)}
+            </span>
+          )}
+        </div>
         <div className="flex items-center gap-3">
           {quotationInfo && (
             <Button
@@ -340,6 +350,17 @@ export default function QuotationTrackingPanel({
             >
               <Phone className="w-4 h-4 mr-2" />
               Contactar Cliente
+            </Button>
+          )}
+          {currentStatus && currentStatus !== QuotationStatus.CLOSED && (
+            <Button
+              onClick={() => setIsChangeStatusModalOpen(true)}
+              variant="secondary"
+              size="sm"
+              className="bg-white text-[#166099] hover:bg-gray-100"
+            >
+              <CheckCircle className="w-4 h-4 mr-2" />
+              Avanzar Estado
             </Button>
           )}
           <button
@@ -353,42 +374,68 @@ export default function QuotationTrackingPanel({
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-6">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="timeline">Cronología</TabsTrigger>
-            <TabsTrigger value="tasks">Tareas</TabsTrigger>
-            <TabsTrigger value="interactions">Interacciones</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="timeline" className="mt-6">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-gray-900">Historial de línea de tiempo</h3>
-              <button className="p-2 hover:bg-gray-100 rounded-md transition-colors">
-                <Filter className="w-4 h-4 text-gray-500" />
-              </button>
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center py-12 space-y-6">
+            <Loader2 className="w-12 h-12 animate-spin text-[#166099]" />
+            <div className="text-center">
+              <p className="text-lg font-semibold text-gray-900">Cargando seguimiento...</p>
+              <p className="text-sm text-gray-500 mt-2">Obteniendo datos de la cotización</p>
             </div>
-            <ActivityTimeline activities={activities} quotationId={quotationId} />
-          </TabsContent>
+            {/* Skeleton de las tabs */}
+            <div className="w-full space-y-4 mt-8">
+              <div className="flex gap-2">
+                <div className="h-10 bg-gray-200 rounded-md w-32 animate-pulse" />
+                <div className="h-10 bg-gray-200 rounded-md w-32 animate-pulse" />
+                <div className="h-10 bg-gray-200 rounded-md w-32 animate-pulse" />
+              </div>
+              <div className="space-y-3 mt-6">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="p-4 border border-gray-200 rounded-lg">
+                    <div className="h-4 bg-gray-200 rounded w-3/4 mb-3 animate-pulse" />
+                    <div className="h-3 bg-gray-200 rounded w-1/2 animate-pulse" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="timeline">Cronología</TabsTrigger>
+              <TabsTrigger value="tasks">Tareas</TabsTrigger>
+              <TabsTrigger value="interactions">Interacciones</TabsTrigger>
+            </TabsList>
 
-          <TabsContent value="tasks" className="mt-6">
-            <TaskList
-              tasks={tasks}
-              quotationId={quotationId}
-              onTaskComplete={handleTaskComplete}
-              onTaskDelete={handleTaskDelete}
-              onCreateTask={() => setIsCreateTaskModalOpen(true)}
-            />
-          </TabsContent>
+            <TabsContent value="timeline" className="mt-6">
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-gray-900">Historial de línea de tiempo</h3>
+                <button className="p-2 hover:bg-gray-100 rounded-md transition-colors">
+                  <Filter className="w-4 h-4 text-gray-500" />
+                </button>
+              </div>
+              <ActivityTimeline activities={activities} quotationId={quotationId} />
+            </TabsContent>
 
-          <TabsContent value="interactions" className="mt-6">
-            <InteractionList
-              interactions={interactions}
-              quotationId={quotationId}
-              onInteractionDelete={handleInteractionDelete}
-              onCreateInteraction={() => setIsCreateInteractionModalOpen(true)}
-            />
-          </TabsContent>
-        </Tabs>
+            <TabsContent value="tasks" className="mt-6">
+              <TaskList
+                tasks={tasks}
+                quotationId={quotationId}
+                onTaskComplete={handleTaskComplete}
+                onTaskDelete={handleTaskDelete}
+                onCreateTask={() => setIsCreateTaskModalOpen(true)}
+              />
+            </TabsContent>
+
+            <TabsContent value="interactions" className="mt-6">
+              <InteractionList
+                interactions={interactions}
+                quotationId={quotationId}
+                onInteractionDelete={handleInteractionDelete}
+                onCreateInteraction={() => setIsCreateInteractionModalOpen(true)}
+              />
+            </TabsContent>
+          </Tabs>
+        )}
       </div>
 
       {/* Modal de Crear Tarea */}
@@ -420,7 +467,21 @@ export default function QuotationTrackingPanel({
           />
         </>
       )}
+
+      {/* Modal de Cambiar Estado */}
+      {currentStatus && (
+        <ChangeStatusModal
+          quotationId={quotationId}
+          currentStatus={currentStatus}
+          isOpen={isChangeStatusModalOpen}
+          onClose={() => setIsChangeStatusModalOpen(false)}
+          onSuccess={() => {
+            loadData();
+            loadQuotationInfo();
+            onRefresh?.();
+          }}
+        />
+      )}
     </div>
   );
 }
-

@@ -1148,6 +1148,7 @@ enum ContactType {
   PHONE
   WHATSAPP
   MEETING
+  OTHER
 }
 
 enum TaskPriority {

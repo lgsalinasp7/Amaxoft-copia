@@ -79,7 +79,9 @@ export default function TaskList({
     return date < new Date() && date.getTime() < Date.now();
   };
 
-  const pendingTasks = tasks.filter((t) => t.status !== TaskStatus.COMPLETED && t.status !== TaskStatus.CANCELLED);
+  const pendingTasks = tasks.filter(
+    (t) => t.status !== TaskStatus.COMPLETED && t.status !== TaskStatus.CANCELLED
+  );
   const completedTasks = tasks.filter((t) => t.status === TaskStatus.COMPLETED);
 
   return (
@@ -112,12 +114,18 @@ export default function TaskList({
             {/* Tareas Pendientes */}
             {pendingTasks.length > 0 && (
               <div>
-                <h3 className="text-sm font-semibold text-gray-700 mb-3">Pendientes ({pendingTasks.length})</h3>
+                <h3 className="text-sm font-semibold text-gray-700 mb-3">
+                  Pendientes ({pendingTasks.length})
+                </h3>
                 <div className="space-y-3">
                   {pendingTasks.map((task) => {
-                    const dueDate = task.dueDate ? (typeof task.dueDate === "string" ? new Date(task.dueDate) : task.dueDate) : null;
+                    const dueDate = task.dueDate
+                      ? typeof task.dueDate === "string"
+                        ? new Date(task.dueDate)
+                        : task.dueDate
+                      : null;
                     const overdue = isOverdue(dueDate);
-                    
+
                     return (
                       <div
                         key={task.id}
@@ -129,7 +137,10 @@ export default function TaskList({
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-2">
                               <h4 className="font-semibold text-gray-900">{task.title}</h4>
-                              <Badge variant="outline" className={PRIORITY_CONFIG[task.priority].color}>
+                              <Badge
+                                variant="outline"
+                                className={PRIORITY_CONFIG[task.priority].color}
+                              >
                                 {PRIORITY_CONFIG[task.priority].label}
                               </Badge>
                               <Badge variant="outline" className={STATUS_CONFIG[task.status].color}>
@@ -137,7 +148,10 @@ export default function TaskList({
                                 <span className="ml-1">{STATUS_CONFIG[task.status].label}</span>
                               </Badge>
                               {overdue && (
-                                <Badge variant="outline" className="bg-red-100 text-red-700 border-red-200">
+                                <Badge
+                                  variant="outline"
+                                  className="bg-red-100 text-red-700 border-red-200"
+                                >
                                   <AlertCircle className="w-3 h-3 mr-1" />
                                   Vencida
                                 </Badge>
@@ -148,13 +162,14 @@ export default function TaskList({
                             )}
                             <div className="flex items-center gap-4 text-xs text-gray-500">
                               {dueDate && (
-                                <span>
-                                  Vence: {format(dueDate, "dd MMM yyyy", { locale: es })}
-                                </span>
+                                <span>Vence: {format(dueDate, "dd MMM yyyy", { locale: es })}</span>
                               )}
                               <span>
-                                Creada: {format(
-                                  typeof task.createdAt === "string" ? new Date(task.createdAt) : task.createdAt,
+                                Creada:{" "}
+                                {format(
+                                  typeof task.createdAt === "string"
+                                    ? new Date(task.createdAt)
+                                    : task.createdAt,
                                   "dd MMM yyyy",
                                   { locale: es }
                                 )}
@@ -206,7 +221,7 @@ export default function TaskList({
                         ? new Date(task.completedAt)
                         : task.completedAt
                       : null;
-                    
+
                     return (
                       <div
                         key={task.id}
@@ -215,18 +230,23 @@ export default function TaskList({
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-2">
-                              <h4 className="font-semibold text-gray-700 line-through">{task.title}</h4>
+                              <h4 className="font-semibold text-gray-700 line-through">
+                                {task.title}
+                              </h4>
                               <Badge variant="outline" className={STATUS_CONFIG[task.status].color}>
                                 {STATUS_CONFIG[task.status].icon}
                                 <span className="ml-1">{STATUS_CONFIG[task.status].label}</span>
                               </Badge>
                             </div>
                             {task.description && (
-                              <p className="text-sm text-gray-500 line-through">{task.description}</p>
+                              <p className="text-sm text-gray-500 line-through">
+                                {task.description}
+                              </p>
                             )}
                             {completedAt && (
                               <p className="text-xs text-gray-500 mt-2">
-                                Completada: {format(completedAt, "dd MMM yyyy, HH:mm", { locale: es })}
+                                Completada:{" "}
+                                {format(completedAt, "dd MMM yyyy, HH:mm", { locale: es })}
                               </p>
                             )}
                           </div>
@@ -243,4 +263,3 @@ export default function TaskList({
     </Card>
   );
 }
-

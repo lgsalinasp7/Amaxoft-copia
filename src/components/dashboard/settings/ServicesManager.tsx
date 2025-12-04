@@ -42,23 +42,27 @@ export default function ServicesManager() {
     setIsLoading(true);
     try {
       const response = await fetch("/api/services?includeInactive=true");
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      
+
       const contentType = response.headers.get("content-type");
       if (!contentType || !contentType.includes("application/json")) {
         throw new Error("Response is not JSON");
       }
-      
+
       const data = await response.json();
       if (data.success) {
         setCategories(data.data || []);
         const allServices: Service[] = [];
         data.data.forEach((cat: any) => {
           cat.items.forEach((item: any) => {
-            allServices.push({ ...item, categoryId: cat.id, category: { id: cat.id, name: cat.name } });
+            allServices.push({
+              ...item,
+              categoryId: cat.id,
+              category: { id: cat.id, name: cat.name },
+            });
           });
         });
         setServices(allServices);
@@ -186,7 +190,10 @@ export default function ServicesManager() {
         </CardContent>
       </Card>
 
-      <AlertDialog open={deleteConfirm.open} onOpenChange={(open) => setDeleteConfirm({ open, id: null })}>
+      <AlertDialog
+        open={deleteConfirm.open}
+        onOpenChange={(open) => setDeleteConfirm({ open, id: null })}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>¿Eliminar servicio?</AlertDialogTitle>
@@ -208,4 +215,3 @@ export default function ServicesManager() {
     </div>
   );
 }
-

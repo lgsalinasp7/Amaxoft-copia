@@ -54,16 +54,16 @@ export default function MembershipsManager() {
     setIsLoading(true);
     try {
       const response = await fetch("/api/memberships?includeInactive=true");
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      
+
       const contentType = response.headers.get("content-type");
       if (!contentType || !contentType.includes("application/json")) {
         throw new Error("Response is not JSON");
       }
-      
+
       const data = await response.json();
 
       if (data.success) {
@@ -176,16 +176,18 @@ export default function MembershipsManager() {
                       </Badge>
                     </div>
                   )}
-                  <div
-                    className={`bg-gradient-to-br ${membership.bgGradient} p-6 text-white`}
-                  >
+                  <div className={`bg-gradient-to-br ${membership.bgGradient} p-6 text-white`}>
                     <h3 className="text-xl font-bold mb-2">{membership.name}</h3>
                     <div className="text-2xl font-bold">
                       {new Intl.NumberFormat("es-CO", {
                         style: "currency",
                         currency: "COP",
                         minimumFractionDigits: 0,
-                      }).format(typeof membership.price === "string" ? parseFloat(membership.price) : membership.price)}
+                      }).format(
+                        typeof membership.price === "string"
+                          ? parseFloat(membership.price)
+                          : membership.price
+                      )}
                     </div>
                     <div className="text-sm opacity-90">{membership.period}</div>
                   </div>
@@ -290,12 +292,16 @@ export default function MembershipsManager() {
         </div>
       )}
 
-      <AlertDialog open={deleteConfirm.open} onOpenChange={(open) => setDeleteConfirm({ open, id: null })}>
+      <AlertDialog
+        open={deleteConfirm.open}
+        onOpenChange={(open) => setDeleteConfirm({ open, id: null })}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>¿Eliminar membresía?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta acción marcará la membresía como inactiva. Los usuarios existentes no se verán afectados.
+              Esta acción marcará la membresía como inactiva. Los usuarios existentes no se verán
+              afectados.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -312,4 +318,3 @@ export default function MembershipsManager() {
     </div>
   );
 }
-

@@ -93,10 +93,12 @@ const AdvertisementCarousel: React.FC = () => {
   }
 
   const currentAd = advertisements[currentIndex];
-  
+
   // Obtener el icono dinámicamente
   const IconComponent = currentAd.icon
-    ? (LucideIcons[currentAd.icon as keyof typeof LucideIcons] as React.ComponentType<{ size?: number }>)
+    ? (LucideIcons[currentAd.icon as keyof typeof LucideIcons] as React.ComponentType<{
+        size?: number;
+      }>)
     : ShoppingCart;
 
   return (

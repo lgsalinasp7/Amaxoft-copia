@@ -142,13 +142,12 @@ export default function ActivityTimeline({ activities, quotationId }: ActivityTi
   // Agrupar actividades por fecha
   const groupedActivities = React.useMemo(() => {
     const groups: Record<string, ActivityItem[]> = {};
-    
+
     activities.forEach((activity) => {
-      const timestamp = typeof activity.timestamp === "string" 
-        ? new Date(activity.timestamp) 
-        : activity.timestamp;
+      const timestamp =
+        typeof activity.timestamp === "string" ? new Date(activity.timestamp) : activity.timestamp;
       const dateKey = format(timestamp, "yyyy-MM-dd");
-      
+
       if (!groups[dateKey]) {
         groups[dateKey] = [];
       }
@@ -157,7 +156,7 @@ export default function ActivityTimeline({ activities, quotationId }: ActivityTi
 
     // Ordenar fechas descendente
     const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
-    
+
     return sortedDates.map((date) => ({
       date,
       activities: groups[date].sort((a, b) => {
@@ -182,16 +181,13 @@ export default function ActivityTimeline({ activities, quotationId }: ActivityTi
       {groupedActivities.map(({ date, activities: dayActivities }) => {
         const dateObj = new Date(date);
         const isToday = isSameDay(dateObj, new Date());
-        
+
         return (
           <div key={date} className="relative">
             {/* Marcador de fecha */}
             <div className="flex items-center gap-4 mb-4">
               <div className="px-3 py-1 bg-gray-100 rounded-md text-sm font-medium text-gray-700">
-                {isToday 
-                  ? "Hoy" 
-                  : format(dateObj, "d MMM, yyyy", { locale: es })
-                }
+                {isToday ? "Hoy" : format(dateObj, "d MMM, yyyy", { locale: es })}
               </div>
               <div className="flex-1 h-px bg-gray-200" />
             </div>
@@ -202,10 +198,11 @@ export default function ActivityTimeline({ activities, quotationId }: ActivityTi
             {/* Actividades del día */}
             <div className="space-y-4 ml-0">
               {dayActivities.map((activity) => {
-                const timestamp = typeof activity.timestamp === "string" 
-                  ? new Date(activity.timestamp) 
-                  : activity.timestamp;
-                
+                const timestamp =
+                  typeof activity.timestamp === "string"
+                    ? new Date(activity.timestamp)
+                    : activity.timestamp;
+
                 return (
                   <div key={activity.id} className="relative flex gap-4">
                     {/* Icono */}
@@ -231,12 +228,18 @@ export default function ActivityTimeline({ activities, quotationId }: ActivityTi
                               </Badge>
                             )}
                             {activity.type === "status_change" && activity.metadata?.status && (
-                              <Badge variant="outline" className="text-xs bg-indigo-50 text-indigo-700 border-indigo-200">
+                              <Badge
+                                variant="outline"
+                                className="text-xs bg-indigo-50 text-indigo-700 border-indigo-200"
+                              >
                                 {getStatusLabel(activity.metadata.status)}
                               </Badge>
                             )}
                             {activity.type === "advisor_assignment" && (
-                              <Badge variant="outline" className="text-xs bg-purple-50 text-purple-700 border-purple-200">
+                              <Badge
+                                variant="outline"
+                                className="text-xs bg-purple-50 text-purple-700 border-purple-200"
+                              >
                                 Asignación
                               </Badge>
                             )}
@@ -256,23 +259,36 @@ export default function ActivityTimeline({ activities, quotationId }: ActivityTi
                           {activity.description && (
                             <p className="text-sm text-gray-600 mt-1">{activity.description}</p>
                           )}
-                          {activity.type === "status_change" && activity.metadata?.previousStatus && (
-                            <p className="text-xs text-gray-500 mt-1">
-                              Estado anterior: <span className="font-medium">{getStatusLabel(activity.metadata.previousStatus)}</span>
-                            </p>
-                          )}
-                          {activity.type === "advisor_assignment" && activity.metadata?.advisorName && (
-                            <p className="text-xs text-gray-600 mt-1">
-                              Asesor: <span className="font-medium">{activity.metadata.advisorName} ({activity.metadata.advisorCustomId})</span>
-                              {activity.metadata.assignedBy && (
-                                <span className="text-gray-500"> • Asignado por: {activity.metadata.assignedBy}</span>
-                              )}
-                            </p>
-                          )}
+                          {activity.type === "status_change" &&
+                            activity.metadata?.previousStatus && (
+                              <p className="text-xs text-gray-500 mt-1">
+                                Estado anterior:{" "}
+                                <span className="font-medium">
+                                  {getStatusLabel(activity.metadata.previousStatus)}
+                                </span>
+                              </p>
+                            )}
+                          {activity.type === "advisor_assignment" &&
+                            activity.metadata?.advisorName && (
+                              <p className="text-xs text-gray-600 mt-1">
+                                Asesor:{" "}
+                                <span className="font-medium">
+                                  {activity.metadata.advisorName} (
+                                  {activity.metadata.advisorCustomId})
+                                </span>
+                                {activity.metadata.assignedBy && (
+                                  <span className="text-gray-500">
+                                    {" "}
+                                    • Asignado por: {activity.metadata.assignedBy}
+                                  </span>
+                                )}
+                              </p>
+                            )}
                           {activity.metadata?.outcome && (
                             <div className="mt-2 p-2 bg-gray-50 rounded-md">
                               <p className="text-xs text-gray-600">
-                                <span className="font-semibold">Resultado:</span> {activity.metadata.outcome}
+                                <span className="font-semibold">Resultado:</span>{" "}
+                                {activity.metadata.outcome}
                               </p>
                             </div>
                           )}
@@ -295,4 +311,3 @@ export default function ActivityTimeline({ activities, quotationId }: ActivityTi
     </div>
   );
 }
-

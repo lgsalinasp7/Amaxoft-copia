@@ -63,19 +63,20 @@ export default function CreateTaskModal({
   React.useEffect(() => {
     if (isOpen && contactType) {
       // Generar título automático basado en el tipo de contacto
-      const contactLabel = CONTACT_TYPES.find((ct) => ct.value === contactType)?.label || "Contactar";
+      const contactLabel =
+        CONTACT_TYPES.find((ct) => ct.value === contactType)?.label || "Contactar";
       setTitle(`${contactLabel} - ${clientName}`);
-      
+
       // Generar descripción sugerida
       let suggestedDescription = `Contactar a realizar con ${clientName}`;
       if (contactType === "EMAIL") {
         suggestedDescription = `Enviar email a ${clientName} (${clientEmail})`;
       } else if (contactType === "PHONE") {
-        suggestedDescription = clientPhone 
+        suggestedDescription = clientPhone
           ? `Llamar a ${clientName} al teléfono ${clientPhone}`
           : `Llamar a ${clientName}`;
       } else if (contactType === "WHATSAPP") {
-        suggestedDescription = clientPhone 
+        suggestedDescription = clientPhone
           ? `Enviar mensaje de WhatsApp a ${clientName} (${clientPhone})`
           : `Enviar mensaje de WhatsApp a ${clientName}`;
       } else if (contactType === "MEETING") {
@@ -121,7 +122,10 @@ export default function CreateTaskModal({
     } catch (error) {
       showError(error, {
         customTitle: "Error al crear tarea",
-        customMessage: error instanceof Error ? error.message : "No se pudo crear la tarea. Por favor, intenta nuevamente.",
+        customMessage:
+          error instanceof Error
+            ? error.message
+            : "No se pudo crear la tarea. Por favor, intenta nuevamente.",
       });
     } finally {
       setIsSubmitting(false);
@@ -148,9 +152,7 @@ export default function CreateTaskModal({
         <div className="bg-gradient-to-r from-[#166099] to-[#3698d0] text-white p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              {selectedContactType && (
-                <selectedContactType.icon className="w-6 h-6" />
-              )}
+              {selectedContactType && <selectedContactType.icon className="w-6 h-6" />}
               <div>
                 <h2 className="text-xl font-bold">Contactar Cliente</h2>
                 <p className="text-white/80 text-sm mt-1">{clientName}</p>
@@ -223,7 +225,8 @@ export default function CreateTaskModal({
                 required
               />
               <p className="text-xs text-gray-500 mt-1">
-                Describe el contacto realizado o a realizar. Esta descripción servirá como evidencia del seguimiento.
+                Describe el contacto realizado o a realizar. Esta descripción servirá como evidencia
+                del seguimiento.
               </p>
             </div>
 
@@ -290,12 +293,7 @@ export default function CreateTaskModal({
 
           {/* Footer */}
           <div className="flex items-center justify-end gap-3 mt-6 pt-6 border-t">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleClose}
-              disabled={isSubmitting}
-            >
+            <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
               Cancelar
             </Button>
             <Button type="submit" disabled={isSubmitting}>
@@ -307,4 +305,3 @@ export default function CreateTaskModal({
     </div>
   );
 }
-

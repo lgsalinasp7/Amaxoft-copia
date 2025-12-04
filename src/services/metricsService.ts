@@ -86,26 +86,32 @@ export class MetricsService {
 
       // Calcular métricas básicas
       const totalAssignments = assignments.length;
-      const assignmentsByStatus = assignments.reduce((acc, assignment) => {
-        const status = assignment.status;
-        acc[status] = (acc[status] || 0) + 1;
-        return acc;
-      }, {} as Record<AdvisorQuotationStatus, number>);
+      const assignmentsByStatus = assignments.reduce(
+        (acc, assignment) => {
+          const status = assignment.status;
+          acc[status] = (acc[status] || 0) + 1;
+          return acc;
+        },
+        {} as Record<AdvisorQuotationStatus, number>
+      );
 
       // Calcular tasa de conversión (de ASSIGNED a PAID)
       const paidAssignments = assignments.filter(
-        (a) => a.status === AdvisorQuotationStatus.PAID || a.quotation.status === QuotationStatus.PAID
+        (a) =>
+          a.status === AdvisorQuotationStatus.PAID || a.quotation.status === QuotationStatus.PAID
       ).length;
       const conversionRate = totalAssignments > 0 ? (paidAssignments / totalAssignments) * 100 : 0;
 
       // Calcular pipeline
       const pipeline = {
         assigned: assignments.filter((a) => a.status === AdvisorQuotationStatus.ASSIGNED).length,
-        inNegotiation: assignments.filter((a) => a.status === AdvisorQuotationStatus.IN_NEGOTIATION).length,
+        inNegotiation: assignments.filter((a) => a.status === AdvisorQuotationStatus.IN_NEGOTIATION)
+          .length,
         pendingAuthorization: assignments.filter(
           (a) => a.status === AdvisorQuotationStatus.PENDING_AUTHORIZATION
         ).length,
-        authorized: assignments.filter((a) => a.status === AdvisorQuotationStatus.AUTHORIZED).length,
+        authorized: assignments.filter((a) => a.status === AdvisorQuotationStatus.AUTHORIZED)
+          .length,
         paid: assignments.filter((a) => a.status === AdvisorQuotationStatus.PAID).length,
         closed: assignments.filter((a) => a.status === AdvisorQuotationStatus.CLOSED).length,
         dismissed: assignments.filter((a) => a.status === AdvisorQuotationStatus.DISMISSED).length,
@@ -113,7 +119,10 @@ export class MetricsService {
 
       // Calcular valor total de cotizaciones pagadas
       const totalRevenue = assignments
-        .filter((a) => a.status === AdvisorQuotationStatus.PAID || a.quotation.status === QuotationStatus.PAID)
+        .filter(
+          (a) =>
+            a.status === AdvisorQuotationStatus.PAID || a.quotation.status === QuotationStatus.PAID
+        )
         .reduce((sum, a) => sum + Number(a.quotation.finalTotal), 0);
 
       // Obtener estadísticas de interacciones
@@ -125,11 +134,14 @@ export class MetricsService {
         },
       });
 
-      const interactionsByType = interactions.reduce((acc, interaction) => {
-        const type = interaction.contactType;
-        acc[type] = (acc[type] || 0) + 1;
-        return acc;
-      }, {} as Record<string, number>);
+      const interactionsByType = interactions.reduce(
+        (acc, interaction) => {
+          const type = interaction.contactType;
+          acc[type] = (acc[type] || 0) + 1;
+          return acc;
+        },
+        {} as Record<string, number>
+      );
 
       const totalInteractions = interactions.length;
       const interactionsLast30Days = interactions.filter(
@@ -147,11 +159,14 @@ export class MetricsService {
         },
       });
 
-      const tasksByStatus = tasks.reduce((acc, task) => {
-        const status = task.status;
-        acc[status] = (acc[status] || 0) + 1;
-        return acc;
-      }, {} as Record<string, number>);
+      const tasksByStatus = tasks.reduce(
+        (acc, task) => {
+          const status = task.status;
+          acc[status] = (acc[status] || 0) + 1;
+          return acc;
+        },
+        {} as Record<string, number>
+      );
 
       const totalTasks = tasks.length;
       const completedTasks = tasks.filter((t) => t.status === "COMPLETED").length;
@@ -220,7 +235,9 @@ export class MetricsService {
 
       // Calcular tiempos entre estados
       const assignedTime = assignment.assignedAt;
-      const negotiationTime = statusHistory.find((s) => s.status === QuotationStatus.ASSIGNED)?.changedAt;
+      const negotiationTime = statusHistory.find(
+        (s) => s.status === QuotationStatus.ASSIGNED
+      )?.changedAt;
       const pendingAuthTime = statusHistory.find(
         (s) => s.status === QuotationStatus.PENDING_AUTHORIZATION
       )?.changedAt;
@@ -286,9 +303,7 @@ export class MetricsService {
       });
 
       const total = assignments.length;
-      const paid = assignments.filter(
-        (a) => a.status === AdvisorQuotationStatus.PAID
-      ).length;
+      const paid = assignments.filter((a) => a.status === AdvisorQuotationStatus.PAID).length;
 
       return total > 0 ? (paid / total) * 100 : 0;
     } catch (error) {
@@ -308,11 +323,13 @@ export class MetricsService {
 
       return {
         assigned: assignments.filter((a) => a.status === AdvisorQuotationStatus.ASSIGNED).length,
-        inNegotiation: assignments.filter((a) => a.status === AdvisorQuotationStatus.IN_NEGOTIATION).length,
+        inNegotiation: assignments.filter((a) => a.status === AdvisorQuotationStatus.IN_NEGOTIATION)
+          .length,
         pendingAuthorization: assignments.filter(
           (a) => a.status === AdvisorQuotationStatus.PENDING_AUTHORIZATION
         ).length,
-        authorized: assignments.filter((a) => a.status === AdvisorQuotationStatus.AUTHORIZED).length,
+        authorized: assignments.filter((a) => a.status === AdvisorQuotationStatus.AUTHORIZED)
+          .length,
         paid: assignments.filter((a) => a.status === AdvisorQuotationStatus.PAID).length,
         closed: assignments.filter((a) => a.status === AdvisorQuotationStatus.CLOSED).length,
         dismissed: assignments.filter((a) => a.status === AdvisorQuotationStatus.DISMISSED).length,
@@ -323,4 +340,3 @@ export class MetricsService {
     }
   }
 }
-

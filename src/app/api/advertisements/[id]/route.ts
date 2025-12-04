@@ -12,7 +12,10 @@ const advertisementUpdateSchema = z.object({
   description: z.string().min(1).optional(),
   image: z.string().min(1).optional(),
   icon: z.string().optional(),
-  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  color: z
+    .string()
+    .regex(/^#[0-9A-Fa-f]{6}$/)
+    .optional(),
   bgColor: z.string().optional(),
   features: z.array(z.string()).optional(),
   displayOrder: z.number().int().optional(),
@@ -23,10 +26,7 @@ const advertisementUpdateSchema = z.object({
  * GET /api/advertisements/{id}
  * Obtener una publicidad por ID
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const resolvedParams = await params;
     const validation = advertisementIdSchema.safeParse(resolvedParams);
@@ -64,10 +64,7 @@ export async function GET(
  * PUT /api/advertisements/{id}
  * Actualizar una publicidad
  */
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const resolvedParams = await params;
     const validation = advertisementIdSchema.safeParse(resolvedParams);
@@ -167,4 +164,3 @@ export async function DELETE(
     return handleApiError(error);
   }
 }
-

@@ -82,12 +82,8 @@ export function ImageUploader({
           <div className="flex flex-col items-center justify-center space-y-4">
             <Upload className="w-12 h-12 text-gray-400" />
             <div className="text-center">
-              <p className="text-sm text-gray-600">
-                Haz clic para seleccionar una imagen
-              </p>
-              <p className="text-xs text-gray-500 mt-1">
-                PNG, JPG, WEBP hasta 10MB
-              </p>
+              <p className="text-sm text-gray-600">Haz clic para seleccionar una imagen</p>
+              <p className="text-xs text-gray-500 mt-1">PNG, JPG, WEBP hasta 10MB</p>
             </div>
             <Input
               ref={fileInputRef}
@@ -97,11 +93,7 @@ export function ImageUploader({
               className="hidden"
               id={`image-upload-${label}`}
             />
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => fileInputRef.current?.click()}
-            >
+            <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
               Seleccionar archivo
             </Button>
           </div>
@@ -116,10 +108,7 @@ export function ImageUploader({
           className="mt-2"
         />
       )}
-      <p className="text-xs text-gray-500">
-        Puedes ingresar una ruta relativa o subir una imagen
-      </p>
+      <p className="text-xs text-gray-500">Puedes ingresar una ruta relativa o subir una imagen</p>
     </div>
   );
 }
-

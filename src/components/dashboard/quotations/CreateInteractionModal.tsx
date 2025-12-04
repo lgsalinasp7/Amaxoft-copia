@@ -126,7 +126,10 @@ export default function CreateInteractionModal({
     } catch (error) {
       showError(error, {
         customTitle: "Error al registrar interacción",
-        customMessage: error instanceof Error ? error.message : "No se pudo registrar la interacción. Por favor, intenta nuevamente.",
+        customMessage:
+          error instanceof Error
+            ? error.message
+            : "No se pudo registrar la interacción. Por favor, intenta nuevamente.",
       });
     } finally {
       setIsSubmitting(false);
@@ -156,9 +159,7 @@ export default function CreateInteractionModal({
         <div className="bg-gradient-to-r from-[#166099] to-[#3698d0] text-white p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              {selectedContactType && (
-                <selectedContactType.icon className="w-6 h-6" />
-              )}
+              {selectedContactType && <selectedContactType.icon className="w-6 h-6" />}
               <div>
                 <h2 className="text-xl font-bold">Registrar Interacción</h2>
                 <p className="text-white/80 text-sm mt-1">{clientName}</p>
@@ -182,22 +183,19 @@ export default function CreateInteractionModal({
               <Label htmlFor="contactType" className="text-base font-semibold">
                 Tipo de Contacto *
               </Label>
-              <Select value={contactType} onValueChange={(value) => setContactType(value as ContactType)}>
+              <Select
+                value={contactType}
+                onValueChange={(value) => setContactType(value as ContactType)}
+              >
                 <SelectTrigger id="contactType" className="mt-2">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {CONTACT_TYPES.map((type) => {
-                    const Icon = type.icon;
-                    return (
-                      <SelectItem key={type.value} value={type.value}>
-                        <div className="flex items-center gap-2">
-                          <Icon className="w-4 h-4" />
-                          <span>{type.label}</span>
-                        </div>
-                      </SelectItem>
-                    );
-                  })}
+                  {CONTACT_TYPES.map((type) => (
+                    <SelectItem key={type.value} value={type.value}>
+                      {type.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -249,7 +247,8 @@ export default function CreateInteractionModal({
                 required
               />
               <p className="text-xs text-gray-500 mt-1">
-                Describe detalladamente la interacción realizada. Esta información servirá como evidencia del contacto con el cliente.
+                Describe detalladamente la interacción realizada. Esta información servirá como
+                evidencia del contacto con el cliente.
               </p>
             </div>
 
@@ -346,12 +345,7 @@ export default function CreateInteractionModal({
 
           {/* Footer */}
           <div className="flex items-center justify-end gap-3 mt-6 pt-6 border-t">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleClose}
-              disabled={isSubmitting}
-            >
+            <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
               Cancelar
             </Button>
             <Button type="submit" disabled={isSubmitting || !notes.trim()}>
@@ -363,4 +357,3 @@ export default function CreateInteractionModal({
     </div>
   );
 }
-

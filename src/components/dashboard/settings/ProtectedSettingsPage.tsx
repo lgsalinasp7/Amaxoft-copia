@@ -53,4 +53,3 @@ export function ProtectedSettingsPage({ children }: ProtectedSettingsPageProps) 
 
   return <>{children}</>;
 }
-

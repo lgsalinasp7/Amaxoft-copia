@@ -122,12 +122,8 @@ export default function QuotationDetailView({
           <CardHeader className="bg-gradient-to-r from-[#166099] to-[#3698d0] text-white">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-white text-xl">
-                  {quotation.consecutiveNumber}
-                </CardTitle>
-                <p className="text-white/80 text-sm mt-1">
-                  {quotation.clientName}
-                </p>
+                <CardTitle className="text-white text-xl">{quotation.consecutiveNumber}</CardTitle>
+                <p className="text-white/80 text-sm mt-1">{quotation.clientName}</p>
               </div>
               <div className="flex items-center gap-4">
                 <Badge className={`${statusConfig.bgColor} ${statusConfig.color} border-0`}>
@@ -267,4 +263,3 @@ export default function QuotationDetailView({
     </>
   );
 }
-

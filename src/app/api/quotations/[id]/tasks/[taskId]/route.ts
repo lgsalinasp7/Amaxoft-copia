@@ -81,10 +81,7 @@ export async function PATCH(
     });
 
     if (!task || task.quotationId !== quotationId) {
-      return NextResponse.json(
-        { success: false, error: "Tarea no encontrada" },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "Tarea no encontrada" }, { status: 404 });
     }
 
     // Verificar permisos: asesores solo pueden actualizar sus propias tareas
@@ -107,11 +104,15 @@ export async function PATCH(
     // Preparar datos de actualización
     const updateData: any = {};
     if (bodyValidation.data.title !== undefined) updateData.title = bodyValidation.data.title;
-    if (bodyValidation.data.description !== undefined) updateData.description = bodyValidation.data.description;
+    if (bodyValidation.data.description !== undefined)
+      updateData.description = bodyValidation.data.description;
     if (bodyValidation.data.dueDate !== undefined) {
-      updateData.dueDate = bodyValidation.data.dueDate ? new Date(bodyValidation.data.dueDate) : null;
+      updateData.dueDate = bodyValidation.data.dueDate
+        ? new Date(bodyValidation.data.dueDate)
+        : null;
     }
-    if (bodyValidation.data.priority !== undefined) updateData.priority = bodyValidation.data.priority;
+    if (bodyValidation.data.priority !== undefined)
+      updateData.priority = bodyValidation.data.priority;
     if (bodyValidation.data.status !== undefined) {
       updateData.status = bodyValidation.data.status;
       // Si se marca como completada, establecer completedAt
@@ -200,10 +201,7 @@ export async function DELETE(
     });
 
     if (!task || task.quotationId !== quotationId) {
-      return NextResponse.json(
-        { success: false, error: "Tarea no encontrada" },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "Tarea no encontrada" }, { status: 404 });
     }
 
     // Verificar permisos: asesores solo pueden eliminar sus propias tareas
@@ -245,4 +243,3 @@ export async function DELETE(
     return handleApiError(error);
   }
 }
-

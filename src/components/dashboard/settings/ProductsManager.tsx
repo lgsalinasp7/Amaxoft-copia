@@ -45,16 +45,16 @@ export default function ProductsManager() {
     setIsLoading(true);
     try {
       const response = await fetch("/api/products?includeInactive=true");
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      
+
       const contentType = response.headers.get("content-type");
       if (!contentType || !contentType.includes("application/json")) {
         throw new Error("Response is not JSON");
       }
-      
+
       const data = await response.json();
       if (data.success) {
         setProducts(data.data?.products || []);
@@ -95,7 +95,7 @@ export default function ProductsManager() {
           <p className="text-gray-600 mt-1">Administra el catálogo de productos</p>
         </div>
         <Button
-          onClick={() => window.location.href = "/dashboard/products"}
+          onClick={() => (window.location.href = "/dashboard/products")}
           className="bg-gradient-to-r from-[#166099] to-[#3698d0]"
         >
           <Plus className="w-4 h-4 mr-2" />
@@ -131,9 +131,7 @@ export default function ProductsManager() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredProducts.map((product) => {
-                const features = product.cardFeatures
-                  ? JSON.parse(product.cardFeatures)
-                  : [];
+                const features = product.cardFeatures ? JSON.parse(product.cardFeatures) : [];
                 return (
                   <Card key={product.id} className="relative overflow-hidden hover:shadow-lg">
                     {!product.isActive && (
@@ -156,7 +154,10 @@ export default function ProductsManager() {
                         {product.description}
                       </p>
                       {product.basePrice && (
-                        <p className="text-xl font-bold mb-4" style={{ color: product.primaryColor }}>
+                        <p
+                          className="text-xl font-bold mb-4"
+                          style={{ color: product.primaryColor }}
+                        >
                           {new Intl.NumberFormat("es-CO", {
                             style: "currency",
                             currency: "COP",
@@ -167,7 +168,9 @@ export default function ProductsManager() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => window.location.href = `/dashboard/products/${product.id}`}
+                          onClick={() =>
+                            (window.location.href = `/dashboard/products/${product.id}`)
+                          }
                           className="flex-1"
                         >
                           <Edit className="w-4 h-4 mr-1" />
@@ -191,7 +194,10 @@ export default function ProductsManager() {
         </CardContent>
       </Card>
 
-      <AlertDialog open={deleteConfirm.open} onOpenChange={(open) => setDeleteConfirm({ open, id: null })}>
+      <AlertDialog
+        open={deleteConfirm.open}
+        onOpenChange={(open) => setDeleteConfirm({ open, id: null })}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>¿Eliminar producto?</AlertDialogTitle>
@@ -213,4 +219,3 @@ export default function ProductsManager() {
     </div>
   );
 }
-

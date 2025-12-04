@@ -4,10 +4,7 @@ import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
 import { handleApiError } from "@/lib/error-handler";
 import { prisma } from "@/lib/prisma";
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // Rate limiting
     const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
@@ -139,4 +136,3 @@ export async function GET(
     return handleApiError(error);
   }
 }
-

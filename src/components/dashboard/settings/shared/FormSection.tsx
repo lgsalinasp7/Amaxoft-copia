@@ -21,4 +21,3 @@ export function FormSection({ title, description, children, className = "" }: Fo
     </Card>
   );
 }
-

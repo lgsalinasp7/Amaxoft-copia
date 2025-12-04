@@ -20,10 +20,7 @@ const advisorIdParamsSchema = z.object({
  *     security:
  *       - bearerAuth: []
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const authResult = await withAuth(request, {
       requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
@@ -63,10 +60,7 @@ export async function GET(
     });
 
     if (!advisor) {
-      return NextResponse.json(
-        { success: false, error: "Asesor no encontrado" },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "Asesor no encontrado" }, { status: 404 });
     }
 
     // Verificar permisos: asesores solo pueden ver sus propias métricas
@@ -101,11 +95,14 @@ export async function GET(
 
     // Calcular métricas básicas
     const totalAssignments = assignments.length;
-    const assignmentsByStatus = assignments.reduce((acc, assignment) => {
-      const status = assignment.status;
-      acc[status] = (acc[status] || 0) + 1;
-      return acc;
-    }, {} as Record<AdvisorQuotationStatus, number>);
+    const assignmentsByStatus = assignments.reduce(
+      (acc, assignment) => {
+        const status = assignment.status;
+        acc[status] = (acc[status] || 0) + 1;
+        return acc;
+      },
+      {} as Record<AdvisorQuotationStatus, number>
+    );
 
     // Calcular tasa de conversión (de ASSIGNED a PAID)
     const paidAssignments = assignments.filter(
@@ -134,8 +131,12 @@ export async function GET(
 
       // Calcular tiempos entre estados
       const assignedTime = assignment.assignedAt;
-      const negotiationTime = statusHistory.find((s) => s.status === QuotationStatus.ASSIGNED)?.changedAt;
-      const pendingAuthTime = statusHistory.find((s) => s.status === QuotationStatus.PENDING_AUTHORIZATION)?.changedAt;
+      const negotiationTime = statusHistory.find(
+        (s) => s.status === QuotationStatus.ASSIGNED
+      )?.changedAt;
+      const pendingAuthTime = statusHistory.find(
+        (s) => s.status === QuotationStatus.PENDING_AUTHORIZATION
+      )?.changedAt;
       const authorizedTime = assignment.quotation.authorizedAt;
       const paidTime = assignment.quotation.paidAt;
 
@@ -196,11 +197,14 @@ export async function GET(
       },
     });
 
-    const interactionsByType = interactions.reduce((acc, interaction) => {
-      const type = interaction.contactType;
-      acc[type] = (acc[type] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const interactionsByType = interactions.reduce(
+      (acc, interaction) => {
+        const type = interaction.contactType;
+        acc[type] = (acc[type] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>
+    );
 
     const totalInteractions = interactions.length;
     const interactionsLast30Days = interactions.filter(
@@ -218,11 +222,14 @@ export async function GET(
       },
     });
 
-    const tasksByStatus = tasks.reduce((acc, task) => {
-      const status = task.status;
-      acc[status] = (acc[status] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const tasksByStatus = tasks.reduce(
+      (acc, task) => {
+        const status = task.status;
+        acc[status] = (acc[status] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>
+    );
 
     const totalTasks = tasks.length;
     const completedTasks = tasks.filter((t) => t.status === "COMPLETED").length;
@@ -234,7 +241,8 @@ export async function GET(
     // Calcular pipeline de cotizaciones
     const pipeline = {
       assigned: assignments.filter((a) => a.status === AdvisorQuotationStatus.ASSIGNED).length,
-      inNegotiation: assignments.filter((a) => a.status === AdvisorQuotationStatus.IN_NEGOTIATION).length,
+      inNegotiation: assignments.filter((a) => a.status === AdvisorQuotationStatus.IN_NEGOTIATION)
+        .length,
       pendingAuthorization: assignments.filter(
         (a) => a.status === AdvisorQuotationStatus.PENDING_AUTHORIZATION
       ).length,
@@ -246,7 +254,10 @@ export async function GET(
 
     // Calcular valor total de cotizaciones pagadas
     const totalRevenue = assignments
-      .filter((a) => a.status === AdvisorQuotationStatus.PAID || a.quotation.status === QuotationStatus.PAID)
+      .filter(
+        (a) =>
+          a.status === AdvisorQuotationStatus.PAID || a.quotation.status === QuotationStatus.PAID
+      )
       .reduce((sum, a) => sum + Number(a.quotation.finalTotal), 0);
 
     const metrics = {
@@ -285,4 +296,3 @@ export async function GET(
     return handleApiError(error);
   }
 }
-

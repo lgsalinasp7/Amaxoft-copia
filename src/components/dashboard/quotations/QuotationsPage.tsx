@@ -718,171 +718,172 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  Cotización
-                </th>
-                <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  Cliente
-                </th>
-                <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  Detalle
-                </th>
-                <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  Total
-                </th>
-                <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  Estado
-                </th>
-                <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  Asesor
-                </th>
-                <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  Fecha
-                </th>
-                <th className="px-4 py-2 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  Acciones
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {isLoading ? (
-                <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center">
-                    <div className="flex items-center justify-center">
-                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#166099]"></div>
-                    </div>
-                  </td>
-                </tr>
-              ) : filteredQuotations.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-gray-500 text-sm">
-                    No se encontraron cotizaciones
-                  </td>
-                </tr>
-              ) : (
-                filteredQuotations.map((quotation) => {
-                  const statusConfig = STATUS_CONFIG[quotation.status] || STATUS_CONFIG.OPEN;
-                  const actions = getAvailableActions(quotation);
-
-                  return (
-                    <tr key={quotation.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-4 py-2">
-                        <span className="font-semibold text-sm text-[#166099]">
-                          {quotation.consecutiveNumber}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2">
-                        <div>
-                          <p className="font-medium text-sm text-gray-900">
-                            {quotation.clientName}
-                          </p>
-                          <p className="text-xs text-gray-500">{quotation.clientEmail}</p>
-                        </div>
-                      </td>
-                      <td className="px-4 py-2">
-                        <div className="text-xs">
-                          {quotation.membership && (
-                            <p className="text-gray-700">
-                              📦 {quotation.membership} {quotation.plan && `+ ${quotation.plan}`}
-                            </p>
-                          )}
-                          {quotation.services.length > 0 && (
-                            <p className="text-gray-500">
-                              🛠️ {quotation.services.length} servicio(s)
-                            </p>
-                          )}
-                          {!quotation.membership && quotation.services.length === 0 && (
-                            <p className="text-gray-400">Sin detalles</p>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-4 py-2">
-                        <span className="font-semibold text-sm text-gray-900">
-                          {formatCurrency(quotation.total)}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2">
-                        <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${statusConfig.bgColor} ${statusConfig.color}`}
-                        >
-                          {statusConfig.label}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2">
-                        {quotation.advisorName ? (
-                          <span className="text-sm text-gray-700">{quotation.advisorName}</span>
-                        ) : (
-                          <span className="text-xs text-gray-400 italic">Sin asignar</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-2">
-                        <span className="text-sm text-gray-600">
-                          {formatDate(quotation.createdAt)}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2">
-                        <div className="flex items-center justify-center gap-1">
-                          {actions.slice(0, 3).map((action) => {
-                            const Icon = action.icon;
-                            return (
-                              <button
-                                key={action.id}
-                                onClick={() => handleAction(action.id, quotation)}
-                                title={action.label}
-                                className={`p-1.5 rounded-lg hover:bg-gray-100 transition-colors ${action.color}`}
-                              >
-                                <Icon className="w-3.5 h-3.5" />
-                              </button>
-                            );
-                          })}
-                          {actions.length > 3 && (
-                            <div className="relative group">
-                              <button className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-400">
-                                <span className="text-xs">+{actions.length - 3}</span>
-                              </button>
-                            </div>
-                          )}
+                <thead className="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Cotización
+                    </th>
+                    <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Cliente
+                    </th>
+                    <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Detalle
+                    </th>
+                    <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Total
+                    </th>
+                    <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Estado
+                    </th>
+                    <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Asesor
+                    </th>
+                    <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Fecha
+                    </th>
+                    <th className="px-4 py-2 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      Acciones
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {isLoading ? (
+                    <tr>
+                      <td colSpan={8} className="px-4 py-8 text-center">
+                        <div className="flex items-center justify-center">
+                          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#166099]"></div>
                         </div>
                       </td>
                     </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                  ) : filteredQuotations.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="px-4 py-8 text-center text-gray-500 text-sm">
+                        No se encontraron cotizaciones
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredQuotations.map((quotation) => {
+                      const statusConfig = STATUS_CONFIG[quotation.status] || STATUS_CONFIG.OPEN;
+                      const actions = getAvailableActions(quotation);
 
-        {/* Paginación */}
-        {!isLoading && filteredQuotations.length > 0 && (
-          <div className="px-4 py-2 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
-            <p className="text-xs text-gray-600">
-              Mostrando {(currentPage - 1) * itemsPerPage + 1} a{" "}
-              {Math.min(currentPage * itemsPerPage, filteredQuotations.length)} de{" "}
-              {filteredQuotations.length} cotizaciones
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
-                className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-              <span className="px-3 py-1 text-xs font-medium text-gray-700">
-                Página {currentPage} de {totalPages}
-              </span>
-              <button
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                disabled={currentPage === totalPages}
-                className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
+                      return (
+                        <tr key={quotation.id} className="hover:bg-gray-50 transition-colors">
+                          <td className="px-4 py-2">
+                            <span className="font-semibold text-sm text-[#166099]">
+                              {quotation.consecutiveNumber}
+                            </span>
+                          </td>
+                          <td className="px-4 py-2">
+                            <div>
+                              <p className="font-medium text-sm text-gray-900">
+                                {quotation.clientName}
+                              </p>
+                              <p className="text-xs text-gray-500">{quotation.clientEmail}</p>
+                            </div>
+                          </td>
+                          <td className="px-4 py-2">
+                            <div className="text-xs">
+                              {quotation.membership && (
+                                <p className="text-gray-700">
+                                  📦 {quotation.membership}{" "}
+                                  {quotation.plan && `+ ${quotation.plan}`}
+                                </p>
+                              )}
+                              {quotation.services.length > 0 && (
+                                <p className="text-gray-500">
+                                  🛠️ {quotation.services.length} servicio(s)
+                                </p>
+                              )}
+                              {!quotation.membership && quotation.services.length === 0 && (
+                                <p className="text-gray-400">Sin detalles</p>
+                              )}
+                            </div>
+                          </td>
+                          <td className="px-4 py-2">
+                            <span className="font-semibold text-sm text-gray-900">
+                              {formatCurrency(quotation.total)}
+                            </span>
+                          </td>
+                          <td className="px-4 py-2">
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${statusConfig.bgColor} ${statusConfig.color}`}
+                            >
+                              {statusConfig.label}
+                            </span>
+                          </td>
+                          <td className="px-4 py-2">
+                            {quotation.advisorName ? (
+                              <span className="text-sm text-gray-700">{quotation.advisorName}</span>
+                            ) : (
+                              <span className="text-xs text-gray-400 italic">Sin asignar</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-2">
+                            <span className="text-sm text-gray-600">
+                              {formatDate(quotation.createdAt)}
+                            </span>
+                          </td>
+                          <td className="px-4 py-2">
+                            <div className="flex items-center justify-center gap-1">
+                              {actions.slice(0, 3).map((action) => {
+                                const Icon = action.icon;
+                                return (
+                                  <button
+                                    key={action.id}
+                                    onClick={() => handleAction(action.id, quotation)}
+                                    title={action.label}
+                                    className={`p-1.5 rounded-lg hover:bg-gray-100 transition-colors ${action.color}`}
+                                  >
+                                    <Icon className="w-3.5 h-3.5" />
+                                  </button>
+                                );
+                              })}
+                              {actions.length > 3 && (
+                                <div className="relative group">
+                                  <button className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-400">
+                                    <span className="text-xs">+{actions.length - 3}</span>
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
             </div>
-          </div>
-        )}
+
+            {/* Paginación */}
+            {!isLoading && filteredQuotations.length > 0 && (
+              <div className="px-4 py-2 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
+                <p className="text-xs text-gray-600">
+                  Mostrando {(currentPage - 1) * itemsPerPage + 1} a{" "}
+                  {Math.min(currentPage * itemsPerPage, filteredQuotations.length)} de{" "}
+                  {filteredQuotations.length} cotizaciones
+                </p>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                    className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="px-3 py-1 text-xs font-medium text-gray-700">
+                    Página {currentPage} de {totalPages}
+                  </span>
+                  <button
+                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={currentPage === totalPages}
+                    className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </>
       )}

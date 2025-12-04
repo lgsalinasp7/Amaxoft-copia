@@ -135,11 +135,7 @@ export class TaskService {
             },
           },
         },
-        orderBy: [
-          { status: "asc" },
-          { dueDate: "asc" },
-          { priority: "desc" },
-        ],
+        orderBy: [{ status: "asc" }, { dueDate: "asc" }, { priority: "desc" }],
       });
 
       return tasks;
@@ -318,4 +314,3 @@ export class TaskService {
     }
   }
 }
-

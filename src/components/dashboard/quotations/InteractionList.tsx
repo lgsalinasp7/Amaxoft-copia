@@ -36,7 +36,10 @@ interface InteractionListProps {
   canEdit?: boolean;
 }
 
-const CONTACT_TYPE_CONFIG: Record<ContactType, { label: string; icon: React.ReactNode; color: string }> = {
+const CONTACT_TYPE_CONFIG: Record<
+  ContactType,
+  { label: string; icon: React.ReactNode; color: string }
+> = {
   EMAIL: {
     label: "Email",
     icon: <Mail className="w-4 h-4" />,
@@ -101,9 +104,10 @@ export default function InteractionList({
           <div className="space-y-4">
             {sortedInteractions.map((interaction) => {
               const config = CONTACT_TYPE_CONFIG[interaction.contactType];
-              const createdAt = typeof interaction.createdAt === "string" 
-                ? new Date(interaction.createdAt) 
-                : interaction.createdAt;
+              const createdAt =
+                typeof interaction.createdAt === "string"
+                  ? new Date(interaction.createdAt)
+                  : interaction.createdAt;
               const completedAt = interaction.completedAt
                 ? typeof interaction.completedAt === "string"
                   ? new Date(interaction.completedAt)
@@ -128,12 +132,18 @@ export default function InteractionList({
                           <span className="ml-1">{config.label}</span>
                         </Badge>
                         {interaction.type && (
-                          <Badge variant="outline" className="bg-gray-100 text-gray-700 border-gray-200">
+                          <Badge
+                            variant="outline"
+                            className="bg-gray-100 text-gray-700 border-gray-200"
+                          >
                             {interaction.type}
                           </Badge>
                         )}
                         {scheduledAt && scheduledAt > new Date() && (
-                          <Badge variant="outline" className="bg-purple-100 text-purple-700 border-purple-200">
+                          <Badge
+                            variant="outline"
+                            className="bg-purple-100 text-purple-700 border-purple-200"
+                          >
                             <Clock className="w-3 h-3 mr-1" />
                             Programada
                           </Badge>
@@ -160,11 +170,13 @@ export default function InteractionList({
                           {completedAt
                             ? `Completada: ${format(completedAt, "dd MMM yyyy, HH:mm", { locale: es })}`
                             : scheduledAt
-                            ? `Programada: ${format(scheduledAt, "dd MMM yyyy, HH:mm", { locale: es })}`
-                            : `Registrada: ${format(createdAt, "dd MMM yyyy, HH:mm", { locale: es })}`}
+                              ? `Programada: ${format(scheduledAt, "dd MMM yyyy, HH:mm", { locale: es })}`
+                              : `Registrada: ${format(createdAt, "dd MMM yyyy, HH:mm", { locale: es })}`}
                         </span>
                         <span>•</span>
-                        <span>{interaction.advisor.user.name || interaction.advisor.user.customId}</span>
+                        <span>
+                          {interaction.advisor.user.name || interaction.advisor.user.customId}
+                        </span>
                       </div>
                     </div>
                     {canEdit && onInteractionDelete && (
@@ -187,4 +199,3 @@ export default function InteractionList({
     </Card>
   );
 }
-
