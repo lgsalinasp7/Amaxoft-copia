@@ -339,28 +339,41 @@ export async function POST(request: NextRequest) {
     // Vincular cotizaciones temporales si es registro rápido
     // Esto también actualiza el rol del usuario basándose en la membresía de la cotización
     if (isQuickRegister) {
-      const linkedCount = await linkTemporaryQuotationsToUser(newUser.id, data.email, data.phone);
-      if (linkedCount > 0) {
-        requestLogger.info(
-          { userId: newUser.id, linkedCount },
-          "Temporary quotations linked to user"
-        );
-
-        // Recargar usuario para obtener el rol actualizado (puede haber cambiado)
-        const updatedUser = await prisma.user.findUnique({
-          where: { id: newUser.id },
-        });
-        if (updatedUser) {
-          newUser = {
-            ...newUser,
-            role: updatedUser.role,
-            customId: updatedUser.customId,
-          };
+      try {
+        const linkedCount = await linkTemporaryQuotationsToUser(newUser.id, data.email, data.phone);
+        if (linkedCount > 0) {
           requestLogger.info(
-            { userId: newUser.id, newRole: updatedUser.role, newCustomId: updatedUser.customId },
-            "User role updated based on quotation membership"
+            { userId: newUser.id, linkedCount },
+            "Temporary quotations linked to user"
           );
+
+          // Recargar usuario para obtener el rol actualizado (puede haber cambiado)
+          const updatedUser = await prisma.user.findUnique({
+            where: { id: newUser.id },
+          });
+          if (updatedUser) {
+            newUser = {
+              ...newUser,
+              role: updatedUser.role,
+              customId: updatedUser.customId,
+            };
+            requestLogger.info(
+              { userId: newUser.id, newRole: updatedUser.role, newCustomId: updatedUser.customId },
+              "User role updated based on quotation membership"
+            );
+          }
         }
+      } catch (linkError) {
+        requestLogger.error(
+          {
+            error: linkError instanceof Error ? linkError.message : String(linkError),
+            userId: newUser.id,
+            email: data.email,
+          },
+          "Error linking temporary quotations to user"
+        );
+        // No fallar el registro completo, pero registrar el error
+        // El usuario ya está creado, solo no se vincularon las cotizaciones
       }
     }
 

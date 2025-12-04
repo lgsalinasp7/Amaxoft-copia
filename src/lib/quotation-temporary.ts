@@ -119,41 +119,71 @@ export async function linkTemporaryQuotationsToUser(
     });
 
     if (currentUser && currentUser.role !== newRole) {
-      // Generar nuevo customId con el prefijo correcto
-      const sequence = await prisma.userIdSequence.findUnique({
-        where: { rolePrefix: newRole },
-      });
+      try {
+        // Usar transacción para asegurar atomicidad
+        await prisma.$transaction(async (tx) => {
+          // Generar nuevo customId con el prefijo correcto
+          const sequence = await tx.userIdSequence.findUnique({
+            where: { rolePrefix: newRole },
+          });
 
-      const newNumber = sequence ? sequence.lastNumber + 1 : 1;
-      const newCustomId = `${newRole}-${newNumber.toString().padStart(6, "0")}`;
+          const newNumber = sequence ? sequence.lastNumber + 1 : 1;
+          const newCustomId = `${newRole}-${newNumber.toString().padStart(6, "0")}`;
 
-      // Actualizar secuencia
-      await prisma.userIdSequence.upsert({
-        where: { rolePrefix: newRole },
-        update: { lastNumber: newNumber },
-        create: { rolePrefix: newRole, lastNumber: newNumber },
-      });
+          // Verificar que el customId no exista (por si acaso)
+          const existingUserWithCustomId = await tx.user.findUnique({
+            where: { customId: newCustomId },
+            select: { id: true },
+          });
 
-      // Actualizar usuario con nuevo rol y customId
-      await prisma.user.update({
-        where: { id: userId },
-        data: {
-          role: newRole,
-          customId: newCustomId,
-        },
-      });
+          if (existingUserWithCustomId && existingUserWithCustomId.id !== userId) {
+            throw new Error(
+              `CustomId ${newCustomId} already exists for another user. This should not happen.`
+            );
+          }
 
-      logger.info(
-        {
-          userId,
-          oldRole: currentUser.role,
-          newRole,
-          oldCustomId: currentUser.customId,
-          newCustomId,
-          membershipName: quotationWithMembership?.membership?.name,
-        },
-        "User role updated based on quotation membership"
-      );
+          // Actualizar secuencia
+          await tx.userIdSequence.upsert({
+            where: { rolePrefix: newRole },
+            update: { lastNumber: newNumber },
+            create: { rolePrefix: newRole, lastNumber: newNumber },
+          });
+
+          // Actualizar usuario con nuevo rol y customId
+          await tx.user.update({
+            where: { id: userId },
+            data: {
+              role: newRole,
+              customId: newCustomId,
+            },
+          });
+
+          logger.info(
+            {
+              userId,
+              oldRole: currentUser.role,
+              newRole,
+              oldCustomId: currentUser.customId,
+              newCustomId,
+              membershipName: quotationWithMembership?.membership?.name,
+            },
+            "User role updated based on quotation membership"
+          );
+        });
+      } catch (updateError) {
+        logger.error(
+          {
+            error: updateError instanceof Error ? updateError.message : String(updateError),
+            userId,
+            oldRole: currentUser.role,
+            newRole,
+            membershipName: quotationWithMembership?.membership?.name,
+          },
+          "Error updating user role and customId"
+        );
+        // Re-lanzar el error para que sea manejado por el catch externo
+        throw updateError;
+      }
     }
 
     logger.info(

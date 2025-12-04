@@ -34,13 +34,31 @@ export function useContractPlans() {
       const response = await fetch("/api/contract-plans");
 
       if (!response.ok) {
-        throw new Error("Error al cargar planes de contrato");
+        // Intentar obtener el mensaje de error del servidor
+        let errorMessage = `Error al cargar planes de contrato (${response.status})`;
+        try {
+          const errorData = await response.json();
+          if (errorData.error) {
+            errorMessage = errorData.error;
+          } else if (errorData.message) {
+            errorMessage = errorData.message;
+          }
+        } catch {
+          // Si no se puede parsear el JSON, usar el mensaje por defecto
+          errorMessage = `Error al cargar planes de contrato (${response.status} ${response.statusText})`;
+        }
+        throw new Error(errorMessage);
       }
 
       const data = await response.json();
 
       if (!data.success) {
-        throw new Error(data.error || "Error desconocido");
+        throw new Error(data.error || "Error desconocido al cargar planes de contrato");
+      }
+
+      // Validar que data.data existe y es un array
+      if (!data.data || !Array.isArray(data.data)) {
+        throw new Error("Formato de respuesta inválido: se esperaba un array de planes");
       }
 
       // Transformar datos de API al formato del frontend
@@ -70,6 +88,8 @@ export function useContractPlans() {
         setError("Mostrando datos estáticos (error de conexión con el servidor)");
       } catch (fallbackError) {
         console.error("Error al cargar fallback:", fallbackError);
+        // Si el fallback también falla, mantener el error original
+        setError(errorMessage);
       }
     } finally {
       setIsLoading(false);
