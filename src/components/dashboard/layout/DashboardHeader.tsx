@@ -10,28 +10,50 @@ interface DashboardHeaderProps {
 
 export default function DashboardHeader({ roleName }: DashboardHeaderProps) {
   return (
-    <header className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
-      <div className="px-4 md:px-6 lg:px-8 py-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-1">
-              Dashboard {roleName}
-            </h1>
-            <p className="text-sm text-gray-600">Vista general de tu actividad en Amaxoft</p>
-          </div>
-          <div className="flex items-center gap-2 md:gap-3 flex-wrap">
-            <button className="px-3 md:px-4 py-2 md:py-2.5 text-xs md:text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 transition-colors">
-              <Clock className="w-3 h-3 md:w-4 md:h-4" />
-              <span className="hidden sm:inline">Últimos 30 días</span>
-              <span className="sm:hidden">30 días</span>
-              <ChevronDown className="w-3 h-3" />
-            </button>
-            <Button className="px-4 md:px-5 py-2 md:py-2.5 text-xs md:text-sm text-white bg-gradient-to-r from-[#166099] to-[#3698d0] rounded-lg hover:shadow-lg transition-shadow font-semibold">
-              <span className="hidden sm:inline">Exportar Reporte</span>
-              <span className="sm:hidden">Exportar</span>
-            </Button>
+    <header className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm w-full" style={{ margin: 0, padding: 0 }}>
+      <div className="w-full flex" style={{ margin: 0, padding: 0 }}>
+        <div className="flex-1" style={{ maxWidth: "var(--container-max-width, 1600px)", margin: "0 auto", padding: 0 }}>
+          <div style={{ 
+            paddingTop: "clamp(1rem, 3vw, 2rem)",
+            paddingBottom: "clamp(1rem, 3vw, 2rem)",
+            paddingLeft: "clamp(0.75rem, 1.5vw, 1.25rem)", 
+            paddingRight: "clamp(1rem, 3vw, 2rem)",
+            margin: 0
+          }}>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between fluid-gap">
+              <div>
+                <h1 className="fluid-title-lg font-bold text-gray-900 mb-1">
+                  Dashboard {roleName}
+                </h1>
+                <p className="fluid-text-sm text-gray-600">Vista general de tu actividad en Amaxoft</p>
+              </div>
+              <div className="flex items-center fluid-gap flex-wrap">
+                <button className="fluid-text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center fluid-gap-sm transition-colors fluid-padding-sm">
+                  <Clock
+                    className="flex-shrink-0"
+                    style={{
+                      width: "clamp(0.75rem, 1.5vw, 1rem)",
+                      height: "clamp(0.75rem, 1.5vw, 1rem)",
+                    }}
+                  />
+                  <span className="hidden sm:inline">Últimos 30 días</span>
+                  <span className="sm:hidden">30 días</span>
+                  <ChevronDown
+                    style={{
+                      width: "clamp(0.75rem, 1vw, 0.875rem)",
+                      height: "clamp(0.75rem, 1vw, 0.875rem)",
+                    }}
+                  />
+                </button>
+                <Button className="fluid-text-sm text-white bg-gradient-to-r from-[#166099] to-[#3698d0] rounded-lg hover:shadow-lg transition-shadow font-semibold fluid-padding-sm">
+                  <span className="hidden sm:inline">Exportar Reporte</span>
+                  <span className="sm:hidden">Exportar</span>
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
+        <div className="flex-shrink-0 bg-white" style={{ minWidth: "clamp(1rem, 3vw, 2rem)" }}></div>
       </div>
     </header>
   );

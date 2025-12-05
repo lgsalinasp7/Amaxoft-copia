@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "../styles/fluid-typography.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -45,6 +46,13 @@
 
 :root {
   --radius: 0.625rem;
+
+  /* Fluid Adaptive Design Variables */
+  /* Estos valores se actualizarán dinámicamente via JavaScript */
+  --sidebar-width: 256px;
+  --container-max-width: 1440px;
+  --base-font-size: 16px;
+  --spacing-unit: 4px;
 
   /* AMAXOFT Corporate Colors */
   --amaxoft-blue: #166099;

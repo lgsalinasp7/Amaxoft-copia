@@ -231,13 +231,26 @@ export default function DashboardSidebar({
       {/* Sidebar */}
       <aside
         className={`
-        fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200 flex flex-col 
-        shadow-lg lg:shadow-sm h-screen transform transition-transform duration-300 ease-in-out
+        fixed inset-y-0 left-0 z-50 bg-white border-r border-gray-200 flex flex-col 
+        shadow-lg lg:shadow-sm h-screen transform transition-all duration-300 ease-in-out
         ${isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
       `}
+        style={{
+          width: "clamp(200px, 12vw, 320px)",
+          margin: 0,
+          padding: 0,
+        }}
       >
         {/* Logo */}
-        <div className="p-6 border-b border-gray-200">
+        <div 
+          className="border-b border-gray-200"
+          style={{
+            paddingTop: "clamp(1rem, 3vw, 2rem)",
+            paddingBottom: "clamp(0.625rem, 1.75vw, 1.25rem)",
+            paddingLeft: "clamp(0.5rem, 2vw, 1rem)",
+            paddingRight: "clamp(0.5rem, 2vw, 1rem)",
+          }}
+        >
           <div className="flex items-center justify-center">
             <Image
               src="/amasoftLogoRec.svg"
@@ -245,14 +258,14 @@ export default function DashboardSidebar({
               width={160}
               height={60}
               className="object-contain"
-              style={{ height: "auto" }}
+              style={{ height: "auto", maxWidth: "clamp(120px, 10vw, 160px)" }}
               priority
             />
           </div>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 p-4 overflow-y-auto">
+        <nav className="flex-1 fluid-padding-sm overflow-y-auto">
           <div className="space-y-1">
             {filteredItems.map((item) => {
               const Icon = item.icon;
@@ -275,8 +288,8 @@ export default function DashboardSidebar({
                       }
                     }}
                     className={`
-                      w-full px-4 py-3 text-left text-sm rounded-lg flex items-center gap-3 font-medium 
-                      transition-all duration-200
+                      w-full text-left rounded-lg flex items-center font-medium 
+                      transition-all duration-200 fluid-text-sm fluid-padding-sm fluid-gap-sm
                       ${
                         active
                           ? "bg-gradient-to-r from-[#166099] to-[#3698d0] text-white shadow-sm"
@@ -284,13 +297,21 @@ export default function DashboardSidebar({
                       }
                     `}
                   >
-                    <Icon className="w-4 h-4" />
+                    <Icon
+                      style={{
+                        width: "clamp(0.875rem, 1.2vw, 1rem)",
+                        height: "clamp(0.875rem, 1.2vw, 1rem)",
+                      }}
+                    />
                     <span className="flex-1">{item.name}</span>
                     {hasSubItems && (
                       <ChevronDown
-                        className={`w-4 h-4 transition-transform duration-200 ${
-                          isExpanded ? "rotate-180" : ""
-                        }`}
+                        className="transition-transform duration-200"
+                        style={{
+                          width: "clamp(0.875rem, 1.2vw, 1rem)",
+                          height: "clamp(0.875rem, 1.2vw, 1rem)",
+                          transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
+                        }}
                       />
                     )}
                   </button>
@@ -314,8 +335,8 @@ export default function DashboardSidebar({
                                 setIsMobileOpen(false);
                               }}
                               className={`
-                                w-full px-4 py-2 text-left text-xs rounded-lg flex items-center gap-2 font-medium 
-                                transition-all duration-200
+                                w-full text-left rounded-lg flex items-center font-medium 
+                                transition-all duration-200 fluid-text-xs fluid-padding-sm fluid-gap-sm
                                 ${
                                   subActive
                                     ? "bg-gradient-to-r from-[#166099] to-[#3698d0] text-white shadow-sm"
@@ -323,7 +344,12 @@ export default function DashboardSidebar({
                                 }
                               `}
                             >
-                              <SubIcon className="w-3 h-3" />
+                              <SubIcon
+                                style={{
+                                  width: "clamp(0.75rem, 1vw, 0.875rem)",
+                                  height: "clamp(0.75rem, 1vw, 0.875rem)",
+                                }}
+                              />
                               <span>{subItem.name}</span>
                             </button>
                           );
@@ -338,22 +364,32 @@ export default function DashboardSidebar({
         </nav>
 
         {/* User info with dropdown */}
-        <div className="p-4 border-t border-gray-200" ref={userMenuRef}>
+        <div className="fluid-padding-sm border-t border-gray-200" ref={userMenuRef}>
           <button
             onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-            className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 cursor-pointer transition-all duration-200"
+            className="w-full flex items-center fluid-gap-sm fluid-padding-sm rounded-xl hover:bg-gray-50 cursor-pointer transition-all duration-200"
           >
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#166099] to-[#3698d0] flex items-center justify-center text-white text-sm font-bold shadow-sm">
+            <div
+              className="rounded-full bg-gradient-to-br from-[#166099] to-[#3698d0] flex items-center justify-center text-white font-bold shadow-sm"
+              style={{
+                width: "clamp(2.5rem, 3vw, 2.75rem)",
+                height: "clamp(2.5rem, 3vw, 2.75rem)",
+                fontSize: "clamp(0.75rem, 1vw, 0.875rem)",
+              }}
+            >
               {initials}
             </div>
             <div className="flex-1 min-w-0 text-left">
-              <div className="text-sm font-semibold text-gray-900 truncate">{userName}</div>
-              <div className="text-xs text-[#166099] font-medium">{getRoleName(userRole)}</div>
+              <div className="fluid-text-sm font-semibold text-gray-900 truncate">{userName}</div>
+              <div className="fluid-text-xs text-[#166099] font-medium">{getRoleName(userRole)}</div>
             </div>
             <ChevronDown
-              className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${
-                isUserMenuOpen ? "rotate-180" : ""
-              }`}
+              className="text-gray-500 transition-transform duration-200"
+              style={{
+                width: "clamp(0.875rem, 1.2vw, 1rem)",
+                height: "clamp(0.875rem, 1.2vw, 1rem)",
+                transform: isUserMenuOpen ? "rotate(180deg)" : "rotate(0deg)",
+              }}
             />
           </button>
 
@@ -369,9 +405,14 @@ export default function DashboardSidebar({
               >
                 <button
                   onClick={handleLogout}
-                  className="w-full px-4 py-3 text-left text-sm flex items-center gap-3 font-medium text-red-600 hover:bg-red-50 transition-all duration-200"
+                  className="w-full text-left flex items-center font-medium text-red-600 hover:bg-red-50 transition-all duration-200 fluid-text-sm fluid-padding-sm fluid-gap-sm"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut
+                    style={{
+                      width: "clamp(0.875rem, 1.2vw, 1rem)",
+                      height: "clamp(0.875rem, 1.2vw, 1rem)",
+                    }}
+                  />
                   <span>Cerrar sesión</span>
                 </button>
               </motion.div>

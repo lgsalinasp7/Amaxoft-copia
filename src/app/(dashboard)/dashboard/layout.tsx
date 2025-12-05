@@ -5,6 +5,8 @@ import DashboardSidebar from "@/components/dashboard/layout/DashboardSidebar";
 import DashboardHeader from "@/components/dashboard/layout/DashboardHeader";
 import { Loader2 } from "lucide-react";
 import { UserRole } from "@/types/auth-extended";
+import { useViewport } from "@/hooks/useViewport";
+import { useEffect } from "react";
 
 const getRoleName = (role: UserRole): string => {
   const roleNames: Record<UserRole, string> = {
@@ -26,6 +28,16 @@ const getRoleName = (role: UserRole): string => {
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuthStore();
+  const viewport = useViewport();
+
+  // Actualizar variables CSS dinámicamente basado en viewport
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--sidebar-width", `${viewport.sidebarWidth}px`);
+    root.style.setProperty("--container-max-width", `${viewport.containerMaxWidth}px`);
+    root.style.setProperty("--base-font-size", `${viewport.baseFontSize}px`);
+    root.style.setProperty("--spacing-unit", `${viewport.spacingUnit}px`);
+  }, [viewport]);
 
   if (isLoading) {
     return (
@@ -47,25 +59,36 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const roleName = getRoleName(userRole);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 w-full flex justify-center font-sans">
-      <div className="w-full max-w-[1440px] mx-auto">
-        <div className="flex h-screen overflow-hidden">
-          {/* Sidebar */}
-          <DashboardSidebar
-            userRole={userRole}
-            userName={userName}
-            userAvatar={user.profilePhoto || user.image || undefined}
-          />
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 w-full font-sans">
+      <div className="flex h-screen overflow-hidden">
+        {/* Sidebar */}
+        <DashboardSidebar
+          userRole={userRole}
+          userName={userName}
+          userAvatar={user.profilePhoto || user.image || undefined}
+        />
 
-          {/* Main Content */}
-          <main className="flex-1 overflow-y-auto w-full lg:ml-64">
-            {/* Header */}
-            <DashboardHeader roleName={roleName} />
+        {/* Main Content */}
+        <main
+          className="flex-1 overflow-y-auto w-full"
+          style={{
+            marginLeft: viewport.isDesktop ? `var(--sidebar-width)` : "0",
+            maxWidth: viewport.isDesktop ? `calc(100% - var(--sidebar-width))` : "100%",
+          }}
+        >
+          {/* Header - Se extiende hasta el borde derecho */}
+          <DashboardHeader roleName={roleName} />
 
-            {/* Content */}
-            <div className="p-4 md:p-6 lg:p-8">{children}</div>
-          </main>
-        </div>
+          {/* Content - Con maxWidth limitado */}
+          <div
+            className="w-full"
+            style={{
+              maxWidth: `${viewport.containerMaxWidth}px`,
+            }}
+          >
+            <div className="fluid-padding-y" style={{ paddingLeft: "clamp(0.75rem, 1.5vw, 1.25rem)", paddingRight: "clamp(1rem, 3vw, 2rem)" }}>{children}</div>
+          </div>
+        </main>
       </div>
     </div>
   );
