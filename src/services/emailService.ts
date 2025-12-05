@@ -629,7 +629,10 @@ export class EmailService {
       // Calcular días de validez restantes
       const validityDate = new Date(quotation.validity);
       const now = new Date();
-      const daysRemaining = Math.max(0, Math.ceil((validityDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
+      const daysRemaining = Math.max(
+        0,
+        Math.ceil((validityDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+      );
 
       // Construir sección de membresía
       let membershipSection = "";
@@ -794,18 +797,26 @@ export class EmailService {
                               <td style="padding: 8px 0; color: #666; font-size: 14px;">Subtotal</td>
                               <td style="padding: 8px 0; text-align: right; color: #333; font-size: 14px; font-weight: 600;">${formatCOP(quotation.subtotal || 0)}</td>
                             </tr>
-                            ${totalDiscount > 0 ? `
+                            ${
+                              totalDiscount > 0
+                                ? `
                             <tr>
                               <td style="padding: 8px 0; color: #666; font-size: 14px;">Descuento Aplicado</td>
                               <td style="padding: 8px 0; text-align: right; color: #4caf50; font-size: 14px; font-weight: 600;">-${formatCOP(totalDiscount)}</td>
                             </tr>
-                            ` : ""}
-                            ${quotation.membership ? `
+                            `
+                                : ""
+                            }
+                            ${
+                              quotation.membership
+                                ? `
                             <tr>
                               <td style="padding: 8px 0; color: #666; font-size: 14px;">Membresía ${quotation.membership.name}</td>
                               <td style="padding: 8px 0; text-align: right; color: #333; font-size: 14px; font-weight: 600;">${formatCOP(parseFloat(quotation.membership.price || 0))}</td>
                             </tr>
-                            ` : ""}
+                            `
+                                : ""
+                            }
                             <tr>
                               <td style="padding: 8px 0; color: #666; font-size: 14px;">IVA incluido (19%)</td>
                               <td style="padding: 8px 0; text-align: right; color: #666; font-size: 13px;">Incluido en el total</td>
@@ -838,13 +849,17 @@ export class EmailService {
                           <li style="margin-bottom: 10px;">✅ <strong>Actualizaciones y mejoras</strong> continuas sin costo adicional</li>
                           <li style="margin-bottom: 10px;">✅ <strong>Comunidad de emprendedores</strong> exitosos para networking</li>
                         </ul>
-                        ${daysRemaining > 0 ? `
+                        ${
+                          daysRemaining > 0
+                            ? `
                         <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin-top: 20px; border-radius: 4px;">
                           <p style="margin: 0; color: #856404; font-size: 14px; font-weight: 600;">
                             ⏰ <strong>Oferta Limitada:</strong> Tu cotización es válida por ${daysRemaining} ${daysRemaining === 1 ? "día" : "días"} más. No pierdas esta oportunidad.
                           </p>
                         </div>
-                        ` : ""}
+                        `
+                            : ""
+                        }
                       </div>
                     </td>
                   </tr>

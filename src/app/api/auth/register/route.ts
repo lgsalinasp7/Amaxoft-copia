@@ -515,7 +515,8 @@ export async function POST(request: NextRequest) {
           } catch (quotationError) {
             requestLogger.warn(
               {
-                error: quotationError instanceof Error ? quotationError.message : String(quotationError),
+                error:
+                  quotationError instanceof Error ? quotationError.message : String(quotationError),
                 userId: newUser.id,
               },
               "Error fetching quotation for welcome email (non-blocking)"
