@@ -6,6 +6,7 @@ import { User, CreditCard, LogOut, ChevronDown, LayoutDashboard } from "lucide-r
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/hooks/useI18n";
+import { ProfileModal } from "./ProfileModal";
 
 interface UserAvatarProps {
   onLoginClick: () => void;
@@ -16,6 +17,7 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
   const { t } = useI18n();
   const { user, isAuthenticated, logout } = useAuthStore();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const router = useRouter();
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -68,7 +70,7 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
   };
 
   const handleProfileClick = () => {
-    router.push("/dashboard/profile");
+    setIsProfileModalOpen(true);
     setIsDropdownOpen(false);
   };
 
@@ -293,6 +295,9 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
           </>
         )}
       </AnimatePresence>
+
+      {/* Profile Modal */}
+      <ProfileModal isOpen={isProfileModalOpen} onClose={() => setIsProfileModalOpen(false)} />
     </div>
   );
 }

@@ -15,6 +15,7 @@ interface AuthState {
   setUser: (user: AuthUser | null) => void;
   setLoading: (loading: boolean) => void;
   checkAuth: () => Promise<void>;
+  updateUserAvatar: (avatarUrl: string) => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -59,7 +60,12 @@ export const useAuthStore = create<AuthState>()(
 
           if (response.error) {
             set({ isLoading: false });
-            return { success: false, error: response.error };
+            // Incluir información adicional del error si está disponible
+            const errorResponse: any = { success: false, error: response.error };
+            if ((response as any).errorData) {
+              errorResponse.errorData = (response as any).errorData;
+            }
+            return errorResponse;
           }
 
           set({
@@ -136,6 +142,19 @@ export const useAuthStore = create<AuthState>()(
               isLoading: false,
             });
           }
+        }
+      },
+
+      updateUserAvatar: (avatarUrl: string) => {
+        const currentUser = get().user;
+        if (currentUser) {
+          set({
+            user: {
+              ...currentUser,
+              profilePhoto: avatarUrl,
+              image: avatarUrl,
+            },
+          });
         }
       },
     }),

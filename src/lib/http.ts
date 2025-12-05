@@ -137,13 +137,23 @@ class HttpService {
 
         // Si la respuesta tiene formato estandarizado de error, preservarlo
         if (data.success === false && data.errorCode) {
-          const apiError = {
+          const apiError: any = {
             success: false,
             error: data.error || `Error ${response.status}`,
             errorCode: data.errorCode,
             statusCode: data.statusCode || response.status,
             details: data.details,
           };
+          // Incluir información adicional si está disponible (hasPassword, options, etc.)
+          if (data.hasPassword !== undefined) {
+            apiError.hasPassword = data.hasPassword;
+          }
+          if (data.options) {
+            apiError.options = data.options;
+          }
+          if (data.existingUser !== undefined) {
+            apiError.existingUser = data.existingUser;
+          }
           throw apiError;
         }
 

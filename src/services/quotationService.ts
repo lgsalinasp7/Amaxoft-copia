@@ -88,39 +88,51 @@ export class QuotationService {
     products: { productId: string; quantity: number; unitPrice: number }[],
     membershipId?: string | null,
     contractPlanId?: string | null,
-    discountCodeId?: string
+    discountCodeId?: string,
+    services?: { serviceId: string; quantity: number; unitPrice: number }[]
   ): Promise<QuotationPricing> {
+    const servicesList = services || [];
     logger.debug(
       {
         membershipId: membershipId || null,
         contractPlanId: contractPlanId || null,
         productsCount: products.length,
+        servicesCount: servicesList.length,
       },
       "Starting pricing calculation"
     );
 
-    // Si no hay membresía, calcular solo precios de servicios sin descuentos
+    // Calcular subtotal de productos
+    const productSubtotal = products.reduce(
+      (sum, product) => sum + product.unitPrice * product.quantity,
+      0
+    );
+
+    // Calcular subtotal de servicios
+    const serviceSubtotal = servicesList.reduce(
+      (sum, service) => sum + service.unitPrice * service.quantity,
+      0
+    );
+
+    // Subtotal total (productos + servicios)
+    const subtotal = productSubtotal + serviceSubtotal;
+
+    // Si no hay membresía, calcular solo precios sin descuentos
     if (!membershipId) {
-      logger.debug({}, "Calculating prices without membership (services only)");
+      logger.debug({}, "Calculating prices without membership (no discounts)");
 
-      // Calcular subtotal de servicios (sin descuentos)
-      const subtotal = products.reduce(
-        (sum, product) => sum + product.unitPrice * product.quantity,
-        0
-      );
-
-      // Sin descuentos para servicios
+      // Sin descuentos
       const membershipDiscount = 0;
       const contractDiscount = 0;
       const totalDiscount = 0;
       const finalTotal = subtotal;
 
-      // Calcular impuestos (IVA 19%) solo sobre servicios
+      // Calcular impuestos (IVA 19%) sobre productos + servicios
       const taxRate = 0.19;
       const taxes = finalTotal * taxRate;
       const subtotalWithTaxes = finalTotal + taxes;
 
-      // Gran total (solo servicios con IVA)
+      // Gran total (productos + servicios con IVA)
       const grandTotal = subtotalWithTaxes;
 
       return {
@@ -196,13 +208,7 @@ export class QuotationService {
       );
     }
 
-    // Calcular subtotal
-    const subtotal = products.reduce(
-      (sum, product) => sum + product.unitPrice * product.quantity,
-      0
-    );
-
-    // Calcular descuentos
+    // Calcular descuentos sobre productos + servicios combinados
     const membershipDiscount = subtotal * (membership.discount / 100);
     const contractDiscount = contractPlan ? subtotal * (contractPlan.discount / 100) : 0;
 
@@ -230,9 +236,9 @@ export class QuotationService {
     const totalDiscount = membershipDiscount + contractDiscount + codeDiscount;
     const finalTotal = subtotal - totalDiscount;
 
-    // Calcular impuestos (IVA 19%) sobre membresía + productos
+    // Calcular impuestos (IVA 19%) sobre membresía + productos + servicios con descuentos
     const taxRate = 0.19;
-    const baseForTax = Number(membership.price) + finalTotal; // Membresía + productos con descuentos
+    const baseForTax = Number(membership.price) + finalTotal; // Membresía + (productos + servicios) con descuentos
     const taxes = baseForTax * taxRate;
     const subtotalWithTaxes = baseForTax + taxes;
 
@@ -300,7 +306,8 @@ export class QuotationService {
       data.products,
       data.membershipId || null,
       realContractPlanId || null,
-      data.discountCodeId
+      data.discountCodeId,
+      data.services || []
     );
     logger.debug(
       { grandTotal: pricing.grandTotal, finalTotal: pricing.finalTotal },
@@ -880,6 +887,7 @@ export class QuotationService {
       where: { id: quotationId },
       include: {
         quotationItems: true,
+        quotationServiceItems: true,
       },
     });
 
@@ -893,11 +901,18 @@ export class QuotationService {
       unitPrice: Number(item.unitPrice),
     }));
 
+    const services = quotation.quotationServiceItems.map((item) => ({
+      serviceId: item.serviceId,
+      quantity: item.quantity,
+      unitPrice: Number(item.unitPrice),
+    }));
+
     const pricing = await this.calculatePricing(
       products,
       quotation.membershipId,
       quotation.contractPlanId,
-      discountCodeId
+      discountCodeId,
+      services
     );
 
     return {

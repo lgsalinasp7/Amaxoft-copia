@@ -463,7 +463,40 @@ export class EmailService {
         html: html,
       });
 
-      logger.info({ to }, "Test email sent");
+      // Verificar respuesta de Resend - puede tener errores sin lanzar excepción
+      if (result.error) {
+        logger.error(
+          {
+            to,
+            error: result.error,
+            errorCode: result.error.code,
+            errorMessage: result.error.message,
+          },
+          "Resend API returned error"
+        );
+        return false;
+      }
+
+      // Verificar que se obtuvo un ID de email (indica éxito)
+      if (!result.data || !result.data.id) {
+        logger.error(
+          {
+            to,
+            result: JSON.stringify(result),
+          },
+          "Resend returned invalid response - no email ID"
+        );
+        return false;
+      }
+
+      logger.info(
+        {
+          to,
+          emailId: result.data.id,
+          from: `${this.FROM_NAME} <${this.FROM_EMAIL}>`,
+        },
+        "Test email sent successfully"
+      );
       return true;
     } catch (error) {
       logger.error(
@@ -472,6 +505,95 @@ export class EmailService {
           error: error instanceof Error ? error.message : String(error),
         },
         "Error sending test email"
+      );
+      return false;
+    }
+  }
+
+  /**
+   * Enviar email de recuperación de contraseña
+   */
+  static async sendPasswordReset(user: User, resetToken: string): Promise<boolean> {
+    if (!resend) {
+      logger.error({}, "Resend not configured. Verify RESEND_API_KEY in environment variables");
+      return false;
+    }
+
+    try {
+      const resetUrl = `${process.env.NEXTAUTH_URL || "http://localhost:3000"}/reset-password?token=${resetToken}`;
+
+      const html = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>Recuperar Contraseña - Amaxoft</title>
+        </head>
+        <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
+          <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0;">
+            <h1 style="color: white; margin: 0; font-size: 28px;">Recuperar Contraseña</h1>
+            <p style="color: white; margin: 10px 0 0 0; font-size: 16px;">Restablece tu contraseña de Amaxoft</p>
+          </div>
+          
+          <div style="background: #f8f9fa; padding: 30px; border-radius: 0 0 10px 10px;">
+            <h2 style="color: #333; margin-top: 0;">Hola ${user.name},</h2>
+            
+            <p>Recibimos una solicitud para recuperar la contraseña de tu cuenta en Amaxoft.</p>
+            
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${resetUrl}" 
+                 style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                        color: white; 
+                        padding: 15px 30px; 
+                        text-decoration: none; 
+                        border-radius: 5px; 
+                        font-weight: bold; 
+                        display: inline-block;">
+                Restablecer Contraseña
+              </a>
+            </div>
+            
+            <p style="color: #666; font-size: 14px;">
+              <strong>Este enlace expira en 1 hora.</strong><br>
+              Si no puedes hacer clic en el botón, copia y pega este enlace en tu navegador:<br>
+              <a href="${resetUrl}" style="color: #667eea; word-break: break-all;">${resetUrl}</a>
+            </p>
+            
+            <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0; border-radius: 4px;">
+              <p style="color: #856404; margin: 0; font-size: 14px;">
+                <strong>⚠️ Importante:</strong> Si no solicitaste recuperar tu contraseña, puedes ignorar este email de forma segura. Tu cuenta permanecerá segura.
+              </p>
+            </div>
+            
+            <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
+            
+            <p style="color: #666; font-size: 12px; text-align: center;">
+              Este mensaje fue enviado por Amaxoft.<br>
+              <a href="https://amaxoft.com" style="color: #667eea;">Amaxoft IT Solutions</a>
+            </p>
+          </div>
+        </body>
+        </html>
+      `;
+
+      const result = await resend.emails.send({
+        from: `${this.FROM_NAME} <${this.FROM_EMAIL}>`,
+        to: user.email,
+        subject: "Recuperar Contraseña - Amaxoft",
+        html: html,
+      });
+
+      logger.info({ email: user.email, userId: user.id }, "Password reset email sent");
+      return true;
+    } catch (error) {
+      logger.error(
+        {
+          email: user.email,
+          userId: user.id,
+          error: error instanceof Error ? error.message : String(error),
+        },
+        "Error sending password reset email"
       );
       return false;
     }

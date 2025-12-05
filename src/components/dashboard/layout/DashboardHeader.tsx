@@ -11,7 +11,7 @@ interface DashboardHeaderProps {
 export default function DashboardHeader({ roleName }: DashboardHeaderProps) {
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
-      <div className="px-4 md:px-6 lg:px-8 py-4 md:py-6">
+      <div className="px-4 md:px-6 lg:px-8 py-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-1">

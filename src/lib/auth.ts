@@ -163,18 +163,72 @@ export class AuthService {
         user: authUser,
         session: { access_token: data.data.accessToken },
       };
-    } catch (error) {
-      logger.error(
-        {
-          error: error instanceof Error ? error.message : String(error),
-        },
-        "Register exception"
-      );
-      return {
+    } catch (error: any) {
+      // Extraer mensaje de error correctamente
+      let errorMessage = "Error desconocido";
+
+      if (error && typeof error === "object") {
+        // Errores del httpService tienen estructura { error, errorCode, statusCode }
+        if ("error" in error && typeof error.error === "string") {
+          errorMessage = error.error;
+        } else if (error instanceof Error) {
+          errorMessage = error.message;
+        } else if ("message" in error && typeof error.message === "string") {
+          errorMessage = error.message;
+        } else {
+          // Último recurso: intentar convertir a string de forma segura
+          try {
+            errorMessage = JSON.stringify(error);
+          } catch {
+            errorMessage = String(error);
+          }
+        }
+      } else if (error instanceof Error) {
+        errorMessage = error.message;
+      } else if (typeof error === "string") {
+        errorMessage = error;
+      }
+
+      // Solo loguear en desarrollo o si es un error real (no 409 esperado)
+      if (process.env.NODE_ENV === "development") {
+        logger.error(
+          {
+            error: errorMessage,
+            errorCode: error?.errorCode,
+            statusCode: error?.statusCode,
+            errorType: typeof error,
+          },
+          "Register exception"
+        );
+      } else if (error?.statusCode && error.statusCode !== 409) {
+        // En producción, solo loguear errores inesperados (no 409)
+        logger.error(
+          {
+            error: errorMessage,
+            errorCode: error?.errorCode,
+            statusCode: error?.statusCode,
+          },
+          "Register exception"
+        );
+      }
+
+      // Si es un error EMAIL_EXISTS, incluir información adicional si está disponible
+      const errorResponse: any = {
         user: null as any,
         session: null,
-        error: error instanceof Error ? error.message : "Error desconocido",
+        error: errorMessage,
       };
+
+      // Si el error tiene información adicional (hasPassword, options), incluirla
+      if (error && typeof error === "object" && "errorCode" in error && error.errorCode === "EMAIL_EXISTS") {
+        errorResponse.errorData = {
+          hasPassword: error.hasPassword,
+          options: error.options,
+          existingUser: error.existingUser,
+        };
+      }
+
+      return errorResponse;
     }
   }
 

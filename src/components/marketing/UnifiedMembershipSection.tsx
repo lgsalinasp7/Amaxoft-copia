@@ -135,8 +135,21 @@ export default function UnifiedMembershipSection({
               return sum + parseFloat(item.totalPrice || 0);
             }, 0) || 0;
 
-          const baseBeforeTax =
-            membershipPrice + subtotalProducts + servicesSubtotal - totalDiscount;
+          // Usar el valor guardado si está disponible, sino recalcular
+          // El subtotal guardado ahora incluye productos + servicios (después de la corrección)
+          // Pero para cotizaciones antiguas, necesitamos recalcular
+          const storedSubtotal = parseFloat(q.subtotal || 0);
+          const hasServices = servicesSubtotal > 0;
+          
+          // Si hay servicios pero el subtotal guardado no los incluye (cotización antigua),
+          // usar el subtotal guardado + servicios para el cálculo
+          const effectiveSubtotal = hasServices && storedSubtotal < (subtotalProducts + servicesSubtotal)
+            ? storedSubtotal + servicesSubtotal
+            : storedSubtotal;
+
+          // Recalcular el total usando los valores guardados o corregidos
+          // Base antes de impuestos = Membresía + (Productos + Servicios) - Descuentos
+          const baseBeforeTax = membershipPrice + effectiveSubtotal - totalDiscount;
           const calculatedTotal = baseBeforeTax + baseBeforeTax * 0.19;
 
           return {

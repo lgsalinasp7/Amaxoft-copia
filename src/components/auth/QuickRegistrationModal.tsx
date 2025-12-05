@@ -5,6 +5,7 @@ import { X, Mail, Phone, Lock, Eye, EyeOff, User } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouter } from "next/navigation";
+import { ExistingUserOptionsModal } from "./ExistingUserOptionsModal";
 // import { GoogleAuthButton } from "./GoogleAuthButton"; // DESACTIVADO TEMPORALMENTE
 
 interface QuickRegistrationModalProps {
@@ -28,6 +29,9 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
 }) => {
   const router = useRouter();
   const { register, isLoading } = useAuthStore();
+  const [showExistingUserModal, setShowExistingUserModal] = useState(false);
+  const [existingUserEmail, setExistingUserEmail] = useState("");
+  const [existingUserHasPassword, setExistingUserHasPassword] = useState(true);
   const [formData, setFormData] = useState({
     firstName: initialFirstName,
     lastName: initialLastName,
@@ -132,25 +136,38 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
       const result = await register(registrationData);
 
       if (!result.success) {
-        // Manejar caso de email ya registrado
-        if (result.error?.includes("ya está registrado")) {
-          toast.info("Usuario existente", {
-            description:
-              "Este email ya está registrado. La cotización se ha vinculado a tu cuenta. Por favor inicia sesión.",
-            duration: 5000,
-          });
-          onClose();
-          // Redirigir al login después de un breve delay
-          setTimeout(() => {
-            router.push("/login?email=" + encodeURIComponent(formData.email));
-          }, 1000);
+        // Manejar diferentes tipos de errores
+        const errorMessage = result.error || "Error en el registro";
+
+        // Si el error contiene "ya está registrado" o el errorCode es EMAIL_EXISTS
+        if (errorMessage.includes("ya está registrado") || errorMessage.includes("EMAIL_EXISTS")) {
+          // Intentar obtener información adicional del error (si viene del backend)
+          // El backend ahora retorna hasPassword y options en el error
+          const errorData = (result as any).errorData || {};
+          const hasPassword = errorData.hasPassword !== false; // Por defecto true si no se especifica
+
+          // Mostrar modal con opciones en lugar de redirigir directamente
+          setExistingUserEmail(formData.email);
+          setExistingUserHasPassword(hasPassword);
+          setShowExistingUserModal(true);
           return;
         }
-        throw new Error(result.error || "Error en el registro");
+
+        // Otros errores
+        toast.error("Error en el registro", {
+          description: errorMessage,
+          duration: 5000,
+        });
+        return;
       }
 
-      toast.success("Registro exitoso", {
-        description: "Tu cuenta ha sido creada correctamente",
+      // Si llegamos aquí, el registro fue exitoso
+      // Esto incluye:
+      // 1. Nuevo usuario registrado
+      // 2. Usuario existente con cotizaciones vinculadas exitosamente
+      toast.success("¡Bienvenido!", {
+        description: "Tu cuenta está lista.",
+        duration: 5000,
       });
 
       onSuccess?.();
@@ -424,6 +441,17 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
           </div>
         </form>
       </div>
+
+      {/* Modal de opciones para usuario existente */}
+      <ExistingUserOptionsModal
+        isOpen={showExistingUserModal}
+        onClose={() => {
+          setShowExistingUserModal(false);
+          onClose();
+        }}
+        email={existingUserEmail}
+        hasPassword={existingUserHasPassword}
+      />
     </div>
   );
 };

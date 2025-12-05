@@ -59,10 +59,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Enviar email de prueba
+    // Enviar email de prueba con logging detallado
+    logger.info({ email }, "Attempting to send test email");
+
     const result = await EmailService.sendTestEmail(email);
 
     if (result) {
+      logger.info({ email }, "Test email sent successfully");
       return NextResponse.json({
         success: true,
         message: "Email de prueba enviado exitosamente",
@@ -72,8 +75,13 @@ export async function POST(request: NextRequest) {
         },
       });
     } else {
+      logger.error({ email }, "Failed to send test email - EmailService returned false");
       return NextResponse.json(
-        { success: false, error: "Error enviando email de prueba" },
+        {
+          success: false,
+          error: "Error enviando email de prueba",
+          details: "El servicio de email retornó false. Revisa los logs del servidor para más detalles.",
+        },
         { status: 500 }
       );
     }

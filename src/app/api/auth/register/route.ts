@@ -257,27 +257,139 @@ export async function POST(request: NextRequest) {
     if (existingUser) {
       requestLogger.warn({ email: data.email }, "Email already registered");
 
-      // Si es registro rápido, vincular cotizaciones temporales al usuario existente
+      // Si es registro rápido, intentar vincular cotizaciones temporales al usuario existente
       if (isQuickRegister) {
+        // Verificar si hay cotizaciones temporales para vincular
+        const temporaryQuotations = await prisma.quotation.findMany({
+          where: {
+            userId: null,
+            OR: [
+              { temporaryEmail: data.email },
+              { temporaryPhone: data.phone },
+            ],
+          },
+          select: { id: true },
+        });
+
+        requestLogger.debug(
+          {
+            userId: existingUser.id,
+            email: data.email,
+            phone: data.phone,
+            temporaryQuotationsCount: temporaryQuotations.length,
+          },
+          "Checking for temporary quotations to link"
+        );
+
+        // Intentar vincular cotizaciones temporales
         const linkedCount = await linkTemporaryQuotationsToUser(
           existingUser.id,
           data.email,
           data.phone
         );
-        if (linkedCount > 0) {
-          requestLogger.info(
-            { userId: existingUser.id, linkedCount },
-            "Temporary quotations linked to existing user"
-          );
+
+        // Verificar si el usuario ya tiene cotizaciones vinculadas
+        const existingQuotationsCount = await prisma.quotation.count({
+          where: {
+            userId: existingUser.id,
+            status: "OPEN",
+          },
+        });
+
+        requestLogger.debug(
+          {
+            userId: existingUser.id,
+            linkedCount,
+            existingQuotationsCount,
+          },
+          "Quotation linking results"
+        );
+
+        // Si se vincularon cotizaciones O el usuario ya tiene cotizaciones, autenticarlo
+        if (linkedCount > 0 || existingQuotationsCount > 0) {
+          // Recargar usuario para obtener el rol actualizado (puede haber cambiado)
+          const updatedUser = await prisma.user.findUnique({
+            where: { id: existingUser.id },
+          });
+
+          if (updatedUser) {
+            const tokenPayload = createTokenPayload(updatedUser);
+            const token = generateAuthToken(tokenPayload);
+            const cookieExpires = getCookieExpirationDate();
+
+            const response = NextResponse.json(
+              {
+                success: true,
+                data: {
+                  user: createUserResponse({
+                    id: updatedUser.id,
+                    email: updatedUser.email,
+                    name: updatedUser.name ?? null,
+                    role: updatedUser.role,
+                    customId: updatedUser.customId,
+                    currentMembershipId: updatedUser.currentMembershipId ?? null,
+                    companyName: updatedUser.companyName ?? null,
+                    profilePhoto: updatedUser.profilePhoto ?? null,
+                    hasCompletedPurchase: updatedUser.hasCompletedPurchase ?? false,
+                    purchaseDate: updatedUser.purchaseDate ?? null,
+                    membershipId: updatedUser.membershipId ?? null,
+                    isActive: updatedUser.isActive,
+                    createdAt: updatedUser.createdAt,
+                  }),
+                  expires: cookieExpires.toISOString(),
+                },
+                message:
+                  linkedCount > 0
+                    ? "Las cotizaciones se han vinculado a tu cuenta existente."
+                    : "Bienvenido de nuevo. Tu cuenta está lista.",
+                linkedQuotations: linkedCount,
+                existingQuotations: existingQuotationsCount,
+              },
+              { status: 200 }
+            );
+
+            // Establecer cookie HttpOnly usando helper
+            setAuthCookie(response, token);
+            response.headers.set("x-request-id", requestId);
+
+            requestLogger.info(
+              {
+                userId: updatedUser.id,
+                email: updatedUser.email,
+                linkedCount,
+                existingQuotationsCount,
+                role: updatedUser.role,
+              },
+              "Existing user authenticated"
+            );
+
+            return response;
+          }
         }
       }
+
+      // Si no se vincularon cotizaciones y no es registro rápido, retornar error con opciones
+      requestLogger.warn(
+        {
+          userId: existingUser.id,
+          email: data.email,
+          isQuickRegister,
+        },
+        "No quotations to link, returning 409 with options"
+      );
 
       return NextResponse.json(
         {
           success: false,
-          error: "Este email ya está registrado. Por favor inicia sesión.",
+          error: "Este email ya está registrado.",
           errorCode: "EMAIL_EXISTS",
           existingUser: true,
+          hasPassword: !!existingUser.password, // Indica si el usuario tiene contraseña configurada
+          options: {
+            login: true, // Opción de iniciar sesión disponible
+            recoverPassword: !!existingUser.password, // Solo si tiene contraseña puede recuperarla
+          },
+          message: "Este email ya está registrado. Puedes iniciar sesión o recuperar tu contraseña si la olvidaste.",
         },
         { status: 409 }
       );

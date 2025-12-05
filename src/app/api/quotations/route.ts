@@ -49,11 +49,22 @@ const createQuotationSchema = z
         })
       )
       .min(0), // Permitir array vacío (se validará condicionalmente)
+    services: z
+      .array(
+        z.object({
+          serviceId: z.string().min(1),
+          quantity: z.number().min(1),
+          unitPrice: z.number().min(0),
+        })
+      )
+      .optional(), // Servicios opcionales
     clientName: z.string().min(1),
     clientEmail: z.string().email(),
     clientPhone: z.string().min(1),
     clientCompany: z.string().optional(),
     discountCodeId: z.string().optional(),
+    temporaryEmail: z.string().optional().nullable(),
+    temporaryPhone: z.string().optional().nullable(),
   })
   .refine(
     (data) => {
