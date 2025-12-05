@@ -232,7 +232,9 @@ export default function QuotationDetailModal({
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">Membresía {quotation.membership.name}</span>
                         <span className="text-gray-900">
-                          {formatCurrency(parseFloat(quotation.membership.price?.toString() || "0"))}
+                          {formatCurrency(
+                            parseFloat(quotation.membership.price?.toString() || "0")
+                          )}
                         </span>
                       </div>
                     )}
@@ -244,14 +246,15 @@ export default function QuotationDetailModal({
                       </span>
                     </div>
                     {/* Descuentos */}
-                    {quotation.totalDiscount && parseFloat(quotation.totalDiscount.toString()) > 0 && (
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Descuentos</span>
-                        <span className="text-green-600">
-                          -{formatCurrency(parseFloat(quotation.totalDiscount.toString()))}
-                        </span>
-                      </div>
-                    )}
+                    {quotation.totalDiscount &&
+                      parseFloat(quotation.totalDiscount.toString()) > 0 && (
+                        <div className="flex justify-between text-sm">
+                          <span className="text-gray-600">Descuentos</span>
+                          <span className="text-green-600">
+                            -{formatCurrency(parseFloat(quotation.totalDiscount.toString()))}
+                          </span>
+                        </div>
+                      )}
                     {/* Subtotal antes de impuestos */}
                     <div className="flex justify-between text-sm border-t border-gray-300 pt-2">
                       <span className="text-gray-600 font-medium">Subtotal antes de impuestos</span>
@@ -275,7 +278,13 @@ export default function QuotationDetailModal({
                     <div className="border-t border-gray-300 pt-2 flex justify-between">
                       <span className="font-semibold text-gray-900">Total a Pagar</span>
                       <span className="font-bold text-lg text-[#166099]">
-                        {formatCurrency(parseFloat(quotation.grandTotal?.toString() || quotation.finalTotal?.toString() || "0"))}
+                        {formatCurrency(
+                          parseFloat(
+                            quotation.grandTotal?.toString() ||
+                              quotation.finalTotal?.toString() ||
+                              "0"
+                          )
+                        )}
                       </span>
                     </div>
                   </div>

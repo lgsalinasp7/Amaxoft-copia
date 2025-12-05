@@ -138,7 +138,7 @@ export default function UnifiedMembershipSection({
           // Usar grandTotal guardado en BD si está disponible, sino recalcular para cotizaciones antiguas
           const grandTotal = parseFloat(q.grandTotal || 0);
           const taxAmount = parseFloat(q.taxAmount || 0);
-          
+
           // Para cotizaciones antiguas sin grandTotal, recalcular
           let calculatedTotal = grandTotal;
           if (!grandTotal || grandTotal === 0) {
@@ -151,11 +151,14 @@ export default function UnifiedMembershipSection({
             const baseBeforeTax = membershipPrice + effectiveSubtotal - totalDiscount;
             calculatedTotal = baseBeforeTax + baseBeforeTax * 0.19;
           }
-          
+
           // Calcular subtotal antes de impuestos usando valores guardados o calculados
-          const subtotalBeforeTax = grandTotal > 0 
-            ? calculatedTotal - taxAmount 
-            : membershipPrice + (q.subtotal ? parseFloat(q.subtotal) : subtotalProducts + servicesSubtotal) - totalDiscount;
+          const subtotalBeforeTax =
+            grandTotal > 0
+              ? calculatedTotal - taxAmount
+              : membershipPrice +
+                (q.subtotal ? parseFloat(q.subtotal) : subtotalProducts + servicesSubtotal) -
+                totalDiscount;
 
           return {
             id: q.id,
@@ -172,7 +175,7 @@ export default function UnifiedMembershipSection({
             servicesSubtotal: servicesSubtotal,
             totalDiscount: totalDiscount,
             subtotalBeforeTax: subtotalBeforeTax,
-            iva: taxAmount || (subtotalBeforeTax * 0.19),
+            iva: taxAmount || subtotalBeforeTax * 0.19,
             total: calculatedTotal,
             status: mapQuotationStatus(q.status),
             advisor: advisor

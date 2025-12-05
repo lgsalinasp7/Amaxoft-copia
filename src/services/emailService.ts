@@ -723,7 +723,7 @@ export class EmailService {
       const grandTotal = parseFloat(quotation.grandTotal || 0);
       // Calcular subtotal antes de impuestos: membresía + productos/servicios con descuentos
       const subtotalBeforeTax = membershipPrice + finalTotal;
-      
+
       if (totalDiscount > 0) {
         discountSection = `
           <div style="background: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 15px 0; border-radius: 4px;">

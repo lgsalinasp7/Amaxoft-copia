@@ -295,7 +295,8 @@ export class PDFService {
             <tr style="border-top: 1px solid #ddd;">
                 <td><strong>Subtotal antes de impuestos:</strong></td>
                 <td class="text-right"><strong>$${Number(
-                  (quotation.membership ? Number(quotation.membership.price) : 0) + Number(quotation.finalTotal)
+                  (quotation.membership ? Number(quotation.membership.price) : 0) +
+                    Number(quotation.finalTotal)
                 ).toLocaleString("es-CO")}</strong></td>
             </tr>
             <tr>
