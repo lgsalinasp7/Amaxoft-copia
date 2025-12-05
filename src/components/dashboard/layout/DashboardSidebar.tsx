@@ -242,7 +242,7 @@ export default function DashboardSidebar({
         }}
       >
         {/* Logo */}
-        <div 
+        <div
           className="border-b border-gray-200"
           style={{
             paddingTop: "clamp(1rem, 3vw, 2rem)",
@@ -381,7 +381,9 @@ export default function DashboardSidebar({
             </div>
             <div className="flex-1 min-w-0 text-left">
               <div className="fluid-text-sm font-semibold text-gray-900 truncate">{userName}</div>
-              <div className="fluid-text-xs text-[#166099] font-medium">{getRoleName(userRole)}</div>
+              <div className="fluid-text-xs text-[#166099] font-medium">
+                {getRoleName(userRole)}
+              </div>
             </div>
             <ChevronDown
               className="text-gray-500 transition-transform duration-200"

@@ -86,7 +86,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               maxWidth: `${viewport.containerMaxWidth}px`,
             }}
           >
-            <div className="fluid-padding-y" style={{ paddingLeft: "clamp(0.75rem, 1.5vw, 1.25rem)", paddingRight: "clamp(1rem, 3vw, 2rem)" }}>{children}</div>
+            <div
+              className="fluid-padding-y"
+              style={{
+                paddingLeft: "clamp(0.75rem, 1.5vw, 1.25rem)",
+                paddingRight: "clamp(1rem, 3vw, 2rem)",
+              }}
+            >
+              {children}
+            </div>
           </div>
         </main>
       </div>

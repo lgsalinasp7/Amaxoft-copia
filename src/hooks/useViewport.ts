@@ -66,31 +66,19 @@ export function useViewport(): ViewportDimensions {
     // Sidebar width: escala entre 200px - 320px según viewport
     // Usa 12vw como base, pero limita entre min y max
     // Coincide exactamente con clamp(200px, 12vw, 320px) del CSS
-    const sidebarWidth = Math.max(
-      200,
-      Math.min(320, width * 0.12)
-    );
+    const sidebarWidth = Math.max(200, Math.min(320, width * 0.12));
 
     // Container max width: escala entre 1200px - 1600px según viewport
     // Más ancho en pantallas grandes, más estrecho en laptops
-    const containerMaxWidth = Math.max(
-      1200,
-      Math.min(1600, width * 0.85)
-    );
+    const containerMaxWidth = Math.max(1200, Math.min(1600, width * 0.85));
 
     // Base font size: escala suavemente según viewport
     // Usa clamp equivalente: entre 14px (0.875rem) y 16px (1rem)
-    const baseFontSize = Math.max(
-      14,
-      Math.min(16, 14 + (width - 320) * 0.002)
-    );
+    const baseFontSize = Math.max(14, Math.min(16, 14 + (width - 320) * 0.002));
 
     // Spacing unit: escala proporcionalmente
     // Base de 4px, escala hasta 6px en pantallas grandes
-    const spacingUnit = Math.max(
-      4,
-      Math.min(6, 4 + (width - 320) * 0.001)
-    );
+    const spacingUnit = Math.max(4, Math.min(6, 4 + (width - 320) * 0.001));
 
     return {
       width,
@@ -107,4 +95,3 @@ export function useViewport(): ViewportDimensions {
 
   return viewportData;
 }
-
