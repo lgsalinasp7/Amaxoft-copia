@@ -167,7 +167,8 @@ export async function POST(request: NextRequest) {
           {
             success: false,
             error: "NIT inválido",
-            details: error instanceof Error ? error.message : "Error al calcular dígito verificador",
+            details:
+              error instanceof Error ? error.message : "Error al calcular dígito verificador",
           },
           { status: 400 }
         );
@@ -189,7 +190,9 @@ export async function POST(request: NextRequest) {
         country: data.country || "Colombia",
         firstName: data.firstName,
         lastName: data.lastName,
-        fullName: data.fullName || (data.firstName && data.lastName ? `${data.firstName} ${data.lastName}` : undefined),
+        fullName:
+          data.fullName ||
+          (data.firstName && data.lastName ? `${data.firstName} ${data.lastName}` : undefined),
         documentType: data.documentType,
         documentNumber: data.documentNumber,
         taxRegime: data.taxRegime,
@@ -219,7 +222,9 @@ export async function POST(request: NextRequest) {
         country: data.country || "Colombia",
         firstName: data.firstName,
         lastName: data.lastName,
-        fullName: data.fullName || (data.firstName && data.lastName ? `${data.firstName} ${data.lastName}` : undefined),
+        fullName:
+          data.fullName ||
+          (data.firstName && data.lastName ? `${data.firstName} ${data.lastName}` : undefined),
         documentType: data.documentType,
         documentNumber: data.documentNumber,
         taxRegime: data.taxRegime,
@@ -250,7 +255,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: "Perfil guardado exitosamente. Será revisado por un administrador antes de poder generar PINs.",
+      message:
+        "Perfil guardado exitosamente. Será revisado por un administrador antes de poder generar PINs.",
       data: {
         profileId: profile.id,
         profileValidated: profile.profileValidated,
@@ -260,4 +266,3 @@ export async function POST(request: NextRequest) {
     return handleApiError(error);
   }
 }
-

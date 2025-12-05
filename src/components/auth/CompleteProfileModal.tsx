@@ -13,11 +13,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useErrorHandler } from "@/hooks/useErrorHandler";
 import { put } from "@vercel/blob";
-import { UserType, DocumentType, TaxRegime, CompanyTaxRegime, UserDocumentType } from "@prisma/client";
+import {
+  UserType,
+  DocumentType,
+  TaxRegime,
+  CompanyTaxRegime,
+  UserDocumentType,
+} from "@prisma/client";
 import { calculateNitDv } from "@/lib/nit-validator";
 
 interface CompleteProfileModalProps {
@@ -152,13 +164,7 @@ export function CompleteProfileModal({
     }
 
     // Validar tipo de archivo (PDF, imágenes)
-    const validTypes = [
-      "application/pdf",
-      "image/jpeg",
-      "image/jpg",
-      "image/png",
-      "image/webp",
-    ];
+    const validTypes = ["application/pdf", "image/jpeg", "image/jpg", "image/png", "image/webp"];
     if (!validTypes.includes(file.type)) {
       showError(new Error("Solo se permiten archivos PDF o imágenes (JPG, PNG, WEBP)"), {
         title: "Tipo de archivo inválido",
@@ -306,7 +312,8 @@ export function CompleteProfileModal({
           <DialogTitle>Completar Perfil de Facturación</DialogTitle>
           <DialogDescription>
             Completa todos los datos requeridos para generar facturas según la normativa colombiana.
-            Estos datos serán revisados por un administrador antes de poder generar PINs de autorización.
+            Estos datos serán revisados por un administrador antes de poder generar PINs de
+            autorización.
           </DialogDescription>
         </DialogHeader>
 
@@ -321,10 +328,7 @@ export function CompleteProfileModal({
               {/* Tipo de Usuario */}
               <div className="space-y-2">
                 <Label>Tipo de Persona *</Label>
-                <Select
-                  value={userType}
-                  onValueChange={(value) => setUserType(value as UserType)}
-                >
+                <Select value={userType} onValueChange={(value) => setUserType(value as UserType)}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -513,13 +517,22 @@ export function CompleteProfileModal({
                           <SelectValue placeholder="Seleccione..." />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem key="company-tax-responsable" value={CompanyTaxRegime.RESPONSABLE_IVA}>
+                          <SelectItem
+                            key="company-tax-responsable"
+                            value={CompanyTaxRegime.RESPONSABLE_IVA}
+                          >
                             Responsable de IVA
                           </SelectItem>
-                          <SelectItem key="company-tax-no-responsable" value={CompanyTaxRegime.NO_RESPONSABLE_IVA}>
+                          <SelectItem
+                            key="company-tax-no-responsable"
+                            value={CompanyTaxRegime.NO_RESPONSABLE_IVA}
+                          >
                             No Responsable de IVA
                           </SelectItem>
-                          <SelectItem key="company-tax-gran" value={CompanyTaxRegime.GRAN_CONTRIBUYENTE}>
+                          <SelectItem
+                            key="company-tax-gran"
+                            value={CompanyTaxRegime.GRAN_CONTRIBUYENTE}
+                          >
                             Gran Contribuyente
                           </SelectItem>
                         </SelectContent>
@@ -529,7 +542,9 @@ export function CompleteProfileModal({
                       <Label>Representante Legal Principal - Nombre *</Label>
                       <Input
                         value={formData.legalRepresentativeName}
-                        onChange={(e) => handleInputChange("legalRepresentativeName", e.target.value)}
+                        onChange={(e) =>
+                          handleInputChange("legalRepresentativeName", e.target.value)
+                        }
                         required
                       />
                     </div>
@@ -604,7 +619,10 @@ export function CompleteProfileModal({
                       .map((doc, index) => {
                         const docIndex = documents.findIndex((d) => d.type === doc.type);
                         return (
-                          <div key={doc.type} className="space-y-2 p-4 border rounded-lg bg-gray-50">
+                          <div
+                            key={doc.type}
+                            className="space-y-2 p-4 border rounded-lg bg-gray-50"
+                          >
                             <Label className="flex items-center gap-2">
                               {DOCUMENT_LABELS[doc.type]} <span className="text-red-500">*</span>
                             </Label>
@@ -721,4 +739,3 @@ export function CompleteProfileModal({
     </Dialog>
   );
 }
-

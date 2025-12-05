@@ -67,4 +67,3 @@ export function formatNitWithDv(nit: string): string {
   const dv = calculateNitDv(nit);
   return `${nit}-${dv}`;
 }
-

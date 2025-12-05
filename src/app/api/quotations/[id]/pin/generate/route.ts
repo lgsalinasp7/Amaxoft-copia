@@ -135,7 +135,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     });
 
     if (!quotation) {
-      return NextResponse.json({ success: false, error: "Cotización no encontrada" }, { status: 404 });
+      return NextResponse.json(
+        { success: false, error: "Cotización no encontrada" },
+        { status: 404 }
+      );
     }
 
     if (!quotation.user) {
@@ -150,7 +153,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       return NextResponse.json(
         {
           success: false,
-          error: "El perfil del usuario no está completo. Debe completar todos los datos de facturación antes de generar el PIN.",
+          error:
+            "El perfil del usuario no está completo. Debe completar todos los datos de facturación antes de generar el PIN.",
           code: "PROFILE_INCOMPLETE",
         },
         { status: 400 }
@@ -205,7 +209,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       return NextResponse.json(
         {
           success: false,
-          error: "El perfil debe ser validado por un administrador o asesor antes de generar el PIN.",
+          error:
+            "El perfil debe ser validado por un administrador o asesor antes de generar el PIN.",
           code: "PROFILE_NOT_VALIDATED",
         },
         { status: 400 }

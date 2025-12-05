@@ -30,7 +30,13 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { useErrorHandler } from "@/hooks/useErrorHandler";
-import { UserType, DocumentType, TaxRegime, CompanyTaxRegime, UserDocumentType } from "@prisma/client";
+import {
+  UserType,
+  DocumentType,
+  TaxRegime,
+  CompanyTaxRegime,
+  UserDocumentType,
+} from "@prisma/client";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 
@@ -506,9 +512,7 @@ export default function ProfileValidationModal({
                         <div className="flex items-center gap-3">
                           <FileText className="w-5 h-5 text-blue-600" />
                           <div>
-                            <p className="font-medium">
-                              {DOCUMENT_TYPE_LABELS[doc.documentType]}
-                            </p>
+                            <p className="font-medium">{DOCUMENT_TYPE_LABELS[doc.documentType]}</p>
                             <p className="text-sm text-gray-500">{doc.fileName}</p>
                             <p className="text-xs text-gray-400">
                               Subido: {format(doc.uploadedAt, "PPpp", { locale: es })}
@@ -649,4 +653,3 @@ export default function ProfileValidationModal({
     </Dialog>
   );
 }
-

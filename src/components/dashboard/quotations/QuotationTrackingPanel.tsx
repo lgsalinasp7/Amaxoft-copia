@@ -27,7 +27,14 @@ interface QuotationTrackingPanelProps {
 
 interface ActivityItem {
   id: string;
-  type: "interaction" | "task" | "status_change" | "advisor_assignment" | "pin_generation" | "pin_sent" | "note";
+  type:
+    | "interaction"
+    | "task"
+    | "status_change"
+    | "advisor_assignment"
+    | "pin_generation"
+    | "pin_sent"
+    | "note";
   title: string;
   description?: string;
   timestamp: Date | string;

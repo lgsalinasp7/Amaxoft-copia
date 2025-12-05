@@ -145,7 +145,18 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   try {
     const authResult = await withAuth(request, {
-      requiredRoles: ["USST", "USSU", "ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+      requiredRoles: [
+        "USST",
+        "USSU",
+        "ASIN",
+        "ASEX",
+        "ADM1",
+        "ADM2",
+        "CEO1",
+        "CEO2",
+        "CEO3",
+        "CEOM",
+      ],
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -175,4 +186,3 @@ export async function GET(request: NextRequest) {
     return handleApiError(error);
   }
 }
-

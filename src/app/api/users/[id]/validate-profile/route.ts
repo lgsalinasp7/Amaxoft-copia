@@ -54,10 +54,7 @@ const validateProfileSchema = z.object({
  *       500:
  *         description: Error interno del servidor
  */
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const authResult = await withAuth(request, {
       requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
@@ -104,10 +101,7 @@ export async function POST(
     });
 
     if (!user) {
-      return NextResponse.json(
-        { success: false, error: "Usuario no encontrado" },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "Usuario no encontrado" }, { status: 404 });
     }
 
     if (!user.profile) {
@@ -130,9 +124,7 @@ export async function POST(
 
     return NextResponse.json({
       success: true,
-      message: validated
-        ? "Perfil validado exitosamente"
-        : "Perfil rechazado exitosamente",
+      message: validated ? "Perfil validado exitosamente" : "Perfil rechazado exitosamente",
       data: {
         profileId: updatedProfile.id,
         profileValidated: updatedProfile.profileValidated,
@@ -145,4 +137,3 @@ export async function POST(
     return handleApiError(error);
   }
 }
-

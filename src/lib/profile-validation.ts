@@ -197,15 +197,7 @@ export function getProfileCompleteness(
   let totalFields = 0;
 
   // Campos comunes
-  const commonFields = [
-    "email",
-    "phone",
-    "cellphone",
-    "address",
-    "city",
-    "department",
-    "country",
-  ];
+  const commonFields = ["email", "phone", "cellphone", "address", "city", "department", "country"];
   totalFields += commonFields.length;
   commonFields.forEach((field) => {
     if (profile[field as keyof ProfileData]) completedFields++;
@@ -262,4 +254,3 @@ export function getProfileCompleteness(
     totalFields,
   };
 }
-
