@@ -247,7 +247,11 @@ export class TaskService {
           if (task && !task.completedAt) {
             updateData.completedAt = new Date();
           }
-        } else if (data.status === TaskStatus.PENDING || data.status === TaskStatus.IN_PROGRESS || data.status === TaskStatus.CANCELLED) {
+        } else if (
+          data.status === TaskStatus.PENDING ||
+          data.status === TaskStatus.IN_PROGRESS ||
+          data.status === TaskStatus.CANCELLED
+        ) {
           // Si se cambia de completada a otro estado, limpiar completedAt
           updateData.completedAt = null;
         }

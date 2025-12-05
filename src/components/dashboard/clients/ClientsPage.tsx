@@ -471,13 +471,13 @@ export default function ClientsPage({ userRole, userId }: ClientsPageProps) {
                         </button>
                         {canCreateUser && (
                           <>
-                          <button
-                            onClick={() => handleEditUser(user)}
-                            title="Editar"
-                            className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-blue-600"
-                          >
-                            <Edit className="w-3.5 h-3.5" />
-                          </button>
+                            <button
+                              onClick={() => handleEditUser(user)}
+                              title="Editar"
+                              className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-blue-600"
+                            >
+                              <Edit className="w-3.5 h-3.5" />
+                            </button>
                             {CLIENT_ROLES.includes(user.role) && (
                               <button
                                 onClick={() => handleValidateProfile(user)}

@@ -76,7 +76,8 @@ export function MembershipFormModal({
     if (membership) {
       setFormData({
         name: membership.name,
-        price: typeof membership.price === 'number' ? membership.price.toString() : membership.price,
+        price:
+          typeof membership.price === "number" ? membership.price.toString() : membership.price,
         period: membership.period,
         discount: membership.discount,
         features: membership.features || [],
