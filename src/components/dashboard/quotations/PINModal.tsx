@@ -58,15 +58,11 @@ export default function PINModal({
     setIsSending(true);
 
     try {
-      const response = await fetch("/api/pins/send", {
+      const response = await fetch(`/api/quotations/${quotationId}/pin/send`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          quotationId,
-          pin,
-        }),
       });
 
       const result = await response.json();

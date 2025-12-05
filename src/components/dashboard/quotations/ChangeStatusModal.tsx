@@ -36,8 +36,16 @@ const STATUS_LABELS: Record<QuotationStatus, string> = {
 
 // Flujo de estados posibles según el estado actual
 const NEXT_STATUSES: Record<QuotationStatus, QuotationStatus[]> = {
-  OPEN: [QuotationStatus.ASSIGNED, QuotationStatus.PENDING_AUTHORIZATION, QuotationStatus.DISMISSED],
-  ASSIGNED: [QuotationStatus.PENDING_AUTHORIZATION, QuotationStatus.DISMISSED, QuotationStatus.EXPIRED],
+  OPEN: [
+    QuotationStatus.ASSIGNED,
+    QuotationStatus.PENDING_AUTHORIZATION,
+    QuotationStatus.DISMISSED,
+  ],
+  ASSIGNED: [
+    QuotationStatus.PENDING_AUTHORIZATION,
+    QuotationStatus.DISMISSED,
+    QuotationStatus.EXPIRED,
+  ],
   PENDING_AUTHORIZATION: [QuotationStatus.AUTHORIZED, QuotationStatus.DISMISSED],
   AUTHORIZED: [QuotationStatus.PAID, QuotationStatus.DISMISSED],
   PAID: [QuotationStatus.CLOSED],
@@ -113,7 +121,8 @@ export default function ChangeStatusModal({
     } catch (error) {
       showError(error, {
         customTitle: "Error al cambiar estado",
-        customMessage: error instanceof Error ? error.message : "No se pudo cambiar el estado de la cotización.",
+        customMessage:
+          error instanceof Error ? error.message : "No se pudo cambiar el estado de la cotización.",
       });
     } finally {
       setIsSubmitting(false);
@@ -141,7 +150,8 @@ export default function ChangeStatusModal({
               <div>
                 <h2 className="text-xl font-bold">Cambiar Estado</h2>
                 <p className="text-white/80 text-sm mt-1">
-                  Estado actual: <span className="font-semibold">{STATUS_LABELS[currentStatus]}</span>
+                  Estado actual:{" "}
+                  <span className="font-semibold">{STATUS_LABELS[currentStatus]}</span>
                 </p>
               </div>
             </div>
@@ -161,7 +171,9 @@ export default function ChangeStatusModal({
             {/* Estado Actual */}
             <div className="bg-gray-50 p-4 rounded-lg">
               <Label className="text-sm font-semibold text-gray-700">Estado Actual</Label>
-              <p className="text-lg font-bold text-[#166099] mt-1">{STATUS_LABELS[currentStatus]}</p>
+              <p className="text-lg font-bold text-[#166099] mt-1">
+                {STATUS_LABELS[currentStatus]}
+              </p>
             </div>
 
             {/* Nuevo Estado */}
@@ -169,7 +181,10 @@ export default function ChangeStatusModal({
               <Label htmlFor="newStatus" className="text-base font-semibold">
                 Nuevo Estado *
               </Label>
-              <Select value={newStatus} onValueChange={(value) => setNewStatus(value as QuotationStatus)}>
+              <Select
+                value={newStatus}
+                onValueChange={(value) => setNewStatus(value as QuotationStatus)}
+              >
                 <SelectTrigger id="newStatus" className="mt-2">
                   <SelectValue placeholder="Selecciona el nuevo estado" />
                 </SelectTrigger>
@@ -205,7 +220,8 @@ export default function ChangeStatusModal({
                 <div className="flex items-start gap-2 mt-2 p-3 bg-amber-50 border border-amber-200 rounded-lg">
                   <AlertCircle className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
                   <p className="text-xs text-amber-800">
-                    El motivo de desestimación es obligatorio y quedará registrado en el historial de la cotización.
+                    El motivo de desestimación es obligatorio y quedará registrado en el historial
+                    de la cotización.
                   </p>
                 </div>
               </div>
@@ -216,8 +232,9 @@ export default function ChangeStatusModal({
               <div className="flex items-start gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                 <CheckCircle className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
                 <p className="text-xs text-blue-800">
-                  La cotización cambiará a <span className="font-semibold">{STATUS_LABELS[newStatus]}</span> y
-                  este cambio quedará registrado en el historial.
+                  La cotización cambiará a{" "}
+                  <span className="font-semibold">{STATUS_LABELS[newStatus]}</span> y este cambio
+                  quedará registrado en el historial.
                 </p>
               </div>
             )}
@@ -240,4 +257,3 @@ export default function ChangeStatusModal({
     </div>
   );
 }
-

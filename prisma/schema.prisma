@@ -11,7 +11,6 @@ model User {
   id                    String              @id @default(cuid())
   email                 String              @unique
   name                  String?
-  password              String?
   role                  UserRole            @default(USST)
   customId              String              @unique
   isActive              Boolean             @default(true)
@@ -20,22 +19,19 @@ model User {
   profilePhoto          String?
   companyName           String?
   currentMembershipId   String?
-  // Campos de control de acceso
-  hasCompletedPurchase  Boolean             @default(false)
-  purchaseDate          DateTime?
-  membershipId          String?
-  // Autenticación Google OAuth (preparado para futuro)
-  googleId              String?             @unique
-  // Perfil completo para facturación DIAN
-  profileCompleted      Boolean             @default(false)
-  // Campos de consentimiento legal (Ley 1581/2012)
-  acceptedDataPolicy    Boolean             @default(false)
-  acceptedTerms         Boolean             @default(false)
-  acceptedMarketing     Boolean             @default(false)
-  dataConsentDate       DateTime?
-  termsConsentDate      DateTime?
   createdAt             DateTime            @default(now())
   updatedAt             DateTime            @updatedAt
+  acceptedDataPolicy    Boolean             @default(false)
+  acceptedMarketing     Boolean             @default(false)
+  acceptedTerms         Boolean             @default(false)
+  dataConsentDate       DateTime?
+  googleId              String?             @unique
+  hasCompletedPurchase  Boolean             @default(false)
+  membershipId          String?
+  password              String?
+  profileCompleted      Boolean             @default(false)
+  purchaseDate          DateTime?
+  termsConsentDate      DateTime?
   accountsReceivable    AccountReceivable[]
   verifiedCxC           AccountReceivable[] @relation("VerifiedCxC")
   addresses             Address[]
@@ -58,10 +54,16 @@ model User {
   quotations            Quotation[]
   reviews               Review[]
   verificationCodes     VerificationCode[]
+  documents             UserDocument[]
 
   @@index([role, isActive])
   @@index([email])
   @@index([customId])
+  @@index([name])
+  @@index([hasCompletedPurchase])
+  @@index([profileCompleted])
+  @@index([googleId])
+  @@index([createdAt])
   @@map("users")
 }
 
@@ -75,29 +77,71 @@ model UserIdSequence {
 }
 
 model Profile {
-  id                          String            @id @default(cuid())
-  userId                      String            @unique
-  userType                    UserType          @default(NATURAL)
-  email                       String
-  phone                       String
-  address                     String
-  city                        String
-  department                  String
-  fullName                    String?
-  documentType                DocumentType?
-  documentNumber              String?
-  taxRegime                   TaxRegime?
-  rutNumber                   String?
-  companyName                 String?
-  nit                         String?
-  companyTaxRegime            CompanyTaxRegime?
-  legalRepresentativeName     String?
-  legalRepresentativeDocument String?
-  createdAt                   DateTime          @default(now())
-  updatedAt                   DateTime          @updatedAt
-  user                        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                                  String            @id @default(cuid())
+  userId                              String            @unique
+  userType                            UserType          @default(NATURAL)
+  email                               String
+  phone                               String
+  cellphone                           String? // Celular separado de teléfono
+  address                             String
+  city                                String
+  department                          String
+  country                             String            @default("Colombia")
+  fullName                            String? // Persona Natural: nombres completos
+  firstName                           String? // Persona Natural: nombres
+  lastName                            String? // Persona Natural: apellidos
+  documentType                        DocumentType?
+  documentNumber                      String?
+  taxRegime                           TaxRegime?
+  rutNumber                           String?
+  companyName                         String? // Persona Jurídica: razón social
+  nit                                 String?
+  nitDv                               String? // Dígito verificador NIT (calculado automáticamente)
+  companyTaxRegime                    CompanyTaxRegime?
+  legalRepresentativeName             String? // Representante legal principal
+  legalRepresentativeDocument         String?
+  legalRepresentativeSuplenteName     String? // Representante legal suplente
+  legalRepresentativeSuplenteDocument String?
+  businessDevelopmentArea             String? // Área de desarrollo empresarial (opcional)
+  ciiuCodes                           String? // Códigos CIIU (texto libre)
+  obligationCodes                     String? // Códigos de obligaciones (texto libre)
+  photoLogo                           String? // URL de foto/logo subido a Vercel Blob
+  // Campos de validación por admin/asesor
+  profileValidated                    Boolean           @default(false)
+  profileValidatedBy                  String?
+  profileValidatedAt                  DateTime?
+  profileRejectionReason              String? // Motivo de rechazo si fue rechazado
+  createdAt                           DateTime          @default(now())
+  updatedAt                           DateTime          @updatedAt
+  user                                User              @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([profileValidated])
+  @@index([profileValidatedBy])
+  @@index([documentNumber])
+  @@index([nit])
+  @@index([email])
+  @@index([phone])
+  @@index([userType, profileValidated])
+  @@index([createdAt])
   @@map("profiles")
+}
+
+model UserDocument {
+  id           String           @id @default(cuid())
+  userId       String
+  documentType UserDocumentType
+  fileName     String
+  fileUrl      String // URL del archivo en Vercel Blob Storage
+  fileSize     Int // Tamaño en bytes
+  mimeType     String // Tipo MIME (application/pdf, image/jpeg, etc.)
+  uploadedAt   DateTime         @default(now())
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, documentType])
+  @@index([uploadedAt])
+  @@index([documentType])
+  @@index([fileName])
+  @@map("user_documents")
 }
 
 model Address {
@@ -114,6 +158,8 @@ model Address {
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   orders     Order[]
 
+  @@index([userId, isDefault])
+  @@index([userId])
   @@map("addresses")
 }
 
@@ -127,65 +173,55 @@ model Category {
   updatedAt   DateTime  @updatedAt
   products    Product[]
 
+  @@index([isActive])
+  @@index([name])
   @@map("categories")
 }
 
 model Product {
-  id         String @id @default(cuid())
-  name       String // Nombre del producto (ej: "Gestión Empresarial ADM")
-  sku        String @unique // Código único del producto (SKU)
-  categoryId String // ID de la categoría a la que pertenece
-
-  // === CAMPOS LEGACY (Mantener compatibilidad con datos existentes) ===
-  price  Float? // LEGACY: Se reemplaza por basePrice (mantener temporalmente)
-  images String? // LEGACY: Se reemplaza por imageThumbnail (mantener temporalmente)
-
-  // === CAMPOS PARA TARJETA PRINCIPAL (Landing Page Card) ===
-  description    String // Descripción corta para la tarjeta principal
-  basePrice      Float? // Precio base del producto (antes de descuentos) - NUEVO
-  imageThumbnail String? // Imagen principal para la tarjeta (URL o path) - NUEVO
-  cardFeatures   String? @db.Text // JSON array con características cortas ["Feature 1", "Feature 2", ...]
-
-  // === CAMPOS PARA DISEÑO VISUAL (Landing Page Styling) ===
-  primaryColor        String? // Color principal del producto (hex: #166099)
-  gradientStart       String? // Color inicial del gradiente (tailwind: from-blue-500)
-  gradientEnd         String? // Color final del gradiente (tailwind: to-blue-700)
-  cardBackgroundStyle String? // Estilo de fondo para la tarjeta (tailwind classes)
-
-  // === CAMPOS PARA MODAL DE DETALLES (Popup con información extendida) ===
-  modalTitle            String? // Título personalizado para el modal (puede diferir del name)
-  modalDescription      String? @db.Text // Descripción extendida y detallada del producto
-  modalDetailedFeatures String? @db.Text // JSON array con características detalladas y completas
-  modalBenefits         String? @db.Text // JSON array con beneficios específicos del producto
-  modalImageLarge       String? // Imagen grande para el modal (puede ser diferente a la thumbnail)
-  modalImageGallery     String? @db.Text // JSON array con URLs de galería de imágenes ["/img1.jpg", "/img2.jpg"]
-
-  // === CAMPOS PARA GENERACIÓN DE PDF (Configuración dinámica) ===
-  pdfEnabled       Boolean @default(true) // Si el producto tiene PDF disponible para descarga
-  pdfType          String? // Tipo de PDF: "CANVA" (imágenes) | "TEMPLATE" (programático) | "HYBRID" (mixto)
-  pdfCanvaPages    String? @db.Text // JSON con rutas de imágenes PNG para PDF tipo CANVA
-  pdfTemplate      String? // Nombre del template a usar para PDF programático
-  pdfSections      String? @db.Text // JSON con configuración de secciones modulares del PDF
-  pdfCustomContent String? @db.Text // HTML rich text para contenido personalizado del PDF
-
-  // === CAMPOS PARA GESTIÓN DE INVENTARIO ===
-  stock Int @default(0) // Cantidad en inventario
-
-  // === METADATOS DEL SISTEMA ===
-  isActive  Boolean  @default(true) // Si el producto está activo/visible
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  // === RELACIONES ===
-  category       Category        @relation(fields: [categoryId], references: [id])
-  cartItems      CartItem[]
-  invoiceLines   InvoiceLine[]
-  orderItems     OrderItem[]
-  quotationItems QuotationItem[]
-  reviews        Review[]
+  id                    String          @id @default(cuid())
+  name                  String
+  description           String
+  price                 Float?
+  stock                 Int             @default(0)
+  sku                   String          @unique
+  images                String?
+  isActive              Boolean         @default(true)
+  categoryId            String
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+  basePrice             Float?
+  cardBackgroundStyle   String?
+  cardFeatures          String?
+  gradientEnd           String?
+  gradientStart         String?
+  imageThumbnail        String?
+  modalBenefits         String?
+  modalDescription      String?
+  modalDetailedFeatures String?
+  modalImageGallery     String?
+  modalImageLarge       String?
+  modalTitle            String?
+  primaryColor          String?
+  pdfCanvaPages         String?
+  pdfCustomContent      String?
+  pdfEnabled            Boolean         @default(true)
+  pdfSections           String?
+  pdfTemplate           String?
+  pdfType               String?
+  cartItems             CartItem[]
+  invoiceLines          InvoiceLine[]
+  orderItems            OrderItem[]
+  category              Category        @relation(fields: [categoryId], references: [id])
+  quotationItems        QuotationItem[]
+  reviews               Review[]
 
   @@index([categoryId, isActive])
   @@index([sku])
+  @@index([name])
+  @@index([isActive])
+  @@index([createdAt])
+  @@index([price])
   @@map("products")
 }
 
@@ -204,7 +240,7 @@ model Order {
   invoices           ElectronicInvoice[]
   orderItems         OrderItem[]
   statusHistory      OrderStatusHistory[]
-  address            Address              @relation(fields: [addressId], references: [id], onDelete: Restrict)
+  address            Address              @relation(fields: [addressId], references: [id])
   user               User                 @relation(fields: [userId], references: [id])
   payment            Payment?
   projects           Project[]
@@ -212,6 +248,10 @@ model Order {
   @@index([status, createdAt])
   @@index([status])
   @@index([createdAt])
+  @@index([userId])
+  @@index([userId, status])
+  @@index([paymentStatus])
+  @@index([userId, createdAt])
   @@map("orders")
 }
 
@@ -225,6 +265,8 @@ model OrderItem {
   order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product   Product  @relation(fields: [productId], references: [id])
 
+  @@index([orderId])
+  @@index([productId])
   @@map("order_items")
 }
 
@@ -247,6 +289,8 @@ model Payment {
   @@index([status, createdAt])
   @@index([status])
   @@index([createdAt])
+  @@index([transactionId])
+  @@index([provider, status])
   @@map("payments")
 }
 
@@ -266,10 +310,13 @@ model PaymentProof {
   createdAt       DateTime    @default(now())
   payment         Payment     @relation(fields: [paymentId], references: [id], onDelete: Cascade)
   uploader        User        @relation("UploadedProofs", fields: [uploadedBy], references: [id])
-  verifier        User?       @relation("VerifiedProofs", fields: [verifiedBy], references: [id], onDelete: SetNull)
+  verifier        User?       @relation("VerifiedProofs", fields: [verifiedBy], references: [id])
 
   @@index([status, paymentId])
   @@index([paymentId])
+  @@index([uploadedBy])
+  @@index([status, uploadedAt])
+  @@index([uploadedAt])
   @@map("payment_proofs")
 }
 
@@ -294,7 +341,7 @@ model AccountReceivable {
   order             Order?     @relation(fields: [orderId], references: [id])
   payment           Payment?   @relation(fields: [paymentId], references: [id])
   user              User       @relation(fields: [userId], references: [id])
-  verifier          User?      @relation("VerifiedCxC", fields: [verifiedBy], references: [id], onDelete: SetNull)
+  verifier          User?      @relation("VerifiedCxC", fields: [verifiedBy], references: [id])
 
   @@index([status, userId, createdAt])
   @@index([status, dueDate])
@@ -372,29 +419,31 @@ model InvoiceLine {
   invoice             ElectronicInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
   product             Product?          @relation(fields: [productId], references: [id])
 
+  @@index([invoiceId])
+  @@index([productId])
   @@map("invoice_lines")
 }
 
 model Advisor {
-  id               String             @id @default(cuid())
-  userId           String             @unique
-  customId         String             @unique
+  id               String                 @id @default(cuid())
+  userId           String                 @unique
+  customId         String                 @unique
   advisorType      AdvisorType
   specialization   String[]
   region           String?
   territory        String[]
-  commissionRate   Decimal            @db.Decimal(10, 2)
-  isActive         Boolean            @default(true)
+  commissionRate   Decimal                @db.Decimal(10, 2)
+  isActive         Boolean                @default(true)
   hireDate         DateTime
   terminationDate  DateTime?
-  performanceScore Decimal            @db.Decimal(10, 2)
+  performanceScore Decimal                @db.Decimal(10, 2)
   notes            String?
-  createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
   quotations       AdvisorQuotation[]
+  user             User                   @relation(fields: [userId], references: [id])
   interactions     QuotationInteraction[]
   tasks            QuotationTask[]
-  user             User               @relation(fields: [userId], references: [id])
 
   @@index([userId])
   @@index([advisorType, isActive])
@@ -408,11 +457,11 @@ model AdvisorQuotation {
   quotationId    String
   assignedAt     DateTime               @default(now())
   assignedBy     String?
-  status         AdvisorQuotationStatus @default(ASSIGNED)
   notes          String?
   timerExpiresAt DateTime?
+  status         AdvisorQuotationStatus @default(ASSIGNED)
   advisor        Advisor                @relation(fields: [advisorId], references: [id])
-  assigner       User?                  @relation("AssignedQuotations", fields: [assignedBy], references: [id], onDelete: SetNull)
+  assigner       User?                  @relation("AssignedQuotations", fields: [assignedBy], references: [id])
   quotation      Quotation              @relation(fields: [quotationId], references: [id])
 
   @@unique([advisorId, quotationId])
@@ -434,6 +483,10 @@ model Review {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, productId])
+  @@index([productId])
+  @@index([productId, isActive])
+  @@index([rating])
+  @@index([createdAt])
   @@map("reviews")
 }
 
@@ -457,6 +510,9 @@ model CartItem {
   cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
   product   Product  @relation(fields: [productId], references: [id])
 
+  @@index([cartId])
+  @@index([productId])
+  @@index([cartId, productId])
   @@map("cart_items")
 }
 
@@ -469,6 +525,11 @@ model QuotationStatusHistory {
   changedAt   DateTime        @default(now())
   quotation   Quotation       @relation(fields: [quotationId], references: [id], onDelete: Cascade)
 
+  @@index([quotationId, changedAt])
+  @@index([quotationId])
+  @@index([status])
+  @@index([changedAt])
+  @@index([changedBy])
   @@map("quotation_status_history")
 }
 
@@ -485,48 +546,52 @@ model QuotationPin {
   createdAt    DateTime  @default(now())
   quotation    Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
 
+  @@index([quotationId, expiresAt])
+  @@index([quotationId, isBlocked])
+  @@index([expiresAt])
+  @@index([isBlocked])
+  @@index([createdBy])
+  @@index([quotationId, createdAt])
   @@map("quotation_pins")
 }
 
 model QuotationInteraction {
-  id            String      @id @default(cuid())
-  quotationId   String
-  advisorId     String
-  contactType   ContactType
-  type          String      // Tipo de interacción (llamada_inicial, seguimiento, etc.)
-  subject       String?     // Asunto/título
-  notes         String      // Notas de la interacción
-  duration      Int?        // Duración en minutos (para llamadas/reuniones)
-  scheduledAt   DateTime?   // Para reuniones programadas
-  completedAt   DateTime?   // Fecha de completación
-  outcome       String?     // Resultado de la interacción
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-  
-  quotation     Quotation   @relation(fields: [quotationId], references: [id], onDelete: Cascade)
-  advisor       Advisor     @relation(fields: [advisorId], references: [id])
-  
+  id          String      @id @default(cuid())
+  quotationId String
+  advisorId   String
+  contactType ContactType
+  type        String
+  subject     String?
+  notes       String
+  duration    Int?
+  scheduledAt DateTime?
+  completedAt DateTime?
+  outcome     String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  advisor     Advisor     @relation(fields: [advisorId], references: [id])
+  quotation   Quotation   @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
   @@index([quotationId, createdAt])
   @@index([advisorId, createdAt])
   @@map("quotation_interactions")
 }
 
 model QuotationTask {
-  id            String      @id @default(cuid())
-  quotationId   String
-  advisorId     String
-  title         String
-  description   String?
-  dueDate       DateTime?
-  priority      TaskPriority @default(MEDIUM)
-  status        TaskStatus   @default(PENDING)
-  completedAt   DateTime?
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-  
-  quotation     Quotation   @relation(fields: [quotationId], references: [id], onDelete: Cascade)
-  advisor       Advisor     @relation(fields: [advisorId], references: [id])
-  
+  id          String       @id @default(cuid())
+  quotationId String
+  advisorId   String
+  title       String
+  description String?
+  dueDate     DateTime?
+  priority    TaskPriority @default(MEDIUM)
+  status      TaskStatus   @default(PENDING)
+  completedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  advisor     Advisor      @relation(fields: [advisorId], references: [id])
+  quotation   Quotation    @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
   @@index([quotationId, status, dueDate])
   @@index([advisorId, status, dueDate])
   @@map("quotation_tasks")
@@ -541,6 +606,10 @@ model OrderStatusHistory {
   createdAt DateTime    @default(now())
   order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
+  @@index([orderId])
+  @@index([orderId, createdAt])
+  @@index([status])
+  @@index([changedBy])
   @@map("order_status_history")
 }
 
@@ -560,6 +629,11 @@ model VerificationCode {
   user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([code, used])
+  @@index([userId])
+  @@index([userId, used])
+  @@index([expiresAt])
+  @@index([purpose])
+  @@index([expiresAt, used])
   @@map("verification_codes")
 }
 
@@ -601,6 +675,10 @@ model ProjectMilestone {
   updatedAt   DateTime        @updatedAt
   project     Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
+  @@index([projectId])
+  @@index([projectId, status])
+  @@index([status])
+  @@index([dueDate])
   @@map("project_milestones")
 }
 
@@ -618,6 +696,10 @@ model Meeting {
   updatedAt   DateTime      @updatedAt
   project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
+  @@index([projectId])
+  @@index([projectId, status])
+  @@index([status])
+  @@index([scheduledAt])
   @@map("meetings")
 }
 
@@ -636,8 +718,14 @@ model Document {
   expirationDate   DateTime?
   createdAt        DateTime         @default(now())
   project          Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  verifier         User?            @relation("VerifiedDocuments", fields: [verifiedBy], references: [id], onDelete: SetNull)
+  verifier         User?            @relation("VerifiedDocuments", fields: [verifiedBy], references: [id])
 
+  @@index([projectId])
+  @@index([projectId, status])
+  @@index([status])
+  @@index([documentCategory])
+  @@index([verifiedBy])
+  @@index([createdAt])
   @@map("documents")
 }
 
@@ -652,6 +740,10 @@ model Contract {
   updatedAt   DateTime       @updatedAt
   quotation   Quotation      @relation(fields: [quotationId], references: [id])
 
+  @@index([quotationId])
+  @@index([orderId])
+  @@index([status])
+  @@index([quotationId, orderId])
   @@map("contracts")
 }
 
@@ -694,35 +786,27 @@ model AuditLog {
 }
 
 model Membership {
-  id       String  @id @default(cuid())
-  name     String  @unique
-  price    Decimal @db.Decimal(10, 2)
-  period   String
-  discount Int     @default(0)
-
-  // === CAMPOS PARA TARJETA PRINCIPAL (Landing Page Card) ===
-  features       String[] // Lista de características cortas para mostrar en la tarjeta
-  color          String // Color principal del plan (hex: #166099)
-  bgGradient     String // Gradiente de fondo (tailwind: from-blue-500 to-blue-700)
-  popular        Boolean  @default(false) // Indica si es el plan destacado/recomendado
-  imageThumbnail String? // Imagen pequeña para la tarjeta principal (opcional)
-
-  // === CAMPOS PARA MODAL DE DETALLES (Popup con información extendida) ===
-  modalTitle            String? // Título personalizado para el modal (ej: "Membresía PRO - Ideal para Pymes")
-  modalDescription      String? @db.Text // Descripción extendida del plan para el modal
-  modalDetailedFeatures String? @db.Text // JSON array con características detalladas ["Feature 1", "Feature 2"]
-  modalBenefits         String? @db.Text // JSON array con beneficios específicos ["Beneficio 1", "Beneficio 2"]
-  modalImage            String? // Imagen grande para mostrar en el modal
-
-  // === METADATOS DEL SISTEMA ===
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  // === RELACIONES ===
-  accountsReceivable AccountReceivable[]
-  histories          MembershipHistory[]
-  quotations         Quotation[]
+  id                    String              @id @default(cuid())
+  name                  String              @unique
+  price                 Decimal             @db.Decimal(10, 2)
+  period                String
+  discount              Int                 @default(0)
+  features              String[]
+  color                 String
+  bgGradient            String
+  popular               Boolean             @default(false)
+  isActive              Boolean             @default(true)
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+  imageThumbnail        String?
+  modalBenefits         String?
+  modalDescription      String?
+  modalDetailedFeatures String?
+  modalImage            String?
+  modalTitle            String?
+  accountsReceivable    AccountReceivable[]
+  histories             MembershipHistory[]
+  quotations            Quotation[]
 
   @@index([isActive])
   @@map("memberships")
@@ -741,7 +825,7 @@ model MembershipHistory {
   authorizedAt DateTime?
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
-  authorizer   User?            @relation("AuthorizedMemberships", fields: [authorizedBy], references: [id], onDelete: SetNull)
+  authorizer   User?            @relation("AuthorizedMemberships", fields: [authorizedBy], references: [id])
   membership   Membership       @relation(fields: [membershipId], references: [id])
   user         User             @relation(fields: [userId], references: [id])
 
@@ -774,10 +858,12 @@ model ServiceCategory {
   color       String?
   icon        String?
   isActive    Boolean   @default(true)
-  services    Service[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+  services    Service[]
 
+  @@index([isActive])
+  @@index([name])
   @@map("service_categories")
 }
 
@@ -791,12 +877,15 @@ model Service {
   maxQuantity           Int?
   categoryId            String
   isActive              Boolean                @default(true)
-  category              ServiceCategory        @relation(fields: [categoryId], references: [id])
-  quotationServiceItems QuotationServiceItem[]
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
+  quotationServiceItems QuotationServiceItem[]
+  category              ServiceCategory        @relation(fields: [categoryId], references: [id])
 
   @@index([categoryId, isActive])
+  @@index([isActive])
+  @@index([name])
+  @@index([createdAt])
   @@map("services")
 }
 
@@ -807,9 +896,9 @@ model QuotationServiceItem {
   quantity    Int       @default(1)
   unitPrice   Decimal   @db.Decimal(10, 2)
   totalPrice  Decimal   @db.Decimal(10, 2)
+  createdAt   DateTime  @default(now())
   quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
   service     Service   @relation(fields: [serviceId], references: [id])
-  createdAt   DateTime  @default(now())
 
   @@index([quotationId])
   @@index([serviceId])
@@ -817,20 +906,23 @@ model QuotationServiceItem {
 }
 
 model Advertisement {
-  id          String   @id @default(cuid())
-  title       String
-  description String   @db.Text
-  image       String
-  icon        String?  // Nombre del icono de lucide-react
-  color       String   // Color principal (hex)
-  bgColor     String?  // Gradiente de fondo
-  features    String[] // Array de características
-  displayOrder Int     @default(0) // Orden de visualización
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id           String   @id @default(cuid())
+  title        String
+  description  String
+  image        String
+  icon         String?
+  color        String
+  bgColor      String?
+  features     String[]
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@index([displayOrder, isActive])
+  @@index([isActive])
+  @@index([displayOrder])
+  @@index([createdAt])
   @@map("advertisements")
 }
 
@@ -851,10 +943,16 @@ model DiscountCode {
   financialApproval String?
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
-  authorizer        User         @relation("AuthorizedDiscounts", fields: [authorizedBy], references: [id], onDelete: Restrict)
-  creator           User         @relation("CreatedDiscounts", fields: [createdBy], references: [id], onDelete: Restrict)
+  authorizer        User         @relation("AuthorizedDiscounts", fields: [authorizedBy], references: [id])
+  creator           User         @relation("CreatedDiscounts", fields: [createdBy], references: [id])
   quotations        Quotation[]
 
+  @@index([code])
+  @@index([isActive])
+  @@index([isActive, validFrom, validUntil])
+  @@index([validFrom, validUntil])
+  @@index([createdBy])
+  @@index([authorizedBy])
   @@map("discount_codes")
 }
 
@@ -882,32 +980,37 @@ model Quotation {
   authorizedBy          String?
   authorizedAt          DateTime?
   paidAt                DateTime?
-  // Campos para cotizaciones temporales (sin usuario)
-  temporaryEmail        String?
-  temporaryPhone        String?
   createdAt             DateTime                 @default(now())
   updatedAt             DateTime                 @updatedAt
+  temporaryEmail        String?
+  temporaryPhone        String?
   advisorQuotations     AdvisorQuotation[]
   contracts             Contract[]
   projects              Project[]
+  interactions          QuotationInteraction[]
   quotationItems        QuotationItem[]
+  pins                  QuotationPin[]
   quotationServiceItems QuotationServiceItem[]
   statusHistory         QuotationStatusHistory[]
-  pins                  QuotationPin[]
-  interactions          QuotationInteraction[]
   tasks                 QuotationTask[]
   contractPlan          ContractPlan?            @relation(fields: [contractPlanId], references: [id])
   discountCode          DiscountCode?            @relation(fields: [discountCodeId], references: [id])
   membership            Membership?              @relation(fields: [membershipId], references: [id])
-  user                  User?                    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user                  User?                    @relation(fields: [userId], references: [id])
 
   @@index([status, userId, createdAt])
   @@index([status, createdAt])
   @@index([userId, createdAt])
   @@index([consecutiveNumber])
   @@index([clientEmail])
+  @@index([clientName])
+  @@index([clientPhone])
   @@index([membershipId])
   @@index([contractPlanId])
+  @@index([discountCodeId])
+  @@index([validity])
+  @@index([status, validity])
+  @@index([createdAt])
   @@map("quotations")
 }
 
@@ -931,7 +1034,6 @@ enum UserRole {
   USST
   USPR
   USPL
-  USSS // Usuario de Servicios (compra servicios sin membresía)
   ASIN
   ASEX
   ADM1
@@ -940,6 +1042,7 @@ enum UserRole {
   CEO2
   CEO3
   CEOM
+  USSS
 }
 
 enum UserType {
@@ -1043,6 +1146,15 @@ enum PaymentStatus {
   REFUNDED
 }
 
+enum UserDocumentType {
+  CEDULA_COPIA
+  RUT
+  CAMARA_COMERCIO
+  CONTRATO_ALCANCE
+  CARTA_AUTORIZACION_FACTURA
+  OTHER
+}
+
 enum PaymentMethod {
   CREDIT_CARD
   DEBIT_CARD
@@ -1058,20 +1170,15 @@ enum PaymentProvider {
   OXXO
 }
 
-// Estados del flujo de cotización
-// Ver documentación completa en: .cursor/rules/quotation-states.mdc
 enum QuotationStatus {
-  // === ESTADOS PRINCIPALES DEL FLUJO ===
-  OPEN // Abierta - cotización creada por usuario
-  PENDING_AUTHORIZATION // Por autorizar - asesor en proceso de negociación
-  AUTHORIZED // Autorizada - cliente validó PIN + datos DIAN
-  PAID // Pagada - pago confirmado por Mercadopago
-  CLOSED // Cerrada - credenciales entregadas al cliente
-  DISMISSED // Desestimada - requiere dismissalReason obligatorio
-
-  // === ESTADOS DE GESTIÓN INTERNA ===
-  ASSIGNED // Asignada a un asesor (usado en AdvisorQuotation)
-  EXPIRED // Expirada - timer venció sin acción
+  OPEN
+  PENDING_AUTHORIZATION
+  AUTHORIZED
+  PAID
+  CLOSED
+  DISMISSED
+  ASSIGNED
+  EXPIRED
 }
 
 enum MembershipStatus {
@@ -1148,7 +1255,6 @@ enum ContactType {
   PHONE
   WHATSAPP
   MEETING
-  OTHER
 }
 
 enum TaskPriority {

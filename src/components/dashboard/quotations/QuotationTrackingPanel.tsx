@@ -27,7 +27,7 @@ interface QuotationTrackingPanelProps {
 
 interface ActivityItem {
   id: string;
-  type: "interaction" | "task" | "status_change" | "note";
+  type: "interaction" | "task" | "status_change" | "advisor_assignment" | "pin_generation" | "pin_sent" | "note";
   title: string;
   description?: string;
   timestamp: Date | string;
@@ -38,8 +38,13 @@ interface ActivityItem {
   metadata?: {
     contactType?: ContactType;
     status?: string;
+    previousStatus?: string;
     outcome?: string;
     completed?: boolean;
+    advisorName?: string;
+    advisorCustomId?: string;
+    assignedBy?: string;
+    pinExpiresAt?: Date | string;
   };
 }
 
@@ -104,7 +109,7 @@ export default function QuotationTrackingPanel({
   const loadQuotationInfo = useCallback(async () => {
     if (quotationData) {
       setQuotationInfo(quotationData);
-      return;
+      // Aún necesitamos cargar el estado desde la API
     }
 
     try {
@@ -112,12 +117,16 @@ export default function QuotationTrackingPanel({
       if (res.ok) {
         const data = await res.json();
         if (data.data) {
-          setQuotationInfo({
-            clientName: data.data.clientName || "Cliente",
-            clientEmail: data.data.clientEmail || "",
-            clientPhone: data.data.clientPhone || undefined,
-          });
-          setCurrentStatus(data.data.status || null);
+          if (!quotationData) {
+            setQuotationInfo({
+              clientName: data.data.clientName || "Cliente",
+              clientEmail: data.data.clientEmail || "",
+              clientPhone: data.data.clientPhone || undefined,
+            });
+          }
+          const status = data.data.status as QuotationStatus;
+          console.log("Estado cargado en loadQuotationInfo:", status);
+          setCurrentStatus(status || null);
         }
       }
     } catch (error) {
@@ -128,12 +137,31 @@ export default function QuotationTrackingPanel({
   const loadData = useCallback(async () => {
     setIsLoading(true);
     try {
+      // Cargar información de la cotización para obtener el estado actual
+      const quotationRes = await fetch(`/api/quotations/${quotationId}`);
+      if (quotationRes.ok) {
+        const quotationData = await quotationRes.json();
+        if (quotationData.data) {
+          const status = quotationData.data.status as QuotationStatus;
+          console.log("Estado cargado:", status);
+          setCurrentStatus(status || null);
+          if (!quotationInfo) {
+            setQuotationInfo({
+              clientName: quotationData.data.clientName || "Cliente",
+              clientEmail: quotationData.data.clientEmail || "",
+              clientPhone: quotationData.data.clientPhone || undefined,
+            });
+          }
+        }
+      }
+
       // Cargar historial completo
       const historyRes = await fetch(`/api/quotations/${quotationId}/history`);
       let statusHistory: any[] = [];
       let advisorQuotations: any[] = [];
       let historyInteractions: Interaction[] = [];
       let historyTasks: Task[] = [];
+      let historyPins: any[] = [];
 
       if (historyRes.ok) {
         const historyData = await historyRes.json();
@@ -141,6 +169,7 @@ export default function QuotationTrackingPanel({
         advisorQuotations = historyData.data?.advisorQuotations || [];
         historyInteractions = historyData.data?.interactions || [];
         historyTasks = historyData.data?.tasks || [];
+        historyPins = historyData.data?.pins || [];
       }
 
       // Cargar interacciones
@@ -246,6 +275,32 @@ export default function QuotationTrackingPanel({
         });
       }
 
+      // Agregar eventos de PIN (generación y envío)
+      if (historyPins && historyPins.length > 0) {
+        historyPins.forEach((pin: any) => {
+          const createdByUser = pin.createdByUser || {
+            name: null,
+            customId: pin.createdBy,
+          };
+
+          // Evento de generación de PIN
+          combinedActivities.push({
+            id: `pin-generated-${pin.id}`,
+            type: "pin_generation",
+            title: "PIN de autorización generado",
+            description: `PIN generado y enviado al cliente por email. Expira el ${new Date(pin.expiresAt).toLocaleString("es-ES")}`,
+            timestamp: pin.createdAt,
+            user: {
+              name: createdByUser.name,
+              customId: createdByUser.customId,
+            },
+            metadata: {
+              pinExpiresAt: pin.expiresAt,
+            },
+          });
+        });
+      }
+
       // Ordenar por fecha
       combinedActivities.sort((a, b) => {
         const dateA = typeof a.timestamp === "string" ? new Date(a.timestamp) : a.timestamp;
@@ -331,37 +386,34 @@ export default function QuotationTrackingPanel({
   return (
     <div className="fixed inset-y-0 right-0 z-50 w-full max-w-2xl bg-white shadow-xl flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between p-6 border-b bg-gradient-to-r from-[#166099] to-[#3698d0]">
-        <div className="flex items-center gap-4">
-          <h2 className="text-xl font-bold text-white">Seguimiento de Cotización</h2>
+      <div className="flex items-center justify-between p-6 border-b bg-gradient-to-r from-[#166099] to-[#3698d0] flex-nowrap">
+        <div className="flex items-center gap-3 flex-nowrap min-w-0 flex-1">
+          <h2 className="text-xl font-bold text-white whitespace-nowrap flex-shrink-0">
+            Seguimiento
+          </h2>
           {currentStatus && (
-            <span className="px-3 py-1 bg-white/20 rounded-full text-sm text-white font-medium">
+            <span className="px-3 py-1 bg-white/20 rounded-full text-sm text-white font-medium whitespace-nowrap flex-shrink-0">
               {getStatusLabel(currentStatus)}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-3">
-          {quotationInfo && (
-            <Button
-              onClick={() => setIsCreateTaskModalOpen(true)}
-              variant="secondary"
-              size="sm"
-              className="bg-white text-[#166099] hover:bg-gray-100"
-            >
-              <Phone className="w-4 h-4 mr-2" />
-              Contactar Cliente
-            </Button>
-          )}
+        <div className="flex items-center gap-2 flex-nowrap flex-shrink-0">
           {currentStatus && currentStatus !== QuotationStatus.CLOSED && (
             <Button
-              onClick={() => setIsChangeStatusModalOpen(true)}
+              onClick={() => {
+                console.log("Botón Avanzar Estado clickeado, estado actual:", currentStatus);
+                setIsChangeStatusModalOpen(true);
+              }}
               variant="secondary"
               size="sm"
-              className="bg-white text-[#166099] hover:bg-gray-100"
+              className="bg-white text-[#166099] hover:bg-gray-100 whitespace-nowrap"
             >
               <CheckCircle className="w-4 h-4 mr-2" />
               Avanzar Estado
             </Button>
+          )}
+          {!currentStatus && (
+            <div className="text-xs text-white/70 whitespace-nowrap">Cargando estado...</div>
           )}
           <button
             onClick={onClose}
@@ -408,7 +460,9 @@ export default function QuotationTrackingPanel({
 
             <TabsContent value="timeline" className="mt-6">
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-gray-900">Historial de línea de tiempo</h3>
+                <h3 className="text-lg font-semibold text-gray-900">
+                  Historial de línea de tiempo
+                </h3>
                 <button className="p-2 hover:bg-gray-100 rounded-md transition-colors">
                   <Filter className="w-4 h-4 text-gray-500" />
                 </button>

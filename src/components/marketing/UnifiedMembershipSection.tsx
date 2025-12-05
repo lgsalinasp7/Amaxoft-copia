@@ -24,6 +24,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuthStore } from "@/stores/auth-store";
 import PaymentModal from "./PaymentModal";
 import QuotationDetailModal from "./QuotationDetailModal";
+import { CompleteProfileModal } from "@/components/auth/CompleteProfileModal";
 import { generateQuotationPDF } from "@/lib/generate-quotation-pdf";
 
 interface Quotation {
@@ -72,8 +73,34 @@ export default function UnifiedMembershipSection({
   const [selectedQuotation, setSelectedQuotation] = useState<Quotation | null>(null);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showDetailModal, setShowDetailModal] = useState(false);
+  const [showCompleteProfileModal, setShowCompleteProfileModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [currentMembership, setCurrentMembership] = useState<MembershipInfo | null>(null);
+  const [userProfile, setUserProfile] = useState<{
+    profileCompleted: boolean;
+    profileValidated: boolean;
+  } | null>(null);
+
+  // Cargar datos del usuario y perfil
+  const loadUserProfile = useCallback(async () => {
+    try {
+      const response = await fetch("/api/auth/me", {
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success && data.user) {
+          setUserProfile({
+            profileCompleted: data.user.profileCompleted || false,
+            profileValidated: data.user.profile?.profileValidated || false,
+          });
+        }
+      }
+    } catch (error) {
+      console.error("Error loading user profile:", error);
+    }
+  }, []);
 
   // Cargar cotizaciones del usuario
   const loadUserQuotations = useCallback(async () => {
@@ -175,10 +202,11 @@ export default function UnifiedMembershipSection({
 
   useEffect(() => {
     if (isAuthenticated && user) {
+      loadUserProfile();
       loadUserQuotations();
       loadMembershipInfo();
     }
-  }, [isAuthenticated, user, loadUserQuotations, loadMembershipInfo]);
+  }, [isAuthenticated, user, loadUserProfile, loadUserQuotations, loadMembershipInfo]);
 
   const mapQuotationStatus = (status: string): Quotation["status"] => {
     switch (status) {
@@ -226,8 +254,47 @@ export default function UnifiedMembershipSection({
     });
   };
 
-  const handleAuthorize = (quotation: Quotation) => {
-    console.log("Authorizing quotation:", quotation.id);
+  const handleAuthorize = async (quotation: Quotation) => {
+    // Verificar si el usuario tiene el perfil completo
+    if (!userProfile?.profileCompleted) {
+      setSelectedQuotation(quotation); // Guardar la cotización para cuando complete el perfil
+      setShowCompleteProfileModal(true);
+      return;
+    }
+
+    // Si el perfil no está validado, mostrar mensaje
+    if (!userProfile?.profileValidated) {
+      alert(
+        "Tu perfil está siendo revisado por un administrador. Una vez validado, podrás autorizar cotizaciones con PIN."
+      );
+      return;
+    }
+
+    // Generar PIN para autorización
+    try {
+      const response = await fetch(`/api/quotations/${quotation.id}/pin/generate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        alert(result.message || "PIN generado y enviado exitosamente");
+        loadUserQuotations();
+      } else {
+        alert(result.error || "Error al generar PIN");
+      }
+    } catch (error) {
+      console.error("Error generating PIN:", error);
+      alert("Error al generar PIN");
+    }
+  };
+
+  const handleProfileComplete = () => {
+    loadUserProfile();
+    loadUserQuotations();
   };
 
   const getStatusColor = (status: string) => {
@@ -700,6 +767,30 @@ export default function UnifiedMembershipSection({
           onClose={() => setShowDetailModal(false)}
         />
       )}
+
+      {/* Modal para completar perfil */}
+      <CompleteProfileModal
+        isOpen={showCompleteProfileModal}
+        onClose={() => {
+          setShowCompleteProfileModal(false);
+          setSelectedQuotation(null);
+        }}
+        onComplete={() => {
+          setShowCompleteProfileModal(false);
+          loadUserProfile();
+          loadUserQuotations();
+          // Si había una cotización seleccionada, intentar autorizar después de completar el perfil
+          if (selectedQuotation) {
+            // Esperar un momento para que el perfil se actualice
+            setTimeout(() => {
+              handleAuthorize(selectedQuotation);
+            }, 500);
+          }
+        }}
+        initialData={{
+          email: user?.email,
+        }}
+      />
     </section>
   );
 }

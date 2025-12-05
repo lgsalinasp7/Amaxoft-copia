@@ -428,25 +428,9 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
   // Enviar PIN (ya generado)
   const handleSendPIN = async (quotation: Quotation) => {
     try {
-      // Primero obtener el PIN actual
-      const pinResponse = await fetch(`/api/quotations/${quotation.id}/pin/status`);
-      if (!pinResponse.ok) {
-        alert("No hay PIN generado. Genera uno primero.");
-        return;
-      }
-
-      const pinData = await pinResponse.json();
-      const pin = pinData.data?.pin || pinData.pin;
-
-      if (!pin) {
-        alert("No hay PIN generado. Genera uno primero.");
-        return;
-      }
-
-      const response = await fetch("/api/pins/send", {
+      const response = await fetch(`/api/quotations/${quotation.id}/pin/send`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ quotationId: quotation.id, pin }),
       });
 
       const result = await response.json();
@@ -666,39 +650,44 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
             </div>
           </div>
 
-          {/* Búsqueda */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Buscar por código, cliente o email..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#166099] focus:border-transparent text-sm"
-            />
-          </div>
+          {/* Búsqueda y Filtros - Solo mostrar en vista Tabla */}
+          {viewMode === "table" && (
+            <>
+              {/* Búsqueda */}
+              <div className="relative flex-1 max-w-md">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Buscar por código, cliente o email..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#166099] focus:border-transparent text-sm"
+                />
+              </div>
 
-          {/* Filtro de estado */}
-          <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-gray-400" />
-            <select
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-[#166099] focus:border-transparent"
-            >
-              <option value="ALL">Todos los estados</option>
-              <option value="OPEN">Abiertas</option>
-              <option value="ASSIGNED">Asignadas</option>
-              <option value="PENDING_AUTHORIZATION">Por Autorizar</option>
-              <option value="AUTHORIZED">Autorizadas</option>
-              <option value="PAID">Pagadas</option>
-              <option value="CLOSED">Cerradas</option>
-              <option value="DISMISSED">Desestimadas</option>
-            </select>
-          </div>
+              {/* Filtro de estado */}
+              <div className="flex items-center gap-2">
+                <Filter className="w-4 h-4 text-gray-400" />
+                <select
+                  value={statusFilter}
+                  onChange={(e) => {
+                    setStatusFilter(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-[#166099] focus:border-transparent"
+                >
+                  <option value="ALL">Todos los estados</option>
+                  <option value="OPEN">Abiertas</option>
+                  <option value="ASSIGNED">Asignadas</option>
+                  <option value="PENDING_AUTHORIZATION">Por Autorizar</option>
+                  <option value="AUTHORIZED">Autorizadas</option>
+                  <option value="PAID">Pagadas</option>
+                  <option value="CLOSED">Cerradas</option>
+                  <option value="DISMISSED">Desestimadas</option>
+                </select>
+              </div>
+            </>
+          )}
         </div>
       </div>
 

@@ -13,11 +13,13 @@ import {
   Mail,
   Phone,
   MapPin,
+  CheckCircle,
 } from "lucide-react";
 import { UserRole } from "@/types/auth-extended";
 import KPICard from "../shared/KPICard";
 import CreateUserModal from "./CreateUserModal";
 import UserDetailModal from "./UserDetailModal";
+import ProfileValidationModal from "./ProfileValidationModal";
 
 interface ClientsPageProps {
   userRole: UserRole;
@@ -87,6 +89,7 @@ export default function ClientsPage({ userRole, userId }: ClientsPageProps) {
   const [totalPages, setTotalPages] = useState(1);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [isProfileValidationModalOpen, setIsProfileValidationModalOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const itemsPerPage = 10;
 
@@ -195,6 +198,11 @@ export default function ClientsPage({ userRole, userId }: ClientsPageProps) {
   const handleEditUser = (user: User) => {
     setSelectedUserId(user.id);
     setIsDetailModalOpen(true);
+  };
+
+  const handleValidateProfile = (user: User) => {
+    setSelectedUserId(user.id);
+    setIsProfileValidationModalOpen(true);
   };
 
   const handleCreateUser = () => {
@@ -462,13 +470,24 @@ export default function ClientsPage({ userRole, userId }: ClientsPageProps) {
                           <Eye className="w-3.5 h-3.5" />
                         </button>
                         {canCreateUser && (
-                          <button
-                            onClick={() => handleEditUser(user)}
-                            title="Editar"
-                            className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-blue-600"
-                          >
-                            <Edit className="w-3.5 h-3.5" />
-                          </button>
+                          <>
+                            <button
+                              onClick={() => handleEditUser(user)}
+                              title="Editar"
+                              className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-blue-600"
+                            >
+                              <Edit className="w-3.5 h-3.5" />
+                            </button>
+                            {CLIENT_ROLES.includes(user.role) && (
+                              <button
+                                onClick={() => handleValidateProfile(user)}
+                                title="Validar Perfil"
+                                className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-green-600"
+                              >
+                                <CheckCircle className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </>
                         )}
                       </div>
                     </td>
@@ -526,6 +545,20 @@ export default function ClientsPage({ userRole, userId }: ClientsPageProps) {
         canEdit={canCreateUser}
         onUpdate={handleUserUpdated}
       />
+      {selectedUserId && (
+        <ProfileValidationModal
+          isOpen={isProfileValidationModalOpen}
+          onClose={() => {
+            setIsProfileValidationModalOpen(false);
+            setSelectedUserId(null);
+          }}
+          userId={selectedUserId}
+          onValidationComplete={() => {
+            loadUsers();
+            setIsProfileValidationModalOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }

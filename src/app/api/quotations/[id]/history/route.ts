@@ -123,6 +123,34 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       orderBy: { createdAt: "desc" },
     });
 
+    // Obtener PINs generados con información del usuario que los creó
+    const pinsRaw = await prisma.quotationPin.findMany({
+      where: { quotationId: id },
+      orderBy: { createdAt: "desc" },
+    });
+
+    // Obtener información de usuarios que generaron PINs
+    const pinUserIds = [...new Set(pinsRaw.map((p) => p.createdBy))];
+    const pinUsers = await prisma.user.findMany({
+      where: { id: { in: pinUserIds } },
+      select: {
+        id: true,
+        name: true,
+        customId: true,
+      },
+    });
+
+    const pinUserMap = new Map(pinUsers.map((u) => [u.id, u]));
+
+    const pins = pinsRaw.map((pin) => ({
+      ...pin,
+      createdByUser: pinUserMap.get(pin.createdBy) || {
+        id: pin.createdBy,
+        name: null,
+        customId: pin.createdBy,
+      },
+    }));
+
     return NextResponse.json({
       success: true,
       data: {
@@ -130,6 +158,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         advisorQuotations,
         interactions,
         tasks,
+        pins,
       },
     });
   } catch (error) {

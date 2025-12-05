@@ -9,13 +9,14 @@ import {
   MessageSquare,
   Calendar,
   CheckCircle,
-  XCircle,
   FileText,
   Clock,
   User,
   UserPlus,
   Edit,
   Filter,
+  Key,
+  Send,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +25,7 @@ import { ContactType, TaskStatus, QuotationStatus } from "@prisma/client";
 
 interface ActivityItem {
   id: string;
-  type: "interaction" | "task" | "status_change" | "advisor_assignment" | "note";
+  type: "interaction" | "task" | "status_change" | "advisor_assignment" | "pin_generation" | "pin_sent" | "note";
   title: string;
   description?: string;
   timestamp: Date | string;
@@ -41,6 +42,7 @@ interface ActivityItem {
     advisorName?: string;
     advisorCustomId?: string;
     assignedBy?: string;
+    pinExpiresAt?: Date | string;
   };
 }
 
@@ -77,6 +79,9 @@ const getActivityIcon = (type: string, metadata?: ActivityItem["metadata"]) => {
   if (type === "advisor_assignment") {
     return <UserPlus className="w-4 h-4" />;
   }
+  if (type === "pin_generation" || type === "pin_sent") {
+    return <Key className="w-4 h-4" />;
+  }
   return <Edit className="w-4 h-4" />;
 };
 
@@ -105,6 +110,9 @@ const getActivityColor = (type: string, metadata?: ActivityItem["metadata"]) => 
   }
   if (type === "advisor_assignment") {
     return "bg-purple-100 text-purple-700 border-purple-200";
+  }
+  if (type === "pin_generation" || type === "pin_sent") {
+    return "bg-amber-100 text-amber-700 border-amber-200";
   }
   return "bg-gray-100 text-gray-700 border-gray-200";
 };

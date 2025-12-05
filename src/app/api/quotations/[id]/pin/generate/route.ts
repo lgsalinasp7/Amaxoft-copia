@@ -3,6 +3,13 @@ import { withAuth } from "@/middleware/auth";
 import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
 import { PinService } from "@/services/pinService";
+import { prisma } from "@/lib/prisma";
+import {
+  validateNaturalPersonProfile,
+  validateJuridicalPersonProfile,
+  validateRequiredDocuments,
+} from "@/lib/profile-validation";
+import { UserType } from "@prisma/client";
 
 const quotationIdParamsSchema = z.object({
   id: z.string().min(1),
@@ -107,6 +114,103 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     const { id: quotationId } = paramsValidation.data;
+
+    // Obtener cotización con usuario y perfil
+    const quotation = await prisma.quotation.findUnique({
+      where: { id: quotationId },
+      include: {
+        user: {
+          include: {
+            profile: true,
+            documents: {
+              select: {
+                documentType: true,
+                fileName: true,
+                fileUrl: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!quotation) {
+      return NextResponse.json({ success: false, error: "Cotización no encontrada" }, { status: 404 });
+    }
+
+    if (!quotation.user) {
+      return NextResponse.json(
+        { success: false, error: "La cotización no tiene un usuario asociado" },
+        { status: 400 }
+      );
+    }
+
+    // Validar que el perfil esté completo
+    if (!quotation.user.profileCompleted || !quotation.user.profile) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "El perfil del usuario no está completo. Debe completar todos los datos de facturación antes de generar el PIN.",
+          code: "PROFILE_INCOMPLETE",
+        },
+        { status: 400 }
+      );
+    }
+
+    const profile = quotation.user.profile;
+
+    // Validar campos del perfil según tipo de usuario
+    let profileValidation;
+    if (profile.userType === UserType.NATURAL) {
+      profileValidation = validateNaturalPersonProfile(profile);
+    } else {
+      profileValidation = validateJuridicalPersonProfile(profile);
+    }
+
+    if (!profileValidation.isValid) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "El perfil tiene campos incompletos",
+          code: "PROFILE_FIELDS_INCOMPLETE",
+          missingFields: profileValidation.missingFields,
+        },
+        { status: 400 }
+      );
+    }
+
+    // Validar documentos requeridos
+    const documents = quotation.user.documents.map((doc) => ({
+      documentType: doc.documentType,
+      fileName: doc.fileName,
+      fileUrl: doc.fileUrl,
+    }));
+
+    const documentsValidation = validateRequiredDocuments(documents, profile.userType);
+
+    if (!documentsValidation.isValid) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Faltan documentos requeridos",
+          code: "DOCUMENTS_INCOMPLETE",
+          missingDocuments: documentsValidation.missingDocuments,
+        },
+        { status: 400 }
+      );
+    }
+
+    // Validar que el perfil haya sido validado por un admin/asesor
+    if (!profile.profileValidated) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "El perfil debe ser validado por un administrador o asesor antes de generar el PIN.",
+          code: "PROFILE_NOT_VALIDATED",
+        },
+        { status: 400 }
+      );
+    }
 
     // Generar PIN
     const pinData = await PinService.createPin(quotationId, user.id);
