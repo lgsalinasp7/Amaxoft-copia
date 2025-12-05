@@ -227,30 +227,55 @@ export default function QuotationDetailModal({
                 <div>
                   <h3 className="text-sm font-semibold text-gray-700 mb-3">Resumen Financiero</h3>
                   <div className="bg-gray-50 rounded-lg p-4 space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">Subtotal</span>
-                      <span className="text-gray-900">
-                        {formatCurrency(quotation.subtotal || 0)}
-                      </span>
-                    </div>
-                    {quotation.discountAmount > 0 && (
+                    {/* Membresía si existe */}
+                    {quotation.membership && (
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Descuento</span>
-                        <span className="text-green-600">
-                          -{formatCurrency(quotation.discountAmount)}
+                        <span className="text-gray-600">Membresía {quotation.membership.name}</span>
+                        <span className="text-gray-900">
+                          {formatCurrency(parseFloat(quotation.membership.price?.toString() || "0"))}
                         </span>
                       </div>
                     )}
+                    {/* Subtotal de productos y servicios */}
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">Subtotal Productos y Servicios</span>
+                      <span className="text-gray-900">
+                        {formatCurrency(parseFloat(quotation.subtotal?.toString() || "0"))}
+                      </span>
+                    </div>
+                    {/* Descuentos */}
+                    {quotation.totalDiscount && parseFloat(quotation.totalDiscount.toString()) > 0 && (
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600">Descuentos</span>
+                        <span className="text-green-600">
+                          -{formatCurrency(parseFloat(quotation.totalDiscount.toString()))}
+                        </span>
+                      </div>
+                    )}
+                    {/* Subtotal antes de impuestos */}
+                    <div className="flex justify-between text-sm border-t border-gray-300 pt-2">
+                      <span className="text-gray-600 font-medium">Subtotal antes de impuestos</span>
+                      <span className="text-gray-900 font-medium">
+                        {formatCurrency(
+                          quotation.membership
+                            ? parseFloat(quotation.membership.price?.toString() || "0") +
+                                parseFloat(quotation.finalTotal?.toString() || "0")
+                            : parseFloat(quotation.finalTotal?.toString() || "0")
+                        )}
+                      </span>
+                    </div>
+                    {/* IVA */}
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">IVA (19%)</span>
                       <span className="text-gray-900">
-                        {formatCurrency(quotation.taxAmount || 0)}
+                        {formatCurrency(parseFloat(quotation.taxAmount?.toString() || "0"))}
                       </span>
                     </div>
+                    {/* Total final */}
                     <div className="border-t border-gray-300 pt-2 flex justify-between">
-                      <span className="font-semibold text-gray-900">Total</span>
+                      <span className="font-semibold text-gray-900">Total a Pagar</span>
                       <span className="font-bold text-lg text-[#166099]">
-                        {formatCurrency(quotation.finalTotal || quotation.total || 0)}
+                        {formatCurrency(parseFloat(quotation.grandTotal?.toString() || quotation.finalTotal?.toString() || "0"))}
                       </span>
                     </div>
                   </div>

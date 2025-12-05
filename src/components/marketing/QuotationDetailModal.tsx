@@ -89,15 +89,18 @@ export default function QuotationDetailModal({
     }
   };
 
-  // Calcular valores si no vienen
+  // Usar valores guardados en BD (ya calculados correctamente)
   const membershipPrice = quotation.membershipPrice || 0;
   const productsSubtotal = quotation.productsSubtotal || 0;
   const servicesSubtotal = quotation.servicesSubtotal || 0;
   const totalDiscount = quotation.totalDiscount || 0;
+  // Usar subtotalBeforeTax si viene, sino calcular como fallback para cotizaciones antiguas
   const subtotalBeforeTax =
-    quotation.subtotalBeforeTax ||
-    membershipPrice + productsSubtotal + servicesSubtotal - totalDiscount;
-  const iva = quotation.iva || subtotalBeforeTax * 0.19;
+    quotation.subtotalBeforeTax !== undefined
+      ? quotation.subtotalBeforeTax
+      : membershipPrice + productsSubtotal + servicesSubtotal - totalDiscount;
+  // Usar IVA guardado si viene, sino calcular como fallback
+  const iva = quotation.iva !== undefined ? quotation.iva : subtotalBeforeTax * 0.19;
 
   return (
     <div className="fixed inset-0 z-[9999]">

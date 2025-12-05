@@ -966,6 +966,8 @@ model Quotation {
   contractDiscount      Decimal                  @db.Decimal(10, 2)
   totalDiscount         Decimal                  @db.Decimal(10, 2)
   finalTotal            Decimal                  @db.Decimal(10, 2)
+  taxAmount             Decimal?                 @db.Decimal(10, 2)
+  grandTotal            Decimal?                 @db.Decimal(10, 2)
   status                QuotationStatus          @default(OPEN)
   validity              DateTime
   clientName            String

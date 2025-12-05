@@ -135,23 +135,27 @@ export default function UnifiedMembershipSection({
               return sum + parseFloat(item.totalPrice || 0);
             }, 0) || 0;
 
-          // Usar el valor guardado si está disponible, sino recalcular
-          // El subtotal guardado ahora incluye productos + servicios (después de la corrección)
-          // Pero para cotizaciones antiguas, necesitamos recalcular
-          const storedSubtotal = parseFloat(q.subtotal || 0);
-          const hasServices = servicesSubtotal > 0;
-
-          // Si hay servicios pero el subtotal guardado no los incluye (cotización antigua),
-          // usar el subtotal guardado + servicios para el cálculo
-          const effectiveSubtotal =
-            hasServices && storedSubtotal < subtotalProducts + servicesSubtotal
-              ? storedSubtotal + servicesSubtotal
-              : storedSubtotal;
-
-          // Recalcular el total usando los valores guardados o corregidos
-          // Base antes de impuestos = Membresía + (Productos + Servicios) - Descuentos
-          const baseBeforeTax = membershipPrice + effectiveSubtotal - totalDiscount;
-          const calculatedTotal = baseBeforeTax + baseBeforeTax * 0.19;
+          // Usar grandTotal guardado en BD si está disponible, sino recalcular para cotizaciones antiguas
+          const grandTotal = parseFloat(q.grandTotal || 0);
+          const taxAmount = parseFloat(q.taxAmount || 0);
+          
+          // Para cotizaciones antiguas sin grandTotal, recalcular
+          let calculatedTotal = grandTotal;
+          if (!grandTotal || grandTotal === 0) {
+            const storedSubtotal = parseFloat(q.subtotal || 0);
+            const hasServices = servicesSubtotal > 0;
+            const effectiveSubtotal =
+              hasServices && storedSubtotal < subtotalProducts + servicesSubtotal
+                ? storedSubtotal + servicesSubtotal
+                : storedSubtotal;
+            const baseBeforeTax = membershipPrice + effectiveSubtotal - totalDiscount;
+            calculatedTotal = baseBeforeTax + baseBeforeTax * 0.19;
+          }
+          
+          // Calcular subtotal antes de impuestos usando valores guardados o calculados
+          const subtotalBeforeTax = grandTotal > 0 
+            ? calculatedTotal - taxAmount 
+            : membershipPrice + (q.subtotal ? parseFloat(q.subtotal) : subtotalProducts + servicesSubtotal) - totalDiscount;
 
           return {
             id: q.id,
@@ -167,6 +171,8 @@ export default function UnifiedMembershipSection({
             productsSubtotal: subtotalProducts,
             servicesSubtotal: servicesSubtotal,
             totalDiscount: totalDiscount,
+            subtotalBeforeTax: subtotalBeforeTax,
+            iva: taxAmount || (subtotalBeforeTax * 0.19),
             total: calculatedTotal,
             status: mapQuotationStatus(q.status),
             advisor: advisor

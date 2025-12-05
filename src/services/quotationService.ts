@@ -327,6 +327,8 @@ export class QuotationService {
         contractDiscount: pricing.contractDiscount,
         totalDiscount: pricing.totalDiscount,
         finalTotal: pricing.finalTotal,
+        taxAmount: pricing.taxes,
+        grandTotal: pricing.grandTotal,
         status: QuotationStatus.OPEN,
         validity,
         clientName: data.clientName,
@@ -393,32 +395,8 @@ export class QuotationService {
       },
     });
 
-    // Enviar email de notificación de cotización creada
-    try {
-      await EmailService.sendQuotationCreated({
-        id: quotation.id,
-        consecutiveNumber: quotation.consecutiveNumber,
-        clientName: quotation.clientName,
-        clientEmail: quotation.clientEmail,
-        finalTotal: Number(quotation.finalTotal),
-        status: quotation.status,
-        createdAt: quotation.createdAt,
-      });
-      logger.debug(
-        { quotationId: quotation.id, clientEmail: quotation.clientEmail },
-        "Quotation notification email sent"
-      );
-    } catch (emailError) {
-      logger.warn(
-        {
-          quotationId: quotation.id,
-          clientEmail: quotation.clientEmail,
-          error: emailError instanceof Error ? emailError.message : String(emailError),
-        },
-        "Error sending quotation notification email"
-      );
-      // No fallar la creación si el email falla
-    }
+    // Nota: El email de bienvenida con cotización se envía desde el registro de usuario
+    // No se envía email de "Cotización Creada" para evitar duplicación de correos
 
     return quotation;
   }

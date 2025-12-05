@@ -268,47 +268,43 @@ export class PDFService {
 
     <div class="totals">
         <table>
+            ${
+              quotation.membership
+                ? `
             <tr>
-                <td>Subtotal:</td>
+                <td>Membresía ${quotation.membership.name}:</td>
+                <td class="text-right">$${Number(quotation.membership.price).toLocaleString("es-CO")}</td>
+            </tr>
+            `
+                : ""
+            }
+            <tr>
+                <td>Subtotal Productos y Servicios:</td>
                 <td class="text-right">$${Number(quotation.subtotal).toLocaleString("es-CO")}</td>
             </tr>
             ${
-              quotation.membershipDiscount > 0
+              quotation.totalDiscount > 0
                 ? `
             <tr>
-                <td>Descuento por membresía (${quotation.membership.discount}%):</td>
-                <td class="text-right">-$${Number(quotation.membershipDiscount).toLocaleString("es-CO")}</td>
+                <td>Total Descuentos:</td>
+                <td class="text-right">-$${Number(quotation.totalDiscount).toLocaleString("es-CO")}</td>
             </tr>
             `
                 : ""
             }
-            ${
-              quotation.contractDiscount > 0
-                ? `
-            <tr>
-                <td>Descuento por plan (${quotation.contractPlan.discount}%):</td>
-                <td class="text-right">-$${Number(quotation.contractDiscount).toLocaleString("es-CO")}</td>
+            <tr style="border-top: 1px solid #ddd;">
+                <td><strong>Subtotal antes de impuestos:</strong></td>
+                <td class="text-right"><strong>$${Number(
+                  (quotation.membership ? Number(quotation.membership.price) : 0) + Number(quotation.finalTotal)
+                ).toLocaleString("es-CO")}</strong></td>
             </tr>
-            `
-                : ""
-            }
-            ${
-              quotation.discountCode
-                ? `
-            <tr>
-                <td>Descuento por código (${quotation.discountCode.code}):</td>
-                <td class="text-right">-$${Number(quotation.totalDiscount - quotation.membershipDiscount - quotation.contractDiscount).toLocaleString("es-CO")}</td>
-            </tr>
-            `
-                : ""
-            }
             <tr>
                 <td>IVA (19%):</td>
-                <td class="text-right">$${Number(quotation.finalTotal * 0.19).toLocaleString("es-CO")}</td>
+                <td class="text-right">$${Number(quotation.taxAmount || 0).toLocaleString("es-CO")}</td>
             </tr>
             <tr class="total-row">
-                <td><strong>TOTAL:</strong></td>
-                <td class="text-right"><strong>$${Number(quotation.finalTotal * 1.19).toLocaleString("es-CO")}</strong></td>
+                <td><strong>TOTAL A PAGAR:</strong></td>
+                <td class="text-right"><strong>$${Number(quotation.grandTotal || quotation.finalTotal || 0).toLocaleString("es-CO")}</strong></td>
             </tr>
         </table>
     </div>
