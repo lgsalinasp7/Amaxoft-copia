@@ -113,6 +113,20 @@ export default function QuotationTrackingPanel({
     clientPhone?: string;
   } | null>(null);
 
+  const getStatusLabel = useCallback((status: string) => {
+    const statusMap: Record<string, string> = {
+      OPEN: "Abierta",
+      ASSIGNED: "Asignada",
+      PENDING_AUTHORIZATION: "Por Autorizar",
+      AUTHORIZED: "Autorizada",
+      PAID: "Pagada",
+      CLOSED: "Cerrada",
+      DISMISSED: "Desestimada",
+      EXPIRED: "Expirada",
+    };
+    return statusMap[status] || status;
+  }, []);
+
   const loadQuotationInfo = useCallback(async () => {
     if (quotationData) {
       setQuotationInfo(quotationData);
@@ -152,13 +166,18 @@ export default function QuotationTrackingPanel({
           const status = quotationData.data.status as QuotationStatus;
           console.log("Estado cargado:", status);
           setCurrentStatus(status || null);
-          if (!quotationInfo) {
-            setQuotationInfo({
-              clientName: quotationData.data.clientName || "Cliente",
-              clientEmail: quotationData.data.clientEmail || "",
-              clientPhone: quotationData.data.clientPhone || undefined,
-            });
-          }
+          // Actualizar información del cliente si está disponible
+          setQuotationInfo((prev) => {
+            // Solo actualizar si no existe información previa o si viene de quotationData
+            if (!prev || quotationData.data) {
+              return {
+                clientName: quotationData.data.clientName || "Cliente",
+                clientEmail: quotationData.data.clientEmail || "",
+                clientPhone: quotationData.data.clientPhone || undefined,
+              };
+            }
+            return prev;
+          });
         }
       }
 
@@ -321,7 +340,7 @@ export default function QuotationTrackingPanel({
     } finally {
       setIsLoading(false);
     }
-  }, [quotationId]);
+  }, [quotationId, getStatusLabel]);
 
   useEffect(() => {
     if (isOpen && quotationId) {
@@ -329,20 +348,6 @@ export default function QuotationTrackingPanel({
       loadQuotationInfo();
     }
   }, [isOpen, quotationId, loadData, loadQuotationInfo]);
-
-  const getStatusLabel = (status: string) => {
-    const statusMap: Record<string, string> = {
-      OPEN: "Abierta",
-      ASSIGNED: "Asignada",
-      PENDING_AUTHORIZATION: "Por Autorizar",
-      AUTHORIZED: "Autorizada",
-      PAID: "Pagada",
-      CLOSED: "Cerrada",
-      DISMISSED: "Desestimada",
-      EXPIRED: "Expirada",
-    };
-    return statusMap[status] || status;
-  };
 
   const handleTaskComplete = async (taskId: string) => {
     try {
