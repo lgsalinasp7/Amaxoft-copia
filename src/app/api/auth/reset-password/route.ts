@@ -94,7 +94,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: "Este usuario fue creado con Google. Usa el botón 'Continuar con Google' para iniciar sesión.",
+          error:
+            "Este usuario fue creado con Google. Usa el botón 'Continuar con Google' para iniciar sesión.",
           errorCode: "OAUTH_USER",
         },
         { status: 400 }
@@ -117,7 +118,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: true,
-        message: "Contraseña restablecida exitosamente. Ya puedes iniciar sesión con tu nueva contraseña.",
+        message:
+          "Contraseña restablecida exitosamente. Ya puedes iniciar sesión con tu nueva contraseña.",
       },
       { status: 200 }
     );
@@ -143,4 +145,3 @@ export async function POST(request: NextRequest) {
     return handleApiError(error);
   }
 }
-

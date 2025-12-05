@@ -230,7 +230,8 @@ export default function ResetPasswordPage() {
                     </div>
                     <h2 className="text-2xl font-bold text-gray-900">Contraseña Restablecida</h2>
                     <p className="text-gray-600">
-                      Tu contraseña ha sido restablecida exitosamente. Ya puedes iniciar sesión con tu nueva contraseña.
+                      Tu contraseña ha sido restablecida exitosamente. Ya puedes iniciar sesión con
+                      tu nueva contraseña.
                     </p>
                     <div className="pt-4">
                       <Button
@@ -253,7 +254,8 @@ export default function ResetPasswordPage() {
                       <AlertDescription>{error}</AlertDescription>
                     </Alert>
                     <p className="text-sm text-gray-600">
-                      El enlace de recuperación no es válido o ha expirado. Por favor solicita un nuevo enlace.
+                      El enlace de recuperación no es válido o ha expirado. Por favor solicita un
+                      nuevo enlace.
                     </p>
                     <div className="pt-4 space-y-2">
                       <Button
@@ -317,7 +319,9 @@ export default function ResetPasswordPage() {
                           )}
                         </Button>
                       </div>
-                      <p className="text-xs text-gray-500">La contraseña debe tener al menos 8 caracteres</p>
+                      <p className="text-xs text-gray-500">
+                        La contraseña debe tener al menos 8 caracteres
+                      </p>
                     </div>
 
                     <div className="space-y-2">
@@ -391,4 +395,3 @@ export default function ResetPasswordPage() {
     </section>
   );
 }
-

@@ -66,7 +66,9 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
       .slice(0, 2);
   };
 
-  const initials = user?.name ? getInitials(user.name) : user?.email?.charAt(0).toUpperCase() || "U";
+  const initials = user?.name
+    ? getInitials(user.name)
+    : user?.email?.charAt(0).toUpperCase() || "U";
   const currentAvatarUrl = user?.profilePhoto || user?.image;
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -226,7 +228,9 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                 </div>
 
                 <div>
-                  <label className="text-sm font-semibold text-slate-700 block mb-2">Teléfono</label>
+                  <label className="text-sm font-semibold text-slate-700 block mb-2">
+                    Teléfono
+                  </label>
                   <div className="px-4 py-3 bg-slate-50 rounded-lg border border-slate-200 text-slate-800">
                     {userPhone}
                   </div>
@@ -244,27 +248,18 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                   <div className="relative">
                     {previewUrl ? (
                       <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-lg ring-2 ring-amaxoft-blue/20">
-                        <Image
-                          src={previewUrl}
-                          alt="Preview"
-                          fill
-                          className="object-cover"
-                        />
+                        <Image src={previewUrl} alt="Preview" fill className="object-cover" />
                       </div>
                     ) : currentAvatarUrl ? (
                       <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-lg ring-2 ring-amaxoft-blue/20">
-                        <Image
-                          src={currentAvatarUrl}
-                          alt="Avatar"
-                          fill
-                          className="object-cover"
-                        />
+                        <Image src={currentAvatarUrl} alt="Avatar" fill className="object-cover" />
                       </div>
                     ) : (
                       <div
                         className="w-24 h-24 rounded-full flex items-center justify-center text-white font-bold text-2xl shadow-lg ring-2 ring-white/30"
                         style={{
-                          background: "linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)",
+                          background:
+                            "linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)",
                         }}
                       >
                         {initials}
@@ -370,4 +365,3 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
     </AnimatePresence>
   );
 }
-

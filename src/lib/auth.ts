@@ -220,7 +220,12 @@ export class AuthService {
       };
 
       // Si el error tiene información adicional (hasPassword, options), incluirla
-      if (error && typeof error === "object" && "errorCode" in error && error.errorCode === "EMAIL_EXISTS") {
+      if (
+        error &&
+        typeof error === "object" &&
+        "errorCode" in error &&
+        error.errorCode === "EMAIL_EXISTS"
+      ) {
         errorResponse.errorData = {
           hasPassword: error.hasPassword,
           options: error.options,

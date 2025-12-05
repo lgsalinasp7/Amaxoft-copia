@@ -263,10 +263,7 @@ export async function POST(request: NextRequest) {
         const temporaryQuotations = await prisma.quotation.findMany({
           where: {
             userId: null,
-            OR: [
-              { temporaryEmail: data.email },
-              { temporaryPhone: data.phone },
-            ],
+            OR: [{ temporaryEmail: data.email }, { temporaryPhone: data.phone }],
           },
           select: { id: true },
         });
@@ -389,7 +386,8 @@ export async function POST(request: NextRequest) {
             login: true, // Opción de iniciar sesión disponible
             recoverPassword: !!existingUser.password, // Solo si tiene contraseña puede recuperarla
           },
-          message: "Este email ya está registrado. Puedes iniciar sesión o recuperar tu contraseña si la olvidaste.",
+          message:
+            "Este email ya está registrado. Puedes iniciar sesión o recuperar tu contraseña si la olvidaste.",
         },
         { status: 409 }
       );

@@ -7,7 +7,11 @@ import { z } from "zod";
 const uploadAvatarSchema = z.object({
   fileName: z.string().min(1),
   contentType: z.string().min(1),
-  fileSize: z.number().int().positive().max(10 * 1024 * 1024), // Máximo 10MB
+  fileSize: z
+    .number()
+    .int()
+    .positive()
+    .max(10 * 1024 * 1024), // Máximo 10MB
 });
 
 /**
@@ -134,4 +138,3 @@ export async function POST(request: NextRequest) {
     return handleApiError(error);
   }
 }
-

@@ -80,7 +80,8 @@ export async function POST(request: NextRequest) {
         {
           success: false,
           error: "Error enviando email de prueba",
-          details: "El servicio de email retornó false. Revisa los logs del servidor para más detalles.",
+          details:
+            "El servicio de email retornó false. Revisa los logs del servidor para más detalles.",
         },
         { status: 500 }
       );

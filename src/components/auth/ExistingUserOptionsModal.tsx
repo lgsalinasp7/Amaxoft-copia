@@ -61,7 +61,8 @@ export const ExistingUserOptionsModal: React.FC<ExistingUserOptionsModalProps> =
               <strong>¿Qué deseas hacer?</strong>
             </p>
             <p className="text-xs text-blue-700 mt-1">
-              Puedes iniciar sesión con tu cuenta existente o recuperar tu contraseña si la olvidaste.
+              Puedes iniciar sesión con tu cuenta existente o recuperar tu contraseña si la
+              olvidaste.
             </p>
           </div>
 
@@ -95,7 +96,8 @@ export const ExistingUserOptionsModal: React.FC<ExistingUserOptionsModalProps> =
                 <p className="text-xs text-amber-800 flex items-center gap-2">
                   <Mail className="w-4 h-4" />
                   <span>
-                    Este usuario fue creado con Google. Usa el botón &quot;Iniciar Sesión&quot; y luego selecciona &quot;Continuar con Google&quot;.
+                    Este usuario fue creado con Google. Usa el botón &quot;Iniciar Sesión&quot; y
+                    luego selecciona &quot;Continuar con Google&quot;.
                   </span>
                 </p>
               </div>
@@ -116,4 +118,3 @@ export const ExistingUserOptionsModal: React.FC<ExistingUserOptionsModalProps> =
     </div>
   );
 };
-

@@ -48,11 +48,14 @@ export async function POST(request: NextRequest) {
 
       // Enviar email de recuperación
       try {
-        await EmailService.sendPasswordReset({
-          id: user.id,
-          name: user.name || "Usuario",
-          email: user.email,
-        }, resetToken);
+        await EmailService.sendPasswordReset(
+          {
+            id: user.id,
+            name: user.name || "Usuario",
+            email: user.email,
+          },
+          resetToken
+        );
 
         requestLogger.info({ userId: user.id, email: user.email }, "Password reset email sent");
       } catch (emailError) {
@@ -101,4 +104,3 @@ export async function POST(request: NextRequest) {
     return handleApiError(error);
   }
 }
-

@@ -140,12 +140,13 @@ export default function UnifiedMembershipSection({
           // Pero para cotizaciones antiguas, necesitamos recalcular
           const storedSubtotal = parseFloat(q.subtotal || 0);
           const hasServices = servicesSubtotal > 0;
-          
+
           // Si hay servicios pero el subtotal guardado no los incluye (cotización antigua),
           // usar el subtotal guardado + servicios para el cálculo
-          const effectiveSubtotal = hasServices && storedSubtotal < (subtotalProducts + servicesSubtotal)
-            ? storedSubtotal + servicesSubtotal
-            : storedSubtotal;
+          const effectiveSubtotal =
+            hasServices && storedSubtotal < subtotalProducts + servicesSubtotal
+              ? storedSubtotal + servicesSubtotal
+              : storedSubtotal;
 
           // Recalcular el total usando los valores guardados o corregidos
           // Base antes de impuestos = Membresía + (Productos + Servicios) - Descuentos
