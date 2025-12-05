@@ -5,33 +5,33 @@ export interface ProfileData {
   // Campos comunes
   email: string;
   phone: string;
-  cellphone?: string;
+  cellphone?: string | null;
   address: string;
   city: string;
   department: string;
-  country?: string;
+  country?: string | null;
   // Persona Natural
-  firstName?: string;
-  lastName?: string;
-  fullName?: string;
-  documentType?: DocumentType;
-  documentNumber?: string;
-  taxRegime?: TaxRegime;
-  rutNumber?: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  fullName?: string | null;
+  documentType?: DocumentType | null;
+  documentNumber?: string | null;
+  taxRegime?: TaxRegime | null;
+  rutNumber?: string | null;
   // Persona Jurídica
-  companyName?: string;
-  nit?: string;
-  nitDv?: string;
-  companyTaxRegime?: CompanyTaxRegime;
-  legalRepresentativeName?: string;
-  legalRepresentativeDocument?: string;
-  legalRepresentativeSuplenteName?: string;
-  legalRepresentativeSuplenteDocument?: string;
+  companyName?: string | null;
+  nit?: string | null;
+  nitDv?: string | null;
+  companyTaxRegime?: CompanyTaxRegime | null;
+  legalRepresentativeName?: string | null;
+  legalRepresentativeDocument?: string | null;
+  legalRepresentativeSuplenteName?: string | null;
+  legalRepresentativeSuplenteDocument?: string | null;
   // Datos adicionales
-  businessDevelopmentArea?: string;
-  ciiuCodes?: string;
-  obligationCodes?: string;
-  photoLogo?: string;
+  businessDevelopmentArea?: string | null;
+  ciiuCodes?: string | null;
+  obligationCodes?: string | null;
+  photoLogo?: string | null;
 }
 
 export interface DocumentInfo {

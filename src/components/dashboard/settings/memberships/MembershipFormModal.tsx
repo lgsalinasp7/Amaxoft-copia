@@ -24,7 +24,7 @@ import { PreviewCard } from "../shared/PreviewCard";
 interface Membership {
   id: string;
   name: string;
-  price: number;
+  price: number | string;
   period: string;
   discount: number;
   features: string[];
@@ -76,7 +76,7 @@ export function MembershipFormModal({
     if (membership) {
       setFormData({
         name: membership.name,
-        price: membership.price.toString(),
+        price: typeof membership.price === 'number' ? membership.price.toString() : membership.price,
         period: membership.period,
         discount: membership.discount,
         features: membership.features || [],

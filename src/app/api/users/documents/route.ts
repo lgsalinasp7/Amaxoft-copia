@@ -147,7 +147,7 @@ export async function GET(request: NextRequest) {
     const authResult = await withAuth(request, {
       requiredRoles: [
         "USST",
-        "USSU",
+        "USPR",
         "ASIN",
         "ASEX",
         "ADM1",

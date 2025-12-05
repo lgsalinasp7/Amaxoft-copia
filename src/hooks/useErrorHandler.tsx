@@ -14,7 +14,7 @@ import {
 } from "@/lib/error-utils";
 import { ErrorCode } from "@/lib/errors";
 
-interface ErrorDisplayOptions {
+export interface ErrorDisplayOptions {
   /**
    * Forzar mostrar como modal (incluso si es simple)
    */

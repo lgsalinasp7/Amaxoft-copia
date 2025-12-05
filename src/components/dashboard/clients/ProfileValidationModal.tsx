@@ -111,20 +111,21 @@ const USER_TYPE_LABELS: Record<UserType, string> = {
 };
 
 const DOCUMENT_TYPE_LABELS_PROFILE: Record<DocumentType, string> = {
-  CC: "Cédula de Ciudadanía",
-  CE: "Cédula de Extranjería",
-  PASSPORT: "Pasaporte",
+  CEDULA_CIUDADANIA: "Cédula de Ciudadanía",
+  CEDULA_EXTRANJERIA: "Cédula de Extranjería",
+  PASAPORTE: "Pasaporte",
   NIT: "NIT",
 };
 
 const TAX_REGIME_LABELS: Record<TaxRegime, string> = {
-  SIMPLE: "Régimen Simple de Tributación (RST)",
-  COMMON: "Régimen Común",
+  SIMPLIFICADO: "Régimen Simplificado",
+  COMUN: "Régimen Común",
 };
 
 const COMPANY_TAX_REGIME_LABELS: Record<CompanyTaxRegime, string> = {
-  ORDINARY: "Régimen Ordinario",
-  SIMPLE: "Régimen Simple de Tributación (RST)",
+  RESPONSABLE_IVA: "Responsable de IVA",
+  NO_RESPONSABLE_IVA: "No Responsable de IVA",
+  GRAN_CONTRIBUYENTE: "Gran Contribuyente",
 };
 
 export default function ProfileValidationModal({
@@ -178,7 +179,7 @@ export default function ProfileValidationModal({
         }
       }
     } catch (error) {
-      showError(error as Error, { message: "Error al cargar el perfil" });
+      showError(error as Error, { customMessage: "Error al cargar el perfil" });
     } finally {
       setLoading(false);
     }
@@ -218,11 +219,11 @@ export default function ProfileValidationModal({
         onClose();
       } else {
         showError(new Error(result.error || "Error al validar el perfil"), {
-          message: result.error || "Hubo un problema al validar el perfil.",
+          customMessage: result.error || "Hubo un problema al validar el perfil.",
         });
       }
     } catch (error) {
-      showError(error as Error, { message: "Error de red o del servidor." });
+      showError(error as Error, { customMessage: "Error de red o del servidor." });
     } finally {
       setIsSubmitting(false);
     }

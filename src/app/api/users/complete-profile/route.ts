@@ -65,7 +65,7 @@ const completeProfileSchema = z
   )
   .refine(
     (data) => {
-      if (data.userType === UserType.JURIDICAL) {
+      if (data.userType === UserType.JURIDICA) {
         return !!data.companyName && !!data.nit && !!data.companyTaxRegime;
       }
       return true;
@@ -77,7 +77,7 @@ const completeProfileSchema = z
   )
   .refine(
     (data) => {
-      if (data.userType === UserType.JURIDICAL) {
+      if (data.userType === UserType.JURIDICA) {
         return !!data.legalRepresentativeName && !!data.legalRepresentativeDocument;
       }
       return true;
@@ -159,7 +159,7 @@ export async function POST(request: NextRequest) {
 
     // Calcular dígito verificador del NIT si es persona jurídica
     let nitDv: string | undefined;
-    if (data.userType === UserType.JURIDICAL && data.nit) {
+    if (data.userType === UserType.JURIDICA && data.nit) {
       try {
         nitDv = calculateNitDv(data.nit);
       } catch (error) {

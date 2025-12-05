@@ -31,7 +31,6 @@ const CONTACT_TYPES = [
   { value: ContactType.PHONE, label: "Llamada Telefónica", icon: Phone },
   { value: ContactType.WHATSAPP, label: "WhatsApp", icon: MessageSquare },
   { value: ContactType.MEETING, label: "Reunión", icon: Calendar },
-  { value: ContactType.OTHER, label: "Otro", icon: User },
 ];
 
 const INTERACTION_TYPES = [

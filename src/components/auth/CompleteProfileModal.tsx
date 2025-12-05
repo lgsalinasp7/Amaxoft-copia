@@ -138,7 +138,7 @@ export function CompleteProfileModal({
   };
 
   const requiredDocuments = getRequiredDocuments();
-  const optionalDocuments = [
+  const optionalDocuments: UserDocumentType[] = [
     UserDocumentType.CONTRATO_ALCANCE,
     UserDocumentType.CARTA_AUTORIZACION_FACTURA,
   ];
@@ -158,7 +158,7 @@ export function CompleteProfileModal({
     // Validar tamaño (máximo 10MB)
     if (file.size > 10 * 1024 * 1024) {
       showError(new Error("El archivo no puede ser mayor a 10MB"), {
-        title: "Archivo muy grande",
+        customTitle: "Archivo muy grande",
       });
       return;
     }
@@ -167,7 +167,7 @@ export function CompleteProfileModal({
     const validTypes = ["application/pdf", "image/jpeg", "image/jpg", "image/png", "image/webp"];
     if (!validTypes.includes(file.type)) {
       showError(new Error("Solo se permiten archivos PDF o imágenes (JPG, PNG, WEBP)"), {
-        title: "Tipo de archivo inválido",
+        customTitle: "Tipo de archivo inválido",
       });
       return;
     }
@@ -196,7 +196,7 @@ export function CompleteProfileModal({
       updated[index] = { ...updated[index], file: null, uploading: false };
       setDocuments(updated);
       showError(error as Error, {
-        title: "Error al subir archivo",
+        customTitle: "Error al subir archivo",
       });
     }
   };
@@ -298,7 +298,7 @@ export function CompleteProfileModal({
       onClose();
     } catch (error) {
       showError(error as Error, {
-        title: "Error al completar el perfil",
+        customTitle: "Error al completar el perfil",
       });
     } finally {
       setIsSubmitting(false);
