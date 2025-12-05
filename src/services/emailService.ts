@@ -469,7 +469,7 @@ export class EmailService {
           {
             to,
             error: result.error,
-            errorCode: result.error.code,
+            errorCode: (result.error as any).code,
             errorMessage: result.error.message,
           },
           "Resend API returned error"
@@ -594,6 +594,356 @@ export class EmailService {
           error: error instanceof Error ? error.message : String(error),
         },
         "Error sending password reset email"
+      );
+      return false;
+    }
+  }
+
+  /**
+   * Enviar email de bienvenida con cotización (registro rápido)
+   * Incluye copywriting profesional de cierre de ventas
+   */
+  static async sendWelcomeWithQuotation(user: User, quotation: any): Promise<boolean> {
+    if (!resend) {
+      logger.error({}, "Resend not configured. Verify RESEND_API_KEY in environment variables");
+      return false;
+    }
+
+    try {
+      const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+      const logoUrl = `${baseUrl}/amasoftLogoRec.svg`;
+      const dashboardUrl = `${baseUrl}/dashboard/quotations`;
+      const quotationUrl = `${baseUrl}/dashboard/quotations?quotation=${quotation.id}`;
+
+      // Formatear precios en formato colombiano
+      const formatCOP = (value: number | string): string => {
+        const numValue = typeof value === "string" ? parseFloat(value) : value;
+        return new Intl.NumberFormat("es-CO", {
+          style: "currency",
+          currency: "COP",
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 0,
+        }).format(numValue);
+      };
+
+      // Calcular días de validez restantes
+      const validityDate = new Date(quotation.validity);
+      const now = new Date();
+      const daysRemaining = Math.max(0, Math.ceil((validityDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
+
+      // Construir sección de membresía
+      let membershipSection = "";
+      if (quotation.membership) {
+        const membershipColor = quotation.membership.color || "#166099";
+        membershipSection = `
+          <div style="background: white; padding: 20px; border-radius: 8px; margin: 15px 0; border-left: 4px solid ${membershipColor};">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+              <div style="width: 12px; height: 12px; border-radius: 50%; background: ${membershipColor};"></div>
+              <h3 style="margin: 0; color: #333; font-size: 18px; font-weight: bold;">Membresía: ${quotation.membership.name}</h3>
+            </div>
+            ${quotation.membership.description ? `<p style="color: #666; margin: 5px 0 0 0; font-size: 14px;">${quotation.membership.description}</p>` : ""}
+            ${quotation.contractPlan ? `<p style="color: #166099; margin: 10px 0 0 0; font-size: 14px; font-weight: 600;">Plan: ${quotation.contractPlan.name}</p>` : ""}
+          </div>
+        `;
+      }
+
+      // Construir tabla de productos
+      let productsSection = "";
+      if (quotation.quotationItems && quotation.quotationItems.length > 0) {
+        const productsRows = quotation.quotationItems
+          .map(
+            (item: any) => `
+            <tr>
+              <td style="padding: 12px; border-bottom: 1px solid #eee; color: #333;">${item.product?.name || "Producto"}</td>
+              <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right; color: #166099; font-weight: 600;">${formatCOP(item.price || 0)}</td>
+            </tr>
+          `
+          )
+          .join("");
+
+        productsSection = `
+          <div style="margin: 20px 0;">
+            <h3 style="color: #333; font-size: 16px; font-weight: bold; margin-bottom: 15px;">Productos Incluidos</h3>
+            <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden;">
+              <thead>
+                <tr style="background: #f8f9fa;">
+                  <th style="padding: 12px; text-align: left; color: #666; font-weight: 600; font-size: 14px;">Producto</th>
+                  <th style="padding: 12px; text-align: right; color: #666; font-weight: 600; font-size: 14px;">Precio</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${productsRows}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // Construir tabla de servicios
+      let servicesSection = "";
+      if (quotation.quotationServiceItems && quotation.quotationServiceItems.length > 0) {
+        const servicesRows = quotation.quotationServiceItems
+          .map(
+            (item: any) => `
+            <tr>
+              <td style="padding: 12px; border-bottom: 1px solid #eee; color: #333;">${item.service?.name || "Servicio"}</td>
+              <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right; color: #166099; font-weight: 600;">${formatCOP(item.price || 0)}</td>
+            </tr>
+          `
+          )
+          .join("");
+
+        servicesSection = `
+          <div style="margin: 20px 0;">
+            <h3 style="color: #333; font-size: 16px; font-weight: bold; margin-bottom: 15px;">Servicios Incluidos</h3>
+            <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden;">
+              <thead>
+                <tr style="background: #f8f9fa;">
+                  <th style="padding: 12px; text-align: left; color: #666; font-weight: 600; font-size: 14px;">Servicio</th>
+                  <th style="padding: 12px; text-align: right; color: #666; font-weight: 600; font-size: 14px;">Precio</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${servicesRows}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // Construir sección de descuentos
+      let discountSection = "";
+      const totalDiscount = parseFloat(quotation.totalDiscount || 0);
+      if (totalDiscount > 0) {
+        discountSection = `
+          <div style="background: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 15px 0; border-radius: 4px;">
+            <p style="margin: 0; color: #2e7d32; font-size: 14px;">
+              <strong>🎉 Descuento Aplicado:</strong> ${formatCOP(totalDiscount)}
+            </p>
+          </div>
+        `;
+      }
+
+      const html = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>¡Bienvenido a Amaxoft! - Tu Cotización Está Lista</title>
+        </head>
+        <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; background-color: #f5f5f5;">
+          <!-- Container principal -->
+          <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #f5f5f5;">
+            <tr>
+              <td style="padding: 20px 0;">
+                <table role="presentation" style="width: 100%; max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                  
+                  <!-- Header con gradiente Amaxoft -->
+                  <tr>
+                    <td style="background: linear-gradient(135deg, #166099 0%, #3698d0 100%); padding: 40px 30px; text-align: center;">
+                      <img src="${logoUrl}" alt="Amaxoft Logo" style="max-width: 200px; height: auto; margin-bottom: 20px;" />
+                      <h1 style="color: white; margin: 0; font-size: 28px; font-weight: bold;">¡Bienvenido a Amaxoft, ${user.name}!</h1>
+                      <p style="color: rgba(255, 255, 255, 0.95); margin: 10px 0 0 0; font-size: 18px;">Tu futuro digital comienza aquí</p>
+                    </td>
+                  </tr>
+
+                  <!-- Sección de Bienvenida -->
+                  <tr>
+                    <td style="padding: 40px 30px;">
+                      <div style="text-align: center; margin-bottom: 30px;">
+                        <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #166099 0%, #3698d0 100%); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                          <span style="color: white; font-size: 30px;">✓</span>
+                        </div>
+                        <h2 style="color: #166099; margin: 0 0 15px 0; font-size: 24px; font-weight: bold;">Estamos emocionados de tenerte como parte de nuestra comunidad</h2>
+                        <p style="color: #666; margin: 0; font-size: 16px; line-height: 1.8;">
+                          Has dado el primer paso hacia la <strong style="color: #166099;">transformación digital de tu negocio</strong>. 
+                          Tu cotización está lista y nuestro equipo está listo para ayudarte a hacerla realidad.
+                        </p>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Resumen de Cotización (Card Premium) -->
+                  <tr>
+                    <td style="padding: 0 30px 30px 30px;">
+                      <div style="background: white; border: 1px solid #e0e0e0; border-left: 4px solid #166099; border-radius: 8px; padding: 25px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #f0f0f0;">
+                          <div>
+                            <p style="margin: 0; color: #666; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Número de Cotización</p>
+                            <h3 style="margin: 5px 0 0 0; color: #166099; font-size: 22px; font-weight: bold;">${quotation.consecutiveNumber}</h3>
+                          </div>
+                          <div style="text-align: right;">
+                            <p style="margin: 0; color: #666; font-size: 14px;">Fecha</p>
+                            <p style="margin: 5px 0 0 0; color: #333; font-size: 14px; font-weight: 600;">${new Date(quotation.createdAt).toLocaleDateString("es-CO", { year: "numeric", month: "long", day: "numeric" })}</p>
+                          </div>
+                        </div>
+
+                        ${membershipSection}
+
+                        ${productsSection}
+
+                        ${servicesSection}
+
+                        ${discountSection}
+
+                        <!-- Resumen de Totales -->
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-top: 20px;">
+                          <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                              <td style="padding: 8px 0; color: #666; font-size: 14px;">Subtotal</td>
+                              <td style="padding: 8px 0; text-align: right; color: #333; font-size: 14px; font-weight: 600;">${formatCOP(quotation.subtotal || 0)}</td>
+                            </tr>
+                            ${totalDiscount > 0 ? `
+                            <tr>
+                              <td style="padding: 8px 0; color: #666; font-size: 14px;">Descuento Aplicado</td>
+                              <td style="padding: 8px 0; text-align: right; color: #4caf50; font-size: 14px; font-weight: 600;">-${formatCOP(totalDiscount)}</td>
+                            </tr>
+                            ` : ""}
+                            ${quotation.membership ? `
+                            <tr>
+                              <td style="padding: 8px 0; color: #666; font-size: 14px;">Membresía ${quotation.membership.name}</td>
+                              <td style="padding: 8px 0; text-align: right; color: #333; font-size: 14px; font-weight: 600;">${formatCOP(parseFloat(quotation.membership.price || 0))}</td>
+                            </tr>
+                            ` : ""}
+                            <tr>
+                              <td style="padding: 8px 0; color: #666; font-size: 14px;">IVA incluido (19%)</td>
+                              <td style="padding: 8px 0; text-align: right; color: #666; font-size: 13px;">Incluido en el total</td>
+                            </tr>
+                            <tr style="border-top: 2px solid #166099;">
+                              <td style="padding: 12px 0 0 0; color: #166099; font-size: 18px; font-weight: bold;">Total a Pagar</td>
+                              <td style="padding: 12px 0 0 0; text-align: right; color: #166099; font-size: 24px; font-weight: bold;">${formatCOP(quotation.finalTotal || 0)}</td>
+                            </tr>
+                          </table>
+                        </div>
+
+                        <p style="margin: 20px 0 0 0; color: #166099; font-size: 14px; font-weight: 600; text-align: center;">
+                          Has seleccionado una solución perfecta para tu negocio. Este es tu momento de crecimiento.
+                        </p>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Sección de Cierre de Venta -->
+                  <tr>
+                    <td style="padding: 0 30px 30px 30px;">
+                      <div style="background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%); border-radius: 8px; padding: 25px;">
+                        <h3 style="color: #166099; margin: 0 0 15px 0; font-size: 20px; font-weight: bold;">Tu cotización está lista para ser aprobada</h3>
+                        <p style="color: #333; margin: 0 0 20px 0; font-size: 16px; line-height: 1.8;">
+                          <strong>Completa tu compra ahora y obtén:</strong>
+                        </p>
+                        <ul style="margin: 0; padding-left: 20px; color: #333; font-size: 15px; line-height: 2;">
+                          <li style="margin-bottom: 10px;">✅ <strong>Acceso inmediato</strong> a todas las funcionalidades</li>
+                          <li style="margin-bottom: 10px;">✅ <strong>Soporte prioritario</strong> de nuestro equipo especializado</li>
+                          <li style="margin-bottom: 10px;">✅ <strong>Actualizaciones y mejoras</strong> continuas sin costo adicional</li>
+                          <li style="margin-bottom: 10px;">✅ <strong>Comunidad de emprendedores</strong> exitosos para networking</li>
+                        </ul>
+                        ${daysRemaining > 0 ? `
+                        <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin-top: 20px; border-radius: 4px;">
+                          <p style="margin: 0; color: #856404; font-size: 14px; font-weight: 600;">
+                            ⏰ <strong>Oferta Limitada:</strong> Tu cotización es válida por ${daysRemaining} ${daysRemaining === 1 ? "día" : "días"} más. No pierdas esta oportunidad.
+                          </p>
+                        </div>
+                        ` : ""}
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Call-to-Action Principal -->
+                  <tr>
+                    <td style="padding: 0 30px 30px 30px; text-align: center;">
+                      <a href="${quotationUrl}" 
+                         style="background: linear-gradient(135deg, #166099 0%, #3698d0 100%); 
+                                color: white; 
+                                padding: 18px 36px; 
+                                text-decoration: none; 
+                                border-radius: 8px; 
+                                font-weight: bold; 
+                                font-size: 16px;
+                                display: inline-block;
+                                box-shadow: 0 4px 6px rgba(22, 96, 153, 0.3);
+                                transition: all 0.3s ease;">
+                        Completar Mi Compra Ahora →
+                      </a>
+                      <p style="margin: 15px 0 0 0; color: #666; font-size: 14px;">
+                        O <a href="${dashboardUrl}" style="color: #166099; text-decoration: underline;">ver todas mis cotizaciones</a>
+                      </p>
+                    </td>
+                  </tr>
+
+                  <!-- Próximos Pasos -->
+                  <tr>
+                    <td style="padding: 0 30px 30px 30px;">
+                      <div style="background: white; border: 1px solid #e0e0e0; border-radius: 8px; padding: 25px;">
+                        <h3 style="color: #166099; margin: 0 0 20px 0; font-size: 18px; font-weight: bold;">¿Qué sigue?</h3>
+                        <ol style="margin: 0; padding-left: 20px; color: #333; font-size: 15px; line-height: 2;">
+                          <li style="margin-bottom: 12px;"><strong>Revisa los detalles</strong> de tu cotización arriba</li>
+                          <li style="margin-bottom: 12px;"><strong>Autoriza con tu PIN</strong> (te llegará por SMS cuando esté lista)</li>
+                          <li style="margin-bottom: 12px;"><strong>Realiza el pago</strong> de forma segura a través de nuestro sistema</li>
+                          <li style="margin-bottom: 12px;"><strong>¡Disfruta de todos los beneficios!</strong> Acceso inmediato a tu dashboard</li>
+                        </ol>
+                        <p style="margin: 20px 0 0 0; color: #666; font-size: 14px; line-height: 1.8;">
+                          <strong>Nuestro equipo está disponible para ayudarte en cada paso.</strong><br>
+                          Respuesta garantizada en menos de 24 horas.
+                        </p>
+                        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #e0e0e0; display: flex; align-items: center; gap: 10px;">
+                          <span style="color: #4caf50; font-size: 20px;">🔒</span>
+                          <p style="margin: 0; color: #666; font-size: 13px;">
+                            <strong>Pago 100% seguro</strong> • Procesado con los más altos estándares de seguridad
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Footer -->
+                  <tr>
+                    <td style="background: #f8f9fa; padding: 30px; text-align: center; border-top: 1px solid #e0e0e0;">
+                      <img src="${logoUrl}" alt="Amaxoft" style="max-width: 150px; height: auto; margin-bottom: 20px; opacity: 0.8;" />
+                      <p style="margin: 0 0 10px 0; color: #666; font-size: 13px;">
+                        <strong>Amaxoft IT Solutions</strong><br>
+                        Transformando negocios con tecnología de vanguardia
+                      </p>
+                      <p style="margin: 15px 0 10px 0; color: #999; font-size: 12px;">
+                        <a href="${baseUrl}/terminos-condiciones" style="color: #166099; text-decoration: none;">Términos y Condiciones</a> • 
+                        <a href="${baseUrl}/politica-datos-personales" style="color: #166099; text-decoration: none;">Política de Privacidad</a>
+                      </p>
+                      <p style="margin: 15px 0 0 0; color: #999; font-size: 11px;">
+                        Este email fue enviado a ${user.email}<br>
+                        Si no solicitaste este correo, puedes ignorarlo de forma segura.
+                      </p>
+                    </td>
+                  </tr>
+
+                </table>
+              </td>
+            </tr>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const result = await resend.emails.send({
+        from: `${this.FROM_NAME} <${this.FROM_EMAIL}>`,
+        to: user.email,
+        subject: `¡Bienvenido a Amaxoft! Tu cotización ${quotation.consecutiveNumber} está lista`,
+        html: html,
+      });
+
+      logger.info(
+        { email: user.email, userId: user.id, quotationId: quotation.id },
+        "Welcome email with quotation sent"
+      );
+      return true;
+    } catch (error) {
+      logger.error(
+        {
+          email: user.email,
+          userId: user.id,
+          quotationId: quotation?.id,
+          error: error instanceof Error ? error.message : String(error),
+        },
+        "Error sending welcome email with quotation"
       );
       return false;
     }

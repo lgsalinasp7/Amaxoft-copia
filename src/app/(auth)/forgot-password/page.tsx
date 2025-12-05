@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -12,10 +12,10 @@ import { Loader2, ArrowLeft, Mail, CheckCircle } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
 
-export default function ForgotPasswordPage() {
+function ForgotPasswordContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const emailParam = searchParams.get("email") || "";
+  const emailParam = searchParams?.get("email") || "";
 
   const [email, setEmail] = useState(emailParam);
   const [isLoading, setIsLoading] = useState(false);
@@ -264,5 +264,17 @@ export default function ForgotPasswordPage() {
         </div>
       </div>
     </section>
+  );
+}
+
+export default function ForgotPasswordPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+      </div>
+    }>
+      <ForgotPasswordContent />
+    </Suspense>
   );
 }

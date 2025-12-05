@@ -14,6 +14,7 @@ import { createRegisterAuditLog } from "@/lib/audit-helpers";
 import { validateUserRegistrationResponse } from "@/lib/user-validation";
 import { createUserResponse, createTokenPayload } from "@/lib/user-transformers";
 import { linkTemporaryQuotationsToUser } from "@/lib/quotation-temporary";
+import { quotationService } from "@/services/quotationService";
 
 // Schema de validación para registro simplificado (rápido)
 const quickRegisterSchema = z.object({
@@ -471,6 +472,55 @@ export async function POST(request: NextRequest) {
               { userId: newUser.id, newRole: updatedUser.role, newCustomId: updatedUser.customId },
               "User role updated based on quotation membership"
             );
+          }
+
+          // Obtener la cotización más reciente para enviar email de bienvenida
+          try {
+            const userQuotations = await prisma.quotation.findMany({
+              where: { userId: newUser.id },
+              orderBy: { createdAt: "desc" },
+              take: 1,
+              select: { id: true },
+            });
+
+            if (userQuotations.length > 0) {
+              const latestQuotation = await quotationService.getQuotationById(userQuotations[0].id);
+              if (latestQuotation) {
+                // Enviar email de bienvenida con cotización (no bloquear registro si falla)
+                EmailService.sendWelcomeWithQuotation(
+                  {
+                    id: newUser.id,
+                    name: newUser.name || "Usuario",
+                    email: newUser.email,
+                    customId: newUser.customId,
+                  },
+                  latestQuotation
+                ).catch((emailError) => {
+                  requestLogger.warn(
+                    {
+                      userId: newUser.id,
+                      email: newUser.email,
+                      quotationId: latestQuotation.id,
+                      error: emailError instanceof Error ? emailError.message : String(emailError),
+                    },
+                    "Error sending welcome email with quotation (non-blocking)"
+                  );
+                });
+                requestLogger.debug(
+                  { userId: newUser.id, quotationId: latestQuotation.id },
+                  "Welcome email with quotation queued"
+                );
+              }
+            }
+          } catch (quotationError) {
+            requestLogger.warn(
+              {
+                error: quotationError instanceof Error ? quotationError.message : String(quotationError),
+                userId: newUser.id,
+              },
+              "Error fetching quotation for welcome email (non-blocking)"
+            );
+            // No fallar el registro si no se puede obtener la cotización
           }
         }
       } catch (linkError) {

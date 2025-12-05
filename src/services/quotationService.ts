@@ -444,6 +444,11 @@ export class QuotationService {
             product: true,
           },
         },
+        quotationServiceItems: {
+          include: {
+            service: true,
+          },
+        },
         statusHistory: {
           include: {
             quotation: {

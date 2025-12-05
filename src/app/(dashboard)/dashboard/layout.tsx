@@ -49,7 +49,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 w-full flex justify-center font-sans">
       <div className="w-full max-w-[1440px] mx-auto">
-        <div className="flex min-h-screen">
+        <div className="flex h-screen overflow-hidden">
           {/* Sidebar */}
           <DashboardSidebar
             userRole={userRole}
@@ -58,7 +58,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           />
 
           {/* Main Content */}
-          <main className="flex-1 overflow-y-auto w-full">
+          <main className="flex-1 overflow-y-auto w-full lg:ml-64">
             {/* Header */}
             <DashboardHeader roleName={roleName} />
 

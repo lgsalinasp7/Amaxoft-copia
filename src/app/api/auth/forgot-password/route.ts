@@ -53,6 +53,7 @@ export async function POST(request: NextRequest) {
             id: user.id,
             name: user.name || "Usuario",
             email: user.email,
+            customId: user.customId,
           },
           resetToken
         );
