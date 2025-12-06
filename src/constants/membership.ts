@@ -460,14 +460,17 @@ export const calculateQuotationPricing = (
 
   const subtotal = productSubtotal + serviceSubtotal;
 
-  const membershipDiscount = subtotal * (membership.discount / 100);
+  // Descuento de membresía se aplica sobre la membresía, descuento del plan sobre productos + servicios
+  const membershipDiscount = membership.price * (membership.discount / 100);
   const contractDiscount = contractPlan ? subtotal * (contractPlan.discount / 100) : 0;
   const totalDiscount = membershipDiscount + contractDiscount;
-  const finalTotal = subtotal - totalDiscount;
+  // finalTotal es productos + servicios después de descuentos del plan (no incluye descuento de membresía)
+  const finalTotal = subtotal - contractDiscount;
 
-  // Calcular impuestos (IVA 19%) sobre membresía + productos + servicios
+  // Calcular impuestos (IVA 19%) sobre membresía con descuento + productos + servicios con descuentos
   const taxRate = 0.19; // 19%
-  const baseForTax = membership.price + finalTotal; // Membresía + productos + servicios con descuentos
+  const membershipWithDiscount = membership.price - membershipDiscount;
+  const baseForTax = membershipWithDiscount + finalTotal; // Membresía con descuento + productos + servicios con descuentos del plan
   const taxes = baseForTax * taxRate;
 
   // Subtotal con impuestos (membresía + productos + servicios con descuentos + IVA)

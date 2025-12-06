@@ -11,12 +11,15 @@ interface QuotationDetail {
   date: string;
   membership: string;
   membershipPrice?: number;
+  membershipDiscountPercent?: number;
   plan: string;
   planDiscount?: number;
-  products: string[];
-  services?: string[];
+  products: Array<{ name: string; price: number }> | string[];
+  services?: Array<{ name: string; price: number; quantity?: number; unit?: string }> | string[];
   productsSubtotal?: number;
   servicesSubtotal?: number;
+  membershipDiscount?: number;
+  contractDiscount?: number;
   totalDiscount?: number;
   subtotalBeforeTax?: number;
   iva?: number;
@@ -93,6 +96,8 @@ export default function QuotationDetailModal({
   const membershipPrice = quotation.membershipPrice || 0;
   const productsSubtotal = quotation.productsSubtotal || 0;
   const servicesSubtotal = quotation.servicesSubtotal || 0;
+  const membershipDiscount = quotation.membershipDiscount || 0;
+  const contractDiscount = quotation.contractDiscount || 0;
   const totalDiscount = quotation.totalDiscount || 0;
   // Usar subtotalBeforeTax si viene, sino calcular como fallback para cotizaciones antiguas
   const subtotalBeforeTax =
@@ -101,6 +106,34 @@ export default function QuotationDetailModal({
       : membershipPrice + productsSubtotal + servicesSubtotal - totalDiscount;
   // Usar IVA guardado si viene, sino calcular como fallback
   const iva = quotation.iva !== undefined ? quotation.iva : subtotalBeforeTax * 0.19;
+  
+  // Helper para formatear moneda
+  const formatCOP = (value: number) => {
+    return new Intl.NumberFormat("es-CO", {
+      style: "currency",
+      currency: "COP",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(value);
+  };
+  
+  // Helper para obtener etiqueta de unidad de servicio
+  const getServiceUnitLabel = (pricingType?: string) => {
+    return pricingType === "PER_UNIT" ? "COP/Unidad" : "COP/mes";
+  };
+  
+  // Verificar si products/services son arrays de objetos o strings
+  const productsList = Array.isArray(quotation.products) && quotation.products.length > 0
+    ? typeof quotation.products[0] === "string"
+      ? quotation.products.map((p: string) => ({ name: p, price: 0 }))
+      : quotation.products as Array<{ name: string; price: number }>
+    : [];
+    
+  const servicesList = quotation.services && Array.isArray(quotation.services) && quotation.services.length > 0
+    ? typeof quotation.services[0] === "string"
+      ? quotation.services.map((s: string) => ({ name: s, price: 0, quantity: 1, unit: "COP/mes" }))
+      : quotation.services as Array<{ name: string; price: number; quantity?: number; unit?: string }>
+    : [];
 
   return (
     <div className="fixed inset-0 z-[9999]">
@@ -214,87 +247,175 @@ export default function QuotationDetailModal({
                 </div>
               </div>
 
-              {/* Productos */}
-              {quotation.products.length > 0 && (
-                <div className="bg-slate-50 rounded-xl p-4">
-                  <div className="flex items-center space-x-2 mb-3">
-                    <Package className="w-5 h-5 text-blue-600" />
-                    <h3 className="font-semibold text-slate-800">Productos Incluidos</h3>
-                  </div>
-                  <div className="space-y-2">
-                    {quotation.products.map((product, index) => (
-                      <div
-                        key={index}
-                        className="flex items-center space-x-3 p-2 bg-white rounded-lg"
-                      >
-                        <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                          <Package className="w-4 h-4 text-blue-600" />
-                        </div>
-                        <span className="text-slate-700">{product}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+              {/* Resumen de Precios - Estructura igual a QuotationTab */}
+              <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200">
+                <h4 className="text-xl font-bold text-slate-800 mb-4">Resumen de Precios</h4>
 
-              {/* Servicios */}
-              {quotation.services && quotation.services.length > 0 && (
-                <div className="bg-orange-50 rounded-xl p-4">
-                  <div className="flex items-center space-x-2 mb-3">
-                    <svg
-                      className="w-5 h-5 text-orange-600"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                      />
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                      />
-                    </svg>
-                    <h3 className="font-semibold text-slate-800">Servicios Incluidos</h3>
+                {/* Tabla tipo Excel con alineación perfecta */}
+                <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
+                  {/* Header de la tabla */}
+                  <div className="grid grid-cols-2 bg-slate-50 border-b border-slate-200">
+                    <div className="px-4 py-3 font-semibold text-slate-700 text-sm">Concepto</div>
+                    <div className="px-4 py-3 font-semibold text-slate-700 text-sm text-right">Valor</div>
                   </div>
-                  <div className="space-y-2">
-                    {quotation.services.map((service, index) => (
-                      <div
-                        key={index}
-                        className="flex items-center space-x-3 p-2 bg-white rounded-lg"
-                      >
-                        <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
-                          <svg
-                            className="w-4 h-4 text-orange-600"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                            />
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                            />
-                          </svg>
-                        </div>
-                        <span className="text-slate-700">{service}</span>
+
+                  {/* 1. Membresía - Solo mostrar si hay membresía */}
+                  {membershipPrice > 0 && (
+                    <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
+                      <div className="px-4 py-3 text-slate-700 text-sm">
+                        Membresía {quotation.membership} COP/año (desc. {quotation.membershipDiscountPercent || 0}%)
                       </div>
-                    ))}
+                      <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
+                        {formatCOP(membershipPrice)}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 2. Plan de Contrato (solo si existe) */}
+                  {quotation.plan && quotation.plan !== "Sin plan" && (
+                    <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
+                      <div className="px-4 py-3 text-slate-700 text-sm">
+                        Plan: {quotation.plan} (Desc. {quotation.planDiscount || 0}%)
+                      </div>
+                      <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">-</div>
+                    </div>
+                  )}
+
+                  {/* 3. Productos */}
+                  {productsList.length > 0 && (
+                    <>
+                      {productsList.map((product, index) => (
+                        <div
+                          key={index}
+                          className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50"
+                        >
+                          <div className="px-4 py-3 text-slate-600 text-sm pl-6">
+                            • Producto: {product.name} COP/mes
+                          </div>
+                          <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
+                            {formatCOP(product.price || 0)}
+                          </div>
+                        </div>
+                      ))}
+                      <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
+                        <div className="px-4 py-3 text-slate-700 text-sm font-medium">Subtotal Productos</div>
+                        <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono font-semibold">
+                          {formatCOP(productsSubtotal)}
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {/* 4. Servicios */}
+                  {servicesList.length > 0 && (
+                    <>
+                      {servicesList.map((service, index) => {
+                        const serviceTotal = (service.price || 0) * (service.quantity || 1);
+                        const unitPrice = service.price || 0;
+                        const quantity = service.quantity || 1;
+                        const unitLabel = service.unit || getServiceUnitLabel();
+
+                        const conceptText =
+                          quantity > 1
+                            ? `${service.name} ${formatCOP(unitPrice)} ${unitLabel} x${quantity}`
+                            : `${service.name} ${formatCOP(unitPrice)} ${unitLabel}`;
+
+                        return (
+                          <div
+                            key={index}
+                            className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50"
+                          >
+                            <div className="px-4 py-3 text-slate-600 text-sm pl-6">{conceptText}</div>
+                            <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
+                              {formatCOP(serviceTotal)}
+                            </div>
+                          </div>
+                        );
+                      })}
+                      <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
+                        <div className="px-4 py-3 text-slate-700 text-sm font-medium">Subtotal Servicios</div>
+                        <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono font-semibold">
+                          {formatCOP(servicesSubtotal)}
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {/* 5. Total Membresía, Productos y Servicios */}
+                  {(membershipPrice > 0 || productsSubtotal > 0 || servicesSubtotal > 0) && (
+                    <div className="grid grid-cols-2 border-b-2 border-slate-300 bg-blue-50">
+                      <div className="px-4 py-3 text-slate-800 text-sm font-bold">
+                        Total Membresía, Productos y Servicios
+                      </div>
+                      <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono font-bold">
+                        {formatCOP(membershipPrice + productsSubtotal + servicesSubtotal)}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 6. Descuentos */}
+                  {(membershipDiscount > 0 || contractDiscount > 0) && (
+                    <>
+                      {membershipDiscount > 0 && (
+                        <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-green-50">
+                          <div className="px-4 py-3 text-slate-600 text-sm pl-6">
+                            Descuento Membresía ({quotation.membershipDiscountPercent || 0}%)
+                          </div>
+                          <div className="px-4 py-3 text-green-600 text-sm text-right font-mono">
+                            -{formatCOP(membershipDiscount)}
+                          </div>
+                        </div>
+                      )}
+
+                      {contractDiscount > 0 && (
+                        <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-green-50">
+                          <div className="px-4 py-3 text-slate-600 text-sm pl-6">
+                            Descuento Plan ({quotation.planDiscount || 0}%)
+                          </div>
+                          <div className="px-4 py-3 text-green-600 text-sm text-right font-mono">
+                            -{formatCOP(contractDiscount)}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-2 border-b-2 border-slate-300 bg-green-50">
+                        <div className="px-4 py-3 text-green-700 text-sm font-bold">Total Descuentos</div>
+                        <div className="px-4 py-3 text-green-600 text-sm text-right font-mono font-bold">
+                          -{formatCOP(totalDiscount)}
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {/* 7. Total Base de Impuesto */}
+                  <div className="grid grid-cols-2 border-b-2 border-slate-300 bg-blue-50">
+                    <div className="px-4 py-3 text-slate-800 text-sm font-bold">
+                      Total Base de Impuesto (Membresía, productos, servicios)
+                    </div>
+                    <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono font-bold">
+                      {formatCOP(subtotalBeforeTax)}
+                    </div>
+                  </div>
+
+                  {/* 8. IVA 19% */}
+                  <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
+                    <div className="px-4 py-3 text-slate-600 text-sm">IVA 19%</div>
+                    <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
+                      {formatCOP(iva)}
+                    </div>
+                  </div>
+
+                  {/* 9. Total a Pagar */}
+                  <div className="grid grid-cols-2 bg-gradient-to-r from-blue-100 to-indigo-100 border-t-2 border-blue-300">
+                    <div className="px-4 py-4 text-slate-800 text-lg font-bold">Total a Pagar</div>
+                    <div className="px-4 py-4 text-right">
+                      <span className="text-lg font-bold font-mono text-green-600">
+                        {formatCOP(quotation.total)}
+                      </span>
+                    </div>
                   </div>
                 </div>
-              )}
+              </div>
 
               {/* Asesor */}
               {quotation.advisor && (
@@ -315,54 +436,6 @@ export default function QuotationDetailModal({
                 </div>
               )}
 
-              {/* Resumen de Precios */}
-              <div className="bg-slate-900 text-white rounded-xl p-6">
-                <div className="flex items-center space-x-2 mb-4">
-                  <CreditCard className="w-5 h-5" />
-                  <h3 className="font-semibold">Resumen de Precios</h3>
-                </div>
-
-                <div className="space-y-3 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Membresía {quotation.membership}</span>
-                    <span>${membershipPrice.toLocaleString("es-CO")}</span>
-                  </div>
-
-                  {productsSubtotal > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Subtotal Productos</span>
-                      <span>${productsSubtotal.toLocaleString("es-CO")}</span>
-                    </div>
-                  )}
-
-                  {totalDiscount > 0 && (
-                    <div className="flex justify-between text-green-400">
-                      <span className="flex items-center space-x-1">
-                        <Percent className="w-4 h-4" />
-                        <span>Descuentos</span>
-                      </span>
-                      <span>-${totalDiscount.toLocaleString("es-CO")}</span>
-                    </div>
-                  )}
-
-                  <div className="border-t border-slate-700 pt-3 flex justify-between">
-                    <span className="text-slate-400">Subtotal</span>
-                    <span>${subtotalBeforeTax.toLocaleString("es-CO")}</span>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">IVA (19%)</span>
-                    <span>${Math.round(iva).toLocaleString("es-CO")}</span>
-                  </div>
-
-                  <div className="border-t border-slate-700 pt-3 flex justify-between text-lg font-bold">
-                    <span>TOTAL A PAGAR</span>
-                    <span className="text-green-400">
-                      ${Math.round(quotation.total).toLocaleString("es-CO")}
-                    </span>
-                  </div>
-                </div>
-              </div>
             </div>
 
             {/* Footer */}

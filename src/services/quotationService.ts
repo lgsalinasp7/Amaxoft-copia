@@ -58,10 +58,14 @@ export interface QuotationListResponse {
 
 export interface QuotationPricing {
   subtotal: number;
+  subtotalProducts: number;
+  subtotalServices: number;
+  membershipPrice: number;
   membershipDiscount: number;
   contractDiscount: number;
   totalDiscount: number;
   finalTotal: number;
+  totalBaseImpuesto: number;
   taxes: number;
   subtotalWithTaxes: number;
   grandTotal: number;
@@ -126,6 +130,7 @@ export class QuotationService {
       const contractDiscount = 0;
       const totalDiscount = 0;
       const finalTotal = subtotal;
+      const totalBaseImpuesto = finalTotal;
 
       // Calcular impuestos (IVA 19%) sobre productos + servicios
       const taxRate = 0.19;
@@ -137,10 +142,14 @@ export class QuotationService {
 
       return {
         subtotal,
+        subtotalProducts: productSubtotal,
+        subtotalServices: serviceSubtotal,
+        membershipPrice: 0,
         membershipDiscount,
         contractDiscount,
         totalDiscount,
         finalTotal,
+        totalBaseImpuesto,
         taxes,
         subtotalWithTaxes,
         grandTotal,
@@ -208,8 +217,8 @@ export class QuotationService {
       );
     }
 
-    // Calcular descuentos sobre productos + servicios combinados
-    const membershipDiscount = subtotal * (membership.discount / 100);
+    // Calcular descuentos: membresía sobre membresía, plan sobre productos + servicios
+    const membershipDiscount = Number(membership.price) * (membership.discount / 100);
     const contractDiscount = contractPlan ? subtotal * (contractPlan.discount / 100) : 0;
 
     // Descuento por código (si aplica)
@@ -234,23 +243,30 @@ export class QuotationService {
     }
 
     const totalDiscount = membershipDiscount + contractDiscount + codeDiscount;
-    const finalTotal = subtotal - totalDiscount;
+    // finalTotal es productos + servicios después de descuentos del plan (no incluye descuento de membresía)
+    const finalTotal = subtotal - contractDiscount - codeDiscount;
 
-    // Calcular impuestos (IVA 19%) sobre membresía + productos + servicios con descuentos
+    // Calcular impuestos (IVA 19%) sobre membresía con descuento + productos + servicios con descuentos
     const taxRate = 0.19;
-    const baseForTax = Number(membership.price) + finalTotal; // Membresía + (productos + servicios) con descuentos
-    const taxes = baseForTax * taxRate;
-    const subtotalWithTaxes = baseForTax + taxes;
+    const membershipPrice = Number(membership.price);
+    const membershipWithDiscount = membershipPrice - membershipDiscount;
+    const totalBaseImpuesto = membershipWithDiscount + finalTotal; // Membresía con descuento + (productos + servicios) con descuentos del plan
+    const taxes = totalBaseImpuesto * taxRate;
+    const subtotalWithTaxes = totalBaseImpuesto + taxes;
 
     // Gran total (ya incluye membresía)
     const grandTotal = subtotalWithTaxes;
 
     return {
       subtotal,
+      subtotalProducts: productSubtotal,
+      subtotalServices: serviceSubtotal,
+      membershipPrice,
       membershipDiscount,
       contractDiscount,
       totalDiscount,
       finalTotal,
+      totalBaseImpuesto,
       taxes,
       subtotalWithTaxes,
       grandTotal,
@@ -323,10 +339,14 @@ export class QuotationService {
         membershipId: data.membershipId || null,
         contractPlanId: realContractPlanId || null,
         subtotal: pricing.subtotal,
+        subtotalProducts: pricing.subtotalProducts,
+        subtotalServices: pricing.subtotalServices,
+        membershipPrice: pricing.membershipPrice,
         membershipDiscount: pricing.membershipDiscount,
         contractDiscount: pricing.contractDiscount,
         totalDiscount: pricing.totalDiscount,
         finalTotal: pricing.finalTotal,
+        totalBaseImpuesto: pricing.totalBaseImpuesto,
         taxAmount: pricing.taxes,
         grandTotal: pricing.grandTotal,
         status: QuotationStatus.OPEN,

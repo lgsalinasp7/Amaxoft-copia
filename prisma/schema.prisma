@@ -962,10 +962,14 @@ model Quotation {
   membershipId          String?
   contractPlanId        String?
   subtotal              Decimal                  @db.Decimal(10, 2)
+  subtotalProducts      Decimal?                 @db.Decimal(10, 2)
+  subtotalServices      Decimal?                 @db.Decimal(10, 2)
+  membershipPrice       Decimal?                 @db.Decimal(10, 2)
   membershipDiscount    Decimal                  @db.Decimal(10, 2)
   contractDiscount      Decimal                  @db.Decimal(10, 2)
   totalDiscount         Decimal                  @db.Decimal(10, 2)
   finalTotal            Decimal                  @db.Decimal(10, 2)
+  totalBaseImpuesto     Decimal?                 @db.Decimal(10, 2)
   taxAmount             Decimal?                 @db.Decimal(10, 2)
   grandTotal            Decimal?                 @db.Decimal(10, 2)
   status                QuotationStatus          @default(OPEN)

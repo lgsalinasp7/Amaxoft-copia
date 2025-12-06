@@ -35,11 +35,15 @@ interface Quotation {
   membershipPrice: number;
   plan: string;
   planDiscount: number;
-  products: string[];
-  services: string[];
+  products: Array<{ name: string; price: number }> | string[];
+  services: Array<{ name: string; price: number; quantity?: number; unit?: string }> | string[];
   productsSubtotal: number;
   servicesSubtotal: number;
+  membershipDiscount?: number;
+  contractDiscount?: number;
   totalDiscount: number;
+  subtotalBeforeTax?: number;
+  iva?: number;
   total: number;
   status: "PENDING_AUTHORIZATION" | "AUTHORIZED" | "PAID" | "EXPIRED";
   advisor?: {
@@ -124,41 +128,52 @@ export default function UnifiedMembershipSection({
           const advisorAssignment = q.advisorQuotations?.[0];
           const advisor = advisorAssignment?.advisor;
 
-          const membershipPrice = parseFloat(q.membership?.price || 0);
-          const subtotalProducts = parseFloat(q.subtotal || 0);
-          const totalDiscount = parseFloat(q.totalDiscount || 0);
+          // Usar valores guardados en BD (prioridad) o valores de relaciones como fallback
+          const membershipPrice = parseFloat(q.membershipPrice?.toString() || q.membership?.price?.toString() || "0");
+          const subtotalProducts = parseFloat(q.subtotalProducts?.toString() || "0");
+          const subtotalServices = parseFloat(q.subtotalServices?.toString() || "0");
+          const membershipDiscount = parseFloat(q.membershipDiscount?.toString() || "0");
+          const contractDiscount = parseFloat(q.contractDiscount?.toString() || "0");
+          const totalDiscount = parseFloat(q.totalDiscount?.toString() || "0");
+          const totalBaseImpuesto = parseFloat(q.totalBaseImpuesto?.toString() || "0");
+          const taxAmount = parseFloat(q.taxAmount?.toString() || "0");
+          const grandTotal = parseFloat(q.grandTotal?.toString() || "0");
           const planDiscount = q.contractPlan?.discount || 0;
 
-          // Calcular subtotal de servicios
-          const servicesSubtotal =
-            q.quotationServiceItems?.reduce((sum: number, item: any) => {
+          // Para cotizaciones antiguas sin valores guardados, calcular desde relaciones
+          let finalSubtotalProducts = subtotalProducts;
+          let finalSubtotalServices = subtotalServices;
+          let finalTotalBaseImpuesto = totalBaseImpuesto;
+          let finalTaxAmount = taxAmount;
+          let finalGrandTotal = grandTotal;
+
+          if (subtotalProducts === 0 && q.quotationItems) {
+            finalSubtotalProducts = q.quotationItems.reduce((sum: number, item: any) => {
               return sum + parseFloat(item.totalPrice || 0);
-            }, 0) || 0;
-
-          // Usar grandTotal guardado en BD si está disponible, sino recalcular para cotizaciones antiguas
-          const grandTotal = parseFloat(q.grandTotal || 0);
-          const taxAmount = parseFloat(q.taxAmount || 0);
-
-          // Para cotizaciones antiguas sin grandTotal, recalcular
-          let calculatedTotal = grandTotal;
-          if (!grandTotal || grandTotal === 0) {
-            const storedSubtotal = parseFloat(q.subtotal || 0);
-            const hasServices = servicesSubtotal > 0;
-            const effectiveSubtotal =
-              hasServices && storedSubtotal < subtotalProducts + servicesSubtotal
-                ? storedSubtotal + servicesSubtotal
-                : storedSubtotal;
-            const baseBeforeTax = membershipPrice + effectiveSubtotal - totalDiscount;
-            calculatedTotal = baseBeforeTax + baseBeforeTax * 0.19;
+            }, 0);
           }
 
-          // Calcular subtotal antes de impuestos usando valores guardados o calculados
-          const subtotalBeforeTax =
-            grandTotal > 0
-              ? calculatedTotal - taxAmount
-              : membershipPrice +
-                (q.subtotal ? parseFloat(q.subtotal) : subtotalProducts + servicesSubtotal) -
-                totalDiscount;
+          if (subtotalServices === 0 && q.quotationServiceItems) {
+            finalSubtotalServices = q.quotationServiceItems.reduce((sum: number, item: any) => {
+              return sum + parseFloat(item.totalPrice || 0);
+            }, 0);
+          }
+
+          if (totalBaseImpuesto === 0) {
+            const membershipWithDiscount = membershipPrice - membershipDiscount;
+            const productsServicesWithDiscount = finalSubtotalProducts + finalSubtotalServices - contractDiscount;
+            finalTotalBaseImpuesto = membershipWithDiscount + productsServicesWithDiscount;
+          }
+
+          if (taxAmount === 0 && finalTotalBaseImpuesto > 0) {
+            finalTaxAmount = finalTotalBaseImpuesto * 0.19;
+          }
+
+          if (grandTotal === 0 && finalTotalBaseImpuesto > 0) {
+            finalGrandTotal = finalTotalBaseImpuesto + finalTaxAmount;
+          }
+
+          const subtotalBeforeTax = finalTotalBaseImpuesto;
 
           return {
             id: q.id,
@@ -166,17 +181,27 @@ export default function UnifiedMembershipSection({
             date: new Date(q.createdAt).toLocaleDateString("es-CO"),
             membership: q.membership?.name || "Sin membresía",
             membershipPrice: membershipPrice,
+            membershipDiscountPercent: q.membership?.discount || 0,
             plan: q.contractPlan?.name || "Sin plan",
             planDiscount: planDiscount,
-            products: q.quotationItems?.map((item: any) => item.product?.name || "Producto") || [],
-            services:
-              q.quotationServiceItems?.map((item: any) => item.service?.name || "Servicio") || [],
-            productsSubtotal: subtotalProducts,
-            servicesSubtotal: servicesSubtotal,
+            products: q.quotationItems?.map((item: any) => ({
+              name: item.product?.name || "Producto",
+              price: parseFloat(item.unitPrice?.toString() || item.product?.basePrice?.toString() || "0"),
+            })) || [],
+            services: q.quotationServiceItems?.map((item: any) => ({
+              name: item.service?.name || "Servicio",
+              price: parseFloat(item.unitPrice?.toString() || item.service?.price?.toString() || "0"),
+              quantity: item.quantity || 1,
+              unit: item.service?.pricingType === "PER_UNIT" ? "COP/Unidad" : "COP/mes",
+            })) || [],
+            productsSubtotal: finalSubtotalProducts,
+            servicesSubtotal: finalSubtotalServices,
+            membershipDiscount: membershipDiscount,
+            contractDiscount: contractDiscount,
             totalDiscount: totalDiscount,
             subtotalBeforeTax: subtotalBeforeTax,
-            iva: taxAmount || subtotalBeforeTax * 0.19,
-            total: calculatedTotal,
+            iva: finalTaxAmount,
+            total: finalGrandTotal,
             status: mapQuotationStatus(q.status),
             advisor: advisor
               ? {
@@ -488,14 +513,18 @@ export default function UnifiedMembershipSection({
                                   {quotation.products.length > 0 && (
                                     <>
                                       {quotation.products.map((product, index) => (
-                                        <p key={`product-${index}`}>📦 {product}</p>
+                                        <p key={`product-${index}`}>
+                                          📦 {typeof product === 'string' ? product : product.name || 'Producto'}
+                                        </p>
                                       ))}
                                     </>
                                   )}
                                   {quotation.services.length > 0 && (
                                     <>
                                       {quotation.services.map((service, index) => (
-                                        <p key={`service-${index}`}>🔧 {service}</p>
+                                        <p key={`service-${index}`}>
+                                          🔧 {typeof service === 'string' ? service : service.name || 'Servicio'}
+                                        </p>
                                       ))}
                                     </>
                                   )}

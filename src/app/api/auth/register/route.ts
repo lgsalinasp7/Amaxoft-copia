@@ -473,56 +473,6 @@ export async function POST(request: NextRequest) {
               "User role updated based on quotation membership"
             );
           }
-
-          // Obtener la cotización más reciente para enviar email de bienvenida
-          try {
-            const userQuotations = await prisma.quotation.findMany({
-              where: { userId: newUser.id },
-              orderBy: { createdAt: "desc" },
-              take: 1,
-              select: { id: true },
-            });
-
-            if (userQuotations.length > 0) {
-              const latestQuotation = await quotationService.getQuotationById(userQuotations[0].id);
-              if (latestQuotation) {
-                // Enviar email de bienvenida con cotización (no bloquear registro si falla)
-                EmailService.sendWelcomeWithQuotation(
-                  {
-                    id: newUser.id,
-                    name: newUser.name || "Usuario",
-                    email: newUser.email,
-                    customId: newUser.customId,
-                  },
-                  latestQuotation
-                ).catch((emailError) => {
-                  requestLogger.warn(
-                    {
-                      userId: newUser.id,
-                      email: newUser.email,
-                      quotationId: latestQuotation.id,
-                      error: emailError instanceof Error ? emailError.message : String(emailError),
-                    },
-                    "Error sending welcome email with quotation (non-blocking)"
-                  );
-                });
-                requestLogger.debug(
-                  { userId: newUser.id, quotationId: latestQuotation.id },
-                  "Welcome email with quotation queued"
-                );
-              }
-            }
-          } catch (quotationError) {
-            requestLogger.warn(
-              {
-                error:
-                  quotationError instanceof Error ? quotationError.message : String(quotationError),
-                userId: newUser.id,
-              },
-              "Error fetching quotation for welcome email (non-blocking)"
-            );
-            // No fallar el registro si no se puede obtener la cotización
-          }
         }
       } catch (linkError) {
         requestLogger.error(
@@ -536,6 +486,62 @@ export async function POST(request: NextRequest) {
         // No fallar el registro completo, pero registrar el error
         // El usuario ya está creado, solo no se vincularon las cotizaciones
       }
+    }
+
+    // Enviar email de bienvenida con cotización si el usuario tiene cotizaciones
+    // Esto se hace independientemente de si se vincularon cotizaciones temporales o no
+    try {
+      const userQuotations = await prisma.quotation.findMany({
+        where: { userId: newUser.id },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { id: true },
+      });
+
+      if (userQuotations.length > 0) {
+        const latestQuotation = await quotationService.getQuotationById(userQuotations[0].id);
+        if (latestQuotation) {
+          // Enviar email de bienvenida con cotización (no bloquear registro si falla)
+          EmailService.sendWelcomeWithQuotation(
+            {
+              id: newUser.id,
+              name: newUser.name || "Usuario",
+              email: newUser.email,
+              customId: newUser.customId,
+            },
+            latestQuotation
+          ).catch((emailError) => {
+            requestLogger.warn(
+              {
+                userId: newUser.id,
+                email: newUser.email,
+                quotationId: latestQuotation.id,
+                error: emailError instanceof Error ? emailError.message : String(emailError),
+              },
+              "Error sending welcome email with quotation (non-blocking)"
+            );
+          });
+          requestLogger.info(
+            { userId: newUser.id, quotationId: latestQuotation.id },
+            "Welcome email with quotation queued"
+          );
+        }
+      } else {
+        requestLogger.debug(
+          { userId: newUser.id, email: newUser.email },
+          "No quotations found for user, welcome email not sent"
+        );
+      }
+    } catch (quotationError) {
+      requestLogger.warn(
+        {
+          error:
+            quotationError instanceof Error ? quotationError.message : String(quotationError),
+          userId: newUser.id,
+        },
+        "Error fetching quotation for welcome email (non-blocking)"
+      );
+      // No fallar el registro si no se puede obtener la cotización
     }
 
     // Generar token JWT usando helper (con rol actualizado si corresponde)
@@ -553,31 +559,9 @@ export async function POST(request: NextRequest) {
     );
     requestLogger.debug({ userId: newUser.id }, "Audit log created");
 
-    // Enviar email de confirmación
-    try {
-      const confirmationToken = generateConfirmationToken(newUser.id, newUser.email);
-
-      await EmailService.sendAccountConfirmation(
-        {
-          id: newUser.id,
-          name: newUser.name || "Usuario",
-          email: newUser.email,
-          customId: newUser.customId,
-        },
-        confirmationToken
-      );
-      requestLogger.debug({ userId: newUser.id, email: newUser.email }, "Confirmation email sent");
-    } catch (emailError) {
-      requestLogger.warn(
-        {
-          userId: newUser.id,
-          email: newUser.email,
-          error: emailError instanceof Error ? emailError.message : String(emailError),
-        },
-        "Error sending confirmation email"
-      );
-      // No fallar el registro si el email falla
-    }
+    // Nota: El email de confirmación de cuenta se enviará cuando el usuario complete
+    // el formulario completo de empresa (más completo) antes del pago y acceso al dashboard.
+    // No se envía en el registro rápido para evitar emails innecesarios.
 
     // Crear respuesta con cookie HttpOnly
     const cookieExpires = getCookieExpirationDate();

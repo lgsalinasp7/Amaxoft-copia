@@ -634,18 +634,28 @@ export class EmailService {
         Math.ceil((validityDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
       );
 
-      // Construir sección de membresía
+      // Construir sección de membresía y plan
       let membershipSection = "";
       if (quotation.membership) {
         const membershipColor = quotation.membership.color || "#166099";
+        const membershipDiscountPercent = quotation.membership.discount || 0;
         membershipSection = `
-          <div style="background: white; padding: 20px; border-radius: 8px; margin: 15px 0; border-left: 4px solid ${membershipColor};">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-              <div style="width: 12px; height: 12px; border-radius: 50%; background: ${membershipColor};"></div>
-              <h3 style="margin: 0; color: #333; font-size: 18px; font-weight: bold;">Membresía: ${quotation.membership.name}</h3>
-            </div>
-            ${quotation.membership.description ? `<p style="color: #666; margin: 5px 0 0 0; font-size: 14px;">${quotation.membership.description}</p>` : ""}
-            ${quotation.contractPlan ? `<p style="color: #166099; margin: 10px 0 0 0; font-size: 14px; font-weight: 600;">Plan: ${quotation.contractPlan.name}</p>` : ""}
+          <div style="margin: 20px 0;">
+            <h3 style="color: #333; font-size: 16px; font-weight: bold; margin-bottom: 15px;">Membresía y Plan</h3>
+            <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden;">
+              <tbody>
+                <tr style="border-bottom: 1px solid #eee;">
+                  <td style="padding: 12px; color: #333; font-size: 14px;">Membresía ${quotation.membership.name} COP/año (desc. ${membershipDiscountPercent}%)</td>
+                  <td style="padding: 12px; text-align: right; color: #166099; font-weight: 600; font-size: 14px;">${formatCOP(membershipPrice)}</td>
+                </tr>
+                ${quotation.contractPlan ? `
+                <tr style="border-bottom: 1px solid #eee;">
+                  <td style="padding: 12px; color: #333; font-size: 14px;">Plan: ${quotation.contractPlan.name} (Desc. ${contractDiscountPercent}%)</td>
+                  <td style="padding: 12px; text-align: right; color: #333; font-size: 14px;">-</td>
+                </tr>
+                ` : ""}
+              </tbody>
+            </table>
           </div>
         `;
       }
@@ -655,18 +665,21 @@ export class EmailService {
       if (quotation.quotationItems && quotation.quotationItems.length > 0) {
         const productsRows = quotation.quotationItems
           .map(
-            (item: any) => `
+            (item: any) => {
+              const unitPrice = parseFloat(item.unitPrice?.toString() || item.price?.toString() || "0");
+              return `
             <tr>
-              <td style="padding: 12px; border-bottom: 1px solid #eee; color: #333;">${item.product?.name || "Producto"}</td>
-              <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right; color: #166099; font-weight: 600;">${formatCOP(item.price || 0)}</td>
+              <td style="padding: 12px; border-bottom: 1px solid #eee; color: #333;">${item.product?.name || "Producto"} COP/mes</td>
+              <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right; color: #166099; font-weight: 600;">${formatCOP(unitPrice)}</td>
             </tr>
-          `
+          `;
+            }
           )
           .join("");
 
         productsSection = `
           <div style="margin: 20px 0;">
-            <h3 style="color: #333; font-size: 16px; font-weight: bold; margin-bottom: 15px;">Productos Incluidos</h3>
+            <h3 style="color: #333; font-size: 16px; font-weight: bold; margin-bottom: 15px;">Productos (individuales)</h3>
             <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden;">
               <thead>
                 <tr style="background: #f8f9fa;">
@@ -676,6 +689,10 @@ export class EmailService {
               </thead>
               <tbody>
                 ${productsRows}
+                <tr style="background: #f8f9fa; border-top: 2px solid #e0e0e0;">
+                  <td style="padding: 12px; font-weight: 600; color: #333; font-size: 14px;">Subtotal Productos</td>
+                  <td style="padding: 12px; text-align: right; font-weight: 600; color: #333; font-size: 14px;">${formatCOP(finalSubtotalProducts)}</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -687,18 +704,27 @@ export class EmailService {
       if (quotation.quotationServiceItems && quotation.quotationServiceItems.length > 0) {
         const servicesRows = quotation.quotationServiceItems
           .map(
-            (item: any) => `
+            (item: any) => {
+              const unitPrice = parseFloat(item.unitPrice?.toString() || item.price?.toString() || "0");
+              const quantity = item.quantity || 1;
+              const totalPrice = unitPrice * quantity;
+              const unitLabel = item.service?.pricingType === "PER_UNIT" ? "COP/Unidad" : "COP/mes";
+              const conceptText = quantity > 1 
+                ? `${item.service?.name || "Servicio"} ${formatCOP(unitPrice)} ${unitLabel} x${quantity}`
+                : `${item.service?.name || "Servicio"} ${formatCOP(unitPrice)} ${unitLabel}`;
+              return `
             <tr>
-              <td style="padding: 12px; border-bottom: 1px solid #eee; color: #333;">${item.service?.name || "Servicio"}</td>
-              <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right; color: #166099; font-weight: 600;">${formatCOP(item.price || 0)}</td>
+              <td style="padding: 12px; border-bottom: 1px solid #eee; color: #333;">${conceptText}</td>
+              <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right; color: #166099; font-weight: 600;">${formatCOP(totalPrice)}</td>
             </tr>
-          `
+          `;
+            }
           )
           .join("");
 
         servicesSection = `
           <div style="margin: 20px 0;">
-            <h3 style="color: #333; font-size: 16px; font-weight: bold; margin-bottom: 15px;">Servicios Incluidos</h3>
+            <h3 style="color: #333; font-size: 16px; font-weight: bold; margin-bottom: 15px;">Servicios (individuales)</h3>
             <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden;">
               <thead>
                 <tr style="background: #f8f9fa;">
@@ -708,31 +734,62 @@ export class EmailService {
               </thead>
               <tbody>
                 ${servicesRows}
+                <tr style="background: #f8f9fa; border-top: 2px solid #e0e0e0;">
+                  <td style="padding: 12px; font-weight: 600; color: #333; font-size: 14px;">Subtotal Servicios</td>
+                  <td style="padding: 12px; text-align: right; font-weight: 600; color: #333; font-size: 14px;">${formatCOP(finalSubtotalServices)}</td>
+                </tr>
               </tbody>
             </table>
           </div>
         `;
       }
 
-      // Construir sección de descuentos
-      let discountSection = "";
-      const totalDiscount = parseFloat(quotation.totalDiscount || 0);
-      const membershipPrice = parseFloat(quotation.membership?.price || 0);
-      const finalTotal = parseFloat(quotation.finalTotal || 0);
-      const taxAmount = parseFloat(quotation.taxAmount || 0);
-      const grandTotal = parseFloat(quotation.grandTotal || 0);
-      // Calcular subtotal antes de impuestos: membresía + productos/servicios con descuentos
-      const subtotalBeforeTax = membershipPrice + finalTotal;
-
-      if (totalDiscount > 0) {
-        discountSection = `
-          <div style="background: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 15px 0; border-radius: 4px;">
-            <p style="margin: 0; color: #2e7d32; font-size: 14px;">
-              <strong>🎉 Descuento Aplicado:</strong> ${formatCOP(totalDiscount)}
-            </p>
-          </div>
-        `;
+      // Usar valores guardados en BD (prioridad) o calcular como fallback
+      const membershipPrice = parseFloat(quotation.membershipPrice?.toString() || quotation.membership?.price?.toString() || "0");
+      const subtotalProducts = parseFloat(quotation.subtotalProducts?.toString() || "0");
+      const subtotalServices = parseFloat(quotation.subtotalServices?.toString() || "0");
+      const membershipDiscount = parseFloat(quotation.membershipDiscount?.toString() || "0");
+      const contractDiscount = parseFloat(quotation.contractDiscount?.toString() || "0");
+      const totalDiscount = parseFloat(quotation.totalDiscount?.toString() || "0");
+      const totalBaseImpuesto = parseFloat(quotation.totalBaseImpuesto?.toString() || "0");
+      const taxAmount = parseFloat(quotation.taxAmount?.toString() || "0");
+      const grandTotal = parseFloat(quotation.grandTotal?.toString() || "0");
+      
+      // Calcular valores si no están guardados (fallback para cotizaciones antiguas)
+      let finalSubtotalProducts = subtotalProducts;
+      let finalSubtotalServices = subtotalServices;
+      let finalTotalBaseImpuesto = totalBaseImpuesto;
+      let finalTaxAmount = taxAmount;
+      let finalGrandTotal = grandTotal;
+      
+      if (subtotalProducts === 0 && quotation.quotationItems) {
+        finalSubtotalProducts = quotation.quotationItems.reduce((sum: number, item: any) => {
+          return sum + parseFloat(item.totalPrice || item.unitPrice || 0);
+        }, 0);
       }
+      
+      if (subtotalServices === 0 && quotation.quotationServiceItems) {
+        finalSubtotalServices = quotation.quotationServiceItems.reduce((sum: number, item: any) => {
+          return sum + parseFloat(item.totalPrice || item.unitPrice || 0);
+        }, 0);
+      }
+      
+      if (totalBaseImpuesto === 0) {
+        const membershipWithDiscount = membershipPrice - membershipDiscount;
+        const productsServicesWithDiscount = finalSubtotalProducts + finalSubtotalServices - contractDiscount;
+        finalTotalBaseImpuesto = membershipWithDiscount + productsServicesWithDiscount;
+      }
+      
+      if (taxAmount === 0 && finalTotalBaseImpuesto > 0) {
+        finalTaxAmount = finalTotalBaseImpuesto * 0.19;
+      }
+      
+      if (grandTotal === 0 && finalTotalBaseImpuesto > 0) {
+        finalGrandTotal = finalTotalBaseImpuesto + finalTaxAmount;
+      }
+      
+      const membershipDiscountPercent = quotation.membership?.discount || quotation.contractPlan?.discount || 0;
+      const contractDiscountPercent = quotation.contractPlan?.discount || 0;
 
       const html = `
         <!DOCTYPE html>
@@ -795,46 +852,62 @@ export class EmailService {
 
                         ${servicesSection}
 
-                        ${discountSection}
-
-                        <!-- Resumen de Totales -->
-                        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-top: 20px;">
-                          <table style="width: 100%; border-collapse: collapse;">
+                        <!-- Resumen de Totales - Estructura igual a QuotationTab -->
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-top: 20px; border: 1px solid #e0e0e0;">
+                          <h4 style="color: #333; font-size: 16px; font-weight: bold; margin: 0 0 15px 0;">Resumen de Precios</h4>
+                          <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 4px; overflow: hidden;">
+                            <!-- Total Membresía, Productos y Servicios -->
                             ${
-                              quotation.membership
+                              membershipPrice > 0 || finalSubtotalProducts > 0 || finalSubtotalServices > 0
                                 ? `
-                            <tr>
-                              <td style="padding: 8px 0; color: #666; font-size: 14px;">Membresía ${quotation.membership.name}</td>
-                              <td style="padding: 8px 0; text-align: right; color: #333; font-size: 14px; font-weight: 600;">${formatCOP(membershipPrice)}</td>
+                            <tr style="background: #e3f2fd; border-bottom: 2px solid #90caf9;">
+                              <td style="padding: 12px; color: #333; font-size: 14px; font-weight: bold;">Total Membresía, Productos y Servicios</td>
+                              <td style="padding: 12px; text-align: right; color: #333; font-size: 14px; font-weight: bold;">${formatCOP(membershipPrice + finalSubtotalProducts + finalSubtotalServices)}</td>
                             </tr>
                             `
                                 : ""
                             }
-                            <tr>
-                              <td style="padding: 8px 0; color: #666; font-size: 14px;">Subtotal Productos y Servicios</td>
-                              <td style="padding: 8px 0; text-align: right; color: #333; font-size: 14px; font-weight: 600;">${formatCOP(quotation.subtotal || 0)}</td>
-                            </tr>
+                            
+                            <!-- Descuentos -->
                             ${
-                              totalDiscount > 0
+                              membershipDiscount > 0 || contractDiscount > 0
                                 ? `
-                            <tr>
-                              <td style="padding: 8px 0; color: #666; font-size: 14px;">Descuento Aplicado</td>
-                              <td style="padding: 8px 0; text-align: right; color: #4caf50; font-size: 14px; font-weight: 600;">-${formatCOP(totalDiscount)}</td>
+                            ${membershipDiscount > 0 ? `
+                            <tr style="background: #f1f8e9;">
+                              <td style="padding: 10px 12px; color: #666; font-size: 13px; padding-left: 24px;">Descuento Membresía (${membershipDiscountPercent}%)</td>
+                              <td style="padding: 10px 12px; text-align: right; color: #4caf50; font-size: 13px; font-weight: 600;">-${formatCOP(membershipDiscount)}</td>
+                            </tr>
+                            ` : ""}
+                            ${contractDiscount > 0 ? `
+                            <tr style="background: #f1f8e9;">
+                              <td style="padding: 10px 12px; color: #666; font-size: 13px; padding-left: 24px;">Descuento Plan (${contractDiscountPercent}%)</td>
+                              <td style="padding: 10px 12px; text-align: right; color: #4caf50; font-size: 13px; font-weight: 600;">-${formatCOP(contractDiscount)}</td>
+                            </tr>
+                            ` : ""}
+                            <tr style="background: #e8f5e9; border-bottom: 2px solid #81c784;">
+                              <td style="padding: 12px; color: #2e7d32; font-size: 14px; font-weight: bold;">Total Descuentos</td>
+                              <td style="padding: 12px; text-align: right; color: #2e7d32; font-size: 14px; font-weight: bold;">-${formatCOP(totalDiscount)}</td>
                             </tr>
                             `
                                 : ""
                             }
-                            <tr>
-                              <td style="padding: 8px 0; color: #666; font-size: 14px; border-top: 1px solid #ddd; padding-top: 12px;">Subtotal antes de impuestos</td>
-                              <td style="padding: 8px 0; text-align: right; color: #333; font-size: 14px; font-weight: 600; border-top: 1px solid #ddd; padding-top: 12px;">${formatCOP(subtotalBeforeTax)}</td>
+                            
+                            <!-- Total Base de Impuesto -->
+                            <tr style="background: #e3f2fd; border-bottom: 2px solid #90caf9;">
+                              <td style="padding: 12px; color: #333; font-size: 14px; font-weight: bold;">Total Base de Impuesto (Membresía, productos, servicios)</td>
+                              <td style="padding: 12px; text-align: right; color: #333; font-size: 14px; font-weight: bold;">${formatCOP(finalTotalBaseImpuesto)}</td>
                             </tr>
+                            
+                            <!-- IVA 19% -->
                             <tr>
-                              <td style="padding: 8px 0; color: #666; font-size: 14px;">IVA (19%)</td>
-                              <td style="padding: 8px 0; text-align: right; color: #333; font-size: 14px; font-weight: 600;">${formatCOP(taxAmount || subtotalBeforeTax * 0.19)}</td>
+                              <td style="padding: 10px 12px; color: #666; font-size: 13px;">IVA 19%</td>
+                              <td style="padding: 10px 12px; text-align: right; color: #333; font-size: 13px; font-weight: 600;">${formatCOP(finalTaxAmount)}</td>
                             </tr>
-                            <tr style="border-top: 2px solid #166099;">
-                              <td style="padding: 12px 0 0 0; color: #166099; font-size: 18px; font-weight: bold;">Total a Pagar</td>
-                              <td style="padding: 12px 0 0 0; text-align: right; color: #166099; font-size: 24px; font-weight: bold;">${formatCOP(grandTotal || quotation.finalTotal || 0)}</td>
+                            
+                            <!-- Total a Pagar -->
+                            <tr style="background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%); border-top: 2px solid #166099;">
+                              <td style="padding: 15px 12px; color: #166099; font-size: 18px; font-weight: bold;">Total a Pagar</td>
+                              <td style="padding: 15px 12px; text-align: right; color: #166099; font-size: 24px; font-weight: bold;">${formatCOP(finalGrandTotal)}</td>
                             </tr>
                           </table>
                         </div>

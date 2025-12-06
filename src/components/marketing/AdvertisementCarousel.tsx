@@ -88,11 +88,7 @@ const AdvertisementCarousel: React.FC = () => {
     return () => clearInterval(interval);
   }, [isAutoPlaying, advertisements.length]);
 
-  if (isLoading || advertisements.length === 0) {
-    return null;
-  }
-
-  const currentAd = advertisements[currentIndex];
+  const currentAd = advertisements[currentIndex] || fallbackAdvertisements[0];
 
   // Obtener el icono dinámicamente
   const IconComponent = currentAd.icon
@@ -108,43 +104,52 @@ const AdvertisementCarousel: React.FC = () => {
       onMouseEnter={() => setIsAutoPlaying(false)}
       onMouseLeave={() => setIsAutoPlaying(true)}
     >
-      {/* Optimized Background Image */}
-      <div className="absolute inset-0 z-0">
-        <Image
-          src={currentAd.image}
-          alt={currentAd.title}
-          fill
-          className="object-cover"
-          priority={currentIndex === 0}
-          sizes="100vw"
-          quality={85}
-          placeholder="blur"
-          blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
-        />
-      </div>
+      {/* Loading State - Skeleton */}
+      {isLoading && (
+        <div className="absolute inset-0 z-0 bg-gradient-to-br from-slate-200 to-slate-300 animate-pulse" />
+      )}
 
-      {/* Enhanced Dots Indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex justify-center space-x-4 z-10">
-        {advertisements.map((_, index) => (
-          <motion.button
-            key={index}
-            whileHover={{ scale: 1.2 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={() => setCurrentIndex(index)}
-            className={`relative transition-all duration-300 ${index === currentIndex ? "w-12 h-4" : "w-4 h-4"} rounded-full`}
-            style={{
-              backgroundColor: index === currentIndex ? "#166099" : "rgba(22, 96, 153, 0.5)",
-            }}
-          >
-            {index === currentIndex && (
-              <motion.div
-                layoutId="activeIndicator"
-                className="absolute inset-0 rounded-full border-2 border-blue-300 shadow-lg"
-              />
-            )}
-          </motion.button>
-        ))}
-      </div>
+      {/* Optimized Background Image */}
+      {!isLoading && (
+        <div className="absolute inset-0 z-0">
+          <Image
+            src={currentAd.image}
+            alt={currentAd.title}
+            fill
+            className="object-cover"
+            priority={true}
+            sizes="100vw"
+            quality={85}
+            placeholder="blur"
+            blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
+          />
+        </div>
+      )}
+
+      {/* Enhanced Dots Indicator - Solo mostrar si hay contenido cargado */}
+      {!isLoading && advertisements.length > 1 && (
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex justify-center space-x-4 z-10">
+          {advertisements.map((_, index) => (
+            <motion.button
+              key={index}
+              whileHover={{ scale: 1.2 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => setCurrentIndex(index)}
+              className={`relative transition-all duration-300 ${index === currentIndex ? "w-12 h-4" : "w-4 h-4"} rounded-full`}
+              style={{
+                backgroundColor: index === currentIndex ? "#166099" : "rgba(22, 96, 153, 0.5)",
+              }}
+            >
+              {index === currentIndex && (
+                <motion.div
+                  layoutId="activeIndicator"
+                  className="absolute inset-0 rounded-full border-2 border-blue-300 shadow-lg"
+                />
+              )}
+            </motion.button>
+          ))}
+        </div>
+      )}
     </section>
   );
 };

@@ -331,15 +331,17 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
 
     const totalProductsAndServices = subtotalProducts + subtotalServices;
 
-    // 4. Descuentos aplicados a Productos y Servicios
-    const membershipDiscount = totalProductsAndServices * (membershipDiscountPercent / 100);
+    // 4. Descuentos: membresía sobre membresía, plan sobre productos + servicios
+    const membershipDiscount = membershipPrice * (membershipDiscountPercent / 100);
     const contractDiscount = selectedContractPlan
       ? totalProductsAndServices * (contractDiscountPercent / 100)
       : 0;
     const totalDiscounts = membershipDiscount + contractDiscount;
 
-    // 5. Total Base de Impuesto = Membresía + (Productos + Servicios) - Descuentos
-    const totalBaseImpuesto = membershipPrice + totalProductsAndServices - totalDiscounts;
+    // 5. Total Base de Impuesto = Membresía con descuento + (Productos + Servicios con descuento del plan)
+    const membershipWithDiscount = membershipPrice - membershipDiscount;
+    const productsAndServicesWithDiscount = totalProductsAndServices - contractDiscount;
+    const totalBaseImpuesto = membershipWithDiscount + productsAndServicesWithDiscount;
 
     // 6. IVA (19%) sobre Total Base de Impuesto
     const taxRate = 0.19;

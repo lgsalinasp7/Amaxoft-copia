@@ -1,22 +1,30 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense, lazy } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Header from "./Header";
 import AdvertisementCarousel from "./AdvertisementCarousel";
-import ProductsSection from "./ProductsSection";
-import { AboutUsSection } from "./AboutUsSection";
 import AboutUsCard from "./AboutUsCard";
 import ADNSection from "./ADNSection";
-import { MembershipSection } from "./MembershipSection";
 import DiamondDecoration from "./DiamondDecoration";
 import { Footer } from "./footer";
-import UnifiedMembershipSection from "./UnifiedMembershipSection";
 import { SERVICE_CATEGORIES } from "@/constants/services";
 import { MembershipModal } from "./MembershipModal";
 import { useQuotationStore } from "@/stores/quotation-store";
 import { I18nProvider } from "@/providers/I18nProvider";
+import { LazySection } from "./LazySection";
+import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
+
+// Lazy load de secciones pesadas
+const ProductsSection = lazy(() => import("./ProductsSection"));
+const AboutUsSection = lazy(() =>
+  import("./AboutUsSection").then((mod) => ({ default: mod.AboutUsSection }))
+);
+const MembershipSection = lazy(() =>
+  import("./MembershipSection").then((mod) => ({ default: mod.MembershipSection }))
+);
+const UnifiedMembershipSection = lazy(() => import("./UnifiedMembershipSection"));
 
 export interface AmaxoftLandingPageProps {
   onLoginClick?: () => void;
@@ -183,9 +191,10 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
         />
 
         <main className="pt-20 md:pt-24 lg:pt-28">
+          {/* Hero - Carga inmediata (sin lazy) */}
           <AdvertisementCarousel />
 
-          {/* Sección Nosotros - Conoce a AMAXOFT */}
+          {/* Sección Nosotros - Conoce a AMAXOFT - Carga inmediata (ligera) */}
           <section id="nosotros" className="py-12 bg-slate-50 relative overflow-hidden">
             <DiamondDecoration position="bottom-left" />
             <DiamondDecoration position="bottom-right" />
@@ -239,16 +248,52 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
             </div>
           </section>
 
-          {/* About Us Section - Complete Timeline */}
-          <div className="relative">
-            <AboutUsSection />
-          </div>
+          {/* About Us Section - Complete Timeline - Lazy Load */}
+          <LazySection
+            rootMargin="150px"
+            minHeight="600px"
+            fallback={
+              <div className="relative py-16 bg-white">
+                <div className="container mx-auto px-4">
+                  <SkeletonLoader variant="section" />
+                </div>
+              </div>
+            }
+          >
+            <div className="relative">
+              <AboutUsSection />
+            </div>
+          </LazySection>
 
-          {/* Membership Section - Dynamic from API */}
-          <MembershipSection onLoginClick={handleLoginClick} />
+          {/* Membership Section - Dynamic from API - Lazy Load */}
+          <LazySection
+            rootMargin="150px"
+            minHeight="500px"
+            fallback={
+              <div className="pt-4 pb-16 bg-slate-50 relative overflow-hidden">
+                <div className="container mx-auto px-4">
+                  <SkeletonLoader variant="section" />
+                </div>
+              </div>
+            }
+          >
+            <MembershipSection onLoginClick={handleLoginClick} />
+          </LazySection>
 
-          {/* Products Section */}
-          <ProductsSection onLoginClick={handleLoginClick} />
+          {/* Products Section - Lazy Load */}
+          <LazySection
+            rootMargin="150px"
+            minHeight="600px"
+            fallback={
+              <div className="py-16 bg-slate-100 relative overflow-hidden">
+                <div className="container mx-auto px-4">
+                  <SkeletonLoader variant="section" />
+                </div>
+              </div>
+            }
+          >
+            <ProductsSection onLoginClick={handleLoginClick} />
+          </LazySection>
 
           {/* Premium Services Section */}
           <section
@@ -333,6 +378,7 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
                               fill
                               className="object-cover"
                               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                              loading="lazy"
                             />
                           </div>
                         </div>
@@ -358,8 +404,20 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
             </div>
           </section>
 
-          {/* Gestión de Membresía Unificada - Solo para usuarios autenticados */}
-          <UnifiedMembershipSection onNavigate={handleNavigate} />
+          {/* Gestión de Membresía Unificada - Solo para usuarios autenticados - Lazy Load */}
+          <LazySection
+            rootMargin="200px"
+            minHeight="400px"
+            fallback={
+              <div className="py-16 bg-white">
+                <div className="container mx-auto px-4">
+                  <SkeletonLoader variant="section" />
+                </div>
+              </div>
+            }
+          >
+            <UnifiedMembershipSection onNavigate={handleNavigate} />
+          </LazySection>
         </main>
 
         <Footer />
