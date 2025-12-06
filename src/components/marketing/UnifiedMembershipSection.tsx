@@ -830,9 +830,12 @@ export default function UnifiedMembershipSection({
           quotation={{
             ...selectedQuotation,
             products: Array.isArray(selectedQuotation.products)
-              ? selectedQuotation.products.length > 0 && typeof selectedQuotation.products[0] === "string"
+              ? selectedQuotation.products.length > 0 &&
+                typeof selectedQuotation.products[0] === "string"
                 ? (selectedQuotation.products as string[])
-                : (selectedQuotation.products as Array<{ name: string; price?: number }>).map((p) => p.name)
+                : (selectedQuotation.products as Array<{ name: string; price?: number }>).map(
+                    (p) => p.name
+                  )
               : [],
           }}
           isOpen={showPaymentModal}
