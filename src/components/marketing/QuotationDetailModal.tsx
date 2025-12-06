@@ -106,7 +106,7 @@ export default function QuotationDetailModal({
       : membershipPrice + productsSubtotal + servicesSubtotal - totalDiscount;
   // Usar IVA guardado si viene, sino calcular como fallback
   const iva = quotation.iva !== undefined ? quotation.iva : subtotalBeforeTax * 0.19;
-  
+
   // Helper para formatear moneda
   const formatCOP = (value: number) => {
     return new Intl.NumberFormat("es-CO", {
@@ -116,24 +116,36 @@ export default function QuotationDetailModal({
       maximumFractionDigits: 0,
     }).format(value);
   };
-  
+
   // Helper para obtener etiqueta de unidad de servicio
   const getServiceUnitLabel = (pricingType?: string) => {
     return pricingType === "PER_UNIT" ? "COP/Unidad" : "COP/mes";
   };
-  
+
   // Verificar si products/services son arrays de objetos o strings
-  const productsList = Array.isArray(quotation.products) && quotation.products.length > 0
-    ? typeof quotation.products[0] === "string"
-      ? quotation.products.map((p: string) => ({ name: p, price: 0 }))
-      : quotation.products as Array<{ name: string; price: number }>
-    : [];
-    
-  const servicesList = quotation.services && Array.isArray(quotation.services) && quotation.services.length > 0
-    ? typeof quotation.services[0] === "string"
-      ? quotation.services.map((s: string) => ({ name: s, price: 0, quantity: 1, unit: "COP/mes" }))
-      : quotation.services as Array<{ name: string; price: number; quantity?: number; unit?: string }>
-    : [];
+  const productsList =
+    Array.isArray(quotation.products) && quotation.products.length > 0
+      ? typeof quotation.products[0] === "string"
+        ? quotation.products.map((p: string) => ({ name: p, price: 0 }))
+        : (quotation.products as Array<{ name: string; price: number }>)
+      : [];
+
+  const servicesList =
+    quotation.services && Array.isArray(quotation.services) && quotation.services.length > 0
+      ? typeof quotation.services[0] === "string"
+        ? quotation.services.map((s: string) => ({
+            name: s,
+            price: 0,
+            quantity: 1,
+            unit: "COP/mes",
+          }))
+        : (quotation.services as Array<{
+            name: string;
+            price: number;
+            quantity?: number;
+            unit?: string;
+          }>)
+      : [];
 
   return (
     <div className="fixed inset-0 z-[9999]">
@@ -256,14 +268,17 @@ export default function QuotationDetailModal({
                   {/* Header de la tabla */}
                   <div className="grid grid-cols-2 bg-slate-50 border-b border-slate-200">
                     <div className="px-4 py-3 font-semibold text-slate-700 text-sm">Concepto</div>
-                    <div className="px-4 py-3 font-semibold text-slate-700 text-sm text-right">Valor</div>
+                    <div className="px-4 py-3 font-semibold text-slate-700 text-sm text-right">
+                      Valor
+                    </div>
                   </div>
 
                   {/* 1. Membresía - Solo mostrar si hay membresía */}
                   {membershipPrice > 0 && (
                     <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
                       <div className="px-4 py-3 text-slate-700 text-sm">
-                        Membresía {quotation.membership} COP/año (desc. {quotation.membershipDiscountPercent || 0}%)
+                        Membresía {quotation.membership} COP/año (desc.{" "}
+                        {quotation.membershipDiscountPercent || 0}%)
                       </div>
                       <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
                         {formatCOP(membershipPrice)}
@@ -298,7 +313,9 @@ export default function QuotationDetailModal({
                         </div>
                       ))}
                       <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
-                        <div className="px-4 py-3 text-slate-700 text-sm font-medium">Subtotal Productos</div>
+                        <div className="px-4 py-3 text-slate-700 text-sm font-medium">
+                          Subtotal Productos
+                        </div>
                         <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono font-semibold">
                           {formatCOP(productsSubtotal)}
                         </div>
@@ -325,7 +342,9 @@ export default function QuotationDetailModal({
                             key={index}
                             className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50"
                           >
-                            <div className="px-4 py-3 text-slate-600 text-sm pl-6">{conceptText}</div>
+                            <div className="px-4 py-3 text-slate-600 text-sm pl-6">
+                              {conceptText}
+                            </div>
                             <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
                               {formatCOP(serviceTotal)}
                             </div>
@@ -333,7 +352,9 @@ export default function QuotationDetailModal({
                         );
                       })}
                       <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
-                        <div className="px-4 py-3 text-slate-700 text-sm font-medium">Subtotal Servicios</div>
+                        <div className="px-4 py-3 text-slate-700 text-sm font-medium">
+                          Subtotal Servicios
+                        </div>
                         <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono font-semibold">
                           {formatCOP(servicesSubtotal)}
                         </div>
@@ -379,7 +400,9 @@ export default function QuotationDetailModal({
                       )}
 
                       <div className="grid grid-cols-2 border-b-2 border-slate-300 bg-green-50">
-                        <div className="px-4 py-3 text-green-700 text-sm font-bold">Total Descuentos</div>
+                        <div className="px-4 py-3 text-green-700 text-sm font-bold">
+                          Total Descuentos
+                        </div>
                         <div className="px-4 py-3 text-green-600 text-sm text-right font-mono font-bold">
                           -{formatCOP(totalDiscount)}
                         </div>
@@ -435,7 +458,6 @@ export default function QuotationDetailModal({
                   </div>
                 </div>
               )}
-
             </div>
 
             {/* Footer */}

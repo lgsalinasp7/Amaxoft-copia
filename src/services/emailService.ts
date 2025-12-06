@@ -648,12 +648,16 @@ export class EmailService {
                   <td style="padding: 12px; color: #333; font-size: 14px;">Membresía ${quotation.membership.name} COP/año (desc. ${membershipDiscountPercent}%)</td>
                   <td style="padding: 12px; text-align: right; color: #166099; font-weight: 600; font-size: 14px;">${formatCOP(membershipPrice)}</td>
                 </tr>
-                ${quotation.contractPlan ? `
+                ${
+                  quotation.contractPlan
+                    ? `
                 <tr style="border-bottom: 1px solid #eee;">
                   <td style="padding: 12px; color: #333; font-size: 14px;">Plan: ${quotation.contractPlan.name} (Desc. ${contractDiscountPercent}%)</td>
                   <td style="padding: 12px; text-align: right; color: #333; font-size: 14px;">-</td>
                 </tr>
-                ` : ""}
+                `
+                    : ""
+                }
               </tbody>
             </table>
           </div>
@@ -664,17 +668,17 @@ export class EmailService {
       let productsSection = "";
       if (quotation.quotationItems && quotation.quotationItems.length > 0) {
         const productsRows = quotation.quotationItems
-          .map(
-            (item: any) => {
-              const unitPrice = parseFloat(item.unitPrice?.toString() || item.price?.toString() || "0");
-              return `
+          .map((item: any) => {
+            const unitPrice = parseFloat(
+              item.unitPrice?.toString() || item.price?.toString() || "0"
+            );
+            return `
             <tr>
               <td style="padding: 12px; border-bottom: 1px solid #eee; color: #333;">${item.product?.name || "Producto"} COP/mes</td>
               <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right; color: #166099; font-weight: 600;">${formatCOP(unitPrice)}</td>
             </tr>
           `;
-            }
-          )
+          })
           .join("");
 
         productsSection = `
@@ -703,23 +707,24 @@ export class EmailService {
       let servicesSection = "";
       if (quotation.quotationServiceItems && quotation.quotationServiceItems.length > 0) {
         const servicesRows = quotation.quotationServiceItems
-          .map(
-            (item: any) => {
-              const unitPrice = parseFloat(item.unitPrice?.toString() || item.price?.toString() || "0");
-              const quantity = item.quantity || 1;
-              const totalPrice = unitPrice * quantity;
-              const unitLabel = item.service?.pricingType === "PER_UNIT" ? "COP/Unidad" : "COP/mes";
-              const conceptText = quantity > 1 
+          .map((item: any) => {
+            const unitPrice = parseFloat(
+              item.unitPrice?.toString() || item.price?.toString() || "0"
+            );
+            const quantity = item.quantity || 1;
+            const totalPrice = unitPrice * quantity;
+            const unitLabel = item.service?.pricingType === "PER_UNIT" ? "COP/Unidad" : "COP/mes";
+            const conceptText =
+              quantity > 1
                 ? `${item.service?.name || "Servicio"} ${formatCOP(unitPrice)} ${unitLabel} x${quantity}`
                 : `${item.service?.name || "Servicio"} ${formatCOP(unitPrice)} ${unitLabel}`;
-              return `
+            return `
             <tr>
               <td style="padding: 12px; border-bottom: 1px solid #eee; color: #333;">${conceptText}</td>
               <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right; color: #166099; font-weight: 600;">${formatCOP(totalPrice)}</td>
             </tr>
           `;
-            }
-          )
+          })
           .join("");
 
         servicesSection = `
@@ -745,7 +750,9 @@ export class EmailService {
       }
 
       // Usar valores guardados en BD (prioridad) o calcular como fallback
-      const membershipPrice = parseFloat(quotation.membershipPrice?.toString() || quotation.membership?.price?.toString() || "0");
+      const membershipPrice = parseFloat(
+        quotation.membershipPrice?.toString() || quotation.membership?.price?.toString() || "0"
+      );
       const subtotalProducts = parseFloat(quotation.subtotalProducts?.toString() || "0");
       const subtotalServices = parseFloat(quotation.subtotalServices?.toString() || "0");
       const membershipDiscount = parseFloat(quotation.membershipDiscount?.toString() || "0");
@@ -754,41 +761,43 @@ export class EmailService {
       const totalBaseImpuesto = parseFloat(quotation.totalBaseImpuesto?.toString() || "0");
       const taxAmount = parseFloat(quotation.taxAmount?.toString() || "0");
       const grandTotal = parseFloat(quotation.grandTotal?.toString() || "0");
-      
+
       // Calcular valores si no están guardados (fallback para cotizaciones antiguas)
       let finalSubtotalProducts = subtotalProducts;
       let finalSubtotalServices = subtotalServices;
       let finalTotalBaseImpuesto = totalBaseImpuesto;
       let finalTaxAmount = taxAmount;
       let finalGrandTotal = grandTotal;
-      
+
       if (subtotalProducts === 0 && quotation.quotationItems) {
         finalSubtotalProducts = quotation.quotationItems.reduce((sum: number, item: any) => {
           return sum + parseFloat(item.totalPrice || item.unitPrice || 0);
         }, 0);
       }
-      
+
       if (subtotalServices === 0 && quotation.quotationServiceItems) {
         finalSubtotalServices = quotation.quotationServiceItems.reduce((sum: number, item: any) => {
           return sum + parseFloat(item.totalPrice || item.unitPrice || 0);
         }, 0);
       }
-      
+
       if (totalBaseImpuesto === 0) {
         const membershipWithDiscount = membershipPrice - membershipDiscount;
-        const productsServicesWithDiscount = finalSubtotalProducts + finalSubtotalServices - contractDiscount;
+        const productsServicesWithDiscount =
+          finalSubtotalProducts + finalSubtotalServices - contractDiscount;
         finalTotalBaseImpuesto = membershipWithDiscount + productsServicesWithDiscount;
       }
-      
+
       if (taxAmount === 0 && finalTotalBaseImpuesto > 0) {
         finalTaxAmount = finalTotalBaseImpuesto * 0.19;
       }
-      
+
       if (grandTotal === 0 && finalTotalBaseImpuesto > 0) {
         finalGrandTotal = finalTotalBaseImpuesto + finalTaxAmount;
       }
-      
-      const membershipDiscountPercent = quotation.membership?.discount || quotation.contractPlan?.discount || 0;
+
+      const membershipDiscountPercent =
+        quotation.membership?.discount || quotation.contractPlan?.discount || 0;
       const contractDiscountPercent = quotation.contractPlan?.discount || 0;
 
       const html = `
@@ -858,7 +867,9 @@ export class EmailService {
                           <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 4px; overflow: hidden;">
                             <!-- Total Membresía, Productos y Servicios -->
                             ${
-                              membershipPrice > 0 || finalSubtotalProducts > 0 || finalSubtotalServices > 0
+                              membershipPrice > 0 ||
+                              finalSubtotalProducts > 0 ||
+                              finalSubtotalServices > 0
                                 ? `
                             <tr style="background: #e3f2fd; border-bottom: 2px solid #90caf9;">
                               <td style="padding: 12px; color: #333; font-size: 14px; font-weight: bold;">Total Membresía, Productos y Servicios</td>
@@ -872,18 +883,26 @@ export class EmailService {
                             ${
                               membershipDiscount > 0 || contractDiscount > 0
                                 ? `
-                            ${membershipDiscount > 0 ? `
+                            ${
+                              membershipDiscount > 0
+                                ? `
                             <tr style="background: #f1f8e9;">
                               <td style="padding: 10px 12px; color: #666; font-size: 13px; padding-left: 24px;">Descuento Membresía (${membershipDiscountPercent}%)</td>
                               <td style="padding: 10px 12px; text-align: right; color: #4caf50; font-size: 13px; font-weight: 600;">-${formatCOP(membershipDiscount)}</td>
                             </tr>
-                            ` : ""}
-                            ${contractDiscount > 0 ? `
+                            `
+                                : ""
+                            }
+                            ${
+                              contractDiscount > 0
+                                ? `
                             <tr style="background: #f1f8e9;">
                               <td style="padding: 10px 12px; color: #666; font-size: 13px; padding-left: 24px;">Descuento Plan (${contractDiscountPercent}%)</td>
                               <td style="padding: 10px 12px; text-align: right; color: #4caf50; font-size: 13px; font-weight: 600;">-${formatCOP(contractDiscount)}</td>
                             </tr>
-                            ` : ""}
+                            `
+                                : ""
+                            }
                             <tr style="background: #e8f5e9; border-bottom: 2px solid #81c784;">
                               <td style="padding: 12px; color: #2e7d32; font-size: 14px; font-weight: bold;">Total Descuentos</td>
                               <td style="padding: 12px; text-align: right; color: #2e7d32; font-size: 14px; font-weight: bold;">-${formatCOP(totalDiscount)}</td>

@@ -68,7 +68,11 @@ export const LazySection: React.FC<LazySectionProps> = ({
   );
 
   return (
-    <div ref={sectionRef} className={className} style={{ minHeight: shouldLoad ? "auto" : minHeight }}>
+    <div
+      ref={sectionRef}
+      className={className}
+      style={{ minHeight: shouldLoad ? "auto" : minHeight }}
+    >
       {shouldLoad ? (
         <Suspense fallback={fallback || defaultFallback}>{children}</Suspense>
       ) : (
@@ -77,4 +81,3 @@ export const LazySection: React.FC<LazySectionProps> = ({
     </div>
   );
 };
-

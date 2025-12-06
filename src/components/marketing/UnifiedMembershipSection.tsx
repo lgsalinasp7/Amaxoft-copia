@@ -129,7 +129,9 @@ export default function UnifiedMembershipSection({
           const advisor = advisorAssignment?.advisor;
 
           // Usar valores guardados en BD (prioridad) o valores de relaciones como fallback
-          const membershipPrice = parseFloat(q.membershipPrice?.toString() || q.membership?.price?.toString() || "0");
+          const membershipPrice = parseFloat(
+            q.membershipPrice?.toString() || q.membership?.price?.toString() || "0"
+          );
           const subtotalProducts = parseFloat(q.subtotalProducts?.toString() || "0");
           const subtotalServices = parseFloat(q.subtotalServices?.toString() || "0");
           const membershipDiscount = parseFloat(q.membershipDiscount?.toString() || "0");
@@ -161,7 +163,8 @@ export default function UnifiedMembershipSection({
 
           if (totalBaseImpuesto === 0) {
             const membershipWithDiscount = membershipPrice - membershipDiscount;
-            const productsServicesWithDiscount = finalSubtotalProducts + finalSubtotalServices - contractDiscount;
+            const productsServicesWithDiscount =
+              finalSubtotalProducts + finalSubtotalServices - contractDiscount;
             finalTotalBaseImpuesto = membershipWithDiscount + productsServicesWithDiscount;
           }
 
@@ -184,16 +187,22 @@ export default function UnifiedMembershipSection({
             membershipDiscountPercent: q.membership?.discount || 0,
             plan: q.contractPlan?.name || "Sin plan",
             planDiscount: planDiscount,
-            products: q.quotationItems?.map((item: any) => ({
-              name: item.product?.name || "Producto",
-              price: parseFloat(item.unitPrice?.toString() || item.product?.basePrice?.toString() || "0"),
-            })) || [],
-            services: q.quotationServiceItems?.map((item: any) => ({
-              name: item.service?.name || "Servicio",
-              price: parseFloat(item.unitPrice?.toString() || item.service?.price?.toString() || "0"),
-              quantity: item.quantity || 1,
-              unit: item.service?.pricingType === "PER_UNIT" ? "COP/Unidad" : "COP/mes",
-            })) || [],
+            products:
+              q.quotationItems?.map((item: any) => ({
+                name: item.product?.name || "Producto",
+                price: parseFloat(
+                  item.unitPrice?.toString() || item.product?.basePrice?.toString() || "0"
+                ),
+              })) || [],
+            services:
+              q.quotationServiceItems?.map((item: any) => ({
+                name: item.service?.name || "Servicio",
+                price: parseFloat(
+                  item.unitPrice?.toString() || item.service?.price?.toString() || "0"
+                ),
+                quantity: item.quantity || 1,
+                unit: item.service?.pricingType === "PER_UNIT" ? "COP/Unidad" : "COP/mes",
+              })) || [],
             productsSubtotal: finalSubtotalProducts,
             servicesSubtotal: finalSubtotalServices,
             membershipDiscount: membershipDiscount,
@@ -514,7 +523,10 @@ export default function UnifiedMembershipSection({
                                     <>
                                       {quotation.products.map((product, index) => (
                                         <p key={`product-${index}`}>
-                                          📦 {typeof product === 'string' ? product : product.name || 'Producto'}
+                                          📦{" "}
+                                          {typeof product === "string"
+                                            ? product
+                                            : product.name || "Producto"}
                                         </p>
                                       ))}
                                     </>
@@ -523,7 +535,10 @@ export default function UnifiedMembershipSection({
                                     <>
                                       {quotation.services.map((service, index) => (
                                         <p key={`service-${index}`}>
-                                          🔧 {typeof service === 'string' ? service : service.name || 'Servicio'}
+                                          🔧{" "}
+                                          {typeof service === "string"
+                                            ? service
+                                            : service.name || "Servicio"}
                                         </p>
                                       ))}
                                     </>

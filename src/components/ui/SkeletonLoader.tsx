@@ -50,7 +50,10 @@ export const SkeletonLoader: React.FC<SkeletonLoaderProps> = ({
 
   if (variant === "card") {
     return (
-      <div className={`${baseClasses} p-6 ${className}`} style={{ width: width || "100%", height: height || "300px" }}>
+      <div
+        className={`${baseClasses} p-6 ${className}`}
+        style={{ width: width || "100%", height: height || "300px" }}
+      >
         <div className={`${baseClasses} mb-4`} style={{ width: "60%", height: "1.5rem" }} />
         <div className={`${baseClasses} mb-2`} style={{ width: "100%", height: "1rem" }} />
         <div className={`${baseClasses} mb-2`} style={{ width: "80%", height: "1rem" }} />
@@ -87,4 +90,3 @@ export const SkeletonLoader: React.FC<SkeletonLoaderProps> = ({
     />
   );
 };
-
