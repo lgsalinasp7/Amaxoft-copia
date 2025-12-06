@@ -634,11 +634,61 @@ export class EmailService {
         Math.ceil((validityDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
       );
 
+      // Usar valores guardados en BD (prioridad) o calcular como fallback
+      const membershipPrice = parseFloat(
+        quotation.membershipPrice?.toString() || quotation.membership?.price?.toString() || "0"
+      );
+      const subtotalProducts = parseFloat(quotation.subtotalProducts?.toString() || "0");
+      const subtotalServices = parseFloat(quotation.subtotalServices?.toString() || "0");
+      const membershipDiscount = parseFloat(quotation.membershipDiscount?.toString() || "0");
+      const contractDiscount = parseFloat(quotation.contractDiscount?.toString() || "0");
+      const totalDiscount = parseFloat(quotation.totalDiscount?.toString() || "0");
+      const totalBaseImpuesto = parseFloat(quotation.totalBaseImpuesto?.toString() || "0");
+      const taxAmount = parseFloat(quotation.taxAmount?.toString() || "0");
+      const grandTotal = parseFloat(quotation.grandTotal?.toString() || "0");
+
+      // Calcular valores si no están guardados (fallback para cotizaciones antiguas)
+      let finalSubtotalProducts = subtotalProducts;
+      let finalSubtotalServices = subtotalServices;
+      let finalTotalBaseImpuesto = totalBaseImpuesto;
+      let finalTaxAmount = taxAmount;
+      let finalGrandTotal = grandTotal;
+
+      if (subtotalProducts === 0 && quotation.quotationItems) {
+        finalSubtotalProducts = quotation.quotationItems.reduce((sum: number, item: any) => {
+          return sum + parseFloat(item.totalPrice || item.unitPrice || 0);
+        }, 0);
+      }
+
+      if (subtotalServices === 0 && quotation.quotationServiceItems) {
+        finalSubtotalServices = quotation.quotationServiceItems.reduce((sum: number, item: any) => {
+          return sum + parseFloat(item.totalPrice || item.unitPrice || 0);
+        }, 0);
+      }
+
+      if (totalBaseImpuesto === 0) {
+        const membershipWithDiscount = membershipPrice - membershipDiscount;
+        const productsServicesWithDiscount =
+          finalSubtotalProducts + finalSubtotalServices - contractDiscount;
+        finalTotalBaseImpuesto = membershipWithDiscount + productsServicesWithDiscount;
+      }
+
+      if (taxAmount === 0 && finalTotalBaseImpuesto > 0) {
+        finalTaxAmount = finalTotalBaseImpuesto * 0.19;
+      }
+
+      if (grandTotal === 0 && finalTotalBaseImpuesto > 0) {
+        finalGrandTotal = finalTotalBaseImpuesto + finalTaxAmount;
+      }
+
+      const membershipDiscountPercent =
+        quotation.membership?.discount || quotation.contractPlan?.discount || 0;
+      const contractDiscountPercent = quotation.contractPlan?.discount || 0;
+
       // Construir sección de membresía y plan
       let membershipSection = "";
       if (quotation.membership) {
         const membershipColor = quotation.membership.color || "#166099";
-        const membershipDiscountPercent = quotation.membership.discount || 0;
         membershipSection = `
           <div style="margin: 20px 0;">
             <h3 style="color: #333; font-size: 16px; font-weight: bold; margin-bottom: 15px;">Membresía y Plan</h3>
@@ -748,57 +798,6 @@ export class EmailService {
           </div>
         `;
       }
-
-      // Usar valores guardados en BD (prioridad) o calcular como fallback
-      const membershipPrice = parseFloat(
-        quotation.membershipPrice?.toString() || quotation.membership?.price?.toString() || "0"
-      );
-      const subtotalProducts = parseFloat(quotation.subtotalProducts?.toString() || "0");
-      const subtotalServices = parseFloat(quotation.subtotalServices?.toString() || "0");
-      const membershipDiscount = parseFloat(quotation.membershipDiscount?.toString() || "0");
-      const contractDiscount = parseFloat(quotation.contractDiscount?.toString() || "0");
-      const totalDiscount = parseFloat(quotation.totalDiscount?.toString() || "0");
-      const totalBaseImpuesto = parseFloat(quotation.totalBaseImpuesto?.toString() || "0");
-      const taxAmount = parseFloat(quotation.taxAmount?.toString() || "0");
-      const grandTotal = parseFloat(quotation.grandTotal?.toString() || "0");
-
-      // Calcular valores si no están guardados (fallback para cotizaciones antiguas)
-      let finalSubtotalProducts = subtotalProducts;
-      let finalSubtotalServices = subtotalServices;
-      let finalTotalBaseImpuesto = totalBaseImpuesto;
-      let finalTaxAmount = taxAmount;
-      let finalGrandTotal = grandTotal;
-
-      if (subtotalProducts === 0 && quotation.quotationItems) {
-        finalSubtotalProducts = quotation.quotationItems.reduce((sum: number, item: any) => {
-          return sum + parseFloat(item.totalPrice || item.unitPrice || 0);
-        }, 0);
-      }
-
-      if (subtotalServices === 0 && quotation.quotationServiceItems) {
-        finalSubtotalServices = quotation.quotationServiceItems.reduce((sum: number, item: any) => {
-          return sum + parseFloat(item.totalPrice || item.unitPrice || 0);
-        }, 0);
-      }
-
-      if (totalBaseImpuesto === 0) {
-        const membershipWithDiscount = membershipPrice - membershipDiscount;
-        const productsServicesWithDiscount =
-          finalSubtotalProducts + finalSubtotalServices - contractDiscount;
-        finalTotalBaseImpuesto = membershipWithDiscount + productsServicesWithDiscount;
-      }
-
-      if (taxAmount === 0 && finalTotalBaseImpuesto > 0) {
-        finalTaxAmount = finalTotalBaseImpuesto * 0.19;
-      }
-
-      if (grandTotal === 0 && finalTotalBaseImpuesto > 0) {
-        finalGrandTotal = finalTotalBaseImpuesto + finalTaxAmount;
-      }
-
-      const membershipDiscountPercent =
-        quotation.membership?.discount || quotation.contractPlan?.discount || 0;
-      const contractDiscountPercent = quotation.contractPlan?.discount || 0;
 
       const html = `
         <!DOCTYPE html>

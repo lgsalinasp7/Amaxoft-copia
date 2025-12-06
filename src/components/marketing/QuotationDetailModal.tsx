@@ -126,14 +126,14 @@ export default function QuotationDetailModal({
   const productsList =
     Array.isArray(quotation.products) && quotation.products.length > 0
       ? typeof quotation.products[0] === "string"
-        ? quotation.products.map((p: string) => ({ name: p, price: 0 }))
+        ? (quotation.products as string[]).map((p: string) => ({ name: p, price: 0 }))
         : (quotation.products as Array<{ name: string; price: number }>)
       : [];
 
   const servicesList =
     quotation.services && Array.isArray(quotation.services) && quotation.services.length > 0
       ? typeof quotation.services[0] === "string"
-        ? quotation.services.map((s: string) => ({
+        ? (quotation.services as string[]).map((s: string) => ({
             name: s,
             price: 0,
             quantity: 1,

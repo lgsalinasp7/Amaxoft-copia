@@ -292,6 +292,13 @@ export default function UnifiedMembershipSection({
   };
 
   const handleDownloadPDF = (quotation: Quotation) => {
+    // Convertir products a string[] si es necesario
+    const productsArray: string[] = Array.isArray(quotation.products)
+      ? quotation.products.length > 0 && typeof quotation.products[0] === "string"
+        ? (quotation.products as string[])
+        : (quotation.products as Array<{ name: string; price?: number }>).map((p) => p.name)
+      : [];
+
     generateQuotationPDF({
       number: quotation.number,
       date: quotation.date,
@@ -299,7 +306,7 @@ export default function UnifiedMembershipSection({
       membershipPrice: quotation.membershipPrice,
       plan: quotation.plan,
       planDiscount: quotation.planDiscount,
-      products: quotation.products,
+      products: productsArray,
       productsSubtotal: quotation.productsSubtotal,
       totalDiscount: quotation.totalDiscount,
       total: quotation.total,
@@ -820,7 +827,14 @@ export default function UnifiedMembershipSection({
       {/* Modal de Pago */}
       {showPaymentModal && selectedQuotation && (
         <PaymentModal
-          quotation={selectedQuotation}
+          quotation={{
+            ...selectedQuotation,
+            products: Array.isArray(selectedQuotation.products)
+              ? selectedQuotation.products.length > 0 && typeof selectedQuotation.products[0] === "string"
+                ? (selectedQuotation.products as string[])
+                : (selectedQuotation.products as Array<{ name: string; price?: number }>).map((p) => p.name)
+              : [],
+          }}
           isOpen={showPaymentModal}
           onClose={() => setShowPaymentModal(false)}
         />

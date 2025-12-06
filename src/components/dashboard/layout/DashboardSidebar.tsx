@@ -297,12 +297,14 @@ export default function DashboardSidebar({
                       }
                     `}
                   >
-                    <Icon
+                    <div
                       style={{
                         width: "clamp(0.875rem, 1.2vw, 1rem)",
                         height: "clamp(0.875rem, 1.2vw, 1rem)",
                       }}
-                    />
+                    >
+                      <Icon className="w-full h-full" />
+                    </div>
                     <span className="flex-1">{item.name}</span>
                     {hasSubItems && (
                       <ChevronDown
@@ -344,12 +346,14 @@ export default function DashboardSidebar({
                                 }
                               `}
                             >
-                              <SubIcon
+                              <div
                                 style={{
                                   width: "clamp(0.75rem, 1vw, 0.875rem)",
                                   height: "clamp(0.75rem, 1vw, 0.875rem)",
                                 }}
-                              />
+                              >
+                                <SubIcon className="w-full h-full" />
+                              </div>
                               <span>{subItem.name}</span>
                             </button>
                           );
