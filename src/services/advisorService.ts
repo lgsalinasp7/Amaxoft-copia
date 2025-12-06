@@ -1,6 +1,5 @@
-import { PrismaClient, AdvisorType, UserRole, AdvisorQuotationStatus } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { AdvisorType, UserRole, AdvisorQuotationStatus } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 
 export interface CreateAdvisorData {
   userId: string;

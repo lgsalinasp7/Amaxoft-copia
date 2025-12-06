@@ -1,7 +1,6 @@
-import { PrismaClient, InvoiceStatus } from "@prisma/client";
+import { InvoiceStatus } from "@prisma/client";
 import { dianMock, DIANInvoiceData } from "./mocks/dianMock";
-
-const prisma = new PrismaClient();
+import { prisma } from "@/lib/prisma";
 
 export interface CreateInvoiceData {
   orderId?: string;

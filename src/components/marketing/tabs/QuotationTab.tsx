@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, memo } from "react";
 import { CheckCircle, Calendar, Package, Wrench } from "lucide-react";
 import { MembershipPlan, Product, ServiceItem } from "@/types/membership";
 import OptimizedImage from "@/components/ui/OptimizedImage";
@@ -17,7 +17,7 @@ interface QuotationTabProps {
   onClose?: () => void;
 }
 
-export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClose }) => {
+const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onClose }) => {
   const router = useRouter();
   const { setUser, checkAuth, user } = useAuthStore();
   const { selectedMembership, selectedContractPlan, selectedProducts, selectedServices } =
@@ -208,7 +208,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
   };
 
   // Obtener funciones del store
-  const { saveCurrentMembershipData, setSelectedMembership } = useQuotationStore();
+  const { debouncedSaveCurrentMembershipData, setSelectedMembership } = useQuotationStore();
 
   // Sincronizar con la membresía seleccionada (solo si hay selectedPlan)
   useEffect(() => {
@@ -224,10 +224,10 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedPlan?.id, selectedMembership?.id]);
 
-  // Guardar datos automáticamente cuando cambien
+  // Guardar datos automáticamente cuando cambien (con debounce)
   useEffect(() => {
     if (selectedMembership?.id && (selectedContractPlan || selectedProducts.length > 0)) {
-      saveCurrentMembershipData();
+      debouncedSaveCurrentMembershipData();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedMembership?.id, selectedContractPlan?.id, selectedProducts.length]);
@@ -375,7 +375,12 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
     };
   };
 
-  const pricing = calculatePricing();
+  const pricing = useMemo(() => calculatePricing(), [
+    selectedMembership,
+    selectedContractPlan,
+    selectedProducts,
+    selectedServices,
+  ]);
 
   // Validar que si hay membresía, también haya plan de contrato
   const isMissingContractPlan = Boolean(selectedMembership && !selectedContractPlan?.id);
@@ -971,3 +976,7 @@ export const QuotationTab: React.FC<QuotationTabProps> = ({ selectedPlan, onClos
     </div>
   );
 };
+
+export const QuotationTab = memo(QuotationTabComponent, (prevProps, nextProps) => {
+  return prevProps.selectedPlan?.id === nextProps.selectedPlan?.id;
+});

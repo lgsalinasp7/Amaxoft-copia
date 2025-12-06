@@ -5,9 +5,7 @@ import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
 import { logDataChange } from "@/middleware/audit";
 import { handleApiError } from "@/lib/error-handler";
 import { logger } from "@/lib/logger";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { prisma } from "@/lib/prisma";
 
 // Esquemas de validación
 const notificationIdParamsSchema = z.object({

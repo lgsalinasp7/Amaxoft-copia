@@ -1,6 +1,5 @@
-import { PrismaClient, DiscountType, UserRole, QuotationStatus } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { DiscountType, UserRole, QuotationStatus } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 
 export interface CreateDiscountCodeData {
   code: string;

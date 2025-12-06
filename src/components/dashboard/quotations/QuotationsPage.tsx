@@ -25,8 +25,17 @@ import { UserRole } from "@/types/auth-extended";
 import KPICard from "../shared/KPICard";
 import AssignAdvisorModal from "./AssignAdvisorModal";
 import PINModal from "./PINModal";
-import QuotationDetailModal from "./QuotationDetailModal";
+import dynamic from "next/dynamic";
 import QuotationCRMView from "./QuotationCRMView";
+
+const QuotationDetailModal = dynamic(() => import("./QuotationDetailModal"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center p-8">
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+    </div>
+  ),
+});
 
 interface QuotationsPageProps {
   userRole: UserRole;

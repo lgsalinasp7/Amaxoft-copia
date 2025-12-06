@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { userService } from "@/services/userService";
 import { EmailService } from "@/services/emailService";
 import { logger } from "@/lib/logger";
+import { emailQueue } from "@/lib/email-queue";
 import { handleApiError } from "@/lib/error-handler";
 import bcrypt from "bcryptjs";
 import { UserType, DocumentType, TaxRegime, CompanyTaxRegime, UserRole } from "@prisma/client";
@@ -502,23 +503,24 @@ export async function POST(request: NextRequest) {
         const latestQuotation = await quotationService.getQuotationById(userQuotations[0].id);
         if (latestQuotation) {
           // Enviar email de bienvenida con cotización (no bloquear registro si falla)
-          EmailService.sendWelcomeWithQuotation(
-            {
+          // Usar cola de emails para procesamiento asíncrono (no bloquea el registro)
+          emailQueue.add("welcome", {
+            user: {
               id: newUser.id,
               name: newUser.name || "Usuario",
               email: newUser.email,
               customId: newUser.customId,
             },
-            latestQuotation
-          ).catch((emailError) => {
+            quotation: latestQuotation,
+          }).catch((error) => {
             requestLogger.warn(
               {
+                error: error instanceof Error ? error.message : String(error),
                 userId: newUser.id,
                 email: newUser.email,
                 quotationId: latestQuotation.id,
-                error: emailError instanceof Error ? emailError.message : String(emailError),
               },
-              "Error sending welcome email with quotation (non-blocking)"
+              "Error adding welcome email to queue"
             );
           });
           requestLogger.info(

@@ -6,14 +6,17 @@ import {
   Product,
   QuotationModalState,
   ClientData,
-  QuotationPricing,
+  ServiceItem,
 } from "@/types/membership";
 import { calculateQuotationPricing } from "@/constants/membership";
 import { hybridStorageService } from "@/services/hybridStorageService";
-
-import { ServiceItem } from "@/types/membership";
+import type { QuotationPricing } from "@/services/quotationService";
 
 interface QuotationStore extends QuotationModalState {
+  // Cache de pricing
+  cachedPricing: QuotationPricing | null;
+  pricingCacheKey: string | null;
+
   // Actions
   openModal: (membership: MembershipPlan) => void;
   openServicesModal: (showBanner?: boolean, categoryId?: string) => void;
@@ -32,6 +35,7 @@ interface QuotationStore extends QuotationModalState {
 
   // Hybrid Storage Actions
   saveCurrentMembershipData: () => void;
+  debouncedSaveCurrentMembershipData: () => void;
   loadMembershipData: (membershipId: string) => void;
   clearMembershipData: (membershipId: string) => void;
   switchMembership: (membership: MembershipPlan) => void;
@@ -57,10 +61,17 @@ const initialState: QuotationModalState = {
   preselectedCategoryId: null,
 };
 
+// Estado inicial extendido con cache
+const initialStoreState = {
+  ...initialState,
+  cachedPricing: null,
+  pricingCacheKey: null,
+};
+
 export const useQuotationStore = create<QuotationStore>()(
   persist(
     (set, get) => ({
-      ...initialState,
+      ...initialStoreState,
 
       // Actions
       openModal: (membership: MembershipPlan) => {
@@ -112,15 +123,27 @@ export const useQuotationStore = create<QuotationStore>()(
       },
 
       setSelectedMembership: (membership: MembershipPlan) => {
-        set({ selectedMembership: membership });
+        set({
+          selectedMembership: membership,
+          cachedPricing: null,
+          pricingCacheKey: null,
+        });
       },
 
       setSelectedContractPlan: (plan: ContractPlan | null) => {
-        set({ selectedContractPlan: plan });
+        set({
+          selectedContractPlan: plan,
+          cachedPricing: null,
+          pricingCacheKey: null,
+        });
       },
 
       setSelectedProducts: (products: Product[]) => {
-        set({ selectedProducts: products });
+        set({
+          selectedProducts: products,
+          cachedPricing: null,
+          pricingCacheKey: null,
+        });
       },
 
       toggleProduct: (product: Product) => {
@@ -130,16 +153,24 @@ export const useQuotationStore = create<QuotationStore>()(
         if (isSelected) {
           set({
             selectedProducts: selectedProducts.filter((p) => p.id !== product.id),
+            cachedPricing: null,
+            pricingCacheKey: null,
           });
         } else {
           set({
             selectedProducts: [...selectedProducts, product],
+            cachedPricing: null,
+            pricingCacheKey: null,
           });
         }
       },
 
       setSelectedServices: (services: ServiceItem[]) => {
-        set({ selectedServices: services });
+        set({
+          selectedServices: services,
+          cachedPricing: null,
+          pricingCacheKey: null,
+        });
       },
 
       toggleService: (service: ServiceItem) => {
@@ -149,10 +180,14 @@ export const useQuotationStore = create<QuotationStore>()(
         if (isSelected) {
           set({
             selectedServices: selectedServices.filter((s) => s.id !== service.id),
+            cachedPricing: null,
+            pricingCacheKey: null,
           });
         } else {
           set({
             selectedServices: [...selectedServices, service],
+            cachedPricing: null,
+            pricingCacheKey: null,
           });
         }
       },
@@ -184,8 +219,24 @@ export const useQuotationStore = create<QuotationStore>()(
 
       // Computed values
       getPricing: () => {
-        const { selectedMembership, selectedContractPlan, selectedProducts, selectedServices } =
-          get();
+        const state = get();
+        const { selectedMembership, selectedContractPlan, selectedProducts, selectedServices, cachedPricing, pricingCacheKey } = state;
+
+        // Generar cache key basado en el estado actual
+        const currentCacheKey = JSON.stringify({
+          membership: selectedMembership?.id || null,
+          plan: selectedContractPlan?.id || null,
+          products: selectedProducts.map(p => p.id).sort(),
+          services: selectedServices.map(s => ({ id: s.id, qty: s.quantity || 1 })),
+        });
+
+        // Si el cache es válido, devolverlo
+        if (cachedPricing && pricingCacheKey === currentCacheKey) {
+          return cachedPricing;
+        }
+
+        // Calcular pricing
+        let pricing: QuotationPricing;
 
         // Si no hay membresía, calcular solo precios de servicios
         if (!selectedMembership) {
@@ -198,26 +249,52 @@ export const useQuotationStore = create<QuotationStore>()(
           const taxes = serviceSubtotal * taxRate;
           const grandTotal = serviceSubtotal + taxes;
 
-          return {
+          pricing = {
             subtotal: serviceSubtotal,
-            serviceSubtotal: serviceSubtotal,
-            productSubtotal: 0,
+            subtotalProducts: 0,
+            subtotalServices: serviceSubtotal,
+            membershipPrice: 0,
             membershipDiscount: 0,
             contractDiscount: 0,
             totalDiscount: 0,
             finalTotal: serviceSubtotal,
+            totalBaseImpuesto: serviceSubtotal,
             taxes,
             subtotalWithTaxes: grandTotal,
             grandTotal,
           };
+        } else {
+          const legacyPricing = calculateQuotationPricing(
+            selectedProducts,
+            selectedMembership,
+            selectedContractPlan,
+            selectedServices
+          );
+
+          // Adaptar al formato QuotationPricing del servicio
+          pricing = {
+            subtotal: legacyPricing.subtotal,
+            subtotalProducts: legacyPricing.productSubtotal,
+            subtotalServices: legacyPricing.serviceSubtotal,
+            membershipPrice: selectedMembership.price,
+            membershipDiscount: legacyPricing.membershipDiscount,
+            contractDiscount: legacyPricing.contractDiscount,
+            totalDiscount: legacyPricing.totalDiscount,
+            finalTotal: legacyPricing.finalTotal,
+            totalBaseImpuesto: legacyPricing.finalTotal,
+            taxes: legacyPricing.taxes,
+            subtotalWithTaxes: legacyPricing.subtotalWithTaxes,
+            grandTotal: legacyPricing.grandTotal,
+          };
         }
 
-        return calculateQuotationPricing(
-          selectedProducts,
-          selectedMembership,
-          selectedContractPlan,
-          selectedServices
-        );
+        // Cachear el resultado
+        set({
+          cachedPricing: pricing,
+          pricingCacheKey: currentCacheKey,
+        });
+
+        return pricing;
       },
 
       canProceedToNext: () => {
@@ -280,6 +357,20 @@ export const useQuotationStore = create<QuotationStore>()(
           });
         }
       },
+
+      // Debounced save para evitar escrituras excesivas a LocalStorage
+      debouncedSaveCurrentMembershipData: (() => {
+        let timeoutId: NodeJS.Timeout | null = null;
+        return () => {
+          if (timeoutId) {
+            clearTimeout(timeoutId);
+          }
+          timeoutId = setTimeout(() => {
+            get().saveCurrentMembershipData();
+            timeoutId = null;
+          }, 500); // 500ms debounce
+        };
+      })(),
 
       loadMembershipData: (membershipId: string) => {
         const savedData = hybridStorageService.getMembershipData(membershipId);

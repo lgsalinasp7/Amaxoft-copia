@@ -18,6 +18,8 @@
     "test:endpoints": "node scripts/test-endpoints.js",
     "test:flows": "node scripts/test-flows.js",
     "test:all": "npm run test:db && npm run test:endpoints && npm run test:flows",
+    "verify:images": "node scripts/verify-optimized-images.js",
+    "optimize:images": "node scripts/optimize-images.js",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",

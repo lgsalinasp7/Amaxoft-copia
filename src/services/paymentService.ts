@@ -1,7 +1,6 @@
-import { PrismaClient, PaymentStatus, PaymentProvider, PaymentMethod } from "@prisma/client";
+import { PaymentStatus, PaymentProvider, PaymentMethod } from "@prisma/client";
 import { mercadoPagoMock, MercadoPagoPaymentRequest } from "./mocks/mercadoPagoMock";
-
-const prisma = new PrismaClient();
+import { prisma } from "@/lib/prisma";
 
 export interface CreatePaymentData {
   orderId: string;

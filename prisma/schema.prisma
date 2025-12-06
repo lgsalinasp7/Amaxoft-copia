@@ -1017,6 +1017,8 @@ model Quotation {
   @@index([validity])
   @@index([status, validity])
   @@index([createdAt])
+  @@index([membershipId, status])
+  @@index([clientEmail, createdAt])
   @@map("quotations")
 }
 

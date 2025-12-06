@@ -1,6 +1,5 @@
-import { PrismaClient, CxCStatus } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { CxCStatus } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 
 export interface CreateCxCData {
   userId: string;

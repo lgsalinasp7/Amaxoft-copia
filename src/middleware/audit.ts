@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
 import { AuthContext } from "./auth";
-
-const prisma = new PrismaClient();
+import { prisma } from "@/lib/prisma";
 
 export interface AuditLogData {
   userId?: string;

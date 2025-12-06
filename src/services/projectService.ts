@@ -1,6 +1,5 @@
-import { PrismaClient, ProjectStatus, MilestoneStatus, MeetingStatus } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { ProjectStatus, MilestoneStatus, MeetingStatus } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 
 export interface CreateProjectData {
   userId: string;

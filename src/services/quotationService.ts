@@ -1,10 +1,9 @@
-import { PrismaClient, QuotationStatus, UserRole } from "@prisma/client";
+import { QuotationStatus, UserRole } from "@prisma/client";
 import { ExtendedUser } from "@/types/auth-extended";
 import { EmailService } from "./emailService";
 import { logger } from "@/lib/logger";
 import { ValidationError } from "@/lib/errors";
-
-const prisma = new PrismaClient();
+import { prisma } from "@/lib/prisma";
 
 export interface CreateQuotationData {
   userId: string | null; // null para cotizaciones temporales
@@ -46,14 +45,17 @@ export interface QuotationFilters {
   dateTo?: Date;
   page?: number;
   limit?: number;
+  cursor?: string;
 }
 
 export interface QuotationListResponse {
   quotations: any[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
+  total?: number;
+  page?: number;
+  limit?: number;
+  totalPages?: number;
+  cursor?: string | null;
+  hasMore?: boolean;
 }
 
 export interface QuotationPricing {
@@ -157,38 +159,50 @@ export class QuotationService {
     }
 
     // Flujo con membresía (comportamiento original)
-    // Buscar plan de contrato: primero por ID, si no se encuentra y el ID parece ser hardcodeado (empieza con "plan-"),
-    // intentar buscar por nombre basado en la duración
-    let contractPlan = null;
-    if (contractPlanId) {
-      // Intentar buscar por ID primero
-      contractPlan = await prisma.contractPlan.findUnique({ where: { id: contractPlanId } });
+    // Optimizar queries paralelas: buscar contractPlan y membership simultáneamente
+    const [contractPlanResult, membership] = await Promise.all([
+      // Buscar plan de contrato: primero por ID, si no se encuentra y el ID parece ser hardcodeado (empieza con "plan-"),
+      // intentar buscar por nombre basado en la duración
+      (async () => {
+        if (!contractPlanId) return null;
 
-      // Si no se encuentra y el ID parece ser hardcodeado, buscar por nombre basado en la duración
-      if (!contractPlan && contractPlanId.startsWith("plan-")) {
-        // Los planes en el frontend tienen IDs hardcodeados pero nombres diferentes
-        // Buscar por duración que es más confiable
-        const durationMap: Record<string, number> = {
-          "plan-1": 3, // Plan 1 = 3 meses
-          "plan-2": 6, // Plan 2 = 6 meses
-          "plan-3": 12, // Plan 3 = 12 meses
-          "plan-4": 24, // Plan 4 = 24 meses
-        };
+        // Intentar buscar por ID primero
+        let contractPlan = await prisma.contractPlan.findUnique({
+          where: { id: contractPlanId },
+        });
 
-        const duration = durationMap[contractPlanId];
-        if (duration) {
-          // Buscar por duración (más confiable que el nombre)
-          contractPlan = await prisma.contractPlan.findFirst({
-            where: {
-              duration: duration,
-              isActive: true,
-            },
-          });
+        // Si no se encuentra y el ID parece ser hardcodeado, buscar por nombre basado en la duración
+        if (!contractPlan && contractPlanId.startsWith("plan-")) {
+          // Los planes en el frontend tienen IDs hardcodeados pero nombres diferentes
+          // Buscar por duración que es más confiable
+          const durationMap: Record<string, number> = {
+            "plan-1": 3, // Plan 1 = 3 meses
+            "plan-2": 6, // Plan 2 = 6 meses
+            "plan-3": 12, // Plan 3 = 12 meses
+            "plan-4": 24, // Plan 4 = 24 meses
+          };
+
+          const duration = durationMap[contractPlanId];
+          if (duration) {
+            // Buscar por duración (más confiable que el nombre)
+            contractPlan = await prisma.contractPlan.findFirst({
+              where: {
+                duration: duration,
+                isActive: true,
+              },
+            });
+          }
         }
-      }
-    }
 
-    const membership = await prisma.membership.findUnique({ where: { id: membershipId } });
+        return contractPlan;
+      })(),
+      // Buscar membresía en paralelo
+      membershipId
+        ? prisma.membership.findUnique({ where: { id: membershipId } })
+        : Promise.resolve(null),
+    ]);
+
+    const contractPlan = contractPlanResult;
 
     logger.debug(
       {
@@ -482,7 +496,95 @@ export class QuotationService {
     return quotation;
   }
 
-  // Listar cotizaciones con filtros
+  // Construir include optimizado para queries de cotizaciones
+  private buildQuotationInclude() {
+    return {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          customId: true,
+          email: true,
+        },
+      },
+      membership: {
+        select: {
+          id: true,
+          name: true,
+          price: true,
+          discount: true,
+        },
+      },
+      contractPlan: {
+        select: {
+          id: true,
+          name: true,
+          duration: true,
+          discount: true,
+        },
+      },
+      discountCode: {
+        select: {
+          id: true,
+          code: true,
+          discountType: true,
+          discountValue: true,
+        },
+      },
+      quotationItems: {
+        select: {
+          id: true,
+          quantity: true,
+          unitPrice: true,
+          totalPrice: true,
+          product: {
+            select: {
+              id: true,
+              name: true,
+              basePrice: true,
+              image: true,
+            },
+          },
+        },
+      },
+      quotationServiceItems: {
+        select: {
+          id: true,
+          quantity: true,
+          unitPrice: true,
+          totalPrice: true,
+          service: {
+            select: {
+              id: true,
+              name: true,
+              price: true,
+            },
+          },
+        },
+      },
+      advisorQuotations: {
+        select: {
+          id: true,
+          advisorId: true,
+          advisor: {
+            select: {
+              id: true,
+              advisorType: true,
+              user: {
+                select: {
+                  id: true,
+                  name: true,
+                  customId: true,
+                },
+              },
+            },
+          },
+        },
+      },
+    };
+  }
+
+  // Listar cotizaciones con filtros (soporta cursor pagination y offset pagination)
   async getQuotations(filters: QuotationFilters = {}, user?: any): Promise<QuotationListResponse> {
     const {
       userId,
@@ -493,11 +595,10 @@ export class QuotationService {
       search,
       dateFrom,
       dateTo,
-      page = 1,
+      page,
       limit = 10,
+      cursor,
     } = filters;
-
-    const skip = (page - 1) * limit;
 
     const where: any = {};
 
@@ -569,60 +670,50 @@ export class QuotationService {
       }
     }
 
+    // Usar cursor pagination si se proporciona cursor, sino usar offset pagination
+    const useCursorPagination = !!cursor;
+    const take = limit + (useCursorPagination ? 1 : 0); // +1 para saber si hay más
+
+    const queryOptions: any = {
+      where,
+      include: this.buildQuotationInclude(),
+      take,
+      orderBy: { createdAt: "desc" },
+    };
+
+    if (useCursorPagination) {
+      queryOptions.cursor = { id: cursor };
+      queryOptions.skip = 1; // Skip el cursor mismo
+    } else if (page !== undefined) {
+      queryOptions.skip = (page - 1) * limit;
+    }
+
     const [quotations, total] = await Promise.all([
-      prisma.quotation.findMany({
-        where,
-        include: {
-          user: {
-            select: {
-              id: true,
-              name: true,
-              customId: true,
-              email: true,
-            },
-          },
-          membership: true,
-          contractPlan: true,
-          discountCode: true,
-          quotationItems: {
-            include: {
-              product: true,
-            },
-          },
-          quotationServiceItems: {
-            include: {
-              service: true,
-            },
-          },
-          advisorQuotations: {
-            include: {
-              advisor: {
-                include: {
-                  user: {
-                    select: {
-                      id: true,
-                      name: true,
-                      customId: true,
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
-        skip,
-        take: limit,
-        orderBy: { createdAt: "desc" },
-      }),
-      prisma.quotation.count({ where }),
+      prisma.quotation.findMany(queryOptions),
+      // Solo contar si no se usa cursor pagination (para compatibilidad)
+      useCursorPagination ? Promise.resolve(0) : prisma.quotation.count({ where }),
     ]);
 
+    // Manejar cursor pagination
+    if (useCursorPagination) {
+      const hasMore = quotations.length > limit;
+      const items = hasMore ? quotations.slice(0, -1) : quotations;
+      const nextCursor = hasMore ? items[items.length - 1]?.id : null;
+
+      return {
+        quotations: items,
+        cursor: nextCursor,
+        hasMore: !!hasMore,
+      };
+    }
+
+    // Offset pagination (compatibilidad hacia atrás)
     return {
       quotations,
       total,
-      page,
+      page: page || 1,
       limit,
-      totalPages: Math.ceil(total / limit),
+      totalPages: total > 0 ? Math.ceil(total / limit) : 0,
     };
   }
 

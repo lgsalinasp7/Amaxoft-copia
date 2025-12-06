@@ -4,9 +4,7 @@ import { withAuth } from "@/middleware/auth";
 import { validateQuery, validateBody } from "@/middleware/validation";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
 import { handleApiError } from "@/lib/error-handler";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { prisma } from "@/lib/prisma";
 
 // Esquemas de validación
 const getAuditLogsQuerySchema = z.object({

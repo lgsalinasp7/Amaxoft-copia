@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, memo, useCallback } from "react";
 import { X, FileText, Package, Calendar, User, CreditCard, Percent, Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -40,20 +40,22 @@ interface QuotationDetailModalProps {
   onClose: () => void;
 }
 
-export default function QuotationDetailModal({
+function QuotationDetailModal({
   quotation,
   isOpen,
   onClose,
 }: QuotationDetailModalProps) {
-  // Cerrar con ESC
+  // Cerrar con ESC - usar useCallback para estabilizar la función
   useEffect(() => {
+    if (!isOpen) return;
+
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
-    if (isOpen) {
-      document.addEventListener("keydown", handleEsc);
-      document.body.style.overflow = "hidden";
-    }
+
+    document.addEventListener("keydown", handleEsc);
+    document.body.style.overflow = "hidden";
+
     return () => {
       document.removeEventListener("keydown", handleEsc);
       document.body.style.overflow = "unset";
@@ -472,3 +474,10 @@ export default function QuotationDetailModal({
     </div>
   );
 }
+
+export default memo(QuotationDetailModal, (prevProps, nextProps) => {
+  return (
+    prevProps.isOpen === nextProps.isOpen &&
+    prevProps.quotation?.id === nextProps.quotation?.id
+  );
+});

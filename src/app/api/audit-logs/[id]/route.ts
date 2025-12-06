@@ -3,9 +3,7 @@ import { z } from "zod";
 import { withAuth } from "@/middleware/auth";
 import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
 import { handleApiError } from "@/lib/error-handler";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { prisma } from "@/lib/prisma";
 
 // Esquemas de validación
 const auditLogIdParamsSchema = z.object({

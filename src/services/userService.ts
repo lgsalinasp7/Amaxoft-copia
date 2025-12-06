@@ -1,5 +1,4 @@
 import {
-  PrismaClient,
   UserRole,
   UserType,
   DocumentType,
@@ -8,8 +7,7 @@ import {
 } from "@prisma/client";
 import { logger } from "@/lib/logger";
 import { ExtendedUser, ExtendedProfile } from "@/types/auth-extended";
-
-const prisma = new PrismaClient();
+import { prisma } from "@/lib/prisma";
 
 export interface CreateUserData {
   email: string;
