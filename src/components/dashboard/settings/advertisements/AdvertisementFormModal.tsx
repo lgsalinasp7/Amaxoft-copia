@@ -61,12 +61,11 @@ export function AdvertisementFormModal({
         isActive: advertisement.isActive,
       });
     } else {
-      // Calcular el siguiente orden disponible
-      const nextOrder = advertisement ? advertisement.displayOrder : 0;
+      // Nueva publicidad - empezar con orden 0
       setFormData({
         title: "",
         image: "",
-        displayOrder: nextOrder,
+        displayOrder: 0,
         isActive: true,
       });
     }
@@ -134,6 +133,7 @@ export function AdvertisementFormModal({
                   Imagen del Hero <span className="text-red-500">*</span>
                 </Label>
                 <ImageUploader
+                  label="Imagen del Hero"
                   value={formData.image}
                   onChange={(value) => setFormData({ ...formData, image: value })}
                 />
