@@ -8,14 +8,11 @@ const advertisementIdSchema = z.object({
 });
 
 const advertisementUpdateSchema = z.object({
-  title: z.string().min(1).optional(),
-  description: z.string().min(1).optional(),
+  title: z.string().optional(),
+  description: z.string().optional(),
   image: z.string().min(1).optional(),
   icon: z.string().optional(),
-  color: z
-    .string()
-    .regex(/^#[0-9A-Fa-f]{6}$/)
-    .optional(),
+  color: z.string().optional(),
   bgColor: z.string().optional(),
   features: z.array(z.string()).optional(),
   displayOrder: z.number().int().optional(),

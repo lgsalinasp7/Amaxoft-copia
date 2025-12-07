@@ -4,13 +4,13 @@ import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
 
 const advertisementSchema = z.object({
-  title: z.string().min(1, "El título es requerido"),
-  description: z.string().min(1, "La descripción es requerida"),
+  title: z.string().optional().default(""),
+  description: z.string().optional().default(""),
   image: z.string().min(1, "La imagen es requerida"),
   icon: z.string().optional(),
-  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "El color debe ser un código hex válido"),
+  color: z.string().optional().default("#166099"),
   bgColor: z.string().optional(),
-  features: z.array(z.string()).min(1, "Debe tener al menos una característica"),
+  features: z.array(z.string()).optional().default([]),
   displayOrder: z.number().int().default(0),
   isActive: z.boolean().default(true),
 });

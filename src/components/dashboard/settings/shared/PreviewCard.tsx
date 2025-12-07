@@ -343,11 +343,6 @@ export function PreviewCard({ type, data }: PreviewCardProps) {
             </div>
           )}
         </div>
-        {displayName && (
-          <CardContent className="p-4 bg-white">
-            <h3 className="text-sm font-semibold text-gray-900">{displayName}</h3>
-          </CardContent>
-        )}
       </Card>
     );
   }

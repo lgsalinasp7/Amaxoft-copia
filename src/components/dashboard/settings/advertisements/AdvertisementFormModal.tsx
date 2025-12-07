@@ -46,7 +46,6 @@ export function AdvertisementFormModal({
 }: AdvertisementFormModalProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
-    title: "",
     image: "",
     displayOrder: 0,
     isActive: true,
@@ -55,7 +54,6 @@ export function AdvertisementFormModal({
   useEffect(() => {
     if (advertisement) {
       setFormData({
-        title: advertisement.title || "",
         image: advertisement.image,
         displayOrder: advertisement.displayOrder || 0,
         isActive: advertisement.isActive,
@@ -63,7 +61,6 @@ export function AdvertisementFormModal({
     } else {
       // Nueva publicidad - empezar con orden 0
       setFormData({
-        title: "",
         image: "",
         displayOrder: 0,
         isActive: true,
@@ -76,15 +73,15 @@ export function AdvertisementFormModal({
     setIsLoading(true);
 
     try {
-      // Campos mínimos requeridos por la API
+      // Solo imagen y orden - campos opcionales con valores por defecto
       const payload = {
-        title: formData.title || `Publicidad ${formData.displayOrder}`,
-        description: formData.title || `Publicidad ${formData.displayOrder}`,
+        title: "",
+        description: "",
         image: formData.image,
         icon: undefined,
-        color: "#166099", // Color por defecto
+        color: "#166099",
         bgColor: undefined,
-        features: [], // Array vacío
+        features: [],
         displayOrder: formData.displayOrder,
         isActive: formData.isActive,
       };
@@ -125,12 +122,12 @@ export function AdvertisementFormModal({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <FormSection title="Información de la Publicidad">
+          <FormSection title="Imagen del Hero">
             <div className="space-y-4">
               {/* Imagen */}
               <div className="space-y-2">
                 <Label>
-                  Imagen del Hero <span className="text-red-500">*</span>
+                  Imagen <span className="text-red-500">*</span>
                 </Label>
                 <ImageUploader
                   label="Imagen del Hero"
@@ -139,19 +136,6 @@ export function AdvertisementFormModal({
                 />
                 <p className="text-xs text-gray-500">
                   Esta imagen se mostrará en el carousel del hero de la landing page
-                </p>
-              </div>
-
-              {/* Título (opcional) */}
-              <div className="space-y-2">
-                <Label>Título (opcional)</Label>
-                <Input
-                  value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  placeholder="Ej: Sistema POS Restaurantes"
-                />
-                <p className="text-xs text-gray-500">
-                  Solo para referencia interna y accesibilidad
                 </p>
               </div>
 
@@ -193,7 +177,6 @@ export function AdvertisementFormModal({
               <PreviewCard
                 type="advertisement"
                 data={{
-                  title: formData.title || `Publicidad ${formData.displayOrder}`,
                   image: formData.image,
                   displayOrder: formData.displayOrder,
                   isActive: formData.isActive,

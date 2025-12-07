@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { Plus, Edit, Trash2, Search, Loader2 } from "lucide-react";
+import { Plus, Edit, Trash2, Loader2 } from "lucide-react";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,7 +35,6 @@ interface Advertisement {
 export default function AdvertisementsManager() {
   const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
   const [deleteConfirm, setDeleteConfirm] = useState<{ open: boolean; id: string | null }>({
     open: false,
     id: null,
@@ -75,18 +74,22 @@ export default function AdvertisementsManager() {
 
           return {
             id: ad.id,
-            title: ad.title,
-            description: ad.description,
-            image: ad.image,
+            title: ad.title || "",
+            description: ad.description || "",
+            image: ad.image || "",
             icon: ad.icon,
-            color: ad.color,
+            color: ad.color || "#166099",
             bgColor: ad.bgColor,
             features: featuresArray,
             displayOrder: ad.displayOrder || 0,
             isActive: ad.isActive !== undefined ? ad.isActive : true,
           };
         });
+        console.log("Publicidades cargadas:", transformedAds.length);
         setAdvertisements(transformedAds);
+      } else {
+        console.error("Error en respuesta de API:", data);
+        setAdvertisements([]);
       }
     } catch (error) {
       console.error("Error loading advertisements:", error);
@@ -132,11 +135,8 @@ export default function AdvertisementsManager() {
     handleModalClose();
   };
 
-  // Ordenar por displayOrder y luego filtrar
+  // Ordenar por displayOrder
   const sortedAds = [...advertisements].sort((a, b) => a.displayOrder - b.displayOrder);
-  const filteredAds = sortedAds.filter(
-    (ad) => ad.title?.toLowerCase().includes(searchTerm.toLowerCase()) || searchTerm === ""
-  );
 
   return (
     <div className="space-y-6">
@@ -154,33 +154,18 @@ export default function AdvertisementsManager() {
       </div>
 
       <Card>
-        <CardHeader>
-          <div className="flex items-center gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-              <Input
-                placeholder="Buscar publicidades..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
               <Loader2 className="w-8 h-8 animate-spin text-[#166099]" />
             </div>
-          ) : filteredAds.length === 0 ? (
+          ) : sortedAds.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-gray-500">
-                {searchTerm ? "No se encontraron publicidades" : "No hay publicidades creadas"}
-              </p>
+              <p className="text-gray-500">No hay publicidades creadas</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-              {filteredAds.map((ad) => {
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {sortedAds.map((ad) => {
                 const displayImage =
                   ad.image && ad.image.trim() !== "" ? ad.image : "/optimized/publicidad1_md.jpg";
 
