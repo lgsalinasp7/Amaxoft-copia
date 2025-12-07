@@ -27,17 +27,14 @@ import dynamic from "next/dynamic";
 import { CompleteProfileModal } from "@/components/auth/CompleteProfileModal";
 import { generateQuotationPDF } from "@/lib/generate-quotation-pdf";
 
-const QuotationDetailModal = dynamic(
-  () => import("./QuotationDetailModal"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-      </div>
-    ),
-  }
-);
+const QuotationDetailModal = dynamic(() => import("./QuotationDetailModal"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center p-8">
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+    </div>
+  ),
+});
 
 interface Quotation {
   id: string;
@@ -45,6 +42,7 @@ interface Quotation {
   date: string;
   membership: string;
   membershipPrice: number;
+  membershipDiscountPercent?: number;
   plan: string;
   planDiscount: number;
   products: Array<{ name: string; price: number }> | string[];
@@ -304,23 +302,47 @@ export default function UnifiedMembershipSection({
   };
 
   const handleDownloadPDF = (quotation: Quotation) => {
-    // Convertir products a string[] si es necesario
-    const productsArray: string[] = Array.isArray(quotation.products)
+    // Preparar productos y servicios manteniendo estructura de objetos
+    const productsArray: Array<{ name: string; price: number }> = Array.isArray(quotation.products)
       ? quotation.products.length > 0 && typeof quotation.products[0] === "string"
-        ? (quotation.products as string[])
-        : (quotation.products as Array<{ name: string; price?: number }>).map((p) => p.name)
+        ? (quotation.products as string[]).map((p: string) => ({ name: p, price: 0 }))
+        : (quotation.products as Array<{ name: string; price: number }>)
       : [];
+
+    const servicesArray: Array<{ name: string; price: number; quantity?: number; unit?: string }> =
+      quotation.services && Array.isArray(quotation.services)
+        ? quotation.services.length > 0 && typeof quotation.services[0] === "string"
+          ? (quotation.services as string[]).map((s: string) => ({
+              name: s,
+              price: 0,
+              quantity: 1,
+              unit: "COP/mes",
+            }))
+          : (quotation.services as Array<{
+              name: string;
+              price: number;
+              quantity?: number;
+              unit?: string;
+            }>)
+        : [];
 
     generateQuotationPDF({
       number: quotation.number,
       date: quotation.date,
       membership: quotation.membership,
       membershipPrice: quotation.membershipPrice,
+      membershipDiscountPercent: quotation.membershipDiscountPercent,
       plan: quotation.plan,
       planDiscount: quotation.planDiscount,
       products: productsArray,
+      services: servicesArray,
       productsSubtotal: quotation.productsSubtotal,
+      servicesSubtotal: quotation.servicesSubtotal,
+      membershipDiscount: quotation.membershipDiscount,
+      contractDiscount: quotation.contractDiscount,
       totalDiscount: quotation.totalDiscount,
+      subtotalBeforeTax: quotation.subtotalBeforeTax,
+      iva: quotation.iva,
       total: quotation.total,
       status: quotation.status,
       clientName: quotation.clientName,
@@ -435,6 +457,7 @@ export default function UnifiedMembershipSection({
       <div className="container mx-auto px-4 relative z-10">
         {/* Header de la sección */}
         <motion.div
+          id="gestion-cotizaciones"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}

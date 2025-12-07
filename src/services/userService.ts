@@ -1,10 +1,4 @@
-import {
-  UserRole,
-  UserType,
-  DocumentType,
-  TaxRegime,
-  CompanyTaxRegime,
-} from "@prisma/client";
+import { UserRole, UserType, DocumentType, TaxRegime, CompanyTaxRegime } from "@prisma/client";
 import { logger } from "@/lib/logger";
 import { ExtendedUser, ExtendedProfile } from "@/types/auth-extended";
 import { prisma } from "@/lib/prisma";

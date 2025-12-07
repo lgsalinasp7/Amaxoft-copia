@@ -11,7 +11,7 @@ interface DashboardHeaderProps {
 export default function DashboardHeader({ roleName }: DashboardHeaderProps) {
   return (
     <header
-      className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm w-full"
+      className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm w-full"
       style={{ margin: 0, padding: 0 }}
     >
       <div className="w-full flex" style={{ margin: 0, padding: 0 }}>

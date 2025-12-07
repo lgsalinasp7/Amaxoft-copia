@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { Plus, Edit, Trash2, Search, Loader2, Eye } from "lucide-react";
+import { Plus, Edit, Trash2, Search, Loader2 } from "lucide-react";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { PreviewCard } from "./shared/PreviewCard";
+import { AdvertisementFormModal } from "./advertisements/AdvertisementFormModal";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,12 +36,12 @@ export default function AdvertisementsManager() {
   const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-  const [selectedAd, setSelectedAd] = useState<Advertisement | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<{ open: boolean; id: string | null }>({
     open: false,
     id: null,
   });
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedAd, setSelectedAd] = useState<Advertisement | null>(null);
 
   const loadAdvertisements = useCallback(async () => {
     setIsLoading(true);
@@ -58,7 +59,34 @@ export default function AdvertisementsManager() {
 
       const data = await response.json();
       if (data.success) {
-        setAdvertisements(data.data || []);
+        // Transformar los datos para asegurar que features sea un array
+        const transformedAds: Advertisement[] = (data.data || []).map((ad: any): Advertisement => {
+          let featuresArray: string[] = [];
+          if (Array.isArray(ad.features)) {
+            featuresArray = ad.features;
+          } else if (typeof ad.features === 'string') {
+            try {
+              featuresArray = JSON.parse(ad.features);
+            } catch (e) {
+              console.warn('Error parsing features:', e);
+              featuresArray = [];
+            }
+          }
+          
+          return {
+            id: ad.id,
+            title: ad.title,
+            description: ad.description,
+            image: ad.image,
+            icon: ad.icon,
+            color: ad.color,
+            bgColor: ad.bgColor,
+            features: featuresArray,
+            displayOrder: ad.displayOrder || 0,
+            isActive: ad.isActive !== undefined ? ad.isActive : true,
+          };
+        });
+        setAdvertisements(transformedAds);
       }
     } catch (error) {
       console.error("Error loading advertisements:", error);
@@ -84,8 +112,31 @@ export default function AdvertisementsManager() {
     }
   };
 
-  const filteredAds = advertisements.filter((ad) =>
-    ad.title.toLowerCase().includes(searchTerm.toLowerCase())
+  const handleCreate = () => {
+    setSelectedAd(null);
+    setIsModalOpen(true);
+  };
+
+  const handleEdit = (ad: Advertisement) => {
+    setSelectedAd(ad);
+    setIsModalOpen(true);
+  };
+
+  const handleModalClose = () => {
+    setIsModalOpen(false);
+    setSelectedAd(null);
+  };
+
+  const handleModalSave = () => {
+    loadAdvertisements();
+    handleModalClose();
+  };
+
+  // Ordenar por displayOrder y luego filtrar
+  const sortedAds = [...advertisements].sort((a, b) => a.displayOrder - b.displayOrder);
+  const filteredAds = sortedAds.filter((ad) =>
+    (ad.title?.toLowerCase().includes(searchTerm.toLowerCase()) || 
+     searchTerm === "")
   );
 
   return (
@@ -98,7 +149,7 @@ export default function AdvertisementsManager() {
           </p>
         </div>
         <Button
-          onClick={() => alert("Funcionalidad de creación de publicidades próximamente")}
+          onClick={handleCreate}
           className="bg-gradient-to-r from-[#166099] to-[#3698d0]"
         >
           <Plus className="w-4 h-4 mr-2" />
@@ -132,100 +183,88 @@ export default function AdvertisementsManager() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {filteredAds.map((ad) => (
-                <Card key={ad.id} className="relative overflow-hidden hover:shadow-lg">
-                  {!ad.isActive && (
-                    <Badge variant="outline" className="absolute top-4 left-4 bg-gray-100">
-                      Inactiva
-                    </Badge>
-                  )}
-                  <div className="relative h-64 bg-gray-100">
-                    <img
-                      src={ad.image}
-                      alt={ad.title}
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                      }}
-                    />
-                  </div>
-                  <CardContent className="p-4">
-                    <h3 className="text-lg font-bold mb-2">{ad.title}</h3>
-                    <p className="text-sm text-gray-600 mb-4 line-clamp-2">{ad.description}</p>
-                    <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setSelectedAd(ad);
-                          setIsPreviewOpen(true);
-                        }}
-                        className="flex-1"
-                      >
-                        <Eye className="w-4 h-4 mr-1" />
-                        Vista Previa
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => alert("Editar publicidad próximamente")}
-                        className="flex-1"
-                      >
-                        <Edit className="w-4 h-4 mr-1" />
-                        Editar
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setDeleteConfirm({ open: true, id: ad.id })}
-                        className="text-red-600 hover:text-red-700"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+              {filteredAds.map((ad) => {
+                const displayImage = (ad.image && ad.image.trim() !== "") 
+                  ? ad.image 
+                  : "/optimized/publicidad1_md.jpg";
+
+                return (
+                  <div key={ad.id} className="relative group">
+                    <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border-2 border-slate-200 hover:border-amaxoft-blue/60 flex flex-col h-full relative">
+                      {/* Badge de Orden - Prominente en la esquina superior izquierda */}
+                      <div className="absolute top-3 left-3 z-20">
+                        <Badge className="bg-gradient-to-r from-[#166099] to-[#3698d0] text-white text-sm font-bold px-3 py-1 shadow-lg">
+                          Orden: {ad.displayOrder}
+                        </Badge>
+                      </div>
+
+                      {/* Badge Inactivo - Esquina superior derecha */}
+                      {!ad.isActive && (
+                        <div className="absolute top-3 right-3 z-20">
+                          <Badge variant="outline" className="bg-gray-100 text-gray-600">
+                            Inactiva
+                          </Badge>
+                        </div>
+                      )}
+
+                      {/* Imagen principal */}
+                      <div className="relative h-64 bg-gray-100 overflow-hidden">
+                        <OptimizedImage
+                          src={displayImage}
+                          alt={ad.title || `Publicidad ${ad.displayOrder}`}
+                          fill
+                          className="object-cover group-hover:scale-105 transition-transform duration-300"
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                          quality={90}
+                        />
+                      </div>
+
+                      {/* Contenido simplificado */}
+                      <CardContent className="p-4 flex-1 flex flex-col bg-white">
+                        <h3 className="text-lg font-semibold mb-2 text-gray-900">
+                          {ad.title || `Publicidad ${ad.displayOrder}`}
+                        </h3>
+
+                        {/* Botones de acción */}
+                        <div className="flex gap-2 mt-auto pt-3 border-t border-gray-100">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleEdit(ad)}
+                            className="flex-1"
+                          >
+                            <Edit className="w-4 h-4 mr-1" />
+                            Editar
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setDeleteConfirm({ open: true, id: ad.id })}
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </CardContent>
                     </div>
-                  </CardContent>
-                </Card>
-              ))}
+                  </div>
+                );
+              })}
             </div>
           )}
         </CardContent>
       </Card>
 
-      {isPreviewOpen && selectedAd && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-          <Card className="max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle>Vista Previa</CardTitle>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setIsPreviewOpen(false);
-                    setSelectedAd(null);
-                  }}
-                >
-                  ✕
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <PreviewCard
-                type="advertisement"
-                data={{
-                  title: selectedAd.title,
-                  description: selectedAd.description,
-                  image: selectedAd.image,
-                  color: selectedAd.color,
-                  features: selectedAd.features,
-                }}
-              />
-            </CardContent>
-          </Card>
-        </div>
-      )}
+      {/* Modal de Crear/Editar Publicidad */}
+      <AdvertisementFormModal
+        isOpen={isModalOpen}
+        onClose={handleModalClose}
+        onSave={handleModalSave}
+        advertisement={selectedAd}
+      />
 
+      {/* Dialog de Confirmación de Eliminación */}
       <AlertDialog
         open={deleteConfirm.open}
         onOpenChange={(open) => setDeleteConfirm({ open, id: null })}

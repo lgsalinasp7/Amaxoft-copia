@@ -40,11 +40,7 @@ interface QuotationDetailModalProps {
   onClose: () => void;
 }
 
-function QuotationDetailModal({
-  quotation,
-  isOpen,
-  onClose,
-}: QuotationDetailModalProps) {
+function QuotationDetailModal({ quotation, isOpen, onClose }: QuotationDetailModalProps) {
   // Cerrar con ESC - usar useCallback para estabilizar la función
   useEffect(() => {
     if (!isOpen) return;
@@ -477,7 +473,6 @@ function QuotationDetailModal({
 
 export default memo(QuotationDetailModal, (prevProps, nextProps) => {
   return (
-    prevProps.isOpen === nextProps.isOpen &&
-    prevProps.quotation?.id === nextProps.quotation?.id
+    prevProps.isOpen === nextProps.isOpen && prevProps.quotation?.id === nextProps.quotation?.id
   );
 });

@@ -19,7 +19,7 @@ import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
 // Lazy load de secciones pesadas
 const ProductsSection = lazy(() => import("./ProductsSection"));
 const AboutUsSection = lazy(() =>
-  import("./AboutUsSection").then((mod) => ({ default: mod.AboutUsSection }))
+  import("./AboutUsSection/AboutUsSection")
 );
 const MembershipSection = lazy(() =>
   import("./MembershipSection").then((mod) => ({ default: mod.MembershipSection }))

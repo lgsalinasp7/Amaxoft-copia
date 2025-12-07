@@ -298,12 +298,15 @@ export default function DashboardSidebar({
                     `}
                   >
                     <div
+                      className="flex-shrink-0 flex items-center justify-center"
                       style={{
                         width: "clamp(0.875rem, 1.2vw, 1rem)",
                         height: "clamp(0.875rem, 1.2vw, 1rem)",
+                        minWidth: "0.875rem",
+                        minHeight: "0.875rem",
                       }}
                     >
-                      <Icon className="w-full h-full" />
+                      <Icon className="w-full h-full flex-shrink-0 block" />
                     </div>
                     <span className="flex-1">{item.name}</span>
                     {hasSubItems && (

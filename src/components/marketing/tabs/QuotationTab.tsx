@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, memo } from "react";
+import React, { useState, useEffect, useMemo, useCallback, memo } from "react";
 import { CheckCircle, Calendar, Package, Wrench } from "lucide-react";
 import { MembershipPlan, Product, ServiceItem } from "@/types/membership";
 import OptimizedImage from "@/components/ui/OptimizedImage";
@@ -302,7 +302,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
   };
 
   // Calcular precios con descuentos - SIGUIENDO EL FORMATO DE LA IMAGEN
-  const calculatePricing = () => {
+  const calculatePricing = useCallback(() => {
     // Validar que selectedProducts y selectedServices sean arrays válidos
     const hasProducts = Array.isArray(selectedProducts) && selectedProducts.length > 0;
     const hasServices = Array.isArray(selectedServices) && selectedServices.length > 0;
@@ -373,14 +373,9 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
       // Final
       totalToPay,
     };
-  };
+  }, [selectedMembership, selectedContractPlan, selectedProducts, selectedServices]);
 
-  const pricing = useMemo(() => calculatePricing(), [
-    selectedMembership,
-    selectedContractPlan,
-    selectedProducts,
-    selectedServices,
-  ]);
+  const pricing = useMemo(() => calculatePricing(), [calculatePricing]);
 
   // Validar que si hay membresía, también haya plan de contrato
   const isMissingContractPlan = Boolean(selectedMembership && !selectedContractPlan?.id);

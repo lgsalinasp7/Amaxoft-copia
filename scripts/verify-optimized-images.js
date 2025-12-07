@@ -26,11 +26,7 @@ function findFiles(dir, fileList = []) {
 
     if (stat.isDirectory()) {
       // Ignorar node_modules, .next, etc.
-      if (
-        !file.startsWith(".") &&
-        file !== "node_modules" &&
-        file !== ".next"
-      ) {
+      if (!file.startsWith(".") && file !== "node_modules" && file !== ".next") {
         findFiles(filePath, fileList);
       }
     } else if (
@@ -82,7 +78,9 @@ function checkImageReferences(filePath) {
           file: path.relative(process.cwd(), filePath),
           line: content.substring(0, match.index).split("\n").length,
           imagePath,
-          suggestion: imagePath.replace(/^\/(images\/)?/, "/optimized/").replace(/\.(jpg|jpeg|png)$/i, ".webp"),
+          suggestion: imagePath
+            .replace(/^\/(images\/)?/, "/optimized/")
+            .replace(/\.(jpg|jpeg|png)$/i, ".webp"),
         });
       }
     }
@@ -94,10 +92,10 @@ function checkImageReferences(filePath) {
 // Verificar que los archivos optimizados existan
 function checkOptimizedFilesExist() {
   const optimizedFiles = [];
-  
+
   if (fs.existsSync(optimizedDir)) {
     const files = fs.readdirSync(optimizedDir, { recursive: true });
-    optimizedFiles.push(...files.map(f => path.join(optimizedDir, f)));
+    optimizedFiles.push(...files.map((f) => path.join(optimizedDir, f)));
   }
 
   return optimizedFiles;
@@ -120,7 +118,9 @@ allFiles.forEach((file) => {
 if (allIssues.length === 0) {
   console.log("✅ Todas las imágenes están usando rutas optimizadas!\n");
 } else {
-  console.log(`⚠️  Se encontraron ${allIssues.length} imágenes que podrían necesitar optimización:\n`);
+  console.log(
+    `⚠️  Se encontraron ${allIssues.length} imágenes que podrían necesitar optimización:\n`
+  );
 
   allIssues.forEach((issue, index) => {
     console.log(`${index + 1}. ${issue.file}:${issue.line}`);
@@ -137,4 +137,3 @@ console.log(`   - Problemas encontrados: ${allIssues.length}`);
 if (allIssues.length > 0) {
   process.exit(1);
 }
-

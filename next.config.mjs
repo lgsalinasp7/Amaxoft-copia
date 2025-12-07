@@ -21,11 +21,17 @@ const nextConfig = {
   compress: true,
   experimental: {
     optimizeCss: true,
-    optimizePackageImports: ["lucide-react", "@radix-ui/react-dialog", "@radix-ui/react-dropdown-menu", "@radix-ui/react-select", "@radix-ui/react-tabs"],
-    // Excluir temporalmente páginas /docs/ con problemas de Nextra
-    outputFileTracingExcludes: {
-      '/docs/**': true,
-    },
+    optimizePackageImports: [
+      "lucide-react",
+      "@radix-ui/react-dialog",
+      "@radix-ui/react-dropdown-menu",
+      "@radix-ui/react-select",
+      "@radix-ui/react-tabs",
+    ],
+  },
+  // Excluir temporalmente páginas /docs/ con problemas de Nextra
+  outputFileTracingExcludes: {
+    "/docs/**": true,
   },
   images: {
     formats: ["image/webp", "image/avif"],

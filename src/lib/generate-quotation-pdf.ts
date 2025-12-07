@@ -5,11 +5,18 @@ interface QuotationPdfData {
   date: string;
   membership: string;
   membershipPrice: number;
+  membershipDiscountPercent?: number;
   plan: string;
   planDiscount?: number;
-  products: string[];
+  products: Array<{ name: string; price: number }> | string[];
+  services?: Array<{ name: string; price: number; quantity?: number; unit?: string }> | string[];
   productsSubtotal: number;
+  servicesSubtotal?: number;
+  membershipDiscount?: number;
+  contractDiscount?: number;
   totalDiscount: number;
+  subtotalBeforeTax?: number;
+  iva?: number;
   total: number;
   status: string;
   clientName?: string;
@@ -116,90 +123,211 @@ export function generateQuotationPDF(quotation: QuotationPdfData): void {
     yPosition += 40;
   }
 
-  // ========== DETALLE DE LA COTIZACIÓN ==========
+  // ========== RESUMEN DE PRECIOS ==========
   doc.setTextColor(22, 96, 153);
-  doc.setFontSize(11);
+  doc.setFontSize(12);
   doc.setFont("helvetica", "bold");
-  doc.text("DETALLE DE LA COTIZACIÓN", 20, yPosition);
+  doc.text("RESUMEN DE PRECIOS", 20, yPosition);
   yPosition += 10;
 
   // Tabla header
-  doc.setFillColor(22, 96, 153);
+  doc.setFillColor(240, 240, 240);
   doc.rect(20, yPosition - 5, pageWidth - 40, 10, "F");
-  doc.setTextColor(255, 255, 255);
+  doc.setTextColor(60, 60, 60);
   doc.setFontSize(10);
+  doc.setFont("helvetica", "bold");
   doc.text("Concepto", 25, yPosition + 2);
   doc.text("Valor", pageWidth - 50, yPosition + 2);
   yPosition += 12;
 
-  // Membresía
-  doc.setTextColor(60, 60, 60);
-  doc.setFont("helvetica", "normal");
-  doc.text(`Membresía ${quotation.membership}`, 25, yPosition);
-  doc.text(formatCurrency(quotation.membershipPrice), pageWidth - 50, yPosition);
-  yPosition += 8;
-
-  // Plan
-  doc.text(`${quotation.plan}`, 25, yPosition);
-  if (quotation.planDiscount && quotation.planDiscount > 0) {
-    doc.setTextColor(34, 139, 34);
-    doc.text(`(-${quotation.planDiscount}% desc.)`, 80, yPosition);
+  // Helper para agregar fila de tabla
+  const addTableRow = (concept: string, value: string | number, indent: number = 0) => {
     doc.setTextColor(60, 60, 60);
-  }
-  yPosition += 8;
-
-  // Productos
-  if (quotation.products.length > 0) {
-    doc.setFont("helvetica", "bold");
-    doc.text("Productos incluidos:", 25, yPosition);
-    yPosition += 6;
     doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.text(concept, 25 + indent, yPosition);
+    const valueStr = typeof value === "string" ? value : formatCurrency(value);
+    doc.text(valueStr, pageWidth - 50, yPosition);
+    yPosition += 8;
+  };
 
-    quotation.products.forEach((product) => {
-      doc.text(`• ${product}`, 30, yPosition);
-      yPosition += 6;
-    });
+  // Helper para agregar fila destacada
+  const addHighlightedRow = (concept: string, value: string | number, bgColor: number[] = [240, 240, 240]) => {
+    doc.setFillColor(bgColor[0], bgColor[1], bgColor[2]);
+    doc.rect(20, yPosition - 5, pageWidth - 40, 10, "F");
+    doc.setTextColor(60, 60, 60);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.text(concept, 25, yPosition + 2);
+    const valueStr = typeof value === "string" ? value : formatCurrency(value);
+    doc.text(valueStr, pageWidth - 50, yPosition + 2);
+    yPosition += 12;
+  };
 
-    doc.text("Subtotal productos:", 25, yPosition);
-    doc.text(formatCurrency(quotation.productsSubtotal), pageWidth - 50, yPosition);
-    yPosition += 10;
+  // 1. Membresía
+  if (quotation.membershipPrice > 0) {
+    const membershipText = `Membresía ${quotation.membership} COP/año (desc. ${quotation.membershipDiscountPercent || 0}%)`;
+    addTableRow(membershipText, quotation.membershipPrice);
   }
 
-  // Línea separadora
+  // 2. Plan de Contrato (solo si existe y no es "Sin plan")
+  if (quotation.plan && quotation.plan !== "Sin plan") {
+    const planText = `Plan: ${quotation.plan} (Desc. ${quotation.planDiscount || 0}%)`;
+    addTableRow(planText, "-");
+  }
+
+  // 3. Productos individuales
+  const productsList =
+    Array.isArray(quotation.products) && quotation.products.length > 0
+      ? typeof quotation.products[0] === "string"
+        ? (quotation.products as string[]).map((p: string) => ({ name: p, price: 0 }))
+        : (quotation.products as Array<{ name: string; price: number }>)
+      : [];
+
+  if (productsList.length > 0) {
+    productsList.forEach((product) => {
+      addTableRow(`• Producto: ${product.name} COP/mes`, product.price || 0, 5);
+    });
+    addHighlightedRow("Subtotal Productos", quotation.productsSubtotal);
+  }
+
+  // 4. Servicios individuales
+  const servicesList =
+    quotation.services && Array.isArray(quotation.services) && quotation.services.length > 0
+      ? typeof quotation.services[0] === "string"
+        ? (quotation.services as string[]).map((s: string) => ({
+            name: s,
+            price: 0,
+            quantity: 1,
+            unit: "COP/mes",
+          }))
+        : (quotation.services as Array<{
+            name: string;
+            price: number;
+            quantity?: number;
+            unit?: string;
+          }>)
+      : [];
+
+  if (servicesList.length > 0) {
+    servicesList.forEach((service) => {
+      const serviceTotal = (service.price || 0) * (service.quantity || 1);
+      const unitPrice = service.price || 0;
+      const quantity = service.quantity || 1;
+      const unitLabel = service.unit || "COP/mes";
+
+      // Formato igual al modal: sin "•" y con precio formateado en el concepto
+      const conceptText =
+        quantity > 1
+          ? `${service.name} ${formatCurrency(unitPrice)} ${unitLabel} x${quantity}`
+          : `${service.name} ${formatCurrency(unitPrice)} ${unitLabel}`;
+
+      addTableRow(conceptText, serviceTotal, 5);
+    });
+    addHighlightedRow("Subtotal Servicios", quotation.servicesSubtotal || 0);
+  }
+
+  // 5. Total Membresía, Productos y Servicios
+  const totalMembershipProductsServices =
+    quotation.membershipPrice +
+    quotation.productsSubtotal +
+    (quotation.servicesSubtotal || 0);
+  if (totalMembershipProductsServices > 0) {
+    doc.setFillColor(230, 240, 255);
+    doc.rect(20, yPosition - 5, pageWidth - 40, 10, "F");
+    doc.setTextColor(60, 60, 60);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.text("Total Membresía, Productos y Servicios", 25, yPosition + 2);
+    doc.text(formatCurrency(totalMembershipProductsServices), pageWidth - 50, yPosition + 2);
+    yPosition += 12;
+  }
+
+  // 6. Descuentos aplicados
+  if ((quotation.membershipDiscount && quotation.membershipDiscount > 0) ||
+      (quotation.contractDiscount && quotation.contractDiscount > 0)) {
+    if (quotation.membershipDiscount && quotation.membershipDiscount > 0) {
+      doc.setTextColor(34, 139, 34);
+      addTableRow(
+        `Descuento Membresía (${quotation.membershipDiscountPercent || 0}%)`,
+        -quotation.membershipDiscount,
+        5
+      );
+    }
+
+    if (quotation.contractDiscount && quotation.contractDiscount > 0) {
+      doc.setTextColor(34, 139, 34);
+      addTableRow(
+        `Descuento Plan (${quotation.planDiscount || 0}%)`,
+        -quotation.contractDiscount,
+        5
+      );
+    }
+
+    doc.setFillColor(240, 255, 240);
+    doc.rect(20, yPosition - 5, pageWidth - 40, 10, "F");
+    doc.setTextColor(34, 139, 34);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.text("Total Descuentos", 25, yPosition + 2);
+    doc.text(`-${formatCurrency(quotation.totalDiscount)}`, pageWidth - 50, yPosition + 2);
+    yPosition += 12;
+  }
+
+  // 7. Total Base de Impuesto
+  const subtotalBeforeTax =
+    quotation.subtotalBeforeTax !== undefined
+      ? quotation.subtotalBeforeTax
+      : totalMembershipProductsServices - quotation.totalDiscount;
+  
+  // Verificar si necesitamos una nueva página
+  if (yPosition > doc.internal.pageSize.getHeight() - 50) {
+    doc.addPage();
+    yPosition = 20;
+  }
+  
+  doc.setFillColor(230, 240, 255);
+  doc.rect(20, yPosition - 5, pageWidth - 40, 10, "F");
+  doc.setTextColor(60, 60, 60);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  const baseImpuestoText = "Total Base de Impuesto (Membresía, productos, servicios)";
+  // Asegurar que el texto no se corte - dividir si es necesario
+  const maxWidth = pageWidth - 90; // Espacio para el valor a la derecha
+  const splitText = doc.splitTextToSize(baseImpuestoText, maxWidth);
+  doc.text(splitText, 25, yPosition + 2);
+  doc.text(formatCurrency(subtotalBeforeTax), pageWidth - 50, yPosition + 2);
+  yPosition += Math.max(12, splitText.length * 6); // Ajustar altura si hay múltiples líneas
+
+  // 8. IVA 19%
+  const iva = quotation.iva !== undefined ? quotation.iva : subtotalBeforeTax * 0.19;
+  
+  // Verificar si necesitamos una nueva página
+  if (yPosition > doc.internal.pageSize.getHeight() - 50) {
+    doc.addPage();
+    yPosition = 20;
+  }
+  
+  addTableRow("IVA 19%", iva);
+
+  // Línea separadora antes del total
   doc.setDrawColor(200, 200, 200);
   doc.line(20, yPosition, pageWidth - 20, yPosition);
   yPosition += 8;
 
-  // ========== RESUMEN DE PRECIOS ==========
-  // Descuentos
-  if (quotation.totalDiscount > 0) {
-    doc.setTextColor(34, 139, 34);
-    doc.text("Descuentos aplicados:", 25, yPosition);
-    doc.text(`-${formatCurrency(quotation.totalDiscount)}`, pageWidth - 50, yPosition);
-    doc.setTextColor(60, 60, 60);
-    yPosition += 8;
+  // Verificar si necesitamos una nueva página para el total
+  if (yPosition > doc.internal.pageSize.getHeight() - 50) {
+    doc.addPage();
+    yPosition = 20;
   }
 
-  // Subtotal antes de IVA
-  const subtotalBeforeTax =
-    quotation.membershipPrice + quotation.productsSubtotal - quotation.totalDiscount;
-  doc.text("Subtotal:", 25, yPosition);
-  doc.text(formatCurrency(subtotalBeforeTax), pageWidth - 50, yPosition);
-  yPosition += 8;
-
-  // IVA
-  const iva = subtotalBeforeTax * 0.19;
-  doc.text("IVA (19%):", 25, yPosition);
-  doc.text(formatCurrency(iva), pageWidth - 50, yPosition);
-  yPosition += 10;
-
-  // Total
+  // Total a Pagar
   doc.setFillColor(22, 96, 153);
   doc.rect(20, yPosition - 5, pageWidth - 40, 12, "F");
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(12);
   doc.setFont("helvetica", "bold");
-  doc.text("TOTAL A PAGAR:", 25, yPosition + 3);
+  doc.text("Total a Pagar", 25, yPosition + 3);
   doc.text(formatCurrency(quotation.total), pageWidth - 55, yPosition + 3);
   yPosition += 20;
 

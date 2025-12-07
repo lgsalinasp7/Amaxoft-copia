@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, CreditCard, LogOut, ChevronDown, LayoutDashboard } from "lucide-react";
+import { User, CreditCard, LogOut, ChevronDown, LayoutDashboard, FileText } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/hooks/useI18n";
@@ -18,6 +18,7 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
   const { user, isAuthenticated, logout } = useAuthStore();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [hasQuotations, setHasQuotations] = useState(false);
   const router = useRouter();
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -72,6 +73,46 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
   const handleProfileClick = () => {
     setIsProfileModalOpen(true);
     setIsDropdownOpen(false);
+  };
+
+  // Verificar si el usuario tiene cotizaciones (usuarios nuevos con membresía o solo servicios)
+  useEffect(() => {
+    if (isAuthenticated && user && !user.hasCompletedPurchase) {
+      const checkQuotations = async () => {
+        try {
+          const response = await fetch("/api/quotations/user", {
+            method: "GET",
+            credentials: "include",
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            // Verificar si tiene cotizaciones (con membresía o solo servicios)
+            if (data.success && data.data?.quotations && data.data.quotations.length > 0) {
+              setHasQuotations(true);
+            }
+          }
+        } catch (error) {
+          console.error("Error checking quotations:", error);
+        }
+      };
+
+      checkQuotations();
+    }
+  }, [isAuthenticated, user]);
+
+  const handleMyQuotationsClick = () => {
+    setIsDropdownOpen(false);
+    // Navegar a la sección de gestión de cotizaciones
+    const element = document.getElementById("gestion-cotizaciones");
+    if (element) {
+      const elementPosition = element.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset - 100; // Offset para mostrar el título completo
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: "smooth",
+      });
+    }
   };
 
   // Si no está autenticado, mostrar botones de login/register
@@ -268,6 +309,18 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                     </>
                   );
                 })()}
+
+                {/* Mis Cotizaciones - Solo para usuarios nuevos con cotizaciones */}
+                {hasQuotations && (
+                  <motion.button
+                    whileHover={{ backgroundColor: "#f8fafc" }}
+                    onClick={handleMyQuotationsClick}
+                    className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                  >
+                    <FileText className="w-4 h-4 text-amaxoft-blue" />
+                    <span>Mis Cotizaciones</span>
+                  </motion.button>
+                )}
 
                 {/* Perfil - Siempre visible */}
                 <motion.button

@@ -220,14 +220,21 @@ export const useQuotationStore = create<QuotationStore>()(
       // Computed values
       getPricing: () => {
         const state = get();
-        const { selectedMembership, selectedContractPlan, selectedProducts, selectedServices, cachedPricing, pricingCacheKey } = state;
+        const {
+          selectedMembership,
+          selectedContractPlan,
+          selectedProducts,
+          selectedServices,
+          cachedPricing,
+          pricingCacheKey,
+        } = state;
 
         // Generar cache key basado en el estado actual
         const currentCacheKey = JSON.stringify({
           membership: selectedMembership?.id || null,
           plan: selectedContractPlan?.id || null,
-          products: selectedProducts.map(p => p.id).sort(),
-          services: selectedServices.map(s => ({ id: s.id, qty: s.quantity || 1 })),
+          products: selectedProducts.map((p) => p.id).sort(),
+          services: selectedServices.map((s) => ({ id: s.id, qty: s.quantity || 1 })),
         });
 
         // Si el cache es válido, devolverlo

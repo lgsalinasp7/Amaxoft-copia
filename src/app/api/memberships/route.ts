@@ -81,10 +81,14 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const popularFilter = searchParams.get("popular");
+    const includeInactive = searchParams.get("includeInactive") === "true";
 
-    const where: any = {
-      isActive: true,
-    };
+    const where: any = {};
+
+    // Solo filtrar por isActive si no se solicita incluir inactivas
+    if (!includeInactive) {
+      where.isActive = true;
+    }
 
     // Filtrar solo membresías populares si se solicita
     if (popularFilter === "true") {

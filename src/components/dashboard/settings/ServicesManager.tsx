@@ -2,10 +2,13 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { Plus, Edit, Trash2, Search, Loader2 } from "lucide-react";
+import Image from "next/image";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { ServiceFormModal } from "./services/ServiceFormModal";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,6 +20,15 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
+interface ServiceCategory {
+  id: string;
+  name: string;
+  description?: string;
+  image?: string;
+  color?: string;
+  icon?: string;
+}
+
 interface Service {
   id: string;
   name: string;
@@ -24,7 +36,7 @@ interface Service {
   price: number;
   pricingType: string;
   categoryId: string;
-  category?: { id: string; name: string };
+  category?: ServiceCategory;
   isActive: boolean;
 }
 
@@ -37,6 +49,8 @@ export default function ServicesManager() {
     open: false,
     id: null,
   });
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedService, setSelectedService] = useState<Service | null>(null);
 
   const loadServices = useCallback(async () => {
     setIsLoading(true);
@@ -61,7 +75,7 @@ export default function ServicesManager() {
             allServices.push({
               ...item,
               categoryId: cat.id,
-              category: { id: cat.id, name: cat.name },
+              category: { id: cat.id, name: cat.name, description: cat.description, image: cat.image, color: cat.color, icon: cat.icon },
             });
           });
         });
@@ -92,9 +106,52 @@ export default function ServicesManager() {
     }
   };
 
+  const handleCreate = () => {
+    setSelectedService(null);
+    setIsModalOpen(true);
+  };
+
+  const handleEdit = (service: Service) => {
+    setSelectedService(service);
+    setIsModalOpen(true);
+  };
+
+  const handleModalClose = () => {
+    setIsModalOpen(false);
+    setSelectedService(null);
+  };
+
+  const handleModalSave = () => {
+    loadServices();
+    handleModalClose();
+  };
+
   const filteredServices = services.filter((service) =>
     service.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  // Función para obtener imagen por defecto basada en el nombre de la categoría
+  const getFallbackImage = (categoryName: string): string => {
+    const nameLower = categoryName.toLowerCase();
+    if (nameLower.includes("soporte")) return "/optimized/soportes1_md.webp";
+    if (nameLower.includes("profesional")) return "/optimized/profesionales1_md.webp";
+    if (nameLower.includes("capacita")) return "/optimized/entrenamiento1_md.webp";
+    return "/optimized/soportes1_md.webp";
+  };
+
+  const formatPrice = (price: number, pricingType: string) => {
+    const formatted = price.toLocaleString("es-CO");
+    switch (pricingType) {
+      case "PER_HOUR":
+        return `${formatted} COP/hora`;
+      case "PER_MONTH":
+        return `${formatted} COP/mes`;
+      case "PER_MODULE":
+        return `${formatted} COP/módulo`;
+      default:
+        return `${formatted} COP`;
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -104,7 +161,7 @@ export default function ServicesManager() {
           <p className="text-gray-600 mt-1">Administra los servicios disponibles por categoría</p>
         </div>
         <Button
-          onClick={() => alert("Funcionalidad de creación de servicios próximamente")}
+          onClick={handleCreate}
           className="bg-gradient-to-r from-[#166099] to-[#3698d0]"
         >
           <Plus className="w-4 h-4 mr-2" />
@@ -132,55 +189,75 @@ export default function ServicesManager() {
               <Loader2 className="w-8 h-8 animate-spin text-[#166099]" />
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-6 mt-6">
               {categories.map((category) => {
                 const categoryServices = filteredServices.filter(
                   (s) => s.categoryId === category.id
                 );
-                if (categoryServices.length === 0) return null;
+                if (categoryServices.length === 0 && searchTerm) return null;
+                
+                const displayImage = category.image || getFallbackImage(category.name);
+                const categoryColor = category.color || "#166099";
+
                 return (
-                  <div key={category.id} className="border rounded-lg p-4">
+                  <div key={category.id} className="border rounded-lg p-4 relative z-[1]">
                     <h3 className="text-lg font-semibold mb-4">{category.name}</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {categoryServices.map((service) => (
-                        <Card key={service.id} className="hover:shadow-md">
-                          <CardContent className="p-4">
-                            <div className="flex items-start justify-between">
-                              <div className="flex-1">
-                                <h4 className="font-semibold">{service.name}</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {categoryServices.length === 0 ? (
+                        <div className="col-span-full text-center py-8 text-gray-500">
+                          No hay servicios en esta categoría
+                        </div>
+                      ) : (
+                        categoryServices.map((service) => (
+                          <div key={service.id} className="relative group">
+                            {/* Tarjeta principal - z-[1] */}
+                            <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-4 border-[3px] border-slate-300 hover:border-amaxoft-blue/80 flex flex-col h-full relative z-[1]">
+                              {/* Badge Inactivo - z-[2] */}
+                              {!service.isActive && (
+                                <div className="absolute top-3 right-3 z-[2]">
+                                  <Badge variant="outline" className="bg-gray-100">
+                                    Inactivo
+                                  </Badge>
+                                </div>
+                              )}
+
+                              {/* Contenido del servicio */}
+                              <div className="flex-1 flex flex-col">
+                                <h4 className="font-semibold text-lg mb-2">{service.name}</h4>
                                 {service.description && (
-                                  <p className="text-sm text-gray-600 mt-1 line-clamp-2">
+                                  <p className="text-sm text-gray-600 mb-3 line-clamp-2 flex-1">
                                     {service.description}
                                   </p>
                                 )}
-                                <p className="text-lg font-bold mt-2 text-[#166099]">
-                                  {new Intl.NumberFormat("es-CO", {
-                                    style: "currency",
-                                    currency: "COP",
-                                  }).format(service.price)}
+                                <p className="text-lg font-bold mt-auto text-[#166099] mb-3">
+                                  {formatPrice(service.price, service.pricingType)}
                                 </p>
-                              </div>
-                              <div className="flex gap-2">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => alert("Editar servicio próximamente")}
-                                >
-                                  <Edit className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => setDeleteConfirm({ open: true, id: service.id })}
-                                  className="text-red-600"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
+
+                                {/* Botones de acción */}
+                                <div className="flex gap-2 mt-auto">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handleEdit(service)}
+                                    className="flex-1"
+                                  >
+                                    <Edit className="w-4 h-4 mr-1" />
+                                    Editar
+                                  </Button>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setDeleteConfirm({ open: true, id: service.id })}
+                                    className="text-red-600 hover:text-red-700"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </Button>
+                                </div>
                               </div>
                             </div>
-                          </CardContent>
-                        </Card>
-                      ))}
+                          </div>
+                        ))
+                      )}
                     </div>
                   </div>
                 );
@@ -190,6 +267,15 @@ export default function ServicesManager() {
         </CardContent>
       </Card>
 
+      {/* Modal de Crear/Editar Servicio */}
+      <ServiceFormModal
+        isOpen={isModalOpen}
+        onClose={handleModalClose}
+        onSave={handleModalSave}
+        service={selectedService}
+      />
+
+      {/* Dialog de Confirmación de Eliminación */}
       <AlertDialog
         open={deleteConfirm.open}
         onOpenChange={(open) => setDeleteConfirm({ open, id: null })}

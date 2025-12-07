@@ -56,10 +56,7 @@ class EmailQueue {
       try {
         await this.processJob(job);
       } catch (error) {
-        logger.error(
-          { error, jobType: job.type },
-          "Error processing email job"
-        );
+        logger.error({ error, jobType: job.type }, "Error processing email job");
       }
 
       // Procesar siguiente trabajo
@@ -74,10 +71,7 @@ class EmailQueue {
     switch (job.type) {
       case "welcome":
         if (job.data.user && job.data.quotation) {
-          await EmailService.sendWelcomeWithQuotation(
-            job.data.user,
-            job.data.quotation
-          );
+          await EmailService.sendWelcomeWithQuotation(job.data.user, job.data.quotation);
         }
         break;
 
@@ -99,4 +93,3 @@ class EmailQueue {
 
 // Singleton instance
 export const emailQueue = new EmailQueue();
-

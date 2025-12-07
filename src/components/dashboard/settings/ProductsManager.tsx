@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { Plus, Edit, Trash2, Eye, Search, Loader2 } from "lucide-react";
+import { Plus, Edit, Trash2, Search, Loader2 } from "lucide-react";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { PreviewCard } from "./shared/PreviewCard";
+import { ProductFormModal } from "./products/ProductFormModal";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,14 +19,20 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
+interface Category {
+  id: string;
+  name: string;
+}
+
 interface Product {
   id: string;
   name: string;
   sku: string;
   description: string;
   basePrice?: number;
+  stock?: number;
   categoryId: string;
-  category?: { id: string; name: string };
+  category?: Category;
   imageThumbnail?: string;
   cardFeatures?: string;
   primaryColor?: string;
@@ -40,6 +47,8 @@ export default function ProductsManager() {
     open: false,
     id: null,
   });
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   const loadProducts = useCallback(async () => {
     setIsLoading(true);
@@ -83,9 +92,84 @@ export default function ProductsManager() {
     }
   };
 
+  const handleCreate = () => {
+    setSelectedProduct(null);
+    setIsModalOpen(true);
+  };
+
+  const handleEdit = (product: Product) => {
+    setSelectedProduct(product);
+    setIsModalOpen(true);
+  };
+
+  const handleModalClose = () => {
+    setIsModalOpen(false);
+    setSelectedProduct(null);
+  };
+
+  const handleModalSave = () => {
+    loadProducts();
+    handleModalClose();
+  };
+
   const filteredProducts = products.filter((product) =>
-    product.name.toLowerCase().includes(searchTerm.toLowerCase())
+    product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    product.sku.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  // Función para obtener imagen por defecto basada en nombres reales de productos
+  const getDefaultImage = (productName: string) => {
+    const nameLower = productName.toLowerCase();
+    
+    // Gestión Empresarial ADM
+    if (nameLower.includes("gestión empresarial adm") || nameLower.includes("gestion empresarial adm")) {
+      return "/optimized/adminProduct_md.webp";
+    }
+    
+    // Amaxoft Contable Web
+    if (nameLower.includes("amaxoft contable") || nameLower.includes("contable web")) {
+      return "/optimized/contproduct_md.webp";
+    }
+    
+    // POS Almacén-Tiendas
+    if (nameLower.includes("pos almacén") || nameLower.includes("pos almacen") || nameLower.includes("almacén-tiendas")) {
+      return "/optimized/almacenProduct_md.webp";
+    }
+    
+    // POS Bar-Restaurante
+    if (nameLower.includes("pos bar") || nameLower.includes("bar-restaurante") || nameLower.includes("restaurante")) {
+      return "/optimized/restProduct_md.webp";
+    }
+    
+    // POS Comandero
+    if (nameLower.includes("comandero")) {
+      return "/optimized/ComanderoProduct_md.webp";
+    }
+    
+    // POS Hostal-Hotel
+    if (nameLower.includes("hostal") || nameLower.includes("hotel")) {
+      return "/optimized/hostalProduct_md.webp";
+    }
+    
+    // Por defecto
+    return "/optimized/adminProduct_md.webp";
+  };
+
+  // Función para obtener color de texto
+  const getTextColor = (product: Product) => {
+    if (!product.primaryColor) return "text-amaxoft-blue";
+    if (product.primaryColor.includes("amaxoft-blue") || product.primaryColor.includes("#166099")) {
+      return "text-amaxoft-blue";
+    }
+    if (product.primaryColor.includes("amaxoft-red") || product.primaryColor.includes("#dc2626")) {
+      return "text-amaxoft-red";
+    }
+    return "text-amaxoft-blue";
+  };
+
+  const formatPrice = (price: number) => {
+    return price.toLocaleString("es-CO");
+  };
 
   return (
     <div className="space-y-6">
@@ -95,7 +179,7 @@ export default function ProductsManager() {
           <p className="text-gray-600 mt-1">Administra el catálogo de productos</p>
         </div>
         <Button
-          onClick={() => (window.location.href = "/dashboard/products")}
+          onClick={handleCreate}
           className="bg-gradient-to-r from-[#166099] to-[#3698d0]"
         >
           <Plus className="w-4 h-4 mr-2" />
@@ -129,64 +213,100 @@ export default function ProductsManager() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-6">
               {filteredProducts.map((product) => {
                 const features = product.cardFeatures ? JSON.parse(product.cardFeatures) : [];
+                // Asegurar que siempre tengamos una imagen válida
+                const imageThumbnail = product.imageThumbnail?.trim() || "";
+                const displayImage = imageThumbnail || getDefaultImage(product.name);
+                const textColor = getTextColor(product);
+
                 return (
-                  <Card key={product.id} className="relative overflow-hidden hover:shadow-lg">
-                    {!product.isActive && (
-                      <Badge variant="outline" className="absolute top-4 left-4 bg-gray-100">
-                        Inactivo
-                      </Badge>
-                    )}
-                    {product.imageThumbnail && (
-                      <div className="relative w-full h-48 bg-gray-100">
-                        <img
-                          src={product.imageThumbnail}
-                          alt={product.name}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    )}
-                    <CardContent className="p-4">
-                      <h3 className="text-lg font-bold mb-2">{product.name}</h3>
-                      <p className="text-sm text-gray-600 mb-2 line-clamp-2">
-                        {product.description}
-                      </p>
-                      {product.basePrice && (
-                        <p
-                          className="text-xl font-bold mb-4"
-                          style={{ color: product.primaryColor }}
-                        >
-                          {new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                          }).format(product.basePrice)}
-                        </p>
+                  <div key={product.id} className="relative group">
+                    {/* Tarjeta principal - z-[1] */}
+                    <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-3 border-[3px] border-slate-300 hover:border-amaxoft-blue/80 flex flex-col h-full relative z-[1]">
+                      {/* Badge Inactivo - z-[2] */}
+                      {!product.isActive && (
+                        <div className="absolute top-3 right-3 z-[2]">
+                          <Badge variant="outline" className="bg-gray-100">
+                            Inactivo
+                          </Badge>
+                        </div>
                       )}
-                      <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() =>
-                            (window.location.href = `/dashboard/products/${product.id}`)
-                          }
-                          className="flex-1"
-                        >
-                          <Edit className="w-4 h-4 mr-1" />
-                          Editar
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setDeleteConfirm({ open: true, id: product.id })}
-                          className="text-red-600 hover:text-red-700"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
+
+                      {/* Imagen del producto - Centrada como en landing page */}
+                      <div className="flex justify-center mb-3">
+                        <div className="relative w-40 h-40 rounded-xl overflow-hidden shadow-lg group-hover:scale-105 transition-transform duration-300">
+                          <OptimizedImage
+                            src={displayImage}
+                            alt={product.name}
+                            fill
+                            className="object-cover"
+                            sizes="(max-width: 768px) 160px, 160px"
+                            quality={90}
+                          />
+                        </div>
                       </div>
-                    </CardContent>
-                  </Card>
+
+                      {/* Contenido del producto */}
+                      <div className="text-center flex-1 flex flex-col">
+                        <h3 className={`text-base font-bold mb-1 group-hover:${textColor} transition-colors`}>
+                          {product.name}
+                        </h3>
+                        <p className="text-slate-600 mb-2 leading-relaxed text-xs line-clamp-2">
+                          {product.description}
+                        </p>
+
+                        {/* Precio */}
+                        {product.basePrice && (
+                          <div className="flex items-center justify-center space-x-2 mb-3">
+                            <span className={`text-xl font-bold ${textColor}`}>
+                              ${formatPrice(product.basePrice)}
+                            </span>
+                            <span className="text-slate-600 text-xs">COP/mes</span>
+                          </div>
+                        )}
+
+                        {/* Características principales */}
+                        {features.length > 0 && (
+                          <div className="space-y-1 mb-3">
+                            {features.slice(0, 3).map((feature: string, featureIndex: number) => (
+                              <div
+                                key={featureIndex}
+                                className="flex items-center space-x-2 text-xs text-slate-600"
+                              >
+                                <div
+                                  className={`w-1 h-1 rounded-full ${textColor.includes("amaxoft-blue") ? "bg-amaxoft-blue" : "bg-amaxoft-red"} flex-shrink-0`}
+                                ></div>
+                                <span className="text-left">{feature}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Botones de acción */}
+                        <div className="flex gap-2 mt-auto pt-3">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleEdit(product)}
+                            className="flex-1"
+                          >
+                            <Edit className="w-4 h-4 mr-1" />
+                            Editar
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setDeleteConfirm({ open: true, id: product.id })}
+                            className="text-red-600 hover:text-red-700"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 );
               })}
             </div>
@@ -194,6 +314,15 @@ export default function ProductsManager() {
         </CardContent>
       </Card>
 
+      {/* Modal de Crear/Editar Producto */}
+      <ProductFormModal
+        isOpen={isModalOpen}
+        onClose={handleModalClose}
+        onSave={handleModalSave}
+        product={selectedProduct}
+      />
+
+      {/* Dialog de Confirmación de Eliminación */}
       <AlertDialog
         open={deleteConfirm.open}
         onOpenChange={(open) => setDeleteConfirm({ open, id: null })}

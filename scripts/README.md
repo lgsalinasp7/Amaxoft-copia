@@ -24,6 +24,7 @@ npm install -D sharp
 ### Configuración
 
 El script genera automáticamente:
+
 - **3 tamaños**: Small (384px), Medium (768px), Large (1200px)
 - **2 formatos**: WebP (moderno) + JPG (fallback)
 - **Calidad**: 85% (balance entre tamaño y calidad)
@@ -53,21 +54,13 @@ El script genera automáticamente:
 ### Uso en componentes
 
 ```tsx
-import Image from 'next/image';
+import Image from "next/image";
 
 // Usar WebP optimizado con fallback
 <picture>
-  <source
-    srcSet="/optimized/producto_sm.webp"
-    type="image/webp"
-  />
-  <Image
-    src="/optimized/producto_sm.jpg"
-    alt="Producto"
-    width={384}
-    height={216}
-  />
-</picture>
+  <source srcSet="/optimized/producto_sm.webp" type="image/webp" />
+  <Image src="/optimized/producto_sm.jpg" alt="Producto" width={384} height={216} />
+</picture>;
 ```
 
 ### Archivos generados
@@ -87,6 +80,7 @@ optimized/
 ## 🔍 Verificación
 
 El script incluye validaciones automáticas:
+
 - ✅ Verifica instalación de sharp
 - ✅ Verifica existencia de directorio de entrada
 - ✅ Valida formatos de imagen (JPG, PNG, WebP)
@@ -103,15 +97,18 @@ El script incluye validaciones automáticas:
 ## 🆘 Troubleshooting
 
 ### Error: "sharp no está instalado"
+
 ```bash
 npm install -D sharp
 ```
 
 ### Error: "No existe el directorio"
+
 ```bash
 mkdir public/images
 # Luego coloca tus imágenes allí
 ```
 
 ### Error: "No se encontraron imágenes"
+
 Asegúrate de tener archivos `.jpg`, `.jpeg` o `.png` en `public/images/`

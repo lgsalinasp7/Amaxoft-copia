@@ -504,25 +504,27 @@ export async function POST(request: NextRequest) {
         if (latestQuotation) {
           // Enviar email de bienvenida con cotización (no bloquear registro si falla)
           // Usar cola de emails para procesamiento asíncrono (no bloquea el registro)
-          emailQueue.add("welcome", {
-            user: {
-              id: newUser.id,
-              name: newUser.name || "Usuario",
-              email: newUser.email,
-              customId: newUser.customId,
-            },
-            quotation: latestQuotation,
-          }).catch((error) => {
-            requestLogger.warn(
-              {
-                error: error instanceof Error ? error.message : String(error),
-                userId: newUser.id,
+          emailQueue
+            .add("welcome", {
+              user: {
+                id: newUser.id,
+                name: newUser.name || "Usuario",
                 email: newUser.email,
-                quotationId: latestQuotation.id,
+                customId: newUser.customId,
               },
-              "Error adding welcome email to queue"
-            );
-          });
+              quotation: latestQuotation,
+            })
+            .catch((error) => {
+              requestLogger.warn(
+                {
+                  error: error instanceof Error ? error.message : String(error),
+                  userId: newUser.id,
+                  email: newUser.email,
+                  quotationId: latestQuotation.id,
+                },
+                "Error adding welcome email to queue"
+              );
+            });
           requestLogger.info(
             { userId: newUser.id, quotationId: latestQuotation.id },
             "Welcome email with quotation queued"

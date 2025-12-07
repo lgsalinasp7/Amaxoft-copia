@@ -1,0 +1,554 @@
+# Patrones de Optimización - Guía de Implementación
+
+## 🎯 Objetivo
+
+Este documento establece los patrones de optimización que deben seguirse en todo el proyecto para mantener un rendimiento óptimo y escalable.
+
+---
+
+## 📦 1. SINGLETON DE PRISMA
+
+### ⚠️ REGLA CRÍTICA
+
+**NUNCA crear instancias múltiples de PrismaClient. SIEMPRE usar el singleton centralizado.**
+
+### ✅ Implementación Correcta
+
+```typescript
+// ✅ CORRECTO - Usar singleton
+import { prisma } from "@/lib/prisma";
+
+// En cualquier servicio o API route
+const user = await prisma.user.findUnique({ where: { id } });
+```
+
+### ❌ Implementación Incorrecta
+
+```typescript
+// ❌ INCORRECTO - NO crear nuevas instancias
+import { PrismaClient } from "@prisma/client";
+const prisma = new PrismaClient(); // ❌ PROHIBIDO
+```
+
+### 📋 Checklist
+
+- [ ] Verificar que todos los servicios importen `prisma` desde `@/lib/prisma`
+- [ ] NO crear `new PrismaClient()` en ningún archivo
+- [ ] El singleton debe tener logging condicional según `NODE_ENV`
+- [ ] El singleton debe configurarse con `datasources.db.url` explícitamente
+- [ ] En desarrollo, el singleton se guarda en `globalThis` para evitar múltiples instancias en hot-reload
+
+### ⚠️ Manejo de Conexiones Cerradas
+
+Si ves errores de conexión cerrada (`Error { kind: Closed, cause: None }`):
+
+1. **Verificar DATABASE_URL**: Asegúrate de que la URL de conexión sea válida
+2. **Connection Pooling**: El singleton maneja automáticamente el pooling
+3. **Timeouts**: Si hay muchas queries simultáneas, considerar aumentar el pool size en la URL:
+   ```
+   DATABASE_URL="postgresql://...?connection_limit=10&pool_timeout=20"
+   ```
+4. **Reconexión automática**: Prisma maneja automáticamente las reconexiones
+
+### 🔍 Archivos que deben usar el singleton
+
+- Todos los servicios en `src/services/*`
+- Todos los API routes en `src/app/api/**`
+- Todos los middlewares que usen Prisma
+- Scripts de utilidad que necesiten acceso a BD
+
+---
+
+## 🗄️ 2. OPTIMIZACIÓN DE QUERIES
+
+### 2.1 Evitar Queries N+1
+
+### ⚠️ REGLA
+
+**SIEMPRE usar `select` en lugar de `include` cuando sea posible. Separar funciones de `buildInclude` para reutilización.**
+
+### ✅ Implementación Correcta
+
+```typescript
+// ✅ CORRECTO - Usar select para campos específicos
+private buildQuotationInclude() {
+  return {
+    user: {
+      select: {
+        id: true,
+        name: true,
+        email: true,
+      },
+    },
+    membership: {
+      select: {
+        id: true,
+        name: true,
+        price: true,
+      },
+    },
+  };
+}
+
+// En el método
+const quotations = await prisma.quotation.findMany({
+  where,
+  include: this.buildQuotationInclude(),
+});
+```
+
+### ❌ Implementación Incorrecta
+
+```typescript
+// ❌ INCORRECTO - Traer objetos completos innecesariamente
+const quotations = await prisma.quotation.findMany({
+  include: {
+    user: true, // ❌ Trae todos los campos
+    membership: true, // ❌ Trae todos los campos
+  },
+});
+```
+
+### 2.2 Cursor Pagination
+
+### ⚠️ REGLA
+
+**Para listados grandes, SIEMPRE usar cursor pagination en lugar de OFFSET/LIMIT cuando sea posible.**
+
+### ✅ Implementación Correcta
+
+```typescript
+// ✅ CORRECTO - Cursor pagination
+interface QuotationFilters {
+  cursor?: string;
+  limit?: number;
+  // ... otros filtros
+}
+
+async getQuotations(filters: QuotationFilters) {
+  const { cursor, limit = 10 } = filters;
+  const take = limit + 1; // +1 para saber si hay más
+
+  const quotations = await prisma.quotation.findMany({
+    where,
+    include: this.buildQuotationInclude(),
+    take,
+    ...(cursor && { cursor: { id: cursor }, skip: 1 }),
+    orderBy: { createdAt: "desc" },
+  });
+
+  const hasMore = quotations.length > limit;
+  const items = hasMore ? quotations.slice(0, -1) : quotations;
+  const nextCursor = hasMore ? items[items.length - 1]?.id : null;
+
+  return {
+    quotations: items,
+    cursor: nextCursor,
+    hasMore: !!hasMore,
+  };
+}
+```
+
+### 2.3 Queries Paralelas
+
+### ⚠️ REGLA
+
+**Cuando tengas múltiples queries independientes, SIEMPRE usar `Promise.all()` para ejecutarlas en paralelo.**
+
+### ✅ Implementación Correcta
+
+```typescript
+// ✅ CORRECTO - Queries paralelas
+const [contractPlan, membership] = await Promise.all([
+  contractPlanId
+    ? prisma.contractPlan.findUnique({ where: { id: contractPlanId } })
+    : Promise.resolve(null),
+  membershipId
+    ? prisma.membership.findUnique({ where: { id: membershipId } })
+    : Promise.resolve(null),
+]);
+```
+
+### ❌ Implementación Incorrecta
+
+```typescript
+// ❌ INCORRECTO - Queries secuenciales
+const contractPlan = await prisma.contractPlan.findUnique({ where: { id: contractPlanId } });
+const membership = await prisma.membership.findUnique({ where: { id: membershipId } });
+// Tiempo total: tiempo1 + tiempo2 (más lento)
+```
+
+---
+
+## ⚛️ 3. MEMOIZACIÓN DE COMPONENTES REACT
+
+### 3.1 Cálculos Pesados
+
+### ⚠️ REGLA
+
+**SIEMPRE usar `useMemo` para cálculos pesados que dependen de props o estado.**
+
+### ✅ Implementación Correcta
+
+```typescript
+// ✅ CORRECTO - Memoizar función y resultado
+const calculatePricing = useCallback(() => {
+  // ... lógica compleja de cálculo
+  return { total, subtotal, taxes };
+}, [selectedMembership, selectedContractPlan, selectedProducts, selectedServices]);
+
+const pricing = useMemo(() => calculatePricing(), [calculatePricing]);
+```
+
+### ❌ Implementación Incorrecta
+
+```typescript
+// ❌ INCORRECTO - Cálculo en cada render
+const pricing = calculatePricing(); // ❌ Se ejecuta en CADA render
+```
+
+### 3.2 Componentes Pesados
+
+### ⚠️ REGLA
+
+**SIEMPRE usar `React.memo` para componentes que reciben props y no necesitan re-renderizarse frecuentemente.**
+
+### ✅ Implementación Correcta
+
+```typescript
+// ✅ CORRECTO - Componente memoizado
+const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onClose }) => {
+  // ... componente
+};
+
+export const QuotationTab = memo(QuotationTabComponent, (prevProps, nextProps) => {
+  return prevProps.selectedPlan?.id === nextProps.selectedPlan?.id;
+});
+```
+
+### 3.3 Optimización de useEffect
+
+### ⚠️ REGLA
+
+**SIEMPRE optimizar dependencias de `useEffect` y evitar DOM mutations directas cuando sea posible.**
+
+### ✅ Implementación Correcta
+
+```typescript
+// ✅ CORRECTO - useEffect optimizado
+useEffect(() => {
+  if (!isOpen) return;
+
+  const handleEsc = (e: KeyboardEvent) => {
+    if (e.key === "Escape") onClose();
+  };
+
+  document.addEventListener("keydown", handleEsc);
+  document.body.style.overflow = "hidden";
+
+  return () => {
+    document.removeEventListener("keydown", handleEsc);
+    document.body.style.overflow = "unset";
+  };
+}, [isOpen, onClose]); // Solo dependencias necesarias
+```
+
+---
+
+## 💾 4. OPTIMIZACIÓN DE ESTADO (ZUSTAND)
+
+### 4.1 Cache de Cálculos
+
+### ⚠️ REGLA
+
+**SIEMPRE cachear cálculos costosos en stores de Zustand con invalidación automática.**
+
+### ✅ Implementación Correcta
+
+```typescript
+interface Store {
+  cachedPricing: QuotationPricing | null;
+  pricingCacheKey: string | null;
+
+  getPricing: () => {
+    const { cachedPricing, pricingCacheKey, ...deps } = get();
+    
+    // Generar clave de cache
+    const cacheKey = JSON.stringify({
+      membershipId: deps.selectedMembership?.id,
+      // ... otras dependencias
+    });
+
+    // Retornar cache si existe
+    if (cachedPricing && pricingCacheKey === cacheKey) {
+      return cachedPricing;
+    }
+
+    // Calcular nuevo valor
+    const pricing = calculatePricing(deps);
+    
+    // Guardar en cache
+    set({ cachedPricing: pricing, pricingCacheKey: cacheKey });
+    return pricing;
+  };
+
+  // Invalidar cache cuando cambien dependencias
+  setSelectedMembership: (membership) => {
+    set({
+      selectedMembership: membership,
+      cachedPricing: null,
+      pricingCacheKey: null,
+    });
+  };
+}
+```
+
+### 4.2 Debounce para Operaciones Costosas
+
+### ⚠️ REGLA
+
+**SIEMPRE usar debounce para operaciones que escriben a LocalStorage o hacen llamadas API frecuentes.**
+
+### ✅ Implementación Correcta
+
+```typescript
+// ✅ CORRECTO - Debounce de LocalStorage
+debouncedSaveCurrentMembershipData: (() => {
+  let timeoutId: NodeJS.Timeout | null = null;
+  return () => {
+    if (timeoutId) clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => {
+      get().saveCurrentMembershipData();
+      timeoutId = null;
+    }, 500); // 500ms debounce
+  };
+})(),
+```
+
+---
+
+## 🔄 5. BACKGROUND JOBS
+
+### ⚠️ REGLA
+
+**SIEMPRE usar colas de background jobs para operaciones pesadas que no bloqueen la respuesta del usuario (emails, generación de PDFs, etc.).**
+
+### ✅ Implementación Correcta
+
+```typescript
+// ✅ CORRECTO - Usar cola de emails
+import { emailQueue } from "@/lib/email-queue";
+
+// En lugar de llamada directa
+await emailQueue.add("welcome", {
+  user: newUser,
+  quotation: latestQuotation,
+});
+```
+
+### ❌ Implementación Incorrecta
+
+```typescript
+// ❌ INCORRECTO - Bloquear respuesta con operación pesada
+await EmailService.sendWelcomeWithQuotation(user, quotation); // ❌ Bloquea el thread
+```
+
+### 📋 Checklist
+
+- [ ] Operaciones de email → Usar `emailQueue`
+- [ ] Generación de PDFs → Considerar cola de background
+- [ ] Procesamiento de imágenes → Usar cola o worker threads
+- [ ] Cualquier operación > 500ms → Evaluar mover a background job
+
+---
+
+## 📦 6. CODE SPLITTING
+
+### ⚠️ REGLA
+
+**SIEMPRE usar `dynamic()` de Next.js para componentes pesados que no se cargan inmediatamente (modales, componentes bajo demanda).**
+
+### ✅ Implementación Correcta
+
+```typescript
+// ✅ CORRECTO - Code splitting con dynamic
+import dynamic from "next/dynamic";
+
+const QuotationDetailModal = dynamic(
+  () => import("./QuotationDetailModal"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex items-center justify-center p-8">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      </div>
+    ),
+  }
+);
+```
+
+### 📋 Checklist
+
+- [ ] Modales grandes → Usar `dynamic()` con `ssr: false`
+- [ ] Componentes de dashboard pesados → Considerar code splitting
+- [ ] Librerías grandes (charts, editors) → Cargar bajo demanda
+- [ ] Siempre incluir `loading` state para mejor UX
+
+---
+
+## 🗄️ 7. ÍNDICES DE BASE DE DATOS
+
+### ⚠️ REGLA
+
+**SIEMPRE agregar índices compuestos para queries comunes que filtran por múltiples campos.**
+
+### ✅ Implementación Correcta
+
+```prisma
+// ✅ CORRECTO - Índices compuestos
+model Quotation {
+  // ... campos
+
+  @@index([membershipId, status]) // Para queries que filtran por ambos
+  @@index([clientEmail, createdAt]) // Para búsquedas por email con ordenamiento
+  @@index([status, createdAt]) // Para listados filtrados por estado
+}
+```
+
+### 📋 Checklist
+
+- [ ] Identificar queries que filtran por 2+ campos → Agregar índice compuesto
+- [ ] Queries con `ORDER BY` → Considerar índice que incluya campo de ordenamiento
+- [ ] Queries frecuentes en rutas críticas → Priorizar índices para estas
+- [ ] Ejecutar migración después de agregar índices
+
+---
+
+## ⚙️ 8. CONFIGURACIÓN DE NEXT.JS
+
+### ⚠️ REGLA
+
+**NUNCA ignorar errores de TypeScript o ESLint en producción. SIEMPRE corregir los errores reales.**
+
+### ✅ Configuración Correcta
+
+```javascript
+// ✅ CORRECTO - Validaciones habilitadas
+const nextConfig = {
+  typescript: {
+    ignoreBuildErrors: false, // ✅ Habilitado
+  },
+  eslint: {
+    ignoreDuringBuilds: false, // ✅ Habilitado
+  },
+  compress: true, // ✅ Compresión habilitada
+  experimental: {
+    optimizeCss: true, // ✅ Optimización de CSS
+    optimizePackageImports: [
+      "lucide-react",
+      "@radix-ui/react-dialog",
+      // ... otras librerías grandes
+    ],
+  },
+};
+```
+
+### ❌ Configuración Incorrecta
+
+```javascript
+// ❌ INCORRECTO - Ignorar errores
+typescript: {
+  ignoreBuildErrors: true, // ❌ PROHIBIDO
+},
+eslint: {
+  ignoreDuringBuilds: true, // ❌ PROHIBIDO
+},
+```
+
+---
+
+## 📊 9. MÉTRICAS Y MONITOREO
+
+### ⚠️ REGLA
+
+**SIEMPRE medir el impacto de optimizaciones y mantener métricas de rendimiento.**
+
+### 📋 Métricas Esperadas
+
+| Operación | Tiempo Objetivo | Cómo Medir |
+|-----------|----------------|------------|
+| Carga de cotizaciones | < 2s | Lighthouse, React DevTools |
+| Cálculo de precios (render) | < 10ms | React DevTools Profiler |
+| Creación de cotización | < 1.5s | Network tab, API timing |
+| Guardado LocalStorage | 0ms (debounced) | Performance API |
+| Envío de email | < 50ms (async) | Logs de cola |
+
+### 🔍 Herramientas Recomendadas
+
+- **React DevTools Profiler**: Identificar re-renders innecesarios
+- **Lighthouse CI**: Medir rendimiento automáticamente
+- **Prisma Studio**: Analizar queries lentas
+- **Next.js Analytics**: Monitoreo en producción
+
+---
+
+## ✅ CHECKLIST DE IMPLEMENTACIÓN
+
+Antes de agregar nueva funcionalidad, verificar:
+
+### Base de Datos
+- [ ] ¿Usa el singleton de Prisma?
+- [ ] ¿Las queries están optimizadas (select vs include)?
+- [ ] ¿Hay queries N+1 que deban optimizarse?
+- [ ] ¿Se necesitan índices compuestos para nuevas queries?
+
+### Componentes React
+- [ ] ¿Los cálculos pesados están memoizados con `useMemo`?
+- [ ] ¿Los componentes pesados están memoizados con `React.memo`?
+- [ ] ¿Los `useEffect` tienen dependencias optimizadas?
+- [ ] ¿Los componentes grandes usan code splitting?
+
+### Estado y Store
+- [ ] ¿Los cálculos costosos están cacheados?
+- [ ] ¿Las operaciones de LocalStorage usan debounce?
+- [ ] ¿El cache se invalida correctamente?
+
+### Operaciones Pesadas
+- [ ] ¿Las operaciones > 500ms usan background jobs?
+- [ ] ¿Los emails se envían de forma asíncrona?
+- [ ] ¿Los PDFs se generan en background?
+
+### Configuración
+- [ ] ¿Next.js tiene optimizaciones habilitadas?
+- [ ] ¿No se ignoran errores de TypeScript/ESLint?
+- [ ] ¿Las imágenes están optimizadas?
+
+---
+
+## 🚨 ERRORES COMUNES A EVITAR
+
+1. ❌ **Crear múltiples instancias de PrismaClient**
+2. ❌ **Usar `include` completo en lugar de `select` específico**
+3. ❌ **Ejecutar queries secuenciales cuando podrían ser paralelas**
+4. ❌ **Cálculos pesados sin memoización**
+5. ❌ **Componentes sin memo cuando reciben props estables**
+6. ❌ **Escribir a LocalStorage en cada cambio sin debounce**
+7. ❌ **Bloquear respuestas con operaciones pesadas**
+8. ❌ **Ignorar errores de build en lugar de corregirlos**
+9. ❌ **Falta de índices compuestos para queries comunes**
+10. ❌ **Cargar componentes pesados de forma síncrona**
+
+---
+
+## 📚 Referencias
+
+- [Prisma Best Practices](https://www.prisma.io/docs/guides/performance-and-optimization)
+- [React Performance Optimization](https://react.dev/learn/render-and-commit)
+- [Next.js Optimization](https://nextjs.org/docs/app/building-your-application/optimizing)
+- [Zustand Best Practices](https://github.com/pmndrs/zustand#best-practices)
+
+---
+
+**Última actualización**: Después de implementación completa de optimizaciones (2024)
+**Mantenedor**: Equipo de desarrollo
+**Revisión**: Cada vez que se agregue nueva funcionalidad crítica
