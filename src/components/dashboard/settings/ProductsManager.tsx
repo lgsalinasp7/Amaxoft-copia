@@ -112,45 +112,57 @@ export default function ProductsManager() {
     handleModalClose();
   };
 
-  const filteredProducts = products.filter((product) =>
-    product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    product.sku.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredProducts = products.filter(
+    (product) =>
+      product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      product.sku.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   // Función para obtener imagen por defecto basada en nombres reales de productos
   const getDefaultImage = (productName: string) => {
     const nameLower = productName.toLowerCase();
-    
+
     // Gestión Empresarial ADM
-    if (nameLower.includes("gestión empresarial adm") || nameLower.includes("gestion empresarial adm")) {
+    if (
+      nameLower.includes("gestión empresarial adm") ||
+      nameLower.includes("gestion empresarial adm")
+    ) {
       return "/optimized/adminProduct_md.webp";
     }
-    
+
     // Amaxoft Contable Web
     if (nameLower.includes("amaxoft contable") || nameLower.includes("contable web")) {
       return "/optimized/contproduct_md.webp";
     }
-    
+
     // POS Almacén-Tiendas
-    if (nameLower.includes("pos almacén") || nameLower.includes("pos almacen") || nameLower.includes("almacén-tiendas")) {
+    if (
+      nameLower.includes("pos almacén") ||
+      nameLower.includes("pos almacen") ||
+      nameLower.includes("almacén-tiendas")
+    ) {
       return "/optimized/almacenProduct_md.webp";
     }
-    
+
     // POS Bar-Restaurante
-    if (nameLower.includes("pos bar") || nameLower.includes("bar-restaurante") || nameLower.includes("restaurante")) {
+    if (
+      nameLower.includes("pos bar") ||
+      nameLower.includes("bar-restaurante") ||
+      nameLower.includes("restaurante")
+    ) {
       return "/optimized/restProduct_md.webp";
     }
-    
+
     // POS Comandero
     if (nameLower.includes("comandero")) {
       return "/optimized/ComanderoProduct_md.webp";
     }
-    
+
     // POS Hostal-Hotel
     if (nameLower.includes("hostal") || nameLower.includes("hotel")) {
       return "/optimized/hostalProduct_md.webp";
     }
-    
+
     // Por defecto
     return "/optimized/adminProduct_md.webp";
   };
@@ -178,10 +190,7 @@ export default function ProductsManager() {
           <h1 className="text-3xl font-bold text-gray-900">Gestión de Productos</h1>
           <p className="text-gray-600 mt-1">Administra el catálogo de productos</p>
         </div>
-        <Button
-          onClick={handleCreate}
-          className="bg-gradient-to-r from-[#166099] to-[#3698d0]"
-        >
+        <Button onClick={handleCreate} className="bg-gradient-to-r from-[#166099] to-[#3698d0]">
           <Plus className="w-4 h-4 mr-2" />
           Nuevo Producto
         </Button>
@@ -250,7 +259,9 @@ export default function ProductsManager() {
 
                       {/* Contenido del producto */}
                       <div className="text-center flex-1 flex flex-col">
-                        <h3 className={`text-base font-bold mb-1 group-hover:${textColor} transition-colors`}>
+                        <h3
+                          className={`text-base font-bold mb-1 group-hover:${textColor} transition-colors`}
+                        >
                           {product.name}
                         </h3>
                         <p className="text-slate-600 mb-2 leading-relaxed text-xs line-clamp-2">

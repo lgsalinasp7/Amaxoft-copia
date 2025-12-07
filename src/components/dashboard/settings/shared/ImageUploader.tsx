@@ -60,7 +60,7 @@ export function ImageUploader({
         {label}
         {required && <span className="text-red-500 ml-1">*</span>}
       </Label>
-      
+
       {/* Vista previa de imagen */}
       {value && (
         <div className="relative">
@@ -76,12 +76,7 @@ export function ImageUploader({
             />
           </div>
           <div className="flex gap-2 mt-2">
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              onClick={handleRemove}
-            >
+            <Button type="button" variant="destructive" size="sm" onClick={handleRemove}>
               <X className="w-4 h-4 mr-2" />
               Eliminar imagen
             </Button>
@@ -154,7 +149,11 @@ export function ImageUploader({
                   className="hidden"
                   id={`image-upload-${label}`}
                 />
-                <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => fileInputRef.current?.click()}
+                >
                   Seleccionar archivo
                 </Button>
               </div>

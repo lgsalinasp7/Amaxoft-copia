@@ -152,7 +152,11 @@ export function generateQuotationPDF(quotation: QuotationPdfData): void {
   };
 
   // Helper para agregar fila destacada
-  const addHighlightedRow = (concept: string, value: string | number, bgColor: number[] = [240, 240, 240]) => {
+  const addHighlightedRow = (
+    concept: string,
+    value: string | number,
+    bgColor: number[] = [240, 240, 240]
+  ) => {
     doc.setFillColor(bgColor[0], bgColor[1], bgColor[2]);
     doc.rect(20, yPosition - 5, pageWidth - 40, 10, "F");
     doc.setTextColor(60, 60, 60);
@@ -229,9 +233,7 @@ export function generateQuotationPDF(quotation: QuotationPdfData): void {
 
   // 5. Total Membresía, Productos y Servicios
   const totalMembershipProductsServices =
-    quotation.membershipPrice +
-    quotation.productsSubtotal +
-    (quotation.servicesSubtotal || 0);
+    quotation.membershipPrice + quotation.productsSubtotal + (quotation.servicesSubtotal || 0);
   if (totalMembershipProductsServices > 0) {
     doc.setFillColor(230, 240, 255);
     doc.rect(20, yPosition - 5, pageWidth - 40, 10, "F");
@@ -244,8 +246,10 @@ export function generateQuotationPDF(quotation: QuotationPdfData): void {
   }
 
   // 6. Descuentos aplicados
-  if ((quotation.membershipDiscount && quotation.membershipDiscount > 0) ||
-      (quotation.contractDiscount && quotation.contractDiscount > 0)) {
+  if (
+    (quotation.membershipDiscount && quotation.membershipDiscount > 0) ||
+    (quotation.contractDiscount && quotation.contractDiscount > 0)
+  ) {
     if (quotation.membershipDiscount && quotation.membershipDiscount > 0) {
       doc.setTextColor(34, 139, 34);
       addTableRow(
@@ -279,13 +283,13 @@ export function generateQuotationPDF(quotation: QuotationPdfData): void {
     quotation.subtotalBeforeTax !== undefined
       ? quotation.subtotalBeforeTax
       : totalMembershipProductsServices - quotation.totalDiscount;
-  
+
   // Verificar si necesitamos una nueva página
   if (yPosition > doc.internal.pageSize.getHeight() - 50) {
     doc.addPage();
     yPosition = 20;
   }
-  
+
   doc.setFillColor(230, 240, 255);
   doc.rect(20, yPosition - 5, pageWidth - 40, 10, "F");
   doc.setTextColor(60, 60, 60);
@@ -301,13 +305,13 @@ export function generateQuotationPDF(quotation: QuotationPdfData): void {
 
   // 8. IVA 19%
   const iva = quotation.iva !== undefined ? quotation.iva : subtotalBeforeTax * 0.19;
-  
+
   // Verificar si necesitamos una nueva página
   if (yPosition > doc.internal.pageSize.getHeight() - 50) {
     doc.addPage();
     yPosition = 20;
   }
-  
+
   addTableRow("IVA 19%", iva);
 
   // Línea separadora antes del total

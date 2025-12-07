@@ -75,7 +75,14 @@ export default function ServicesManager() {
             allServices.push({
               ...item,
               categoryId: cat.id,
-              category: { id: cat.id, name: cat.name, description: cat.description, image: cat.image, color: cat.color, icon: cat.icon },
+              category: {
+                id: cat.id,
+                name: cat.name,
+                description: cat.description,
+                image: cat.image,
+                color: cat.color,
+                icon: cat.icon,
+              },
             });
           });
         });
@@ -160,10 +167,7 @@ export default function ServicesManager() {
           <h1 className="text-3xl font-bold text-gray-900">Gestión de Servicios</h1>
           <p className="text-gray-600 mt-1">Administra los servicios disponibles por categoría</p>
         </div>
-        <Button
-          onClick={handleCreate}
-          className="bg-gradient-to-r from-[#166099] to-[#3698d0]"
-        >
+        <Button onClick={handleCreate} className="bg-gradient-to-r from-[#166099] to-[#3698d0]">
           <Plus className="w-4 h-4 mr-2" />
           Nuevo Servicio
         </Button>
@@ -195,7 +199,7 @@ export default function ServicesManager() {
                   (s) => s.categoryId === category.id
                 );
                 if (categoryServices.length === 0 && searchTerm) return null;
-                
+
                 const displayImage = category.image || getFallbackImage(category.name);
                 const categoryColor = category.color || "#166099";
 

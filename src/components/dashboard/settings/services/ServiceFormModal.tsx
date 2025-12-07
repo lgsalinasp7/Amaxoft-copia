@@ -50,12 +50,7 @@ interface ServiceFormModalProps {
   service?: Service | null;
 }
 
-export function ServiceFormModal({
-  isOpen,
-  onClose,
-  onSave,
-  service,
-}: ServiceFormModalProps) {
+export function ServiceFormModal({ isOpen, onClose, onSave, service }: ServiceFormModalProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [categories, setCategories] = useState<ServiceCategory[]>([]);
   const [isLoadingCategories, setIsLoadingCategories] = useState(true);
@@ -323,7 +318,9 @@ export function ServiceFormModal({
             <TabsContent value="preview" className="space-y-4">
               <FormSection title="Vista Previa">
                 <div className="bg-white rounded-2xl shadow-lg border-[3px] border-slate-300 p-6">
-                  <h3 className="text-lg font-bold mb-2">{formData.name || "Nombre del servicio"}</h3>
+                  <h3 className="text-lg font-bold mb-2">
+                    {formData.name || "Nombre del servicio"}
+                  </h3>
                   {formData.description && (
                     <p className="text-sm text-gray-600 mb-4">{formData.description}</p>
                   )}
@@ -334,7 +331,8 @@ export function ServiceFormModal({
                   )}
                   {formData.categoryId && (
                     <p className="text-xs text-gray-500">
-                      Categoría: {categories.find((c) => c.id === formData.categoryId)?.name || "N/A"}
+                      Categoría:{" "}
+                      {categories.find((c) => c.id === formData.categoryId)?.name || "N/A"}
                     </p>
                   )}
                 </div>
@@ -369,4 +367,3 @@ export function ServiceFormModal({
     </Dialog>
   );
 }
-

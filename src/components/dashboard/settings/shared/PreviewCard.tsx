@@ -82,7 +82,10 @@ export function PreviewCard({ type, data }: PreviewCardProps) {
     const textColor = getTextColor();
 
     return (
-      <Card className="relative overflow-visible border-[3px] pt-[75px] sm:pt-[90px] md:pt-[100px]" style={{ borderColor: color }}>
+      <Card
+        className="relative overflow-visible border-[3px] pt-[75px] sm:pt-[90px] md:pt-[100px]"
+        style={{ borderColor: color }}
+      >
         {popular && (
           <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 z-[5]">
             <span className="bg-amaxoft-red text-white px-4 py-1.5 rounded-full text-xs font-semibold shadow-lg">
@@ -158,7 +161,9 @@ export function PreviewCard({ type, data }: PreviewCardProps) {
 
           {/* Precio */}
           <div className="text-center mb-3 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
-            <span className={`text-xl sm:text-2xl font-bold ${textColor} break-words`}>{displayPrice}</span>
+            <span className={`text-xl sm:text-2xl font-bold ${textColor} break-words`}>
+              {displayPrice}
+            </span>
             {period && <span className="text-slate-600 text-xs sm:text-sm">{period}</span>}
           </div>
 
@@ -203,44 +208,55 @@ export function PreviewCard({ type, data }: PreviewCardProps) {
     // Función para obtener imagen por defecto basada en nombres reales de productos
     const getDefaultImage = (productName: string) => {
       const nameLower = productName.toLowerCase();
-      
+
       // Gestión Empresarial ADM
-      if (nameLower.includes("gestión empresarial adm") || nameLower.includes("gestion empresarial adm")) {
+      if (
+        nameLower.includes("gestión empresarial adm") ||
+        nameLower.includes("gestion empresarial adm")
+      ) {
         return "/optimized/adminProduct_md.webp";
       }
-      
+
       // Amaxoft Contable Web
       if (nameLower.includes("amaxoft contable") || nameLower.includes("contable web")) {
         return "/optimized/contproduct_md.webp";
       }
-      
+
       // POS Almacén-Tiendas
-      if (nameLower.includes("pos almacén") || nameLower.includes("pos almacen") || nameLower.includes("almacén-tiendas")) {
+      if (
+        nameLower.includes("pos almacén") ||
+        nameLower.includes("pos almacen") ||
+        nameLower.includes("almacén-tiendas")
+      ) {
         return "/optimized/almacenProduct_md.webp";
       }
-      
+
       // POS Bar-Restaurante
-      if (nameLower.includes("pos bar") || nameLower.includes("bar-restaurante") || nameLower.includes("restaurante")) {
+      if (
+        nameLower.includes("pos bar") ||
+        nameLower.includes("bar-restaurante") ||
+        nameLower.includes("restaurante")
+      ) {
         return "/optimized/restProduct_md.webp";
       }
-      
+
       // POS Comandero
       if (nameLower.includes("comandero")) {
         return "/optimized/ComanderoProduct_md.webp";
       }
-      
+
       // POS Hostal-Hotel
       if (nameLower.includes("hostal") || nameLower.includes("hotel")) {
         return "/optimized/hostalProduct_md.webp";
       }
-      
+
       // Por defecto
       return "/optimized/adminProduct_md.webp";
     };
 
     const textColor = getTextColor();
     // Asegurar que siempre tengamos una imagen válida (no cadena vacía)
-    const displayImage = (image && image.trim() !== "") ? image : getDefaultImage(displayName);
+    const displayImage = image && image.trim() !== "" ? image : getDefaultImage(displayName);
 
     return (
       <Card className="relative overflow-hidden rounded-2xl bg-white p-3 shadow-lg border-[3px] border-slate-300 hover:border-amaxoft-blue/80 transition-all duration-300 h-full flex flex-col">
@@ -295,8 +311,8 @@ export function PreviewCard({ type, data }: PreviewCardProps) {
   }
 
   if (type === "advertisement") {
-    const displayImage = (image && image.trim() !== "") ? image : "/optimized/publicidad1_md.jpg";
-    
+    const displayImage = image && image.trim() !== "" ? image : "/optimized/publicidad1_md.jpg";
+
     return (
       <Card className="relative overflow-hidden min-h-[400px] rounded-2xl">
         <div className="absolute inset-0 z-0">
@@ -338,9 +354,7 @@ export function PreviewCard({ type, data }: PreviewCardProps) {
       <Card className="relative overflow-hidden rounded-2xl bg-white p-6 shadow-lg border-[3px] border-slate-300">
         <CardContent className="p-0">
           <h3 className="text-lg font-bold mb-2">{displayName}</h3>
-          {description && (
-            <p className="text-sm text-gray-600 mb-4 line-clamp-2">{description}</p>
-          )}
+          {description && <p className="text-sm text-gray-600 mb-4 line-clamp-2">{description}</p>}
           {price && (
             <p className="text-xl font-bold text-[#166099] mb-4">
               {new Intl.NumberFormat("es-CO", {

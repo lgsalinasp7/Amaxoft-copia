@@ -64,12 +64,7 @@ interface ProductFormModalProps {
   product?: Product | null;
 }
 
-export function ProductFormModal({
-  isOpen,
-  onClose,
-  onSave,
-  product,
-}: ProductFormModalProps) {
+export function ProductFormModal({ isOpen, onClose, onSave, product }: ProductFormModalProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoadingCategories, setIsLoadingCategories] = useState(true);
@@ -396,9 +391,7 @@ export function ProductFormModal({
                     }
                     placeholder="from-blue-500/20 to-blue-700/10"
                   />
-                  <p className="text-xs text-gray-500">
-                    Ejemplo: from-blue-500/20 to-blue-700/10
-                  </p>
+                  <p className="text-xs text-gray-500">Ejemplo: from-blue-500/20 to-blue-700/10</p>
                 </div>
                 <ImageUploader
                   label="Imagen de la Tarjeta"
@@ -428,9 +421,7 @@ export function ProductFormModal({
                   <Label>Descripción Extendida</Label>
                   <Textarea
                     value={formData.modalDescription}
-                    onChange={(e) =>
-                      setFormData({ ...formData, modalDescription: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, modalDescription: e.target.value })}
                     placeholder="Descripción detallada del producto..."
                     rows={4}
                   />
@@ -509,4 +500,3 @@ export function ProductFormModal({
     </Dialog>
   );
 }
-

@@ -64,15 +64,15 @@ export default function AdvertisementsManager() {
           let featuresArray: string[] = [];
           if (Array.isArray(ad.features)) {
             featuresArray = ad.features;
-          } else if (typeof ad.features === 'string') {
+          } else if (typeof ad.features === "string") {
             try {
               featuresArray = JSON.parse(ad.features);
             } catch (e) {
-              console.warn('Error parsing features:', e);
+              console.warn("Error parsing features:", e);
               featuresArray = [];
             }
           }
-          
+
           return {
             id: ad.id,
             title: ad.title,
@@ -134,9 +134,8 @@ export default function AdvertisementsManager() {
 
   // Ordenar por displayOrder y luego filtrar
   const sortedAds = [...advertisements].sort((a, b) => a.displayOrder - b.displayOrder);
-  const filteredAds = sortedAds.filter((ad) =>
-    (ad.title?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-     searchTerm === "")
+  const filteredAds = sortedAds.filter(
+    (ad) => ad.title?.toLowerCase().includes(searchTerm.toLowerCase()) || searchTerm === ""
   );
 
   return (
@@ -148,10 +147,7 @@ export default function AdvertisementsManager() {
             Administra las publicidades del hero de la landing page
           </p>
         </div>
-        <Button
-          onClick={handleCreate}
-          className="bg-gradient-to-r from-[#166099] to-[#3698d0]"
-        >
+        <Button onClick={handleCreate} className="bg-gradient-to-r from-[#166099] to-[#3698d0]">
           <Plus className="w-4 h-4 mr-2" />
           Nueva Publicidad
         </Button>
@@ -185,9 +181,8 @@ export default function AdvertisementsManager() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
               {filteredAds.map((ad) => {
-                const displayImage = (ad.image && ad.image.trim() !== "") 
-                  ? ad.image 
-                  : "/optimized/publicidad1_md.jpg";
+                const displayImage =
+                  ad.image && ad.image.trim() !== "" ? ad.image : "/optimized/publicidad1_md.jpg";
 
                 return (
                   <div key={ad.id} className="relative group">

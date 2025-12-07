@@ -171,7 +171,8 @@ export function AdvertisementFormModal({
                   required
                 />
                 <p className="text-xs text-gray-500">
-                  Menor número = aparece primero en el hero. Las imágenes se ordenan de menor a mayor.
+                  Menor número = aparece primero en el hero. Las imágenes se ordenan de menor a
+                  mayor.
                 </p>
               </div>
 
@@ -241,4 +242,3 @@ export function AdvertisementFormModal({
     </Dialog>
   );
 }
-
