@@ -21,6 +21,8 @@ interface PreviewCardProps {
     bgGradient?: string;
     popular?: boolean;
     discount?: number;
+    displayOrder?: number;
+    isActive?: boolean;
   };
 }
 
@@ -312,39 +314,40 @@ export function PreviewCard({ type, data }: PreviewCardProps) {
 
   if (type === "advertisement") {
     const displayImage = image && image.trim() !== "" ? image : "/optimized/publicidad1_md.jpg";
+    const displayOrder = (data as any).displayOrder || 0;
+    const isActive = (data as any).isActive !== undefined ? (data as any).isActive : true;
 
     return (
-      <Card className="relative overflow-hidden min-h-[400px] rounded-2xl">
-        <div className="absolute inset-0 z-0">
+      <Card className="relative overflow-hidden rounded-xl border-2 border-gray-200 bg-gray-100">
+        <div className="relative w-full h-64">
           <OptimizedImage
             src={displayImage}
-            alt={displayName}
+            alt={displayName || `Publicidad orden ${displayOrder}`}
             fill
             className="object-cover"
-            sizes="100vw"
+            sizes="(max-width: 768px) 100vw, 50vw"
             quality={90}
           />
-          <div
-            className="absolute inset-0 z-10"
-            style={{
-              background: `linear-gradient(135deg, ${color}80 0%, ${color}40 100%)`,
-            }}
-          />
-        </div>
-        <CardContent className="relative z-20 p-8 text-white min-h-[400px] flex flex-col justify-center">
-          <h2 className="text-3xl font-bold mb-4">{displayName}</h2>
-          {description && <p className="text-lg mb-6 opacity-90">{description}</p>}
-          {features.length > 0 && (
-            <div className="grid grid-cols-2 gap-3">
-              {features.map((feature, index) => (
-                <div key={index} className="flex items-center gap-2">
-                  <CheckCircle className="w-5 h-5" />
-                  <span>{feature}</span>
-                </div>
-              ))}
+          {/* Badge de Orden */}
+          <div className="absolute top-3 left-3 z-20">
+            <Badge className="bg-gradient-to-r from-[#166099] to-[#3698d0] text-white font-bold">
+              Orden: {displayOrder}
+            </Badge>
+          </div>
+          {/* Badge Inactivo */}
+          {!isActive && (
+            <div className="absolute top-3 right-3 z-20">
+              <Badge variant="outline" className="bg-gray-100">
+                Inactiva
+              </Badge>
             </div>
           )}
-        </CardContent>
+        </div>
+        {displayName && (
+          <CardContent className="p-4 bg-white">
+            <h3 className="text-sm font-semibold text-gray-900">{displayName}</h3>
+          </CardContent>
+        )}
       </Card>
     );
   }

@@ -16,7 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { FormSection } from "../shared/FormSection";
 import { ImageUploader } from "../shared/ImageUploader";
-import OptimizedImage from "@/components/ui/OptimizedImage";
+import { PreviewCard } from "../shared/PreviewCard";
 
 interface Advertisement {
   id: string;
@@ -190,28 +190,15 @@ export function AdvertisementFormModal({
           {/* Vista Previa Simple */}
           {formData.image && (
             <FormSection title="Vista Previa">
-              <div className="relative w-full h-64 rounded-lg overflow-hidden border-2 border-gray-200 bg-gray-100">
-                <OptimizedImage
-                  src={formData.image}
-                  alt={formData.title || `Publicidad orden ${formData.displayOrder}`}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  quality={90}
-                />
-                <div className="absolute top-3 left-3">
-                  <Badge className="bg-gradient-to-r from-[#166099] to-[#3698d0] text-white font-bold">
-                    Orden: {formData.displayOrder}
-                  </Badge>
-                </div>
-                {!formData.isActive && (
-                  <div className="absolute top-3 right-3">
-                    <Badge variant="outline" className="bg-gray-100">
-                      Inactiva
-                    </Badge>
-                  </div>
-                )}
-              </div>
+              <PreviewCard
+                type="advertisement"
+                data={{
+                  title: formData.title || `Publicidad ${formData.displayOrder}`,
+                  image: formData.image,
+                  displayOrder: formData.displayOrder,
+                  isActive: formData.isActive,
+                }}
+              />
             </FormSection>
           )}
 
