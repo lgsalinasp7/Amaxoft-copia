@@ -11,7 +11,7 @@ import {
   Briefcase,
   FileText,
   FolderOpen,
-  MessageSquare,
+  Image as ImageIcon,
   Settings,
   ChevronDown,
   Menu,
@@ -47,44 +47,50 @@ const sidebarItems: SidebarItem[] = [
     name: "Membresías",
     href: "/dashboard/memberships",
     icon: Users,
-    roles: ["USST", "USPR", "USPL", "ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+    roles: ["USST", "USPR", "USPL"], // Solo clientes
   },
   {
     name: "Cotizaciones",
     href: "/dashboard/quotations",
     icon: FileText,
-    roles: ["USST", "USPR", "USPL", "ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+    roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"], // Solo administradores y CEOs
   },
   {
     name: "Pagos",
     href: "/dashboard/payments",
     icon: CreditCard,
-    roles: ["USST", "USPR", "USPL", "ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+    roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"], // Solo administradores y CEOs
   },
   {
     name: "Proyectos",
     href: "/dashboard/projects",
     icon: FolderOpen,
-    roles: ["USST", "USPR", "USPL", "ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+    roles: ["USST", "USPR", "USPL", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"], // Clientes y administradores/CEOs
   },
   {
     name: "Productos",
     href: "/dashboard/products",
     icon: Package,
-    roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+    roles: ["USST", "USPR", "USPL"], // Solo clientes
   },
   {
     name: "Clientes",
     href: "/dashboard/clients",
     icon: Users,
-    roles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+    roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"], // Solo administradores y CEOs
   },
   {
     name: "Configuración",
     href: "/dashboard/settings",
     icon: Settings,
-    roles: ["USST", "USPR", "USPL", "ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+    roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"], // Solo administradores y CEOs
     subItems: [
+      {
+        name: "Publicidades",
+        href: "/dashboard/settings/advertisements",
+        icon: ImageIcon,
+        roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+      },
       {
         name: "Membresías",
         href: "/dashboard/settings/memberships",
@@ -101,12 +107,6 @@ const sidebarItems: SidebarItem[] = [
         name: "Servicios",
         href: "/dashboard/settings/services",
         icon: Briefcase,
-        roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
-      },
-      {
-        name: "Publicidades",
-        href: "/dashboard/settings/advertisements",
-        icon: MessageSquare,
         roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
       },
     ],
@@ -350,12 +350,15 @@ export default function DashboardSidebar({
                               `}
                             >
                               <div
+                                className="flex-shrink-0 flex items-center justify-center"
                                 style={{
                                   width: "clamp(0.75rem, 1vw, 0.875rem)",
                                   height: "clamp(0.75rem, 1vw, 0.875rem)",
+                                  minWidth: "0.75rem",
+                                  minHeight: "0.75rem",
                                 }}
                               >
-                                <SubIcon className="w-full h-full" />
+                                <SubIcon className="w-full h-full flex-shrink-0 block" />
                               </div>
                               <span>{subItem.name}</span>
                             </button>
