@@ -35,57 +35,57 @@ export const TabsNavigation: React.FC<TabsNavigationProps> = ({
               selectedPlan ? "md:grid-cols-5" : "md:grid-cols-2"
             } bg-slate-100 gap-2 md:gap-0`}
           >
-          {selectedPlan && (
+            {selectedPlan && (
+              <TabTriggerWithTooltip
+                tab="membership"
+                selectedPlan={selectedPlan}
+                canAccess={canAccessTab("membership")}
+                isCompleted={isTabCompleted("membership")}
+                tooltip={getTabTooltip("membership")}
+                stepNumber="1."
+              />
+            )}
+            {selectedPlan && (
+              <TabTriggerWithTooltip
+                tab="contract"
+                selectedPlan={selectedPlan}
+                canAccess={canAccessTab("contract")}
+                isCompleted={isTabCompleted("contract")}
+                tooltip={getTabTooltip("contract")}
+                stepNumber="2."
+                selectedContractPlan={selectedContractPlan}
+              />
+            )}
+            {selectedPlan && (
+              <TabTriggerWithTooltip
+                tab="products"
+                selectedPlan={selectedPlan}
+                canAccess={canAccessTab("products")}
+                isCompleted={isTabCompleted("products")}
+                tooltip={getTabTooltip("products")}
+                stepNumber="3."
+                selectedProductsCount={selectedProducts.length}
+              />
+            )}
             <TabTriggerWithTooltip
-              tab="membership"
+              tab="services"
               selectedPlan={selectedPlan}
-              canAccess={canAccessTab("membership")}
-              isCompleted={isTabCompleted("membership")}
-              tooltip={getTabTooltip("membership")}
-              stepNumber="1."
+              canAccess={canAccessTab("services")}
+              isCompleted={isTabCompleted("services")}
+              tooltip={getTabTooltip("services")}
+              stepNumber={selectedPlan ? "4." : "1."}
+              selectedServicesCount={selectedServices.length}
             />
-          )}
-          {selectedPlan && (
             <TabTriggerWithTooltip
-              tab="contract"
+              tab="quotation"
               selectedPlan={selectedPlan}
-              canAccess={canAccessTab("contract")}
-              isCompleted={isTabCompleted("contract")}
-              tooltip={getTabTooltip("contract")}
-              stepNumber="2."
+              canAccess={canAccessTab("quotation")}
+              isCompleted={isTabCompleted("quotation")}
+              tooltip={getTabTooltip("quotation")}
+              stepNumber={selectedPlan ? "5." : "2."}
               selectedContractPlan={selectedContractPlan}
+              selectedServicesCount={selectedServices.length}
             />
-          )}
-          {selectedPlan && (
-            <TabTriggerWithTooltip
-              tab="products"
-              selectedPlan={selectedPlan}
-              canAccess={canAccessTab("products")}
-              isCompleted={isTabCompleted("products")}
-              tooltip={getTabTooltip("products")}
-              stepNumber="3."
-              selectedProductsCount={selectedProducts.length}
-            />
-          )}
-          <TabTriggerWithTooltip
-            tab="services"
-            selectedPlan={selectedPlan}
-            canAccess={canAccessTab("services")}
-            isCompleted={isTabCompleted("services")}
-            tooltip={getTabTooltip("services")}
-            stepNumber={selectedPlan ? "4." : "1."}
-            selectedServicesCount={selectedServices.length}
-          />
-          <TabTriggerWithTooltip
-            tab="quotation"
-            selectedPlan={selectedPlan}
-            canAccess={canAccessTab("quotation")}
-            isCompleted={isTabCompleted("quotation")}
-            tooltip={getTabTooltip("quotation")}
-            stepNumber={selectedPlan ? "5." : "2."}
-            selectedContractPlan={selectedContractPlan}
-            selectedServicesCount={selectedServices.length}
-          />
           </TabsList>
         </div>
       </Tabs>

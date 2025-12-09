@@ -35,7 +35,9 @@ export const TabTriggerWithTooltip: React.FC<TabTriggerWithTooltipProps> = ({
       case "membership":
         return (
           <>
-            <span className="text-[10px] sm:text-xs text-slate-500 font-semibold">{stepNumber}</span>
+            <span className="text-[10px] sm:text-xs text-slate-500 font-semibold">
+              {stepNumber}
+            </span>
             {selectedPlan?.name === "PRO" || selectedPlan?.name.includes("PRO") ? (
               <OptimizedImage
                 src="/optimized/estrella_sm.webp"
@@ -57,7 +59,9 @@ export const TabTriggerWithTooltip: React.FC<TabTriggerWithTooltipProps> = ({
             ) : (
               <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />
             )}
-            <span className="text-[11px] sm:text-sm whitespace-nowrap">{t("modal.membership.tabs.membership")}</span>
+            <span className="text-[11px] sm:text-sm whitespace-nowrap">
+              {t("modal.membership.tabs.membership")}
+            </span>
             {selectedPlan && (
               <div className="flex items-center space-x-0.5 sm:space-x-1">
                 <span className="text-[10px] sm:text-xs text-green-600 font-semibold">
@@ -72,15 +76,21 @@ export const TabTriggerWithTooltip: React.FC<TabTriggerWithTooltipProps> = ({
       case "contract":
         return (
           <>
-            <span className="text-[10px] sm:text-xs text-slate-500 font-semibold">{stepNumber}</span>
+            <span className="text-[10px] sm:text-xs text-slate-500 font-semibold">
+              {stepNumber}
+            </span>
             <Calendar className="w-3 h-3 sm:w-4 sm:h-4" />
-            <span className="text-[11px] sm:text-sm whitespace-nowrap">{t("modal.membership.tabs.contract")}</span>
+            <span className="text-[11px] sm:text-sm whitespace-nowrap">
+              {t("modal.membership.tabs.contract")}
+            </span>
             {selectedContractPlan && (
               <div className="flex items-center space-x-0.5 sm:space-x-1">
                 <span className="text-[10px] sm:text-xs text-green-600 font-semibold">
                   {selectedContractPlan.discount}%
                 </span>
-                <span className="text-[10px] sm:text-xs text-green-600">{selectedContractPlan.duration}m</span>
+                <span className="text-[10px] sm:text-xs text-green-600">
+                  {selectedContractPlan.duration}m
+                </span>
                 <Check className="w-3 h-3 sm:w-4 sm:h-4 text-green-600" />
               </div>
             )}
@@ -90,29 +100,45 @@ export const TabTriggerWithTooltip: React.FC<TabTriggerWithTooltipProps> = ({
       case "products":
         return (
           <>
-            <span className="text-[10px] sm:text-xs text-slate-500 font-semibold">{stepNumber}</span>
+            <span className="text-[10px] sm:text-xs text-slate-500 font-semibold">
+              {stepNumber}
+            </span>
             <Package className="w-3 h-3 sm:w-4 sm:h-4" />
-            <span className="text-[11px] sm:text-sm whitespace-nowrap">{t("modal.membership.tabs.products")}</span>
-            {selectedProductsCount > 0 && <Check className="w-3 h-3 sm:w-4 sm:h-4 text-green-600" />}
+            <span className="text-[11px] sm:text-sm whitespace-nowrap">
+              {t("modal.membership.tabs.products")}
+            </span>
+            {selectedProductsCount > 0 && (
+              <Check className="w-3 h-3 sm:w-4 sm:h-4 text-green-600" />
+            )}
           </>
         );
 
       case "services":
         return (
           <>
-            <span className="text-[10px] sm:text-xs text-slate-500 font-semibold">{stepNumber}</span>
+            <span className="text-[10px] sm:text-xs text-slate-500 font-semibold">
+              {stepNumber}
+            </span>
             <Wrench className="w-3 h-3 sm:w-4 sm:h-4" />
-            <span className="text-[11px] sm:text-sm whitespace-nowrap">{t("modal.membership.tabs.services")}</span>
-            {selectedServicesCount > 0 && <Check className="w-3 h-3 sm:w-4 sm:h-4 text-green-600" />}
+            <span className="text-[11px] sm:text-sm whitespace-nowrap">
+              {t("modal.membership.tabs.services")}
+            </span>
+            {selectedServicesCount > 0 && (
+              <Check className="w-3 h-3 sm:w-4 sm:h-4 text-green-600" />
+            )}
           </>
         );
 
       case "quotation":
         return (
           <>
-            <span className="text-[10px] sm:text-xs text-slate-500 font-semibold">{stepNumber}</span>
+            <span className="text-[10px] sm:text-xs text-slate-500 font-semibold">
+              {stepNumber}
+            </span>
             <FileText className="w-3 h-3 sm:w-4 sm:h-4" />
-            <span className="text-[11px] sm:text-sm whitespace-nowrap">{t("modal.membership.tabs.quotation")}</span>
+            <span className="text-[11px] sm:text-sm whitespace-nowrap">
+              {t("modal.membership.tabs.quotation")}
+            </span>
             {(selectedPlan && selectedContractPlan) ||
             (!selectedPlan && selectedServicesCount > 0) ? (
               <Check className="w-3 h-3 sm:w-4 sm:h-4 text-green-600" />
