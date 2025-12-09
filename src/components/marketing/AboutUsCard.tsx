@@ -43,7 +43,7 @@ const AboutUsCard: React.FC<AboutUsCardProps> = ({
     >
       {/* Rectángulo inferior - más largo, sirve como contenedor base */}
       <div
-        className={`bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 pt-[120px] pb-6 px-8 flex flex-col h-full border-[3px] border-slate-300 group-hover:border-amaxoft-blue/70 ${useScroll ? "overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent hover:scrollbar-thumb-slate-400" : "overflow-hidden"}`}
+        className={`bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 pt-[160px] sm:pt-[170px] md:pt-[150px] pb-10 sm:pb-8 px-6 sm:px-8 flex flex-col h-full border-[3px] border-slate-300 group-hover:border-amaxoft-blue/70 ${useScroll ? "overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent hover:scrollbar-thumb-slate-400" : "overflow-hidden"}`}
       >
         {/* Título */}
         <h3 className="text-xl md:text-2xl font-bold text-slate-800 text-center mb-3 uppercase tracking-wide">
@@ -59,10 +59,10 @@ const AboutUsCard: React.FC<AboutUsCardProps> = ({
       </div>
 
       {/* Marco azul superior sobrepuesto - con borde grueso */}
-      <div className="absolute top-[-50px] left-1/2 transform -translate-x-1/2 z-10">
+      <div className="absolute top-[-70px] sm:top-[-75px] md:top-[-65px] left-1/2 transform -translate-x-1/2 z-10">
         <div className="border-[6px] border-amaxoft-blue shadow-lg">
           {/* Imagen directamente dentro del marco azul */}
-          <div className="relative h-36 w-72 overflow-hidden">
+          <div className="relative h-32 w-64 sm:h-36 sm:w-72 md:h-32 md:w-64 overflow-hidden">
             <Image
               src={image}
               alt={title}

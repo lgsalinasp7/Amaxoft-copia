@@ -83,7 +83,7 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
 
       {/* Badge "Más Popular" */}
       {popular && (
-        <div className="absolute -top-10 sm:-top-12 md:-top-8 left-1/2 transform -translate-x-1/2 z-30">
+        <div className="absolute -top-14 sm:-top-16 md:-top-14 lg:-top-12 left-1/2 transform -translate-x-1/2 z-30">
           <span className="bg-amaxoft-red text-white px-4 py-1.5 rounded-full text-xs font-semibold shadow-lg">
             {t("membership.mostPopular")}
           </span>
@@ -93,20 +93,20 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
       {/* Tarjeta principal - Clickable */}
       <div
         onClick={onClick}
-        className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 pt-[90px] sm:pt-[100px] md:pt-[110px] lg:pt-[105px] pb-6 sm:pb-4 px-4 sm:px-6 md:px-8 lg:px-12 flex flex-col min-h-[420px] sm:min-h-[440px] md:min-h-[460px] lg:min-h-[460px] relative z-10 border-[3px] border-slate-300 group-hover:border-amaxoft-blue/70 cursor-pointer"
+        className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 pt-[120px] sm:pt-[130px] md:pt-[140px] lg:pt-[130px] pb-8 sm:pb-6 px-4 sm:px-6 md:px-8 lg:px-12 flex flex-col min-h-[460px] sm:min-h-[480px] md:min-h-[500px] lg:min-h-[490px] relative z-10 border-[3px] border-slate-300 group-hover:border-amaxoft-blue/70 cursor-pointer"
       >
         {/* Icono */}
-        <div className="absolute top-[-40px] sm:top-[-45px] md:top-[-50px] lg:top-[-35px] left-1/2 transform -translate-x-1/2 z-20">
+        <div className="absolute top-[-50px] sm:top-[-55px] md:top-[-60px] lg:top-[-50px] left-1/2 transform -translate-x-1/2 z-20">
           <div
-            className="border-2 shadow-lg group-hover:shadow-xl transition-shadow duration-300 relative"
+            className="border-2 shadow-lg group-hover:shadow-xl transition-shadow duration-300 relative rounded overflow-hidden"
             style={{ borderColor: color }}
           >
-            <div className="relative h-20 w-40 sm:h-24 sm:w-48 md:h-28 md:w-56 lg:h-24 lg:w-48 overflow-hidden">
+            <div className="relative h-32 w-64 sm:h-36 sm:w-72 md:h-40 md:w-80 lg:h-36 lg:w-72 overflow-hidden">
               <Image
                 src={iconImage}
                 alt={title}
                 fill
-                sizes="(max-width: 640px) 192px, 224px"
+                sizes="(max-width: 640px) 256px, (max-width: 768px) 288px, (max-width: 1024px) 320px, 288px"
                 priority
                 className="object-cover group-hover:scale-105 transition-transform duration-300"
               />

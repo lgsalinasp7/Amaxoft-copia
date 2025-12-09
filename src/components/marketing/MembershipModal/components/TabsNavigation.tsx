@@ -26,11 +26,15 @@ export const TabsNavigation: React.FC<TabsNavigationProps> = ({
   const { getTabTooltip, isTabCompleted } = useTabState(selectedPlan);
 
   return (
-    <div className="px-6 py-4 border-b border-slate-200 flex-shrink-0">
+    <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex-shrink-0">
       <Tabs value={activeTab} onValueChange={onTabChange} className="w-full">
-        <TabsList
-          className={`grid w-full ${selectedPlan ? "grid-cols-5" : "grid-cols-2"} bg-slate-100`}
-        >
+        {/* Scroll horizontal en mobile/tablet, grid en desktop */}
+        <div className="overflow-x-auto -mx-4 sm:-mx-6 px-4 sm:px-6 scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent">
+          <TabsList
+            className={`inline-flex w-auto min-w-full md:grid md:w-full ${
+              selectedPlan ? "md:grid-cols-5" : "md:grid-cols-2"
+            } bg-slate-100 gap-2 md:gap-0`}
+          >
           {selectedPlan && (
             <TabTriggerWithTooltip
               tab="membership"
@@ -82,7 +86,8 @@ export const TabsNavigation: React.FC<TabsNavigationProps> = ({
             selectedContractPlan={selectedContractPlan}
             selectedServicesCount={selectedServices.length}
           />
-        </TabsList>
+          </TabsList>
+        </div>
       </Tabs>
       <ProgressIndicator progress={progress} selectedPlan={selectedPlan} />
     </div>

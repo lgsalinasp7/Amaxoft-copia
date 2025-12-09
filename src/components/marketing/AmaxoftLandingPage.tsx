@@ -36,7 +36,7 @@ const KnowAmaxoftSection: React.FC = () => {
   const { t } = useI18n();
 
   return (
-    <section id="nosotros" className="py-12 bg-slate-50 relative overflow-hidden">
+    <section id="nosotros" className="py-20 sm:py-24 md:py-16 bg-slate-50 relative overflow-hidden">
       <DiamondDecoration position="bottom-left" />
       <DiamondDecoration position="bottom-right" />
       <div className="container mx-auto px-4 relative z-10">
@@ -63,7 +63,7 @@ const KnowAmaxoftSection: React.FC = () => {
         </motion.div>
 
         {/* Grid de 4 tarjetas */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 lg:gap-20 max-w-[1500px] mx-auto pt-8 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 sm:gap-20 md:gap-24 lg:gap-20 max-w-[1500px] mx-auto pt-16 pb-12 sm:pt-20 sm:pb-16 md:pt-12 items-stretch">
           <AboutUsCard
             image="/optimized/ImageVision_md.webp"
             title={t("aboutUs.vision.title")}
