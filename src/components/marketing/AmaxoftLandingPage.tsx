@@ -327,10 +327,10 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
                 className="text-center mb-6"
               >
                 <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-2">
-                  Servicios y Soluciones Empresariales
+                  {t("services.landing.title")}
                 </h2>
                 <p className="text-base md:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
-                  Transformamos tu negocio con tecnología de vanguardia y soporte especializado
+                  {t("services.landing.subtitle")}
                 </p>
               </motion.div>
 

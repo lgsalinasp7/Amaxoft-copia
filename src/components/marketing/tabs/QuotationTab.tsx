@@ -21,6 +21,47 @@ interface QuotationTabProps {
 const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onClose }) => {
   const { t } = useI18n();
   const router = useRouter();
+
+  // Función helper para obtener la clave de traducción de un servicio
+  const getServiceTranslationKey = (serviceId: string, serviceName?: string): string => {
+    // Los IDs de servicios tienen formato: "soporte-001", "prof-001", "cap-001", etc.
+    // O pueden ser CUIDs de la base de datos
+    const idLower = serviceId.toLowerCase();
+    const nameLower = (serviceName || "").toLowerCase();
+    
+    // Si el ID tiene el formato conocido (soporte-xxx, prof-xxx, cap-xxx)
+    if (idLower.startsWith("soporte-")) return idLower;
+    if (idLower.startsWith("prof-")) return idLower;
+    if (idLower.startsWith("cap-")) return idLower;
+    
+    // Si es un CUID, intentar mapear por nombre del servicio
+    if (serviceName) {
+      // Servicios de soporte
+      if (nameLower.includes("consulta de soporte")) return "soporte-001";
+      if (nameLower.includes("soporte continuo")) return "soporte-002";
+      if (nameLower.includes("montaje tipo 1")) return "soporte-003";
+      if (nameLower.includes("montaje tipo 2")) return "soporte-004";
+      if (nameLower.includes("montaje tipo 3")) return "soporte-005";
+      
+      // Servicios profesionales
+      if (nameLower.includes("asesoría empresarial para diagnóstico") || nameLower.includes("business advisory for diagnosis")) return "prof-001";
+      if (nameLower.includes("asesoría contable/tributaria/jurídica") || nameLower.includes("accounting/tax/legal advisory")) return "prof-002";
+      if (nameLower.includes("análisis, configuración y estructuración") || nameLower.includes("analysis, configuration and project structuring")) return "prof-003";
+      if (nameLower.includes("marketing - medios y estrategias") || nameLower.includes("marketing - media and strategies")) return "prof-004";
+      if (nameLower.includes("servicios técnicos") || nameLower.includes("technical services")) return "prof-005";
+      
+      // Servicios de capacitación
+      if (nameLower.includes("sistema contable amaxoft") || nameLower.includes("amaxoft accounting system")) return "cap-001";
+      if (nameLower.includes("sistemas pos amaxoft") || nameLower.includes("amaxoft pos systems")) return "cap-002";
+      if (nameLower.includes("sistema adm amaxoft") || nameLower.includes("amaxoft adm system")) return "cap-003";
+      if (nameLower.includes("análisis contable - financiero gerencial") || nameLower.includes("accounting analysis - financial management")) return "cap-004";
+      if (nameLower.includes("pmp - gerencia") && !nameLower.includes("ágil")) return "cap-005";
+      if (nameLower.includes("pmp ágil") || nameLower.includes("agile pmp")) return "cap-006";
+    }
+    
+    // Fallback: devolver el ID original y usar defaultValue
+    return serviceId;
+  };
   const { setUser, checkAuth, user } = useAuthStore();
   const { selectedMembership, selectedContractPlan, selectedProducts, selectedServices } =
     useQuotationStore();
@@ -710,15 +751,15 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
 
             {/* Total - Estilo Tabla Excel */}
             <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200">
-              <h4 className="text-xl font-bold text-slate-800 mb-4">Resumen de Precios</h4>
+              <h4 className="text-xl font-bold text-slate-800 mb-4">{t("tabs.quotation.pricing.summaryTitle")}</h4>
 
               {/* Tabla tipo Excel con alineación perfecta */}
               <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
                 {/* Header de la tabla */}
                 <div className="grid grid-cols-2 bg-slate-50 border-b border-slate-200">
-                  <div className="px-4 py-3 font-semibold text-slate-700 text-sm">Concepto</div>
+                  <div className="px-4 py-3 font-semibold text-slate-700 text-sm">{t("tabs.quotation.pricing.concept")}</div>
                   <div className="px-4 py-3 font-semibold text-slate-700 text-sm text-right">
-                    Valor
+                    {t("tabs.quotation.pricing.value")}
                   </div>
                 </div>
 
@@ -796,17 +837,21 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                       const quantity = service.quantity || 1;
                       const unitLabel = getServiceUnitLabel(service.pricingType);
 
+                      // Traducir el nombre del servicio
+                      const serviceKey = getServiceTranslationKey(service.id, service.name);
+                      const translatedServiceName = t(`tabs.services.items.${serviceKey}.name`, { defaultValue: service.name });
+
                       // Formatear el concepto según la cantidad
                       const conceptText =
                         quantity > 1
                           ? t("tabs.quotation.pricing.serviceLabelWithQuantity", {
-                              name: service.name,
+                              name: translatedServiceName,
                               price: formatCOP(unitPrice),
                               unit: unitLabel,
                               quantity: quantity,
                             })
                           : t("tabs.quotation.pricing.serviceLabel", {
-                              name: service.name,
+                              name: translatedServiceName,
                               price: formatCOP(unitPrice),
                               unit: unitLabel,
                             });

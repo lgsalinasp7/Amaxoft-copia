@@ -388,6 +388,10 @@
   "services": {
     "title": "Nuestros Servicios",
     "subtitle": "Servicios profesionales para tu empresa",
+    "landing": {
+      "title": "Servicios y Soluciones Empresariales",
+      "subtitle": "Transformamos tu negocio con tecnología de vanguardia y soporte especializado"
+    },
     "categories": {
       "support": {
         "name": "Soporte",
@@ -762,6 +766,9 @@
       "selectContractPlan": "Seleccionar Plan de Contrato",
       "selectContractPlanWarning": "Para generar una cotización con membresía, necesitas seleccionar un plan de contrato.",
       "pricing": {
+        "summaryTitle": "Resumen de Precios",
+        "concept": "Concepto",
+        "value": "Valor",
         "membership": "Membresía",
         "membershipWithName": "Membresía {{name}} COP/año (desc. {{discount}}%)",
         "products": "Subtotal Productos",

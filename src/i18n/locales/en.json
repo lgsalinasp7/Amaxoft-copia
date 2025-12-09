@@ -388,6 +388,10 @@
   "services": {
     "title": "Our Services",
     "subtitle": "Professional services for your business",
+    "landing": {
+      "title": "Business Services and Solutions",
+      "subtitle": "We transform your business with cutting-edge technology and specialized support"
+    },
     "categories": {
       "support": {
         "name": "Support",
@@ -754,6 +758,9 @@
       "selectContractPlan": "Select Contract Plan",
       "selectContractPlanWarning": "To generate a quote with membership, you need to select a contract plan.",
       "pricing": {
+        "summaryTitle": "Price Summary",
+        "concept": "Concept",
+        "value": "Value",
         "membership": "Membership",
         "membershipWithName": "Membership {{name}} COP/year (disc. {{discount}}%)",
         "products": "Products Subtotal",
