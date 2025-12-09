@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouter } from "next/navigation";
 import { ExistingUserOptionsModal } from "./ExistingUserOptionsModal";
+import { useI18n } from "@/hooks/useI18n";
 // import { GoogleAuthButton } from "./GoogleAuthButton"; // DESACTIVADO TEMPORALMENTE
 
 interface QuickRegistrationModalProps {
@@ -29,6 +30,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
 }) => {
   const router = useRouter();
   const { register, isLoading } = useAuthStore();
+  const { t } = useI18n();
   const [showExistingUserModal, setShowExistingUserModal] = useState(false);
   const [existingUserEmail, setExistingUserEmail] = useState("");
   const [existingUserHasPassword, setExistingUserHasPassword] = useState(true);
@@ -61,30 +63,30 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
 
     // Validar aceptación de políticas (Ley 1581/2012)
     if (!formData.acceptDataPolicy) {
-      toast.error("Políticas requeridas", {
-        description: "Debes aceptar la Política de Tratamiento de Datos Personales para continuar",
+      toast.error(t("forms.quickRegistration.errors.dataPolicyRequired"), {
+        description: t("forms.quickRegistration.errors.dataPolicyRequired"),
       });
       return;
     }
 
     if (!formData.acceptTerms) {
-      toast.error("Términos requeridos", {
-        description: "Debes aceptar los Términos y Condiciones para continuar",
+      toast.error(t("forms.quickRegistration.errors.termsRequired"), {
+        description: t("forms.quickRegistration.errors.termsRequired"),
       });
       return;
     }
 
     // Validaciones básicas
     if (!formData.firstName || !formData.lastName) {
-      toast.error("Campos incompletos", {
-        description: "Por favor completa nombres y apellidos",
+      toast.error(t("forms.quickRegistration.errors.fieldsIncomplete"), {
+        description: t("forms.quickRegistration.errors.completeName"),
       });
       return;
     }
 
     if (!formData.email || !formData.phone) {
-      toast.error("Campos incompletos", {
-        description: "Por favor completa email y teléfono",
+      toast.error(t("forms.quickRegistration.errors.fieldsIncomplete"), {
+        description: t("forms.quickRegistration.errors.completeContact"),
       });
       return;
     }
@@ -92,30 +94,30 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
     // Validar formato de email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
-      toast.error("Email inválido", {
-        description: "Por favor ingresa un email válido",
+      toast.error(t("forms.quickRegistration.errors.invalidEmail"), {
+        description: t("forms.quickRegistration.errors.invalidEmailDesc"),
       });
       return;
     }
 
     // Validar contraseña (requerida sin Google OAuth)
     if (!formData.password) {
-      toast.error("Contraseña requerida", {
-        description: "Por favor ingresa una contraseña",
+      toast.error(t("forms.quickRegistration.errors.passwordRequired"), {
+        description: t("forms.quickRegistration.errors.passwordRequiredDesc"),
       });
       return;
     }
 
     if (formData.password.length < 8) {
-      toast.error("Contraseña inválida", {
-        description: "La contraseña debe tener al menos 8 caracteres",
+      toast.error(t("forms.quickRegistration.errors.invalidPassword"), {
+        description: t("forms.quickRegistration.errors.invalidPasswordDesc"),
       });
       return;
     }
 
     if (formData.password !== formData.confirmPassword) {
-      toast.error("Contraseñas no coinciden", {
-        description: "Las contraseñas deben coincidir",
+      toast.error(t("forms.quickRegistration.errors.passwordMismatch"), {
+        description: t("forms.quickRegistration.errors.passwordMismatchDesc"),
       });
       return;
     }
@@ -154,7 +156,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
         }
 
         // Otros errores
-        toast.error("Error en el registro", {
+        toast.error(t("forms.quickRegistration.errors.registrationError"), {
           description: errorMessage,
           duration: 5000,
         });
@@ -165,16 +167,16 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
       // Esto incluye:
       // 1. Nuevo usuario registrado
       // 2. Usuario existente con cotizaciones vinculadas exitosamente
-      toast.success("¡Bienvenido!", {
-        description: "Tu cuenta está lista.",
+      toast.success(t("forms.quickRegistration.errors.welcome"), {
+        description: t("forms.quickRegistration.errors.welcomeDesc"),
         duration: 5000,
       });
 
       onSuccess?.();
       onClose();
     } catch (error: any) {
-      toast.error("Error en el registro", {
-        description: error.message || "No se pudo completar el registro",
+      toast.error(t("forms.quickRegistration.errors.registrationError"), {
+        description: error.message || t("forms.quickRegistration.errors.registrationError"),
       });
     }
   };
@@ -185,9 +187,9 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
         {/* Header - sticky con z-index para no superponerse con el contenido */}
         <div className="sticky top-0 z-10 bg-white border-b border-gray-200 p-6 flex items-center justify-between rounded-t-xl">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">Registro Rápido</h2>
+            <h2 className="text-2xl font-bold text-gray-900">{t("forms.quickRegistration.title")}</h2>
             <p className="text-sm text-gray-600 mt-1">
-              Completa estos datos para continuar con tu cotización
+              {t("forms.quickRegistration.subtitle")}
             </p>
           </div>
           <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
@@ -229,7 +231,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
           {/* Nombres */}
           <div>
             <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-2">
-              Nombres <span className="text-red-500">*</span>
+              {t("forms.quickRegistration.firstName")} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -241,7 +243,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
                 onChange={handleInputChange}
                 required
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amaxoft-blue focus:border-transparent"
-                placeholder="Ingresa tus nombres"
+                placeholder={t("forms.quickRegistration.firstNamePlaceholder")}
               />
             </div>
           </div>
@@ -249,7 +251,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
           {/* Apellidos */}
           <div>
             <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-2">
-              Apellidos <span className="text-red-500">*</span>
+              {t("forms.quickRegistration.lastName")} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -261,7 +263,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
                 onChange={handleInputChange}
                 required
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amaxoft-blue focus:border-transparent"
-                placeholder="Ingresa tus apellidos"
+                placeholder={t("forms.quickRegistration.lastNamePlaceholder")}
               />
             </div>
           </div>
@@ -269,7 +271,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
           {/* Email */}
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-              Email <span className="text-red-500">*</span>
+              {t("forms.quickRegistration.email")} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -281,7 +283,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
                 onChange={handleInputChange}
                 required
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amaxoft-blue focus:border-transparent"
-                placeholder="tu@email.com"
+                placeholder={t("forms.quickRegistration.emailPlaceholder")}
               />
             </div>
           </div>
@@ -289,7 +291,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
           {/* Teléfono */}
           <div>
             <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
-              Teléfono <span className="text-red-500">*</span>
+              {t("forms.quickRegistration.phone")} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -301,7 +303,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
                 onChange={handleInputChange}
                 required
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amaxoft-blue focus:border-transparent"
-                placeholder="+57 300 123 4567"
+                placeholder={t("forms.quickRegistration.phonePlaceholder")}
               />
             </div>
           </div>
@@ -309,7 +311,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
           {/* Contraseña (requerida) */}
           <div>
             <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-              Contraseña <span className="text-red-500">*</span>
+              {t("forms.quickRegistration.password")} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -321,7 +323,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
                 onChange={handleInputChange}
                 required
                 className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amaxoft-blue focus:border-transparent"
-                placeholder="Mínimo 8 caracteres"
+                placeholder={t("forms.quickRegistration.passwordPlaceholder")}
               />
               <button
                 type="button"
@@ -339,7 +341,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
               htmlFor="confirmPassword"
               className="block text-sm font-medium text-gray-700 mb-2"
             >
-              Confirmar Contraseña <span className="text-red-500">*</span>
+              {t("forms.quickRegistration.confirmPassword")} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -351,7 +353,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
                 onChange={handleInputChange}
                 required
                 className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amaxoft-blue focus:border-transparent"
-                placeholder="Confirma tu contraseña"
+                placeholder={t("forms.quickRegistration.confirmPasswordPlaceholder")}
               />
               <button
                 type="button"
@@ -376,13 +378,13 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
                 className="mt-1 mr-3 w-4 h-4 text-amaxoft-blue border-gray-300 rounded focus:ring-amaxoft-blue"
               />
               <label htmlFor="acceptDataPolicy" className="text-sm text-gray-700">
-                Acepto la{" "}
+                {t("forms.quickRegistration.dataPolicy")}{" "}
                 <a
-                  href="/politica-datos"
+                  href="/politica-datos-personales"
                   target="_blank"
                   className="text-amaxoft-blue hover:underline"
                 >
-                  Política de Tratamiento de Datos Personales
+                  {t("forms.quickRegistration.dataPolicyLink")}
                 </a>{" "}
                 <span className="text-red-500">*</span>
               </label>
@@ -399,9 +401,9 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
                 className="mt-1 mr-3 w-4 h-4 text-amaxoft-blue border-gray-300 rounded focus:ring-amaxoft-blue"
               />
               <label htmlFor="acceptTerms" className="text-sm text-gray-700">
-                Acepto los{" "}
-                <a href="/terminos" target="_blank" className="text-amaxoft-blue hover:underline">
-                  Términos y Condiciones
+                {t("forms.quickRegistration.terms")}{" "}
+                <a href="/terminos-condiciones" target="_blank" className="text-amaxoft-blue hover:underline">
+                  {t("forms.quickRegistration.termsLink")}
                 </a>{" "}
                 <span className="text-red-500">*</span>
               </label>
@@ -417,7 +419,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
                 className="mt-1 mr-3 w-4 h-4 text-amaxoft-blue border-gray-300 rounded focus:ring-amaxoft-blue"
               />
               <label htmlFor="acceptMarketing" className="text-sm text-gray-700">
-                Deseo recibir información comercial y promocional (opcional)
+                {t("forms.quickRegistration.marketing")}
               </label>
             </div>
           </div>
@@ -429,14 +431,14 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
               onClick={onClose}
               className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50 transition-colors"
             >
-              Cancelar
+              {t("forms.quickRegistration.cancel")}
             </button>
             <button
               type="submit"
               disabled={isLoading}
               className="flex-1 px-4 py-2 bg-amaxoft-blue text-white rounded-lg font-semibold hover:bg-amaxoft-blue-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isLoading ? "Registrando..." : "Registrarse"}
+              {isLoading ? t("forms.quickRegistration.registering") : t("forms.quickRegistration.register")}
             </button>
           </div>
         </form>

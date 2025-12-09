@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Mail, Phone, X, User } from "lucide-react";
 import { motion } from "framer-motion";
+import { useI18n } from "@/hooks/useI18n";
 
 interface EmailPhoneFormProps {
   onContinue: (firstName: string, lastName: string, email: string, phone: string) => void;
@@ -10,6 +11,7 @@ interface EmailPhoneFormProps {
 }
 
 export const EmailPhoneForm: React.FC<EmailPhoneFormProps> = ({ onContinue, onCancel }) => {
+  const { t } = useI18n();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -41,9 +43,9 @@ export const EmailPhoneForm: React.FC<EmailPhoneFormProps> = ({ onContinue, onCa
     >
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="text-lg font-semibold text-gray-900">Datos de Contacto</h3>
+          <h3 className="text-lg font-semibold text-gray-900">{t("forms.contactData.title")}</h3>
           <p className="text-sm text-gray-600 mt-1">
-            Necesitamos tus datos para generar tu cotización
+            {t("forms.contactData.subtitle")}
           </p>
         </div>
         <button onClick={onCancel} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
@@ -57,7 +59,7 @@ export const EmailPhoneForm: React.FC<EmailPhoneFormProps> = ({ onContinue, onCa
           {/* Nombres */}
           <div>
             <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-2">
-              Nombres <span className="text-red-500">*</span>
+              {t("forms.contactData.firstName")} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -68,7 +70,7 @@ export const EmailPhoneForm: React.FC<EmailPhoneFormProps> = ({ onContinue, onCa
                 onChange={(e) => setFirstName(e.target.value)}
                 required
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amaxoft-blue focus:border-transparent"
-                placeholder="Tus nombres"
+                placeholder={t("forms.contactData.firstNamePlaceholder")}
               />
             </div>
           </div>
@@ -76,7 +78,7 @@ export const EmailPhoneForm: React.FC<EmailPhoneFormProps> = ({ onContinue, onCa
           {/* Apellidos */}
           <div>
             <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-2">
-              Apellidos <span className="text-red-500">*</span>
+              {t("forms.contactData.lastName")} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -87,7 +89,7 @@ export const EmailPhoneForm: React.FC<EmailPhoneFormProps> = ({ onContinue, onCa
                 onChange={(e) => setLastName(e.target.value)}
                 required
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amaxoft-blue focus:border-transparent"
-                placeholder="Tus apellidos"
+                placeholder={t("forms.contactData.lastNamePlaceholder")}
               />
             </div>
           </div>
@@ -98,7 +100,7 @@ export const EmailPhoneForm: React.FC<EmailPhoneFormProps> = ({ onContinue, onCa
           {/* Email */}
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-              Email <span className="text-red-500">*</span>
+              {t("forms.contactData.email")} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -109,7 +111,7 @@ export const EmailPhoneForm: React.FC<EmailPhoneFormProps> = ({ onContinue, onCa
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amaxoft-blue focus:border-transparent"
-                placeholder="tu@email.com"
+                placeholder={t("forms.contactData.emailPlaceholder")}
               />
             </div>
           </div>
@@ -117,7 +119,7 @@ export const EmailPhoneForm: React.FC<EmailPhoneFormProps> = ({ onContinue, onCa
           {/* Teléfono */}
           <div>
             <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
-              Teléfono <span className="text-red-500">*</span>
+              {t("forms.contactData.phone")} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -128,7 +130,7 @@ export const EmailPhoneForm: React.FC<EmailPhoneFormProps> = ({ onContinue, onCa
                 onChange={(e) => setPhone(e.target.value)}
                 required
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amaxoft-blue focus:border-transparent"
-                placeholder="+57 300 123 4567"
+                placeholder={t("forms.contactData.phonePlaceholder")}
               />
             </div>
           </div>
@@ -141,14 +143,14 @@ export const EmailPhoneForm: React.FC<EmailPhoneFormProps> = ({ onContinue, onCa
             onClick={onCancel}
             className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50 transition-colors"
           >
-            Cancelar
+            {t("common.buttons.cancel")}
           </button>
           <button
             type="submit"
             disabled={!firstName || !lastName || !email || !phone}
             className="flex-1 px-4 py-2 bg-amaxoft-blue text-white rounded-lg font-semibold hover:bg-amaxoft-blue-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Continuar
+            {t("common.buttons.continue")}
           </button>
         </div>
       </form>

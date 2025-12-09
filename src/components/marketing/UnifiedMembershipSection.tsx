@@ -26,6 +26,7 @@ import PaymentModal from "./PaymentModal";
 import dynamic from "next/dynamic";
 import { CompleteProfileModal } from "@/components/auth/CompleteProfileModal";
 import { generateQuotationPDF } from "@/lib/generate-quotation-pdf";
+import { useI18n } from "@/hooks/useI18n";
 
 const QuotationDetailModal = dynamic(() => import("./QuotationDetailModal"), {
   ssr: false,
@@ -83,6 +84,7 @@ export default function UnifiedMembershipSection({
   className = "",
 }: UnifiedMembershipSectionProps) {
   const { isAuthenticated, user } = useAuthStore();
+  const { t } = useI18n();
   const [quotations, setQuotations] = useState<Quotation[]>([]);
   const [selectedQuotation, setSelectedQuotation] = useState<Quotation | null>(null);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -362,9 +364,7 @@ export default function UnifiedMembershipSection({
 
     // Si el perfil no está validado, mostrar mensaje
     if (!userProfile?.profileValidated) {
-      alert(
-        "Tu perfil está siendo revisado por un administrador. Una vez validado, podrás autorizar cotizaciones con PIN."
-      );
+      alert(t("quotationManagement.profileUnderReview"));
       return;
     }
 
@@ -379,10 +379,10 @@ export default function UnifiedMembershipSection({
       const result = await response.json();
 
       if (result.success) {
-        alert(result.message || "PIN generado y enviado exitosamente");
+        alert(result.message || t("quotationManagement.pinGenerated"));
         loadUserQuotations();
       } else {
-        alert(result.error || "Error al generar PIN");
+        alert(result.error || t("quotationManagement.pinError"));
       }
     } catch (error) {
       console.error("Error generating PIN:", error);
@@ -428,15 +428,15 @@ export default function UnifiedMembershipSection({
   const getStatusText = (status: string) => {
     switch (status) {
       case "AUTHORIZED":
-        return "Autorizada - Lista para pagar";
+        return t("quotationManagement.status.authorized");
       case "PENDING_AUTHORIZATION":
-        return "Esperando autorización con PIN";
+        return t("quotationManagement.status.pendingAuthorization");
       case "PAID":
-        return "Pagada";
+        return t("quotationManagement.status.paid");
       case "EXPIRED":
-        return "Expirada";
+        return t("quotationManagement.status.expired");
       default:
-        return "Desconocido";
+        return t("quotationManagement.status.unknown");
     }
   };
 
@@ -464,12 +464,12 @@ export default function UnifiedMembershipSection({
           className="text-center mb-8"
         >
           <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-3">
-            Gestión de Cotizaciones
+            {t("quotationManagement.title")}
           </h2>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto">
             {hasCompletedPurchase
-              ? "Revisa el estado de tus cotizaciones, autoriza pagos y accede a tus documentos"
-              : "Sigue el progreso de tus cotizaciones, autoriza con PIN y completa tu compra"}
+              ? t("quotationManagement.subtitle.withPurchase")
+              : t("quotationManagement.subtitle.withoutPurchase")}
           </p>
         </motion.div>
 
@@ -484,15 +484,15 @@ export default function UnifiedMembershipSection({
             <TabsList className="grid w-full grid-cols-3 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-xl p-1">
               <TabsTrigger value="quotations" className="flex items-center space-x-2">
                 <FileText className="w-4 h-4" />
-                <span>Cotizaciones</span>
+                <span>{t("quotationManagement.tabs.quotations")}</span>
               </TabsTrigger>
               <TabsTrigger value="pending" className="flex items-center space-x-2">
                 <Clock className="w-4 h-4" />
-                <span>Pagos Pendientes</span>
+                <span>{t("quotationManagement.tabs.pending")}</span>
               </TabsTrigger>
               <TabsTrigger value="history" className="flex items-center space-x-2">
                 <CheckCircle className="w-4 h-4" />
-                <span>Historial</span>
+                <span>{t("quotationManagement.tabs.history")}</span>
               </TabsTrigger>
             </TabsList>
 
@@ -500,25 +500,24 @@ export default function UnifiedMembershipSection({
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xl font-semibold text-slate-800">
-                    Tus Cotizaciones ({quotations.length}{" "}
-                    {quotations.length === 1 ? "abierta" : "abiertas"})
+                    {t("quotationManagement.yourQuotations", { count: quotations.length })}
                   </h3>
                 </div>
 
                 {loading ? (
                   <div className="text-center py-12">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-                    <p className="text-slate-600">Cargando cotizaciones...</p>
+                    <p className="text-slate-600">{t("quotationManagement.loading")}</p>
                   </div>
                 ) : quotations.length === 0 ? (
                   <div className="text-center py-12 bg-white rounded-xl border border-slate-200">
                     <FileText className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                    <p className="text-slate-600 mb-4">No tienes cotizaciones abiertas</p>
+                    <p className="text-slate-600 mb-4">{t("quotationManagement.noQuotations")}</p>
                     <Button
                       onClick={() => onNavigate("membresia")}
                       className="bg-blue-600 hover:bg-blue-700"
                     >
-                      Generar Nueva Cotización
+                      {t("quotationManagement.generateNew")}
                       <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
                   </div>
@@ -546,7 +545,7 @@ export default function UnifiedMembershipSection({
                                 </Badge>
                               </div>
                               <span className="text-sm text-slate-500">
-                                Fecha: {quotation.date}
+                                {t("quotationManagement.date")}: {quotation.date}
                               </span>
                             </div>
                           </CardHeader>
@@ -554,7 +553,7 @@ export default function UnifiedMembershipSection({
                           <CardContent className="space-y-4">
                             <div className="grid md:grid-cols-2 gap-4">
                               <div>
-                                <h4 className="font-medium text-slate-700 mb-2">Detalles:</h4>
+                                <h4 className="font-medium text-slate-700 mb-2">{t("quotationManagement.details")}:</h4>
                                 <div className="space-y-1 text-sm text-slate-600">
                                   {quotation.membership !== "Sin membresía" && (
                                     <p>
@@ -589,7 +588,7 @@ export default function UnifiedMembershipSection({
                               </div>
 
                               <div>
-                                <h4 className="font-medium text-slate-700 mb-2">Total:</h4>
+                                <h4 className="font-medium text-slate-700 mb-2">{t("quotationManagement.total")}:</h4>
                                 <p className="text-2xl font-bold text-blue-600">
                                   ${Math.round(quotation.total).toLocaleString("es-CO")}
                                 </p>
@@ -599,7 +598,7 @@ export default function UnifiedMembershipSection({
                             {quotation.advisor && (
                               <div className="bg-slate-50 rounded-lg p-3">
                                 <p className="text-sm text-slate-600">
-                                  <span className="font-medium">Asesor:</span>{" "}
+                                  <span className="font-medium">{t("quotationManagement.advisor")}:</span>{" "}
                                   {quotation.advisor.name} ({quotation.advisor.email})
                                 </p>
                               </div>
@@ -613,7 +612,7 @@ export default function UnifiedMembershipSection({
                                 onClick={() => handleViewDetail(quotation)}
                               >
                                 <Eye className="w-4 h-4" />
-                                <span>Ver Detalle</span>
+                                <span>{t("quotationManagement.actions.viewDetail")}</span>
                               </Button>
 
                               <Button
@@ -623,7 +622,7 @@ export default function UnifiedMembershipSection({
                                 onClick={() => handleDownloadPDF(quotation)}
                               >
                                 <Download className="w-4 h-4" />
-                                <span>Descargar PDF</span>
+                                <span>{t("quotationManagement.actions.downloadPDF")}</span>
                               </Button>
 
                               {quotation.status === "PENDING_AUTHORIZATION" && (
@@ -632,7 +631,7 @@ export default function UnifiedMembershipSection({
                                   className="flex items-center space-x-2 bg-yellow-600 hover:bg-yellow-700"
                                 >
                                   <CheckCircle className="w-4 h-4" />
-                                  <span>Autorizar con PIN</span>
+                                  <span>{t("quotationManagement.actions.authorize")}</span>
                                 </Button>
                               )}
 
@@ -642,7 +641,7 @@ export default function UnifiedMembershipSection({
                                   className="flex items-center space-x-2 bg-green-600 hover:bg-green-700"
                                 >
                                   <CreditCard className="w-4 h-4" />
-                                  <span>PAGAR AHORA</span>
+                                  <span>{t("quotationManagement.actions.payNow")}</span>
                                 </Button>
                               )}
                             </div>
@@ -658,14 +657,14 @@ export default function UnifiedMembershipSection({
             <TabsContent value="pending" className="mt-8">
               <div className="text-center py-12 bg-white rounded-xl border border-slate-200">
                 <Clock className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                <p className="text-slate-600">No hay pagos pendientes</p>
+                <p className="text-slate-600">{t("quotationManagement.noPendingPayments")}</p>
               </div>
             </TabsContent>
 
             <TabsContent value="history" className="mt-8">
               <div className="text-center py-12 bg-white rounded-xl border border-slate-200">
                 <CheckCircle className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                <p className="text-slate-600">No hay historial de pagos</p>
+                <p className="text-slate-600">{t("quotationManagement.noPaymentHistory")}</p>
               </div>
             </TabsContent>
           </Tabs>

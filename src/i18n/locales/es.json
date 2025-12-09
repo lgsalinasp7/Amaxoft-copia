@@ -10,6 +10,8 @@
       "close": "Cerrar",
       "save": "Guardar",
       "cancel": "Cancelar",
+      "register": "Registrarse",
+      "registering": "Registrando...",
       "confirm": "Confirmar",
       "generate": "Generar",
       "select": "Seleccionar",
@@ -824,6 +826,60 @@
     }
   },
   "forms": {
+    "contactData": {
+      "title": "Datos de Contacto",
+      "subtitle": "Necesitamos tus datos para generar tu cotización",
+      "firstName": "Nombres",
+      "lastName": "Apellidos",
+      "email": "Email",
+      "phone": "Teléfono",
+      "firstNamePlaceholder": "Tus nombres",
+      "lastNamePlaceholder": "Tus apellidos",
+      "emailPlaceholder": "tu@email.com",
+      "phonePlaceholder": "+57 300 123 4567"
+    },
+    "quickRegistration": {
+      "title": "Registro Rápido",
+      "subtitle": "Completa estos datos para continuar con tu cotización",
+      "firstName": "Nombres",
+      "lastName": "Apellidos",
+      "email": "Email",
+      "phone": "Teléfono",
+      "password": "Contraseña",
+      "confirmPassword": "Confirmar Contraseña",
+      "firstNamePlaceholder": "Ingresa tus nombres",
+      "lastNamePlaceholder": "Ingresa tus apellidos",
+      "emailPlaceholder": "tu@email.com",
+      "phonePlaceholder": "+57 300 123 4567",
+      "passwordPlaceholder": "Mínimo 8 caracteres",
+      "confirmPasswordPlaceholder": "Confirma tu contraseña",
+      "dataPolicy": "Acepto la",
+      "dataPolicyLink": "Política de Tratamiento de Datos Personales",
+      "terms": "Acepto los",
+      "termsLink": "Términos y Condiciones",
+      "marketing": "Deseo recibir información comercial y promocional (opcional)",
+      "register": "Registrarse",
+      "registering": "Registrando...",
+      "cancel": "Cancelar",
+      "errors": {
+        "dataPolicyRequired": "Debes aceptar la Política de Tratamiento de Datos Personales para continuar",
+        "termsRequired": "Debes aceptar los Términos y Condiciones para continuar",
+        "fieldsIncomplete": "Campos incompletos",
+        "completeName": "Por favor completa nombres y apellidos",
+        "completeContact": "Por favor completa email y teléfono",
+        "invalidEmail": "Email inválido",
+        "invalidEmailDesc": "Por favor ingresa un email válido",
+        "passwordRequired": "Contraseña requerida",
+        "passwordRequiredDesc": "Por favor ingresa una contraseña",
+        "invalidPassword": "Contraseña inválida",
+        "invalidPasswordDesc": "La contraseña debe tener al menos 8 caracteres",
+        "passwordMismatch": "Contraseñas no coinciden",
+        "passwordMismatchDesc": "Las contraseñas deben coincidir",
+        "registrationError": "Error en el registro",
+        "welcome": "¡Bienvenido!",
+        "welcomeDesc": "Tu cuenta está lista."
+      }
+    },
     "registration": {
       "title": "Registro de Usuario",
       "subtitle": "Completa tu información para continuar",
@@ -892,5 +948,43 @@
     "title": "Pago en Línea",
     "subtitle": "Gestiona tus pagos y cotizaciones",
     "methods": "Métodos de pago"
+  },
+  "quotationManagement": {
+    "title": "Gestión de Cotizaciones",
+    "subtitle": {
+      "withPurchase": "Revisa el estado de tus cotizaciones, autoriza pagos y accede a tus documentos",
+      "withoutPurchase": "Sigue el progreso de tus cotizaciones, autoriza con PIN y completa tu compra"
+    },
+    "tabs": {
+      "quotations": "Cotizaciones",
+      "pending": "Pagos Pendientes",
+      "history": "Historial"
+    },
+    "yourQuotations": "Tus Cotizaciones ({{count}} {{count, plural, =1 {abierta} other {abiertas}}})",
+    "loading": "Cargando cotizaciones...",
+    "noQuotations": "No tienes cotizaciones abiertas",
+    "generateNew": "Generar Nueva Cotización",
+    "date": "Fecha",
+    "details": "Detalles",
+    "total": "Total",
+    "advisor": "Asesor",
+    "actions": {
+      "viewDetail": "Ver Detalle",
+      "downloadPDF": "Descargar PDF",
+      "authorize": "Autorizar con PIN",
+      "payNow": "PAGAR AHORA"
+    },
+    "status": {
+      "authorized": "Autorizada - Lista para pagar",
+      "pendingAuthorization": "Esperando autorización con PIN",
+      "paid": "Pagada",
+      "expired": "Expirada",
+      "unknown": "Desconocido"
+    },
+    "noPendingPayments": "No hay pagos pendientes",
+    "noPaymentHistory": "No hay historial de pagos",
+    "profileUnderReview": "Tu perfil está siendo revisado por un administrador. Una vez validado, podrás autorizar cotizaciones con PIN.",
+    "pinGenerated": "PIN generado y enviado exitosamente",
+    "pinError": "Error al generar PIN"
   }
 }

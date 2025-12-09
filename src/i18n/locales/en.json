@@ -816,6 +816,60 @@
     }
   },
   "forms": {
+    "contactData": {
+      "title": "Contact Information",
+      "subtitle": "We need your information to generate your quote",
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "email": "Email",
+      "phone": "Phone",
+      "firstNamePlaceholder": "Your first name",
+      "lastNamePlaceholder": "Your last name",
+      "emailPlaceholder": "your@email.com",
+      "phonePlaceholder": "+57 300 123 4567"
+    },
+    "quickRegistration": {
+      "title": "Quick Registration",
+      "subtitle": "Complete this information to continue with your quote",
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "email": "Email",
+      "phone": "Phone",
+      "password": "Password",
+      "confirmPassword": "Confirm Password",
+      "firstNamePlaceholder": "Enter your first name",
+      "lastNamePlaceholder": "Enter your last name",
+      "emailPlaceholder": "your@email.com",
+      "phonePlaceholder": "+57 300 123 4567",
+      "passwordPlaceholder": "Minimum 8 characters",
+      "confirmPasswordPlaceholder": "Confirm your password",
+      "dataPolicy": "I accept the",
+      "dataPolicyLink": "Personal Data Processing Policy",
+      "terms": "I accept the",
+      "termsLink": "Terms and Conditions",
+      "marketing": "I wish to receive commercial and promotional information (optional)",
+      "register": "Sign Up",
+      "registering": "Signing up...",
+      "cancel": "Cancel",
+      "errors": {
+        "dataPolicyRequired": "You must accept the Personal Data Processing Policy to continue",
+        "termsRequired": "You must accept the Terms and Conditions to continue",
+        "fieldsIncomplete": "Incomplete fields",
+        "completeName": "Please complete first name and last name",
+        "completeContact": "Please complete email and phone",
+        "invalidEmail": "Invalid email",
+        "invalidEmailDesc": "Please enter a valid email",
+        "passwordRequired": "Password required",
+        "passwordRequiredDesc": "Please enter a password",
+        "invalidPassword": "Invalid password",
+        "invalidPasswordDesc": "Password must be at least 8 characters",
+        "passwordMismatch": "Passwords do not match",
+        "passwordMismatchDesc": "Passwords must match",
+        "registrationError": "Registration error",
+        "welcome": "Welcome!",
+        "welcomeDesc": "Your account is ready."
+      }
+    },
     "registration": {
       "title": "User Registration",
       "subtitle": "Complete your information to continue",
@@ -884,5 +938,43 @@
     "title": "Online Payment",
     "subtitle": "Manage your payments and quotes",
     "methods": "Payment methods"
+  },
+  "quotationManagement": {
+    "title": "Quotation Management",
+    "subtitle": {
+      "withPurchase": "Review the status of your quotations, authorize payments and access your documents",
+      "withoutPurchase": "Track the progress of your quotations, authorize with PIN and complete your purchase"
+    },
+    "tabs": {
+      "quotations": "Quotations",
+      "pending": "Pending Payments",
+      "history": "History"
+    },
+    "yourQuotations": "Your Quotations ({{count}} {{count, plural, =1 {open} other {open}}})",
+    "loading": "Loading quotations...",
+    "noQuotations": "You have no open quotations",
+    "generateNew": "Generate New Quotation",
+    "date": "Date",
+    "details": "Details",
+    "total": "Total",
+    "advisor": "Advisor",
+    "actions": {
+      "viewDetail": "View Detail",
+      "downloadPDF": "Download PDF",
+      "authorize": "Authorize with PIN",
+      "payNow": "PAY NOW"
+    },
+    "status": {
+      "authorized": "Authorized - Ready to pay",
+      "pendingAuthorization": "Waiting for PIN authorization",
+      "paid": "Paid",
+      "expired": "Expired",
+      "unknown": "Unknown"
+    },
+    "noPendingPayments": "No pending payments",
+    "noPaymentHistory": "No payment history",
+    "profileUnderReview": "Your profile is being reviewed by an administrator. Once validated, you will be able to authorize quotations with PIN.",
+    "pinGenerated": "PIN generated and sent successfully",
+    "pinError": "Error generating PIN"
   }
 }
