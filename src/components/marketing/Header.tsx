@@ -376,31 +376,6 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
               </motion.button>
 
               <div className="px-6 py-4 border-t border-amaxoft-blue/20 mt-4">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-sm font-semibold text-slate-600">Métodos de pago:</span>
-                  <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 amaxoft-gradient-primary rounded-lg flex items-center justify-center shadow-md">
-                      <span className="text-white text-xs font-bold">MP</span>
-                    </div>
-                    <div className="w-8 h-8 amaxoft-gradient-secondary rounded-lg flex items-center justify-center shadow-md">
-                      <span className="text-white text-xs font-bold">N</span>
-                    </div>
-                  </div>
-                </div>
-
-                <motion.button
-                  whileHover={{
-                    scale: 1.02,
-                  }}
-                  whileTap={{
-                    scale: 0.98,
-                  }}
-                  className="w-full flex items-center justify-center space-x-3 px-6 py-4 text-slate-700 hover:text-amaxoft-blue transition-all duration-300 border border-amaxoft-blue/20 rounded-xl hover:bg-amaxoft-blue/10 mb-4"
-                >
-                  <Phone size={18} />
-                  <span className="font-semibold">{t("footer.directContact")}</span>
-                </motion.button>
-
                 <div className="space-y-3">
                   <motion.button
                     whileHover={{ scale: 1.02 }}

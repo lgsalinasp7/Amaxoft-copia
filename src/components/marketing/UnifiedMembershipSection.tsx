@@ -553,7 +553,9 @@ export default function UnifiedMembershipSection({
                           <CardContent className="space-y-4">
                             <div className="grid md:grid-cols-2 gap-4">
                               <div>
-                                <h4 className="font-medium text-slate-700 mb-2">{t("quotationManagement.details")}:</h4>
+                                <h4 className="font-medium text-slate-700 mb-2">
+                                  {t("quotationManagement.details")}:
+                                </h4>
                                 <div className="space-y-1 text-sm text-slate-600">
                                   {quotation.membership !== "Sin membresía" && (
                                     <p>
@@ -588,7 +590,9 @@ export default function UnifiedMembershipSection({
                               </div>
 
                               <div>
-                                <h4 className="font-medium text-slate-700 mb-2">{t("quotationManagement.total")}:</h4>
+                                <h4 className="font-medium text-slate-700 mb-2">
+                                  {t("quotationManagement.total")}:
+                                </h4>
                                 <p className="text-2xl font-bold text-blue-600">
                                   ${Math.round(quotation.total).toLocaleString("es-CO")}
                                 </p>
@@ -598,7 +602,9 @@ export default function UnifiedMembershipSection({
                             {quotation.advisor && (
                               <div className="bg-slate-50 rounded-lg p-3">
                                 <p className="text-sm text-slate-600">
-                                  <span className="font-medium">{t("quotationManagement.advisor")}:</span>{" "}
+                                  <span className="font-medium">
+                                    {t("quotationManagement.advisor")}:
+                                  </span>{" "}
                                   {quotation.advisor.name} ({quotation.advisor.email})
                                 </p>
                               </div>

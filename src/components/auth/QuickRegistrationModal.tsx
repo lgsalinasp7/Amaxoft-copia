@@ -187,10 +187,10 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
         {/* Header - sticky con z-index para no superponerse con el contenido */}
         <div className="sticky top-0 z-10 bg-white border-b border-gray-200 p-6 flex items-center justify-between rounded-t-xl">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">{t("forms.quickRegistration.title")}</h2>
-            <p className="text-sm text-gray-600 mt-1">
-              {t("forms.quickRegistration.subtitle")}
-            </p>
+            <h2 className="text-2xl font-bold text-gray-900">
+              {t("forms.quickRegistration.title")}
+            </h2>
+            <p className="text-sm text-gray-600 mt-1">{t("forms.quickRegistration.subtitle")}</p>
           </div>
           <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
             <X className="w-5 h-5 text-gray-400" />
@@ -402,7 +402,11 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
               />
               <label htmlFor="acceptTerms" className="text-sm text-gray-700">
                 {t("forms.quickRegistration.terms")}{" "}
-                <a href="/terminos-condiciones" target="_blank" className="text-amaxoft-blue hover:underline">
+                <a
+                  href="/terminos-condiciones"
+                  target="_blank"
+                  className="text-amaxoft-blue hover:underline"
+                >
                   {t("forms.quickRegistration.termsLink")}
                 </a>{" "}
                 <span className="text-red-500">*</span>
@@ -438,7 +442,9 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
               disabled={isLoading}
               className="flex-1 px-4 py-2 bg-amaxoft-blue text-white rounded-lg font-semibold hover:bg-amaxoft-blue-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isLoading ? t("forms.quickRegistration.registering") : t("forms.quickRegistration.register")}
+              {isLoading
+                ? t("forms.quickRegistration.registering")
+                : t("forms.quickRegistration.register")}
             </button>
           </div>
         </form>
