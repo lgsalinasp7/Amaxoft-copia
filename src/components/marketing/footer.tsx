@@ -112,10 +112,16 @@ const Footer: React.FC = () => {
                     />
                     {/* Overlay con información de dirección */}
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/60 to-transparent p-3 text-white">
-                      <p className="text-xs font-semibold mb-0.5">{t("footer.location.address.line1")}</p>
-                      <p className="text-xs font-semibold mb-0.5">{t("footer.location.address.line2")}</p>
+                      <p className="text-xs font-semibold mb-0.5">
+                        {t("footer.location.address.line1")}
+                      </p>
+                      <p className="text-xs font-semibold mb-0.5">
+                        {t("footer.location.address.line2")}
+                      </p>
                       <p className="text-xs text-white/95">{t("footer.location.address.city")}</p>
-                      <p className="text-xs text-white/90 mt-0.5">{t("footer.location.address.schedule")}</p>
+                      <p className="text-xs text-white/90 mt-0.5">
+                        {t("footer.location.address.schedule")}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -157,14 +163,18 @@ const Footer: React.FC = () => {
                   <Phone size={20} />
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-center">
-                  <p className="text-white text-sm font-semibold mb-1.5">{t("footer.contact.support.label")}</p>
+                  <p className="text-white text-sm font-semibold mb-1.5">
+                    {t("footer.contact.support.label")}
+                  </p>
                   <a
                     href="tel:+573001234567"
                     className="text-white text-lg font-bold hover:text-amaxoft-blue-light transition-colors block"
                   >
                     +57 300 123 4567
                   </a>
-                  <p className="text-white/85 text-xs mt-1">{t("footer.contact.support.contactMethods")}</p>
+                  <p className="text-white/85 text-xs mt-1">
+                    {t("footer.contact.support.contactMethods")}
+                  </p>
                   <a
                     href="mailto:soporte@amaxoft.com"
                     className="text-white text-xs font-medium hover:text-amaxoft-blue-light transition-colors flex items-center gap-1 mt-2"
@@ -187,14 +197,18 @@ const Footer: React.FC = () => {
                   <Phone size={20} className="text-white drop-shadow-sm" />
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-center">
-                  <p className="text-white text-sm font-semibold mb-1.5">{t("footer.contact.commercial.label")}</p>
+                  <p className="text-white text-sm font-semibold mb-1.5">
+                    {t("footer.contact.commercial.label")}
+                  </p>
                   <a
                     href="tel:+573001234568"
                     className="text-white text-lg font-bold hover:text-amaxoft-blue-light transition-colors block"
                   >
                     +57 300 123 4568
                   </a>
-                  <p className="text-white/85 text-xs mt-1">{t("footer.contact.commercial.contactMethods")}</p>
+                  <p className="text-white/85 text-xs mt-1">
+                    {t("footer.contact.commercial.contactMethods")}
+                  </p>
                   <a
                     href="mailto:comercial@amaxoft.com"
                     className="text-white text-xs font-medium hover:text-amaxoft-blue-light transition-colors flex items-center gap-1 mt-2"
@@ -226,7 +240,9 @@ const Footer: React.FC = () => {
                   >
                     +57 3103661498
                   </a>
-                  <p className="text-white/85 text-xs mt-1">{t("footer.contact.ceo.contactMethods")}</p>
+                  <p className="text-white/85 text-xs mt-1">
+                    {t("footer.contact.ceo.contactMethods")}
+                  </p>
                   <a
                     href="mailto:adm@amaxoft.com"
                     className="text-white text-xs font-medium hover:text-amaxoft-blue-light transition-colors flex items-center gap-1 mt-2"
@@ -249,13 +265,19 @@ const Footer: React.FC = () => {
                   <MapPin size={20} />
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-center">
-                  <p className="text-white text-sm font-semibold mb-2">{t("footer.location.title")}</p>
+                  <p className="text-white text-sm font-semibold mb-2">
+                    {t("footer.location.title")}
+                  </p>
                   <p className="text-white text-sm font-semibold mb-1">
                     {t("footer.location.address.line1")}
                   </p>
-                  <p className="text-white text-sm font-semibold mb-1">{t("footer.location.address.line2")}</p>
+                  <p className="text-white text-sm font-semibold mb-1">
+                    {t("footer.location.address.line2")}
+                  </p>
                   <p className="text-white/95 text-sm mb-2">{t("footer.location.address.city")}</p>
-                  <p className="text-white/90 text-xs font-medium">{t("footer.location.address.schedule")}</p>
+                  <p className="text-white/90 text-xs font-medium">
+                    {t("footer.location.address.schedule")}
+                  </p>
                 </div>
               </motion.div>
             </div>
@@ -280,12 +302,8 @@ const Footer: React.FC = () => {
         >
           <div className="flex flex-col lg:flex-row justify-between items-center space-y-4 lg:space-y-0 gap-4">
             <div className="text-center lg:text-left">
-              <p className="text-white text-base font-semibold">
-                {t("footer.copyright")}
-              </p>
-              <p className="text-white/90 text-sm mt-1">
-                {t("footer.developedWith")}
-              </p>
+              <p className="text-white text-base font-semibold">{t("footer.copyright")}</p>
+              <p className="text-white/90 text-sm mt-1">{t("footer.developedWith")}</p>
             </div>
 
             <div className="flex items-center space-x-6 flex-wrap justify-center">
