@@ -37,7 +37,32 @@ const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
   selectedCount,
   selectedPlanColor = "#166099",
 }) => {
+  const { t } = useI18n();
   const isSelected = selectedCount > 0;
+
+  // Función helper para obtener la clave de traducción basada en el nombre o ID de la categoría
+  const getCategoryTranslationKey = (category: ServiceCategory): string => {
+    const nameLower = category.name.toLowerCase();
+    const idLower = category.id.toLowerCase();
+    
+    // Mapear por nombre (más robusto)
+    if (nameLower.includes("soporte") || idLower.includes("soporte")) return "soporte";
+    if (nameLower.includes("profesional") || idLower.includes("profesional")) return "profesionales";
+    if (nameLower.includes("capacita") || idLower.includes("capacita")) return "capacitacion";
+    
+    // Si no coincide, intentar usar el ID directamente si es corto
+    if (category.id.length < 20) return category.id;
+    
+    // Fallback: usar "soporte" como default
+    return "soporte";
+  };
+
+  const categoryKey = getCategoryTranslationKey(category);
+
+  // Debug: Verificar mapeo de categoría
+  if (process.env.NODE_ENV === "development") {
+    console.log(`[ServiceCategoryCard] Category ID: ${category.id}, Name: ${category.name}, Translation Key: ${categoryKey}`);
+  }
 
   // Mapeo de imágenes fallback basado en el nombre de la categoría
   const getFallbackImage = (categoryName: string): string => {
@@ -107,11 +132,15 @@ const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
         {/* Contenido - Ocupa el espacio restante */}
         <div className="text-center flex flex-col flex-1">
           {/* Título - Tamaño fijo */}
-          <h4 className="text-lg font-bold text-slate-800 mb-3 flex-shrink-0">{category.name}</h4>
+          <h4 className="text-lg font-bold text-slate-800 mb-3 flex-shrink-0">
+            {t(`tabs.services.categories.${categoryKey}.name`, { defaultValue: category.name })}
+          </h4>
 
           {/* Descripción - Se expande solo lo necesario */}
           <div className="mb-4 flex-shrink-0">
-            <p className="text-slate-600 text-sm leading-relaxed">{category.description}</p>
+            <p className="text-slate-600 text-sm leading-relaxed">
+              {t(`tabs.services.categories.${categoryKey}.description`, { defaultValue: category.description })}
+            </p>
           </div>
 
           {/* Espaciador flexible - Ocupa el espacio restante */}
@@ -119,7 +148,7 @@ const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
 
           {/* Contador - Tamaño fijo */}
           <p className="text-xs text-slate-500 mb-3 flex-shrink-0">
-            {category.items.length} servicios disponibles
+            {category.items.length} {t("tabs.services.servicesAvailable")}
           </p>
 
           {/* Botón - Siempre al final */}
@@ -131,7 +160,7 @@ const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
                 color: selectedPlanColor,
               }}
             >
-              Ver servicios →
+              {t("tabs.services.viewServices")}
             </span>
           </div>
         </div>
@@ -158,6 +187,66 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
   selectedPlanColor,
 }) => {
   const { t } = useI18n();
+
+  // Función helper para obtener la clave de traducción basada en el nombre o ID de la categoría
+  const getCategoryTranslationKey = (category: ServiceCategory): string => {
+    const nameLower = category.name.toLowerCase();
+    const idLower = category.id.toLowerCase();
+    
+    // Mapear por nombre (más robusto)
+    if (nameLower.includes("soporte") || idLower.includes("soporte")) return "soporte";
+    if (nameLower.includes("profesional") || idLower.includes("profesional")) return "profesionales";
+    if (nameLower.includes("capacita") || idLower.includes("capacita")) return "capacitacion";
+    
+    // Si no coincide, intentar usar el ID directamente si es corto
+    if (category.id.length < 20) return category.id;
+    
+    // Fallback: usar "soporte" como default
+    return "soporte";
+  };
+
+  const categoryKey = getCategoryTranslationKey(category);
+
+  // Función helper para obtener la clave de traducción de un servicio
+  const getServiceTranslationKey = (serviceId: string, serviceName?: string): string => {
+    // Los IDs de servicios tienen formato: "soporte-001", "prof-001", "cap-001", etc.
+    // O pueden ser CUIDs de la base de datos
+    const idLower = serviceId.toLowerCase();
+    const nameLower = (serviceName || "").toLowerCase();
+    
+    // Si el ID tiene el formato conocido (soporte-xxx, prof-xxx, cap-xxx)
+    if (idLower.startsWith("soporte-")) return idLower;
+    if (idLower.startsWith("prof-")) return idLower;
+    if (idLower.startsWith("cap-")) return idLower;
+    
+    // Si es un CUID, intentar mapear por nombre del servicio
+    if (serviceName) {
+      // Servicios de soporte
+      if (nameLower.includes("consulta de soporte")) return "soporte-001";
+      if (nameLower.includes("soporte continuo")) return "soporte-002";
+      if (nameLower.includes("montaje tipo 1")) return "soporte-003";
+      if (nameLower.includes("montaje tipo 2")) return "soporte-004";
+      if (nameLower.includes("montaje tipo 3")) return "soporte-005";
+      
+      // Servicios profesionales
+      if (nameLower.includes("asesoría empresarial para diagnóstico") || nameLower.includes("business advisory for diagnosis")) return "prof-001";
+      if (nameLower.includes("asesoría contable/tributaria/jurídica") || nameLower.includes("accounting/tax/legal advisory")) return "prof-002";
+      if (nameLower.includes("análisis, configuración y estructuración") || nameLower.includes("analysis, configuration and project structuring")) return "prof-003";
+      if (nameLower.includes("marketing - medios y estrategias") || nameLower.includes("marketing - media and strategies")) return "prof-004";
+      if (nameLower.includes("servicios técnicos") || nameLower.includes("technical services")) return "prof-005";
+      
+      // Servicios de capacitación
+      if (nameLower.includes("sistema contable amaxoft") || nameLower.includes("amaxoft accounting system")) return "cap-001";
+      if (nameLower.includes("sistemas pos amaxoft") || nameLower.includes("amaxoft pos systems")) return "cap-002";
+      if (nameLower.includes("sistema adm amaxoft") || nameLower.includes("amaxoft adm system")) return "cap-003";
+      if (nameLower.includes("análisis contable - financiero gerencial") || nameLower.includes("accounting analysis - financial management")) return "cap-004";
+      if (nameLower.includes("pmp - gerencia") && !nameLower.includes("ágil")) return "cap-005";
+      if (nameLower.includes("pmp ágil") || nameLower.includes("agile pmp")) return "cap-006";
+    }
+    
+    // Fallback: devolver el ID original y usar defaultValue
+    return serviceId;
+  };
   // Inicializar con los servicios ya seleccionados de esta categoría
   const [localSelections, setLocalSelections] = useState<ServiceItem[]>([]);
   const [tempServices, setTempServices] = useState<ServiceItem[]>(
@@ -251,8 +340,12 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
         <div className="sticky top-0 bg-white border-b border-slate-200 p-4 flex-shrink-0">
           <div className="flex justify-between items-center">
             <div>
-              <h3 className="text-xl font-bold text-slate-800">{category.name}</h3>
-              <p className="text-slate-600 text-xs mt-1">{category.description}</p>
+              <h3 className="text-xl font-bold text-slate-800">
+                {t(`tabs.services.categories.${categoryKey}.name`, { defaultValue: category.name })}
+              </h3>
+              <p className="text-slate-600 text-xs mt-1">
+                {t(`tabs.services.categories.${categoryKey}.description`, { defaultValue: category.description })}
+              </p>
             </div>
             <button
               onClick={(e) => {
@@ -267,24 +360,16 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
         </div>
 
         {/* Información adicional para Servicios Profesionales */}
-        {category.id === "profesionales" && (
+        {(categoryKey === "profesionales" || category.id.toLowerCase().includes("profesional") || category.name.toLowerCase().includes("profesional")) && (
           <div className="bg-blue-50 border-b border-blue-200 p-4">
             <div className="flex items-start gap-3">
               <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
               <div className="flex-1">
                 <p className="text-sm text-blue-900 font-medium mb-1">
-                  Servicios Personalizados Disponibles
+                  {t("tabs.services.modal.customServicesAvailable")}
                 </p>
                 <p className="text-xs text-blue-700 leading-relaxed">
-                  Antes de implementar cualquier solución personalizada, te recomendamos comenzar
-                  con <strong>&ldquo;Asesoría Empresarial para Diagnóstico&rdquo;</strong>. Este
-                  servicio permite que un especialista o ingeniero realice un análisis profundo de
-                  las verdaderas necesidades de tu empresa. Una vez identificadas las necesidades,
-                  podrás solicitar <strong>ajustes personalizados a aplicaciones existentes</strong>
-                  , <strong>desarrollo a la medida</strong> para necesidades específicas, e{" "}
-                  <strong>implementación de procesos o modelos personalizados</strong> a través del
-                  servicio de &ldquo;Análisis, Configuración y Estructuración de Proyectos&rdquo;.
-                  Todos estos servicios requieren cotización personalizada.
+                  {t("tabs.services.modal.customServicesDescription")}
                 </p>
               </div>
             </div>
@@ -326,13 +411,13 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                 "cap-006": "/optimized/entrenamiento4_sm.webp", // PMP ÁGIL - Product Owner, Scrum, Developed Team
               };
 
-              // Obtener la imagen según la categoría
+              // Obtener la imagen según la categoría (usar categoryKey en lugar de category.id)
               const serviceImage =
-                category.id === "soporte"
+                categoryKey === "soporte"
                   ? soporteImages[service.id]
-                  : category.id === "profesionales"
+                  : categoryKey === "profesionales"
                     ? profesionalesImages[service.id]
-                    : category.id === "capacitacion"
+                    : categoryKey === "capacitacion"
                       ? capacitacionImages[service.id]
                       : null;
 
@@ -402,7 +487,12 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <h5 className="font-bold text-slate-800 text-sm">{service.name}</h5>
+                            <h5 className="font-bold text-slate-800 text-sm">
+                              {(() => {
+                                const serviceKey = getServiceTranslationKey(service.id, service.name);
+                                return t(`tabs.services.items.${serviceKey}.name`, { defaultValue: service.name });
+                              })()}
+                            </h5>
                             {service.price === 0 && (
                               <span className="px-2 py-0.5 bg-amber-100 text-amber-700 text-xs font-semibold rounded-full">
                                 {t("tabs.services.requiresQuote")}
@@ -410,19 +500,22 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                             )}
                           </div>
                           <p
-                            className={`text-xs mb-1.5 ${service.price === 0 ? "text-slate-700" : "text-slate-600"} ${service.id === "prof-003" ? "" : "line-clamp-2"}`}
+                            className={`text-xs mb-1.5 ${service.price === 0 ? "text-slate-700" : "text-slate-600"} ${service.id === "prof-003" || service.id.toLowerCase().includes("prof-003") ? "" : "line-clamp-2"}`}
                           >
-                            {service.description}
+                            {(() => {
+                              const serviceKey = getServiceTranslationKey(service.id, service.name);
+                              return t(`tabs.services.items.${serviceKey}.description`, { defaultValue: service.description });
+                            })()}
                           </p>
-                          {service.id === "prof-003" && (
+                          {(service.id === "prof-003" || service.id.toLowerCase().includes("prof-003")) && (
                             <div className="mt-2 p-2 bg-blue-50 border border-blue-200 rounded-lg">
                               <p className="text-xs text-blue-800 font-medium mb-1">
-                                💡 Servicio Personalizado:
+                                {t("tabs.services.modal.customServiceLabel")}
                               </p>
                               <ul className="text-xs text-blue-700 space-y-0.5 ml-3 list-disc">
-                                <li>Ajustes a aplicaciones existentes</li>
-                                <li>Desarrollo a la medida</li>
-                                <li>Implementación de procesos personalizados</li>
+                                <li>{t("tabs.services.modal.customServiceItems.0")}</li>
+                                <li>{t("tabs.services.modal.customServiceItems.1")}</li>
+                                <li>{t("tabs.services.modal.customServiceItems.2")}</li>
                               </ul>
                             </div>
                           )}
@@ -574,9 +667,9 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
         <div className="flex-1 overflow-y-auto p-4">
           <div className="space-y-3">
             <div className="text-center">
-              <h3 className="text-xl font-bold text-slate-800 mb-1">Selecciona tus Servicios</h3>
+              <h3 className="text-xl font-bold text-slate-800 mb-1">{t("tabs.services.selectTitle")}</h3>
               <p className="text-slate-600 text-sm max-w-2xl mx-auto">
-                Elige los servicios profesionales que necesitas para tu empresa
+                {t("tabs.services.selectSubtitle")}
               </p>
             </div>
 
@@ -598,26 +691,18 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                     <div className="flex-1">
                       <h4 className="text-lg font-bold text-slate-800 mb-2 flex items-center gap-2">
                         <Info className="w-5 h-5 text-blue-600" />
-                        ¿Necesitas una solución personalizada?
+                        {t("tabs.services.customSolution.title")}
                       </h4>
                       <p className="text-sm text-slate-700 mb-3 leading-relaxed">
-                        Si necesitas{" "}
-                        <strong>ajustes personalizados a aplicaciones existentes</strong> o{" "}
-                        <strong>desarrollo a la medida</strong> para tu empresa, te invitamos a
-                        explorar <strong className="text-blue-700">Servicios Profesionales</strong>.
+                        {t("tabs.services.customSolution.description")}
                       </p>
                       <p className="text-sm text-slate-600 mb-3">
-                        Allí encontrarás el servicio de{" "}
-                        <strong>&ldquo;Asesoría Empresarial para Diagnóstico&rdquo;</strong> que te
-                        permitirá que un especialista o ingeniero realice un análisis de las
-                        verdaderas necesidades de tu empresa antes de implementar cualquier solución
-                        personalizada.
+                        {t("tabs.services.customSolution.moreInfo")}
                       </p>
                       <div className="flex items-center gap-2 text-sm text-blue-700 font-semibold">
                         <Briefcase className="w-4 h-4" />
                         <span>
-                          Haz clic en la tarjeta de &ldquo;Servicios Profesionales&rdquo; para más
-                          información
+                          {t("tabs.services.customSolution.clickCard")}
                         </span>
                       </div>
                     </div>
@@ -630,14 +715,14 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
             {loadingServices && (
               <div className="flex justify-center items-center py-12">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                <span className="ml-3 text-slate-600">Cargando servicios...</span>
+                <span className="ml-3 text-slate-600">{t("tabs.services.loading")}</span>
               </div>
             )}
 
             {/* Error state */}
             {servicesError && (
               <div className="text-center py-12 text-red-600">
-                <p>Error al cargar servicios: {servicesError}</p>
+                <p>{t("tabs.services.loadError")} {servicesError}</p>
               </div>
             )}
 
@@ -667,12 +752,14 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                   <div className="flex items-center gap-2 mb-2">
                     <Check className="w-5 h-5 text-green-600" />
                     <h4 className="font-bold text-green-800">
-                      {selectedServices.length} servicio{selectedServices.length > 1 ? "s" : ""}{" "}
-                      seleccionado{selectedServices.length > 1 ? "s" : ""}
+                      {selectedServices.length}{" "}
+                      {selectedServices.length === 1
+                        ? t("tabs.services.servicesSelected")
+                        : t("tabs.services.servicesSelectedPlural")}
                     </h4>
                   </div>
                   <p className="text-sm text-green-700">
-                    Haz clic en las tarjetas para agregar o modificar servicios
+                    {t("tabs.services.clickToModify")}
                   </p>
                 </div>
               </div>

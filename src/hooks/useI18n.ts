@@ -10,9 +10,7 @@ import i18n from "@/i18n/config";
  */
 export const useI18n = () => {
   const { t, i18n: i18nInstance } = useTranslationOriginal();
-  const [currentLanguage, setCurrentLanguage] = useState<string>(
-    i18nInstance.language || "es"
-  );
+  const [currentLanguage, setCurrentLanguage] = useState<string>(i18nInstance.language || "es");
 
   // Función para normalizar el idioma (es-ES -> es, en-US -> en)
   const normalizeLanguage = (lng: string): "es" | "en" => {

@@ -64,7 +64,10 @@ export const MembershipPlansGrid: React.FC<MembershipPlansGridProps> = ({
             title={membership.name}
             price={`$${membership.price.toLocaleString("es-CO")}`}
             period={membership.period}
-            description={membership.detailedSpecs?.title || `${t("membership.card.membershipPrefix")} ${membership.name}`}
+            description={
+              membership.detailedSpecs?.title ||
+              `${t("membership.card.membershipPrefix")} ${membership.name}`
+            }
             features={membership.features}
             buttonText={t("membership.selectMembership")}
             buttonColor={colors.button}

@@ -16,4 +16,3 @@ export async function GET() {
     return new NextResponse("Error loading checklist", { status: 500 });
   }
 }
-

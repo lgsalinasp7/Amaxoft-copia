@@ -2,6 +2,8 @@
 
 import { SessionProvider } from "./SessionProvider";
 import { Toaster } from "@/components/ui/sonner";
+import { LanguageAttribute } from "./LanguageAttribute";
+import { I18nProvider } from "@/providers/I18nProvider";
 import { ReactNode } from "react";
 
 interface ProvidersProps {
@@ -10,9 +12,12 @@ interface ProvidersProps {
 
 export function Providers({ children }: ProvidersProps) {
   return (
-    <SessionProvider>
-      {children}
-      <Toaster position="top-right" expand={true} richColors closeButton />
-    </SessionProvider>
+    <I18nProvider>
+      <SessionProvider>
+        <LanguageAttribute />
+        {children}
+        <Toaster position="top-right" expand={true} richColors closeButton />
+      </SessionProvider>
+    </I18nProvider>
   );
 }

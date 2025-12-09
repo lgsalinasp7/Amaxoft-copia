@@ -220,7 +220,7 @@
       "contactSupport": "Contactar Soporte",
       "needHelpTitle": "¿Necesitas ayuda para elegir?",
       "needHelpDescription": "Nuestros especialistas pueden ayudarte a encontrar el plan perfecto para tu empresa.",
-      "whatsappMessage": "Hola, estoy interesado en la membresía {name} de AMAXOFT. Precio: {price} {period}. ¿Podrían brindarme más información?",
+      "whatsappMessage": "Hola, estoy interesado en la membresía {{name}} de AMAXOFT. Precio: {{price}} {{period}}. ¿Podrían brindarme más información?",
       "detailedFeatures": {
         "BÁSICA": [
           "Reunión virtual para creación del plan de montaje personalizado",
@@ -280,32 +280,109 @@
   },
   "products": {
     "title": "Nuestros Productos",
-    "subtitle": "Descubre nuestros productos y soluciones",
+    "subtitle": "Soluciones tecnológicas completas para optimizar y digitalizar todos los procesos de tu empresa.",
     "filter": {
       "all": "Todos",
       "category": "Categoría",
       "priceRange": "Rango de Precio",
-      "search": "Buscar productos..."
+      "search": "Buscar software por nombre, descripción o características...",
+      "filterBy": "Filtrar por:",
+      "clearFilters": "Limpiar filtros"
     },
     "categories": {
       "all": "Todos",
       "accounting": "Contabilidad",
       "pos": "Punto de Venta",
-      "admin": "Administrativo",
+      "admin": "Gestión Administrativa",
       "hotel": "Hotelería",
       "restaurant": "Restaurante"
     },
-    "viewDetails": "Ver Detalles",
+    "names": {
+      "gestion-empresarial-adm": "Gestión Empresarial ADM",
+      "amaxoft-contable-web": "Amaxoft Contable Web",
+      "pos-almacen-tiendas": "POS Almacén-Tiendas",
+      "pos-bar-restaurante": "POS Bar-Restaurante",
+      "pos-comandero": "POS Comandero",
+      "pos-hostal-hotel": "POS Hostal-Hotel"
+    },
+    "descriptions": {
+      "gestion-empresarial-adm": "Sistema integral de gestión administrativa empresarial",
+      "amaxoft-contable-web": "La evolución web de un software contable con más de 25 años de experiencia",
+      "pos-almacen-tiendas": "Sistema de punto de venta para almacenes y tiendas minoristas",
+      "pos-bar-restaurante": "Sistema de punto de venta especializado para bares y restaurantes",
+      "pos-comandero": "Sistema de comandas digitales para restaurantes",
+      "pos-hostal-hotel": "Sistema de punto de venta especializado para hostales y hoteles"
+    },
+    "features": {
+      "gestion-empresarial-adm": {
+        "0": "Gestión completa de inventarios",
+        "1": "Control de facturación y cuentas por cobrar",
+        "2": "Reportes gerenciales en tiempo real"
+      },
+      "amaxoft-contable-web": {
+        "0": "Contabilidad completa y automatizada",
+        "1": "Integración con sistemas fiscales",
+        "2": "Reportes contables y financieros"
+      },
+      "pos-almacen-tiendas": {
+        "0": "Control de inventario en tiempo real",
+        "1": "Múltiples formas de pago",
+        "2": "Reportes de ventas y caja"
+      },
+      "pos-bar-restaurante": {
+        "0": "Gestión de mesas y comandas",
+        "1": "Integración con cocina y bar",
+        "2": "Control de propinas y cierre de caja"
+      },
+      "pos-comandero": {
+        "0": "Comandas digitales desde tablet",
+        "1": "Sincronización en tiempo real",
+        "2": "Gestión de órdenes y pedidos"
+      },
+      "pos-hostal-hotel": {
+        "0": "Gestión de reservas y habitaciones",
+        "1": "Control de huéspedes y facturación",
+        "2": "Reportes de ocupación y estadísticas"
+      }
+    },
+    "viewDetails": "Ver detalles",
     "addToQuote": "Agregar a Cotización",
     "features": "Características",
     "price": "Precio",
     "from": "Desde",
     "loading": "Cargando productos...",
     "noProducts": "No hay productos disponibles",
+    "noImage": "Sin imagen",
+    "priceUnit": "COP/mes",
+    "results": {
+      "found": "producto encontrado",
+      "foundPlural": "productos encontrados",
+      "for": "para",
+      "noResults": "No se encontraron productos con la búsqueda realizada.",
+      "clearSearch": "Limpiar búsqueda",
+      "noResultsFilter": "No se encontraron productos",
+      "noResultsFilterDesc": "No hay productos que coincidan con los filtros seleccionados."
+    },
+    "errors": {
+      "loadError": "Error al cargar productos:",
+      "offlineMode": "⚠️ Modo Offline - Usando datos estáticos",
+      "offlineDesc": "Los productos se muestran desde el caché local. Algunos datos pueden estar desactualizados.",
+      "noProductsTitle": "⚠️ No hay productos disponibles",
+      "noProductsDesc": "Por favor, agrega productos desde el panel de administración."
+    },
     "pagination": {
       "previous": "Anterior",
       "next": "Siguiente",
-      "page": "Página"
+      "page": "Página",
+      "of": "de",
+      "showing": "Mostrando",
+      "to": "a",
+      "products": "productos"
+    },
+    "cta": {
+      "title": "¿Necesitas una solución personalizada?",
+      "subtitle": "Nuestros especialistas pueden ayudarte a encontrar la combinación perfecta de productos para tu empresa.",
+      "button": "Servicio Personalizado"
     }
   },
   "services": {
@@ -441,6 +518,10 @@
     "contract": {
       "title": "Plan de Contrato",
       "subtitle": "Selecciona la duración del contrato",
+      "selectTitle": "Selecciona tu Plan de Contrato",
+      "selectSubtitle": "Elije el período que más se adapte a tu proyección y presupuesto.",
+      "loading": "Cargando planes de contrato...",
+      "retry": "Reintentar",
       "monthly": "Mensual",
       "months": "meses",
       "duration": "de duración",
@@ -448,14 +529,37 @@
       "semiannual": "Semestral",
       "annual": "Anual",
       "discount": "Descuento",
+      "noDiscount": "Sin Descuento",
       "selectButton": "Seleccionar Plan",
       "selected": "Seleccionado",
-      "continueToProducts": "Continuar a Productos"
+      "continueToProducts": "Siguiente: Seleccionar Productos",
+      "selectPlanWarning": "Por favor selecciona un plan antes de continuar",
+      "descriptions": {
+        "3": "Ideal para pruebas o proyectos cortos",
+        "6": "Ahorro moderado con proyección media",
+        "12": "Mejor relación costo-beneficio",
+        "24": "Máximo ahorro y estabilidad a largo plazo"
+      },
+      "planNames": {
+        "3": "Plan 3 Meses",
+        "6": "Plan 6 Meses",
+        "12": "Plan 12 Meses",
+        "24": "Plan 24 Meses"
+      }
     },
     "products": {
       "title": "Selecciona tus Productos",
-      "subtitle": "Elige los productos que necesitas para tu empresa",
-      "searchPlaceholder": "Buscar productos...",
+      "subtitle": "Elige los sistemas de software que tu negocio necesita.",
+      "searchPlaceholder": "Buscar producto...",
+      "loading": "Cargando productos...",
+      "loadError": "Error al cargar productos:",
+      "noImage": "Sin imagen",
+      "noResults": "No se encontraron productos con la búsqueda realizada.",
+      "clearSearch": "Limpiar búsqueda",
+      "pagination": {
+        "previous": "Anterior",
+        "next": "Siguiente"
+      },
       "filter": {
         "all": "Todos",
         "accounting": "Contabilidad",
@@ -466,11 +570,15 @@
       "removeProduct": "Remover Producto",
       "selected": "seleccionado(s)",
       "noProducts": "No hay productos disponibles",
-      "continueToServices": "Continuar a Servicios"
+      "continueToServices": "Continuar a Servicios",
+      "selectProductWarning": "Por favor selecciona al menos un producto antes de continuar",
+      "continueToServicesWithCount": "Siguiente: Seleccionar Servicios ({{count}} seleccionados)"
     },
     "services": {
       "title": "Servicios Adicionales",
       "subtitle": "Agrega servicios profesionales a tu cotización",
+      "selectTitle": "Selecciona tus Servicios",
+      "selectSubtitle": "Elige los servicios profesionales que necesitas para tu empresa",
       "optional": "Los servicios son opcionales",
       "optionalMessage": "(Los servicios son opcionales)",
       "selectAtLeastOneMessage": "(Selecciona al menos un servicio)",
@@ -483,7 +591,125 @@
       "quantity": "Cantidad",
       "remove": "Remover",
       "continueToQuotation": "Siguiente: Ver Cotización",
-      "selectAtLeastOne": "Selecciona al menos un servicio"
+      "selectAtLeastOne": "Selecciona al menos un servicio",
+      "loading": "Cargando servicios...",
+      "loadError": "Error al cargar servicios:",
+      "servicesAvailable": "servicios disponibles",
+      "viewServices": "Ver servicios →",
+      "servicesSelected": "servicio seleccionado",
+      "servicesSelectedPlural": "servicios seleccionados",
+      "clickToModify": "Haz clic en las tarjetas para agregar o modificar servicios",
+      "customSolution": {
+        "title": "¿Necesitas una solución personalizada?",
+        "description": "Si necesitas ajustes personalizados a aplicaciones existentes o desarrollo a la medida para tu empresa, te invitamos a explorar Servicios Profesionales.",
+        "moreInfo": "Allí encontrarás el servicio de \"Asesoría Empresarial para Diagnóstico\" que te permitirá que un especialista o ingeniero realice un análisis de las verdaderas necesidades de tu empresa antes de implementar cualquier solución personalizada.",
+        "clickCard": "Haz clic en la tarjeta de \"Servicios Profesionales\" para más información"
+      },
+      "modal": {
+        "customServicesAvailable": "Servicios Personalizados Disponibles",
+        "customServicesDescription": "Antes de implementar cualquier solución personalizada, te recomendamos comenzar con \"Asesoría Empresarial para Diagnóstico\". Este servicio permite que un especialista o ingeniero realice un análisis profundo de las verdaderas necesidades de tu empresa. Una vez identificadas las necesidades, podrás solicitar ajustes personalizados a aplicaciones existentes, desarrollo a la medida para necesidades específicas, e implementación de procesos o modelos personalizados a través del servicio de \"Análisis, Configuración y Estructuración de Proyectos\". Todos estos servicios requieren cotización personalizada.",
+        "customServiceLabel": "💡 Servicio Personalizado:",
+        "customServiceItems": {
+          "0": "Ajustes a aplicaciones existentes",
+          "1": "Desarrollo a la medida",
+          "2": "Implementación de procesos personalizados"
+        }
+      },
+      "landing": {
+        "support": {
+          "title": "Servicios / Soporte",
+          "description": "Consultas de soporte y asistencia continua para tu sistema"
+        },
+        "professional": {
+          "title": "Servicios / Profesionales",
+          "description": "Asesoría empresarial, contable, jurídica, tributaria y marketing"
+        },
+        "training": {
+          "title": "Capacitaciones",
+          "description": "Capacitación certificada en sistemas AMAXOFT y entrenamiento en Metodologías Gerenciales de Proyectos TI(PMP, AGIL_SCRUM, Canva y Project de Microsoft)."
+        },
+        "viewServices": "Ver Servicios"
+      },
+      "categories": {
+        "soporte": {
+          "name": "Soporte",
+          "description": "Consultas de soporte y asistencia continua para tu sistema"
+        },
+        "profesionales": {
+          "name": "Servicios Profesionales",
+          "description": "Asesoría empresarial, contable, jurídica, tributaria y marketing"
+        },
+        "capacitacion": {
+          "name": "Servicios de Capacitación (Certificada)",
+          "description": "Capacitación certificada en sistemas AMAXOFT y entrenamiento en Metodologías Gerenciales de Proyectos TI(PMP, AGIL_SCRUM, Canva y Project de Microsoft)."
+        }
+      },
+      "items": {
+        "soporte-001": {
+          "name": "Consulta de Soporte",
+          "description": "Manejo/Activación de rutinas y procesos que el sistema brinda al usuario"
+        },
+        "soporte-002": {
+          "name": "Soporte Continuo",
+          "description": "Contrato de prestación de servicios con estructura pactada y valor mensual. Una visita o comunicación virtual semanal y seguimiento de ejecución de tareas o procesos"
+        },
+        "soporte-003": {
+          "name": "Montaje Tipo 1",
+          "description": "Se asesora y se entrega un plan paso a paso de lo que se debe hacer y se supervisa con reportes de tareas cumplidas"
+        },
+        "soporte-004": {
+          "name": "Montaje Tipo 2",
+          "description": "Se asesora y se entrega un plan paso a paso de las tareas a realizar, se asesora en la ejecución de cada tarea. 2 visitas o comunicación virtual semanal"
+        },
+        "soporte-005": {
+          "name": "Montaje Tipo 3",
+          "description": "Se planifica, se ejecuta y se controla con responsabilidad de ejecución y calidad de información digital por un miembro del equipo de AMAXOFT. Visita o comunicación diaria y una revisión semanal con reporte a gerencia"
+        },
+        "prof-001": {
+          "name": "Asesoría Empresarial para Diagnóstico",
+          "description": "Una visita - Por cada hora (60 minutos). Contable, tributaria, jurídica y marketing-medios"
+        },
+        "prof-002": {
+          "name": "Asesoría Contable/Tributaria/Jurídica",
+          "description": "Una (1) visita semanal presencial o virtual"
+        },
+        "prof-003": {
+          "name": "Análisis, Configuración y Estructuración de Proyectos",
+          "description": "Servicio de consultoría personalizada que incluye: análisis de necesidades, escucha activa de la épica e historia del proyecto, evaluación del estado actual, definición de alcance y objetivos. Este servicio permite solicitar ajustes personalizados a aplicaciones existentes, desarrollo a la medida para necesidades específicas, e implementación de procesos o modelos personalizados según los requerimientos de su empresa."
+        },
+        "prof-004": {
+          "name": "Servicios Profesionales de Marketing - Medios y Estrategias",
+          "description": "Innovación e implementación"
+        },
+        "prof-005": {
+          "name": "Servicios Técnicos",
+          "description": "Instalaciones de herramientas y equipos, sistemas operacionales, sistemas de cámaras de vigilancia, redes y sistemas eléctricos complementarios. Visita diagnóstico (2 horas)"
+        },
+        "cap-001": {
+          "name": "Sistema Contable AMAXOFT",
+          "description": "6 módulos de capacitación certificada"
+        },
+        "cap-002": {
+          "name": "Sistemas POS AMAXOFT",
+          "description": "5 módulos de capacitación certificada"
+        },
+        "cap-003": {
+          "name": "Sistema ADM AMAXOFT",
+          "description": "2 módulos de capacitación certificada"
+        },
+        "cap-004": {
+          "name": "Análisis Contable - Financiero Gerencial",
+          "description": "2 módulos de capacitación certificada"
+        },
+        "cap-005": {
+          "name": "PMP - Gerencia, Dirección y Administración de Proyectos",
+          "description": "4 módulos PMP de capacitación certificada"
+        },
+        "cap-006": {
+          "name": "PMP ÁGIL - Product Owner, Scrum, Developed Team",
+          "description": "4 módulos PMP-ÁGIL de capacitación certificada"
+        }
+      }
     },
     "quotation": {
       "title": "Resumen de Cotización",
@@ -494,9 +720,9 @@
       "contractPlan": "Plan de Contrato",
       "selectedContractPlan": "Plan de Contrato Seleccionado",
       "selectedProducts": "Productos Seleccionados",
-      "selectedProductsCount": "Productos Seleccionados ({count})",
+      "selectedProductsCount": "Productos Seleccionados ({{count}})",
       "selectedServices": "Servicios Seleccionados",
-      "selectedServicesCount": "Servicios Seleccionados ({count})",
+      "selectedServicesCount": "Servicios Seleccionados ({{count}})",
       "selectedMembership": "Membresía Seleccionada",
       "membership": "Membresía",
       "noProductsSelected": "No hay productos seleccionados",
@@ -505,19 +731,19 @@
       "selectContractPlanWarning": "Para generar una cotización con membresía, necesitas seleccionar un plan de contrato.",
       "pricing": {
         "membership": "Membresía",
-        "membershipWithName": "Membresía {name} COP/año (desc. {discount}%)",
+        "membershipWithName": "Membresía {{name}} COP/año (desc. {{discount}}%)",
         "products": "Subtotal Productos",
-        "productLabel": "Producto: {name} COP/mes",
+        "productLabel": "Producto: {{name}} COP/mes",
         "productsSubtotal": "Subtotal Productos",
         "services": "Subtotal Servicios",
-        "serviceLabel": "{name} {price} {unit}",
-        "serviceLabelWithQuantity": "{name} {price} {unit} x{quantity}",
+        "serviceLabel": "{{name}} {{price}} {{unit}}",
+        "serviceLabelWithQuantity": "{{name}} {{price}} {{unit}} x{{quantity}}",
         "servicesSubtotal": "Subtotal Servicios",
         "discounts": "Descuentos Totales",
         "totalDiscounts": "Total Descuentos",
-        "membershipDiscount": "Descuento Membresía ({percent}%)",
-        "contractDiscount": "Descuento Plan ({percent}%)",
-        "contractPlanLabel": "Plan: {duration} meses (Desc. {discount}%)",
+        "membershipDiscount": "Descuento Membresía ({{percent}}%)",
+        "contractDiscount": "Descuento Plan ({{percent}}%)",
+        "contractPlanLabel": "Plan: {{duration}} meses (Desc. {{discount}}%)",
         "subtotal": "Total Base (Sin IVA)",
         "iva": "IVA (19%)",
         "total": "Total a Pagar",
@@ -556,14 +782,6 @@
       "warningMessage": "Para generar tu cotización, necesitamos algunos datos personales requeridos por la ley. Este proceso es rápido y seguro, y te permitirá acceder a tu cotización personalizada.",
       "continueRegistration": "Continuar con Registro",
       "cancelRegistration": "Cancelar"
-    },
-    "contract": {
-      "selectPlanWarning": "Por favor selecciona un plan antes de continuar",
-      "continueToProducts": "Siguiente: Seleccionar Productos"
-    },
-    "products": {
-      "selectProductWarning": "Por favor selecciona al menos un producto antes de continuar",
-      "continueToServices": "Siguiente: Seleccionar Servicios ({count} seleccionados)"
     }
   },
   "forms": {

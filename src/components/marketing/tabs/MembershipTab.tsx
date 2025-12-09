@@ -53,7 +53,9 @@ export const MembershipTab: React.FC<MembershipTabProps> = ({ selectedPlan, onCo
           {/* Columna Izquierda - Detalles */}
           <div className="space-y-8">
             <div>
-              <h3 className="text-2xl font-bold text-slate-800 mb-4">{t("membership.tab.description")}</h3>
+              <h3 className="text-2xl font-bold text-slate-800 mb-4">
+                {t("membership.tab.description")}
+              </h3>
               <p className="text-slate-600 leading-relaxed text-lg">
                 {t(`membership.tab.descriptions.${membershipKey}`, {
                   defaultValue: selectedPlan.detailedSpecs.description,

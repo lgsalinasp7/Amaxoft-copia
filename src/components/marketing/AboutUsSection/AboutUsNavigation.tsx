@@ -108,7 +108,9 @@ export const AboutUsNavigation: React.FC<AboutUsNavigationProps> = ({
             onClick={onToggleAutoPlay}
             className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ${isAutoPlaying ? "bg-white/20 text-white border border-white/30" : "bg-white/10 text-white/70 border border-white/20"}`}
           >
-            {isAutoPlaying ? t("aboutUs.history.navigation.pause") : t("aboutUs.history.navigation.autoPlay")}
+            {isAutoPlaying
+              ? t("aboutUs.history.navigation.pause")
+              : t("aboutUs.history.navigation.autoPlay")}
           </button>
         </div>
       </div>

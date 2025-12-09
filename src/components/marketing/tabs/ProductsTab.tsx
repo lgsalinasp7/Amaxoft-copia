@@ -19,6 +19,18 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
   selectedPlanColor = "#166099",
 }) => {
   const { t } = useI18n();
+
+  // Función helper para normalizar nombres de productos
+  const normalizeProductName = (name: string): string => {
+    return name
+      .toLowerCase()
+      .trim()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "") // Remover acentos
+      .replace(/[^a-z0-9\s-]/g, "") // Remover caracteres especiales
+      .replace(/\s+/g, "-") // Reemplazar espacios con guiones
+      .replace(/-+/g, "-"); // Reemplazar múltiples guiones con uno solo
+  };
   // Usar el store directamente
   const { selectedProducts, toggleProduct, selectedMembership } = useQuotationStore();
 
@@ -123,9 +135,9 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
       <div className="flex-1 overflow-y-auto p-4">
         <div className="space-y-3">
           <div className="text-center mb-3">
-            <h3 className="text-xl font-bold text-slate-800 mb-1">Selecciona tus Productos</h3>
+            <h3 className="text-xl font-bold text-slate-800 mb-1">{t("tabs.products.title")}</h3>
             <p className="text-slate-600 text-sm max-w-2xl mx-auto">
-              Elige los sistemas de software que tu negocio necesita.
+              {t("tabs.products.subtitle")}
             </p>
           </div>
 
@@ -135,7 +147,7 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
               <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-500" />
               <input
                 type="text"
-                placeholder="Buscar producto..."
+                placeholder={t("tabs.products.searchPlaceholder")}
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
@@ -158,13 +170,13 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
           {isLoading && (
             <div className="flex justify-center items-center py-8">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amaxoft-blue"></div>
-              <span className="ml-3 text-slate-600 text-sm">Cargando productos...</span>
+              <span className="ml-3 text-slate-600 text-sm">{t("tabs.products.loading")}</span>
             </div>
           )}
 
           {error && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-              <p className="text-red-800 text-sm">Error al cargar productos: {error}</p>
+              <p className="text-red-800 text-sm">{t("tabs.products.loadError")} {error}</p>
             </div>
           )}
 
@@ -230,7 +242,7 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                           ) : (
                             <div className="w-full h-full bg-gradient-to-br from-slate-200 to-slate-300 flex items-center justify-center">
                               <span className="text-slate-500 text-xs text-center px-2">
-                                Sin imagen
+                                {t("tabs.products.noImage")}
                               </span>
                             </div>
                           )}
@@ -242,10 +254,18 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                       {/* Contenido del producto */}
                       <div className="text-center">
                         <h4 className="text-base font-bold text-slate-800 mb-1 group-hover:text-slate-900 transition-colors">
-                          {product.name}
+                          {(() => {
+                            const normalizedName = normalizeProductName(product.name);
+                            const translationKey = `products.names.${normalizedName}`;
+                            return t(translationKey, { defaultValue: product.name });
+                          })()}
                         </h4>
                         <p className="text-slate-600 text-xs mb-2 leading-relaxed">
-                          {product.description}
+                          {(() => {
+                            const normalizedName = normalizeProductName(product.name);
+                            const translationKey = `products.descriptions.${normalizedName}`;
+                            return t(translationKey, { defaultValue: product.description });
+                          })()}
                         </p>
 
                         {/* Precio */}
@@ -259,7 +279,9 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                           >
                             {formatPrice(product.basePrice)}
                           </span>
-                          <span className="text-slate-600 text-xs">{t("tabs.quotation.units.month")}</span>
+                          <span className="text-slate-600 text-xs">
+                            {t("tabs.quotation.units.month")}
+                          </span>
                         </div>
                       </div>
 
@@ -283,14 +305,14 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
           {!isLoading && !error && filteredProducts.length === 0 && (
             <div className="text-center py-8">
               <p className="text-slate-600 text-sm mb-2">
-                No se encontraron productos con la búsqueda realizada.
+                {t("tabs.products.noResults")}
               </p>
               {searchTerm && (
                 <button
                   onClick={clearSearch}
                   className="text-sm text-amaxoft-blue hover:text-amaxoft-blue-dark transition-colors"
                 >
-                  Limpiar búsqueda
+                  {t("tabs.products.clearSearch")}
                 </button>
               )}
             </div>
@@ -318,7 +340,7 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                     }`}
                   >
                     <ChevronLeft className="w-4 h-4" />
-                    Anterior
+                    {t("tabs.products.pagination.previous")}
                   </button>
 
                   {/* Números de página */}
@@ -348,7 +370,7 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     }`}
                   >
-                    Siguiente
+                    {t("tabs.products.pagination.next")}
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -382,7 +404,7 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
               : {}
           }
         >
-          {t("tabs.products.continueToServices", { count: selectedProducts.length })}
+          {t("tabs.products.continueToServicesWithCount", { count: selectedProducts.length })}
         </button>
       </div>
     </div>

@@ -220,7 +220,7 @@
       "contactSupport": "Contact Support",
       "needHelpTitle": "Need help choosing?",
       "needHelpDescription": "Our specialists can help you find the perfect plan for your business.",
-      "whatsappMessage": "Hello, I'm interested in the {name} membership from AMAXOFT. Price: {price} {period}. Could you provide me with more information?",
+      "whatsappMessage": "Hello, I'm interested in the {{name}} membership from AMAXOFT. Price: {{price}} {{period}}. Could you provide me with more information?",
       "detailedFeatures": {
         "BÁSICA": [
           "Virtual meeting for creating personalized assembly plan",
@@ -280,32 +280,109 @@
   },
   "products": {
     "title": "Our Products",
-    "subtitle": "Discover our products and solutions",
+    "subtitle": "Complete technological solutions to optimize and digitize all your company's processes.",
     "filter": {
       "all": "All",
       "category": "Category",
       "priceRange": "Price Range",
-      "search": "Search products..."
+      "search": "Search software by name, description or features...",
+      "filterBy": "Filter by:",
+      "clearFilters": "Clear filters"
     },
     "categories": {
       "all": "All",
       "accounting": "Accounting",
       "pos": "Point of Sale",
-      "admin": "Administrative",
+      "admin": "Administrative Management",
       "hotel": "Hotel",
       "restaurant": "Restaurant"
     },
-    "viewDetails": "View Details",
+    "names": {
+      "gestion-empresarial-adm": "Business Management ADM",
+      "amaxoft-contable-web": "Amaxoft Accounting Web",
+      "pos-almacen-tiendas": "POS Warehouse-Stores",
+      "pos-bar-restaurante": "POS Bar-Restaurant",
+      "pos-comandero": "POS Order System",
+      "pos-hostal-hotel": "POS Hostel-Hotel"
+    },
+    "descriptions": {
+      "gestion-empresarial-adm": "Comprehensive business administrative management system",
+      "amaxoft-contable-web": "The web evolution of accounting software with over 25 years of experience",
+      "pos-almacen-tiendas": "Point of sale system for warehouses and retail stores",
+      "pos-bar-restaurante": "Specialized point of sale system for bars and restaurants",
+      "pos-comandero": "Digital order system for restaurants",
+      "pos-hostal-hotel": "Specialized point of sale system for hostels and hotels"
+    },
+    "features": {
+      "gestion-empresarial-adm": {
+        "0": "Complete inventory management",
+        "1": "Billing and accounts receivable control",
+        "2": "Real-time management reports"
+      },
+      "amaxoft-contable-web": {
+        "0": "Complete and automated accounting",
+        "1": "Integration with tax systems",
+        "2": "Accounting and financial reports"
+      },
+      "pos-almacen-tiendas": {
+        "0": "Real-time inventory control",
+        "1": "Multiple payment methods",
+        "2": "Sales and cash reports"
+      },
+      "pos-bar-restaurante": {
+        "0": "Table and order management",
+        "1": "Kitchen and bar integration",
+        "2": "Tips control and cash closing"
+      },
+      "pos-comandero": {
+        "0": "Digital orders from tablet",
+        "1": "Real-time synchronization",
+        "2": "Order and request management"
+      },
+      "pos-hostal-hotel": {
+        "0": "Reservation and room management",
+        "1": "Guest control and billing",
+        "2": "Occupancy and statistics reports"
+      }
+    },
+    "viewDetails": "View details",
     "addToQuote": "Add to Quote",
     "features": "Features",
     "price": "Price",
     "from": "From",
     "loading": "Loading products...",
     "noProducts": "No products available",
+    "noImage": "No image",
+    "priceUnit": "COP/month",
+    "results": {
+      "found": "product found",
+      "foundPlural": "products found",
+      "for": "for",
+      "noResults": "No products found matching your search.",
+      "clearSearch": "Clear search",
+      "noResultsFilter": "No products found",
+      "noResultsFilterDesc": "There are no products matching the selected filters."
+    },
+    "errors": {
+      "loadError": "Error loading products:",
+      "offlineMode": "⚠️ Offline Mode - Using static data",
+      "offlineDesc": "Products are displayed from local cache. Some data may be outdated.",
+      "noProductsTitle": "⚠️ No products available",
+      "noProductsDesc": "Please add products from the administration panel."
+    },
     "pagination": {
       "previous": "Previous",
       "next": "Next",
-      "page": "Page"
+      "page": "Page",
+      "of": "of",
+      "showing": "Showing",
+      "to": "to",
+      "products": "products"
+    },
+    "cta": {
+      "title": "Need a customized solution?",
+      "subtitle": "Our specialists can help you find the perfect combination of products for your company.",
+      "button": "Custom Service"
     }
   },
   "services": {
@@ -441,6 +518,10 @@
     "contract": {
       "title": "Contract Plan",
       "subtitle": "Select the contract duration",
+      "selectTitle": "Select Your Contract Plan",
+      "selectSubtitle": "Choose the period that best fits your projection and budget.",
+      "loading": "Loading contract plans...",
+      "retry": "Retry",
       "monthly": "Monthly",
       "months": "months",
       "duration": "duration",
@@ -448,14 +529,37 @@
       "semiannual": "Semi-annual",
       "annual": "Annual",
       "discount": "Discount",
+      "noDiscount": "No Discount",
       "selectButton": "Select Plan",
       "selected": "Selected",
-      "continueToProducts": "Continue to Products"
+      "continueToProducts": "Next: Select Products",
+      "selectPlanWarning": "Please select a plan before continuing",
+      "descriptions": {
+        "3": "Ideal for testing or short-term projects",
+        "6": "Moderate savings with medium-term projection",
+        "12": "Best cost-benefit ratio",
+        "24": "Maximum savings and long-term stability"
+      },
+      "planNames": {
+        "3": "3 Month Plan",
+        "6": "6 Month Plan",
+        "12": "12 Month Plan",
+        "24": "24 Month Plan"
+      }
     },
     "products": {
       "title": "Select Your Products",
-      "subtitle": "Choose the products you need for your business",
-      "searchPlaceholder": "Search products...",
+      "subtitle": "Choose the software systems your business needs.",
+      "searchPlaceholder": "Search product...",
+      "loading": "Loading products...",
+      "loadError": "Error loading products:",
+      "noImage": "No image",
+      "noResults": "No products found matching your search.",
+      "clearSearch": "Clear search",
+      "pagination": {
+        "previous": "Previous",
+        "next": "Next"
+      },
       "filter": {
         "all": "All",
         "accounting": "Accounting",
@@ -466,11 +570,15 @@
       "removeProduct": "Remove Product",
       "selected": "selected",
       "noProducts": "No products available",
-      "continueToServices": "Continue to Services"
+      "continueToServices": "Continue to Services",
+      "selectProductWarning": "Please select at least one product before continuing",
+      "continueToServicesWithCount": "Next: Select Services ({{count}} selected)"
     },
     "services": {
       "title": "Additional Services",
       "subtitle": "Add professional services to your quote",
+      "selectTitle": "Select Your Services",
+      "selectSubtitle": "Choose the professional services you need for your business",
       "optional": "Services are optional",
       "optionalMessage": "(Services are optional)",
       "selectAtLeastOneMessage": "(Select at least one service)",
@@ -483,7 +591,125 @@
       "quantity": "Quantity",
       "remove": "Remove",
       "continueToQuotation": "Next: View Quote",
-      "selectAtLeastOne": "Select at least one service"
+      "selectAtLeastOne": "Select at least one service",
+      "loading": "Loading services...",
+      "loadError": "Error loading services:",
+      "servicesAvailable": "services available",
+      "viewServices": "View services →",
+      "servicesSelected": "service selected",
+      "servicesSelectedPlural": "services selected",
+      "clickToModify": "Click on the cards to add or modify services",
+      "customSolution": {
+        "title": "Need a customized solution?",
+        "description": "If you need custom adjustments to existing applications or custom development for your company, we invite you to explore Professional Services.",
+        "moreInfo": "There you will find the \"Business Advisory for Diagnosis\" service that will allow a specialist or engineer to perform an analysis of your company's true needs before implementing any customized solution.",
+        "clickCard": "Click on the \"Professional Services\" card for more information"
+      },
+      "modal": {
+        "customServicesAvailable": "Custom Services Available",
+        "customServicesDescription": "Before implementing any customized solution, we recommend starting with \"Business Advisory for Diagnosis\". This service allows a specialist or engineer to perform an in-depth analysis of your company's true needs. Once needs are identified, you can request custom adjustments to existing applications, custom development for specific needs, and implementation of custom processes or models through the \"Analysis, Configuration and Project Structuring\" service. All these services require custom quotation.",
+        "customServiceLabel": "💡 Custom Service:",
+        "customServiceItems": {
+          "0": "Adjustments to existing applications",
+          "1": "Custom development",
+          "2": "Implementation of custom processes"
+        }
+      },
+      "landing": {
+        "support": {
+          "title": "Services / Support",
+          "description": "Support inquiries and continuous assistance for your system"
+        },
+        "professional": {
+          "title": "Services / Professional",
+          "description": "Business, accounting, legal, tax and marketing consulting"
+        },
+        "training": {
+          "title": "Training",
+          "description": "Certified training in AMAXOFT systems and training in IT Project Management Methodologies (PMP, AGILE_SCRUM, Canva and Microsoft Project)."
+        },
+        "viewServices": "View Services"
+      },
+      "categories": {
+        "soporte": {
+          "name": "Support",
+          "description": "Support inquiries and continuous assistance for your system"
+        },
+        "profesionales": {
+          "name": "Professional Services",
+          "description": "Business, accounting, legal, tax and marketing consulting"
+        },
+        "capacitacion": {
+          "name": "Training Services (Certified)",
+          "description": "Certified training in AMAXOFT systems and training in IT Project Management Methodologies (PMP, AGILE_SCRUM, Canva and Microsoft Project)."
+        }
+      },
+      "items": {
+        "soporte-001": {
+          "name": "Support Consultation",
+          "description": "Handling/Activation of routines and processes that the system provides to the user"
+        },
+        "soporte-002": {
+          "name": "Continuous Support",
+          "description": "Service provision contract with agreed structure and monthly value. One weekly visit or virtual communication and follow-up on task or process execution"
+        },
+        "soporte-003": {
+          "name": "Setup Type 1",
+          "description": "Advice and delivery of a step-by-step plan of what needs to be done, supervised with reports of completed tasks"
+        },
+        "soporte-004": {
+          "name": "Setup Type 2",
+          "description": "Advice and delivery of a step-by-step plan of tasks to be performed, advice on the execution of each task. 2 weekly visits or virtual communication"
+        },
+        "soporte-005": {
+          "name": "Setup Type 3",
+          "description": "Planning, execution and control with responsibility for execution and digital information quality by an AMAXOFT team member. Daily visit or communication and weekly review with management report"
+        },
+        "prof-001": {
+          "name": "Business Advisory for Diagnosis",
+          "description": "One visit - Per hour (60 minutes). Accounting, tax, legal and marketing-media"
+        },
+        "prof-002": {
+          "name": "Accounting/Tax/Legal Advisory",
+          "description": "One (1) weekly in-person or virtual visit"
+        },
+        "prof-003": {
+          "name": "Analysis, Configuration and Project Structuring",
+          "description": "Customized consulting service that includes: needs analysis, active listening of the project's epic and history, current state evaluation, scope and objectives definition. This service allows requesting custom adjustments to existing applications, custom development for specific needs, and implementation of custom processes or models according to your company's requirements."
+        },
+        "prof-004": {
+          "name": "Professional Marketing Services - Media and Strategies",
+          "description": "Innovation and implementation"
+        },
+        "prof-005": {
+          "name": "Technical Services",
+          "description": "Installation of tools and equipment, operational systems, surveillance camera systems, networks and complementary electrical systems. Diagnostic visit (2 hours)"
+        },
+        "cap-001": {
+          "name": "AMAXOFT Accounting System",
+          "description": "6 certified training modules"
+        },
+        "cap-002": {
+          "name": "AMAXOFT POS Systems",
+          "description": "5 certified training modules"
+        },
+        "cap-003": {
+          "name": "AMAXOFT ADM System",
+          "description": "2 certified training modules"
+        },
+        "cap-004": {
+          "name": "Accounting Analysis - Financial Management",
+          "description": "2 certified training modules"
+        },
+        "cap-005": {
+          "name": "PMP - Project Management, Direction and Administration",
+          "description": "4 PMP certified training modules"
+        },
+        "cap-006": {
+          "name": "AGILE PMP - Product Owner, Scrum, Developed Team",
+          "description": "4 AGILE PMP certified training modules"
+        }
+      }
     },
     "quotation": {
       "title": "Quote Summary",
@@ -494,9 +720,9 @@
       "contractPlan": "Contract Plan",
       "selectedContractPlan": "Selected Contract Plan",
       "selectedProducts": "Selected Products",
-      "selectedProductsCount": "Selected Products ({count})",
+      "selectedProductsCount": "Selected Products ({{count}})",
       "selectedServices": "Selected Services",
-      "selectedServicesCount": "Selected Services ({count})",
+      "selectedServicesCount": "Selected Services ({{count}})",
       "selectedMembership": "Selected Membership",
       "membership": "Membership",
       "noProductsSelected": "No products selected",
@@ -505,19 +731,19 @@
       "selectContractPlanWarning": "To generate a quote with membership, you need to select a contract plan.",
       "pricing": {
         "membership": "Membership",
-        "membershipWithName": "Membership {name} COP/year (disc. {discount}%)",
+        "membershipWithName": "Membership {{name}} COP/year (disc. {{discount}}%)",
         "products": "Products Subtotal",
-        "productLabel": "Product: {name} COP/month",
+        "productLabel": "Product: {{name}} COP/month",
         "productsSubtotal": "Products Subtotal",
         "services": "Services Subtotal",
-        "serviceLabel": "{name} {price} {unit}",
-        "serviceLabelWithQuantity": "{name} {price} {unit} x{quantity}",
+        "serviceLabel": "{{name}} {{price}} {{unit}}",
+        "serviceLabelWithQuantity": "{{name}} {{price}} {{unit}} x{{quantity}}",
         "servicesSubtotal": "Services Subtotal",
         "discounts": "Total Discounts",
         "totalDiscounts": "Total Discounts",
-        "membershipDiscount": "Membership Discount ({percent}%)",
-        "contractDiscount": "Contract Plan Discount ({percent}%)",
-        "contractPlanLabel": "Plan: {duration} months (Disc. {discount}%)",
+        "membershipDiscount": "Membership Discount ({{percent}}%)",
+        "contractDiscount": "Contract Plan Discount ({{percent}}%)",
+        "contractPlanLabel": "Plan: {{duration}} months (Disc. {{discount}}%)",
         "subtotal": "Base Total (Before VAT)",
         "iva": "VAT (19%)",
         "total": "Total to Pay",
@@ -556,14 +782,6 @@
       "warningMessage": "To generate your quote, we need some personal data required by law. This process is quick and secure, and will allow you to access your personalized quote.",
       "continueRegistration": "Continue with Registration",
       "cancelRegistration": "Cancel"
-    },
-    "contract": {
-      "selectPlanWarning": "Please select a plan before continuing",
-      "continueToProducts": "Next: Select Products"
-    },
-    "products": {
-      "selectProductWarning": "Please select at least one product before continuing",
-      "continueToServices": "Next: Select Services ({count} selected)"
     }
   },
   "forms": {

@@ -31,7 +31,7 @@ export const ContractTab: React.FC<ContractTabProps> = ({
     return (
       <div className="h-full flex flex-col items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-blue-600 mb-4" />
-        <p className="text-slate-600">Cargando planes de contrato...</p>
+        <p className="text-slate-600">{t("tabs.contract.loading")}</p>
       </div>
     );
   }
@@ -45,7 +45,7 @@ export const ContractTab: React.FC<ContractTabProps> = ({
           onClick={() => window.location.reload()}
           className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
         >
-          Reintentar
+          {t("tabs.contract.retry")}
         </button>
       </div>
     );
@@ -57,10 +57,10 @@ export const ContractTab: React.FC<ContractTabProps> = ({
         <div className="space-y-4">
           <div className="text-center">
             <h3 className="text-2xl font-bold text-slate-800 mb-2">
-              Selecciona tu Plan de Contrato
+              {t("tabs.contract.selectTitle")}
             </h3>
             <p className="text-slate-600 text-base max-w-2xl mx-auto">
-              Elige el período que más se adapte a tu proyección y presupuesto.
+              {t("tabs.contract.selectSubtitle")}
             </p>
           </div>
 
@@ -100,21 +100,31 @@ export const ContractTab: React.FC<ContractTabProps> = ({
                       </div>
                     )}
                     <Calendar className="w-10 h-10 mx-auto mb-3" style={{ color: borderColor }} />
-                    <h4 className="text-lg font-bold text-slate-800 mb-2">{plan.name}</h4>
+                    <h4 className="text-lg font-bold text-slate-800 mb-2">
+                      {t(`tabs.contract.planNames.${plan.duration}`, {
+                        defaultValue: plan.name,
+                      })}
+                    </h4>
                     <div className="mb-3">
                       <span className="text-2xl font-bold text-slate-800">{plan.duration}</span>
-                      <span className="text-slate-600 ml-1 text-sm">meses</span>
+                      <span className="text-slate-600 ml-1 text-sm">
+                        {t("tabs.contract.months")}
+                      </span>
                     </div>
                     {plan.discount > 0 ? (
                       <div className="bg-green-100 text-green-600 px-2 py-1 rounded-full text-xs font-semibold mb-2">
-                        {plan.discount}% Descuento
+                        {plan.discount}% {t("tabs.contract.discount")}
                       </div>
                     ) : (
                       <div className="bg-slate-100 text-slate-600 px-2 py-1 rounded-full text-xs font-semibold mb-2">
-                        Sin Descuento
+                        {t("tabs.contract.noDiscount")}
                       </div>
                     )}
-                    <p className="text-slate-600 text-xs">{plan.description}</p>
+                    <p className="text-slate-600 text-xs">
+                      {t(`tabs.contract.descriptions.${plan.duration}`, {
+                        defaultValue: plan.description,
+                      })}
+                    </p>
                   </div>
                 </motion.div>
               );

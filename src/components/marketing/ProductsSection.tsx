@@ -17,6 +17,7 @@ import { Product } from "@/types/membership";
 import { useProducts } from "@/hooks/useProducts";
 import { ProductsBackgroundDecorations } from "./ProductsSection/ProductsBackgroundDecorations";
 import { useQuotationStore } from "@/stores/quotation-store";
+import { useI18n } from "@/hooks/useI18n";
 
 interface ProductsSectionProps {
   onLoginClick?: () => void;
@@ -27,7 +28,20 @@ export default function ProductsSection({
   onLoginClick,
   onRegisterClick,
 }: ProductsSectionProps = {}) {
+  const { t } = useI18n();
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+
+  // Función helper para normalizar nombres de productos
+  const normalizeProductName = (name: string): string => {
+    return name
+      .toLowerCase()
+      .trim()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "") // Remover acentos
+      .replace(/[^a-z0-9\s-]/g, "") // Remover caracteres especiales
+      .replace(/\s+/g, "-") // Reemplazar espacios con guiones
+      .replace(/-+/g, "-"); // Reemplazar múltiples guiones con uno solo
+  };
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [priceRange, setPriceRange] = useState<{ min: number; max: number }>({
@@ -180,10 +194,9 @@ export default function ProductsSection({
           viewport={{ once: true }}
           className="text-center mb-3"
         >
-          <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-1">Nuestros Productos</h2>
+          <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-1">{t("products.title")}</h2>
           <p className="text-sm text-slate-600 max-w-4xl mx-auto leading-relaxed">
-            Soluciones tecnológicas completas para optimizar y digitalizar todos los procesos de tu
-            empresa.
+            {t("products.subtitle")}
           </p>
         </motion.div>
 
@@ -202,7 +215,7 @@ export default function ProductsSection({
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <input
                   type="text"
-                  placeholder="Buscar software por nombre, descripción o características..."
+                  placeholder={t("products.filter.search")}
                   value={searchTerm}
                   onChange={(e) => {
                     setSearchTerm(e.target.value);
@@ -229,32 +242,42 @@ export default function ProductsSection({
               <div className="flex flex-wrap gap-2 items-center">
                 <div className="flex items-center gap-2 text-slate-600 text-sm font-medium">
                   <Filter className="w-4 h-4" />
-                  <span>Filtrar por:</span>
+                  <span>{t("products.filter.filterBy")}</span>
                 </div>
-                {categories.map((category) => (
-                  <button
-                    key={category}
-                    onClick={() => handleCategoryChange(category)}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
-                      selectedCategory === category
-                        ? "bg-amaxoft-blue text-white shadow-lg"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    }`}
-                  >
-                    {category === "all" ? "Todos" : category}
-                  </button>
-                ))}
+                {categories.map((category) => {
+                  const categoryKey = category === "all" ? "all" : category.toLowerCase().replace(/\s+/g, "");
+                  const categoryLabel = category === "all" 
+                    ? t("products.categories.all")
+                    : category === "Gestión Administrativa"
+                    ? t("products.categories.admin")
+                    : category;
+                  return (
+                    <button
+                      key={category}
+                      onClick={() => handleCategoryChange(category)}
+                      className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+                        selectedCategory === category
+                          ? "bg-amaxoft-blue text-white shadow-lg"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      }`}
+                    >
+                      {categoryLabel}
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Contador de resultados */}
               <div className="flex items-center gap-4">
                 <span className="text-sm text-slate-600">
-                  {filteredProducts.length} producto{filteredProducts.length !== 1 ? "s" : ""}{" "}
-                  encontrado{filteredProducts.length !== 1 ? "s" : ""}
+                  {filteredProducts.length}{" "}
+                  {filteredProducts.length === 1 
+                    ? t("products.results.found")
+                    : t("products.results.foundPlural")}
                   {searchTerm && (
                     <span className="text-amaxoft-blue font-medium">
                       {" "}
-                      para &ldquo;{searchTerm}&rdquo;
+                      {t("products.results.for")} &ldquo;{searchTerm}&rdquo;
                     </span>
                   )}
                 </span>
@@ -267,7 +290,7 @@ export default function ProductsSection({
                     className="flex items-center gap-1 px-3 py-1.5 text-xs text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-all duration-200"
                   >
                     <X className="w-3 h-3" />
-                    Limpiar filtros
+                    {t("products.filter.clearFilters")}
                   </button>
                 )}
               </div>
@@ -279,7 +302,7 @@ export default function ProductsSection({
         {isLoading && (
           <div className="flex justify-center items-center py-20">
             <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-amaxoft-blue"></div>
-            <span className="ml-4 text-slate-600 text-lg">Cargando productos...</span>
+            <span className="ml-4 text-slate-600 text-lg">{t("products.loading")}</span>
           </div>
         )}
 
@@ -298,16 +321,15 @@ export default function ProductsSection({
                 }`}
               >
                 {error.includes("datos estáticos")
-                  ? "⚠️ Modo Offline - Usando datos estáticos"
-                  : "❌ Error al cargar productos"}
+                  ? t("products.errors.offlineMode")
+                  : `❌ ${t("products.errors.loadError")}`}
               </h3>
               <p className={error.includes("datos estáticos") ? "text-yellow-700" : "text-red-600"}>
                 {error}
               </p>
               {error.includes("datos estáticos") && (
                 <p className="text-yellow-600 text-sm mt-2">
-                  Los productos se muestran desde el caché local. Algunos datos pueden estar
-                  desactualizados.
+                  {t("products.errors.offlineDesc")}
                 </p>
               )}
             </div>
@@ -348,10 +370,18 @@ export default function ProductsSection({
                   {/* Contenido del producto */}
                   <div className="text-center flex-1 flex flex-col">
                     <h3 className="text-base font-bold text-slate-900 mb-1 group-hover:text-amaxoft-blue transition-colors">
-                      {product.name}
+                      {(() => {
+                        const normalizedName = normalizeProductName(product.name);
+                        const translationKey = `products.names.${normalizedName}`;
+                        return t(translationKey, { defaultValue: product.name });
+                      })()}
                     </h3>
                     <p className="text-slate-600 mb-2 leading-relaxed text-xs">
-                      {product.description}
+                      {(() => {
+                        const normalizedName = normalizeProductName(product.name);
+                        const translationKey = `products.descriptions.${normalizedName}`;
+                        return t(translationKey, { defaultValue: product.description });
+                      })()}
                     </p>
 
                     {/* Precio */}
@@ -361,27 +391,32 @@ export default function ProductsSection({
                       >
                         ${formatPrice(product.basePrice)}
                       </span>
-                      <span className="text-slate-600 text-xs">COP/mes</span>
+                      <span className="text-slate-600 text-xs">{t("products.priceUnit")}</span>
                     </div>
 
                     {/* Características principales */}
                     <div className="space-y-1 mb-3">
-                      {product.features.slice(0, 3).map((feature, featureIndex) => (
-                        <div
-                          key={featureIndex}
-                          className="flex items-center space-x-2 text-xs text-slate-600"
-                        >
+                      {product.features.slice(0, 3).map((feature, featureIndex) => {
+                        const normalizedName = normalizeProductName(product.name);
+                        const featureKey = `products.features.${normalizedName}.${featureIndex}`;
+                        const translatedFeature = t(featureKey, { defaultValue: feature });
+                        return (
                           <div
-                            className={`w-1 h-1 rounded-full ${product.color.includes("amaxoft-blue") ? "bg-amaxoft-blue" : "bg-amaxoft-red"} flex-shrink-0`}
-                          ></div>
-                          <span className="text-left">{feature}</span>
-                        </div>
-                      ))}
+                            key={featureIndex}
+                            className="flex items-center space-x-2 text-xs text-slate-600"
+                          >
+                            <div
+                              className={`w-1 h-1 rounded-full ${product.color.includes("amaxoft-blue") ? "bg-amaxoft-blue" : "bg-amaxoft-red"} flex-shrink-0`}
+                            ></div>
+                            <span className="text-left">{translatedFeature}</span>
+                          </div>
+                        );
+                      })}
                     </div>
 
                     {/* Botón de acción */}
                     <div className="flex items-center justify-center space-x-2 text-amaxoft-red font-semibold group-hover:text-amaxoft-red-dark transition-colors border border-amaxoft-red/30 rounded-lg px-2 py-1 hover:bg-amaxoft-red/5 transition-all duration-300 mt-auto text-xs">
-                      <span>Ver detalles</span>
+                      <span>{t("products.viewDetails")}</span>
                       <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </div>
@@ -416,7 +451,7 @@ export default function ProductsSection({
                   }`}
                 >
                   <ChevronLeft className="w-4 h-4" />
-                  Anterior
+                  {t("products.pagination.previous")}
                 </button>
 
                 {/* Números de página */}
@@ -446,7 +481,7 @@ export default function ProductsSection({
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                   }`}
                 >
-                  Siguiente
+                  {t("products.pagination.next")}
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
@@ -454,9 +489,9 @@ export default function ProductsSection({
               {/* Información de página */}
               <div className="text-center mt-3">
                 <span className="text-xs text-slate-500">
-                  Página {currentPage} de {totalPages} • Mostrando {startIndex + 1}-
-                  {Math.min(endIndex, filteredProducts.length)} de {filteredProducts.length}{" "}
-                  productos
+                  {t("products.pagination.page")} {currentPage} {t("products.pagination.of")} {totalPages} • {t("products.pagination.showing")} {startIndex + 1}-
+                  {Math.min(endIndex, filteredProducts.length)} {t("products.pagination.to")} {filteredProducts.length}{" "}
+                  {t("products.pagination.products")}
                 </span>
               </div>
             </div>
@@ -468,10 +503,10 @@ export default function ProductsSection({
           <div className="max-w-2xl mx-auto">
             <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6">
               <h3 className="text-yellow-800 font-bold text-lg mb-2">
-                ⚠️ No hay productos disponibles
+                {t("products.errors.noProductsTitle")}
               </h3>
               <p className="text-yellow-600">
-                Por favor, agrega productos desde el panel de administración.
+                {t("products.errors.noProductsDesc")}
               </p>
             </div>
           </div>
@@ -482,17 +517,17 @@ export default function ProductsSection({
           <div className="max-w-2xl mx-auto">
             <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 text-center">
               <h3 className="text-blue-800 font-bold text-lg mb-2">
-                🔍 No se encontraron productos
+                🔍 {t("products.results.noResultsFilter")}
               </h3>
               <p className="text-blue-600 mb-4">
-                No hay productos que coincidan con los filtros seleccionados.
+                {t("products.results.noResultsFilterDesc")}
               </p>
               <button
                 onClick={clearFilters}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors duration-200 text-sm font-medium"
               >
                 <X className="w-4 h-4" />
-                Limpiar filtros
+                {t("products.filter.clearFilters")}
               </button>
             </div>
           </div>
@@ -509,11 +544,10 @@ export default function ProductsSection({
           >
             <div className="bg-white rounded-2xl p-6 shadow-xl border border-slate-200 max-w-5xl mx-auto">
               <h3 className="text-2xl font-bold text-slate-800 mb-3">
-                ¿Necesitas una solución personalizada?
+                {t("products.cta.title")}
               </h3>
               <p className="text-slate-600 mb-6 text-base">
-                Nuestros especialistas pueden ayudarte a encontrar la combinación perfecta de
-                productos para tu empresa.
+                {t("products.cta.subtitle")}
               </p>
               <div className="flex justify-center">
                 <button
@@ -524,7 +558,7 @@ export default function ProductsSection({
                   className="inline-flex items-center justify-center px-6 py-3 amaxoft-gradient-primary text-white font-semibold rounded-lg hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl text-sm"
                 >
                   <ShoppingCart className="w-4 h-4 mr-2" />
-                  Servicio Personalizado
+                  {t("products.cta.button")}
                 </button>
               </div>
             </div>

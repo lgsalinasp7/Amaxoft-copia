@@ -17,7 +17,7 @@ const AboutUsSection: React.FC<AboutUsSectionProps> = ({ className = "" }) => {
   const { t } = useI18n();
   const [activeStage, setActiveStage] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
-  
+
   // Generar timeline stages con traducciones
   const timelineStages = useMemo(() => getTimelineStages(t), [t]);
 
@@ -26,18 +26,17 @@ const AboutUsSection: React.FC<AboutUsSectionProps> = ({ className = "" }) => {
     if (!isAutoPlaying) {
       return;
     }
-    
+
     const interval = setInterval(() => {
       setActiveStage((prev) => {
         // El timeline siempre tiene 5 etapas
         return (prev + 1) % 5;
       });
     }, 5000);
-    
+
     return () => {
       clearInterval(interval);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAutoPlaying]); // Solo isAutoPlaying - longitud constante del array
 
   const handleStageClick = (index: number) => {

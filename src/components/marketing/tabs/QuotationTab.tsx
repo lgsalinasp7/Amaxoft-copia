@@ -387,7 +387,9 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
       <div className="flex-1 overflow-y-auto p-6">
         <div className="space-y-4">
           <div className="text-center">
-            <h3 className="text-2xl font-bold text-slate-800 mb-2">{t("tabs.quotation.customQuoteTitle")}</h3>
+            <h3 className="text-2xl font-bold text-slate-800 mb-2">
+              {t("tabs.quotation.customQuoteTitle")}
+            </h3>
             <p className="text-slate-600 text-base max-w-2xl mx-auto">
               {t("tabs.quotation.customQuoteSubtitle")}
             </p>
@@ -505,7 +507,8 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                       {selectedContractPlan.name}
                     </p>
                     <p className="text-slate-600 text-sm">
-                      {selectedContractPlan.duration} {t("tabs.contract.months")} {t("tabs.contract.duration")}
+                      {selectedContractPlan.duration} {t("tabs.contract.months")}{" "}
+                      {t("tabs.contract.duration")}
                     </p>
                     {selectedContractPlan.discount > 0 && (
                       <span className="inline-block bg-green-100 text-green-600 px-2 py-0.5 rounded-full text-xs font-semibold mt-1">
@@ -853,7 +856,9 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                     {pricing.membershipDiscount > 0 && (
                       <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-green-50">
                         <div className="px-4 py-3 text-slate-600 text-sm pl-6">
-                          {t("tabs.quotation.pricing.membershipDiscount", { percent: pricing.membershipDiscountPercent })}
+                          {t("tabs.quotation.pricing.membershipDiscount", {
+                            percent: pricing.membershipDiscountPercent,
+                          })}
                         </div>
                         <div className="px-4 py-3 text-green-600 text-sm text-right font-mono">
                           -{formatCOP(pricing.membershipDiscount)}
@@ -897,7 +902,9 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
 
                 {/* IVA 19% */}
                 <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
-                  <div className="px-4 py-3 text-slate-600 text-sm">{t("tabs.quotation.pricing.iva")}</div>
+                  <div className="px-4 py-3 text-slate-600 text-sm">
+                    {t("tabs.quotation.pricing.iva")}
+                  </div>
                   <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
                     {formatCOP(pricing.ivaAmount)}
                   </div>
@@ -905,7 +912,9 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
 
                 {/* Total a Pagar */}
                 <div className="grid grid-cols-2 bg-gradient-to-r from-blue-100 to-indigo-100 border-t-2 border-blue-300">
-                  <div className="px-4 py-4 text-slate-800 text-lg font-bold">{t("tabs.quotation.pricing.total")}</div>
+                  <div className="px-4 py-4 text-slate-800 text-lg font-bold">
+                    {t("tabs.quotation.pricing.total")}
+                  </div>
                   <div className="px-4 py-4 text-right">
                     <span
                       className="text-lg font-bold font-mono"
@@ -960,11 +969,11 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
             <div className="flex items-center mb-2">
               <CheckCircle className="w-5 h-5 text-blue-600 mr-2" />
-              <span className="font-medium text-blue-800">{t("tabs.quotation.quotationGenerated")}</span>
+              <span className="font-medium text-blue-800">
+                {t("tabs.quotation.quotationGenerated")}
+              </span>
             </div>
-            <p className="text-blue-700 text-sm">
-              {t("tabs.quotation.quotationGeneratedMessage")}
-            </p>
+            <p className="text-blue-700 text-sm">{t("tabs.quotation.quotationGeneratedMessage")}</p>
           </div>
         ) : null}
       </div>

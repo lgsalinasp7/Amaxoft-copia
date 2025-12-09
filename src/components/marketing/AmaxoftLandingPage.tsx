@@ -53,8 +53,7 @@ const KnowAmaxoftSection: React.FC = () => {
           className="text-center mb-6"
         >
           <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-2">
-            {t("aboutUs.knowAmaxoft.title")}{" "}
-            <span className="text-amaxoft-blue">AMAXOFT</span>
+            {t("aboutUs.knowAmaxoft.title")} <span className="text-amaxoft-blue">AMAXOFT</span>
           </h2>
           <p className="text-base md:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
             {t("aboutUs.knowAmaxoft.subtitle")}
@@ -91,6 +90,7 @@ const KnowAmaxoftSection: React.FC = () => {
 };
 
 const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick }) => {
+  const { t } = useI18n();
   const [activeSection, setActiveSection] = useState<string>("inicio");
   const { isOpen, openServicesModal, closeModal, selectedMembership, resetQuotation, activeTab } =
     useQuotationStore();
@@ -335,27 +335,26 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
               <div className="grid lg:grid-cols-3 gap-6 mb-8">
                 {[
                   {
-                    title: "Servicios / Soporte",
-                    description: "Consultas de soporte y asistencia continua para tu sistema",
+                    title: t("tabs.services.landing.support.title"),
+                    description: t("tabs.services.landing.support.description"),
                   },
                   {
-                    title: "Servicios / Profesionales",
-                    description: "Asesoría empresarial, contable, jurídica, tributaria y marketing",
+                    title: t("tabs.services.landing.professional.title"),
+                    description: t("tabs.services.landing.professional.description"),
                   },
                   {
-                    title: "Capacitaciones",
-                    description:
-                      "Capacitación certificada en sistemas AMAXOFT y entrenamiento en Metodologías Gerenciales de Proyectos TI(PMP, AGIL_SCRUM, Canva y Project de Microsoft).",
+                    title: t("tabs.services.landing.training.title"),
+                    description: t("tabs.services.landing.training.description"),
                   },
                 ].map((service, index) => {
-                  // Mapear imágenes según el servicio
-                  const serviceImages: { [key: string]: string } = {
-                    "Servicios / Soporte": "/optimized/soportes1_md.webp",
-                    "Servicios / Profesionales": "/optimized/profesionales1_md.webp",
-                    Capacitaciones: "/optimized/entrenamiento1_md.webp",
-                  };
+                  // Mapear imágenes según el servicio (usar índices para evitar problemas con traducciones)
+                  const serviceImages: string[] = [
+                    "/optimized/soportes1_md.webp",      // Soporte
+                    "/optimized/profesionales1_md.webp", // Profesionales
+                    "/optimized/entrenamiento1_md.webp", // Capacitaciones
+                  ];
 
-                  const serviceImage = serviceImages[service.title];
+                  const serviceImage = serviceImages[index];
 
                   return (
                     <motion.div
@@ -404,7 +403,7 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
                         onClick={() => handleServiceClick(service.title)}
                         className="mt-auto px-4 py-2 bg-amaxoft-blue text-white rounded-lg font-semibold hover:bg-amaxoft-blue-dark transition-colors w-full flex-shrink-0"
                       >
-                        Ver Servicios
+                        {t("tabs.services.landing.viewServices")}
                       </button>
                     </motion.div>
                   );

@@ -51,7 +51,7 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
   membershipName,
 }) => {
   const { t } = useI18n();
-  
+
   // Normalizar el nombre de la membresía para las traducciones
   // Manejar variaciones como "BÁSICA" vs "BÁSICO"
   const normalizeMembershipName = (name: string): string => {
@@ -62,7 +62,7 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
     if (normalized === "PLUS") return "PLUS";
     return normalized;
   };
-  
+
   const membershipKey = normalizeMembershipName(membershipName || title);
 
   return (
@@ -168,7 +168,7 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
             const translatedFeature = t(translationKey, {
               defaultValue: feature, // Si no hay traducción, usar el texto original
             });
-            
+
             return (
               <li key={index} className="flex items-start text-slate-700 text-xs sm:text-sm">
                 <CheckCircle
