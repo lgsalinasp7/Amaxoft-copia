@@ -7,6 +7,7 @@ import OptimizedImage from "@/components/ui/OptimizedImage";
 import { Product } from "@/types/membership";
 import { useProducts } from "@/hooks/useProducts";
 import { useQuotationStore } from "@/stores/quotation-store";
+import { useI18n } from "@/hooks/useI18n";
 
 interface ProductsTabProps {
   onContinue: () => void;
@@ -17,6 +18,7 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
   onContinue,
   selectedPlanColor = "#166099",
 }) => {
+  const { t } = useI18n();
   // Usar el store directamente
   const { selectedProducts, toggleProduct, selectedMembership } = useQuotationStore();
 
@@ -257,7 +259,7 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                           >
                             {formatPrice(product.basePrice)}
                           </span>
-                          <span className="text-slate-600 text-xs">COP/mes</span>
+                          <span className="text-slate-600 text-xs">{t("tabs.quotation.units.month")}</span>
                         </div>
                       </div>
 
@@ -360,7 +362,7 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
         {selectedProducts.length === 0 && (
           <div className="mb-2 p-2 bg-amber-50 border border-amber-200 rounded-lg">
             <p className="text-amber-700 font-medium text-xs">
-              ⚠️ Por favor selecciona al menos un producto antes de continuar
+              ⚠️ {t("tabs.products.selectProductWarning")}
             </p>
           </div>
         )}
@@ -380,7 +382,7 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
               : {}
           }
         >
-          Siguiente: Seleccionar Servicios ({selectedProducts.length} seleccionados)
+          {t("tabs.products.continueToServices", { count: selectedProducts.length })}
         </button>
       </div>
     </div>

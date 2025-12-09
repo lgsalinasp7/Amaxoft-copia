@@ -17,6 +17,7 @@ import { ServiceItem, ServiceCategory } from "@/types/membership";
 import { useQuotationStore } from "@/stores/quotation-store";
 import { formatServicePrice } from "@/constants/services";
 import { useServices } from "@/hooks/useServices";
+import { useI18n } from "@/hooks/useI18n";
 
 interface ServicesTabProps {
   onContinue: () => void;
@@ -156,6 +157,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
   selectedServices,
   selectedPlanColor,
 }) => {
+  const { t } = useI18n();
   // Inicializar con los servicios ya seleccionados de esta categoría
   const [localSelections, setLocalSelections] = useState<ServiceItem[]>([]);
   const [tempServices, setTempServices] = useState<ServiceItem[]>(
@@ -259,7 +261,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
               }}
               className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition-colors duration-200 flex items-center space-x-2 text-sm"
             >
-              <span>Cerrar</span>
+              <span>{t("common.buttons.close")}</span>
             </button>
           </div>
         </div>
@@ -403,7 +405,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                             <h5 className="font-bold text-slate-800 text-sm">{service.name}</h5>
                             {service.price === 0 && (
                               <span className="px-2 py-0.5 bg-amber-100 text-amber-700 text-xs font-semibold rounded-full">
-                                Requiere Cotización
+                                {t("tabs.services.requiresQuote")}
                               </span>
                             )}
                           </div>
@@ -472,7 +474,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
         {/* Footer */}
         <div className="border-t border-slate-200 p-4 bg-slate-50 flex-shrink-0">
           <div className="flex justify-between items-center mb-3">
-            <span className="text-slate-600 text-sm">Total seleccionado:</span>
+            <span className="text-slate-600 text-sm">{t("common.labels.total")}:</span>
             <span className="text-xl font-bold text-slate-800">
               ${calculateTotal().toLocaleString("es-CO")} COP
             </span>
@@ -485,14 +487,14 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
               }}
               className="flex-1 px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-semibold transition-colors text-sm"
             >
-              Cancelar
+              {t("common.buttons.cancel")}
             </button>
             <button
               onClick={handleConfirm}
               className="flex-1 px-4 py-2.5 text-white rounded-lg font-semibold transition-colors text-sm"
               style={{ backgroundColor: selectedPlanColor }}
             >
-              Añadir a Cotización
+              {t("tabs.services.addToQuote")}
             </button>
           </div>
         </div>
@@ -505,6 +507,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
   onContinue,
   selectedPlanColor = "#166099",
 }) => {
+  const { t } = useI18n();
   const {
     selectedServices,
     setSelectedServices,
@@ -701,13 +704,13 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                   : selectedPlanColor,
             }}
           >
-            Siguiente: Ver Cotización
+            {t("tabs.services.continueToQuotation")}
             {!selectedMembership &&
               selectedServices.length === 0 &&
-              " (Selecciona al menos un servicio)"}
+              ` ${t("tabs.services.selectAtLeastOneMessage")}`}
             {selectedMembership &&
               selectedServices.length === 0 &&
-              " (Los servicios son opcionales)"}
+              ` ${t("tabs.services.optionalMessage")}`}
           </button>
         </div>
       </div>

@@ -98,13 +98,62 @@
   "aboutUs": {
     "title": "About Us",
     "subtitle": "Learn about our history and values",
+    "knowAmaxoft": {
+      "title": "Get to Know",
+      "subtitle": "Over 30 years innovating with enterprise technology solutions"
+    },
     "mission": {
       "title": "Mission",
-      "content": "Provide innovative technological solutions that drive business growth."
+      "content": "Develop and offer business management systems that optimize the administrative and operational processes of our clients, with a committed team and cutting-edge technologies."
     },
     "vision": {
       "title": "Vision",
-      "content": "To be the leading company in administrative solutions for businesses in Colombia."
+      "content": "To be a leading company in comprehensive software solutions that facilitate business management across various industries, with a focus on innovation, efficiency, and customer satisfaction."
+    },
+    "objectives": {
+      "title": "Objectives",
+      "content": "Unify and optimize business processes through a comprehensive platform that accompanies the client throughout their entire business cycle. We automate key operations, integrate support, development, administration, and project areas, and guarantee total transparency in every management."
+    },
+    "history": {
+      "title": "Over three decades of innovation that have",
+      "titleHighlight": "transformed the business landscape",
+      "subtitle": "We develop custom Web software for accounting, tax, and business administrative management.",
+      "timeline": {
+        "stage1992": {
+          "year": "1992",
+          "title": "MS-DOS",
+          "description": "We began developing solutions in MS-DOS and dBase III, laying the foundation for our experience in enterprise software development.",
+          "details": "In an era where personal computers were beginning to transform the business world, we started our journey with pioneering technologies like MS-DOS and dBase III."
+        },
+        "stage1995": {
+          "year": "1995",
+          "title": "Clipper",
+          "description": "In 1995 with Clipper: This programming language was used to improve applications developed in dBase III, already compiled, generating an (.EXE) file for executing these systems.",
+          "details": "The transition to Clipper marked an important milestone, allowing us to develop more sophisticated and efficient applications for our clients."
+        },
+        "stage1995-1997": {
+          "year": "1995-1997",
+          "title": "Windows 95",
+          "description": "During Windows 95/97, we developed production and payroll programs, creating CONTASYS, our accounting system built in FOX-PRO 2.6 for accounting and tax management in the Windows environment.",
+          "details": "The jump to Windows represented a complete transformation in user experience, introducing intuitive graphical interfaces and advanced functionalities."
+        },
+        "stage2015": {
+          "year": "2015",
+          "title": "Windows 10 - 11",
+          "description": "We developed with Visual FOX Version 8 solutions compiled with Dynamic Repositories. We created CONTAEVO, an accounting and point-of-sale solution optimized for Windows 10/11, aimed at stores, bars, restaurants, and hostels.",
+          "details": "CONTASYS became a market reference, offering complete accounting functionalities with a revolutionary interface for its time."
+        },
+        "stage2025": {
+          "year": "2025",
+          "title": "Windows 11",
+          "description": "In 2025, AMAXOFT is born, focused on providing customized web solutions for SMEs, using advanced technologies such as AI, AWS AMAZON, and secure online software. Applying agile methodologies and project management (SCRUM, CANVAS), backed by certifications and specialized training, guaranteeing quality, support, compliance, and functional value in every Product and Project.",
+          "details": "AMAXOFT represents our evolution towards cutting-edge technologies, incorporating AI, cloud computing, and agile methodologies for the digital future."
+        }
+      },
+      "navigation": {
+        "pause": "Pause",
+        "autoPlay": "Auto-play"
+      }
     }
   },
   "adn": {
@@ -127,12 +176,107 @@
     "error": "Error loading memberships",
     "noMemberships": "No memberships available",
     "selectPlan": "Select Plan",
+    "selectMembership": "Select Membership",
     "mostPopular": "Most Popular",
     "recommended": "Recommended",
     "benefits": "Benefits",
     "includes": "Includes",
     "perMonth": "/month",
-    "perYear": "/year"
+    "perYear": "/year",
+    "card": {
+      "membershipPrefix": "Membership",
+      "features": {
+        "BÁSICA": [
+          "Virtual meeting for creating the assembly plan",
+          "Group virtual advisory (2 assembly control sessions)",
+          "Technical support via phone and WhatsApp",
+          "Schedule: Monday to Friday 8:00 AM - 12:00 PM and 2:00 PM - 5:00 PM"
+        ],
+        "PRO": [
+          "Group virtual advisory (4 assembly control sessions)",
+          "Personalized virtual advisory (1 per month, non-accumulative)",
+          "5% discount on software and services purchase",
+          "Designed for companies that require greater support and additional benefits"
+        ],
+        "PLUS": [
+          "Includes everything from PRO membership plus:",
+          "Personalized virtual advisory (2 per month, non-accumulative)",
+          "10% discount on software and services purchase",
+          "Free Excel data transfer to database (during assembly)"
+        ]
+      }
+    },
+    "tab": {
+      "description": "Description",
+      "mainFeatures": "Main Features",
+      "descriptions": {
+        "BÁSICA": "The perfect membership for small businesses just starting out. Includes essential support and advisory for the initial setup of your software.",
+        "PRO": "Designed for companies that require greater support and additional benefits. Includes personalized advisory and product discounts.",
+        "PLUS": "The premium membership for companies that require the highest level of support, continuous assistance, and significant discounts."
+      },
+      "continueToPlans": "Continue with Plans",
+      "continueToPlansHint": "Click \"Continue\" to access contract plans",
+      "contactSales": "Contact Sales",
+      "contactSupport": "Contact Support",
+      "needHelpTitle": "Need help choosing?",
+      "needHelpDescription": "Our specialists can help you find the perfect plan for your business.",
+      "whatsappMessage": "Hello, I'm interested in the {name} membership from AMAXOFT. Price: {price} {period}. Could you provide me with more information?",
+      "detailedFeatures": {
+        "BÁSICA": [
+          "Virtual meeting for creating personalized assembly plan",
+          "Group virtual advisory (2 assembly control sessions)",
+          "Technical support via phone and WhatsApp",
+          "Service hours: Monday to Friday 8:00 AM - 12:00 PM and 2:00 PM - 5:00 PM",
+          "Access to basic documentation",
+          "Software updates included"
+        ],
+        "PRO": [
+          "Group virtual advisory (4 assembly control sessions)",
+          "Personalized virtual advisory (1 session per month, non-accumulative)",
+          "5% discount on software and services purchase",
+          "Priority technical support via phone and WhatsApp",
+          "Extended service hours",
+          "Advanced training included"
+        ],
+        "PLUS": [
+          "Includes ALL benefits from PRO Membership",
+          "Personalized virtual advisory (2 sessions per month, non-accumulative)",
+          "10% discount on software and services purchase",
+          "VIP support with immediate response",
+          "Dedicated account manager",
+          "Monthly personalized training",
+          "Early access to new features",
+          "Business consulting included"
+        ]
+      },
+      "benefits": {
+        "BÁSICA": [
+          "Basic implementation included",
+          "Initial training for your team",
+          "Technical support during business hours",
+          "No hidden costs - ANNUAL VALUE",
+          "Ideal for small businesses"
+        ],
+        "PRO": [
+          "Priority implementation included",
+          "Advanced training for your team",
+          "Extended technical support",
+          "5% discount on products and services",
+          "ANNUAL VALUE with savings",
+          "Ideal for medium-sized companies"
+        ],
+        "PLUS": [
+          "Immediate VIP implementation",
+          "Complete business training",
+          "VIP 24/7 support with priority response",
+          "ANNUAL VALUE with maximum savings",
+          "10% discount on all products and services",
+          "Dedicated account manager",
+          "Ideal for large companies",
+          "Business consulting included"
+        ]
+      }
+    }
   },
   "products": {
     "title": "Our Products",
@@ -298,10 +442,12 @@
       "title": "Contract Plan",
       "subtitle": "Select the contract duration",
       "monthly": "Monthly",
+      "months": "months",
+      "duration": "duration",
       "quarterly": "Quarterly",
       "semiannual": "Semi-annual",
       "annual": "Annual",
-      "discount": "discount",
+      "discount": "Discount",
       "selectButton": "Select Plan",
       "selected": "Selected",
       "continueToProducts": "Continue to Products"
@@ -326,9 +472,13 @@
       "title": "Additional Services",
       "subtitle": "Add professional services to your quote",
       "optional": "Services are optional",
+      "optionalMessage": "(Services are optional)",
+      "selectAtLeastOneMessage": "(Select at least one service)",
       "categories": "Service Categories",
       "selectServices": "Select Services",
       "addServices": "Add to Quote",
+      "addToQuote": "Add to Quote",
+      "requiresQuote": "Requires Quote",
       "selectedServices": "Selected Services",
       "quantity": "Quantity",
       "remove": "Remove",
@@ -338,18 +488,49 @@
     "quotation": {
       "title": "Quote Summary",
       "subtitle": "Review your quote before generating it",
+      "customQuoteTitle": "Your Custom Quote",
+      "customQuoteSubtitle": "Review your selection details and generate your quote.",
       "membershipDetails": "Membership Details",
       "contractPlan": "Contract Plan",
+      "selectedContractPlan": "Selected Contract Plan",
       "selectedProducts": "Selected Products",
+      "selectedProductsCount": "Selected Products ({count})",
       "selectedServices": "Selected Services",
+      "selectedServicesCount": "Selected Services ({count})",
+      "selectedMembership": "Selected Membership",
+      "membership": "Membership",
+      "noProductsSelected": "No products selected",
+      "noServicesSelected": "No services selected",
+      "selectContractPlan": "Select Contract Plan",
+      "selectContractPlanWarning": "To generate a quote with membership, you need to select a contract plan.",
       "pricing": {
         "membership": "Membership",
+        "membershipWithName": "Membership {name} COP/year (disc. {discount}%)",
         "products": "Products Subtotal",
+        "productLabel": "Product: {name} COP/month",
+        "productsSubtotal": "Products Subtotal",
         "services": "Services Subtotal",
+        "serviceLabel": "{name} {price} {unit}",
+        "serviceLabelWithQuantity": "{name} {price} {unit} x{quantity}",
+        "servicesSubtotal": "Services Subtotal",
         "discounts": "Total Discounts",
+        "totalDiscounts": "Total Discounts",
+        "membershipDiscount": "Membership Discount ({percent}%)",
+        "contractDiscount": "Contract Plan Discount ({percent}%)",
+        "contractPlanLabel": "Plan: {duration} months (Disc. {discount}%)",
         "subtotal": "Base Total (Before VAT)",
         "iva": "VAT (19%)",
-        "total": "Total to Pay"
+        "total": "Total to Pay",
+        "totalMembershipProductsServices": "Total Membership, Products and Services",
+        "baseTaxNote": "Base Tax Total (Membership, products, services)",
+        "baseTaxFormula": "* Base Tax Total = Membership + (Products + Services) - Discounts"
+      },
+      "units": {
+        "year": "COP/year",
+        "month": "COP/month",
+        "hour": "COP/hour",
+        "module": "COP/module",
+        "unit": "COP/Unit"
       },
       "clientInfo": {
         "title": "Client Information",
@@ -360,10 +541,29 @@
         "address": "Address"
       },
       "generateQuotation": "Generate Quote",
+      "quotationGenerated": "Quote generated!",
+      "quotationGeneratedMessage": "Sign up to view your quote status and receive updates",
+      "generating": "Generating your quote...",
+      "generatingDescription": "Please wait a moment",
+      "error": "Error generating quote",
+      "success": "Quote generated!",
+      "incompleteData": "Incomplete data",
+      "selectMembershipOrService": "Please select a membership or at least one service",
+      "selectContractPlanError": "Please select a contract plan",
+      "selectContractPlanBeforeContinue": "Please select a contract plan before continuing",
+      "quotationLinked": "Your quote has been linked to your account",
       "warningTitle": "Registration Required",
       "warningMessage": "To generate your quote, we need some personal data required by law. This process is quick and secure, and will allow you to access your personalized quote.",
       "continueRegistration": "Continue with Registration",
       "cancelRegistration": "Cancel"
+    },
+    "contract": {
+      "selectPlanWarning": "Please select a plan before continuing",
+      "continueToProducts": "Next: Select Products"
+    },
+    "products": {
+      "selectProductWarning": "Please select at least one product before continuing",
+      "continueToServices": "Next: Select Services ({count} selected)"
     }
   },
   "forms": {

@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Check, CheckCircle, MessageCircle } from "lucide-react";
 import { MembershipPlan } from "@/types/membership";
 import OptimizedImage from "@/components/ui/OptimizedImage";
+import { useI18n } from "@/hooks/useI18n";
 
 interface MembershipTabProps {
   selectedPlan: MembershipPlan;
@@ -12,6 +13,8 @@ interface MembershipTabProps {
 }
 
 export const MembershipTab: React.FC<MembershipTabProps> = ({ selectedPlan, onContinue }) => {
+  const { t } = useI18n();
+
   const formatCOP = (value: number) => {
     try {
       return `$${value.toLocaleString("es-CO")}`;
@@ -20,9 +23,24 @@ export const MembershipTab: React.FC<MembershipTabProps> = ({ selectedPlan, onCo
     }
   };
 
+  // Normalizar el nombre de la membresía para las traducciones
+  const normalizeMembershipName = (name: string): string => {
+    const normalized = name.toUpperCase().trim();
+    if (normalized.includes("BÁSIC")) return "BÁSICA";
+    if (normalized === "PRO") return "PRO";
+    if (normalized === "PLUS") return "PLUS";
+    return normalized;
+  };
+
+  const membershipKey = normalizeMembershipName(selectedPlan.name);
+
   // Función para contactar por WhatsApp
   const handleContactSales = () => {
-    const message = `Hola, estoy interesado en la membresía ${selectedPlan.name} de AMAXOFT. Precio: ${formatCOP(selectedPlan.price)} ${selectedPlan.period}. ¿Podrían brindarme más información?`;
+    const message = t("membership.tab.whatsappMessage", {
+      name: selectedPlan.name,
+      price: formatCOP(selectedPlan.price),
+      period: selectedPlan.period,
+    });
     const whatsappUrl = `https://wa.me/573103661498?text=${encodeURIComponent(message)}`;
 
     // Abrir WhatsApp en nueva pestaña
@@ -35,55 +53,73 @@ export const MembershipTab: React.FC<MembershipTabProps> = ({ selectedPlan, onCo
           {/* Columna Izquierda - Detalles */}
           <div className="space-y-8">
             <div>
-              <h3 className="text-2xl font-bold text-slate-800 mb-4">Descripción</h3>
+              <h3 className="text-2xl font-bold text-slate-800 mb-4">{t("membership.tab.description")}</h3>
               <p className="text-slate-600 leading-relaxed text-lg">
-                {selectedPlan.detailedSpecs.description}
+                {t(`membership.tab.descriptions.${membershipKey}`, {
+                  defaultValue: selectedPlan.detailedSpecs.description,
+                })}
               </p>
             </div>
 
             <div>
               <h3 className="text-2xl font-bold text-slate-800 mb-6">
-                Características Principales
+                {t("membership.tab.mainFeatures")}
               </h3>
               <div className="grid gap-2">
-                {selectedPlan.detailedSpecs.features.map((feature, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.3, delay: index * 0.1 }}
-                    className="flex items-center space-x-3 p-3 rounded-lg bg-gradient-to-r from-slate-50 to-transparent hover:from-slate-100 transition-colors"
-                  >
-                    <div
-                      className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
-                      style={{ backgroundColor: `${selectedPlan.color}20` }}
+                {selectedPlan.detailedSpecs.features.map((feature, index) => {
+                  // Intentar obtener traducción del feature
+                  const translationKey = `membership.tab.detailedFeatures.${membershipKey}.${index}`;
+                  const translatedFeature = t(translationKey, {
+                    defaultValue: feature, // Si no hay traducción, usar el texto original
+                  });
+
+                  return (
+                    <motion.div
+                      key={index}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.3, delay: index * 0.1 }}
+                      className="flex items-center space-x-3 p-3 rounded-lg bg-gradient-to-r from-slate-50 to-transparent hover:from-slate-100 transition-colors"
                     >
-                      <Check className="w-4 h-4" style={{ color: selectedPlan.color }} />
-                    </div>
-                    <span className="text-slate-700 font-medium">{feature}</span>
-                  </motion.div>
-                ))}
+                      <div
+                        className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
+                        style={{ backgroundColor: `${selectedPlan.color}20` }}
+                      >
+                        <Check className="w-4 h-4" style={{ color: selectedPlan.color }} />
+                      </div>
+                      <span className="text-slate-700 font-medium">{translatedFeature}</span>
+                    </motion.div>
+                  );
+                })}
               </div>
             </div>
 
             {selectedPlan.detailedSpecs.benefits.length > 0 && (
               <div>
                 <div className="space-y-3">
-                  {selectedPlan.detailedSpecs.benefits.map((benefit, index) => (
-                    <motion.div
-                      key={index}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.3, delay: index * 0.1 }}
-                      className="flex items-center space-x-3"
-                    >
-                      <div
-                        className="w-2 h-2 rounded-full"
-                        style={{ backgroundColor: selectedPlan.color }}
-                      />
-                      <span className="text-slate-600">{benefit}</span>
-                    </motion.div>
-                  ))}
+                  {selectedPlan.detailedSpecs.benefits.map((benefit, index) => {
+                    // Intentar obtener traducción del benefit
+                    const translationKey = `membership.tab.benefits.${membershipKey}.${index}`;
+                    const translatedBenefit = t(translationKey, {
+                      defaultValue: benefit, // Si no hay traducción, usar el texto original
+                    });
+
+                    return (
+                      <motion.div
+                        key={index}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.3, delay: index * 0.1 }}
+                        className="flex items-center space-x-3"
+                      >
+                        <div
+                          className="w-2 h-2 rounded-full"
+                          style={{ backgroundColor: selectedPlan.color }}
+                        />
+                        <span className="text-slate-600">{translatedBenefit}</span>
+                      </motion.div>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -140,10 +176,10 @@ export const MembershipTab: React.FC<MembershipTabProps> = ({ selectedPlan, onCo
                   style={{ backgroundColor: selectedPlan.color }}
                   onClick={onContinue}
                 >
-                  Continuar con los Planes
+                  {t("membership.tab.continueToPlans")}
                 </button>
                 <p className="text-slate-500 text-xs mt-2">
-                  Haz clic en &quot;Continuar&quot; para acceder a los planes de contrato
+                  {t("membership.tab.continueToPlansHint")}
                 </p>
               </div>
             </div>
@@ -151,10 +187,10 @@ export const MembershipTab: React.FC<MembershipTabProps> = ({ selectedPlan, onCo
             {/* Tarjeta de Ayuda */}
             <div className="bg-gradient-to-br from-slate-50 to-blue-50/50 rounded-2xl p-4 border border-slate-200/50">
               <h4 className="text-lg font-bold text-slate-800 mb-2">
-                ¿Necesitas ayuda para elegir?
+                {t("membership.tab.needHelpTitle")}
               </h4>
               <p className="text-slate-600 mb-3 text-sm">
-                Nuestros especialistas pueden ayudarte a encontrar el plan perfecto para tu empresa.
+                {t("membership.tab.needHelpDescription")}
               </p>
               <div className="flex justify-start">
                 <button
@@ -162,7 +198,7 @@ export const MembershipTab: React.FC<MembershipTabProps> = ({ selectedPlan, onCo
                   className="py-2 px-4 rounded-lg font-semibold transition-all bg-green-600 text-white hover:bg-green-700 text-sm flex items-center justify-center gap-2"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  Contactar Soporte
+                  {t("membership.tab.contactSupport")}
                 </button>
               </div>
             </div>

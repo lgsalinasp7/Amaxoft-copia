@@ -15,6 +15,7 @@ import { useQuotationStore } from "@/stores/quotation-store";
 import { I18nProvider } from "@/providers/I18nProvider";
 import { LazySection } from "./LazySection";
 import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
+import { useI18n } from "@/hooks/useI18n";
 
 // Lazy load de secciones pesadas
 const ProductsSection = lazy(() => import("./ProductsSection"));
@@ -27,6 +28,67 @@ const UnifiedMembershipSection = lazy(() => import("./UnifiedMembershipSection")
 export interface AmaxoftLandingPageProps {
   onLoginClick?: () => void;
 }
+
+// Componente interno para la sección "Conoce a AMAXOFT" que necesita traducciones
+const KnowAmaxoftSection: React.FC = () => {
+  const { t } = useI18n();
+
+  return (
+    <section id="nosotros" className="py-12 bg-slate-50 relative overflow-hidden">
+      <DiamondDecoration position="bottom-left" />
+      <DiamondDecoration position="bottom-right" />
+      <div className="container mx-auto px-4 relative z-10">
+        <motion.div
+          initial={{
+            opacity: 0,
+            y: 30,
+          }}
+          whileInView={{
+            opacity: 1,
+            y: 0,
+          }}
+          transition={{
+            duration: 0.8,
+          }}
+          className="text-center mb-6"
+        >
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-2">
+            {t("aboutUs.knowAmaxoft.title")}{" "}
+            <span className="text-amaxoft-blue">AMAXOFT</span>
+          </h2>
+          <p className="text-base md:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
+            {t("aboutUs.knowAmaxoft.subtitle")}
+          </p>
+        </motion.div>
+
+        {/* Grid de 4 tarjetas */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 lg:gap-20 max-w-[1500px] mx-auto pt-8 items-stretch">
+          <AboutUsCard
+            image="/optimized/ImageVision_md.webp"
+            title={t("aboutUs.vision.title")}
+            content={t("aboutUs.vision.content")}
+            delay={0.1}
+          />
+          <AboutUsCard
+            image="/optimized/ImageMision_md.webp"
+            title={t("aboutUs.mission.title")}
+            content={t("aboutUs.mission.content")}
+            delay={0.2}
+          />
+          <AboutUsCard
+            image="/optimized/ImageObjetivos_md.webp"
+            title={t("aboutUs.objectives.title")}
+            content={t("aboutUs.objectives.content")}
+            delay={0.3}
+            isLongContent={true}
+            useScroll={true}
+          />
+          <ADNSection />
+        </div>
+      </div>
+    </section>
+  );
+};
 
 const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick }) => {
   const [activeSection, setActiveSection] = useState<string>("inicio");
@@ -193,58 +255,7 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
           <AdvertisementCarousel />
 
           {/* Sección Nosotros - Conoce a AMAXOFT - Carga inmediata (ligera) */}
-          <section id="nosotros" className="py-12 bg-slate-50 relative overflow-hidden">
-            <DiamondDecoration position="bottom-left" />
-            <DiamondDecoration position="bottom-right" />
-            <div className="container mx-auto px-4 relative z-10">
-              <motion.div
-                initial={{
-                  opacity: 0,
-                  y: 30,
-                }}
-                whileInView={{
-                  opacity: 1,
-                  y: 0,
-                }}
-                transition={{
-                  duration: 0.8,
-                }}
-                className="text-center mb-6"
-              >
-                <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-2">
-                  Conoce a <span className="text-amaxoft-blue">AMAXOFT</span>
-                </h2>
-                <p className="text-base md:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
-                  Más de 30 años innovando con soluciones tecnológicas empresariales
-                </p>
-              </motion.div>
-
-              {/* Grid de 4 tarjetas */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 lg:gap-20 max-w-[1500px] mx-auto pt-8 items-stretch">
-                <AboutUsCard
-                  image="/optimized/ImageVision_md.webp"
-                  title="Visión"
-                  content="Ser una empresa líder en soluciones de software integrales que faciliten la gestión empresarial en diversas industrias, con un enfoque en la innovación, eficiencia y satisfacción del cliente."
-                  delay={0.1}
-                />
-                <AboutUsCard
-                  image="/optimized/ImageMision_md.webp"
-                  title="Misión"
-                  content="Desarrollar y ofrecer sistemas de gestión empresarial que optimicen los procesos administrativos y operativos de nuestros clientes, con un equipo comprometido y tecnologías de vanguardia."
-                  delay={0.2}
-                />
-                <AboutUsCard
-                  image="/optimized/ImageObjetivos_md.webp"
-                  title="Objetivos"
-                  content="Unificar y optimizar los procesos empresariales mediante una plataforma integral que acompañe al cliente en todo su ciclo comercial. Automatizamos operaciones clave, integramos las áreas de soporte, desarrollo, administración y proyectos, y garantizamos transparencia total en cada gestión."
-                  delay={0.3}
-                  isLongContent={true}
-                  useScroll={true}
-                />
-                <ADNSection />
-              </div>
-            </div>
-          </section>
+          <KnowAmaxoftSection />
 
           {/* About Us Section - Complete Timeline - Lazy Load */}
           <LazySection

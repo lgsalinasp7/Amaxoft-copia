@@ -1,5 +1,6 @@
 import React from "react";
 import { Building2, Monitor, Cpu, Globe, Zap } from "lucide-react";
+import { TFunction } from "i18next";
 
 export interface TimelineStage {
   year: string;
@@ -11,6 +12,56 @@ export interface TimelineStage {
   details: string;
 }
 
+// Función para generar los datos del timeline con traducciones
+export const getTimelineStages = (t: TFunction): TimelineStage[] => [
+  {
+    year: t("aboutUs.history.timeline.stage1992.year"),
+    title: t("aboutUs.history.timeline.stage1992.title"),
+    description: t("aboutUs.history.timeline.stage1992.description"),
+    backgroundImage: "linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%)",
+    icon: React.createElement(Monitor, { className: "w-8 h-8" }),
+    color: "#166099",
+    details: t("aboutUs.history.timeline.stage1992.details"),
+  },
+  {
+    year: t("aboutUs.history.timeline.stage1995.year"),
+    title: t("aboutUs.history.timeline.stage1995.title"),
+    description: t("aboutUs.history.timeline.stage1995.description"),
+    backgroundImage: "linear-gradient(135deg, #dc2626 0%, #ef4444 100%)",
+    icon: React.createElement(Cpu, { className: "w-8 h-8" }),
+    color: "#cc131c",
+    details: t("aboutUs.history.timeline.stage1995.details"),
+  },
+  {
+    year: t("aboutUs.history.timeline.stage1995-1997.year"),
+    title: t("aboutUs.history.timeline.stage1995-1997.title"),
+    description: t("aboutUs.history.timeline.stage1995-1997.description"),
+    backgroundImage: "linear-gradient(135deg, #0891b2 0%, #06b6d4 100%)",
+    icon: React.createElement(Building2, { className: "w-8 h-8" }),
+    color: "#3698d0",
+    details: t("aboutUs.history.timeline.stage1995-1997.details"),
+  },
+  {
+    year: t("aboutUs.history.timeline.stage2015.year"),
+    title: t("aboutUs.history.timeline.stage2015.title"),
+    description: t("aboutUs.history.timeline.stage2015.description"),
+    backgroundImage: "linear-gradient(135deg, #7c2d12 0%, #dc2626 100%)",
+    icon: React.createElement(Globe, { className: "w-8 h-8" }),
+    color: "#7c1424",
+    details: t("aboutUs.history.timeline.stage2015.details"),
+  },
+  {
+    year: t("aboutUs.history.timeline.stage2025.year"),
+    title: t("aboutUs.history.timeline.stage2025.title"),
+    description: t("aboutUs.history.timeline.stage2025.description"),
+    backgroundImage: "linear-gradient(135deg, #0891b2 0%, #8b5cf6 100%)",
+    icon: React.createElement(Zap, { className: "w-8 h-8" }),
+    color: "#3698d0",
+    details: t("aboutUs.history.timeline.stage2025.details"),
+  },
+];
+
+// Mantener exportación por compatibilidad (usará español por defecto si se usa sin traducciones)
 export const timelineStages: TimelineStage[] = [
   {
     year: "1992",

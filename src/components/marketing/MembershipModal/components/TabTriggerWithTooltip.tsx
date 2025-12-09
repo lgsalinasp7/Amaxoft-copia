@@ -3,6 +3,7 @@ import { TabsTrigger } from "@/components/ui/tabs";
 import { CheckCircle, Calendar, Package, FileText, Check, Wrench } from "lucide-react";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { MembershipPlan } from "@/types/membership";
+import { useI18n } from "@/hooks/useI18n";
 
 interface TabTriggerWithTooltipProps {
   tab: "membership" | "contract" | "products" | "services" | "quotation";
@@ -27,6 +28,8 @@ export const TabTriggerWithTooltip: React.FC<TabTriggerWithTooltipProps> = ({
   selectedProductsCount = 0,
   selectedServicesCount = 0,
 }) => {
+  const { t } = useI18n();
+
   const renderTabContent = () => {
     switch (tab) {
       case "membership":
@@ -54,7 +57,7 @@ export const TabTriggerWithTooltip: React.FC<TabTriggerWithTooltipProps> = ({
             ) : (
               <CheckCircle className="w-4 h-4" />
             )}
-            <span>Membresía</span>
+            <span>{t("modal.membership.tabs.membership")}</span>
             {selectedPlan && (
               <div className="flex items-center space-x-1">
                 <span className="text-xs text-green-600 font-semibold">
@@ -71,7 +74,7 @@ export const TabTriggerWithTooltip: React.FC<TabTriggerWithTooltipProps> = ({
           <>
             <span className="text-xs text-slate-500 font-semibold">{stepNumber}</span>
             <Calendar className="w-4 h-4" />
-            <span>Planes</span>
+            <span>{t("modal.membership.tabs.contract")}</span>
             {selectedContractPlan && (
               <div className="flex items-center space-x-1">
                 <span className="text-xs text-green-600 font-semibold">
@@ -89,7 +92,7 @@ export const TabTriggerWithTooltip: React.FC<TabTriggerWithTooltipProps> = ({
           <>
             <span className="text-xs text-slate-500 font-semibold">{stepNumber}</span>
             <Package className="w-4 h-4" />
-            <span>Productos</span>
+            <span>{t("modal.membership.tabs.products")}</span>
             {selectedProductsCount > 0 && <Check className="w-4 h-4 text-green-600" />}
           </>
         );
@@ -99,7 +102,7 @@ export const TabTriggerWithTooltip: React.FC<TabTriggerWithTooltipProps> = ({
           <>
             <span className="text-xs text-slate-500 font-semibold">{stepNumber}</span>
             <Wrench className="w-4 h-4" />
-            <span>Servicios</span>
+            <span>{t("modal.membership.tabs.services")}</span>
             {selectedServicesCount > 0 && <Check className="w-4 h-4 text-green-600" />}
           </>
         );
@@ -109,7 +112,7 @@ export const TabTriggerWithTooltip: React.FC<TabTriggerWithTooltipProps> = ({
           <>
             <span className="text-xs text-slate-500 font-semibold">{stepNumber}</span>
             <FileText className="w-4 h-4" />
-            <span>Cotización</span>
+            <span>{t("modal.membership.tabs.quotation")}</span>
             {(selectedPlan && selectedContractPlan) ||
             (!selectedPlan && selectedServicesCount > 0) ? (
               <Check className="w-4 h-4 text-green-600" />

@@ -3,6 +3,7 @@
 import React from "react";
 import { MembershipCard } from "./MembershipCard";
 import { MembershipPlan } from "@/types/membership";
+import { useI18n } from "@/hooks/useI18n";
 
 interface MembershipPlansGridProps {
   onPlanClick: (planId: string) => void;
@@ -13,6 +14,8 @@ export const MembershipPlansGrid: React.FC<MembershipPlansGridProps> = ({
   onPlanClick,
   memberships,
 }) => {
+  const { t } = useI18n();
+
   // Iconos por defecto según el nombre
   const getIconImage = (name: string) => {
     const nameLower = name.toLowerCase();
@@ -61,9 +64,9 @@ export const MembershipPlansGrid: React.FC<MembershipPlansGridProps> = ({
             title={membership.name}
             price={`$${membership.price.toLocaleString("es-CO")}`}
             period={membership.period}
-            description={membership.detailedSpecs?.title || `Membresía ${membership.name}`}
+            description={membership.detailedSpecs?.title || `${t("membership.card.membershipPrefix")} ${membership.name}`}
             features={membership.features}
-            buttonText="Seleccionar Membresía"
+            buttonText={t("membership.selectMembership")}
             buttonColor={colors.button}
             textColor={colors.text}
             borderColor={colors.border}
@@ -72,6 +75,7 @@ export const MembershipPlansGrid: React.FC<MembershipPlansGridProps> = ({
             color={membership.color}
             bgGradient={membership.bgGradient}
             discount={membership.discount}
+            membershipName={membership.name}
             onClick={() => onPlanClick(membership.id)}
           />
         );

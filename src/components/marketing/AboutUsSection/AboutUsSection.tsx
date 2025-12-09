@@ -1,29 +1,44 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { AboutUsHeader } from "./AboutUsHeader";
 import { AboutUsBackground } from "./AboutUsBackground";
 import { AboutUsContent } from "./AboutUsContent";
 import { AboutUsVisual } from "./AboutUsVisual";
 import { AboutUsNavigation } from "./AboutUsNavigation";
-import { timelineStages, TimelineStage } from "./timelineData";
+import { getTimelineStages, TimelineStage } from "./timelineData";
+import { useI18n } from "@/hooks/useI18n";
 
 export interface AboutUsSectionProps {
   className?: string;
 }
 
 const AboutUsSection: React.FC<AboutUsSectionProps> = ({ className = "" }) => {
+  const { t } = useI18n();
   const [activeStage, setActiveStage] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  
+  // Generar timeline stages con traducciones
+  const timelineStages = useMemo(() => getTimelineStages(t), [t]);
 
-  // Auto-play functionality
+  // Auto-play functionality - array de dependencias estable con solo isAutoPlaying
   useEffect(() => {
-    if (!isAutoPlaying) return;
+    if (!isAutoPlaying) {
+      return;
+    }
+    
     const interval = setInterval(() => {
-      setActiveStage((prev) => (prev + 1) % timelineStages.length);
+      setActiveStage((prev) => {
+        // El timeline siempre tiene 5 etapas
+        return (prev + 1) % 5;
+      });
     }, 5000);
-    return () => clearInterval(interval);
-  }, [isAutoPlaying]);
+    
+    return () => {
+      clearInterval(interval);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAutoPlaying]); // Solo isAutoPlaying - longitud constante del array
 
   const handleStageClick = (index: number) => {
     setActiveStage(index);

@@ -27,7 +27,7 @@ export const MembershipModalHeader: React.FC<MembershipModalHeaderProps> = ({
         onClick={onClose}
         className="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition-colors duration-200 flex items-center space-x-2"
       >
-        <span>Cerrar</span>
+        <span>{t("common.buttons.close")}</span>
       </button>
     </div>
   );

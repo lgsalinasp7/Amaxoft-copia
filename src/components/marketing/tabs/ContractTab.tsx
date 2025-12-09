@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Calendar, Check, Loader2 } from "lucide-react";
 import { useQuotationStore } from "@/stores/quotation-store";
 import { useContractPlans } from "@/hooks/useContractPlans";
+import { useI18n } from "@/hooks/useI18n";
 
 interface ContractTabProps {
   onContinue: () => void;
@@ -15,6 +16,7 @@ export const ContractTab: React.FC<ContractTabProps> = ({
   onContinue,
   selectedPlanColor = "#166099",
 }) => {
+  const { t } = useI18n();
   // Usar el store directamente
   const { selectedContractPlan, setSelectedContractPlan, selectedProducts } = useQuotationStore();
 
@@ -125,7 +127,7 @@ export const ContractTab: React.FC<ContractTabProps> = ({
         {!selectedContractPlan && (
           <div className="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
             <p className="text-amber-700 font-medium text-sm">
-              ⚠️ Por favor selecciona un plan antes de continuar
+              ⚠️ {t("tabs.contract.selectPlanWarning")}
             </p>
           </div>
         )}
@@ -144,7 +146,7 @@ export const ContractTab: React.FC<ContractTabProps> = ({
               : {}
           }
         >
-          Siguiente: Seleccionar Productos
+          {t("tabs.contract.continueToProducts")}
         </button>
       </div>
     </div>

@@ -25,7 +25,7 @@ i18n
     resources,
     fallbackLng: "es", // Idioma por defecto
     lng: "es", // Idioma inicial
-    debug: false, // Cambiar a true para debug en desarrollo
+    debug: process.env.NODE_ENV === "development", // Debug en desarrollo
 
     interpolation: {
       escapeValue: false, // React ya maneja el escape
@@ -44,5 +44,12 @@ i18n
       useSuspense: false, // Desactivar suspense para evitar problemas con SSR
     },
   });
+
+// Asegurar que el idioma se guarde correctamente cuando cambia
+i18n.on("languageChanged", (lng) => {
+  if (typeof window !== "undefined") {
+    localStorage.setItem("i18nextLng", lng);
+  }
+});
 
 export default i18n;

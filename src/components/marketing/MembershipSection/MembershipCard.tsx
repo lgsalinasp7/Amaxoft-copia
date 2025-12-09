@@ -4,6 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { CheckCircle } from "lucide-react";
+import { useI18n } from "@/hooks/useI18n";
 
 interface MembershipCardProps {
   id: string;
@@ -27,6 +28,7 @@ interface MembershipCardProps {
   color: string;
   bgGradient: string;
   onClick?: () => void;
+  membershipName?: string; // Nombre de la membresía para traducciones
 }
 
 export const MembershipCard: React.FC<MembershipCardProps> = ({
@@ -46,7 +48,23 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
   color,
   bgGradient,
   onClick,
+  membershipName,
 }) => {
+  const { t } = useI18n();
+  
+  // Normalizar el nombre de la membresía para las traducciones
+  // Manejar variaciones como "BÁSICA" vs "BÁSICO"
+  const normalizeMembershipName = (name: string): string => {
+    const normalized = name.toUpperCase().trim();
+    // Mapear variaciones comunes
+    if (normalized.includes("BÁSIC")) return "BÁSICA";
+    if (normalized === "PRO") return "PRO";
+    if (normalized === "PLUS") return "PLUS";
+    return normalized;
+  };
+  
+  const membershipKey = normalizeMembershipName(membershipName || title);
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -67,7 +85,7 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
       {popular && (
         <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 z-30">
           <span className="bg-amaxoft-red text-white px-4 py-1.5 rounded-full text-xs font-semibold shadow-lg">
-            Más Popular
+            {t("membership.mostPopular")}
           </span>
         </div>
       )}
@@ -144,14 +162,22 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
 
         {/* Características */}
         <ul className="space-y-1.5 mb-0 flex-grow overflow-hidden">
-          {features.map((feature, index) => (
-            <li key={index} className="flex items-start text-slate-700 text-xs sm:text-sm">
-              <CheckCircle
-                className={`w-3 h-3 sm:w-4 sm:h-4 ${textColor} mr-2 mt-0.5 flex-shrink-0`}
-              />
-              <span className="break-words hyphens-auto">{feature}</span>
-            </li>
-          ))}
+          {features.map((feature, index) => {
+            // Intentar obtener traducción del feature basándose en el nombre de la membresía
+            const translationKey = `membership.card.features.${membershipKey}.${index}`;
+            const translatedFeature = t(translationKey, {
+              defaultValue: feature, // Si no hay traducción, usar el texto original
+            });
+            
+            return (
+              <li key={index} className="flex items-start text-slate-700 text-xs sm:text-sm">
+                <CheckCircle
+                  className={`w-3 h-3 sm:w-4 sm:h-4 ${textColor} mr-2 mt-0.5 flex-shrink-0`}
+                />
+                <span className="break-words hyphens-auto">{translatedFeature}</span>
+              </li>
+            );
+          })}
         </ul>
 
         {/* Botón integrado en la tarjeta - Posicionado para que la mitad quede fuera */}

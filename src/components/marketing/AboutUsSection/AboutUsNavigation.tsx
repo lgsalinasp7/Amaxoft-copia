@@ -4,6 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { TimelineStage } from "./timelineData";
+import { useI18n } from "@/hooks/useI18n";
 
 interface AboutUsNavigationProps {
   activeStage: number;
@@ -24,6 +25,8 @@ export const AboutUsNavigation: React.FC<AboutUsNavigationProps> = ({
   onStageClick,
   onToggleAutoPlay,
 }) => {
+  const { t } = useI18n();
+
   return (
     <div className="relative z-10 pb-4">
       <div className="container mx-auto px-4">
@@ -105,7 +108,7 @@ export const AboutUsNavigation: React.FC<AboutUsNavigationProps> = ({
             onClick={onToggleAutoPlay}
             className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ${isAutoPlaying ? "bg-white/20 text-white border border-white/30" : "bg-white/10 text-white/70 border border-white/20"}`}
           >
-            {isAutoPlaying ? "Pausar" : "Auto-play"}
+            {isAutoPlaying ? t("aboutUs.history.navigation.pause") : t("aboutUs.history.navigation.autoPlay")}
           </button>
         </div>
       </div>

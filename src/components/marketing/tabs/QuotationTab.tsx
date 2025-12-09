@@ -11,6 +11,7 @@ import { useQuotationStore } from "@/stores/quotation-store";
 import { useAuthStore } from "@/stores/auth-store";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/hooks/useI18n";
 
 interface QuotationTabProps {
   selectedPlan: MembershipPlan | null;
@@ -18,6 +19,7 @@ interface QuotationTabProps {
 }
 
 const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onClose }) => {
+  const { t } = useI18n();
   const router = useRouter();
   const { setUser, checkAuth, user } = useAuthStore();
   const { selectedMembership, selectedContractPlan, selectedProducts, selectedServices } =
@@ -35,15 +37,15 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
   const handleGenerateTemporaryQuotation = async () => {
     // Validar que hay datos para generar cotización
     if (!selectedMembership && selectedServices.length === 0) {
-      toast.error("Datos incompletos", {
-        description: "Por favor selecciona una membresía o al menos un servicio",
+      toast.error(t("tabs.quotation.incompleteData"), {
+        description: t("tabs.quotation.selectMembershipOrService"),
       });
       return;
     }
 
     if (selectedMembership && !selectedContractPlan?.id) {
-      toast.error("Datos incompletos", {
-        description: "Por favor selecciona un plan de contrato",
+      toast.error(t("tabs.quotation.incompleteData"), {
+        description: t("tabs.quotation.selectContractPlanError"),
       });
       return;
     }
@@ -95,8 +97,8 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
   ) => {
     // Validar nuevamente antes de enviar (por si acaso el estado cambió)
     if (selectedMembership && !selectedContractPlan?.id) {
-      toast.error("Datos incompletos", {
-        description: "Por favor selecciona un plan de contrato antes de continuar",
+      toast.error(t("tabs.quotation.incompleteData"), {
+        description: t("tabs.quotation.selectContractPlanBeforeContinue"),
         duration: 5000,
       });
       setShowEmailPhoneForm(false);
@@ -146,8 +148,8 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
     };
 
     try {
-      const loadingToast = toast.loading("Generando tu cotización...", {
-        description: "Por favor espera un momento",
+      const loadingToast = toast.loading(t("tabs.quotation.generating"), {
+        description: t("tabs.quotation.generatingDescription"),
       });
 
       // Llamar al endpoint de cotizaciones temporales
@@ -164,8 +166,8 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
       const quotationResult = await quotationResponse.json();
 
       if (!quotationResponse.ok || !quotationResult.success) {
-        toast.error("Error al generar cotización", {
-          description: quotationResult.error || "No se pudo generar la cotización",
+        toast.error(t("tabs.quotation.error"), {
+          description: quotationResult.error || t("tabs.quotation.error"),
           duration: 5000,
         });
         return;
@@ -181,7 +183,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
       // Mostrar modal de registro rápido
       setShowQuickRegistrationModal(true);
     } catch (error) {
-      toast.error("Error al generar cotización", {
+      toast.error(t("tabs.quotation.error"), {
         description: "Ocurrió un error inesperado",
         duration: 5000,
       });
@@ -385,9 +387,9 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
       <div className="flex-1 overflow-y-auto p-6">
         <div className="space-y-4">
           <div className="text-center">
-            <h3 className="text-2xl font-bold text-slate-800 mb-2">Tu Cotización Personalizada</h3>
+            <h3 className="text-2xl font-bold text-slate-800 mb-2">{t("tabs.quotation.customQuoteTitle")}</h3>
             <p className="text-slate-600 text-base max-w-2xl mx-auto">
-              Revisa los detalles de tu selección y genera tu cotización.
+              {t("tabs.quotation.customQuoteSubtitle")}
             </p>
           </div>
 
@@ -413,11 +415,10 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                   </div>
                   <div className="ml-3 flex-1">
                     <h4 className="text-lg font-semibold text-amber-800 mb-2">
-                      Plan de Contrato Requerido
+                      {t("tabs.quotation.selectContractPlan")}
                     </h4>
                     <p className="text-amber-700 mb-4">
-                      Para generar una cotización con membresía, necesitas seleccionar un plan de
-                      contrato.
+                      {t("tabs.quotation.selectContractPlanWarning")}
                     </p>
                     <button
                       onClick={() => {
@@ -428,7 +429,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                       className="inline-flex items-center px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg transition-colors"
                     >
                       <Calendar className="w-5 h-5 mr-2" />
-                      Seleccionar Plan de Contrato
+                      {t("tabs.quotation.selectContractPlan")}
                     </button>
                   </div>
                 </div>
@@ -465,15 +466,15 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                   ) : (
                     <CheckCircle className="w-5 h-5 mr-2 text-blue-600" />
                   )}
-                  Membresía Seleccionada
+                  {t("tabs.quotation.selectedMembership")}
                 </h4>
                 <div className="flex justify-between items-center">
                   <div>
                     <p className="text-base font-semibold text-slate-800">
-                      {selectedMembership?.name || "Membresía"}
+                      {selectedMembership?.name || t("tabs.quotation.membership")}
                     </p>
                     <p className="text-slate-600 text-sm">
-                      {formatCOP(selectedMembership?.price || 0)} COP/año
+                      {formatCOP(selectedMembership?.price || 0)} {t("tabs.quotation.units.year")}
                     </p>
                   </div>
                   <div className="text-right">
@@ -481,7 +482,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                       className="text-xl font-bold"
                       style={{ color: selectedMembership?.color || "#166099" }}
                     >
-                      {formatCOP(selectedMembership?.price || 0)} COP/año
+                      {formatCOP(selectedMembership?.price || 0)} {t("tabs.quotation.units.year")}
                     </p>
                   </div>
                 </div>
@@ -496,7 +497,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                     className="w-5 h-5 mr-2"
                     style={{ color: selectedMembership?.color || "#166099" }}
                   />
-                  Plan de Contrato Seleccionado
+                  {t("tabs.quotation.selectedContractPlan")}
                 </h4>
                 <div className="flex justify-between items-center">
                   <div>
@@ -504,11 +505,11 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                       {selectedContractPlan.name}
                     </p>
                     <p className="text-slate-600 text-sm">
-                      {selectedContractPlan.duration} meses de duración
+                      {selectedContractPlan.duration} {t("tabs.contract.months")} {t("tabs.contract.duration")}
                     </p>
                     {selectedContractPlan.discount > 0 && (
                       <span className="inline-block bg-green-100 text-green-600 px-2 py-0.5 rounded-full text-xs font-semibold mt-1">
-                        {selectedContractPlan.discount}% Descuento
+                        {selectedContractPlan.discount}% {t("tabs.contract.discount")}
                       </span>
                     )}
                   </div>
@@ -523,7 +524,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                   className="w-5 h-5 mr-2"
                   style={{ color: selectedMembership?.color || "#166099" }}
                 />
-                Productos Seleccionados ({selectedProducts.length})
+                {t("tabs.quotation.selectedProductsCount", { count: selectedProducts.length })}
               </h4>
               {selectedProducts && selectedProducts.length > 0 ? (
                 <div className="space-y-2">
@@ -568,7 +569,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                             className="font-semibold text-sm"
                             style={{ color: selectedMembership?.color || "#166099" }}
                           >
-                            {formatCOP(product.basePrice)} COP/mes
+                            {formatCOP(product.basePrice)} {t("tabs.quotation.units.month")}
                           </span>
                         </div>
                       </div>
@@ -576,7 +577,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                   })}
                 </div>
               ) : (
-                <p className="text-slate-600">No hay productos seleccionados</p>
+                <p className="text-slate-600">{t("tabs.quotation.noProductsSelected")}</p>
               )}
             </div>
 
@@ -587,7 +588,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                   className="w-5 h-5 mr-2"
                   style={{ color: selectedMembership?.color || "#166099" }}
                 />
-                Servicios Seleccionados ({selectedServices.length})
+                {t("tabs.quotation.selectedServicesCount", { count: selectedServices.length })}
               </h4>
               {selectedServices && selectedServices.length > 0 ? (
                 <div className="space-y-2">
@@ -603,14 +604,14 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                     const getServiceUnit = (pricingType: string) => {
                       switch (pricingType) {
                         case "PER_HOUR":
-                          return "COP/hora";
+                          return t("tabs.quotation.units.hour");
                         case "PER_MONTH":
-                          return "COP/mes";
+                          return t("tabs.quotation.units.month");
                         case "PER_MODULE":
-                          return "COP/módulo";
+                          return t("tabs.quotation.units.module");
                         case "FIXED":
                         default:
-                          return "COP/Unidad";
+                          return t("tabs.quotation.units.unit");
                       }
                     };
 
@@ -700,7 +701,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                   })}
                 </div>
               ) : (
-                <p className="text-slate-600">No hay servicios seleccionados</p>
+                <p className="text-slate-600">{t("tabs.quotation.noServicesSelected")}</p>
               )}
             </div>
 
@@ -722,8 +723,10 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                 {selectedMembership && (
                   <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
                     <div className="px-4 py-3 text-slate-700 text-sm">
-                      Membresía {selectedMembership?.name || "Membresía"} COP/año (desc.{" "}
-                      {selectedMembership?.discount || 0}%)
+                      {t("tabs.quotation.pricing.membershipWithName", {
+                        name: selectedMembership?.name || t("tabs.quotation.membership"),
+                        discount: selectedMembership?.discount || 0,
+                      })}
                     </div>
                     <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
                       {formatCOP(pricing.membershipPrice)}
@@ -735,8 +738,10 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                 {selectedContractPlan && (
                   <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
                     <div className="px-4 py-3 text-slate-700 text-sm">
-                      Plan: {selectedContractPlan.duration} meses (Desc.{" "}
-                      {pricing.contractDiscountPercent}%)
+                      {t("tabs.quotation.pricing.contractPlanLabel", {
+                        duration: selectedContractPlan.duration,
+                        discount: pricing.contractDiscountPercent,
+                      })}
                     </div>
                     <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">-</div>
                   </div>
@@ -756,7 +761,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                           className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50"
                         >
                           <div className="px-4 py-3 text-slate-600 text-sm pl-6">
-                            • Producto: {product.name} COP/mes
+                            • {t("tabs.quotation.pricing.productLabel", { name: product.name })}
                           </div>
                           <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
                             {formatCOP(product.basePrice)}
@@ -766,7 +771,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                     })}
                     <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
                       <div className="px-4 py-3 text-slate-700 text-sm font-medium">
-                        Subtotal Productos
+                        {t("tabs.quotation.pricing.productsSubtotal")}
                       </div>
                       <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono font-semibold">
                         {formatCOP(pricing.subtotalProducts)}
@@ -791,8 +796,17 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                       // Formatear el concepto según la cantidad
                       const conceptText =
                         quantity > 1
-                          ? `${service.name} ${formatCOP(unitPrice)} ${unitLabel} x${quantity}`
-                          : `${service.name} ${formatCOP(unitPrice)} ${unitLabel}`;
+                          ? t("tabs.quotation.pricing.serviceLabelWithQuantity", {
+                              name: service.name,
+                              price: formatCOP(unitPrice),
+                              unit: unitLabel,
+                              quantity: quantity,
+                            })
+                          : t("tabs.quotation.pricing.serviceLabel", {
+                              name: service.name,
+                              price: formatCOP(unitPrice),
+                              unit: unitLabel,
+                            });
 
                       return (
                         <div
@@ -808,7 +822,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                     })}
                     <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
                       <div className="px-4 py-3 text-slate-700 text-sm font-medium">
-                        Subtotal Servicios
+                        {t("tabs.quotation.pricing.servicesSubtotal")}
                       </div>
                       <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono font-semibold">
                         {formatCOP(pricing.subtotalServices)}
@@ -821,7 +835,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                 {(pricing.membershipPrice > 0 || pricing.totalProductsAndServices > 0) && (
                   <div className="grid grid-cols-2 border-b-2 border-slate-300 bg-blue-50">
                     <div className="px-4 py-3 text-slate-800 text-sm font-bold">
-                      Total Membresía, Productos y Servicios
+                      {t("tabs.quotation.pricing.totalMembershipProductsServices")}
                     </div>
                     <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono font-bold">
                       {formatCOP(
@@ -839,7 +853,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                     {pricing.membershipDiscount > 0 && (
                       <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-green-50">
                         <div className="px-4 py-3 text-slate-600 text-sm pl-6">
-                          Descuento Membresía ({pricing.membershipDiscountPercent}%)
+                          {t("tabs.quotation.pricing.membershipDiscount", { percent: pricing.membershipDiscountPercent })}
                         </div>
                         <div className="px-4 py-3 text-green-600 text-sm text-right font-mono">
                           -{formatCOP(pricing.membershipDiscount)}
@@ -850,7 +864,9 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                     {pricing.contractDiscount > 0 && selectedContractPlan && (
                       <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-green-50">
                         <div className="px-4 py-3 text-slate-600 text-sm pl-6">
-                          Descuento Plan ({pricing.contractDiscountPercent}%)
+                          {t("tabs.quotation.pricing.contractDiscount", {
+                            percent: pricing.contractDiscountPercent,
+                          })}
                         </div>
                         <div className="px-4 py-3 text-green-600 text-sm text-right font-mono">
                           -{formatCOP(pricing.contractDiscount)}
@@ -860,7 +876,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
 
                     <div className="grid grid-cols-2 border-b-2 border-slate-300 bg-green-50">
                       <div className="px-4 py-3 text-green-700 text-sm font-bold">
-                        Total Descuentos
+                        {t("tabs.quotation.pricing.totalDiscounts")}
                       </div>
                       <div className="px-4 py-3 text-green-600 text-sm text-right font-mono font-bold">
                         -{formatCOP(pricing.totalDiscounts)}
@@ -872,7 +888,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                 {/* Total Base de Impuesto */}
                 <div className="grid grid-cols-2 border-b-2 border-slate-300 bg-blue-50">
                   <div className="px-4 py-3 text-slate-800 text-sm font-bold">
-                    Total Base de Impuesto (Membresía, productos, servicios)
+                    {t("tabs.quotation.pricing.baseTaxNote")}
                   </div>
                   <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono font-bold">
                     {formatCOP(pricing.totalBaseImpuesto)}
@@ -881,7 +897,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
 
                 {/* IVA 19% */}
                 <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
-                  <div className="px-4 py-3 text-slate-600 text-sm">IVA 19%</div>
+                  <div className="px-4 py-3 text-slate-600 text-sm">{t("tabs.quotation.pricing.iva")}</div>
                   <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
                     {formatCOP(pricing.ivaAmount)}
                   </div>
@@ -889,7 +905,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
 
                 {/* Total a Pagar */}
                 <div className="grid grid-cols-2 bg-gradient-to-r from-blue-100 to-indigo-100 border-t-2 border-blue-300">
-                  <div className="px-4 py-4 text-slate-800 text-lg font-bold">Total a Pagar</div>
+                  <div className="px-4 py-4 text-slate-800 text-lg font-bold">{t("tabs.quotation.pricing.total")}</div>
                   <div className="px-4 py-4 text-right">
                     <span
                       className="text-lg font-bold font-mono"
@@ -904,10 +920,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
               {/* Nota informativa */}
               <div className="mt-3 text-center">
                 <p className="text-slate-600 text-xs">
-                  * Total Base de Impuesto = Membresía + (Productos + Servicios) - Descuentos
-                  <br />
-                  * IVA 19% aplicado sobre Total Base de Impuesto
-                  <br />* Total a Pagar = Total Base + IVA
+                  {t("tabs.quotation.pricing.baseTaxFormula")}
                 </p>
               </div>
             </div>
@@ -935,7 +948,7 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                   d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                 />
               </svg>
-              <span>Generar Cotización</span>
+              <span>{t("tabs.quotation.generateQuotation")}</span>
             </button>
           </div>
         ) : showEmailPhoneForm ? (
@@ -947,10 +960,10 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
             <div className="flex items-center mb-2">
               <CheckCircle className="w-5 h-5 text-blue-600 mr-2" />
-              <span className="font-medium text-blue-800">¡Cotización generada!</span>
+              <span className="font-medium text-blue-800">{t("tabs.quotation.quotationGenerated")}</span>
             </div>
             <p className="text-blue-700 text-sm">
-              Regístrate para ver el estado de tu cotización y recibir actualizaciones
+              {t("tabs.quotation.quotationGeneratedMessage")}
             </p>
           </div>
         ) : null}
