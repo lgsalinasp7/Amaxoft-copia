@@ -420,43 +420,81 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
               const isSelected = localSelections.some((s) => s.id === service.id);
               const currentService = tempServices.find((s) => s.id === service.id) || service;
 
-              // Mapeo de imágenes para servicios de soporte (usando sm para imágenes pequeñas en modal)
-              const soporteImages: { [key: string]: string } = {
-                "soporte-001": "/optimized/soportes1_sm.webp", // Consulta de Soporte
-                "soporte-002": "/optimized/soportes2_sm.webp", // Soporte Continuo
-                "soporte-003": "/optimized/soportes3_sm.webp", // Montaje Tipo 1
-                "soporte-004": "/optimized/soportes4_sm.webp", // Montaje Tipo 2
-                "soporte-005": "/optimized/soportes2_sm.webp", // Montaje Tipo 3
+              // Función helper para obtener la imagen del servicio basada en el nombre
+              const getServiceImage = (serviceName: string, categoryKey: string): string | null => {
+                const nameLower = serviceName.toLowerCase();
+
+                // Mapeo de imágenes para servicios de soporte
+                if (categoryKey === "soporte") {
+                  if (nameLower.includes("consulta de soporte"))
+                    return "/optimized/soportes1_sm.webp";
+                  if (nameLower.includes("soporte continuo")) return "/optimized/soportes2_sm.webp";
+                  if (nameLower.includes("montaje tipo 1")) return "/optimized/soportes3_sm.webp";
+                  if (nameLower.includes("montaje tipo 2")) return "/optimized/soportes4_sm.webp";
+                  if (nameLower.includes("montaje tipo 3")) return "/optimized/soportes2_sm.webp";
+                }
+
+                // Mapeo de imágenes para servicios profesionales
+                if (categoryKey === "profesionales") {
+                  if (
+                    nameLower.includes("asesoría empresarial") &&
+                    nameLower.includes("diagnóstico")
+                  )
+                    return "/optimized/profesionales1_sm.webp";
+                  if (
+                    nameLower.includes("asesoría contable") ||
+                    nameLower.includes("tributaria") ||
+                    nameLower.includes("jurídica")
+                  )
+                    return "/optimized/profesionales4_sm.webp";
+                  if (
+                    nameLower.includes("análisis") &&
+                    nameLower.includes("configuración") &&
+                    nameLower.includes("estructuración")
+                  )
+                    return "/optimized/profesionales2_sm.webp";
+                  if (
+                    nameLower.includes("marketing") ||
+                    nameLower.includes("medios") ||
+                    nameLower.includes("estrategias")
+                  )
+                    return "/optimized/profesionales3_sm.webp";
+                  if (nameLower.includes("servicios técnicos") || nameLower.includes("técnicos"))
+                    return "/optimized/profesionales4_sm.webp";
+                }
+
+                // Mapeo de imágenes para servicios de capacitación
+                if (categoryKey === "capacitacion") {
+                  if (nameLower.includes("sistema contable"))
+                    return "/optimized/entrenamiento1_sm.webp";
+                  if (nameLower.includes("sistemas pos"))
+                    return "/optimized/entrenamiento2_sm.webp";
+                  if (nameLower.includes("sistema adm")) return "/optimized/entrenamiento1_sm.webp";
+                  if (
+                    nameLower.includes("análisis contable") ||
+                    nameLower.includes("financiero gerencial")
+                  )
+                    return "/optimized/entrenamiento2_sm.webp";
+                  if (
+                    nameLower.includes("pmp") &&
+                    nameLower.includes("gerencia") &&
+                    !nameLower.includes("ágil")
+                  )
+                    return "/optimized/entrenamiento3_sm.webp";
+                  if (
+                    nameLower.includes("pmp") &&
+                    (nameLower.includes("ágil") ||
+                      nameLower.includes("scrum") ||
+                      nameLower.includes("product owner"))
+                  )
+                    return "/optimized/entrenamiento4_sm.webp";
+                }
+
+                return null;
               };
 
-              // Mapeo de imágenes para servicios profesionales (usando sm para imágenes pequeñas en modal)
-              const profesionalesImages: { [key: string]: string } = {
-                "prof-001": "/optimized/profesionales1_sm.webp", // Asesoría Empresarial para Diagnóstico
-                "prof-002": "/optimized/profesionales4_sm.webp", // Asesoría Contable/Tributaria/Jurídica
-                "prof-003": "/optimized/profesionales2_sm.webp", // Análisis, Configuración y Estructuración de Proyectos
-                "prof-004": "/optimized/profesionales3_sm.webp", // Servicios Profesionales de Marketing - Medios y Estrategias
-                "prof-005": "/optimized/profesionales4_sm.webp", // Servicios Técnicos
-              };
-
-              // Mapeo de imágenes para servicios de capacitación (usando sm para imágenes pequeñas en modal)
-              const capacitacionImages: { [key: string]: string } = {
-                "cap-001": "/optimized/entrenamiento1_sm.webp", // Sistema Contable AMAXOFT
-                "cap-002": "/optimized/entrenamiento2_sm.webp", // Sistemas POS AMAXOFT
-                "cap-003": "/optimized/entrenamiento1_sm.webp", // Sistema ADM AMAXOFT
-                "cap-004": "/optimized/entrenamiento2_sm.webp", // Análisis Contable - Financiero Gerencial
-                "cap-005": "/optimized/entrenamiento3_sm.webp", // PMP - Gerencia, Dirección y Administración de Proyectos
-                "cap-006": "/optimized/entrenamiento4_sm.webp", // PMP ÁGIL - Product Owner, Scrum, Developed Team
-              };
-
-              // Obtener la imagen según la categoría (usar categoryKey en lugar de category.id)
-              const serviceImage =
-                categoryKey === "soporte"
-                  ? soporteImages[service.id]
-                  : categoryKey === "profesionales"
-                    ? profesionalesImages[service.id]
-                    : categoryKey === "capacitacion"
-                      ? capacitacionImages[service.id]
-                      : null;
+              // Obtener la imagen según el nombre del servicio y la categoría
+              const serviceImage = getServiceImage(service.name, categoryKey);
 
               // Debug: Verificar que la imagen se obtiene correctamente
               if (serviceImage && process.env.NODE_ENV === "development") {
