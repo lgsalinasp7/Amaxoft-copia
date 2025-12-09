@@ -689,29 +689,75 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
                     // Función helper para obtener la imagen del servicio basada en el nombre
                     const getServiceImageByName = (serviceName: string): string | null => {
                       const nameLower = serviceName.toLowerCase();
-                      
+
                       // Servicios de soporte
-                      if (nameLower.includes("consulta de soporte")) return "/optimized/soportes1_sm.webp";
-                      if (nameLower.includes("soporte continuo")) return "/optimized/soportes2_sm.webp";
-                      if (nameLower.includes("montaje tipo 1")) return "/optimized/soportes3_sm.webp";
-                      if (nameLower.includes("montaje tipo 2")) return "/optimized/soportes4_sm.webp";
-                      if (nameLower.includes("montaje tipo 3")) return "/optimized/soportes2_sm.webp";
-                      
+                      if (nameLower.includes("consulta de soporte"))
+                        return "/optimized/soportes1_sm.webp";
+                      if (nameLower.includes("soporte continuo"))
+                        return "/optimized/soportes2_sm.webp";
+                      if (nameLower.includes("montaje tipo 1"))
+                        return "/optimized/soportes3_sm.webp";
+                      if (nameLower.includes("montaje tipo 2"))
+                        return "/optimized/soportes4_sm.webp";
+                      if (nameLower.includes("montaje tipo 3"))
+                        return "/optimized/soportes2_sm.webp";
+
                       // Servicios profesionales
-                      if (nameLower.includes("asesoría empresarial") && nameLower.includes("diagnóstico")) return "/optimized/profesionales1_sm.webp";
-                      if (nameLower.includes("asesoría contable") || nameLower.includes("tributaria") || nameLower.includes("jurídica")) return "/optimized/profesionales4_sm.webp";
-                      if (nameLower.includes("análisis") && nameLower.includes("configuración") && nameLower.includes("estructuración")) return "/optimized/profesionales2_sm.webp";
-                      if (nameLower.includes("marketing") || nameLower.includes("medios") || nameLower.includes("estrategias")) return "/optimized/profesionales3_sm.webp";
-                      if (nameLower.includes("servicios técnicos") || nameLower.includes("técnicos")) return "/optimized/profesionales4_sm.webp";
-                      
+                      if (
+                        nameLower.includes("asesoría empresarial") &&
+                        nameLower.includes("diagnóstico")
+                      )
+                        return "/optimized/profesionales1_sm.webp";
+                      if (
+                        nameLower.includes("asesoría contable") ||
+                        nameLower.includes("tributaria") ||
+                        nameLower.includes("jurídica")
+                      )
+                        return "/optimized/profesionales4_sm.webp";
+                      if (
+                        nameLower.includes("análisis") &&
+                        nameLower.includes("configuración") &&
+                        nameLower.includes("estructuración")
+                      )
+                        return "/optimized/profesionales2_sm.webp";
+                      if (
+                        nameLower.includes("marketing") ||
+                        nameLower.includes("medios") ||
+                        nameLower.includes("estrategias")
+                      )
+                        return "/optimized/profesionales3_sm.webp";
+                      if (
+                        nameLower.includes("servicios técnicos") ||
+                        nameLower.includes("técnicos")
+                      )
+                        return "/optimized/profesionales4_sm.webp";
+
                       // Servicios de capacitación
-                      if (nameLower.includes("sistema contable")) return "/optimized/entrenamiento1_sm.webp";
-                      if (nameLower.includes("sistemas pos")) return "/optimized/entrenamiento2_sm.webp";
-                      if (nameLower.includes("sistema adm")) return "/optimized/entrenamiento1_sm.webp";
-                      if (nameLower.includes("análisis contable") || nameLower.includes("financiero gerencial")) return "/optimized/entrenamiento2_sm.webp";
-                      if (nameLower.includes("pmp") && nameLower.includes("gerencia") && !nameLower.includes("ágil")) return "/optimized/entrenamiento3_sm.webp";
-                      if (nameLower.includes("pmp") && (nameLower.includes("ágil") || nameLower.includes("scrum") || nameLower.includes("product owner"))) return "/optimized/entrenamiento4_sm.webp";
-                      
+                      if (nameLower.includes("sistema contable"))
+                        return "/optimized/entrenamiento1_sm.webp";
+                      if (nameLower.includes("sistemas pos"))
+                        return "/optimized/entrenamiento2_sm.webp";
+                      if (nameLower.includes("sistema adm"))
+                        return "/optimized/entrenamiento1_sm.webp";
+                      if (
+                        nameLower.includes("análisis contable") ||
+                        nameLower.includes("financiero gerencial")
+                      )
+                        return "/optimized/entrenamiento2_sm.webp";
+                      if (
+                        nameLower.includes("pmp") &&
+                        nameLower.includes("gerencia") &&
+                        !nameLower.includes("ágil")
+                      )
+                        return "/optimized/entrenamiento3_sm.webp";
+                      if (
+                        nameLower.includes("pmp") &&
+                        (nameLower.includes("ágil") ||
+                          nameLower.includes("scrum") ||
+                          nameLower.includes("product owner"))
+                      )
+                        return "/optimized/entrenamiento4_sm.webp";
+
                       return null;
                     };
 
