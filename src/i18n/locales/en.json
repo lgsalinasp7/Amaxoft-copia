@@ -315,19 +315,82 @@
     },
     "features": {
       "gestion-empresarial-adm": {
-        "0": "Complete inventory management",
-        "1": "Billing and accounts receivable control",
-        "2": "Real-time management reports"
+        "0": "Human resources module",
+        "1": "Inventory management",
+        "2": "Integrated accounting",
+        "3": "Management reports",
+        "4": "Executive dashboard",
+        "5": "Complete human resources module",
+        "6": "Advanced inventory management",
+        "7": "Customizable management reports",
+        "8": "Real-time executive dashboard",
+        "9": "Project management",
+        "10": "Budget control",
+        "11": "Integration with external systems"
       },
       "amaxoft-contable-web": {
-        "0": "Complete and automated accounting",
-        "1": "Integration with tax systems",
-        "2": "Accounting and financial reports"
+        "0": "Migration without data loss and IT knowledge",
+        "1": "Operational simplicity for accountants and accounting assistants",
+        "2": "Enterprise security with AWS AMAZON",
+        "3": "Full integration with POS Warehouse, Bar-Restaurant, Hostel and Commander",
+        "4": "Automatic synchronization with ADM Business Management",
+        "5": "Real-time automatic accounting",
+        "6": "Scalability from SMEs to multiple branches",
+        "7": "Multi-platform access (PC, Tablet, Mobile)"
       },
       "pos-almacen-tiendas": {
-        "0": "Real-time inventory control",
-        "1": "Multiple payment methods",
-        "2": "Sales and cash reports"
+        "0": "Real-time stock control",
+        "1": "Barcode system",
+        "2": "Promotions and discounts",
+        "3": "Frequent customers",
+        "4": "Sales reports",
+        "5": "Barcode system",
+        "6": "Automatic promotions and discounts",
+        "7": "Frequent customer program",
+        "8": "Detailed sales reports",
+        "9": "Supplier management",
+        "10": "Dynamic price control",
+        "11": "Integration with inventory systems"
+      },
+      "pos-bar-restaurante": {
+        "0": "Table and order management",
+        "1": "Inventory control",
+        "2": "Sales reports",
+        "3": "Kitchen integration",
+        "4": "Delivery module",
+        "5": "Real-time inventory control",
+        "6": "Detailed sales reports",
+        "7": "Integrated delivery module",
+        "8": "Staff and shift management",
+        "9": "Cost and margin control",
+        "10": "Payment system integration"
+      },
+      "pos-comandero": {
+        "0": "Digital orders",
+        "1": "Table management",
+        "2": "Time control",
+        "3": "Kitchen integration",
+        "4": "Sales reports",
+        "5": "Real-time digital orders",
+        "6": "Table and shift management",
+        "7": "Preparation time control",
+        "8": "Detailed sales reports",
+        "9": "Staff management",
+        "10": "Cost control",
+        "11": "Payment system integration"
+      },
+      "pos-hostal-hotel": {
+        "0": "Reservation management",
+        "1": "Room control",
+        "2": "Automatic billing",
+        "3": "Occupancy reports",
+        "4": "Payment system integration",
+        "5": "Real-time reservation management",
+        "6": "Room and availability control",
+        "7": "Detailed occupancy reports",
+        "8": "Guest management",
+        "9": "Additional services control",
+        "10": "Integration with external systems"
       },
       "pos-bar-restaurante": {
         "0": "Table and order management",
@@ -354,6 +417,7 @@
     "noProducts": "No products available",
     "noImage": "No image",
     "priceUnit": "COP/month",
+    "noFeaturesAvailable": "No features available",
     "results": {
       "found": "product found",
       "foundPlural": "products found",
@@ -520,11 +584,17 @@
     },
     "product": {
       "title": "Product Details",
-      "features": "Features",
+      "subtitle": "Learn all the features and benefits",
+      "features": "Main Features",
       "description": "Description",
       "price": "Price",
       "addToQuote": "Add to Quote",
-      "close": "Close"
+      "close": "Close",
+      "viewMembershipPlans": "View Membership Plans",
+      "downloadPDF": "Download PDF",
+      "generatingPDF": "Generating...",
+      "noImage": "Image not available",
+      "loadingImage": "Loading image..."
     },
     "service": {
       "title": "Service Information",

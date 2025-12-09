@@ -89,20 +89,31 @@ export function useProducts(options?: UseProductsOptions) {
         let modalFeatures: string[] = [];
         let modalBenefits: string[] = [];
 
+        // Parsear cardFeatures
         if (apiProduct.cardFeatures) {
           try {
-            cardFeatures = JSON.parse(apiProduct.cardFeatures);
+            const parsed = JSON.parse(apiProduct.cardFeatures);
+            cardFeatures = Array.isArray(parsed) ? parsed : [];
           } catch (e) {
             console.warn(`Error parsing cardFeatures for ${apiProduct.name}:`, e);
+            cardFeatures = [];
           }
         }
 
+        // Parsear modalDetailedFeatures
         if (apiProduct.modalDetailedFeatures) {
           try {
-            modalFeatures = JSON.parse(apiProduct.modalDetailedFeatures);
+            const parsed = JSON.parse(apiProduct.modalDetailedFeatures);
+            modalFeatures = Array.isArray(parsed) ? parsed : [];
           } catch (e) {
             console.warn(`Error parsing modalDetailedFeatures for ${apiProduct.name}:`, e);
+            modalFeatures = [];
           }
+        }
+        
+        // Si no hay cardFeatures pero hay modalFeatures, usarlas como fallback para cardFeatures
+        if (cardFeatures.length === 0 && modalFeatures.length > 0) {
+          cardFeatures = modalFeatures;
         }
 
         if (apiProduct.modalBenefits) {
@@ -110,6 +121,18 @@ export function useProducts(options?: UseProductsOptions) {
             modalBenefits = JSON.parse(apiProduct.modalBenefits);
           } catch (e) {
             console.warn(`Error parsing modalBenefits for ${apiProduct.name}:`, e);
+          }
+        }
+
+        // Parsear modalImageGallery
+        let modalImageGallery: string[] = [];
+        if (apiProduct.modalImageGallery) {
+          try {
+            const parsed = JSON.parse(apiProduct.modalImageGallery);
+            modalImageGallery = Array.isArray(parsed) ? parsed : [];
+          } catch (e) {
+            console.warn(`Error parsing modalImageGallery for ${apiProduct.name}:`, e);
+            modalImageGallery = [];
           }
         }
 
@@ -127,25 +150,48 @@ export function useProducts(options?: UseProductsOptions) {
           bgColor = apiProduct.cardBackgroundStyle;
         }
 
+        // Determinar qué características usar para detailedSpecs
+        // Prioridad: modalDetailedFeatures > cardFeatures
+        const finalFeatures = modalFeatures.length > 0 ? modalFeatures : cardFeatures;
+        
+        // Debug: Log para verificar características
+        if (process.env.NODE_ENV === "development" && finalFeatures.length === 0) {
+          console.warn(`[useProducts] Product "${apiProduct.name}" has no features. cardFeatures:`, cardFeatures.length, "modalFeatures:", modalFeatures.length);
+        }
+        
+        // Determinar imagen a usar (prioridad: imageThumbnail > images)
+        const productImage = apiProduct.imageThumbnail || apiProduct.images || "";
+        
+        // Debug: Log para verificar imágenes
+        if (process.env.NODE_ENV === "development") {
+          console.log(`[useProducts] Product "${apiProduct.name}" image:`, {
+            imageThumbnail: apiProduct.imageThumbnail,
+            images: apiProduct.images,
+            finalImage: productImage
+          });
+        }
+        
         return {
           id: apiProduct.id,
           name: apiProduct.name,
           description: apiProduct.description,
           basePrice: apiProduct.basePrice || apiProduct.price || 0,
           category: (apiProduct.category?.name as any) || "general",
-          features: cardFeatures,
+          features: cardFeatures.length > 0 ? cardFeatures : finalFeatures, // Usar finalFeatures como fallback para features también
           isActive: true,
-          image: apiProduct.imageThumbnail || apiProduct.images || "",
+          image: productImage,
           color: color,
           bgColor: bgColor,
           detailedSpecs: {
             title: apiProduct.modalTitle || apiProduct.name,
             description: apiProduct.modalDescription || apiProduct.description,
-            features: modalFeatures.length > 0 ? modalFeatures : cardFeatures,
+            features: finalFeatures, // Siempre usar las mejores características disponibles
             benefits: modalBenefits,
             image:
               apiProduct.modalImageLarge || apiProduct.imageThumbnail || apiProduct.images || "",
           },
+          // Galería de imágenes del modal
+          modalImageGallery: modalImageGallery.length > 0 ? modalImageGallery : undefined,
           // Datos de PDF
           pdfEnabled: apiProduct.pdfEnabled ?? true,
           pdfType: apiProduct.pdfType,

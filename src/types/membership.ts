@@ -53,6 +53,8 @@ export interface Product {
     benefits: string[];
     image: string;
   };
+  // Galería de imágenes del modal
+  modalImageGallery?: string[];
   // Campos para PDF dinámico
   pdfEnabled?: boolean;
   pdfType?: string;

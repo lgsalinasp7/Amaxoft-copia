@@ -317,19 +317,82 @@
     },
     "features": {
       "gestion-empresarial-adm": {
-        "0": "Gestión completa de inventarios",
-        "1": "Control de facturación y cuentas por cobrar",
-        "2": "Reportes gerenciales en tiempo real"
+        "0": "Módulo de recursos humanos",
+        "1": "Gestión de inventarios",
+        "2": "Contabilidad integrada",
+        "3": "Reportes gerenciales",
+        "4": "Dashboard ejecutivo",
+        "5": "Módulo de recursos humanos completo",
+        "6": "Gestión de inventarios avanzada",
+        "7": "Reportes gerenciales personalizables",
+        "8": "Dashboard ejecutivo en tiempo real",
+        "9": "Gestión de proyectos",
+        "10": "Control de presupuestos",
+        "11": "Integración con sistemas externos"
       },
       "amaxoft-contable-web": {
-        "0": "Contabilidad completa y automatizada",
-        "1": "Integración con sistemas fiscales",
-        "2": "Reportes contables y financieros"
+        "0": "Migración sin pérdida de datos y conocimiento informático",
+        "1": "Sencillez operativa para contadores y auxiliares contables",
+        "2": "Seguridad empresarial con AWS AMAZON",
+        "3": "Integración total con POS Almacén, Bar-Restaurante, Hostal y Comandero",
+        "4": "Sincronización automática con ADM Gestión Empresarial",
+        "5": "Contabilización automática en tiempo real",
+        "6": "Escalabilidad desde PYMEs hasta múltiples sucursales",
+        "7": "Acceso multiplataforma (PC, Tablet, Móvil)"
       },
       "pos-almacen-tiendas": {
-        "0": "Control de inventario en tiempo real",
-        "1": "Múltiples formas de pago",
-        "2": "Reportes de ventas y caja"
+        "0": "Control de stock en tiempo real",
+        "1": "Códigos de barras",
+        "2": "Promociones y descuentos",
+        "3": "Clientes frecuentes",
+        "4": "Reportes de ventas",
+        "5": "Sistema de códigos de barras",
+        "6": "Promociones y descuentos automáticos",
+        "7": "Programa de clientes frecuentes",
+        "8": "Reportes de ventas detallados",
+        "9": "Gestión de proveedores",
+        "10": "Control de precios dinámico",
+        "11": "Integración con sistemas de inventario"
+      },
+      "pos-bar-restaurante": {
+        "0": "Gestión de mesas y comandas",
+        "1": "Control de inventario",
+        "2": "Reportes de ventas",
+        "3": "Integración con cocina",
+        "4": "Módulo de delivery",
+        "5": "Control de inventario en tiempo real",
+        "6": "Reportes de ventas detallados",
+        "7": "Módulo de delivery integrado",
+        "8": "Gestión de personal y turnos",
+        "9": "Control de costos y márgenes",
+        "10": "Integración con sistemas de pago"
+      },
+      "pos-comandero": {
+        "0": "Comandas digitales",
+        "1": "Gestión de mesas",
+        "2": "Control de tiempos",
+        "3": "Integración con cocina",
+        "4": "Reportes de ventas",
+        "5": "Comandas digitales en tiempo real",
+        "6": "Gestión de mesas y turnos",
+        "7": "Control de tiempos de preparación",
+        "8": "Reportes de ventas detallados",
+        "9": "Gestión de personal",
+        "10": "Control de costos",
+        "11": "Integración con sistemas de pago"
+      },
+      "pos-hostal-hotel": {
+        "0": "Gestión de reservas",
+        "1": "Control de habitaciones",
+        "2": "Facturación automática",
+        "3": "Reportes de ocupación",
+        "4": "Integración con sistemas de pago",
+        "5": "Gestión de reservas en tiempo real",
+        "6": "Control de habitaciones y disponibilidad",
+        "7": "Reportes de ocupación detallados",
+        "8": "Gestión de huéspedes",
+        "9": "Control de servicios adicionales",
+        "10": "Integración con sistemas externos"
       },
       "pos-bar-restaurante": {
         "0": "Gestión de mesas y comandas",
@@ -356,6 +419,7 @@
     "noProducts": "No hay productos disponibles",
     "noImage": "Sin imagen",
     "priceUnit": "COP/mes",
+    "noFeaturesAvailable": "Sin características disponibles",
     "results": {
       "found": "producto encontrado",
       "foundPlural": "productos encontrados",
@@ -530,11 +594,17 @@
     },
     "product": {
       "title": "Detalles del Producto",
-      "features": "Características",
+      "subtitle": "Conoce todas las características y beneficios",
+      "features": "Características Principales",
       "description": "Descripción",
       "price": "Precio",
       "addToQuote": "Agregar a Cotización",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "viewMembershipPlans": "Ver Planes de Membresía",
+      "downloadPDF": "Descargar PDF",
+      "generatingPDF": "Generando...",
+      "noImage": "Imagen no disponible",
+      "loadingImage": "Cargando imagen..."
     },
     "service": {
       "title": "Información del Servicio",

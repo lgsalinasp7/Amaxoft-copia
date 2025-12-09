@@ -397,24 +397,33 @@ export default function ProductsSection({
                     </div>
 
                     {/* Características principales */}
-                    <div className="space-y-1 mb-3">
-                      {product.features.slice(0, 3).map((feature, featureIndex) => {
-                        const normalizedName = normalizeProductName(product.name);
-                        const featureKey = `products.features.${normalizedName}.${featureIndex}`;
-                        const translatedFeature = t(featureKey, { defaultValue: feature });
-                        return (
-                          <div
-                            key={featureIndex}
-                            className="flex items-center space-x-2 text-xs text-slate-600"
-                          >
+                    {product.features && product.features.length > 0 ? (
+                      <div className="space-y-1 mb-3">
+                        {product.features.slice(0, 3).map((feature, featureIndex) => {
+                          const normalizedName = normalizeProductName(product.name);
+                          const featureKey = `products.features.${normalizedName}.${featureIndex}`;
+                          const translatedFeature = t(featureKey, { defaultValue: feature });
+                          return (
                             <div
-                              className={`w-1 h-1 rounded-full ${product.color.includes("amaxoft-blue") ? "bg-amaxoft-blue" : "bg-amaxoft-red"} flex-shrink-0`}
-                            ></div>
-                            <span className="text-left">{translatedFeature}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
+                              key={featureIndex}
+                              className="flex items-center space-x-2 text-xs text-slate-600"
+                            >
+                              <div
+                                className={`w-1 h-1 rounded-full ${product.color.includes("amaxoft-blue") ? "bg-amaxoft-blue" : "bg-amaxoft-red"} flex-shrink-0`}
+                              ></div>
+                              <span className="text-left">{translatedFeature}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="space-y-1 mb-3">
+                        <div className="flex items-center space-x-2 text-xs text-slate-400 italic">
+                          <div className="w-1 h-1 rounded-full bg-slate-300 flex-shrink-0"></div>
+                          <span>{t("products.noFeaturesAvailable", { defaultValue: "Sin características disponibles" })}</span>
+                        </div>
+                      </div>
+                    )}
 
                     {/* Botón de acción */}
                     <div className="flex items-center justify-center space-x-2 text-amaxoft-red font-semibold group-hover:text-amaxoft-red-dark transition-colors border border-amaxoft-red/30 rounded-lg px-2 py-1 hover:bg-amaxoft-red/5 transition-all duration-300 mt-auto text-xs">
