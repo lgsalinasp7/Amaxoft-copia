@@ -421,6 +421,35 @@
       "title": "Premium Solutions",
       "description": "Innovating the future of business management with cutting-edge technology."
     },
+    "description": "We transform businesses with cutting-edge technology. Our cloud solutions optimize processes, increase productivity and ensure sustainable growth for your business.",
+    "location": {
+      "title": "Location",
+      "mapTitle": "AMAXOFT Location - Cartagena, Colombia",
+      "address": {
+        "line1": "Av. San Martin, Bocagrande",
+        "line2": "Carrera. 2 # 91 - 24",
+        "city": "Cartagena, Colombia",
+        "schedule": "Hours: Mon-Fri 8AM-6PM"
+      }
+    },
+    "contact": {
+      "title": "Contact",
+      "support": {
+        "label": "Support Contact",
+        "contactMethods": "WhatsApp • Calls • SMS"
+      },
+      "commercial": {
+        "label": "Commercial Contact",
+        "contactMethods": "WhatsApp • Calls • SMS"
+      },
+      "ceo": {
+        "label": "Administrative CEO Contact",
+        "contactMethods": "WhatsApp • Calls • SMS"
+      },
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address"
+    },
     "products": {
       "title": "Products",
       "items": [
@@ -450,13 +479,6 @@
       "terms": "Terms",
       "cookies": "Cookies"
     },
-    "contact": {
-      "title": "Contact",
-      "phone": "Phone",
-      "email": "Email",
-      "address": "Address",
-      "location": "Colombia, Neiva"
-    },
     "social": {
       "title": "Follow Us",
       "instagram": "Instagram"
@@ -471,8 +493,10 @@
       "placeholder": "Your email address",
       "button": "Subscribe"
     },
-    "copyright": "© 2025 AMAXOFT IT SOLUTIONS. All rights reserved.",
+    "copyright": "© 2025-2026 AMAXOFT IT Solutions. All rights reserved.",
+    "developedWith": "Developed with ❤️ to drive your business success",
     "paymentMethods": "Payment methods:",
+    "securePayments": "Secure Payments",
     "directContact": "Direct Contact"
   },
   "modal": {

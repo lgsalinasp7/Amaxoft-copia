@@ -19,7 +19,9 @@ import { useI18n } from "@/hooks/useI18n";
 
 // Lazy load de secciones pesadas
 const ProductsSection = lazy(() => import("./ProductsSection"));
-const AboutUsSection = lazy(() => import("./AboutUsSection/AboutUsSection"));
+const AboutUsSection = lazy(() =>
+  import("./AboutUsSection").then((mod) => ({ default: mod.AboutUsSection }))
+);
 const MembershipSection = lazy(() =>
   import("./MembershipSection").then((mod) => ({ default: mod.MembershipSection }))
 );

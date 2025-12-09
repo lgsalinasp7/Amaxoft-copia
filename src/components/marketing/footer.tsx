@@ -4,8 +4,10 @@ import React from "react";
 import { motion } from "framer-motion";
 import { Phone, Mail, MapPin, Instagram, Youtube, Linkedin } from "lucide-react";
 import Image from "next/image";
+import { useI18n } from "@/hooks/useI18n";
 
 const Footer: React.FC = () => {
+  const { t } = useI18n();
   return (
     <footer
       id="contacto"
@@ -86,16 +88,14 @@ const Footer: React.FC = () => {
 
             <div className="space-y-4 flex-1">
               <p className="text-white leading-relaxed text-base font-medium">
-                Transformamos empresas con tecnología de vanguardia. Nuestras soluciones en la nube
-                optimizan procesos, aumentan la productividad y garantizan el crecimiento sostenible
-                de tu negocio.
+                {t("footer.description")}
               </p>
 
               {/* Google Maps Interactive */}
               <div className="mt-3">
                 <h4 className="text-white font-bold mb-2 flex items-center space-x-2 text-sm">
                   <MapPin className="w-4 h-4 text-amaxoft-blue-light" />
-                  <span>Ubicación</span>
+                  <span>{t("footer.location.title")}</span>
                 </h4>
                 <div className="bg-white/10 backdrop-blur-sm rounded-lg overflow-hidden shadow-lg border border-white/20">
                   <div className="aspect-[16/10] relative">
@@ -108,14 +108,14 @@ const Footer: React.FC = () => {
                       loading="lazy"
                       referrerPolicy="no-referrer-when-downgrade"
                       className="absolute inset-0 w-full h-full"
-                      title="Ubicación AMAXOFT - Cartagena, Colombia"
+                      title={t("footer.location.mapTitle")}
                     />
                     {/* Overlay con información de dirección */}
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/60 to-transparent p-3 text-white">
-                      <p className="text-xs font-semibold mb-0.5">Av. San Martin, Bocagrande</p>
-                      <p className="text-xs font-semibold mb-0.5">Carrera. 2 # 91 - 24</p>
-                      <p className="text-xs text-white/95">Cartagena, Colombia</p>
-                      <p className="text-xs text-white/90 mt-0.5">Horario: Lun-Vie 8AM-6PM</p>
+                      <p className="text-xs font-semibold mb-0.5">{t("footer.location.address.line1")}</p>
+                      <p className="text-xs font-semibold mb-0.5">{t("footer.location.address.line2")}</p>
+                      <p className="text-xs text-white/95">{t("footer.location.address.city")}</p>
+                      <p className="text-xs text-white/90 mt-0.5">{t("footer.location.address.schedule")}</p>
                     </div>
                   </div>
                 </div>
@@ -141,7 +141,7 @@ const Footer: React.FC = () => {
           >
             <div className="flex items-center space-x-3">
               <Phone className="w-6 h-6 text-amaxoft-blue-light" />
-              <h3 className="text-2xl font-bold text-white">Contacto</h3>
+              <h3 className="text-2xl font-bold text-white">{t("footer.contact.title")}</h3>
             </div>
 
             <div className="space-y-4 flex-1 flex flex-col">
@@ -157,14 +157,14 @@ const Footer: React.FC = () => {
                   <Phone size={20} />
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-center">
-                  <p className="text-white text-sm font-semibold mb-1.5">Contacto Soporte</p>
+                  <p className="text-white text-sm font-semibold mb-1.5">{t("footer.contact.support.label")}</p>
                   <a
                     href="tel:+573001234567"
                     className="text-white text-lg font-bold hover:text-amaxoft-blue-light transition-colors block"
                   >
                     +57 300 123 4567
                   </a>
-                  <p className="text-white/85 text-xs mt-1">WhatsApp • Llamadas • SMS</p>
+                  <p className="text-white/85 text-xs mt-1">{t("footer.contact.support.contactMethods")}</p>
                   <a
                     href="mailto:soporte@amaxoft.com"
                     className="text-white text-xs font-medium hover:text-amaxoft-blue-light transition-colors flex items-center gap-1 mt-2"
@@ -187,14 +187,14 @@ const Footer: React.FC = () => {
                   <Phone size={20} className="text-white drop-shadow-sm" />
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-center">
-                  <p className="text-white text-sm font-semibold mb-1.5">Contacto Comercial</p>
+                  <p className="text-white text-sm font-semibold mb-1.5">{t("footer.contact.commercial.label")}</p>
                   <a
                     href="tel:+573001234568"
                     className="text-white text-lg font-bold hover:text-amaxoft-blue-light transition-colors block"
                   >
                     +57 300 123 4568
                   </a>
-                  <p className="text-white/85 text-xs mt-1">WhatsApp • Llamadas • SMS</p>
+                  <p className="text-white/85 text-xs mt-1">{t("footer.contact.commercial.contactMethods")}</p>
                   <a
                     href="mailto:comercial@amaxoft.com"
                     className="text-white text-xs font-medium hover:text-amaxoft-blue-light transition-colors flex items-center gap-1 mt-2"
@@ -218,7 +218,7 @@ const Footer: React.FC = () => {
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-center">
                   <p className="text-white text-sm font-semibold mb-1.5">
-                    Contacto CEO Administrativo
+                    {t("footer.contact.ceo.label")}
                   </p>
                   <a
                     href="tel:+573103661498"
@@ -226,7 +226,7 @@ const Footer: React.FC = () => {
                   >
                     +57 3103661498
                   </a>
-                  <p className="text-white/85 text-xs mt-1">WhatsApp • Llamadas • SMS</p>
+                  <p className="text-white/85 text-xs mt-1">{t("footer.contact.ceo.contactMethods")}</p>
                   <a
                     href="mailto:adm@amaxoft.com"
                     className="text-white text-xs font-medium hover:text-amaxoft-blue-light transition-colors flex items-center gap-1 mt-2"
@@ -249,13 +249,13 @@ const Footer: React.FC = () => {
                   <MapPin size={20} />
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-center">
-                  <p className="text-white text-sm font-semibold mb-2">Ubicación</p>
+                  <p className="text-white text-sm font-semibold mb-2">{t("footer.location.title")}</p>
                   <p className="text-white text-sm font-semibold mb-1">
-                    Av. San Martin, Bocagrande
+                    {t("footer.location.address.line1")}
                   </p>
-                  <p className="text-white text-sm font-semibold mb-1">Carrera. 2 # 91 - 24</p>
-                  <p className="text-white/95 text-sm mb-2">Cartagena, Colombia</p>
-                  <p className="text-white/90 text-xs font-medium">Horario: Lun-Vie 8AM-6PM</p>
+                  <p className="text-white text-sm font-semibold mb-1">{t("footer.location.address.line2")}</p>
+                  <p className="text-white/95 text-sm mb-2">{t("footer.location.address.city")}</p>
+                  <p className="text-white/90 text-xs font-medium">{t("footer.location.address.schedule")}</p>
                 </div>
               </motion.div>
             </div>
@@ -281,10 +281,10 @@ const Footer: React.FC = () => {
           <div className="flex flex-col lg:flex-row justify-between items-center space-y-4 lg:space-y-0 gap-4">
             <div className="text-center lg:text-left">
               <p className="text-white text-base font-semibold">
-                © 2025-2026 AMAXOFT IT Solutions. Todos los derechos reservados.
+                {t("footer.copyright")}
               </p>
               <p className="text-white/90 text-sm mt-1">
-                Desarrollado con ❤️ para impulsar tu éxito empresarial
+                {t("footer.developedWith")}
               </p>
             </div>
 
@@ -293,15 +293,15 @@ const Footer: React.FC = () => {
                 href="#"
                 className="text-white hover:text-amaxoft-blue-light text-sm font-medium transition-colors"
               >
-                Términos
+                {t("footer.legal.terms")}
               </a>
               <a
                 href="#"
                 className="text-white hover:text-amaxoft-blue-light text-sm font-medium transition-colors"
               >
-                Privacidad
+                {t("footer.legal.privacy")}
               </a>
-              <span className="text-white text-sm font-medium">Pagos Seguros</span>
+              <span className="text-white text-sm font-medium">{t("footer.securePayments")}</span>
               {/* Social Media Icons */}
               <div className="flex items-center space-x-3">
                 <a

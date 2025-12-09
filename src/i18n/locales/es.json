@@ -471,8 +471,40 @@
       "placeholder": "Tu correo electrónico",
       "button": "Suscribirse"
     },
-    "copyright": "© 2025 AMAXOFT IT SOLUTIONS. Todos los derechos reservados.",
+    "description": "Transformamos empresas con tecnología de vanguardia. Nuestras soluciones en la nube optimizan procesos, aumentan la productividad y garantizan el crecimiento sostenible de tu negocio.",
+    "location": {
+      "title": "Ubicación",
+      "mapTitle": "Ubicación AMAXOFT - Cartagena, Colombia",
+      "address": {
+        "line1": "Av. San Martin, Bocagrande",
+        "line2": "Carrera. 2 # 91 - 24",
+        "city": "Cartagena, Colombia",
+        "schedule": "Horario: Lun-Vie 8AM-6PM"
+      }
+    },
+    "contact": {
+      "title": "Contacto",
+      "support": {
+        "label": "Contacto Soporte",
+        "contactMethods": "WhatsApp • Llamadas • SMS"
+      },
+      "commercial": {
+        "label": "Contacto Comercial",
+        "contactMethods": "WhatsApp • Llamadas • SMS"
+      },
+      "ceo": {
+        "label": "Contacto CEO Administrativo",
+        "contactMethods": "WhatsApp • Llamadas • SMS"
+      },
+      "phone": "Teléfono",
+      "email": "Email",
+      "address": "Dirección",
+      "location": "Colombia, Neiva"
+    },
+    "copyright": "© 2025-2026 AMAXOFT IT Solutions. Todos los derechos reservados.",
+    "developedWith": "Desarrollado con ❤️ para impulsar tu éxito empresarial",
     "paymentMethods": "Métodos de pago:",
+    "securePayments": "Pagos Seguros",
     "directContact": "Contacto Directo"
   },
   "modal": {
