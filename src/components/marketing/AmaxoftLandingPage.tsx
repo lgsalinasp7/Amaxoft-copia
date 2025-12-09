@@ -349,7 +349,7 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
                 ].map((service, index) => {
                   // Mapear imágenes según el servicio (usar índices para evitar problemas con traducciones)
                   const serviceImages: string[] = [
-                    "/optimized/soportes1_md.webp",      // Soporte
+                    "/optimized/soportes1_md.webp", // Soporte
                     "/optimized/profesionales1_md.webp", // Profesionales
                     "/optimized/entrenamiento1_md.webp", // Capacitaciones
                   ];

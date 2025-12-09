@@ -20,4 +20,3 @@ export function LanguageAttribute() {
   // Este componente no renderiza nada
   return null;
 }
-

@@ -44,15 +44,16 @@ const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
   const getCategoryTranslationKey = (category: ServiceCategory): string => {
     const nameLower = category.name.toLowerCase();
     const idLower = category.id.toLowerCase();
-    
+
     // Mapear por nombre (más robusto)
     if (nameLower.includes("soporte") || idLower.includes("soporte")) return "soporte";
-    if (nameLower.includes("profesional") || idLower.includes("profesional")) return "profesionales";
+    if (nameLower.includes("profesional") || idLower.includes("profesional"))
+      return "profesionales";
     if (nameLower.includes("capacita") || idLower.includes("capacita")) return "capacitacion";
-    
+
     // Si no coincide, intentar usar el ID directamente si es corto
     if (category.id.length < 20) return category.id;
-    
+
     // Fallback: usar "soporte" como default
     return "soporte";
   };
@@ -61,7 +62,9 @@ const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
 
   // Debug: Verificar mapeo de categoría
   if (process.env.NODE_ENV === "development") {
-    console.log(`[ServiceCategoryCard] Category ID: ${category.id}, Name: ${category.name}, Translation Key: ${categoryKey}`);
+    console.log(
+      `[ServiceCategoryCard] Category ID: ${category.id}, Name: ${category.name}, Translation Key: ${categoryKey}`
+    );
   }
 
   // Mapeo de imágenes fallback basado en el nombre de la categoría
@@ -139,7 +142,9 @@ const ServiceCategoryCard: React.FC<ServiceCategoryCardProps> = ({
           {/* Descripción - Se expande solo lo necesario */}
           <div className="mb-4 flex-shrink-0">
             <p className="text-slate-600 text-sm leading-relaxed">
-              {t(`tabs.services.categories.${categoryKey}.description`, { defaultValue: category.description })}
+              {t(`tabs.services.categories.${categoryKey}.description`, {
+                defaultValue: category.description,
+              })}
             </p>
           </div>
 
@@ -192,15 +197,16 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
   const getCategoryTranslationKey = (category: ServiceCategory): string => {
     const nameLower = category.name.toLowerCase();
     const idLower = category.id.toLowerCase();
-    
+
     // Mapear por nombre (más robusto)
     if (nameLower.includes("soporte") || idLower.includes("soporte")) return "soporte";
-    if (nameLower.includes("profesional") || idLower.includes("profesional")) return "profesionales";
+    if (nameLower.includes("profesional") || idLower.includes("profesional"))
+      return "profesionales";
     if (nameLower.includes("capacita") || idLower.includes("capacita")) return "capacitacion";
-    
+
     // Si no coincide, intentar usar el ID directamente si es corto
     if (category.id.length < 20) return category.id;
-    
+
     // Fallback: usar "soporte" como default
     return "soporte";
   };
@@ -213,12 +219,12 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
     // O pueden ser CUIDs de la base de datos
     const idLower = serviceId.toLowerCase();
     const nameLower = (serviceName || "").toLowerCase();
-    
+
     // Si el ID tiene el formato conocido (soporte-xxx, prof-xxx, cap-xxx)
     if (idLower.startsWith("soporte-")) return idLower;
     if (idLower.startsWith("prof-")) return idLower;
     if (idLower.startsWith("cap-")) return idLower;
-    
+
     // Si es un CUID, intentar mapear por nombre del servicio
     if (serviceName) {
       // Servicios de soporte
@@ -227,23 +233,50 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
       if (nameLower.includes("montaje tipo 1")) return "soporte-003";
       if (nameLower.includes("montaje tipo 2")) return "soporte-004";
       if (nameLower.includes("montaje tipo 3")) return "soporte-005";
-      
+
       // Servicios profesionales
-      if (nameLower.includes("asesoría empresarial para diagnóstico") || nameLower.includes("business advisory for diagnosis")) return "prof-001";
-      if (nameLower.includes("asesoría contable/tributaria/jurídica") || nameLower.includes("accounting/tax/legal advisory")) return "prof-002";
-      if (nameLower.includes("análisis, configuración y estructuración") || nameLower.includes("analysis, configuration and project structuring")) return "prof-003";
-      if (nameLower.includes("marketing - medios y estrategias") || nameLower.includes("marketing - media and strategies")) return "prof-004";
-      if (nameLower.includes("servicios técnicos") || nameLower.includes("technical services")) return "prof-005";
-      
+      if (
+        nameLower.includes("asesoría empresarial para diagnóstico") ||
+        nameLower.includes("business advisory for diagnosis")
+      )
+        return "prof-001";
+      if (
+        nameLower.includes("asesoría contable/tributaria/jurídica") ||
+        nameLower.includes("accounting/tax/legal advisory")
+      )
+        return "prof-002";
+      if (
+        nameLower.includes("análisis, configuración y estructuración") ||
+        nameLower.includes("analysis, configuration and project structuring")
+      )
+        return "prof-003";
+      if (
+        nameLower.includes("marketing - medios y estrategias") ||
+        nameLower.includes("marketing - media and strategies")
+      )
+        return "prof-004";
+      if (nameLower.includes("servicios técnicos") || nameLower.includes("technical services"))
+        return "prof-005";
+
       // Servicios de capacitación
-      if (nameLower.includes("sistema contable amaxoft") || nameLower.includes("amaxoft accounting system")) return "cap-001";
-      if (nameLower.includes("sistemas pos amaxoft") || nameLower.includes("amaxoft pos systems")) return "cap-002";
-      if (nameLower.includes("sistema adm amaxoft") || nameLower.includes("amaxoft adm system")) return "cap-003";
-      if (nameLower.includes("análisis contable - financiero gerencial") || nameLower.includes("accounting analysis - financial management")) return "cap-004";
+      if (
+        nameLower.includes("sistema contable amaxoft") ||
+        nameLower.includes("amaxoft accounting system")
+      )
+        return "cap-001";
+      if (nameLower.includes("sistemas pos amaxoft") || nameLower.includes("amaxoft pos systems"))
+        return "cap-002";
+      if (nameLower.includes("sistema adm amaxoft") || nameLower.includes("amaxoft adm system"))
+        return "cap-003";
+      if (
+        nameLower.includes("análisis contable - financiero gerencial") ||
+        nameLower.includes("accounting analysis - financial management")
+      )
+        return "cap-004";
       if (nameLower.includes("pmp - gerencia") && !nameLower.includes("ágil")) return "cap-005";
       if (nameLower.includes("pmp ágil") || nameLower.includes("agile pmp")) return "cap-006";
     }
-    
+
     // Fallback: devolver el ID original y usar defaultValue
     return serviceId;
   };
@@ -344,7 +377,9 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                 {t(`tabs.services.categories.${categoryKey}.name`, { defaultValue: category.name })}
               </h3>
               <p className="text-slate-600 text-xs mt-1">
-                {t(`tabs.services.categories.${categoryKey}.description`, { defaultValue: category.description })}
+                {t(`tabs.services.categories.${categoryKey}.description`, {
+                  defaultValue: category.description,
+                })}
               </p>
             </div>
             <button
@@ -360,7 +395,9 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
         </div>
 
         {/* Información adicional para Servicios Profesionales */}
-        {(categoryKey === "profesionales" || category.id.toLowerCase().includes("profesional") || category.name.toLowerCase().includes("profesional")) && (
+        {(categoryKey === "profesionales" ||
+          category.id.toLowerCase().includes("profesional") ||
+          category.name.toLowerCase().includes("profesional")) && (
           <div className="bg-blue-50 border-b border-blue-200 p-4">
             <div className="flex items-start gap-3">
               <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
@@ -489,8 +526,13 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                           <div className="flex items-center gap-2 mb-1">
                             <h5 className="font-bold text-slate-800 text-sm">
                               {(() => {
-                                const serviceKey = getServiceTranslationKey(service.id, service.name);
-                                return t(`tabs.services.items.${serviceKey}.name`, { defaultValue: service.name });
+                                const serviceKey = getServiceTranslationKey(
+                                  service.id,
+                                  service.name
+                                );
+                                return t(`tabs.services.items.${serviceKey}.name`, {
+                                  defaultValue: service.name,
+                                });
                               })()}
                             </h5>
                             {service.price === 0 && (
@@ -504,10 +546,13 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                           >
                             {(() => {
                               const serviceKey = getServiceTranslationKey(service.id, service.name);
-                              return t(`tabs.services.items.${serviceKey}.description`, { defaultValue: service.description });
+                              return t(`tabs.services.items.${serviceKey}.description`, {
+                                defaultValue: service.description,
+                              });
                             })()}
                           </p>
-                          {(service.id === "prof-003" || service.id.toLowerCase().includes("prof-003")) && (
+                          {(service.id === "prof-003" ||
+                            service.id.toLowerCase().includes("prof-003")) && (
                             <div className="mt-2 p-2 bg-blue-50 border border-blue-200 rounded-lg">
                               <p className="text-xs text-blue-800 font-medium mb-1">
                                 {t("tabs.services.modal.customServiceLabel")}
@@ -667,7 +712,9 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
         <div className="flex-1 overflow-y-auto p-4">
           <div className="space-y-3">
             <div className="text-center">
-              <h3 className="text-xl font-bold text-slate-800 mb-1">{t("tabs.services.selectTitle")}</h3>
+              <h3 className="text-xl font-bold text-slate-800 mb-1">
+                {t("tabs.services.selectTitle")}
+              </h3>
               <p className="text-slate-600 text-sm max-w-2xl mx-auto">
                 {t("tabs.services.selectSubtitle")}
               </p>
@@ -701,9 +748,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                       </p>
                       <div className="flex items-center gap-2 text-sm text-blue-700 font-semibold">
                         <Briefcase className="w-4 h-4" />
-                        <span>
-                          {t("tabs.services.customSolution.clickCard")}
-                        </span>
+                        <span>{t("tabs.services.customSolution.clickCard")}</span>
                       </div>
                     </div>
                   </div>
@@ -722,7 +767,9 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
             {/* Error state */}
             {servicesError && (
               <div className="text-center py-12 text-red-600">
-                <p>{t("tabs.services.loadError")} {servicesError}</p>
+                <p>
+                  {t("tabs.services.loadError")} {servicesError}
+                </p>
               </div>
             )}
 
@@ -758,9 +805,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                         : t("tabs.services.servicesSelectedPlural")}
                     </h4>
                   </div>
-                  <p className="text-sm text-green-700">
-                    {t("tabs.services.clickToModify")}
-                  </p>
+                  <p className="text-sm text-green-700">{t("tabs.services.clickToModify")}</p>
                 </div>
               </div>
             )}

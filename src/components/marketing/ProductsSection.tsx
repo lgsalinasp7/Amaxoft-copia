@@ -194,7 +194,9 @@ export default function ProductsSection({
           viewport={{ once: true }}
           className="text-center mb-3"
         >
-          <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-1">{t("products.title")}</h2>
+          <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-1">
+            {t("products.title")}
+          </h2>
           <p className="text-sm text-slate-600 max-w-4xl mx-auto leading-relaxed">
             {t("products.subtitle")}
           </p>
@@ -245,12 +247,14 @@ export default function ProductsSection({
                   <span>{t("products.filter.filterBy")}</span>
                 </div>
                 {categories.map((category) => {
-                  const categoryKey = category === "all" ? "all" : category.toLowerCase().replace(/\s+/g, "");
-                  const categoryLabel = category === "all" 
-                    ? t("products.categories.all")
-                    : category === "Gestión Administrativa"
-                    ? t("products.categories.admin")
-                    : category;
+                  const categoryKey =
+                    category === "all" ? "all" : category.toLowerCase().replace(/\s+/g, "");
+                  const categoryLabel =
+                    category === "all"
+                      ? t("products.categories.all")
+                      : category === "Gestión Administrativa"
+                        ? t("products.categories.admin")
+                        : category;
                   return (
                     <button
                       key={category}
@@ -271,7 +275,7 @@ export default function ProductsSection({
               <div className="flex items-center gap-4">
                 <span className="text-sm text-slate-600">
                   {filteredProducts.length}{" "}
-                  {filteredProducts.length === 1 
+                  {filteredProducts.length === 1
                     ? t("products.results.found")
                     : t("products.results.foundPlural")}
                   {searchTerm && (
@@ -328,9 +332,7 @@ export default function ProductsSection({
                 {error}
               </p>
               {error.includes("datos estáticos") && (
-                <p className="text-yellow-600 text-sm mt-2">
-                  {t("products.errors.offlineDesc")}
-                </p>
+                <p className="text-yellow-600 text-sm mt-2">{t("products.errors.offlineDesc")}</p>
               )}
             </div>
           </div>
@@ -489,9 +491,10 @@ export default function ProductsSection({
               {/* Información de página */}
               <div className="text-center mt-3">
                 <span className="text-xs text-slate-500">
-                  {t("products.pagination.page")} {currentPage} {t("products.pagination.of")} {totalPages} • {t("products.pagination.showing")} {startIndex + 1}-
-                  {Math.min(endIndex, filteredProducts.length)} {t("products.pagination.to")} {filteredProducts.length}{" "}
-                  {t("products.pagination.products")}
+                  {t("products.pagination.page")} {currentPage} {t("products.pagination.of")}{" "}
+                  {totalPages} • {t("products.pagination.showing")} {startIndex + 1}-
+                  {Math.min(endIndex, filteredProducts.length)} {t("products.pagination.to")}{" "}
+                  {filteredProducts.length} {t("products.pagination.products")}
                 </span>
               </div>
             </div>
@@ -505,9 +508,7 @@ export default function ProductsSection({
               <h3 className="text-yellow-800 font-bold text-lg mb-2">
                 {t("products.errors.noProductsTitle")}
               </h3>
-              <p className="text-yellow-600">
-                {t("products.errors.noProductsDesc")}
-              </p>
+              <p className="text-yellow-600">{t("products.errors.noProductsDesc")}</p>
             </div>
           </div>
         )}
@@ -519,9 +520,7 @@ export default function ProductsSection({
               <h3 className="text-blue-800 font-bold text-lg mb-2">
                 🔍 {t("products.results.noResultsFilter")}
               </h3>
-              <p className="text-blue-600 mb-4">
-                {t("products.results.noResultsFilterDesc")}
-              </p>
+              <p className="text-blue-600 mb-4">{t("products.results.noResultsFilterDesc")}</p>
               <button
                 onClick={clearFilters}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors duration-200 text-sm font-medium"
@@ -543,12 +542,8 @@ export default function ProductsSection({
             className="text-center mt-8"
           >
             <div className="bg-white rounded-2xl p-6 shadow-xl border border-slate-200 max-w-5xl mx-auto">
-              <h3 className="text-2xl font-bold text-slate-800 mb-3">
-                {t("products.cta.title")}
-              </h3>
-              <p className="text-slate-600 mb-6 text-base">
-                {t("products.cta.subtitle")}
-              </p>
+              <h3 className="text-2xl font-bold text-slate-800 mb-3">{t("products.cta.title")}</h3>
+              <p className="text-slate-600 mb-6 text-base">{t("products.cta.subtitle")}</p>
               <div className="flex justify-center">
                 <button
                   onClick={() => {

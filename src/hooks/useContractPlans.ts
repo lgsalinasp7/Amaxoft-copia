@@ -51,7 +51,9 @@ export function useContractPlans() {
         // Si es un error de abort (timeout) o de red, usar fallback silenciosamente
         if (fetchError instanceof Error && fetchError.name === "AbortError") {
           // No lanzar error, dejar que el fallback maneje
-          console.warn("[USE_CONTRACT_PLANS] Timeout al cargar planes de contrato, usando fallback");
+          console.warn(
+            "[USE_CONTRACT_PLANS] Timeout al cargar planes de contrato, usando fallback"
+          );
           throw new Error("TIMEOUT_FALLBACK"); // Error especial para identificar timeout
         }
         if (fetchError instanceof TypeError && fetchError.message === "Failed to fetch") {
@@ -105,17 +107,16 @@ export function useContractPlans() {
     } catch (err) {
       const errorMessage =
         err instanceof Error ? err.message : "Error al cargar planes de contrato";
-      
+
       // Si es un error de timeout o red, usar fallback silenciosamente sin mostrar error
-      const isTimeoutOrNetworkError = 
-        errorMessage === "TIMEOUT_FALLBACK" || 
-        errorMessage === "NETWORK_ERROR_FALLBACK";
+      const isTimeoutOrNetworkError =
+        errorMessage === "TIMEOUT_FALLBACK" || errorMessage === "NETWORK_ERROR_FALLBACK";
 
       // 🔄 FALLBACK: Cargar datos estáticos si falla el backend
       try {
         const { CONTRACT_PLANS } = await import("@/constants/membership");
         setContractPlans(CONTRACT_PLANS);
-        
+
         // Solo mostrar error si NO es timeout/red (errores más críticos)
         if (!isTimeoutOrNetworkError) {
           setError(errorMessage);
@@ -123,7 +124,9 @@ export function useContractPlans() {
         } else {
           // Para timeout/red, solo log en desarrollo, no mostrar error al usuario
           if (process.env.NODE_ENV === "development") {
-            console.warn("[USE_CONTRACT_PLANS] Using static data as fallback due to timeout/network error");
+            console.warn(
+              "[USE_CONTRACT_PLANS] Using static data as fallback due to timeout/network error"
+            );
           }
           setError(null); // No mostrar error al usuario si el fallback funciona
         }

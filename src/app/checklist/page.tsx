@@ -90,16 +90,19 @@ export default function ChecklistPage() {
   const percentage = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
 
   // Agrupar items por sección y subsección
-  const groupedItems = items.reduce((acc, item) => {
-    if (!acc[item.section]) {
-      acc[item.section] = {};
-    }
-    if (!acc[item.section][item.subsection]) {
-      acc[item.section][item.subsection] = [];
-    }
-    acc[item.section][item.subsection].push(item);
-    return acc;
-  }, {} as Record<string, Record<string, ChecklistItem[]>>);
+  const groupedItems = items.reduce(
+    (acc, item) => {
+      if (!acc[item.section]) {
+        acc[item.section] = {};
+      }
+      if (!acc[item.section][item.subsection]) {
+        acc[item.section][item.subsection] = [];
+      }
+      acc[item.section][item.subsection].push(item);
+      return acc;
+    },
+    {} as Record<string, Record<string, ChecklistItem[]>>
+  );
 
   // Resetear progreso
   const resetProgress = () => {
@@ -162,11 +165,19 @@ export default function ChecklistPage() {
                 <div className="text-lg text-gray-600">{percentage}% completado</div>
               </div>
               <div className="flex items-center gap-2">
-                <Button variant="outline" onClick={exportProgress} className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  onClick={exportProgress}
+                  className="flex items-center gap-2"
+                >
                   <Download className="h-4 w-4" />
                   Exportar
                 </Button>
-                <Button variant="outline" onClick={resetProgress} className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  onClick={resetProgress}
+                  className="flex items-center gap-2"
+                >
                   <RotateCcw className="h-4 w-4" />
                   Resetear
                 </Button>
@@ -197,18 +208,14 @@ export default function ChecklistPage() {
                       {sectionCompleted} / {sectionTotal} completados ({sectionPercentage}%)
                     </div>
                   </div>
-                  <div className="text-gray-600">
-                    {expandedSections.has(section) ? "▼" : "▶"}
-                  </div>
+                  <div className="text-gray-600">{expandedSections.has(section) ? "▼" : "▶"}</div>
                 </button>
 
                 {expandedSections.has(section) && (
                   <div className="p-4 space-y-6">
                     {Object.entries(subsections).map(([subsection, subsectionItems]) => (
                       <div key={subsection} className="border-l-2 border-blue-200 pl-4">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-3">
-                          {subsection}
-                        </h3>
+                        <h3 className="text-lg font-semibold text-gray-800 mb-3">{subsection}</h3>
                         <div className="space-y-2">
                           {subsectionItems.map((item) => (
                             <div
@@ -224,9 +231,7 @@ export default function ChecklistPage() {
                               <label
                                 htmlFor={item.id}
                                 className={`flex-1 cursor-pointer ${
-                                  progress[item.id]
-                                    ? "text-gray-500 line-through"
-                                    : "text-gray-900"
+                                  progress[item.id] ? "text-gray-500 line-through" : "text-gray-900"
                                 }`}
                               >
                                 {item.text}
@@ -303,4 +308,3 @@ function parseChecklistMarkdown(markdown: string): ChecklistItem[] {
 
   return items;
 }
-

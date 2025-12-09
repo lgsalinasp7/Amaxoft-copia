@@ -176,7 +176,9 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
 
           {error && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-              <p className="text-red-800 text-sm">{t("tabs.products.loadError")} {error}</p>
+              <p className="text-red-800 text-sm">
+                {t("tabs.products.loadError")} {error}
+              </p>
             </div>
           )}
 
@@ -304,9 +306,7 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
           {/* Mensaje cuando no hay resultados */}
           {!isLoading && !error && filteredProducts.length === 0 && (
             <div className="text-center py-8">
-              <p className="text-slate-600 text-sm mb-2">
-                {t("tabs.products.noResults")}
-              </p>
+              <p className="text-slate-600 text-sm mb-2">{t("tabs.products.noResults")}</p>
               {searchTerm && (
                 <button
                   onClick={clearSearch}
