@@ -30,9 +30,10 @@ const nextConfig = {
     ],
   },
   // Excluir temporalmente páginas /docs/ con problemas de Nextra
-  outputFileTracingExcludes: {
-    "/docs/**": true,
-  },
+  // Comentado temporalmente debido a incompatibilidad con Next.js 15.5.7
+  // outputFileTracingExcludes: {
+  //   "/docs/**": () => true,
+  // },
   images: {
     formats: ["image/webp", "image/avif"],
     dangerouslyAllowSVG: true,
