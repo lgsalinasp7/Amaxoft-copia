@@ -420,7 +420,11 @@ export default function ProductsSection({
                       <div className="space-y-1 mb-3">
                         <div className="flex items-center space-x-2 text-xs text-slate-400 italic">
                           <div className="w-1 h-1 rounded-full bg-slate-300 flex-shrink-0"></div>
-                          <span>{t("products.noFeaturesAvailable", { defaultValue: "Sin características disponibles" })}</span>
+                          <span>
+                            {t("products.noFeaturesAvailable", {
+                              defaultValue: "Sin características disponibles",
+                            })}
+                          </span>
                         </div>
                       </div>
                     )}

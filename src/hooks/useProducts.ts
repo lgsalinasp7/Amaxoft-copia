@@ -110,7 +110,7 @@ export function useProducts(options?: UseProductsOptions) {
             modalFeatures = [];
           }
         }
-        
+
         // Si no hay cardFeatures pero hay modalFeatures, usarlas como fallback para cardFeatures
         if (cardFeatures.length === 0 && modalFeatures.length > 0) {
           cardFeatures = modalFeatures;
@@ -153,24 +153,29 @@ export function useProducts(options?: UseProductsOptions) {
         // Determinar qué características usar para detailedSpecs
         // Prioridad: modalDetailedFeatures > cardFeatures
         const finalFeatures = modalFeatures.length > 0 ? modalFeatures : cardFeatures;
-        
+
         // Debug: Log para verificar características
         if (process.env.NODE_ENV === "development" && finalFeatures.length === 0) {
-          console.warn(`[useProducts] Product "${apiProduct.name}" has no features. cardFeatures:`, cardFeatures.length, "modalFeatures:", modalFeatures.length);
+          console.warn(
+            `[useProducts] Product "${apiProduct.name}" has no features. cardFeatures:`,
+            cardFeatures.length,
+            "modalFeatures:",
+            modalFeatures.length
+          );
         }
-        
+
         // Determinar imagen a usar (prioridad: imageThumbnail > images)
         const productImage = apiProduct.imageThumbnail || apiProduct.images || "";
-        
+
         // Debug: Log para verificar imágenes
         if (process.env.NODE_ENV === "development") {
           console.log(`[useProducts] Product "${apiProduct.name}" image:`, {
             imageThumbnail: apiProduct.imageThumbnail,
             images: apiProduct.images,
-            finalImage: productImage
+            finalImage: productImage,
           });
         }
-        
+
         return {
           id: apiProduct.id,
           name: apiProduct.name,
