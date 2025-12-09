@@ -6,6 +6,34 @@ import { ShoppingCart, TrendingUp } from "lucide-react";
 import Image from "next/image";
 import * as LucideIcons from "lucide-react";
 
+// Hook para obtener la imagen optimizada según el tamaño de pantalla
+const useResponsiveImage = (baseImage: string) => {
+  const [imageSrc, setImageSrc] = useState(baseImage);
+
+  useEffect(() => {
+    const updateImage = () => {
+      if (baseImage.includes("publicidad2")) {
+        const width = window.innerWidth;
+        if (width <= 640) {
+          setImageSrc("/optimized/publicidad2_sm.webp");
+        } else if (width <= 1024) {
+          setImageSrc("/optimized/publicidad2_md.webp");
+        } else {
+          setImageSrc("/optimized/publicidad2_lg.webp");
+        }
+      } else {
+        setImageSrc(baseImage);
+      }
+    };
+
+    updateImage();
+    window.addEventListener("resize", updateImage);
+    return () => window.removeEventListener("resize", updateImage);
+  }, [baseImage]);
+
+  return imageSrc;
+};
+
 interface Advertisement {
   id: string;
   title: string;
@@ -58,6 +86,8 @@ const AdvertisementCarousel: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
+  const currentAd = advertisements[currentIndex] || fallbackAdvertisements[0];
+  const responsiveImage = useResponsiveImage(currentAd.image);
 
   useEffect(() => {
     const loadAdvertisements = async () => {
@@ -88,8 +118,6 @@ const AdvertisementCarousel: React.FC = () => {
     return () => clearInterval(interval);
   }, [isAutoPlaying, advertisements.length]);
 
-  const currentAd = advertisements[currentIndex] || fallbackAdvertisements[0];
-
   // Obtener el icono dinámicamente
   const IconComponent = currentAd.icon
     ? (LucideIcons[currentAd.icon as keyof typeof LucideIcons] as React.ComponentType<{
@@ -100,7 +128,7 @@ const AdvertisementCarousel: React.FC = () => {
   return (
     <section
       id="inicio"
-      className="min-h-[70vh] md:min-h-[78vh] lg:min-h-[82vh] w-full overflow-hidden relative flex items-center justify-center pb-6"
+      className="min-h-[50vh] sm:min-h-[60vh] md:min-h-[70vh] lg:min-h-[78vh] xl:min-h-[82vh] w-full overflow-hidden relative flex items-center justify-center pb-6"
       onMouseEnter={() => setIsAutoPlaying(false)}
       onMouseLeave={() => setIsAutoPlaying(true)}
     >
@@ -109,16 +137,16 @@ const AdvertisementCarousel: React.FC = () => {
         <div className="absolute inset-0 z-0 bg-gradient-to-br from-slate-200 to-slate-300 animate-pulse" />
       )}
 
-      {/* Optimized Background Image */}
+      {/* Optimized Background Image - Responsive */}
       {!isLoading && (
         <div className="absolute inset-0 z-0">
           <Image
-            src={currentAd.image}
+            src={responsiveImage}
             alt={currentAd.title}
             fill
-            className="object-cover"
+            className="object-cover object-center"
             priority={true}
-            sizes="100vw"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 100vw"
             quality={85}
             placeholder="blur"
             blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="

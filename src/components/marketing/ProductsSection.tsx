@@ -340,7 +340,7 @@ export default function ProductsSection({
 
         {/* Grid de productos */}
         {!isLoading && currentProducts.length > 0 && (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 md:gap-6 items-stretch">
             {currentProducts.map((product, index) => (
               <motion.div
                 key={product.id}

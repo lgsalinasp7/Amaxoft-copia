@@ -334,7 +334,7 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
                 </p>
               </motion.div>
 
-              <div className="grid lg:grid-cols-3 gap-6 mb-8">
+              <div className="grid lg:grid-cols-3 gap-8 sm:gap-10 lg:gap-6 mb-8">
                 {[
                   {
                     title: t("tabs.services.landing.support.title"),

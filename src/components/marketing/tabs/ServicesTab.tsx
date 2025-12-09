@@ -775,7 +775,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
 
             {/* Grid de categorías de servicios */}
             {!loadingServices && !servicesError && (
-              <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto items-stretch">
+              <div className="grid md:grid-cols-3 gap-8 sm:gap-10 md:gap-6 max-w-6xl mx-auto items-stretch">
                 {serviceCategories.map((category, index) => {
                   const selectedCount = getSelectedCountForCategory(category.id);
 

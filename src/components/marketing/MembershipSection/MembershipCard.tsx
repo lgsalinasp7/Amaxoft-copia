@@ -83,7 +83,7 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
 
       {/* Badge "Más Popular" */}
       {popular && (
-        <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 z-30">
+        <div className="absolute -top-10 sm:-top-12 md:-top-8 left-1/2 transform -translate-x-1/2 z-30">
           <span className="bg-amaxoft-red text-white px-4 py-1.5 rounded-full text-xs font-semibold shadow-lg">
             {t("membership.mostPopular")}
           </span>
@@ -93,15 +93,15 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
       {/* Tarjeta principal - Clickable */}
       <div
         onClick={onClick}
-        className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 pt-[75px] sm:pt-[90px] md:pt-[100px] lg:pt-[105px] pb-4 px-4 sm:px-6 md:px-8 lg:px-12 flex flex-col min-h-[400px] sm:min-h-[420px] md:min-h-[440px] lg:min-h-[460px] relative z-10 border-[3px] border-slate-300 group-hover:border-amaxoft-blue/70 cursor-pointer"
+        className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 pt-[90px] sm:pt-[100px] md:pt-[110px] lg:pt-[105px] pb-6 sm:pb-4 px-4 sm:px-6 md:px-8 lg:px-12 flex flex-col min-h-[420px] sm:min-h-[440px] md:min-h-[460px] lg:min-h-[460px] relative z-10 border-[3px] border-slate-300 group-hover:border-amaxoft-blue/70 cursor-pointer"
       >
         {/* Icono */}
-        <div className="absolute top-[-35px] left-1/2 transform -translate-x-1/2 z-20">
+        <div className="absolute top-[-40px] sm:top-[-45px] md:top-[-50px] lg:top-[-35px] left-1/2 transform -translate-x-1/2 z-20">
           <div
             className="border-2 shadow-lg group-hover:shadow-xl transition-shadow duration-300 relative"
             style={{ borderColor: color }}
           >
-            <div className="relative h-24 w-48 sm:h-28 sm:w-56 overflow-hidden">
+            <div className="relative h-20 w-40 sm:h-24 sm:w-48 md:h-28 md:w-56 lg:h-24 lg:w-48 overflow-hidden">
               <Image
                 src={iconImage}
                 alt={title}

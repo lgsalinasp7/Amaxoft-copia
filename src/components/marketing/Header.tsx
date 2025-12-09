@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Menu, X, Phone } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import Image from "next/image";
 import UserAvatar from "./UserAvatar";
 import { useAuthStore } from "@/stores/auth-store";
