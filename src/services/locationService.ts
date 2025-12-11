@@ -205,10 +205,7 @@ export class LocationService {
         city.state.country.isActive
       );
     } catch (error) {
-      logger.error(
-        { error, countryId, stateId, cityId },
-        "Error validating location hierarchy"
-      );
+      logger.error({ error, countryId, stateId, cityId }, "Error validating location hierarchy");
       return false;
     }
   }
@@ -251,12 +248,8 @@ export class LocationService {
 
       return parts.join(", ");
     } catch (error) {
-      logger.error(
-        { error, countryId, stateId, cityId },
-        "Error getting location display name"
-      );
+      logger.error({ error, countryId, stateId, cityId }, "Error getting location display name");
       return "";
     }
   }
 }
-

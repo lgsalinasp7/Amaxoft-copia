@@ -194,7 +194,11 @@ export const completeProfileSchema = z
   // Validación: Si crea email nuevo, password es requerido (asumimos que es nuevo usuario)
   .refine(
     (data) => {
-      if (data.userType === UserType.JURIDICA && data.useQuotationEmail === false && data.authEmail) {
+      if (
+        data.userType === UserType.JURIDICA &&
+        data.useQuotationEmail === false &&
+        data.authEmail
+      ) {
         return !!data.password;
       }
       return true;

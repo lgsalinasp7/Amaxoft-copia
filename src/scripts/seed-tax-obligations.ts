@@ -2,7 +2,10 @@ import { PrismaClient } from "@prisma/client";
 import * as fs from "fs";
 import * as path from "path";
 
-const taxObligationsDataPath = path.join(process.cwd(), "src/data/tax-obligations/tax-obligations-data.json");
+const taxObligationsDataPath = path.join(
+  process.cwd(),
+  "src/data/tax-obligations/tax-obligations-data.json"
+);
 const taxObligationsData = JSON.parse(fs.readFileSync(taxObligationsDataPath, "utf-8"));
 
 const prisma = new PrismaClient();
@@ -23,7 +26,9 @@ async function seedTaxObligations() {
 
   try {
     for (const obligationData of data.obligations) {
-      console.log(`\n📌 Procesando obligación: ${obligationData.code} - ${obligationData.nameEs || obligationData.name}`);
+      console.log(
+        `\n📌 Procesando obligación: ${obligationData.code} - ${obligationData.nameEs || obligationData.name}`
+      );
 
       await prisma.taxObligation.upsert({
         where: { code: obligationData.code },
@@ -42,7 +47,9 @@ async function seedTaxObligations() {
         },
       });
 
-      console.log(`  ✅ Obligación creada/actualizada: ${obligationData.code} - ${obligationData.nameEs || obligationData.name}`);
+      console.log(
+        `  ✅ Obligación creada/actualizada: ${obligationData.code} - ${obligationData.nameEs || obligationData.name}`
+      );
     }
 
     console.log("\n✅ Seed de obligaciones tributarias completado exitosamente!");
@@ -66,4 +73,3 @@ seedTaxObligations()
     console.error("\n💥 Error fatal:", error);
     process.exit(1);
   });
-

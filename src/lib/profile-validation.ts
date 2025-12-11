@@ -141,7 +141,7 @@ export function validateJuridicalPersonProfile(profile: ProfileData): {
 }
 
 /**
- * Valida que todos los documentos requeridos estén subidos
+ * Valida que todos los documentos requeridos estén subidos según el tipo de usuario
  */
 export function validateRequiredDocuments(
   documents: DocumentInfo[],
@@ -152,26 +152,34 @@ export function validateRequiredDocuments(
 } {
   const missingDocuments: string[] = [];
 
-  // Documentos requeridos para ambos tipos de usuario
-  const requiredDocuments = [
-    "CEDULA_COPIA",
-    "RUT",
-    "CAMARA_COMERCIO",
-    "CONTRATO_ALCANCE",
-    "CARTA_AUTORIZACION_FACTURA",
-  ];
+  // Documentos requeridos según tipo de usuario
+  const requiredDocuments: string[] =
+    userType === UserType.NATURAL
+      ? [
+          // Persona Natural: Cédula, RUT, Cámara de Comercio
+          "CEDULA_COPIA",
+          "RUT",
+          "CAMARA_COMERCIO",
+        ]
+      : [
+          // Persona Jurídica: RUT, Cámara de Comercio
+          "RUT",
+          "CAMARA_COMERCIO",
+        ];
 
   const uploadedTypes = documents.map((doc) => doc.documentType);
 
+  const docNames: Record<string, string> = {
+    CEDULA_COPIA: "Fotocopia de cédula",
+    RUT: "RUT",
+    CAMARA_COMERCIO: "Cámara de comercio",
+    CONTRATO_ALCANCE: "Contrato-Alcance de contratación",
+    CARTA_AUTORIZACION_FACTURA: "Carta autorizando factura",
+    OTHER: "Otro documento",
+  };
+
   for (const docType of requiredDocuments) {
     if (!uploadedTypes.includes(docType)) {
-      const docNames: Record<string, string> = {
-        CEDULA_COPIA: "Fotocopia de cédula",
-        RUT: "RUT",
-        CAMARA_COMERCIO: "Cámara de comercio",
-        CONTRATO_ALCANCE: "Contrato-Alcance de contratación",
-        CARTA_AUTORIZACION_FACTURA: "Carta autorizando factura",
-      };
       missingDocuments.push(docNames[docType] || docType);
     }
   }

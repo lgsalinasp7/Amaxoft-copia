@@ -4,6 +4,8 @@ import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { PinService } from "@/services/pinService";
+import { validateRequiredDocuments } from "@/lib/profile-validation";
+import { UserType } from "@prisma/client";
 import { logger } from "@/lib/logger";
 
 const validateProfileSchema = z.object({
@@ -113,6 +115,40 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       );
     }
 
+    // Si se está validando, verificar que todos los documentos requeridos estén presentes
+    if (validated) {
+      const userDocuments = await prisma.userDocument.findMany({
+        where: { userId: userId },
+        select: {
+          documentType: true,
+          fileName: true,
+          fileUrl: true,
+        },
+      });
+
+      const documentsValidation = validateRequiredDocuments(
+        userDocuments.map((doc) => ({
+          documentType: doc.documentType,
+          fileName: doc.fileName,
+          fileUrl: doc.fileUrl,
+        })),
+        user.profile.userType as UserType
+      );
+
+      if (!documentsValidation.isValid) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Faltan documentos requeridos para validar el perfil",
+            details: {
+              missingDocuments: documentsValidation.missingDocuments,
+            },
+          },
+          { status: 400 }
+        );
+      }
+    }
+
     // Actualizar el perfil con la validación
     const updatedProfile = await prisma.profile.update({
       where: { userId: userId },
@@ -136,13 +172,20 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
               in: ["ASSIGNED", "PENDING_AUTHORIZATION"],
             },
           },
-          select: {
-            id: true,
-            consecutiveNumber: true,
+          include: {
+            user: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+                customId: true,
+              },
+            },
           },
         });
 
         // Generar PIN para cada cotización válida
+        // Nota: PinService.createPin ya envía el email automáticamente
         for (const quotation of quotations) {
           try {
             await PinService.createPin(quotation.id, validator.id);
@@ -154,7 +197,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
                 userId,
                 validatorId: validator.id,
               },
-              "PIN auto-generated after profile validation"
+              "PIN auto-generated and email sent after profile validation"
             );
           } catch (pinError) {
             logger.error(

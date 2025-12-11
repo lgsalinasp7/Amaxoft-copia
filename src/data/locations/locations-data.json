@@ -9,61 +9,171 @@
           "code": "ANT",
           "name": "Antioquia",
           "nameEs": "Antioquia",
-          "cities": ["Medellín", "Bello", "Itagüí", "Envigado", "Rionegro", "Apartadó", "Turbo", "Caucasia", "Yarumal", "Puerto Berrío"]
+          "cities": [
+            "Medellín",
+            "Bello",
+            "Itagüí",
+            "Envigado",
+            "Rionegro",
+            "Apartadó",
+            "Turbo",
+            "Caucasia",
+            "Yarumal",
+            "Puerto Berrío"
+          ]
         },
         {
           "code": "CUN",
           "name": "Cundinamarca",
           "nameEs": "Cundinamarca",
-          "cities": ["Bogotá", "Soacha", "Chía", "Zipaquirá", "Facatativá", "Girardot", "Mosquera", "Madrid", "Cajicá", "Sibaté"]
+          "cities": [
+            "Bogotá",
+            "Soacha",
+            "Chía",
+            "Zipaquirá",
+            "Facatativá",
+            "Girardot",
+            "Mosquera",
+            "Madrid",
+            "Cajicá",
+            "Sibaté"
+          ]
         },
         {
           "code": "VAL",
           "name": "Valle del Cauca",
           "nameEs": "Valle del Cauca",
-          "cities": ["Cali", "Palmira", "Buenaventura", "Tuluá", "Cartago", "Buga", "Yumbo", "Ginebra", "La Unión", "Florida"]
+          "cities": [
+            "Cali",
+            "Palmira",
+            "Buenaventura",
+            "Tuluá",
+            "Cartago",
+            "Buga",
+            "Yumbo",
+            "Ginebra",
+            "La Unión",
+            "Florida"
+          ]
         },
         {
           "code": "ATL",
           "name": "Atlántico",
           "nameEs": "Atlántico",
-          "cities": ["Barranquilla", "Soledad", "Malambo", "Sabanagrande", "Puerto Colombia", "Galapa", "Sabanalarga", "Usiacurí", "Tubará", "Ponedera"]
+          "cities": [
+            "Barranquilla",
+            "Soledad",
+            "Malambo",
+            "Sabanagrande",
+            "Puerto Colombia",
+            "Galapa",
+            "Sabanalarga",
+            "Usiacurí",
+            "Tubará",
+            "Ponedera"
+          ]
         },
         {
           "code": "SAN",
           "name": "Santander",
           "nameEs": "Santander",
-          "cities": ["Bucaramanga", "Floridablanca", "Girón", "Piedecuesta", "Barrancabermeja", "San Gil", "Socorro", "Barbosa", "Vélez", "Málaga"]
+          "cities": [
+            "Bucaramanga",
+            "Floridablanca",
+            "Girón",
+            "Piedecuesta",
+            "Barrancabermeja",
+            "San Gil",
+            "Socorro",
+            "Barbosa",
+            "Vélez",
+            "Málaga"
+          ]
         },
         {
           "code": "BOL",
           "name": "Bolívar",
           "nameEs": "Bolívar",
-          "cities": ["Cartagena", "Magangué", "Turbaco", "Arjona", "Mahates", "San Pablo", "Santa Rosa", "María la Baja", "San Juan Nepomuceno", "El Carmen de Bolívar"]
+          "cities": [
+            "Cartagena",
+            "Magangué",
+            "Turbaco",
+            "Arjona",
+            "Mahates",
+            "San Pablo",
+            "Santa Rosa",
+            "María la Baja",
+            "San Juan Nepomuceno",
+            "El Carmen de Bolívar"
+          ]
         },
         {
           "code": "BOY",
           "name": "Boyacá",
           "nameEs": "Boyacá",
-          "cities": ["Tunja", "Duitama", "Sogamoso", "Chiquinquirá", "Villa de Leyva", "Paipa", "Barbosa", "Monguí", "Nobsa", "Garagoa"]
+          "cities": [
+            "Tunja",
+            "Duitama",
+            "Sogamoso",
+            "Chiquinquirá",
+            "Villa de Leyva",
+            "Paipa",
+            "Barbosa",
+            "Monguí",
+            "Nobsa",
+            "Garagoa"
+          ]
         },
         {
           "code": "COR",
           "name": "Córdoba",
           "nameEs": "Córdoba",
-          "cities": ["Montería", "Cereté", "Sahagún", "Ciénaga de Oro", "Lorica", "Planeta Rica", "Montelíbano", "Tierralta", "Ayapel", "San Pelayo"]
+          "cities": [
+            "Montería",
+            "Cereté",
+            "Sahagún",
+            "Ciénaga de Oro",
+            "Lorica",
+            "Planeta Rica",
+            "Montelíbano",
+            "Tierralta",
+            "Ayapel",
+            "San Pelayo"
+          ]
         },
         {
           "code": "NAR",
           "name": "Nariño",
           "nameEs": "Nariño",
-          "cities": ["Pasto", "Tumaco", "Ipiales", "Túquerres", "Samaniego", "La Unión", "Sandoná", "Consacá", "Yacuanquer", "Guachucal"]
+          "cities": [
+            "Pasto",
+            "Tumaco",
+            "Ipiales",
+            "Túquerres",
+            "Samaniego",
+            "La Unión",
+            "Sandoná",
+            "Consacá",
+            "Yacuanquer",
+            "Guachucal"
+          ]
         },
         {
           "code": "CAU",
           "name": "Cauca",
           "nameEs": "Cauca",
-          "cities": ["Popayán", "Santander de Quilichao", "Puerto Tejada", "Patía", "Piendamó", "Corinto", "Miranda", "Villa Rica", "Padilla", "Guapi"]
+          "cities": [
+            "Popayán",
+            "Santander de Quilichao",
+            "Puerto Tejada",
+            "Patía",
+            "Piendamó",
+            "Corinto",
+            "Miranda",
+            "Villa Rica",
+            "Padilla",
+            "Guapi"
+          ]
         }
       ]
     },
@@ -76,31 +186,86 @@
           "code": "CDMX",
           "name": "Ciudad de México",
           "nameEs": "Ciudad de México",
-          "cities": ["Ciudad de México", "Álvaro Obregón", "Azcapotzalco", "Benito Juárez", "Coyoacán", "Cuajimalpa", "Cuauhtémoc", "Gustavo A. Madero", "Iztacalco", "Iztapalapa"]
+          "cities": [
+            "Ciudad de México",
+            "Álvaro Obregón",
+            "Azcapotzalco",
+            "Benito Juárez",
+            "Coyoacán",
+            "Cuajimalpa",
+            "Cuauhtémoc",
+            "Gustavo A. Madero",
+            "Iztacalco",
+            "Iztapalapa"
+          ]
         },
         {
           "code": "JAL",
           "name": "Jalisco",
           "nameEs": "Jalisco",
-          "cities": ["Guadalajara", "Zapopan", "Tlaquepaque", "Tonalá", "Puerto Vallarta", "Lagos de Moreno", "Ocotlán", "Tepatitlán", "Arandas", "San Juan de los Lagos"]
+          "cities": [
+            "Guadalajara",
+            "Zapopan",
+            "Tlaquepaque",
+            "Tonalá",
+            "Puerto Vallarta",
+            "Lagos de Moreno",
+            "Ocotlán",
+            "Tepatitlán",
+            "Arandas",
+            "San Juan de los Lagos"
+          ]
         },
         {
           "code": "NLE",
           "name": "Nuevo León",
           "nameEs": "Nuevo León",
-          "cities": ["Monterrey", "San Pedro Garza García", "Guadalupe", "Apodaca", "San Nicolás de los Garza", "Santa Catarina", "Escobedo", "General Escobedo", "Juárez", "García"]
+          "cities": [
+            "Monterrey",
+            "San Pedro Garza García",
+            "Guadalupe",
+            "Apodaca",
+            "San Nicolás de los Garza",
+            "Santa Catarina",
+            "Escobedo",
+            "General Escobedo",
+            "Juárez",
+            "García"
+          ]
         },
         {
           "code": "PUE",
           "name": "Puebla",
           "nameEs": "Puebla",
-          "cities": ["Puebla", "Cholula", "Tehuacán", "San Martín Texmelucan", "Atlixco", "Zacatlán", "Huauchinango", "Teziutlán", "Izúcar de Matamoros", "Cuautlancingo"]
+          "cities": [
+            "Puebla",
+            "Cholula",
+            "Tehuacán",
+            "San Martín Texmelucan",
+            "Atlixco",
+            "Zacatlán",
+            "Huauchinango",
+            "Teziutlán",
+            "Izúcar de Matamoros",
+            "Cuautlancingo"
+          ]
         },
         {
           "code": "YUC",
           "name": "Yucatán",
           "nameEs": "Yucatán",
-          "cities": ["Mérida", "Valladolid", "Progreso", "Tizimín", "Motul", "Tekax", "Oxkutzcab", "Peto", "Hunucmá", "Izamal"]
+          "cities": [
+            "Mérida",
+            "Valladolid",
+            "Progreso",
+            "Tizimín",
+            "Motul",
+            "Tekax",
+            "Oxkutzcab",
+            "Peto",
+            "Hunucmá",
+            "Izamal"
+          ]
         }
       ]
     },
@@ -113,31 +278,86 @@
           "code": "CA",
           "name": "California",
           "nameEs": "California",
-          "cities": ["Los Angeles", "San Francisco", "San Diego", "San Jose", "Sacramento", "Oakland", "Fresno", "Long Beach", "Santa Ana", "Riverside"]
+          "cities": [
+            "Los Angeles",
+            "San Francisco",
+            "San Diego",
+            "San Jose",
+            "Sacramento",
+            "Oakland",
+            "Fresno",
+            "Long Beach",
+            "Santa Ana",
+            "Riverside"
+          ]
         },
         {
           "code": "TX",
           "name": "Texas",
           "nameEs": "Texas",
-          "cities": ["Houston", "Dallas", "Austin", "San Antonio", "Fort Worth", "El Paso", "Arlington", "Corpus Christi", "Plano", "Laredo"]
+          "cities": [
+            "Houston",
+            "Dallas",
+            "Austin",
+            "San Antonio",
+            "Fort Worth",
+            "El Paso",
+            "Arlington",
+            "Corpus Christi",
+            "Plano",
+            "Laredo"
+          ]
         },
         {
           "code": "FL",
           "name": "Florida",
           "nameEs": "Florida",
-          "cities": ["Miami", "Tampa", "Orlando", "Jacksonville", "Fort Lauderdale", "Tallahassee", "St. Petersburg", "Hialeah", "Port St. Lucie", "Cape Coral"]
+          "cities": [
+            "Miami",
+            "Tampa",
+            "Orlando",
+            "Jacksonville",
+            "Fort Lauderdale",
+            "Tallahassee",
+            "St. Petersburg",
+            "Hialeah",
+            "Port St. Lucie",
+            "Cape Coral"
+          ]
         },
         {
           "code": "NY",
           "name": "New York",
           "nameEs": "Nueva York",
-          "cities": ["New York", "Buffalo", "Rochester", "Albany", "Syracuse", "Yonkers", "Utica", "New Rochelle", "Mount Vernon", "Schenectady"]
+          "cities": [
+            "New York",
+            "Buffalo",
+            "Rochester",
+            "Albany",
+            "Syracuse",
+            "Yonkers",
+            "Utica",
+            "New Rochelle",
+            "Mount Vernon",
+            "Schenectady"
+          ]
         },
         {
           "code": "IL",
           "name": "Illinois",
           "nameEs": "Illinois",
-          "cities": ["Chicago", "Aurora", "Naperville", "Joliet", "Rockford", "Springfield", "Elgin", "Peoria", "Champaign", "Waukegan"]
+          "cities": [
+            "Chicago",
+            "Aurora",
+            "Naperville",
+            "Joliet",
+            "Rockford",
+            "Springfield",
+            "Elgin",
+            "Peoria",
+            "Champaign",
+            "Waukegan"
+          ]
         }
       ]
     },
@@ -150,25 +370,69 @@
           "code": "ON",
           "name": "Ontario",
           "nameEs": "Ontario",
-          "cities": ["Toronto", "Ottawa", "Mississauga", "Brampton", "Hamilton", "London", "Markham", "Vaughan", "Kitchener", "Windsor"]
+          "cities": [
+            "Toronto",
+            "Ottawa",
+            "Mississauga",
+            "Brampton",
+            "Hamilton",
+            "London",
+            "Markham",
+            "Vaughan",
+            "Kitchener",
+            "Windsor"
+          ]
         },
         {
           "code": "QC",
           "name": "Quebec",
           "nameEs": "Quebec",
-          "cities": ["Montreal", "Quebec City", "Laval", "Gatineau", "Longueuil", "Sherbrooke", "Saguenay", "Lévis", "Trois-Rivières", "Terrebonne"]
+          "cities": [
+            "Montreal",
+            "Quebec City",
+            "Laval",
+            "Gatineau",
+            "Longueuil",
+            "Sherbrooke",
+            "Saguenay",
+            "Lévis",
+            "Trois-Rivières",
+            "Terrebonne"
+          ]
         },
         {
           "code": "BC",
           "name": "British Columbia",
           "nameEs": "Columbia Británica",
-          "cities": ["Vancouver", "Victoria", "Surrey", "Burnaby", "Richmond", "Abbotsford", "Coquitlam", "Kelowna", "Langley", "Nanaimo"]
+          "cities": [
+            "Vancouver",
+            "Victoria",
+            "Surrey",
+            "Burnaby",
+            "Richmond",
+            "Abbotsford",
+            "Coquitlam",
+            "Kelowna",
+            "Langley",
+            "Nanaimo"
+          ]
         },
         {
           "code": "AB",
           "name": "Alberta",
           "nameEs": "Alberta",
-          "cities": ["Calgary", "Edmonton", "Red Deer", "Lethbridge", "St. Albert", "Medicine Hat", "Grande Prairie", "Airdrie", "Spruce Grove", "Fort McMurray"]
+          "cities": [
+            "Calgary",
+            "Edmonton",
+            "Red Deer",
+            "Lethbridge",
+            "St. Albert",
+            "Medicine Hat",
+            "Grande Prairie",
+            "Airdrie",
+            "Spruce Grove",
+            "Fort McMurray"
+          ]
         }
       ]
     },
@@ -181,31 +445,86 @@
           "code": "MAD",
           "name": "Madrid",
           "nameEs": "Madrid",
-          "cities": ["Madrid", "Móstoles", "Alcalá de Henares", "Fuenlabrada", "Leganés", "Getafe", "Alcorcón", "Torrejón de Ardoz", "Parla", "Alcobendas"]
+          "cities": [
+            "Madrid",
+            "Móstoles",
+            "Alcalá de Henares",
+            "Fuenlabrada",
+            "Leganés",
+            "Getafe",
+            "Alcorcón",
+            "Torrejón de Ardoz",
+            "Parla",
+            "Alcobendas"
+          ]
         },
         {
           "code": "CAT",
           "name": "Catalonia",
           "nameEs": "Cataluña",
-          "cities": ["Barcelona", "Badalona", "Sabadell", "Terrassa", "Lleida", "Tarragona", "Mataró", "Santa Coloma de Gramenet", "Reus", "Girona"]
+          "cities": [
+            "Barcelona",
+            "Badalona",
+            "Sabadell",
+            "Terrassa",
+            "Lleida",
+            "Tarragona",
+            "Mataró",
+            "Santa Coloma de Gramenet",
+            "Reus",
+            "Girona"
+          ]
         },
         {
           "code": "AND",
           "name": "Andalusia",
           "nameEs": "Andalucía",
-          "cities": ["Seville", "Málaga", "Córdoba", "Granada", "Jerez de la Frontera", "Almería", "Marbella", "Cádiz", "Huelva", "Jaén"]
+          "cities": [
+            "Seville",
+            "Málaga",
+            "Córdoba",
+            "Granada",
+            "Jerez de la Frontera",
+            "Almería",
+            "Marbella",
+            "Cádiz",
+            "Huelva",
+            "Jaén"
+          ]
         },
         {
           "code": "VAL",
           "name": "Valencia",
           "nameEs": "Valencia",
-          "cities": ["Valencia", "Alicante", "Elche", "Castellón de la Plana", "Torrevieja", "Orihuela", "Gandía", "Benidorm", "Sagunto", "Alcoy"]
+          "cities": [
+            "Valencia",
+            "Alicante",
+            "Elche",
+            "Castellón de la Plana",
+            "Torrevieja",
+            "Orihuela",
+            "Gandía",
+            "Benidorm",
+            "Sagunto",
+            "Alcoy"
+          ]
         },
         {
           "code": "GAL",
           "name": "Galicia",
           "nameEs": "Galicia",
-          "cities": ["Vigo", "A Coruña", "Ourense", "Santiago de Compostela", "Lugo", "Pontevedra", "Ferrol", "Vilagarcía de Arousa", "Narón", "Oleiros"]
+          "cities": [
+            "Vigo",
+            "A Coruña",
+            "Ourense",
+            "Santiago de Compostela",
+            "Lugo",
+            "Pontevedra",
+            "Ferrol",
+            "Vilagarcía de Arousa",
+            "Narón",
+            "Oleiros"
+          ]
         }
       ]
     },
@@ -218,13 +537,35 @@
           "code": "BA",
           "name": "Buenos Aires",
           "nameEs": "Buenos Aires",
-          "cities": ["Buenos Aires", "La Plata", "Mar del Plata", "Bahía Blanca", "Quilmes", "Lanús", "San Isidro", "Tigre", "Avellaneda", "San Miguel"]
+          "cities": [
+            "Buenos Aires",
+            "La Plata",
+            "Mar del Plata",
+            "Bahía Blanca",
+            "Quilmes",
+            "Lanús",
+            "San Isidro",
+            "Tigre",
+            "Avellaneda",
+            "San Miguel"
+          ]
         },
         {
           "code": "COR",
           "name": "Córdoba",
           "nameEs": "Córdoba",
-          "cities": ["Córdoba", "Villa María", "Río Cuarto", "Villa Carlos Paz", "San Francisco", "Jesús María", "Alta Gracia", "Villa Allende", "Unquillo", "La Calera"]
+          "cities": [
+            "Córdoba",
+            "Villa María",
+            "Río Cuarto",
+            "Villa Carlos Paz",
+            "San Francisco",
+            "Jesús María",
+            "Alta Gracia",
+            "Villa Allende",
+            "Unquillo",
+            "La Calera"
+          ]
         }
       ]
     },
@@ -237,7 +578,18 @@
           "code": "RM",
           "name": "Metropolitan Region",
           "nameEs": "Región Metropolitana",
-          "cities": ["Santiago", "Puente Alto", "Maipú", "La Florida", "San Bernardo", "Peñalolén", "Valparaíso", "Viña del Mar", "Concepción", "Temuco"]
+          "cities": [
+            "Santiago",
+            "Puente Alto",
+            "Maipú",
+            "La Florida",
+            "San Bernardo",
+            "Peñalolén",
+            "Valparaíso",
+            "Viña del Mar",
+            "Concepción",
+            "Temuco"
+          ]
         }
       ]
     },
@@ -250,7 +602,18 @@
           "code": "LMA",
           "name": "Lima",
           "nameEs": "Lima",
-          "cities": ["Lima", "Callao", "San Juan de Lurigancho", "San Martín de Porres", "Ate", "Comas", "Villa El Salvador", "Villa María del Triunfo", "San Juan de Miraflores", "Los Olivos"]
+          "cities": [
+            "Lima",
+            "Callao",
+            "San Juan de Lurigancho",
+            "San Martín de Porres",
+            "Ate",
+            "Comas",
+            "Villa El Salvador",
+            "Villa María del Triunfo",
+            "San Juan de Miraflores",
+            "Los Olivos"
+          ]
         }
       ]
     },
@@ -263,13 +626,31 @@
           "code": "PIC",
           "name": "Pichincha",
           "nameEs": "Pichincha",
-          "cities": ["Quito", "Sangolquí", "Cayambe", "Machachi", "Pedro Moncayo", "Rumiñahui", "Mejía", "Puerto Quito"]
+          "cities": [
+            "Quito",
+            "Sangolquí",
+            "Cayambe",
+            "Machachi",
+            "Pedro Moncayo",
+            "Rumiñahui",
+            "Mejía",
+            "Puerto Quito"
+          ]
         },
         {
           "code": "GUA",
           "name": "Guayas",
           "nameEs": "Guayas",
-          "cities": ["Guayaquil", "Durán", "Samborondón", "Milagro", "Naranjal", "Yaguachi", "Salitre", "Santa Elena"]
+          "cities": [
+            "Guayaquil",
+            "Durán",
+            "Samborondón",
+            "Milagro",
+            "Naranjal",
+            "Yaguachi",
+            "Salitre",
+            "Santa Elena"
+          ]
         }
       ]
     },
@@ -282,7 +663,16 @@
           "code": "MIR",
           "name": "Miranda",
           "nameEs": "Miranda",
-          "cities": ["Caracas", "Los Teques", "Guarenas", "Guatire", "Santa Teresa del Tuy", "Ocumare del Tuy", "Charallave", "Cúa"]
+          "cities": [
+            "Caracas",
+            "Los Teques",
+            "Guarenas",
+            "Guatire",
+            "Santa Teresa del Tuy",
+            "Ocumare del Tuy",
+            "Charallave",
+            "Cúa"
+          ]
         }
       ]
     },
@@ -295,7 +685,15 @@
           "code": "DN",
           "name": "Distrito Nacional",
           "nameEs": "Distrito Nacional",
-          "cities": ["Santo Domingo", "Santo Domingo Este", "Santo Domingo Norte", "Santo Domingo Oeste", "Boca Chica", "San Antonio de Guerra", "Pedro Brand"]
+          "cities": [
+            "Santo Domingo",
+            "Santo Domingo Este",
+            "Santo Domingo Norte",
+            "Santo Domingo Oeste",
+            "Boca Chica",
+            "San Antonio de Guerra",
+            "Pedro Brand"
+          ]
         }
       ]
     },
@@ -308,7 +706,15 @@
           "code": "GUA",
           "name": "Guatemala",
           "nameEs": "Guatemala",
-          "cities": ["Ciudad de Guatemala", "Mixco", "Villa Nueva", "San Miguel Petapa", "Villa Canales", "Amatitlán", "San Juan Sacatepéquez"]
+          "cities": [
+            "Ciudad de Guatemala",
+            "Mixco",
+            "Villa Nueva",
+            "San Miguel Petapa",
+            "Villa Canales",
+            "Amatitlán",
+            "San Juan Sacatepéquez"
+          ]
         }
       ]
     },
@@ -321,7 +727,16 @@
           "code": "HAV",
           "name": "Havana",
           "nameEs": "La Habana",
-          "cities": ["La Habana", "Centro Habana", "Vedado", "Miramar", "Playa", "Marianao", "Cerro", "Diez de Octubre"]
+          "cities": [
+            "La Habana",
+            "Centro Habana",
+            "Vedado",
+            "Miramar",
+            "Playa",
+            "Marianao",
+            "Cerro",
+            "Diez de Octubre"
+          ]
         }
       ]
     },
@@ -334,7 +749,16 @@
           "code": "SJ",
           "name": "San José",
           "nameEs": "San José",
-          "cities": ["San José", "Escazú", "Desamparados", "Cartago", "Alajuela", "Heredia", "San Pedro", "Curridabat"]
+          "cities": [
+            "San José",
+            "Escazú",
+            "Desamparados",
+            "Cartago",
+            "Alajuela",
+            "Heredia",
+            "San Pedro",
+            "Curridabat"
+          ]
         }
       ]
     },
@@ -347,7 +771,16 @@
           "code": "PA",
           "name": "Panama",
           "nameEs": "Panamá",
-          "cities": ["Ciudad de Panamá", "San Miguelito", "Tocumen", "Pacora", "Chilibre", "Las Cumbres", "Alcalde Díaz", "Juan Díaz"]
+          "cities": [
+            "Ciudad de Panamá",
+            "San Miguelito",
+            "Tocumen",
+            "Pacora",
+            "Chilibre",
+            "Las Cumbres",
+            "Alcalde Díaz",
+            "Juan Díaz"
+          ]
         }
       ]
     },
@@ -360,7 +793,15 @@
           "code": "FM",
           "name": "Francisco Morazán",
           "nameEs": "Francisco Morazán",
-          "cities": ["Tegucigalpa", "Comayagüela", "Valle de Ángeles", "Santa Lucía", "San Antonio de Oriente", "Talanga", "Ojojona"]
+          "cities": [
+            "Tegucigalpa",
+            "Comayagüela",
+            "Valle de Ángeles",
+            "Santa Lucía",
+            "San Antonio de Oriente",
+            "Talanga",
+            "Ojojona"
+          ]
         }
       ]
     },
@@ -373,7 +814,16 @@
           "code": "SS",
           "name": "San Salvador",
           "nameEs": "San Salvador",
-          "cities": ["San Salvador", "Soyapango", "Apopa", "Mejicanos", "San Martín", "Ilopango", "Cuscatancingo", "Delgado"]
+          "cities": [
+            "San Salvador",
+            "Soyapango",
+            "Apopa",
+            "Mejicanos",
+            "San Martín",
+            "Ilopango",
+            "Cuscatancingo",
+            "Delgado"
+          ]
         }
       ]
     },
@@ -386,7 +836,16 @@
           "code": "MN",
           "name": "Managua",
           "nameEs": "Managua",
-          "cities": ["Managua", "Ciudad Sandino", "Tipitapa", "San Rafael del Sur", "Villa El Carmen", "Mateare", "Ticuantepe", "El Crucero"]
+          "cities": [
+            "Managua",
+            "Ciudad Sandino",
+            "Tipitapa",
+            "San Rafael del Sur",
+            "Villa El Carmen",
+            "Mateare",
+            "Ticuantepe",
+            "El Crucero"
+          ]
         }
       ]
     },
@@ -399,7 +858,16 @@
           "code": "ASU",
           "name": "Asunción",
           "nameEs": "Asunción",
-          "cities": ["Asunción", "San Lorenzo", "Fernando de la Mora", "Lambaré", "Luque", "Mariano Roque Alonso", "Ñemby", "Villa Elisa"]
+          "cities": [
+            "Asunción",
+            "San Lorenzo",
+            "Fernando de la Mora",
+            "Lambaré",
+            "Luque",
+            "Mariano Roque Alonso",
+            "Ñemby",
+            "Villa Elisa"
+          ]
         }
       ]
     },
@@ -412,7 +880,16 @@
           "code": "MO",
           "name": "Montevideo",
           "nameEs": "Montevideo",
-          "cities": ["Montevideo", "Ciudad Vieja", "Centro", "Cordón", "Palermo", "Pocitos", "Punta Carretas", "Malvín"]
+          "cities": [
+            "Montevideo",
+            "Ciudad Vieja",
+            "Centro",
+            "Cordón",
+            "Palermo",
+            "Pocitos",
+            "Punta Carretas",
+            "Malvín"
+          ]
         }
       ]
     },
@@ -425,16 +902,33 @@
           "code": "LP",
           "name": "La Paz",
           "nameEs": "La Paz",
-          "cities": ["La Paz", "El Alto", "Viacha", "Achocalla", "Palca", "Mecapaca", "Laja", "Pucarani"]
+          "cities": [
+            "La Paz",
+            "El Alto",
+            "Viacha",
+            "Achocalla",
+            "Palca",
+            "Mecapaca",
+            "Laja",
+            "Pucarani"
+          ]
         },
         {
           "code": "SC",
           "name": "Santa Cruz",
           "nameEs": "Santa Cruz",
-          "cities": ["Santa Cruz de la Sierra", "Montero", "Warnes", "La Guardia", "El Torno", "Cotoca", "Porongo", "San Ignacio"]
+          "cities": [
+            "Santa Cruz de la Sierra",
+            "Montero",
+            "Warnes",
+            "La Guardia",
+            "El Torno",
+            "Cotoca",
+            "Porongo",
+            "San Ignacio"
+          ]
         }
       ]
     }
   ]
 }
-

@@ -141,9 +141,12 @@ export async function POST(request: NextRequest) {
         data: {
           email: finalAuthEmail,
           password: hashedPassword,
-          name: data.userType === UserType.NATURAL 
-            ? (data.fullName || `${data.firstName} ${data.lastName}`.trim() || finalAuthEmail.split("@")[0])
-            : data.companyName || finalAuthEmail.split("@")[0],
+          name:
+            data.userType === UserType.NATURAL
+              ? data.fullName ||
+                `${data.firstName} ${data.lastName}`.trim() ||
+                finalAuthEmail.split("@")[0]
+              : data.companyName || finalAuthEmail.split("@")[0],
           role: "USST",
           customId: `USST-${Date.now()}`,
           profileCompleted: false,

@@ -27,7 +27,9 @@ async function seedCiiu() {
 
   try {
     for (const sectionData of data.sections) {
-      console.log(`\n📌 Procesando sección: ${sectionData.code} - ${sectionData.nameEs || sectionData.name}`);
+      console.log(
+        `\n📌 Procesando sección: ${sectionData.code} - ${sectionData.nameEs || sectionData.name}`
+      );
 
       const section = await prisma.ciiuSection.upsert({
         where: { code: sectionData.code },
@@ -44,7 +46,9 @@ async function seedCiiu() {
         },
       });
 
-      console.log(`  ✅ Sección creada/actualizada: ${section.code} - ${section.nameEs || section.name}`);
+      console.log(
+        `  ✅ Sección creada/actualizada: ${section.code} - ${section.nameEs || section.name}`
+      );
 
       for (const codeData of sectionData.codes) {
         await prisma.ciiuCode.upsert({
@@ -94,4 +98,3 @@ seedCiiu()
     console.error("\n💥 Error fatal:", error);
     process.exit(1);
   });
-

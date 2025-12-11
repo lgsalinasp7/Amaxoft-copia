@@ -5,29 +5,97 @@
       "name": "Agriculture, forestry and fishing",
       "nameEs": "Agricultura, ganadería, caza, silvicultura y pesca",
       "codes": [
-        { "code": "0111", "name": "Growing of cereals (except rice), leguminous crops and oil seeds", "nameEs": "Cultivo de cereales (excepto arroz), leguminosas y semillas oleaginosas" },
+        {
+          "code": "0111",
+          "name": "Growing of cereals (except rice), leguminous crops and oil seeds",
+          "nameEs": "Cultivo de cereales (excepto arroz), leguminosas y semillas oleaginosas"
+        },
         { "code": "0112", "name": "Growing of rice", "nameEs": "Cultivo de arroz" },
-        { "code": "0113", "name": "Growing of vegetables and melons, roots and tubers", "nameEs": "Cultivo de hortalizas, raíces y tubérculos" },
-        { "code": "0121", "name": "Growing of fruits, nuts, beverage and spice crops", "nameEs": "Cultivo de frutas, nueces, plantas para bebidas y especias" },
-        { "code": "0122", "name": "Growing of oleaginous fruits", "nameEs": "Cultivo de frutos oleaginosos" },
-        { "code": "0130", "name": "Growing of coffee, tea and maté", "nameEs": "Cultivo de café, té y yerba mate" },
-        { "code": "0141", "name": "Raising of cattle and buffaloes", "nameEs": "Cría de ganado bovino y búfalos" },
-        { "code": "0142", "name": "Raising of horses and other equines", "nameEs": "Cría de caballos y otros équidos" },
-        { "code": "0143", "name": "Raising of camels and camelids", "nameEs": "Cría de camellos y camélidos" },
-        { "code": "0144", "name": "Raising of sheep and goats", "nameEs": "Cría de ovejas y cabras" },
+        {
+          "code": "0113",
+          "name": "Growing of vegetables and melons, roots and tubers",
+          "nameEs": "Cultivo de hortalizas, raíces y tubérculos"
+        },
+        {
+          "code": "0121",
+          "name": "Growing of fruits, nuts, beverage and spice crops",
+          "nameEs": "Cultivo de frutas, nueces, plantas para bebidas y especias"
+        },
+        {
+          "code": "0122",
+          "name": "Growing of oleaginous fruits",
+          "nameEs": "Cultivo de frutos oleaginosos"
+        },
+        {
+          "code": "0130",
+          "name": "Growing of coffee, tea and maté",
+          "nameEs": "Cultivo de café, té y yerba mate"
+        },
+        {
+          "code": "0141",
+          "name": "Raising of cattle and buffaloes",
+          "nameEs": "Cría de ganado bovino y búfalos"
+        },
+        {
+          "code": "0142",
+          "name": "Raising of horses and other equines",
+          "nameEs": "Cría de caballos y otros équidos"
+        },
+        {
+          "code": "0143",
+          "name": "Raising of camels and camelids",
+          "nameEs": "Cría de camellos y camélidos"
+        },
+        {
+          "code": "0144",
+          "name": "Raising of sheep and goats",
+          "nameEs": "Cría de ovejas y cabras"
+        },
         { "code": "0145", "name": "Raising of swine/pigs", "nameEs": "Cría de cerdos" },
         { "code": "0146", "name": "Raising of poultry", "nameEs": "Cría de aves de corral" },
         { "code": "0149", "name": "Raising of other animals", "nameEs": "Cría de otros animales" },
         { "code": "0150", "name": "Mixed farming", "nameEs": "Agricultura y ganadería mixtas" },
-        { "code": "0161", "name": "Support activities for crop production", "nameEs": "Actividades de apoyo a la agricultura" },
-        { "code": "0162", "name": "Support activities for animal production", "nameEs": "Actividades de apoyo a la ganadería" },
-        { "code": "0163", "name": "Post-harvest crop activities", "nameEs": "Actividades posteriores a la cosecha" },
-        { "code": "0164", "name": "Seed processing for propagation", "nameEs": "Tratamiento de semillas para propagación" },
-        { "code": "0170", "name": "Hunting, trapping and related service activities", "nameEs": "Caza, captura de animales y servicios relacionados" },
-        { "code": "0210", "name": "Silviculture and other forestry activities", "nameEs": "Silvicultura y otras actividades forestales" },
+        {
+          "code": "0161",
+          "name": "Support activities for crop production",
+          "nameEs": "Actividades de apoyo a la agricultura"
+        },
+        {
+          "code": "0162",
+          "name": "Support activities for animal production",
+          "nameEs": "Actividades de apoyo a la ganadería"
+        },
+        {
+          "code": "0163",
+          "name": "Post-harvest crop activities",
+          "nameEs": "Actividades posteriores a la cosecha"
+        },
+        {
+          "code": "0164",
+          "name": "Seed processing for propagation",
+          "nameEs": "Tratamiento de semillas para propagación"
+        },
+        {
+          "code": "0170",
+          "name": "Hunting, trapping and related service activities",
+          "nameEs": "Caza, captura de animales y servicios relacionados"
+        },
+        {
+          "code": "0210",
+          "name": "Silviculture and other forestry activities",
+          "nameEs": "Silvicultura y otras actividades forestales"
+        },
         { "code": "0220", "name": "Logging", "nameEs": "Extracción de madera" },
-        { "code": "0230", "name": "Gathering of non-wood forest products", "nameEs": "Recolección de productos forestales no maderables" },
-        { "code": "0240", "name": "Support services to forestry", "nameEs": "Servicios de apoyo a la silvicultura" },
+        {
+          "code": "0230",
+          "name": "Gathering of non-wood forest products",
+          "nameEs": "Recolección de productos forestales no maderables"
+        },
+        {
+          "code": "0240",
+          "name": "Support services to forestry",
+          "nameEs": "Servicios de apoyo a la silvicultura"
+        },
         { "code": "0311", "name": "Marine fishing", "nameEs": "Pesca marina" },
         { "code": "0312", "name": "Freshwater fishing", "nameEs": "Pesca en agua dulce" },
         { "code": "0321", "name": "Marine aquaculture", "nameEs": "Acuicultura marina" },
@@ -39,20 +107,64 @@
       "name": "Mining and quarrying",
       "nameEs": "Explotación de minas y canteras",
       "codes": [
-        { "code": "0510", "name": "Mining of hard coal", "nameEs": "Extracción de hulla (carbón de piedra)" },
+        {
+          "code": "0510",
+          "name": "Mining of hard coal",
+          "nameEs": "Extracción de hulla (carbón de piedra)"
+        },
         { "code": "0520", "name": "Mining of lignite", "nameEs": "Extracción de carbón lignito" },
-        { "code": "0610", "name": "Extraction of crude petroleum", "nameEs": "Extracción de petróleo crudo" },
-        { "code": "0620", "name": "Extraction of natural gas", "nameEs": "Extracción de gas natural" },
-        { "code": "0710", "name": "Mining of iron ores", "nameEs": "Extracción de minerales de hierro" },
-        { "code": "0721", "name": "Mining of uranium and thorium ores", "nameEs": "Extracción de minerales de uranio y torio" },
-        { "code": "0729", "name": "Mining of other non-ferrous metal ores", "nameEs": "Extracción de otros minerales metalíferos no ferrosos" },
-        { "code": "0810", "name": "Quarrying of stone, sand and clay", "nameEs": "Extracción de piedra, arena y arcilla" },
-        { "code": "0891", "name": "Mining of chemical and fertilizer minerals", "nameEs": "Extracción de minerales para la fabricación de abonos y productos químicos" },
+        {
+          "code": "0610",
+          "name": "Extraction of crude petroleum",
+          "nameEs": "Extracción de petróleo crudo"
+        },
+        {
+          "code": "0620",
+          "name": "Extraction of natural gas",
+          "nameEs": "Extracción de gas natural"
+        },
+        {
+          "code": "0710",
+          "name": "Mining of iron ores",
+          "nameEs": "Extracción de minerales de hierro"
+        },
+        {
+          "code": "0721",
+          "name": "Mining of uranium and thorium ores",
+          "nameEs": "Extracción de minerales de uranio y torio"
+        },
+        {
+          "code": "0729",
+          "name": "Mining of other non-ferrous metal ores",
+          "nameEs": "Extracción de otros minerales metalíferos no ferrosos"
+        },
+        {
+          "code": "0810",
+          "name": "Quarrying of stone, sand and clay",
+          "nameEs": "Extracción de piedra, arena y arcilla"
+        },
+        {
+          "code": "0891",
+          "name": "Mining of chemical and fertilizer minerals",
+          "nameEs": "Extracción de minerales para la fabricación de abonos y productos químicos"
+        },
         { "code": "0892", "name": "Extraction of peat", "nameEs": "Extracción de turba" },
         { "code": "0893", "name": "Extraction of salt", "nameEs": "Extracción de sal" },
-        { "code": "0899", "name": "Other mining and quarrying n.e.c.", "nameEs": "Extracción de otros minerales no metálicos n.c.p." },
-        { "code": "0910", "name": "Support activities for petroleum and natural gas extraction", "nameEs": "Actividades de apoyo para la extracción de petróleo y gas natural" },
-        { "code": "0990", "name": "Support activities for other mining and quarrying", "nameEs": "Actividades de apoyo para otras actividades de explotación de minas y canteras" }
+        {
+          "code": "0899",
+          "name": "Other mining and quarrying n.e.c.",
+          "nameEs": "Extracción de otros minerales no metálicos n.c.p."
+        },
+        {
+          "code": "0910",
+          "name": "Support activities for petroleum and natural gas extraction",
+          "nameEs": "Actividades de apoyo para la extracción de petróleo y gas natural"
+        },
+        {
+          "code": "0990",
+          "name": "Support activities for other mining and quarrying",
+          "nameEs": "Actividades de apoyo para otras actividades de explotación de minas y canteras"
+        }
       ]
     },
     {
@@ -60,149 +172,693 @@
       "name": "Manufacturing",
       "nameEs": "Industrias manufactureras",
       "codes": [
-        { "code": "1011", "name": "Processing and preserving of meat", "nameEs": "Procesamiento y conservación de carne" },
-        { "code": "1012", "name": "Processing and preserving of poultry meat", "nameEs": "Procesamiento y conservación de carne de aves" },
-        { "code": "1013", "name": "Production of meat and poultry meat products", "nameEs": "Elaboración de productos cárnicos y de aves" },
-        { "code": "1020", "name": "Processing and preserving of fish, crustaceans and molluscs", "nameEs": "Procesamiento y conservación de pescados, crustáceos y moluscos" },
-        { "code": "1030", "name": "Processing and preserving of fruits and vegetables", "nameEs": "Procesamiento y conservación de frutas y hortalizas" },
-        { "code": "1040", "name": "Manufacture of vegetable and animal oils and fats", "nameEs": "Elaboración de aceites y grasas de origen vegetal y animal" },
-        { "code": "1051", "name": "Manufacture of dairy products", "nameEs": "Elaboración de productos lácteos" },
+        {
+          "code": "1011",
+          "name": "Processing and preserving of meat",
+          "nameEs": "Procesamiento y conservación de carne"
+        },
+        {
+          "code": "1012",
+          "name": "Processing and preserving of poultry meat",
+          "nameEs": "Procesamiento y conservación de carne de aves"
+        },
+        {
+          "code": "1013",
+          "name": "Production of meat and poultry meat products",
+          "nameEs": "Elaboración de productos cárnicos y de aves"
+        },
+        {
+          "code": "1020",
+          "name": "Processing and preserving of fish, crustaceans and molluscs",
+          "nameEs": "Procesamiento y conservación de pescados, crustáceos y moluscos"
+        },
+        {
+          "code": "1030",
+          "name": "Processing and preserving of fruits and vegetables",
+          "nameEs": "Procesamiento y conservación de frutas y hortalizas"
+        },
+        {
+          "code": "1040",
+          "name": "Manufacture of vegetable and animal oils and fats",
+          "nameEs": "Elaboración de aceites y grasas de origen vegetal y animal"
+        },
+        {
+          "code": "1051",
+          "name": "Manufacture of dairy products",
+          "nameEs": "Elaboración de productos lácteos"
+        },
         { "code": "1052", "name": "Manufacture of ice cream", "nameEs": "Elaboración de helados" },
-        { "code": "1061", "name": "Manufacture of grain mill products", "nameEs": "Elaboración de productos de molinería" },
-        { "code": "1062", "name": "Manufacture of starches and starch products", "nameEs": "Elaboración de almidones y productos derivados del almidón" },
-        { "code": "1071", "name": "Manufacture of bakery products", "nameEs": "Elaboración de productos de panadería" },
+        {
+          "code": "1061",
+          "name": "Manufacture of grain mill products",
+          "nameEs": "Elaboración de productos de molinería"
+        },
+        {
+          "code": "1062",
+          "name": "Manufacture of starches and starch products",
+          "nameEs": "Elaboración de almidones y productos derivados del almidón"
+        },
+        {
+          "code": "1071",
+          "name": "Manufacture of bakery products",
+          "nameEs": "Elaboración de productos de panadería"
+        },
         { "code": "1072", "name": "Manufacture of sugar", "nameEs": "Elaboración de azúcar" },
-        { "code": "1073", "name": "Manufacture of cocoa, chocolate and sugar confectionery", "nameEs": "Elaboración de cacao, chocolate y productos de confitería" },
-        { "code": "1074", "name": "Manufacture of macaroni, noodles, couscous and similar farinaceous products", "nameEs": "Elaboración de macarrones, fideos, alcuzcuz y otros farináceos similares" },
-        { "code": "1075", "name": "Manufacture of prepared meals and dishes", "nameEs": "Elaboración de comidas y platos preparados" },
-        { "code": "1079", "name": "Manufacture of other food products n.e.c.", "nameEs": "Elaboración de otros productos alimenticios n.c.p." },
-        { "code": "1080", "name": "Manufacture of prepared animal feeds", "nameEs": "Elaboración de preparados para alimentación animal" },
-        { "code": "1101", "name": "Distilling, rectifying and blending of spirits", "nameEs": "Destilación, rectificación y mezcla de bebidas alcohólicas" },
+        {
+          "code": "1073",
+          "name": "Manufacture of cocoa, chocolate and sugar confectionery",
+          "nameEs": "Elaboración de cacao, chocolate y productos de confitería"
+        },
+        {
+          "code": "1074",
+          "name": "Manufacture of macaroni, noodles, couscous and similar farinaceous products",
+          "nameEs": "Elaboración de macarrones, fideos, alcuzcuz y otros farináceos similares"
+        },
+        {
+          "code": "1075",
+          "name": "Manufacture of prepared meals and dishes",
+          "nameEs": "Elaboración de comidas y platos preparados"
+        },
+        {
+          "code": "1079",
+          "name": "Manufacture of other food products n.e.c.",
+          "nameEs": "Elaboración de otros productos alimenticios n.c.p."
+        },
+        {
+          "code": "1080",
+          "name": "Manufacture of prepared animal feeds",
+          "nameEs": "Elaboración de preparados para alimentación animal"
+        },
+        {
+          "code": "1101",
+          "name": "Distilling, rectifying and blending of spirits",
+          "nameEs": "Destilación, rectificación y mezcla de bebidas alcohólicas"
+        },
         { "code": "1102", "name": "Manufacture of wines", "nameEs": "Elaboración de vinos" },
-        { "code": "1103", "name": "Manufacture of malt liquors and malt", "nameEs": "Elaboración de bebidas malteadas y de malta" },
-        { "code": "1104", "name": "Manufacture of soft drinks; production of mineral waters and other bottled waters", "nameEs": "Elaboración de bebidas no alcohólicas; producción de aguas minerales y otras aguas embotelladas" },
-        { "code": "1200", "name": "Manufacture of tobacco products", "nameEs": "Elaboración de productos de tabaco" },
-        { "code": "1311", "name": "Preparation and spinning of textile fibres", "nameEs": "Preparación e hilatura de fibras textiles" },
-        { "code": "1312", "name": "Weaving of textiles", "nameEs": "Tejeduría de productos textiles" },
-        { "code": "1313", "name": "Finishing of textiles", "nameEs": "Acabado de productos textiles" },
-        { "code": "1391", "name": "Manufacture of knitted and crocheted fabrics", "nameEs": "Fabricación de tejidos de punto y ganchillo" },
-        { "code": "1392", "name": "Manufacture of made-up textile articles, except apparel", "nameEs": "Confección de artículos con materiales textiles, excepto prendas de vestir" },
-        { "code": "1393", "name": "Manufacture of carpets and rugs", "nameEs": "Fabricación de tapetes y alfombras" },
-        { "code": "1394", "name": "Manufacture of cordage, rope, twine and netting", "nameEs": "Fabricación de cuerdas, cordeles, cables, bramantes y redes" },
-        { "code": "1399", "name": "Manufacture of other textiles n.e.c.", "nameEs": "Fabricación de otros productos textiles n.c.p." },
-        { "code": "1410", "name": "Manufacture of wearing apparel, except fur apparel", "nameEs": "Confección de prendas de vestir, excepto prendas de piel" },
-        { "code": "1420", "name": "Manufacture of articles of fur", "nameEs": "Fabricación de artículos de piel" },
-        { "code": "1430", "name": "Manufacture of knitted and crocheted apparel", "nameEs": "Fabricación de prendas de vestir de punto y ganchillo" },
-        { "code": "1511", "name": "Tanning and dressing of leather; dressing and dyeing of fur", "nameEs": "Curtido y recurtido de cueros; recurtido y teñido de pieles" },
-        { "code": "1512", "name": "Manufacture of luggage, handbags and the like, saddlery and harness", "nameEs": "Fabricación de maletas, bolsos de mano y similares, artículos de talabartería y guarnicionería" },
+        {
+          "code": "1103",
+          "name": "Manufacture of malt liquors and malt",
+          "nameEs": "Elaboración de bebidas malteadas y de malta"
+        },
+        {
+          "code": "1104",
+          "name": "Manufacture of soft drinks; production of mineral waters and other bottled waters",
+          "nameEs": "Elaboración de bebidas no alcohólicas; producción de aguas minerales y otras aguas embotelladas"
+        },
+        {
+          "code": "1200",
+          "name": "Manufacture of tobacco products",
+          "nameEs": "Elaboración de productos de tabaco"
+        },
+        {
+          "code": "1311",
+          "name": "Preparation and spinning of textile fibres",
+          "nameEs": "Preparación e hilatura de fibras textiles"
+        },
+        {
+          "code": "1312",
+          "name": "Weaving of textiles",
+          "nameEs": "Tejeduría de productos textiles"
+        },
+        {
+          "code": "1313",
+          "name": "Finishing of textiles",
+          "nameEs": "Acabado de productos textiles"
+        },
+        {
+          "code": "1391",
+          "name": "Manufacture of knitted and crocheted fabrics",
+          "nameEs": "Fabricación de tejidos de punto y ganchillo"
+        },
+        {
+          "code": "1392",
+          "name": "Manufacture of made-up textile articles, except apparel",
+          "nameEs": "Confección de artículos con materiales textiles, excepto prendas de vestir"
+        },
+        {
+          "code": "1393",
+          "name": "Manufacture of carpets and rugs",
+          "nameEs": "Fabricación de tapetes y alfombras"
+        },
+        {
+          "code": "1394",
+          "name": "Manufacture of cordage, rope, twine and netting",
+          "nameEs": "Fabricación de cuerdas, cordeles, cables, bramantes y redes"
+        },
+        {
+          "code": "1399",
+          "name": "Manufacture of other textiles n.e.c.",
+          "nameEs": "Fabricación de otros productos textiles n.c.p."
+        },
+        {
+          "code": "1410",
+          "name": "Manufacture of wearing apparel, except fur apparel",
+          "nameEs": "Confección de prendas de vestir, excepto prendas de piel"
+        },
+        {
+          "code": "1420",
+          "name": "Manufacture of articles of fur",
+          "nameEs": "Fabricación de artículos de piel"
+        },
+        {
+          "code": "1430",
+          "name": "Manufacture of knitted and crocheted apparel",
+          "nameEs": "Fabricación de prendas de vestir de punto y ganchillo"
+        },
+        {
+          "code": "1511",
+          "name": "Tanning and dressing of leather; dressing and dyeing of fur",
+          "nameEs": "Curtido y recurtido de cueros; recurtido y teñido de pieles"
+        },
+        {
+          "code": "1512",
+          "name": "Manufacture of luggage, handbags and the like, saddlery and harness",
+          "nameEs": "Fabricación de maletas, bolsos de mano y similares, artículos de talabartería y guarnicionería"
+        },
         { "code": "1520", "name": "Manufacture of footwear", "nameEs": "Fabricación de calzado" },
-        { "code": "1610", "name": "Sawmilling and planing of wood", "nameEs": "Aserrado, acepillado e impregnación de madera" },
-        { "code": "1621", "name": "Manufacture of veneer sheets and wood-based panels", "nameEs": "Fabricación de hojas de madera para enchapado; fabricación de paneles a base de madera" },
-        { "code": "1622", "name": "Manufacture of builders' carpentry and joinery", "nameEs": "Fabricación de partes y piezas de carpintería para edificios y construcciones" },
-        { "code": "1623", "name": "Manufacture of wooden containers", "nameEs": "Fabricación de recipientes de madera" },
-        { "code": "1629", "name": "Manufacture of other products of wood; manufacture of articles of cork, straw and plaiting materials", "nameEs": "Fabricación de otros productos de madera; fabricación de artículos de corcho, cestería y espartería" },
-        { "code": "1701", "name": "Manufacture of pulp, paper and paperboard", "nameEs": "Fabricación de pasta, papel y cartón" },
-        { "code": "1702", "name": "Manufacture of articles of paper and paperboard", "nameEs": "Fabricación de artículos de papel y cartón" },
-        { "code": "1709", "name": "Manufacture of other articles of paper and paperboard", "nameEs": "Fabricación de otros artículos de papel y cartón" },
+        {
+          "code": "1610",
+          "name": "Sawmilling and planing of wood",
+          "nameEs": "Aserrado, acepillado e impregnación de madera"
+        },
+        {
+          "code": "1621",
+          "name": "Manufacture of veneer sheets and wood-based panels",
+          "nameEs": "Fabricación de hojas de madera para enchapado; fabricación de paneles a base de madera"
+        },
+        {
+          "code": "1622",
+          "name": "Manufacture of builders' carpentry and joinery",
+          "nameEs": "Fabricación de partes y piezas de carpintería para edificios y construcciones"
+        },
+        {
+          "code": "1623",
+          "name": "Manufacture of wooden containers",
+          "nameEs": "Fabricación de recipientes de madera"
+        },
+        {
+          "code": "1629",
+          "name": "Manufacture of other products of wood; manufacture of articles of cork, straw and plaiting materials",
+          "nameEs": "Fabricación de otros productos de madera; fabricación de artículos de corcho, cestería y espartería"
+        },
+        {
+          "code": "1701",
+          "name": "Manufacture of pulp, paper and paperboard",
+          "nameEs": "Fabricación de pasta, papel y cartón"
+        },
+        {
+          "code": "1702",
+          "name": "Manufacture of articles of paper and paperboard",
+          "nameEs": "Fabricación de artículos de papel y cartón"
+        },
+        {
+          "code": "1709",
+          "name": "Manufacture of other articles of paper and paperboard",
+          "nameEs": "Fabricación de otros artículos de papel y cartón"
+        },
         { "code": "1811", "name": "Printing", "nameEs": "Impresión" },
-        { "code": "1812", "name": "Service activities related to printing", "nameEs": "Actividades de servicios relacionadas con la impresión" },
-        { "code": "1820", "name": "Reproduction of recorded media", "nameEs": "Reproducción de grabaciones" },
-        { "code": "1910", "name": "Manufacture of coke oven products", "nameEs": "Fabricación de productos de hornos de coque" },
-        { "code": "1920", "name": "Manufacture of refined petroleum products", "nameEs": "Fabricación de productos de la refinación del petróleo" },
-        { "code": "2011", "name": "Manufacture of basic chemicals", "nameEs": "Fabricación de sustancias químicas básicas" },
-        { "code": "2012", "name": "Manufacture of fertilizers and nitrogen compounds", "nameEs": "Fabricación de abonos y compuestos de nitrógeno" },
-        { "code": "2013", "name": "Manufacture of plastics in primary forms and of synthetic rubber", "nameEs": "Fabricación de plásticos en formas primarias y de caucho sintético" },
-        { "code": "2021", "name": "Manufacture of pesticides and other agrochemical products", "nameEs": "Fabricación de plaguicidas y otros productos químicos de uso agropecuario" },
-        { "code": "2022", "name": "Manufacture of paints, varnishes and similar coatings, printing ink and mastics", "nameEs": "Fabricación de pinturas, barnices y revestimientos similares, tintas para impresión y masillas" },
-        { "code": "2023", "name": "Manufacture of soap and detergents, cleaning and polishing preparations", "nameEs": "Fabricación de jabones, detergentes, preparados para limpiar y pulir; perfumes y preparados de tocador" },
-        { "code": "2029", "name": "Manufacture of other chemical products n.e.c.", "nameEs": "Fabricación de otros productos químicos n.c.p." },
-        { "code": "2030", "name": "Manufacture of man-made fibres", "nameEs": "Fabricación de fibras sintéticas y artificiales" },
-        { "code": "2100", "name": "Manufacture of pharmaceuticals, medicinal chemical and botanical products", "nameEs": "Fabricación de productos farmacéuticos, sustancias químicas medicinales y productos botánicos de uso farmacéutico" },
-        { "code": "2211", "name": "Manufacture of rubber tyres and tubes; retreading and rebuilding of rubber tyres", "nameEs": "Fabricación de llantas y neumáticos de caucho; recauchado y renovación de llantas" },
-        { "code": "2219", "name": "Manufacture of other rubber products", "nameEs": "Fabricación de otros productos de caucho" },
-        { "code": "2221", "name": "Manufacture of plastic plates, sheets, tubes and profiles", "nameEs": "Fabricación de planchas, láminas, tubos y perfiles de plástico" },
-        { "code": "2229", "name": "Manufacture of other plastic products", "nameEs": "Fabricación de otros productos de plástico" },
-        { "code": "2310", "name": "Manufacture of flat glass", "nameEs": "Fabricación de vidrio plano" },
-        { "code": "2391", "name": "Manufacture of refractory products", "nameEs": "Fabricación de productos refractarios" },
-        { "code": "2392", "name": "Manufacture of clay building materials", "nameEs": "Fabricación de materiales de construcción de arcilla" },
-        { "code": "2393", "name": "Manufacture of other porcelain and ceramic products", "nameEs": "Fabricación de otros productos de cerámica y porcelana" },
-        { "code": "2394", "name": "Manufacture of cement, lime and plaster", "nameEs": "Fabricación de cemento, cal y yeso" },
-        { "code": "2395", "name": "Manufacture of articles of concrete, cement and plaster", "nameEs": "Fabricación de artículos de hormigón, cemento y yeso" },
-        { "code": "2396", "name": "Cutting, shaping and finishing of stone", "nameEs": "Corte, tallado y acabado de la piedra" },
-        { "code": "2399", "name": "Manufacture of other non-metallic mineral products n.e.c.", "nameEs": "Fabricación de otros productos minerales no metálicos n.c.p." },
-        { "code": "2410", "name": "Manufacture of basic iron and steel", "nameEs": "Industrias básicas de hierro y acero" },
-        { "code": "2420", "name": "Manufacture of basic precious and other non-ferrous metals", "nameEs": "Fabricación de productos primarios de metales preciosos y de metales no férreos" },
-        { "code": "2431", "name": "Casting of iron and steel", "nameEs": "Fundición de hierro y acero" },
-        { "code": "2432", "name": "Casting of non-ferrous metals", "nameEs": "Fundición de metales no férreos" },
-        { "code": "2511", "name": "Manufacture of structural metal products", "nameEs": "Fabricación de productos metálicos para uso estructural" },
-        { "code": "2512", "name": "Manufacture of tanks, reservoirs and containers of metal", "nameEs": "Fabricación de tanques, depósitos y recipientes de metal" },
-        { "code": "2513", "name": "Manufacture of steam generators, except central heating hot water boilers", "nameEs": "Fabricación de generadores de vapor, excepto calderas de agua caliente para calefacción central" },
-        { "code": "2520", "name": "Manufacture of weapons and ammunition", "nameEs": "Fabricación de armas y municiones" },
-        { "code": "2591", "name": "Forging, pressing, stamping and roll-forming of metal; powder metallurgy", "nameEs": "Forjado, prensado, estampado y laminado de metal; pulvimetalurgia" },
-        { "code": "2592", "name": "Treatment and coating of metals; machining", "nameEs": "Tratamiento y revestimiento de metales; mecanizado" },
-        { "code": "2593", "name": "Manufacture of cutlery, hand tools and general hardware", "nameEs": "Fabricación de artículos de cuchillería, herramientas de mano y artículos de ferretería" },
-        { "code": "2599", "name": "Manufacture of other fabricated metal products n.e.c.", "nameEs": "Fabricación de otros productos elaborados de metal n.c.p." },
-        { "code": "2610", "name": "Manufacture of electronic components and boards", "nameEs": "Fabricación de componentes y tableros electrónicos" },
-        { "code": "2620", "name": "Manufacture of computers and peripheral equipment", "nameEs": "Fabricación de computadoras y de equipos periféricos" },
-        { "code": "2630", "name": "Manufacture of communication equipment", "nameEs": "Fabricación de equipos de comunicación" },
-        { "code": "2640", "name": "Manufacture of consumer electronics", "nameEs": "Fabricación de aparatos electrónicos de consumo" },
-        { "code": "2651", "name": "Manufacture of measuring, testing, navigating and control equipment", "nameEs": "Fabricación de equipos de medición, prueba, navegación y control" },
-        { "code": "2652", "name": "Manufacture of watches and clocks", "nameEs": "Fabricación de relojes" },
-        { "code": "2660", "name": "Manufacture of irradiation, electromedical and electrotherapeutic equipment", "nameEs": "Fabricación de equipos de irradiación, electromédicos y electroterapéuticos" },
-        { "code": "2670", "name": "Manufacture of optical instruments and photographic equipment", "nameEs": "Fabricación de instrumentos ópticos y equipo fotográfico" },
-        { "code": "2680", "name": "Manufacture of magnetic and optical media", "nameEs": "Fabricación de medios magnéticos y ópticos" },
-        { "code": "2710", "name": "Manufacture of electric motors, generators and transformers", "nameEs": "Fabricación de motores, generadores y transformadores eléctricos" },
-        { "code": "2720", "name": "Manufacture of batteries and accumulators", "nameEs": "Fabricación de pilas, baterías y acumuladores eléctricos" },
-        { "code": "2731", "name": "Manufacture of fibre optic cables", "nameEs": "Fabricación de cables de fibra óptica" },
-        { "code": "2732", "name": "Manufacture of other electronic and electric wires and cables", "nameEs": "Fabricación de otros hilos y cables electrónicos y eléctricos" },
-        { "code": "2733", "name": "Manufacture of wiring devices", "nameEs": "Fabricación de dispositivos de cableado" },
-        { "code": "2740", "name": "Manufacture of electric lighting equipment", "nameEs": "Fabricación de equipos de iluminación eléctrica" },
-        { "code": "2750", "name": "Manufacture of domestic appliances", "nameEs": "Fabricación de aparatos de uso doméstico" },
-        { "code": "2790", "name": "Manufacture of other electrical equipment", "nameEs": "Fabricación de otros tipos de equipo eléctrico" },
-        { "code": "2811", "name": "Manufacture of engines and turbines, except aircraft, vehicle and cycle engines", "nameEs": "Fabricación de motores y turbinas, excepto motores para aeronaves, vehículos automotores y ciclomotores" },
-        { "code": "2812", "name": "Manufacture of fluid power equipment", "nameEs": "Fabricación de equipos de transmisión de potencia hidráulica y neumática" },
-        { "code": "2813", "name": "Manufacture of other pumps, compressors, taps and valves", "nameEs": "Fabricación de otras bombas, compresores, grifos y válvulas" },
-        { "code": "2814", "name": "Manufacture of bearings, gears, gearing and driving elements", "nameEs": "Fabricación de cojinetes, engranajes, trenes de engranajes y piezas de transmisión" },
-        { "code": "2815", "name": "Manufacture of ovens, furnaces and furnace burners", "nameEs": "Fabricación de hornos, hogares y quemadores de hornos" },
-        { "code": "2816", "name": "Manufacture of lifting and handling equipment", "nameEs": "Fabricación de equipo de elevación y manipulación" },
-        { "code": "2817", "name": "Manufacture of office machinery and equipment (except computers and peripheral equipment)", "nameEs": "Fabricación de maquinaria y equipo de oficina (excepto computadoras y equipo periférico)" },
-        { "code": "2818", "name": "Manufacture of power-driven hand tools", "nameEs": "Fabricación de herramientas de mano accionadas por motor" },
-        { "code": "2819", "name": "Manufacture of other general-purpose machinery", "nameEs": "Fabricación de otros tipos de maquinaria de uso general" },
-        { "code": "2821", "name": "Manufacture of agricultural and forestry machinery", "nameEs": "Fabricación de maquinaria agropecuaria y forestal" },
-        { "code": "2822", "name": "Manufacture of metal-forming machinery and machine tools", "nameEs": "Fabricación de máquinas formadoras de metal y de máquinas herramienta" },
-        { "code": "2823", "name": "Manufacture of machinery for metallurgy", "nameEs": "Fabricación de maquinaria para la metalurgia" },
-        { "code": "2824", "name": "Manufacture of machinery for mining, quarrying and construction", "nameEs": "Fabricación de maquinaria para la explotación de minas y canteras y para obras de construcción" },
-        { "code": "2825", "name": "Manufacture of machinery for food, beverage and tobacco processing", "nameEs": "Fabricación de maquinaria para la elaboración de productos alimenticios, bebidas y tabaco" },
-        { "code": "2826", "name": "Manufacture of machinery for textile, apparel and leather production", "nameEs": "Fabricación de maquinaria para la producción de textiles, prendas de vestir y cueros" },
-        { "code": "2829", "name": "Manufacture of other special-purpose machinery", "nameEs": "Fabricación de otros tipos de maquinaria de uso especial" },
-        { "code": "2910", "name": "Manufacture of motor vehicles", "nameEs": "Fabricación de vehículos automotores" },
-        { "code": "2920", "name": "Manufacture of bodies (coachwork) for motor vehicles; manufacture of trailers and semi-trailers", "nameEs": "Fabricación de carrocerías para vehículos automotores; fabricación de remolques y semirremolques" },
-        { "code": "2930", "name": "Manufacture of parts and accessories for motor vehicles", "nameEs": "Fabricación de partes, piezas y accesorios para vehículos automotores" },
-        { "code": "3011", "name": "Building of ships and floating structures", "nameEs": "Construcción de barcos y de estructuras flotantes" },
-        { "code": "3012", "name": "Building of pleasure and sporting boats", "nameEs": "Construcción de embarcaciones de recreo y deporte" },
-        { "code": "3020", "name": "Manufacture of railway locomotives and rolling stock", "nameEs": "Fabricación de locomotoras y de material rodante para ferrocarriles" },
-        { "code": "3030", "name": "Manufacture of air and spacecraft and related machinery", "nameEs": "Fabricación de aeronaves, naves espaciales y de maquinaria conexa" },
-        { "code": "3040", "name": "Manufacture of military fighting vehicles", "nameEs": "Fabricación de vehículos militares de combate" },
-        { "code": "3091", "name": "Manufacture of motorcycles", "nameEs": "Fabricación de motocicletas" },
-        { "code": "3092", "name": "Manufacture of bicycles and invalid carriages", "nameEs": "Fabricación de bicicletas y de sillas de ruedas para inválidos" },
-        { "code": "3099", "name": "Manufacture of other transport equipment n.e.c.", "nameEs": "Fabricación de otros tipos de equipo de transporte n.c.p." },
+        {
+          "code": "1812",
+          "name": "Service activities related to printing",
+          "nameEs": "Actividades de servicios relacionadas con la impresión"
+        },
+        {
+          "code": "1820",
+          "name": "Reproduction of recorded media",
+          "nameEs": "Reproducción de grabaciones"
+        },
+        {
+          "code": "1910",
+          "name": "Manufacture of coke oven products",
+          "nameEs": "Fabricación de productos de hornos de coque"
+        },
+        {
+          "code": "1920",
+          "name": "Manufacture of refined petroleum products",
+          "nameEs": "Fabricación de productos de la refinación del petróleo"
+        },
+        {
+          "code": "2011",
+          "name": "Manufacture of basic chemicals",
+          "nameEs": "Fabricación de sustancias químicas básicas"
+        },
+        {
+          "code": "2012",
+          "name": "Manufacture of fertilizers and nitrogen compounds",
+          "nameEs": "Fabricación de abonos y compuestos de nitrógeno"
+        },
+        {
+          "code": "2013",
+          "name": "Manufacture of plastics in primary forms and of synthetic rubber",
+          "nameEs": "Fabricación de plásticos en formas primarias y de caucho sintético"
+        },
+        {
+          "code": "2021",
+          "name": "Manufacture of pesticides and other agrochemical products",
+          "nameEs": "Fabricación de plaguicidas y otros productos químicos de uso agropecuario"
+        },
+        {
+          "code": "2022",
+          "name": "Manufacture of paints, varnishes and similar coatings, printing ink and mastics",
+          "nameEs": "Fabricación de pinturas, barnices y revestimientos similares, tintas para impresión y masillas"
+        },
+        {
+          "code": "2023",
+          "name": "Manufacture of soap and detergents, cleaning and polishing preparations",
+          "nameEs": "Fabricación de jabones, detergentes, preparados para limpiar y pulir; perfumes y preparados de tocador"
+        },
+        {
+          "code": "2029",
+          "name": "Manufacture of other chemical products n.e.c.",
+          "nameEs": "Fabricación de otros productos químicos n.c.p."
+        },
+        {
+          "code": "2030",
+          "name": "Manufacture of man-made fibres",
+          "nameEs": "Fabricación de fibras sintéticas y artificiales"
+        },
+        {
+          "code": "2100",
+          "name": "Manufacture of pharmaceuticals, medicinal chemical and botanical products",
+          "nameEs": "Fabricación de productos farmacéuticos, sustancias químicas medicinales y productos botánicos de uso farmacéutico"
+        },
+        {
+          "code": "2211",
+          "name": "Manufacture of rubber tyres and tubes; retreading and rebuilding of rubber tyres",
+          "nameEs": "Fabricación de llantas y neumáticos de caucho; recauchado y renovación de llantas"
+        },
+        {
+          "code": "2219",
+          "name": "Manufacture of other rubber products",
+          "nameEs": "Fabricación de otros productos de caucho"
+        },
+        {
+          "code": "2221",
+          "name": "Manufacture of plastic plates, sheets, tubes and profiles",
+          "nameEs": "Fabricación de planchas, láminas, tubos y perfiles de plástico"
+        },
+        {
+          "code": "2229",
+          "name": "Manufacture of other plastic products",
+          "nameEs": "Fabricación de otros productos de plástico"
+        },
+        {
+          "code": "2310",
+          "name": "Manufacture of flat glass",
+          "nameEs": "Fabricación de vidrio plano"
+        },
+        {
+          "code": "2391",
+          "name": "Manufacture of refractory products",
+          "nameEs": "Fabricación de productos refractarios"
+        },
+        {
+          "code": "2392",
+          "name": "Manufacture of clay building materials",
+          "nameEs": "Fabricación de materiales de construcción de arcilla"
+        },
+        {
+          "code": "2393",
+          "name": "Manufacture of other porcelain and ceramic products",
+          "nameEs": "Fabricación de otros productos de cerámica y porcelana"
+        },
+        {
+          "code": "2394",
+          "name": "Manufacture of cement, lime and plaster",
+          "nameEs": "Fabricación de cemento, cal y yeso"
+        },
+        {
+          "code": "2395",
+          "name": "Manufacture of articles of concrete, cement and plaster",
+          "nameEs": "Fabricación de artículos de hormigón, cemento y yeso"
+        },
+        {
+          "code": "2396",
+          "name": "Cutting, shaping and finishing of stone",
+          "nameEs": "Corte, tallado y acabado de la piedra"
+        },
+        {
+          "code": "2399",
+          "name": "Manufacture of other non-metallic mineral products n.e.c.",
+          "nameEs": "Fabricación de otros productos minerales no metálicos n.c.p."
+        },
+        {
+          "code": "2410",
+          "name": "Manufacture of basic iron and steel",
+          "nameEs": "Industrias básicas de hierro y acero"
+        },
+        {
+          "code": "2420",
+          "name": "Manufacture of basic precious and other non-ferrous metals",
+          "nameEs": "Fabricación de productos primarios de metales preciosos y de metales no férreos"
+        },
+        {
+          "code": "2431",
+          "name": "Casting of iron and steel",
+          "nameEs": "Fundición de hierro y acero"
+        },
+        {
+          "code": "2432",
+          "name": "Casting of non-ferrous metals",
+          "nameEs": "Fundición de metales no férreos"
+        },
+        {
+          "code": "2511",
+          "name": "Manufacture of structural metal products",
+          "nameEs": "Fabricación de productos metálicos para uso estructural"
+        },
+        {
+          "code": "2512",
+          "name": "Manufacture of tanks, reservoirs and containers of metal",
+          "nameEs": "Fabricación de tanques, depósitos y recipientes de metal"
+        },
+        {
+          "code": "2513",
+          "name": "Manufacture of steam generators, except central heating hot water boilers",
+          "nameEs": "Fabricación de generadores de vapor, excepto calderas de agua caliente para calefacción central"
+        },
+        {
+          "code": "2520",
+          "name": "Manufacture of weapons and ammunition",
+          "nameEs": "Fabricación de armas y municiones"
+        },
+        {
+          "code": "2591",
+          "name": "Forging, pressing, stamping and roll-forming of metal; powder metallurgy",
+          "nameEs": "Forjado, prensado, estampado y laminado de metal; pulvimetalurgia"
+        },
+        {
+          "code": "2592",
+          "name": "Treatment and coating of metals; machining",
+          "nameEs": "Tratamiento y revestimiento de metales; mecanizado"
+        },
+        {
+          "code": "2593",
+          "name": "Manufacture of cutlery, hand tools and general hardware",
+          "nameEs": "Fabricación de artículos de cuchillería, herramientas de mano y artículos de ferretería"
+        },
+        {
+          "code": "2599",
+          "name": "Manufacture of other fabricated metal products n.e.c.",
+          "nameEs": "Fabricación de otros productos elaborados de metal n.c.p."
+        },
+        {
+          "code": "2610",
+          "name": "Manufacture of electronic components and boards",
+          "nameEs": "Fabricación de componentes y tableros electrónicos"
+        },
+        {
+          "code": "2620",
+          "name": "Manufacture of computers and peripheral equipment",
+          "nameEs": "Fabricación de computadoras y de equipos periféricos"
+        },
+        {
+          "code": "2630",
+          "name": "Manufacture of communication equipment",
+          "nameEs": "Fabricación de equipos de comunicación"
+        },
+        {
+          "code": "2640",
+          "name": "Manufacture of consumer electronics",
+          "nameEs": "Fabricación de aparatos electrónicos de consumo"
+        },
+        {
+          "code": "2651",
+          "name": "Manufacture of measuring, testing, navigating and control equipment",
+          "nameEs": "Fabricación de equipos de medición, prueba, navegación y control"
+        },
+        {
+          "code": "2652",
+          "name": "Manufacture of watches and clocks",
+          "nameEs": "Fabricación de relojes"
+        },
+        {
+          "code": "2660",
+          "name": "Manufacture of irradiation, electromedical and electrotherapeutic equipment",
+          "nameEs": "Fabricación de equipos de irradiación, electromédicos y electroterapéuticos"
+        },
+        {
+          "code": "2670",
+          "name": "Manufacture of optical instruments and photographic equipment",
+          "nameEs": "Fabricación de instrumentos ópticos y equipo fotográfico"
+        },
+        {
+          "code": "2680",
+          "name": "Manufacture of magnetic and optical media",
+          "nameEs": "Fabricación de medios magnéticos y ópticos"
+        },
+        {
+          "code": "2710",
+          "name": "Manufacture of electric motors, generators and transformers",
+          "nameEs": "Fabricación de motores, generadores y transformadores eléctricos"
+        },
+        {
+          "code": "2720",
+          "name": "Manufacture of batteries and accumulators",
+          "nameEs": "Fabricación de pilas, baterías y acumuladores eléctricos"
+        },
+        {
+          "code": "2731",
+          "name": "Manufacture of fibre optic cables",
+          "nameEs": "Fabricación de cables de fibra óptica"
+        },
+        {
+          "code": "2732",
+          "name": "Manufacture of other electronic and electric wires and cables",
+          "nameEs": "Fabricación de otros hilos y cables electrónicos y eléctricos"
+        },
+        {
+          "code": "2733",
+          "name": "Manufacture of wiring devices",
+          "nameEs": "Fabricación de dispositivos de cableado"
+        },
+        {
+          "code": "2740",
+          "name": "Manufacture of electric lighting equipment",
+          "nameEs": "Fabricación de equipos de iluminación eléctrica"
+        },
+        {
+          "code": "2750",
+          "name": "Manufacture of domestic appliances",
+          "nameEs": "Fabricación de aparatos de uso doméstico"
+        },
+        {
+          "code": "2790",
+          "name": "Manufacture of other electrical equipment",
+          "nameEs": "Fabricación de otros tipos de equipo eléctrico"
+        },
+        {
+          "code": "2811",
+          "name": "Manufacture of engines and turbines, except aircraft, vehicle and cycle engines",
+          "nameEs": "Fabricación de motores y turbinas, excepto motores para aeronaves, vehículos automotores y ciclomotores"
+        },
+        {
+          "code": "2812",
+          "name": "Manufacture of fluid power equipment",
+          "nameEs": "Fabricación de equipos de transmisión de potencia hidráulica y neumática"
+        },
+        {
+          "code": "2813",
+          "name": "Manufacture of other pumps, compressors, taps and valves",
+          "nameEs": "Fabricación de otras bombas, compresores, grifos y válvulas"
+        },
+        {
+          "code": "2814",
+          "name": "Manufacture of bearings, gears, gearing and driving elements",
+          "nameEs": "Fabricación de cojinetes, engranajes, trenes de engranajes y piezas de transmisión"
+        },
+        {
+          "code": "2815",
+          "name": "Manufacture of ovens, furnaces and furnace burners",
+          "nameEs": "Fabricación de hornos, hogares y quemadores de hornos"
+        },
+        {
+          "code": "2816",
+          "name": "Manufacture of lifting and handling equipment",
+          "nameEs": "Fabricación de equipo de elevación y manipulación"
+        },
+        {
+          "code": "2817",
+          "name": "Manufacture of office machinery and equipment (except computers and peripheral equipment)",
+          "nameEs": "Fabricación de maquinaria y equipo de oficina (excepto computadoras y equipo periférico)"
+        },
+        {
+          "code": "2818",
+          "name": "Manufacture of power-driven hand tools",
+          "nameEs": "Fabricación de herramientas de mano accionadas por motor"
+        },
+        {
+          "code": "2819",
+          "name": "Manufacture of other general-purpose machinery",
+          "nameEs": "Fabricación de otros tipos de maquinaria de uso general"
+        },
+        {
+          "code": "2821",
+          "name": "Manufacture of agricultural and forestry machinery",
+          "nameEs": "Fabricación de maquinaria agropecuaria y forestal"
+        },
+        {
+          "code": "2822",
+          "name": "Manufacture of metal-forming machinery and machine tools",
+          "nameEs": "Fabricación de máquinas formadoras de metal y de máquinas herramienta"
+        },
+        {
+          "code": "2823",
+          "name": "Manufacture of machinery for metallurgy",
+          "nameEs": "Fabricación de maquinaria para la metalurgia"
+        },
+        {
+          "code": "2824",
+          "name": "Manufacture of machinery for mining, quarrying and construction",
+          "nameEs": "Fabricación de maquinaria para la explotación de minas y canteras y para obras de construcción"
+        },
+        {
+          "code": "2825",
+          "name": "Manufacture of machinery for food, beverage and tobacco processing",
+          "nameEs": "Fabricación de maquinaria para la elaboración de productos alimenticios, bebidas y tabaco"
+        },
+        {
+          "code": "2826",
+          "name": "Manufacture of machinery for textile, apparel and leather production",
+          "nameEs": "Fabricación de maquinaria para la producción de textiles, prendas de vestir y cueros"
+        },
+        {
+          "code": "2829",
+          "name": "Manufacture of other special-purpose machinery",
+          "nameEs": "Fabricación de otros tipos de maquinaria de uso especial"
+        },
+        {
+          "code": "2910",
+          "name": "Manufacture of motor vehicles",
+          "nameEs": "Fabricación de vehículos automotores"
+        },
+        {
+          "code": "2920",
+          "name": "Manufacture of bodies (coachwork) for motor vehicles; manufacture of trailers and semi-trailers",
+          "nameEs": "Fabricación de carrocerías para vehículos automotores; fabricación de remolques y semirremolques"
+        },
+        {
+          "code": "2930",
+          "name": "Manufacture of parts and accessories for motor vehicles",
+          "nameEs": "Fabricación de partes, piezas y accesorios para vehículos automotores"
+        },
+        {
+          "code": "3011",
+          "name": "Building of ships and floating structures",
+          "nameEs": "Construcción de barcos y de estructuras flotantes"
+        },
+        {
+          "code": "3012",
+          "name": "Building of pleasure and sporting boats",
+          "nameEs": "Construcción de embarcaciones de recreo y deporte"
+        },
+        {
+          "code": "3020",
+          "name": "Manufacture of railway locomotives and rolling stock",
+          "nameEs": "Fabricación de locomotoras y de material rodante para ferrocarriles"
+        },
+        {
+          "code": "3030",
+          "name": "Manufacture of air and spacecraft and related machinery",
+          "nameEs": "Fabricación de aeronaves, naves espaciales y de maquinaria conexa"
+        },
+        {
+          "code": "3040",
+          "name": "Manufacture of military fighting vehicles",
+          "nameEs": "Fabricación de vehículos militares de combate"
+        },
+        {
+          "code": "3091",
+          "name": "Manufacture of motorcycles",
+          "nameEs": "Fabricación de motocicletas"
+        },
+        {
+          "code": "3092",
+          "name": "Manufacture of bicycles and invalid carriages",
+          "nameEs": "Fabricación de bicicletas y de sillas de ruedas para inválidos"
+        },
+        {
+          "code": "3099",
+          "name": "Manufacture of other transport equipment n.e.c.",
+          "nameEs": "Fabricación de otros tipos de equipo de transporte n.c.p."
+        },
         { "code": "3100", "name": "Manufacture of furniture", "nameEs": "Fabricación de muebles" },
-        { "code": "3211", "name": "Manufacture of jewellery and related articles", "nameEs": "Fabricación de joyas, bisutería y artículos conexos" },
-        { "code": "3212", "name": "Manufacture of imitation jewellery and related articles", "nameEs": "Fabricación de artículos de joyería de fantasía y artículos conexos" },
-        { "code": "3220", "name": "Manufacture of musical instruments", "nameEs": "Fabricación de instrumentos musicales" },
-        { "code": "3230", "name": "Manufacture of sports goods", "nameEs": "Fabricación de artículos de deporte" },
-        { "code": "3240", "name": "Manufacture of games and toys", "nameEs": "Fabricación de juegos y juguetes" },
-        { "code": "3250", "name": "Manufacture of medical and dental instruments and supplies", "nameEs": "Fabricación de instrumentos y suministros médicos y odontológicos" },
-        { "code": "3290", "name": "Other manufacturing n.e.c.", "nameEs": "Otras industrias manufactureras n.c.p." },
-        { "code": "3311", "name": "Repair of fabricated metal products", "nameEs": "Reparación de productos elaborados de metal" },
+        {
+          "code": "3211",
+          "name": "Manufacture of jewellery and related articles",
+          "nameEs": "Fabricación de joyas, bisutería y artículos conexos"
+        },
+        {
+          "code": "3212",
+          "name": "Manufacture of imitation jewellery and related articles",
+          "nameEs": "Fabricación de artículos de joyería de fantasía y artículos conexos"
+        },
+        {
+          "code": "3220",
+          "name": "Manufacture of musical instruments",
+          "nameEs": "Fabricación de instrumentos musicales"
+        },
+        {
+          "code": "3230",
+          "name": "Manufacture of sports goods",
+          "nameEs": "Fabricación de artículos de deporte"
+        },
+        {
+          "code": "3240",
+          "name": "Manufacture of games and toys",
+          "nameEs": "Fabricación de juegos y juguetes"
+        },
+        {
+          "code": "3250",
+          "name": "Manufacture of medical and dental instruments and supplies",
+          "nameEs": "Fabricación de instrumentos y suministros médicos y odontológicos"
+        },
+        {
+          "code": "3290",
+          "name": "Other manufacturing n.e.c.",
+          "nameEs": "Otras industrias manufactureras n.c.p."
+        },
+        {
+          "code": "3311",
+          "name": "Repair of fabricated metal products",
+          "nameEs": "Reparación de productos elaborados de metal"
+        },
         { "code": "3312", "name": "Repair of machinery", "nameEs": "Reparación de maquinaria" },
-        { "code": "3313", "name": "Repair of electronic and optical equipment", "nameEs": "Reparación de equipo electrónico y óptico" },
-        { "code": "3314", "name": "Repair of electrical equipment", "nameEs": "Reparación de equipo eléctrico" },
-        { "code": "3315", "name": "Repair and maintenance of ships and boats", "nameEs": "Reparación y mantenimiento de embarcaciones" },
-        { "code": "3316", "name": "Repair and maintenance of aircraft and spacecraft", "nameEs": "Reparación y mantenimiento de aeronaves y naves espaciales" },
-        { "code": "3317", "name": "Repair and maintenance of other transport equipment", "nameEs": "Reparación y mantenimiento de otros tipos de equipo de transporte" },
-        { "code": "3319", "name": "Repair of other equipment", "nameEs": "Reparación de otros tipos de equipo" },
-        { "code": "3320", "name": "Installation of industrial machinery and equipment", "nameEs": "Instalación de maquinaria y equipos industriales" }
+        {
+          "code": "3313",
+          "name": "Repair of electronic and optical equipment",
+          "nameEs": "Reparación de equipo electrónico y óptico"
+        },
+        {
+          "code": "3314",
+          "name": "Repair of electrical equipment",
+          "nameEs": "Reparación de equipo eléctrico"
+        },
+        {
+          "code": "3315",
+          "name": "Repair and maintenance of ships and boats",
+          "nameEs": "Reparación y mantenimiento de embarcaciones"
+        },
+        {
+          "code": "3316",
+          "name": "Repair and maintenance of aircraft and spacecraft",
+          "nameEs": "Reparación y mantenimiento de aeronaves y naves espaciales"
+        },
+        {
+          "code": "3317",
+          "name": "Repair and maintenance of other transport equipment",
+          "nameEs": "Reparación y mantenimiento de otros tipos de equipo de transporte"
+        },
+        {
+          "code": "3319",
+          "name": "Repair of other equipment",
+          "nameEs": "Reparación de otros tipos de equipo"
+        },
+        {
+          "code": "3320",
+          "name": "Installation of industrial machinery and equipment",
+          "nameEs": "Instalación de maquinaria y equipos industriales"
+        }
       ]
     },
     {
@@ -210,9 +866,21 @@
       "name": "Electricity, gas, steam and air conditioning supply",
       "nameEs": "Suministro de electricidad, gas, vapor y aire acondicionado",
       "codes": [
-        { "code": "3510", "name": "Electric power generation, transmission and distribution", "nameEs": "Generación, transmisión y distribución de energía eléctrica" },
-        { "code": "3520", "name": "Manufacture of gas; distribution of gaseous fuels through mains", "nameEs": "Fabricación de gas; distribución de combustibles gaseosos por tuberías" },
-        { "code": "3530", "name": "Steam and air conditioning supply", "nameEs": "Suministro de vapor y de aire acondicionado" }
+        {
+          "code": "3510",
+          "name": "Electric power generation, transmission and distribution",
+          "nameEs": "Generación, transmisión y distribución de energía eléctrica"
+        },
+        {
+          "code": "3520",
+          "name": "Manufacture of gas; distribution of gaseous fuels through mains",
+          "nameEs": "Fabricación de gas; distribución de combustibles gaseosos por tuberías"
+        },
+        {
+          "code": "3530",
+          "name": "Steam and air conditioning supply",
+          "nameEs": "Suministro de vapor y de aire acondicionado"
+        }
       ]
     },
     {
@@ -220,14 +888,42 @@
       "name": "Water supply; sewerage, waste management and remediation activities",
       "nameEs": "Distribución de agua; evacuación y tratamiento de aguas residuales, gestión de desechos y actividades de saneamiento ambiental",
       "codes": [
-        { "code": "3600", "name": "Water collection, treatment and supply", "nameEs": "Captación, tratamiento y distribución de agua" },
-        { "code": "3700", "name": "Sewerage", "nameEs": "Evacuación y tratamiento de aguas residuales" },
-        { "code": "3811", "name": "Collection of non-hazardous waste", "nameEs": "Recolección de desechos no peligrosos" },
-        { "code": "3812", "name": "Collection of hazardous waste", "nameEs": "Recolección de desechos peligrosos" },
-        { "code": "3821", "name": "Treatment and disposal of non-hazardous waste", "nameEs": "Tratamiento y eliminación de desechos no peligrosos" },
-        { "code": "3822", "name": "Treatment and disposal of hazardous waste", "nameEs": "Tratamiento y eliminación de desechos peligrosos" },
+        {
+          "code": "3600",
+          "name": "Water collection, treatment and supply",
+          "nameEs": "Captación, tratamiento y distribución de agua"
+        },
+        {
+          "code": "3700",
+          "name": "Sewerage",
+          "nameEs": "Evacuación y tratamiento de aguas residuales"
+        },
+        {
+          "code": "3811",
+          "name": "Collection of non-hazardous waste",
+          "nameEs": "Recolección de desechos no peligrosos"
+        },
+        {
+          "code": "3812",
+          "name": "Collection of hazardous waste",
+          "nameEs": "Recolección de desechos peligrosos"
+        },
+        {
+          "code": "3821",
+          "name": "Treatment and disposal of non-hazardous waste",
+          "nameEs": "Tratamiento y eliminación de desechos no peligrosos"
+        },
+        {
+          "code": "3822",
+          "name": "Treatment and disposal of hazardous waste",
+          "nameEs": "Tratamiento y eliminación de desechos peligrosos"
+        },
         { "code": "3830", "name": "Materials recovery", "nameEs": "Recuperación de materiales" },
-        { "code": "3900", "name": "Remediation activities and other waste management services", "nameEs": "Actividades de saneamiento y otros servicios de gestión de desechos" }
+        {
+          "code": "3900",
+          "name": "Remediation activities and other waste management services",
+          "nameEs": "Actividades de saneamiento y otros servicios de gestión de desechos"
+        }
       ]
     },
     {
@@ -235,18 +931,54 @@
       "name": "Construction",
       "nameEs": "Construcción",
       "codes": [
-        { "code": "4110", "name": "Development of building projects", "nameEs": "Desarrollo de proyectos de construcción" },
-        { "code": "4120", "name": "Construction of residential and non-residential buildings", "nameEs": "Construcción de edificios residenciales y no residenciales" },
-        { "code": "4210", "name": "Construction of roads and railways", "nameEs": "Construcción de carreteras y vías férreas" },
-        { "code": "4220", "name": "Construction of utility projects", "nameEs": "Construcción de proyectos de servicio público" },
-        { "code": "4290", "name": "Construction of other civil engineering projects", "nameEs": "Construcción de otros proyectos de ingeniería civil" },
+        {
+          "code": "4110",
+          "name": "Development of building projects",
+          "nameEs": "Desarrollo de proyectos de construcción"
+        },
+        {
+          "code": "4120",
+          "name": "Construction of residential and non-residential buildings",
+          "nameEs": "Construcción de edificios residenciales y no residenciales"
+        },
+        {
+          "code": "4210",
+          "name": "Construction of roads and railways",
+          "nameEs": "Construcción de carreteras y vías férreas"
+        },
+        {
+          "code": "4220",
+          "name": "Construction of utility projects",
+          "nameEs": "Construcción de proyectos de servicio público"
+        },
+        {
+          "code": "4290",
+          "name": "Construction of other civil engineering projects",
+          "nameEs": "Construcción de otros proyectos de ingeniería civil"
+        },
         { "code": "4311", "name": "Demolition", "nameEs": "Demolición" },
         { "code": "4312", "name": "Site preparation", "nameEs": "Preparación de terrenos" },
         { "code": "4321", "name": "Electrical installation", "nameEs": "Instalaciones eléctricas" },
-        { "code": "4322", "name": "Plumbing, heat and air-conditioning installation", "nameEs": "Instalaciones de fontanería, calefacción y aire acondicionado" },
-        { "code": "4329", "name": "Other construction installation", "nameEs": "Otras instalaciones de construcción" },
-        { "code": "4330", "name": "Building completion and finishing", "nameEs": "Terminación y acabado de edificios y obras de ingeniería civil" },
-        { "code": "4390", "name": "Other specialized construction activities", "nameEs": "Otras actividades especializadas de construcción" }
+        {
+          "code": "4322",
+          "name": "Plumbing, heat and air-conditioning installation",
+          "nameEs": "Instalaciones de fontanería, calefacción y aire acondicionado"
+        },
+        {
+          "code": "4329",
+          "name": "Other construction installation",
+          "nameEs": "Otras instalaciones de construcción"
+        },
+        {
+          "code": "4330",
+          "name": "Building completion and finishing",
+          "nameEs": "Terminación y acabado de edificios y obras de ingeniería civil"
+        },
+        {
+          "code": "4390",
+          "name": "Other specialized construction activities",
+          "nameEs": "Otras actividades especializadas de construcción"
+        }
       ]
     },
     {
@@ -254,61 +986,281 @@
       "name": "Wholesale and retail trade; repair of motor vehicles and motorcycles",
       "nameEs": "Comercio al por mayor y al por menor; reparación de vehículos automotores y motocicletas",
       "codes": [
-        { "code": "4511", "name": "Sale of cars and light motor vehicles", "nameEs": "Venta de automóviles y vehículos de motor ligeros" },
-        { "code": "4512", "name": "Sale of other motor vehicles", "nameEs": "Venta de otros vehículos de motor" },
-        { "code": "4520", "name": "Maintenance and repair of motor vehicles", "nameEs": "Mantenimiento y reparación de vehículos automotores" },
-        { "code": "4530", "name": "Sale of motor vehicle parts and accessories", "nameEs": "Venta de partes, piezas y accesorios para vehículos automotores" },
-        { "code": "4540", "name": "Sale, maintenance and repair of motorcycles and related parts and accessories", "nameEs": "Venta, mantenimiento y reparación de motocicletas y de sus partes, piezas y accesorios" },
-        { "code": "4610", "name": "Wholesale on a fee or contract basis", "nameEs": "Comercio al por mayor a cambio de una retribución o por contrata" },
-        { "code": "4620", "name": "Wholesale of agricultural raw materials and live animals", "nameEs": "Comercio al por mayor de materias primas agropecuarias y animales vivos" },
-        { "code": "4631", "name": "Wholesale of food, beverages and tobacco", "nameEs": "Comercio al por mayor de productos alimenticios, bebidas y tabaco" },
-        { "code": "4632", "name": "Wholesale of household goods", "nameEs": "Comercio al por mayor de enseres domésticos" },
-        { "code": "4633", "name": "Wholesale of textiles, clothing and footwear", "nameEs": "Comercio al por mayor de productos textiles, prendas de vestir y calzado" },
-        { "code": "4641", "name": "Wholesale of computers, computer peripheral equipment and software", "nameEs": "Comercio al por mayor de computadoras, equipo periférico y programas de informática" },
-        { "code": "4642", "name": "Wholesale of electronic and telecommunications equipment and parts", "nameEs": "Comercio al por mayor de equipo, partes y piezas electrónicos y de telecomunicaciones" },
-        { "code": "4643", "name": "Wholesale of agricultural machinery, equipment and supplies", "nameEs": "Comercio al por mayor de maquinaria, equipo y suministros agropecuarios" },
-        { "code": "4644", "name": "Wholesale of machinery, equipment and supplies", "nameEs": "Comercio al por mayor de maquinaria, equipo y suministros" },
-        { "code": "4645", "name": "Wholesale of office furniture", "nameEs": "Comercio al por mayor de muebles de oficina" },
-        { "code": "4646", "name": "Wholesale of other machinery and equipment", "nameEs": "Comercio al por mayor de otros tipos de maquinaria y equipo" },
-        { "code": "4649", "name": "Wholesale of other goods", "nameEs": "Comercio al por mayor de otros productos" },
-        { "code": "4651", "name": "Wholesale of solid, liquid and gaseous fuels and related products", "nameEs": "Comercio al por mayor de combustibles sólidos, líquidos, gaseosos y productos conexos" },
-        { "code": "4652", "name": "Wholesale of metals and metal ores", "nameEs": "Comercio al por mayor de metales y minerales metalíferos" },
-        { "code": "4653", "name": "Wholesale of construction materials, hardware, plumbing and heating equipment and supplies", "nameEs": "Comercio al por mayor de materiales de construcción, artículos de ferretería y equipo y suministros de fontanería y calefacción" },
-        { "code": "4659", "name": "Wholesale of waste and scrap and other products n.e.c.", "nameEs": "Comercio al por mayor de desperdicios, desechos y chatarra, y otros productos n.c.p." },
-        { "code": "4661", "name": "Wholesale of specialized machinery, equipment and supplies", "nameEs": "Comercio al por mayor especializado de maquinaria, equipo y suministros" },
-        { "code": "4662", "name": "Wholesale of agricultural and forestry raw materials and live animals", "nameEs": "Comercio al por mayor especializado de materias primas agropecuarias y animales vivos" },
-        { "code": "4663", "name": "Wholesale of food, beverages and tobacco", "nameEs": "Comercio al por mayor especializado de productos alimenticios, bebidas y tabaco" },
-        { "code": "4669", "name": "Other specialized wholesale", "nameEs": "Comercio al por mayor especializado de otros productos" },
-        { "code": "4690", "name": "Non-specialized wholesale trade", "nameEs": "Comercio al por mayor no especializado" },
-        { "code": "4711", "name": "Retail sale in non-specialized stores with food, beverages or tobacco predominating", "nameEs": "Comercio al por menor en establecimientos no especializados con surtido compuesto principalmente por productos alimenticios, bebidas o tabaco" },
-        { "code": "4719", "name": "Other retail sale in non-specialized stores", "nameEs": "Otro comercio al por menor en establecimientos no especializados" },
-        { "code": "4721", "name": "Retail sale of food, beverages and tobacco in specialized stores", "nameEs": "Comercio al por menor de productos alimenticios, bebidas y tabaco en establecimientos especializados" },
-        { "code": "4722", "name": "Retail sale of fuel for motor vehicles and motorcycles in specialized stores", "nameEs": "Comercio al por menor de combustible para automotores en establecimientos especializados" },
-        { "code": "4723", "name": "Retail sale of information and communications equipment in specialized stores", "nameEs": "Comercio al por menor de equipo de informática y de comunicaciones en establecimientos especializados" },
-        { "code": "4724", "name": "Retail sale of other household equipment in specialized stores", "nameEs": "Comercio al por menor de otros enseres domésticos en establecimientos especializados" },
-        { "code": "4725", "name": "Retail sale of cultural and recreation goods in specialized stores", "nameEs": "Comercio al por menor de productos culturales y recreativos en establecimientos especializados" },
-        { "code": "4726", "name": "Retail sale of other goods in specialized stores", "nameEs": "Comercio al por menor de otros productos en establecimientos especializados" },
-        { "code": "4730", "name": "Retail sale via stalls and markets", "nameEs": "Comercio al por menor realizado a través de puestos de venta y mercados" },
-        { "code": "4741", "name": "Retail sale of computers, peripheral units, software and telecommunications equipment in specialized stores", "nameEs": "Comercio al por menor de computadoras, unidades periféricas, programas de informática y equipo de telecomunicaciones en establecimientos especializados" },
-        { "code": "4742", "name": "Retail sale of audio and video equipment in specialized stores", "nameEs": "Comercio al por menor de equipo de audio y video en establecimientos especializados" },
-        { "code": "4743", "name": "Retail sale of information and communications equipment", "nameEs": "Comercio al por menor de equipo de informática y de comunicaciones" },
-        { "code": "4751", "name": "Retail sale of textiles in specialized stores", "nameEs": "Comercio al por menor de productos textiles en establecimientos especializados" },
-        { "code": "4752", "name": "Retail sale of hardware, paints and glass in specialized stores", "nameEs": "Comercio al por menor de artículos de ferretería, pinturas y productos de vidrio en establecimientos especializados" },
-        { "code": "4753", "name": "Retail sale of carpets, rugs, wall and floor coverings in specialized stores", "nameEs": "Comercio al por menor de tapices, alfombras, revestimientos para paredes y pisos en establecimientos especializados" },
-        { "code": "4759", "name": "Retail sale of furniture, lighting equipment and other household articles in specialized stores", "nameEs": "Comercio al por menor de muebles, equipo de iluminación y otros artículos de uso doméstico en establecimientos especializados" },
-        { "code": "4761", "name": "Retail sale of books, newspapers and stationery in specialized stores", "nameEs": "Comercio al por menor de libros, periódicos, materiales y artículos de papelería y escritorio en establecimientos especializados" },
-        { "code": "4762", "name": "Retail sale of music and video recordings in specialized stores", "nameEs": "Comercio al por menor de grabaciones de música y video en establecimientos especializados" },
-        { "code": "4763", "name": "Retail sale of sporting equipment in specialized stores", "nameEs": "Comercio al por menor de equipo deportivo en establecimientos especializados" },
-        { "code": "4764", "name": "Retail sale of games and toys in specialized stores", "nameEs": "Comercio al por menor de juegos y juguetes en establecimientos especializados" },
-        { "code": "4771", "name": "Retail sale of clothing, footwear and leather articles in specialized stores", "nameEs": "Comercio al por menor de prendas de vestir, calzado y artículos de cuero en establecimientos especializados" },
-        { "code": "4772", "name": "Retail sale of pharmaceutical and medical goods, cosmetic and toilet articles in specialized stores", "nameEs": "Comercio al por menor de productos farmacéuticos y medicinales, cosméticos y artículos de tocador en establecimientos especializados" },
-        { "code": "4773", "name": "Retail sale of other new goods in specialized stores", "nameEs": "Comercio al por menor de otros productos nuevos en establecimientos especializados" },
-        { "code": "4774", "name": "Retail sale of second-hand goods", "nameEs": "Comercio al por menor de productos usados" },
-        { "code": "4781", "name": "Retail sale via stalls and markets of food, beverages and tobacco", "nameEs": "Comercio al por menor realizado a través de puestos de venta y mercados de productos alimenticios, bebidas y tabaco" },
-        { "code": "4782", "name": "Retail sale via stalls and markets of textiles, clothing and footwear", "nameEs": "Comercio al por menor realizado a través de puestos de venta y mercados de productos textiles, prendas de vestir y calzado" },
-        { "code": "4789", "name": "Retail sale via stalls and markets of other goods", "nameEs": "Comercio al por menor realizado a través de puestos de venta y mercados de otros productos" },
-        { "code": "4791", "name": "Retail sale via mail order houses or via Internet", "nameEs": "Comercio al por menor realizado a través de casas de venta por correo, por Internet o vía telefónica" },
-        { "code": "4799", "name": "Other retail sale not in stores, stalls or markets", "nameEs": "Otro comercio al por menor no realizado en establecimientos, puestos de venta o mercados" }
+        {
+          "code": "4511",
+          "name": "Sale of cars and light motor vehicles",
+          "nameEs": "Venta de automóviles y vehículos de motor ligeros"
+        },
+        {
+          "code": "4512",
+          "name": "Sale of other motor vehicles",
+          "nameEs": "Venta de otros vehículos de motor"
+        },
+        {
+          "code": "4520",
+          "name": "Maintenance and repair of motor vehicles",
+          "nameEs": "Mantenimiento y reparación de vehículos automotores"
+        },
+        {
+          "code": "4530",
+          "name": "Sale of motor vehicle parts and accessories",
+          "nameEs": "Venta de partes, piezas y accesorios para vehículos automotores"
+        },
+        {
+          "code": "4540",
+          "name": "Sale, maintenance and repair of motorcycles and related parts and accessories",
+          "nameEs": "Venta, mantenimiento y reparación de motocicletas y de sus partes, piezas y accesorios"
+        },
+        {
+          "code": "4610",
+          "name": "Wholesale on a fee or contract basis",
+          "nameEs": "Comercio al por mayor a cambio de una retribución o por contrata"
+        },
+        {
+          "code": "4620",
+          "name": "Wholesale of agricultural raw materials and live animals",
+          "nameEs": "Comercio al por mayor de materias primas agropecuarias y animales vivos"
+        },
+        {
+          "code": "4631",
+          "name": "Wholesale of food, beverages and tobacco",
+          "nameEs": "Comercio al por mayor de productos alimenticios, bebidas y tabaco"
+        },
+        {
+          "code": "4632",
+          "name": "Wholesale of household goods",
+          "nameEs": "Comercio al por mayor de enseres domésticos"
+        },
+        {
+          "code": "4633",
+          "name": "Wholesale of textiles, clothing and footwear",
+          "nameEs": "Comercio al por mayor de productos textiles, prendas de vestir y calzado"
+        },
+        {
+          "code": "4641",
+          "name": "Wholesale of computers, computer peripheral equipment and software",
+          "nameEs": "Comercio al por mayor de computadoras, equipo periférico y programas de informática"
+        },
+        {
+          "code": "4642",
+          "name": "Wholesale of electronic and telecommunications equipment and parts",
+          "nameEs": "Comercio al por mayor de equipo, partes y piezas electrónicos y de telecomunicaciones"
+        },
+        {
+          "code": "4643",
+          "name": "Wholesale of agricultural machinery, equipment and supplies",
+          "nameEs": "Comercio al por mayor de maquinaria, equipo y suministros agropecuarios"
+        },
+        {
+          "code": "4644",
+          "name": "Wholesale of machinery, equipment and supplies",
+          "nameEs": "Comercio al por mayor de maquinaria, equipo y suministros"
+        },
+        {
+          "code": "4645",
+          "name": "Wholesale of office furniture",
+          "nameEs": "Comercio al por mayor de muebles de oficina"
+        },
+        {
+          "code": "4646",
+          "name": "Wholesale of other machinery and equipment",
+          "nameEs": "Comercio al por mayor de otros tipos de maquinaria y equipo"
+        },
+        {
+          "code": "4649",
+          "name": "Wholesale of other goods",
+          "nameEs": "Comercio al por mayor de otros productos"
+        },
+        {
+          "code": "4651",
+          "name": "Wholesale of solid, liquid and gaseous fuels and related products",
+          "nameEs": "Comercio al por mayor de combustibles sólidos, líquidos, gaseosos y productos conexos"
+        },
+        {
+          "code": "4652",
+          "name": "Wholesale of metals and metal ores",
+          "nameEs": "Comercio al por mayor de metales y minerales metalíferos"
+        },
+        {
+          "code": "4653",
+          "name": "Wholesale of construction materials, hardware, plumbing and heating equipment and supplies",
+          "nameEs": "Comercio al por mayor de materiales de construcción, artículos de ferretería y equipo y suministros de fontanería y calefacción"
+        },
+        {
+          "code": "4659",
+          "name": "Wholesale of waste and scrap and other products n.e.c.",
+          "nameEs": "Comercio al por mayor de desperdicios, desechos y chatarra, y otros productos n.c.p."
+        },
+        {
+          "code": "4661",
+          "name": "Wholesale of specialized machinery, equipment and supplies",
+          "nameEs": "Comercio al por mayor especializado de maquinaria, equipo y suministros"
+        },
+        {
+          "code": "4662",
+          "name": "Wholesale of agricultural and forestry raw materials and live animals",
+          "nameEs": "Comercio al por mayor especializado de materias primas agropecuarias y animales vivos"
+        },
+        {
+          "code": "4663",
+          "name": "Wholesale of food, beverages and tobacco",
+          "nameEs": "Comercio al por mayor especializado de productos alimenticios, bebidas y tabaco"
+        },
+        {
+          "code": "4669",
+          "name": "Other specialized wholesale",
+          "nameEs": "Comercio al por mayor especializado de otros productos"
+        },
+        {
+          "code": "4690",
+          "name": "Non-specialized wholesale trade",
+          "nameEs": "Comercio al por mayor no especializado"
+        },
+        {
+          "code": "4711",
+          "name": "Retail sale in non-specialized stores with food, beverages or tobacco predominating",
+          "nameEs": "Comercio al por menor en establecimientos no especializados con surtido compuesto principalmente por productos alimenticios, bebidas o tabaco"
+        },
+        {
+          "code": "4719",
+          "name": "Other retail sale in non-specialized stores",
+          "nameEs": "Otro comercio al por menor en establecimientos no especializados"
+        },
+        {
+          "code": "4721",
+          "name": "Retail sale of food, beverages and tobacco in specialized stores",
+          "nameEs": "Comercio al por menor de productos alimenticios, bebidas y tabaco en establecimientos especializados"
+        },
+        {
+          "code": "4722",
+          "name": "Retail sale of fuel for motor vehicles and motorcycles in specialized stores",
+          "nameEs": "Comercio al por menor de combustible para automotores en establecimientos especializados"
+        },
+        {
+          "code": "4723",
+          "name": "Retail sale of information and communications equipment in specialized stores",
+          "nameEs": "Comercio al por menor de equipo de informática y de comunicaciones en establecimientos especializados"
+        },
+        {
+          "code": "4724",
+          "name": "Retail sale of other household equipment in specialized stores",
+          "nameEs": "Comercio al por menor de otros enseres domésticos en establecimientos especializados"
+        },
+        {
+          "code": "4725",
+          "name": "Retail sale of cultural and recreation goods in specialized stores",
+          "nameEs": "Comercio al por menor de productos culturales y recreativos en establecimientos especializados"
+        },
+        {
+          "code": "4726",
+          "name": "Retail sale of other goods in specialized stores",
+          "nameEs": "Comercio al por menor de otros productos en establecimientos especializados"
+        },
+        {
+          "code": "4730",
+          "name": "Retail sale via stalls and markets",
+          "nameEs": "Comercio al por menor realizado a través de puestos de venta y mercados"
+        },
+        {
+          "code": "4741",
+          "name": "Retail sale of computers, peripheral units, software and telecommunications equipment in specialized stores",
+          "nameEs": "Comercio al por menor de computadoras, unidades periféricas, programas de informática y equipo de telecomunicaciones en establecimientos especializados"
+        },
+        {
+          "code": "4742",
+          "name": "Retail sale of audio and video equipment in specialized stores",
+          "nameEs": "Comercio al por menor de equipo de audio y video en establecimientos especializados"
+        },
+        {
+          "code": "4743",
+          "name": "Retail sale of information and communications equipment",
+          "nameEs": "Comercio al por menor de equipo de informática y de comunicaciones"
+        },
+        {
+          "code": "4751",
+          "name": "Retail sale of textiles in specialized stores",
+          "nameEs": "Comercio al por menor de productos textiles en establecimientos especializados"
+        },
+        {
+          "code": "4752",
+          "name": "Retail sale of hardware, paints and glass in specialized stores",
+          "nameEs": "Comercio al por menor de artículos de ferretería, pinturas y productos de vidrio en establecimientos especializados"
+        },
+        {
+          "code": "4753",
+          "name": "Retail sale of carpets, rugs, wall and floor coverings in specialized stores",
+          "nameEs": "Comercio al por menor de tapices, alfombras, revestimientos para paredes y pisos en establecimientos especializados"
+        },
+        {
+          "code": "4759",
+          "name": "Retail sale of furniture, lighting equipment and other household articles in specialized stores",
+          "nameEs": "Comercio al por menor de muebles, equipo de iluminación y otros artículos de uso doméstico en establecimientos especializados"
+        },
+        {
+          "code": "4761",
+          "name": "Retail sale of books, newspapers and stationery in specialized stores",
+          "nameEs": "Comercio al por menor de libros, periódicos, materiales y artículos de papelería y escritorio en establecimientos especializados"
+        },
+        {
+          "code": "4762",
+          "name": "Retail sale of music and video recordings in specialized stores",
+          "nameEs": "Comercio al por menor de grabaciones de música y video en establecimientos especializados"
+        },
+        {
+          "code": "4763",
+          "name": "Retail sale of sporting equipment in specialized stores",
+          "nameEs": "Comercio al por menor de equipo deportivo en establecimientos especializados"
+        },
+        {
+          "code": "4764",
+          "name": "Retail sale of games and toys in specialized stores",
+          "nameEs": "Comercio al por menor de juegos y juguetes en establecimientos especializados"
+        },
+        {
+          "code": "4771",
+          "name": "Retail sale of clothing, footwear and leather articles in specialized stores",
+          "nameEs": "Comercio al por menor de prendas de vestir, calzado y artículos de cuero en establecimientos especializados"
+        },
+        {
+          "code": "4772",
+          "name": "Retail sale of pharmaceutical and medical goods, cosmetic and toilet articles in specialized stores",
+          "nameEs": "Comercio al por menor de productos farmacéuticos y medicinales, cosméticos y artículos de tocador en establecimientos especializados"
+        },
+        {
+          "code": "4773",
+          "name": "Retail sale of other new goods in specialized stores",
+          "nameEs": "Comercio al por menor de otros productos nuevos en establecimientos especializados"
+        },
+        {
+          "code": "4774",
+          "name": "Retail sale of second-hand goods",
+          "nameEs": "Comercio al por menor de productos usados"
+        },
+        {
+          "code": "4781",
+          "name": "Retail sale via stalls and markets of food, beverages and tobacco",
+          "nameEs": "Comercio al por menor realizado a través de puestos de venta y mercados de productos alimenticios, bebidas y tabaco"
+        },
+        {
+          "code": "4782",
+          "name": "Retail sale via stalls and markets of textiles, clothing and footwear",
+          "nameEs": "Comercio al por menor realizado a través de puestos de venta y mercados de productos textiles, prendas de vestir y calzado"
+        },
+        {
+          "code": "4789",
+          "name": "Retail sale via stalls and markets of other goods",
+          "nameEs": "Comercio al por menor realizado a través de puestos de venta y mercados de otros productos"
+        },
+        {
+          "code": "4791",
+          "name": "Retail sale via mail order houses or via Internet",
+          "nameEs": "Comercio al por menor realizado a través de casas de venta por correo, por Internet o vía telefónica"
+        },
+        {
+          "code": "4799",
+          "name": "Other retail sale not in stores, stalls or markets",
+          "nameEs": "Otro comercio al por menor no realizado en establecimientos, puestos de venta o mercados"
+        }
       ]
     },
     {
@@ -316,24 +1268,84 @@
       "name": "Transportation and storage",
       "nameEs": "Transporte y almacenamiento",
       "codes": [
-        { "code": "4911", "name": "Passenger rail transport, interurban", "nameEs": "Transporte de pasajeros por ferrocarril interurbano" },
-        { "code": "4912", "name": "Freight rail transport", "nameEs": "Transporte de carga por ferrocarril" },
-        { "code": "4921", "name": "Urban and suburban passenger land transport", "nameEs": "Transporte terrestre de pasajeros urbano y suburbano" },
-        { "code": "4922", "name": "Other passenger land transport", "nameEs": "Otro transporte terrestre de pasajeros" },
-        { "code": "4923", "name": "Freight transport by road", "nameEs": "Transporte de carga por carretera" },
+        {
+          "code": "4911",
+          "name": "Passenger rail transport, interurban",
+          "nameEs": "Transporte de pasajeros por ferrocarril interurbano"
+        },
+        {
+          "code": "4912",
+          "name": "Freight rail transport",
+          "nameEs": "Transporte de carga por ferrocarril"
+        },
+        {
+          "code": "4921",
+          "name": "Urban and suburban passenger land transport",
+          "nameEs": "Transporte terrestre de pasajeros urbano y suburbano"
+        },
+        {
+          "code": "4922",
+          "name": "Other passenger land transport",
+          "nameEs": "Otro transporte terrestre de pasajeros"
+        },
+        {
+          "code": "4923",
+          "name": "Freight transport by road",
+          "nameEs": "Transporte de carga por carretera"
+        },
         { "code": "4930", "name": "Transport via pipeline", "nameEs": "Transporte por tuberías" },
-        { "code": "5011", "name": "Sea and coastal passenger water transport", "nameEs": "Transporte marítimo y de cabotaje de pasajeros" },
-        { "code": "5012", "name": "Sea and coastal freight water transport", "nameEs": "Transporte marítimo y de cabotaje de carga" },
-        { "code": "5021", "name": "Inland passenger water transport", "nameEs": "Transporte fluvial de pasajeros" },
-        { "code": "5022", "name": "Inland freight water transport", "nameEs": "Transporte fluvial de carga" },
-        { "code": "5110", "name": "Passenger air transport", "nameEs": "Transporte aéreo de pasajeros" },
+        {
+          "code": "5011",
+          "name": "Sea and coastal passenger water transport",
+          "nameEs": "Transporte marítimo y de cabotaje de pasajeros"
+        },
+        {
+          "code": "5012",
+          "name": "Sea and coastal freight water transport",
+          "nameEs": "Transporte marítimo y de cabotaje de carga"
+        },
+        {
+          "code": "5021",
+          "name": "Inland passenger water transport",
+          "nameEs": "Transporte fluvial de pasajeros"
+        },
+        {
+          "code": "5022",
+          "name": "Inland freight water transport",
+          "nameEs": "Transporte fluvial de carga"
+        },
+        {
+          "code": "5110",
+          "name": "Passenger air transport",
+          "nameEs": "Transporte aéreo de pasajeros"
+        },
         { "code": "5120", "name": "Freight air transport", "nameEs": "Transporte aéreo de carga" },
-        { "code": "5210", "name": "Warehousing and storage", "nameEs": "Almacenamiento y depósito" },
-        { "code": "5221", "name": "Service activities incidental to land transportation", "nameEs": "Actividades de servicios relacionadas con el transporte terrestre" },
-        { "code": "5222", "name": "Service activities incidental to water transportation", "nameEs": "Actividades de servicios relacionadas con el transporte acuático" },
-        { "code": "5223", "name": "Service activities incidental to air transportation", "nameEs": "Actividades de servicios relacionadas con el transporte aéreo" },
+        {
+          "code": "5210",
+          "name": "Warehousing and storage",
+          "nameEs": "Almacenamiento y depósito"
+        },
+        {
+          "code": "5221",
+          "name": "Service activities incidental to land transportation",
+          "nameEs": "Actividades de servicios relacionadas con el transporte terrestre"
+        },
+        {
+          "code": "5222",
+          "name": "Service activities incidental to water transportation",
+          "nameEs": "Actividades de servicios relacionadas con el transporte acuático"
+        },
+        {
+          "code": "5223",
+          "name": "Service activities incidental to air transportation",
+          "nameEs": "Actividades de servicios relacionadas con el transporte aéreo"
+        },
         { "code": "5224", "name": "Cargo handling", "nameEs": "Manipulación de carga" },
-        { "code": "5229", "name": "Other transportation support activities", "nameEs": "Otras actividades de servicios relacionadas con el transporte" },
+        {
+          "code": "5229",
+          "name": "Other transportation support activities",
+          "nameEs": "Otras actividades de servicios relacionadas con el transporte"
+        },
         { "code": "5310", "name": "Postal activities", "nameEs": "Actividades postales" },
         { "code": "5320", "name": "Courier activities", "nameEs": "Actividades de mensajería" }
       ]
@@ -343,13 +1355,33 @@
       "name": "Accommodation and food service activities",
       "nameEs": "Alojamiento y servicios de comida",
       "codes": [
-        { "code": "5510", "name": "Short term accommodation activities", "nameEs": "Actividades de alojamiento de corta estancia" },
-        { "code": "5520", "name": "Camping grounds, recreational vehicle parks and trailer parks", "nameEs": "Campamentos y otros tipos de alojamientos de corta estancia" },
+        {
+          "code": "5510",
+          "name": "Short term accommodation activities",
+          "nameEs": "Actividades de alojamiento de corta estancia"
+        },
+        {
+          "code": "5520",
+          "name": "Camping grounds, recreational vehicle parks and trailer parks",
+          "nameEs": "Campamentos y otros tipos de alojamientos de corta estancia"
+        },
         { "code": "5530", "name": "Other accommodation", "nameEs": "Otros tipos de alojamiento" },
-        { "code": "5610", "name": "Restaurants and mobile food service activities", "nameEs": "Actividades de restaurantes y de servicio móvil de comidas" },
+        {
+          "code": "5610",
+          "name": "Restaurants and mobile food service activities",
+          "nameEs": "Actividades de restaurantes y de servicio móvil de comidas"
+        },
         { "code": "5621", "name": "Event catering", "nameEs": "Catering para eventos" },
-        { "code": "5629", "name": "Other food service activities", "nameEs": "Otras actividades de servicio de comidas" },
-        { "code": "5630", "name": "Beverage serving activities", "nameEs": "Actividades de servicio de bebidas" }
+        {
+          "code": "5629",
+          "name": "Other food service activities",
+          "nameEs": "Otras actividades de servicio de comidas"
+        },
+        {
+          "code": "5630",
+          "name": "Beverage serving activities",
+          "nameEs": "Actividades de servicio de bebidas"
+        }
       ]
     },
     {
@@ -358,29 +1390,113 @@
       "nameEs": "Información y comunicaciones",
       "codes": [
         { "code": "5811", "name": "Book publishing", "nameEs": "Edición de libros" },
-        { "code": "5812", "name": "Publishing of directories and mailing lists", "nameEs": "Edición de directorios y listas de correo" },
-        { "code": "5813", "name": "Publishing of newspapers, journals and periodicals", "nameEs": "Edición de periódicos, revistas y otras publicaciones periódicas" },
-        { "code": "5819", "name": "Other publishing activities", "nameEs": "Otras actividades de edición" },
-        { "code": "5820", "name": "Software publishing", "nameEs": "Edición de programas de informática" },
-        { "code": "5911", "name": "Motion picture, video and television programme production activities", "nameEs": "Actividades de producción de películas cinematográficas, videos y programas de televisión" },
-        { "code": "5912", "name": "Motion picture, video and television programme post-production activities", "nameEs": "Actividades de postproducción de películas cinematográficas, videos y programas de televisión" },
-        { "code": "5913", "name": "Motion picture, video and television programme distribution activities", "nameEs": "Actividades de distribución de películas cinematográficas, videos y programas de televisión" },
-        { "code": "5914", "name": "Motion picture projection activities", "nameEs": "Actividades de exhibición de películas cinematográficas y videos" },
-        { "code": "5920", "name": "Sound recording and music publishing activities", "nameEs": "Actividades de grabación de sonido y edición de música" },
+        {
+          "code": "5812",
+          "name": "Publishing of directories and mailing lists",
+          "nameEs": "Edición de directorios y listas de correo"
+        },
+        {
+          "code": "5813",
+          "name": "Publishing of newspapers, journals and periodicals",
+          "nameEs": "Edición de periódicos, revistas y otras publicaciones periódicas"
+        },
+        {
+          "code": "5819",
+          "name": "Other publishing activities",
+          "nameEs": "Otras actividades de edición"
+        },
+        {
+          "code": "5820",
+          "name": "Software publishing",
+          "nameEs": "Edición de programas de informática"
+        },
+        {
+          "code": "5911",
+          "name": "Motion picture, video and television programme production activities",
+          "nameEs": "Actividades de producción de películas cinematográficas, videos y programas de televisión"
+        },
+        {
+          "code": "5912",
+          "name": "Motion picture, video and television programme post-production activities",
+          "nameEs": "Actividades de postproducción de películas cinematográficas, videos y programas de televisión"
+        },
+        {
+          "code": "5913",
+          "name": "Motion picture, video and television programme distribution activities",
+          "nameEs": "Actividades de distribución de películas cinematográficas, videos y programas de televisión"
+        },
+        {
+          "code": "5914",
+          "name": "Motion picture projection activities",
+          "nameEs": "Actividades de exhibición de películas cinematográficas y videos"
+        },
+        {
+          "code": "5920",
+          "name": "Sound recording and music publishing activities",
+          "nameEs": "Actividades de grabación de sonido y edición de música"
+        },
         { "code": "6010", "name": "Radio broadcasting", "nameEs": "Actividades de radiodifusión" },
-        { "code": "6020", "name": "Television programming and broadcasting activities", "nameEs": "Actividades de programación y transmisión de televisión" },
-        { "code": "6110", "name": "Wired telecommunications activities", "nameEs": "Actividades de telecomunicaciones alámbricas" },
-        { "code": "6120", "name": "Wireless telecommunications activities", "nameEs": "Actividades de telecomunicaciones inalámbricas" },
-        { "code": "6130", "name": "Satellite telecommunications activities", "nameEs": "Actividades de telecomunicaciones por satélite" },
-        { "code": "6190", "name": "Other telecommunications activities", "nameEs": "Otras actividades de telecomunicaciones" },
-        { "code": "6201", "name": "Computer programming activities", "nameEs": "Actividades de programación informática" },
-        { "code": "6202", "name": "Computer consultancy activities", "nameEs": "Actividades de consultoría informática" },
-        { "code": "6203", "name": "Computer facilities management activities", "nameEs": "Actividades de gestión de instalaciones informáticas" },
-        { "code": "6209", "name": "Other information technology and computer service activities", "nameEs": "Otras actividades de tecnologías de la información y servicios informáticos" },
-        { "code": "6311", "name": "Data processing, hosting and related activities", "nameEs": "Procesamiento de datos, alojamiento y actividades relacionadas" },
+        {
+          "code": "6020",
+          "name": "Television programming and broadcasting activities",
+          "nameEs": "Actividades de programación y transmisión de televisión"
+        },
+        {
+          "code": "6110",
+          "name": "Wired telecommunications activities",
+          "nameEs": "Actividades de telecomunicaciones alámbricas"
+        },
+        {
+          "code": "6120",
+          "name": "Wireless telecommunications activities",
+          "nameEs": "Actividades de telecomunicaciones inalámbricas"
+        },
+        {
+          "code": "6130",
+          "name": "Satellite telecommunications activities",
+          "nameEs": "Actividades de telecomunicaciones por satélite"
+        },
+        {
+          "code": "6190",
+          "name": "Other telecommunications activities",
+          "nameEs": "Otras actividades de telecomunicaciones"
+        },
+        {
+          "code": "6201",
+          "name": "Computer programming activities",
+          "nameEs": "Actividades de programación informática"
+        },
+        {
+          "code": "6202",
+          "name": "Computer consultancy activities",
+          "nameEs": "Actividades de consultoría informática"
+        },
+        {
+          "code": "6203",
+          "name": "Computer facilities management activities",
+          "nameEs": "Actividades de gestión de instalaciones informáticas"
+        },
+        {
+          "code": "6209",
+          "name": "Other information technology and computer service activities",
+          "nameEs": "Otras actividades de tecnologías de la información y servicios informáticos"
+        },
+        {
+          "code": "6311",
+          "name": "Data processing, hosting and related activities",
+          "nameEs": "Procesamiento de datos, alojamiento y actividades relacionadas"
+        },
         { "code": "6312", "name": "Web portals", "nameEs": "Portales web" },
-        { "code": "6391", "name": "News agency activities", "nameEs": "Actividades de agencias de noticias" },
-        { "code": "6399", "name": "Other information service activities n.e.c.", "nameEs": "Otras actividades de servicios de información n.c.p." }
+        {
+          "code": "6391",
+          "name": "News agency activities",
+          "nameEs": "Actividades de agencias de noticias"
+        },
+        {
+          "code": "6399",
+          "name": "Other information service activities n.e.c.",
+          "nameEs": "Otras actividades de servicios de información n.c.p."
+        }
       ]
     },
     {
@@ -389,23 +1505,71 @@
       "nameEs": "Actividades financieras y de seguros",
       "codes": [
         { "code": "6411", "name": "Central banking", "nameEs": "Banco central" },
-        { "code": "6419", "name": "Other monetary intermediation", "nameEs": "Otra intermediación monetaria" },
-        { "code": "6420", "name": "Activities of holding companies", "nameEs": "Actividades de las sociedades de cartera" },
-        { "code": "6430", "name": "Trusts, funds and similar financial entities", "nameEs": "Fondos y entidades financieras similares" },
+        {
+          "code": "6419",
+          "name": "Other monetary intermediation",
+          "nameEs": "Otra intermediación monetaria"
+        },
+        {
+          "code": "6420",
+          "name": "Activities of holding companies",
+          "nameEs": "Actividades de las sociedades de cartera"
+        },
+        {
+          "code": "6430",
+          "name": "Trusts, funds and similar financial entities",
+          "nameEs": "Fondos y entidades financieras similares"
+        },
         { "code": "6491", "name": "Financial leasing", "nameEs": "Arrendamiento financiero" },
-        { "code": "6492", "name": "Other credit granting", "nameEs": "Otros tipos de concesión de crédito" },
-        { "code": "6499", "name": "Other financial service activities, except insurance and pension funding activities n.e.c.", "nameEs": "Otras actividades de servicios financieros, excepto las de seguros y fondos de pensiones n.c.p." },
+        {
+          "code": "6492",
+          "name": "Other credit granting",
+          "nameEs": "Otros tipos de concesión de crédito"
+        },
+        {
+          "code": "6499",
+          "name": "Other financial service activities, except insurance and pension funding activities n.e.c.",
+          "nameEs": "Otras actividades de servicios financieros, excepto las de seguros y fondos de pensiones n.c.p."
+        },
         { "code": "6511", "name": "Life insurance", "nameEs": "Seguros de vida" },
         { "code": "6512", "name": "Non-life insurance", "nameEs": "Seguros generales" },
         { "code": "6520", "name": "Reinsurance", "nameEs": "Reaseguros" },
         { "code": "6530", "name": "Pension funding", "nameEs": "Fondos de pensiones" },
-        { "code": "6611", "name": "Administration of financial markets", "nameEs": "Administración de mercados financieros" },
-        { "code": "6612", "name": "Security and commodity contracts brokerage", "nameEs": "Corretaje de valores y de contratos de productos básicos" },
-        { "code": "6619", "name": "Other activities auxiliary to financial service activities", "nameEs": "Otras actividades auxiliares de las actividades de servicios financieros" },
-        { "code": "6621", "name": "Risk and damage evaluation", "nameEs": "Evaluación de riesgos y daños" },
-        { "code": "6622", "name": "Activities of insurance agents and brokers", "nameEs": "Actividades de agentes y corredores de seguros" },
-        { "code": "6629", "name": "Other activities auxiliary to insurance and pension funding", "nameEs": "Otras actividades auxiliares de las actividades de seguros y fondos de pensiones" },
-        { "code": "6630", "name": "Fund management activities", "nameEs": "Actividades de gestión de fondos" }
+        {
+          "code": "6611",
+          "name": "Administration of financial markets",
+          "nameEs": "Administración de mercados financieros"
+        },
+        {
+          "code": "6612",
+          "name": "Security and commodity contracts brokerage",
+          "nameEs": "Corretaje de valores y de contratos de productos básicos"
+        },
+        {
+          "code": "6619",
+          "name": "Other activities auxiliary to financial service activities",
+          "nameEs": "Otras actividades auxiliares de las actividades de servicios financieros"
+        },
+        {
+          "code": "6621",
+          "name": "Risk and damage evaluation",
+          "nameEs": "Evaluación de riesgos y daños"
+        },
+        {
+          "code": "6622",
+          "name": "Activities of insurance agents and brokers",
+          "nameEs": "Actividades de agentes y corredores de seguros"
+        },
+        {
+          "code": "6629",
+          "name": "Other activities auxiliary to insurance and pension funding",
+          "nameEs": "Otras actividades auxiliares de las actividades de seguros y fondos de pensiones"
+        },
+        {
+          "code": "6630",
+          "name": "Fund management activities",
+          "nameEs": "Actividades de gestión de fondos"
+        }
       ]
     },
     {
@@ -413,10 +1577,22 @@
       "name": "Real estate activities",
       "nameEs": "Actividades inmobiliarias",
       "codes": [
-        { "code": "6810", "name": "Buying and selling of own real estate", "nameEs": "Compra y venta de bienes raíces propios" },
-        { "code": "6820", "name": "Renting and operating of own or leased real estate", "nameEs": "Alquiler y explotación de bienes raíces propios o arrendados" },
+        {
+          "code": "6810",
+          "name": "Buying and selling of own real estate",
+          "nameEs": "Compra y venta de bienes raíces propios"
+        },
+        {
+          "code": "6820",
+          "name": "Renting and operating of own or leased real estate",
+          "nameEs": "Alquiler y explotación de bienes raíces propios o arrendados"
+        },
         { "code": "6831", "name": "Real estate agencies", "nameEs": "Inmobiliarias" },
-        { "code": "6832", "name": "Management of real estate on a fee or contract basis", "nameEs": "Administración de bienes raíces a cambio de una retribución o por contrata" }
+        {
+          "code": "6832",
+          "name": "Management of real estate on a fee or contract basis",
+          "nameEs": "Administración de bienes raíces a cambio de una retribución o por contrata"
+        }
       ]
     },
     {
@@ -425,18 +1601,62 @@
       "nameEs": "Actividades profesionales, científicas y técnicas",
       "codes": [
         { "code": "6910", "name": "Legal activities", "nameEs": "Actividades jurídicas" },
-        { "code": "6920", "name": "Accounting, bookkeeping and auditing activities; tax consultancy", "nameEs": "Actividades de contabilidad, teneduría de libros, auditoría financiera y asesoría tributaria" },
-        { "code": "7010", "name": "Activities of head offices", "nameEs": "Actividades de administración empresarial" },
-        { "code": "7020", "name": "Management consultancy activities", "nameEs": "Actividades de consultoría de gestión" },
-        { "code": "7110", "name": "Architectural and engineering activities and related technical consultancy", "nameEs": "Actividades de arquitectura e ingeniería y actividades conexas de consultoría técnica" },
-        { "code": "7120", "name": "Technical testing and analysis", "nameEs": "Ensayos y análisis técnicos" },
-        { "code": "7210", "name": "Research and experimental development on natural sciences and engineering", "nameEs": "Investigación y desarrollo experimental en el campo de las ciencias naturales y la ingeniería" },
-        { "code": "7220", "name": "Research and experimental development on social sciences and humanities", "nameEs": "Investigación y desarrollo experimental en el campo de las ciencias sociales y las humanidades" },
+        {
+          "code": "6920",
+          "name": "Accounting, bookkeeping and auditing activities; tax consultancy",
+          "nameEs": "Actividades de contabilidad, teneduría de libros, auditoría financiera y asesoría tributaria"
+        },
+        {
+          "code": "7010",
+          "name": "Activities of head offices",
+          "nameEs": "Actividades de administración empresarial"
+        },
+        {
+          "code": "7020",
+          "name": "Management consultancy activities",
+          "nameEs": "Actividades de consultoría de gestión"
+        },
+        {
+          "code": "7110",
+          "name": "Architectural and engineering activities and related technical consultancy",
+          "nameEs": "Actividades de arquitectura e ingeniería y actividades conexas de consultoría técnica"
+        },
+        {
+          "code": "7120",
+          "name": "Technical testing and analysis",
+          "nameEs": "Ensayos y análisis técnicos"
+        },
+        {
+          "code": "7210",
+          "name": "Research and experimental development on natural sciences and engineering",
+          "nameEs": "Investigación y desarrollo experimental en el campo de las ciencias naturales y la ingeniería"
+        },
+        {
+          "code": "7220",
+          "name": "Research and experimental development on social sciences and humanities",
+          "nameEs": "Investigación y desarrollo experimental en el campo de las ciencias sociales y las humanidades"
+        },
         { "code": "7310", "name": "Advertising", "nameEs": "Publicidad" },
-        { "code": "7320", "name": "Market research and public opinion polling", "nameEs": "Estudios de mercado y realización de encuestas de opinión pública" },
-        { "code": "7410", "name": "Specialized design activities", "nameEs": "Actividades de diseño especializado" },
-        { "code": "7420", "name": "Photographic activities", "nameEs": "Actividades de fotografía" },
-        { "code": "7490", "name": "Other professional, scientific and technical activities n.e.c.", "nameEs": "Otras actividades profesionales, científicas y técnicas n.c.p." },
+        {
+          "code": "7320",
+          "name": "Market research and public opinion polling",
+          "nameEs": "Estudios de mercado y realización de encuestas de opinión pública"
+        },
+        {
+          "code": "7410",
+          "name": "Specialized design activities",
+          "nameEs": "Actividades de diseño especializado"
+        },
+        {
+          "code": "7420",
+          "name": "Photographic activities",
+          "nameEs": "Actividades de fotografía"
+        },
+        {
+          "code": "7490",
+          "name": "Other professional, scientific and technical activities n.e.c.",
+          "nameEs": "Otras actividades profesionales, científicas y técnicas n.c.p."
+        },
         { "code": "7500", "name": "Veterinary activities", "nameEs": "Actividades veterinarias" }
       ]
     },
@@ -445,33 +1665,137 @@
       "name": "Administrative and support service activities",
       "nameEs": "Actividades de servicios administrativos y de apoyo",
       "codes": [
-        { "code": "7710", "name": "Renting and leasing of motor vehicles", "nameEs": "Alquiler de vehículos automotores" },
-        { "code": "7721", "name": "Renting and leasing of recreational and sports goods", "nameEs": "Alquiler de efectos personales y enseres domésticos" },
-        { "code": "7722", "name": "Renting of video tapes and disks", "nameEs": "Alquiler de videos y discos" },
-        { "code": "7729", "name": "Renting and leasing of other personal and household goods", "nameEs": "Alquiler de otros efectos personales y enseres domésticos" },
-        { "code": "7730", "name": "Renting and leasing of other machinery, equipment and tangible goods", "nameEs": "Alquiler de otra maquinaria, equipo y bienes tangibles" },
-        { "code": "7740", "name": "Leasing of intellectual property and similar products, except copyrighted works", "nameEs": "Arrendamiento de propiedad intelectual y productos similares, excepto obras protegidas por derechos de autor" },
-        { "code": "7810", "name": "Activities of employment placement agencies", "nameEs": "Actividades de agencias de empleo" },
-        { "code": "7820", "name": "Temporary employment agency activities", "nameEs": "Actividades de agencias de empleo temporal" },
-        { "code": "7830", "name": "Other human resources provision", "nameEs": "Otra provisión de recursos humanos" },
-        { "code": "7911", "name": "Travel agency activities", "nameEs": "Actividades de agencias de viajes" },
-        { "code": "7912", "name": "Tour operator activities", "nameEs": "Actividades de operadores turísticos" },
-        { "code": "7990", "name": "Other reservation service and related activities", "nameEs": "Otros servicios de reserva y actividades relacionadas" },
-        { "code": "8010", "name": "Private security activities", "nameEs": "Actividades de seguridad privada" },
-        { "code": "8020", "name": "Security systems service activities", "nameEs": "Actividades de servicios de sistemas de seguridad" },
-        { "code": "8030", "name": "Investigation activities", "nameEs": "Actividades de investigación" },
-        { "code": "8110", "name": "Combined facilities support activities", "nameEs": "Actividades combinadas de apoyo a instalaciones" },
-        { "code": "8121", "name": "General cleaning of buildings", "nameEs": "Limpieza general de edificios" },
-        { "code": "8122", "name": "Other building and industrial cleaning activities", "nameEs": "Otras actividades de limpieza de edificios e industriales" },
-        { "code": "8129", "name": "Other cleaning activities", "nameEs": "Otras actividades de limpieza" },
-        { "code": "8130", "name": "Landscape care and maintenance service activities", "nameEs": "Actividades de paisajismo y servicios de mantenimiento conexos" },
-        { "code": "8211", "name": "Combined office administrative service activities", "nameEs": "Actividades combinadas de servicios administrativos de oficina" },
-        { "code": "8219", "name": "Photocopying, document preparation and other specialized office support activities", "nameEs": "Fotocopiado, preparación de documentos y otras actividades especializadas de apoyo de oficina" },
-        { "code": "8220", "name": "Activities of call centres", "nameEs": "Actividades de centros de llamadas" },
-        { "code": "8230", "name": "Organization of conventions and trade shows", "nameEs": "Organización de convenciones y exposiciones comerciales" },
-        { "code": "8291", "name": "Activities of collection agencies and credit bureaus", "nameEs": "Actividades de agencias de cobranza y oficinas de calificación crediticia" },
+        {
+          "code": "7710",
+          "name": "Renting and leasing of motor vehicles",
+          "nameEs": "Alquiler de vehículos automotores"
+        },
+        {
+          "code": "7721",
+          "name": "Renting and leasing of recreational and sports goods",
+          "nameEs": "Alquiler de efectos personales y enseres domésticos"
+        },
+        {
+          "code": "7722",
+          "name": "Renting of video tapes and disks",
+          "nameEs": "Alquiler de videos y discos"
+        },
+        {
+          "code": "7729",
+          "name": "Renting and leasing of other personal and household goods",
+          "nameEs": "Alquiler de otros efectos personales y enseres domésticos"
+        },
+        {
+          "code": "7730",
+          "name": "Renting and leasing of other machinery, equipment and tangible goods",
+          "nameEs": "Alquiler de otra maquinaria, equipo y bienes tangibles"
+        },
+        {
+          "code": "7740",
+          "name": "Leasing of intellectual property and similar products, except copyrighted works",
+          "nameEs": "Arrendamiento de propiedad intelectual y productos similares, excepto obras protegidas por derechos de autor"
+        },
+        {
+          "code": "7810",
+          "name": "Activities of employment placement agencies",
+          "nameEs": "Actividades de agencias de empleo"
+        },
+        {
+          "code": "7820",
+          "name": "Temporary employment agency activities",
+          "nameEs": "Actividades de agencias de empleo temporal"
+        },
+        {
+          "code": "7830",
+          "name": "Other human resources provision",
+          "nameEs": "Otra provisión de recursos humanos"
+        },
+        {
+          "code": "7911",
+          "name": "Travel agency activities",
+          "nameEs": "Actividades de agencias de viajes"
+        },
+        {
+          "code": "7912",
+          "name": "Tour operator activities",
+          "nameEs": "Actividades de operadores turísticos"
+        },
+        {
+          "code": "7990",
+          "name": "Other reservation service and related activities",
+          "nameEs": "Otros servicios de reserva y actividades relacionadas"
+        },
+        {
+          "code": "8010",
+          "name": "Private security activities",
+          "nameEs": "Actividades de seguridad privada"
+        },
+        {
+          "code": "8020",
+          "name": "Security systems service activities",
+          "nameEs": "Actividades de servicios de sistemas de seguridad"
+        },
+        {
+          "code": "8030",
+          "name": "Investigation activities",
+          "nameEs": "Actividades de investigación"
+        },
+        {
+          "code": "8110",
+          "name": "Combined facilities support activities",
+          "nameEs": "Actividades combinadas de apoyo a instalaciones"
+        },
+        {
+          "code": "8121",
+          "name": "General cleaning of buildings",
+          "nameEs": "Limpieza general de edificios"
+        },
+        {
+          "code": "8122",
+          "name": "Other building and industrial cleaning activities",
+          "nameEs": "Otras actividades de limpieza de edificios e industriales"
+        },
+        {
+          "code": "8129",
+          "name": "Other cleaning activities",
+          "nameEs": "Otras actividades de limpieza"
+        },
+        {
+          "code": "8130",
+          "name": "Landscape care and maintenance service activities",
+          "nameEs": "Actividades de paisajismo y servicios de mantenimiento conexos"
+        },
+        {
+          "code": "8211",
+          "name": "Combined office administrative service activities",
+          "nameEs": "Actividades combinadas de servicios administrativos de oficina"
+        },
+        {
+          "code": "8219",
+          "name": "Photocopying, document preparation and other specialized office support activities",
+          "nameEs": "Fotocopiado, preparación de documentos y otras actividades especializadas de apoyo de oficina"
+        },
+        {
+          "code": "8220",
+          "name": "Activities of call centres",
+          "nameEs": "Actividades de centros de llamadas"
+        },
+        {
+          "code": "8230",
+          "name": "Organization of conventions and trade shows",
+          "nameEs": "Organización de convenciones y exposiciones comerciales"
+        },
+        {
+          "code": "8291",
+          "name": "Activities of collection agencies and credit bureaus",
+          "nameEs": "Actividades de agencias de cobranza y oficinas de calificación crediticia"
+        },
         { "code": "8292", "name": "Packaging activities", "nameEs": "Actividades de empaque" },
-        { "code": "8299", "name": "Other business support service activities n.e.c.", "nameEs": "Otras actividades de servicios de apoyo a las empresas n.c.p." }
+        {
+          "code": "8299",
+          "name": "Other business support service activities n.e.c.",
+          "nameEs": "Otras actividades de servicios de apoyo a las empresas n.c.p."
+        }
       ]
     },
     {
@@ -479,13 +1803,33 @@
       "name": "Public administration and defence; compulsory social security",
       "nameEs": "Administración pública y defensa; planes de seguridad social de afiliación obligatoria",
       "codes": [
-        { "code": "8411", "name": "General public administration activities", "nameEs": "Actividades de administración pública en general" },
-        { "code": "8412", "name": "Regulation of the activities of providing health care, education, cultural services and other social services, except social security", "nameEs": "Regulación de las actividades de organismos que prestan servicios de salud, educación, servicios culturales y otros servicios sociales, excepto servicios de seguridad social" },
-        { "code": "8413", "name": "Regulation of and contribution to more efficient operation of businesses", "nameEs": "Regulación de las actividades económicas y contribución a su eficiencia" },
+        {
+          "code": "8411",
+          "name": "General public administration activities",
+          "nameEs": "Actividades de administración pública en general"
+        },
+        {
+          "code": "8412",
+          "name": "Regulation of the activities of providing health care, education, cultural services and other social services, except social security",
+          "nameEs": "Regulación de las actividades de organismos que prestan servicios de salud, educación, servicios culturales y otros servicios sociales, excepto servicios de seguridad social"
+        },
+        {
+          "code": "8413",
+          "name": "Regulation of and contribution to more efficient operation of businesses",
+          "nameEs": "Regulación de las actividades económicas y contribución a su eficiencia"
+        },
         { "code": "8421", "name": "Foreign affairs", "nameEs": "Asuntos exteriores" },
         { "code": "8422", "name": "Defence activities", "nameEs": "Actividades de defensa" },
-        { "code": "8423", "name": "Public order and safety activities", "nameEs": "Actividades de orden público y seguridad" },
-        { "code": "8430", "name": "Compulsory social security activities", "nameEs": "Actividades de planes de seguridad social de afiliación obligatoria" }
+        {
+          "code": "8423",
+          "name": "Public order and safety activities",
+          "nameEs": "Actividades de orden público y seguridad"
+        },
+        {
+          "code": "8430",
+          "name": "Compulsory social security activities",
+          "nameEs": "Actividades de planes de seguridad social de afiliación obligatoria"
+        }
       ]
     },
     {
@@ -497,10 +1841,18 @@
         { "code": "8521", "name": "Primary education", "nameEs": "Educación básica primaria" },
         { "code": "8522", "name": "Secondary education", "nameEs": "Educación básica secundaria" },
         { "code": "8530", "name": "Higher education", "nameEs": "Educación superior" },
-        { "code": "8541", "name": "Sports and recreation education", "nameEs": "Educación deportiva y recreativa" },
+        {
+          "code": "8541",
+          "name": "Sports and recreation education",
+          "nameEs": "Educación deportiva y recreativa"
+        },
         { "code": "8542", "name": "Cultural education", "nameEs": "Educación cultural" },
         { "code": "8549", "name": "Other education n.e.c.", "nameEs": "Otra educación n.c.p." },
-        { "code": "8550", "name": "Educational support activities", "nameEs": "Actividades de apoyo a la educación" }
+        {
+          "code": "8550",
+          "name": "Educational support activities",
+          "nameEs": "Actividades de apoyo a la educación"
+        }
       ]
     },
     {
@@ -508,15 +1860,51 @@
       "name": "Human health and social work activities",
       "nameEs": "Actividades de atención de la salud humana y de asistencia social",
       "codes": [
-        { "code": "8610", "name": "Hospital activities", "nameEs": "Actividades de hospitalización" },
-        { "code": "8620", "name": "Medical and dental practice activities", "nameEs": "Actividades de medicina y odontología" },
-        { "code": "8690", "name": "Other human health activities", "nameEs": "Otras actividades relacionadas con la salud humana" },
-        { "code": "8710", "name": "Residential nursing care activities", "nameEs": "Actividades de atención residencial de enfermería" },
-        { "code": "8720", "name": "Residential care activities for mental retardation, mental health and substance abuse", "nameEs": "Actividades de atención residencial para personas con discapacidad intelectual, enfermedades mentales y adicciones" },
-        { "code": "8730", "name": "Residential care activities for the elderly and disabled", "nameEs": "Actividades de atención en instituciones para el cuidado de salud de ancianos y personas con discapacidad" },
-        { "code": "8790", "name": "Other residential care activities", "nameEs": "Otras actividades de atención en instituciones" },
-        { "code": "8810", "name": "Social work activities without accommodation for the elderly and disabled", "nameEs": "Actividades de asistencia social sin alojamiento para ancianos y personas con discapacidad" },
-        { "code": "8890", "name": "Other social work activities without accommodation", "nameEs": "Otras actividades de asistencia social sin alojamiento" }
+        {
+          "code": "8610",
+          "name": "Hospital activities",
+          "nameEs": "Actividades de hospitalización"
+        },
+        {
+          "code": "8620",
+          "name": "Medical and dental practice activities",
+          "nameEs": "Actividades de medicina y odontología"
+        },
+        {
+          "code": "8690",
+          "name": "Other human health activities",
+          "nameEs": "Otras actividades relacionadas con la salud humana"
+        },
+        {
+          "code": "8710",
+          "name": "Residential nursing care activities",
+          "nameEs": "Actividades de atención residencial de enfermería"
+        },
+        {
+          "code": "8720",
+          "name": "Residential care activities for mental retardation, mental health and substance abuse",
+          "nameEs": "Actividades de atención residencial para personas con discapacidad intelectual, enfermedades mentales y adicciones"
+        },
+        {
+          "code": "8730",
+          "name": "Residential care activities for the elderly and disabled",
+          "nameEs": "Actividades de atención en instituciones para el cuidado de salud de ancianos y personas con discapacidad"
+        },
+        {
+          "code": "8790",
+          "name": "Other residential care activities",
+          "nameEs": "Otras actividades de atención en instituciones"
+        },
+        {
+          "code": "8810",
+          "name": "Social work activities without accommodation for the elderly and disabled",
+          "nameEs": "Actividades de asistencia social sin alojamiento para ancianos y personas con discapacidad"
+        },
+        {
+          "code": "8890",
+          "name": "Other social work activities without accommodation",
+          "nameEs": "Otras actividades de asistencia social sin alojamiento"
+        }
       ]
     },
     {
@@ -525,19 +1913,63 @@
       "nameEs": "Actividades artísticas, de entretenimiento y recreación",
       "codes": [
         { "code": "9001", "name": "Performing arts", "nameEs": "Artes escénicas" },
-        { "code": "9002", "name": "Support activities to performing arts", "nameEs": "Actividades de apoyo a las artes escénicas" },
+        {
+          "code": "9002",
+          "name": "Support activities to performing arts",
+          "nameEs": "Actividades de apoyo a las artes escénicas"
+        },
         { "code": "9003", "name": "Artistic creation", "nameEs": "Creación artística" },
-        { "code": "9004", "name": "Operation of arts facilities", "nameEs": "Gestión de salas de espectáculos" },
-        { "code": "9101", "name": "Library and archives activities", "nameEs": "Actividades de bibliotecas y archivos" },
+        {
+          "code": "9004",
+          "name": "Operation of arts facilities",
+          "nameEs": "Gestión de salas de espectáculos"
+        },
+        {
+          "code": "9101",
+          "name": "Library and archives activities",
+          "nameEs": "Actividades de bibliotecas y archivos"
+        },
         { "code": "9102", "name": "Museums activities", "nameEs": "Actividades de museos" },
-        { "code": "9103", "name": "Operation of historical sites and buildings and similar visitor attractions", "nameEs": "Gestión de lugares y edificios históricos y atracciones similares" },
-        { "code": "9104", "name": "Botanical and zoological gardens and nature reserves activities", "nameEs": "Actividades de jardines botánicos y zoológicos y de reservas naturales" },
-        { "code": "9200", "name": "Gambling and betting activities", "nameEs": "Actividades de juegos de azar y apuestas" },
-        { "code": "9311", "name": "Operation of sports facilities", "nameEs": "Gestión de instalaciones deportivas" },
-        { "code": "9312", "name": "Activities of sport clubs", "nameEs": "Actividades de clubes deportivos" },
-        { "code": "9319", "name": "Other sports activities", "nameEs": "Otras actividades deportivas" },
-        { "code": "9321", "name": "Activities of amusement parks and theme parks", "nameEs": "Actividades de parques de atracciones y parques temáticos" },
-        { "code": "9329", "name": "Other amusement and recreation activities", "nameEs": "Otras actividades de entretenimiento y recreativas" }
+        {
+          "code": "9103",
+          "name": "Operation of historical sites and buildings and similar visitor attractions",
+          "nameEs": "Gestión de lugares y edificios históricos y atracciones similares"
+        },
+        {
+          "code": "9104",
+          "name": "Botanical and zoological gardens and nature reserves activities",
+          "nameEs": "Actividades de jardines botánicos y zoológicos y de reservas naturales"
+        },
+        {
+          "code": "9200",
+          "name": "Gambling and betting activities",
+          "nameEs": "Actividades de juegos de azar y apuestas"
+        },
+        {
+          "code": "9311",
+          "name": "Operation of sports facilities",
+          "nameEs": "Gestión de instalaciones deportivas"
+        },
+        {
+          "code": "9312",
+          "name": "Activities of sport clubs",
+          "nameEs": "Actividades de clubes deportivos"
+        },
+        {
+          "code": "9319",
+          "name": "Other sports activities",
+          "nameEs": "Otras actividades deportivas"
+        },
+        {
+          "code": "9321",
+          "name": "Activities of amusement parks and theme parks",
+          "nameEs": "Actividades de parques de atracciones y parques temáticos"
+        },
+        {
+          "code": "9329",
+          "name": "Other amusement and recreation activities",
+          "nameEs": "Otras actividades de entretenimiento y recreativas"
+        }
       ]
     },
     {
@@ -545,23 +1977,91 @@
       "name": "Other service activities",
       "nameEs": "Otras actividades de servicios",
       "codes": [
-        { "code": "9411", "name": "Activities of business and employers membership organizations", "nameEs": "Actividades de organizaciones empresariales y de empleadores" },
-        { "code": "9412", "name": "Activities of professional membership organizations", "nameEs": "Actividades de organizaciones profesionales" },
-        { "code": "9420", "name": "Activities of trade unions", "nameEs": "Actividades de sindicatos" },
-        { "code": "9491", "name": "Activities of religious organizations", "nameEs": "Actividades de organizaciones religiosas" },
-        { "code": "9492", "name": "Activities of political organizations", "nameEs": "Actividades de organizaciones políticas" },
-        { "code": "9499", "name": "Activities of other membership organizations n.e.c.", "nameEs": "Actividades de otras organizaciones n.c.p." },
-        { "code": "9511", "name": "Repair of computers and peripheral equipment", "nameEs": "Reparación de computadoras y equipo periférico" },
-        { "code": "9512", "name": "Repair of communication equipment", "nameEs": "Reparación de equipos de comunicación" },
-        { "code": "9521", "name": "Repair of consumer electronics", "nameEs": "Reparación de aparatos electrónicos de consumo" },
-        { "code": "9522", "name": "Repair of household appliances and home and garden equipment", "nameEs": "Reparación de aparatos de uso doméstico y equipo de jardinería" },
-        { "code": "9523", "name": "Repair of footwear and leather goods", "nameEs": "Reparación de calzado y artículos de cuero" },
-        { "code": "9524", "name": "Repair of furniture and home furnishings", "nameEs": "Reparación de muebles y artículos de uso doméstico" },
-        { "code": "9529", "name": "Repair of other personal and household goods", "nameEs": "Reparación de otros efectos personales y enseres domésticos" },
-        { "code": "9601", "name": "Washing and (dry-)cleaning of textile and fur products", "nameEs": "Lavado y limpieza de prendas textiles y de piel" },
-        { "code": "9602", "name": "Hairdressing and other beauty treatment", "nameEs": "Peluquería y otros tratamientos de belleza" },
-        { "code": "9603", "name": "Funeral and related activities", "nameEs": "Actividades funerarias y relacionadas" },
-        { "code": "9609", "name": "Other personal service activities n.e.c.", "nameEs": "Otras actividades de servicios personales n.c.p." }
+        {
+          "code": "9411",
+          "name": "Activities of business and employers membership organizations",
+          "nameEs": "Actividades de organizaciones empresariales y de empleadores"
+        },
+        {
+          "code": "9412",
+          "name": "Activities of professional membership organizations",
+          "nameEs": "Actividades de organizaciones profesionales"
+        },
+        {
+          "code": "9420",
+          "name": "Activities of trade unions",
+          "nameEs": "Actividades de sindicatos"
+        },
+        {
+          "code": "9491",
+          "name": "Activities of religious organizations",
+          "nameEs": "Actividades de organizaciones religiosas"
+        },
+        {
+          "code": "9492",
+          "name": "Activities of political organizations",
+          "nameEs": "Actividades de organizaciones políticas"
+        },
+        {
+          "code": "9499",
+          "name": "Activities of other membership organizations n.e.c.",
+          "nameEs": "Actividades de otras organizaciones n.c.p."
+        },
+        {
+          "code": "9511",
+          "name": "Repair of computers and peripheral equipment",
+          "nameEs": "Reparación de computadoras y equipo periférico"
+        },
+        {
+          "code": "9512",
+          "name": "Repair of communication equipment",
+          "nameEs": "Reparación de equipos de comunicación"
+        },
+        {
+          "code": "9521",
+          "name": "Repair of consumer electronics",
+          "nameEs": "Reparación de aparatos electrónicos de consumo"
+        },
+        {
+          "code": "9522",
+          "name": "Repair of household appliances and home and garden equipment",
+          "nameEs": "Reparación de aparatos de uso doméstico y equipo de jardinería"
+        },
+        {
+          "code": "9523",
+          "name": "Repair of footwear and leather goods",
+          "nameEs": "Reparación de calzado y artículos de cuero"
+        },
+        {
+          "code": "9524",
+          "name": "Repair of furniture and home furnishings",
+          "nameEs": "Reparación de muebles y artículos de uso doméstico"
+        },
+        {
+          "code": "9529",
+          "name": "Repair of other personal and household goods",
+          "nameEs": "Reparación de otros efectos personales y enseres domésticos"
+        },
+        {
+          "code": "9601",
+          "name": "Washing and (dry-)cleaning of textile and fur products",
+          "nameEs": "Lavado y limpieza de prendas textiles y de piel"
+        },
+        {
+          "code": "9602",
+          "name": "Hairdressing and other beauty treatment",
+          "nameEs": "Peluquería y otros tratamientos de belleza"
+        },
+        {
+          "code": "9603",
+          "name": "Funeral and related activities",
+          "nameEs": "Actividades funerarias y relacionadas"
+        },
+        {
+          "code": "9609",
+          "name": "Other personal service activities n.e.c.",
+          "nameEs": "Otras actividades de servicios personales n.c.p."
+        }
       ]
     },
     {
@@ -569,9 +2069,21 @@
       "name": "Activities of households as employers; undifferentiated goods- and services-producing activities of households for own use",
       "nameEs": "Actividades de los hogares individuales en calidad de empleadores; actividades no diferenciadas de los hogares individuales como productores de bienes y servicios para uso propio",
       "codes": [
-        { "code": "9700", "name": "Activities of households as employers of domestic personnel", "nameEs": "Actividades de los hogares individuales como empleadores de personal doméstico" },
-        { "code": "9810", "name": "Undifferentiated goods-producing activities of private households for own use", "nameEs": "Actividades no diferenciadas de producción de bienes de los hogares individuales para uso propio" },
-        { "code": "9820", "name": "Undifferentiated service-producing activities of private households for own use", "nameEs": "Actividades no diferenciadas de producción de servicios de los hogares individuales para uso propio" }
+        {
+          "code": "9700",
+          "name": "Activities of households as employers of domestic personnel",
+          "nameEs": "Actividades de los hogares individuales como empleadores de personal doméstico"
+        },
+        {
+          "code": "9810",
+          "name": "Undifferentiated goods-producing activities of private households for own use",
+          "nameEs": "Actividades no diferenciadas de producción de bienes de los hogares individuales para uso propio"
+        },
+        {
+          "code": "9820",
+          "name": "Undifferentiated service-producing activities of private households for own use",
+          "nameEs": "Actividades no diferenciadas de producción de servicios de los hogares individuales para uso propio"
+        }
       ]
     },
     {
@@ -579,9 +2091,12 @@
       "name": "Activities of extraterritorial organizations and bodies",
       "nameEs": "Actividades de organizaciones y entidades extraterritoriales",
       "codes": [
-        { "code": "9900", "name": "Activities of extraterritorial organizations and bodies", "nameEs": "Actividades de organizaciones y entidades extraterritoriales" }
+        {
+          "code": "9900",
+          "name": "Activities of extraterritorial organizations and bodies",
+          "nameEs": "Actividades de organizaciones y entidades extraterritoriales"
+        }
       ]
     }
   ]
 }
-

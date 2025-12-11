@@ -104,40 +104,48 @@ export function CompleteProfileModal({
   // - 5+ palabras: primeras 2 = nombres, resto = apellidos
   const parseClientName = (clientName?: string): { firstName: string; lastName: string } => {
     if (!clientName) return { firstName: "", lastName: "" };
-    const nameParts = clientName.trim().split(/\s+/).filter(part => part.length > 0);
-    
+    const nameParts = clientName
+      .trim()
+      .split(/\s+/)
+      .filter((part) => part.length > 0);
+
     if (nameParts.length === 0) {
       return { firstName: "", lastName: "" };
     }
-    
+
     if (nameParts.length === 1) {
       return { firstName: nameParts[0], lastName: "" };
     }
-    
+
     if (nameParts.length === 2) {
       // Caso simple: "Juan Pérez" -> nombres: "Juan", apellidos: "Pérez"
       return { firstName: nameParts[0], lastName: nameParts[1] };
     }
-    
+
     if (nameParts.length === 3) {
       // Caso: "Juan Carlos Pérez" -> nombres: "Juan Carlos", apellidos: "Pérez"
       return { firstName: `${nameParts[0]} ${nameParts[1]}`, lastName: nameParts[2] };
     }
-    
+
     if (nameParts.length === 4) {
       // Caso: "Juan Carlos Pérez García" -> nombres: "Juan Carlos", apellidos: "Pérez García"
-      return { firstName: `${nameParts[0]} ${nameParts[1]}`, lastName: `${nameParts[2]} ${nameParts[3]}` };
+      return {
+        firstName: `${nameParts[0]} ${nameParts[1]}`,
+        lastName: `${nameParts[2]} ${nameParts[3]}`,
+      };
     }
-    
+
     // Caso con 5+ palabras: primeras 2 = nombres, resto = apellidos
     // Ejemplo: "Juan Carlos Pérez García López" -> nombres: "Juan Carlos", apellidos: "Pérez García López"
     return {
       firstName: `${nameParts[0]} ${nameParts[1]}`,
-      lastName: nameParts.slice(2).join(" ")
+      lastName: nameParts.slice(2).join(" "),
     };
   };
 
-  const { firstName: parsedFirstName, lastName: parsedLastName } = parseClientName(quotationData?.clientName);
+  const { firstName: parsedFirstName, lastName: parsedLastName } = parseClientName(
+    quotationData?.clientName
+  );
 
   // Inicializar React Hook Form con Zod resolver
   const form = useForm({
@@ -205,26 +213,51 @@ export function CompleteProfileModal({
   const [rutDv, setRutDv] = useState<string>("");
 
   // Estados para ubicación
-  const [countries, setCountries] = useState<Array<{ id: string; code: string; name: string; nameEs: string | null }>>([]);
-  const [states, setStates] = useState<Array<{ id: string; code: string; name: string; nameEs: string | null }>>([]);
-  const [cities, setCities] = useState<Array<{ id: string; name: string; nameEs: string | null }>>([]);
+  const [countries, setCountries] = useState<
+    Array<{ id: string; code: string; name: string; nameEs: string | null }>
+  >([]);
+  const [states, setStates] = useState<
+    Array<{ id: string; code: string; name: string; nameEs: string | null }>
+  >([]);
+  const [cities, setCities] = useState<Array<{ id: string; name: string; nameEs: string | null }>>(
+    []
+  );
   const [loadingCountries, setLoadingCountries] = useState(false);
   const [loadingStates, setLoadingStates] = useState(false);
   const [loadingCities, setLoadingCities] = useState(false);
 
   // Estados para CIIU y Obligaciones Tributarias
-  const [ciiuSections, setCiiuSections] = useState<Array<{ id: string; code: string; name: string; nameEs: string | null }>>([]);
-  const [ciiuCodes, setCiiuCodes] = useState<Array<{ id: string; code: string; name: string; nameEs: string | null; description: string | null }>>([]);
-  const [taxObligations, setTaxObligations] = useState<Array<{ id: string; code: string; name: string; nameEs: string | null; description: string | null }>>([]);
+  const [ciiuSections, setCiiuSections] = useState<
+    Array<{ id: string; code: string; name: string; nameEs: string | null }>
+  >([]);
+  const [ciiuCodes, setCiiuCodes] = useState<
+    Array<{
+      id: string;
+      code: string;
+      name: string;
+      nameEs: string | null;
+      description: string | null;
+    }>
+  >([]);
+  const [taxObligations, setTaxObligations] = useState<
+    Array<{
+      id: string;
+      code: string;
+      name: string;
+      nameEs: string | null;
+      description: string | null;
+    }>
+  >([]);
   const [loadingCiiuSections, setLoadingCiiuSections] = useState(false);
   const [loadingCiiuCodes, setLoadingCiiuCodes] = useState(false);
   const [loadingTaxObligations, setLoadingTaxObligations] = useState(false);
 
   // Calcular dígito verificador del NIT cuando cambia
+  const nitValue = form.watch("nit" as any);
   useEffect(() => {
-    if (userType === UserType.JURIDICA && formData.nit) {
+    if (userType === UserType.JURIDICA && nitValue) {
       try {
-        const dv = calculateNitDv(formData.nit);
+        const dv = calculateNitDv(nitValue);
         setNitDv(dv);
       } catch {
         setNitDv("");
@@ -232,14 +265,14 @@ export function CompleteProfileModal({
     } else {
       setNitDv("");
     }
-  }, [formData.nit, userType]);
+  }, [nitValue, userType]);
 
   // Copiar automáticamente el número de cédula al RUT cuando cambia
   useEffect(() => {
     if (userType === UserType.NATURAL && formData.documentNumber) {
       const cleanDocumentNumber = formData.documentNumber.replace(/[-\s]/g, "");
       const cleanRutNumber = formData.rutNumber?.replace(/[-\s]/g, "") || "";
-      
+
       // Solo copiar si el RUT está vacío o si el usuario no lo ha modificado manualmente
       // (es decir, si el RUT sigue siendo igual al documento anterior)
       if (cleanDocumentNumber && (!cleanRutNumber || cleanRutNumber === cleanDocumentNumber)) {
@@ -453,7 +486,7 @@ export function CompleteProfileModal({
     try {
       const response = await fetch(`/api/users/check-email?email=${encodeURIComponent(email)}`);
       const result = await response.json();
-      
+
       if (result.success) {
         setIsNewUser(!result.data.exists);
       } else {
@@ -470,8 +503,10 @@ export function CompleteProfileModal({
   // Actualizar valores del formulario cuando cambian los datos de la cotización
   useEffect(() => {
     if (quotationData) {
-      const { firstName: parsedFirstName, lastName: parsedLastName } = parseClientName(quotationData.clientName);
-      
+      const { firstName: parsedFirstName, lastName: parsedLastName } = parseClientName(
+        quotationData.clientName
+      );
+
       if (quotationData.clientEmail) {
         form.setValue("email" as any, quotationData.clientEmail);
       }
@@ -493,7 +528,11 @@ export function CompleteProfileModal({
   // Filtrar documentos según tipo de usuario
   const getRequiredDocuments = (): UserDocumentType[] => {
     if (userType === UserType.NATURAL) {
-      return [UserDocumentType.CEDULA_COPIA, UserDocumentType.RUT, UserDocumentType.CAMARA_COMERCIO];
+      return [
+        UserDocumentType.CEDULA_COPIA,
+        UserDocumentType.RUT,
+        UserDocumentType.CAMARA_COMERCIO,
+      ];
     } else {
       return [UserDocumentType.RUT, UserDocumentType.CAMARA_COMERCIO];
     }
@@ -704,14 +743,18 @@ export function CompleteProfileModal({
                 {/* Email de la Cotización (siempre visible) */}
                 {quotationData?.clientEmail && (
                   <div className="space-y-2 p-3 bg-gray-50 rounded-lg border border-gray-200">
-                    <Label className="text-sm font-medium text-gray-700">Email de la cotización</Label>
+                    <Label className="text-sm font-medium text-gray-700">
+                      Email de la cotización
+                    </Label>
                     <Input
                       type="email"
                       value={quotationData.clientEmail}
                       readOnly
                       className="bg-gray-100 cursor-not-allowed"
                     />
-                    <p className="text-xs text-gray-500">Este email se mantiene como histórico de la cotización</p>
+                    <p className="text-xs text-gray-500">
+                      Este email se mantiene como histórico de la cotización
+                    </p>
                   </div>
                 )}
 
@@ -725,7 +768,9 @@ export function CompleteProfileModal({
                       readOnly
                       className="bg-gray-100 cursor-not-allowed"
                     />
-                    <p className="text-xs text-gray-500">Este email será usado para iniciar sesión</p>
+                    <p className="text-xs text-gray-500">
+                      Este email será usado para iniciar sesión
+                    </p>
                   </div>
                 ) : (
                   <div className="space-y-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
@@ -733,7 +778,13 @@ export function CompleteProfileModal({
                       ¿Qué email deseas usar para autenticación? *
                     </Label>
                     <RadioGroup
-                      value={useQuotationEmail === true ? "same" : useQuotationEmail === false ? "new" : ""}
+                      value={
+                        useQuotationEmail === true
+                          ? "same"
+                          : useQuotationEmail === false
+                            ? "new"
+                            : ""
+                      }
                       onValueChange={(value) => {
                         const useSame = value === "same";
                         setUseQuotationEmail(useSame);
@@ -795,52 +846,63 @@ export function CompleteProfileModal({
                           <p className="text-xs text-blue-600">Verificando disponibilidad...</p>
                         )}
                         {form.formState.errors.authEmail && (
-                          <p className="text-xs text-red-500">{form.formState.errors.authEmail.message}</p>
-                        )}
-                        {formData.authEmail && formData.authEmail === quotationData?.clientEmail && (
                           <p className="text-xs text-red-500">
-                            El email debe ser diferente al email de la cotización
+                            {form.formState.errors.authEmail.message}
                           </p>
                         )}
+                        {formData.authEmail &&
+                          formData.authEmail === quotationData?.clientEmail && (
+                            <p className="text-xs text-red-500">
+                              El email debe ser diferente al email de la cotización
+                            </p>
+                          )}
 
                         {/* Campos de password si es nuevo usuario */}
-                        {isNewUser && formData.authEmail && formData.authEmail !== quotationData?.clientEmail && (
-                          <div className="space-y-3 mt-4 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
-                            <p className="text-sm font-medium text-yellow-800">
-                              Este email no está registrado. Debes establecer una contraseña.
-                            </p>
-                            <div className="space-y-2">
-                              <Label>Contraseña *</Label>
-                              <Input
-                                type="password"
-                                value={formData.password || ""}
-                                onChange={(e) => handleInputChange("password", e.target.value)}
-                                placeholder="Mínimo 8 caracteres"
-                                required
-                                className={form.formState.errors.password ? "border-red-500" : ""}
-                              />
-                              {form.formState.errors.password && (
-                                <p className="text-xs text-red-500">{form.formState.errors.password.message}</p>
-                              )}
+                        {isNewUser &&
+                          formData.authEmail &&
+                          formData.authEmail !== quotationData?.clientEmail && (
+                            <div className="space-y-3 mt-4 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                              <p className="text-sm font-medium text-yellow-800">
+                                Este email no está registrado. Debes establecer una contraseña.
+                              </p>
+                              <div className="space-y-2">
+                                <Label>Contraseña *</Label>
+                                <Input
+                                  type="password"
+                                  value={formData.password || ""}
+                                  onChange={(e) => handleInputChange("password", e.target.value)}
+                                  placeholder="Mínimo 8 caracteres"
+                                  required
+                                  className={form.formState.errors.password ? "border-red-500" : ""}
+                                />
+                                {form.formState.errors.password && (
+                                  <p className="text-xs text-red-500">
+                                    {form.formState.errors.password.message}
+                                  </p>
+                                )}
+                              </div>
+                              <div className="space-y-2">
+                                <Label>Confirmar contraseña *</Label>
+                                <Input
+                                  type="password"
+                                  value={formData.confirmPassword || ""}
+                                  onChange={(e) =>
+                                    handleInputChange("confirmPassword", e.target.value)
+                                  }
+                                  placeholder="Repite la contraseña"
+                                  required
+                                  className={
+                                    form.formState.errors.confirmPassword ? "border-red-500" : ""
+                                  }
+                                />
+                                {form.formState.errors.confirmPassword && (
+                                  <p className="text-xs text-red-500">
+                                    {form.formState.errors.confirmPassword.message}
+                                  </p>
+                                )}
+                              </div>
                             </div>
-                            <div className="space-y-2">
-                              <Label>Confirmar contraseña *</Label>
-                              <Input
-                                type="password"
-                                value={formData.confirmPassword || ""}
-                                onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
-                                placeholder="Repite la contraseña"
-                                required
-                                className={form.formState.errors.confirmPassword ? "border-red-500" : ""}
-                              />
-                              {form.formState.errors.confirmPassword && (
-                                <p className="text-xs text-red-500">
-                                  {form.formState.errors.confirmPassword.message}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        )}
+                          )}
                       </div>
                     )}
 
@@ -854,7 +916,9 @@ export function CompleteProfileModal({
                           readOnly
                           className="bg-gray-100 cursor-not-allowed"
                         />
-                        <p className="text-xs text-gray-500">Se usará el email de la cotización para iniciar sesión</p>
+                        <p className="text-xs text-gray-500">
+                          Se usará el email de la cotización para iniciar sesión
+                        </p>
                       </div>
                     )}
                   </div>
@@ -883,7 +947,9 @@ export function CompleteProfileModal({
                       disabled={loadingCountries}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder={loadingCountries ? "Cargando..." : "Seleccione un país"} />
+                        <SelectValue
+                          placeholder={loadingCountries ? "Cargando..." : "Seleccione un país"}
+                        />
                       </SelectTrigger>
                       <SelectContent>
                         {countries.map((country) => (
@@ -905,14 +971,14 @@ export function CompleteProfileModal({
                       disabled={!formData.countryId || loadingStates}
                     >
                       <SelectTrigger>
-                        <SelectValue 
+                        <SelectValue
                           placeholder={
-                            !formData.countryId 
-                              ? "Seleccione primero un país" 
-                              : loadingStates 
-                              ? "Cargando..." 
-                              : "Seleccione un departamento/estado"
-                          } 
+                            !formData.countryId
+                              ? "Seleccione primero un país"
+                              : loadingStates
+                                ? "Cargando..."
+                                : "Seleccione un departamento/estado"
+                          }
                         />
                       </SelectTrigger>
                       <SelectContent>
@@ -932,14 +998,14 @@ export function CompleteProfileModal({
                       disabled={!formData.stateId || loadingCities}
                     >
                       <SelectTrigger>
-                        <SelectValue 
+                        <SelectValue
                           placeholder={
-                            !formData.stateId 
-                              ? "Seleccione primero un departamento/estado" 
-                              : loadingCities 
-                              ? "Cargando..." 
-                              : "Seleccione una ciudad"
-                          } 
+                            !formData.stateId
+                              ? "Seleccione primero un departamento/estado"
+                              : loadingCities
+                                ? "Cargando..."
+                                : "Seleccione una ciudad"
+                          }
                         />
                       </SelectTrigger>
                       <SelectContent>
@@ -1030,7 +1096,10 @@ export function CompleteProfileModal({
                             <SelectItem key="tax-comun" value={TaxRegime.COMUN}>
                               Régimen Común
                             </SelectItem>
-                            <SelectItem key="tax-simple-tributario" value={TaxRegime.SIMPLE_TRIBUTARIO}>
+                            <SelectItem
+                              key="tax-simple-tributario"
+                              value={TaxRegime.SIMPLE_TRIBUTARIO}
+                            >
                               Régimen Simple Tributario
                             </SelectItem>
                           </SelectContent>
@@ -1172,7 +1241,9 @@ export function CompleteProfileModal({
                       disabled={loadingCiiuSections}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder={loadingCiiuSections ? "Cargando..." : "Seleccione un área"} />
+                        <SelectValue
+                          placeholder={loadingCiiuSections ? "Cargando..." : "Seleccione un área"}
+                        />
                       </SelectTrigger>
                       <SelectContent>
                         {ciiuSections.map((section) => (
@@ -1198,8 +1269,8 @@ export function CompleteProfileModal({
                             !formData.businessDevelopmentAreaId
                               ? "Seleccione primero un área"
                               : loadingCiiuCodes
-                              ? "Cargando..."
-                              : "Seleccione un código CIIU"
+                                ? "Cargando..."
+                                : "Seleccione un código CIIU"
                           }
                         />
                       </SelectTrigger>
@@ -1227,8 +1298,8 @@ export function CompleteProfileModal({
                             !formData.businessDevelopmentAreaId
                               ? "Seleccione primero un área"
                               : loadingCiiuCodes
-                              ? "Cargando..."
-                              : "Seleccione un código CIIU (opcional)"
+                                ? "Cargando..."
+                                : "Seleccione un código CIIU (opcional)"
                           }
                         />
                       </SelectTrigger>
@@ -1255,7 +1326,11 @@ export function CompleteProfileModal({
                       disabled={loadingTaxObligations}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder={loadingTaxObligations ? "Cargando..." : "Seleccione obligaciones"} />
+                        <SelectValue
+                          placeholder={
+                            loadingTaxObligations ? "Cargando..." : "Seleccione obligaciones"
+                          }
+                        />
                       </SelectTrigger>
                       <SelectContent>
                         {taxObligations

@@ -501,39 +501,140 @@ export default function ProfileValidationModal({
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                {documents.length === 0 ? (
-                  <p className="text-gray-500 text-center py-8">No hay documentos subidos</p>
-                ) : (
-                  <div className="space-y-4">
-                    {documents.map((doc) => (
-                      <div
-                        key={doc.id}
-                        className="flex items-center justify-between p-4 border rounded-lg"
-                      >
-                        <div className="flex items-center gap-3">
-                          <FileText className="w-5 h-5 text-blue-600" />
-                          <div>
-                            <p className="font-medium">{DOCUMENT_TYPE_LABELS[doc.documentType]}</p>
-                            <p className="text-sm text-gray-500">{doc.fileName}</p>
-                            <p className="text-xs text-gray-400">
-                              Subido: {format(doc.uploadedAt, "PPpp", { locale: es })}
-                            </p>
+                {(() => {
+                  // Determinar documentos requeridos según tipo de usuario
+                  const requiredDocTypes: UserDocumentType[] =
+                    profile.userType === UserType.NATURAL
+                      ? [UserDocumentType.CEDULA_COPIA, UserDocumentType.RUT, UserDocumentType.CAMARA_COMERCIO]
+                      : [UserDocumentType.RUT, UserDocumentType.CAMARA_COMERCIO];
+
+                  const optionalDocTypes: UserDocumentType[] = [
+                    UserDocumentType.CONTRATO_ALCANCE,
+                    UserDocumentType.CARTA_AUTORIZACION_FACTURA,
+                    UserDocumentType.OTHER,
+                  ];
+
+                  const uploadedDocTypes = documents.map((doc) => doc.documentType);
+                  const missingRequired = requiredDocTypes.filter(
+                    (type) => !uploadedDocTypes.includes(type)
+                  );
+                  const uploadedRequired = documents.filter((doc) =>
+                    requiredDocTypes.includes(doc.documentType)
+                  );
+                  const uploadedOptional = documents.filter((doc) =>
+                    optionalDocTypes.includes(doc.documentType)
+                  );
+
+                  return (
+                    <div className="space-y-6">
+                      {/* Documentos Requeridos */}
+                      <div>
+                        <h3 className="font-semibold mb-3 flex items-center gap-2">
+                          Documentos Obligatorios
+                          {missingRequired.length === 0 ? (
+                            <Badge className="bg-green-100 text-green-800">
+                              <CheckCircle className="w-3 h-3 mr-1" />
+                              Completos
+                            </Badge>
+                          ) : (
+                            <Badge className="bg-red-100 text-red-800">
+                              <AlertCircle className="w-3 h-3 mr-1" />
+                              Faltan {missingRequired.length}
+                            </Badge>
+                          )}
+                        </h3>
+                        {uploadedRequired.length > 0 ? (
+                          <div className="space-y-3">
+                            {uploadedRequired.map((doc) => (
+                              <div
+                                key={doc.id}
+                                className="flex items-center justify-between p-4 border rounded-lg bg-green-50 border-green-200"
+                              >
+                                <div className="flex items-center gap-3">
+                                  <CheckCircle className="w-5 h-5 text-green-600" />
+                                  <div>
+                                    <p className="font-medium flex items-center gap-2">
+                                      {DOCUMENT_TYPE_LABELS[doc.documentType]}
+                                      <span className="text-xs text-green-600 font-normal">✓ Requerido</span>
+                                    </p>
+                                    <p className="text-sm text-gray-500">{doc.fileName}</p>
+                                    <p className="text-xs text-gray-400">
+                                      Subido: {format(doc.uploadedAt, "PPpp", { locale: es })}
+                                    </p>
+                                  </div>
+                                </div>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => window.open(doc.fileUrl, "_blank")}
+                                >
+                                  <Download className="w-4 h-4 mr-1" />
+                                  Ver
+                                </Button>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-gray-500 text-sm py-2">No hay documentos requeridos subidos</p>
+                        )}
+                        {missingRequired.length > 0 && (
+                          <div className="mt-3 space-y-2">
+                            <p className="text-sm font-medium text-red-600">Documentos faltantes:</p>
+                            {missingRequired.map((docType) => (
+                              <div
+                                key={docType}
+                                className="flex items-center gap-2 p-3 border border-red-200 rounded-lg bg-red-50"
+                              >
+                                <XCircle className="w-4 h-4 text-red-600" />
+                                <span className="text-sm text-red-700">
+                                  {DOCUMENT_TYPE_LABELS[docType]} <span className="font-semibold">*</span>
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Documentos Opcionales */}
+                      {uploadedOptional.length > 0 && (
+                        <div>
+                          <h3 className="font-semibold mb-3">Documentos Opcionales</h3>
+                          <div className="space-y-3">
+                            {uploadedOptional.map((doc) => (
+                              <div
+                                key={doc.id}
+                                className="flex items-center justify-between p-4 border rounded-lg"
+                              >
+                                <div className="flex items-center gap-3">
+                                  <FileText className="w-5 h-5 text-blue-600" />
+                                  <div>
+                                    <p className="font-medium">{DOCUMENT_TYPE_LABELS[doc.documentType]}</p>
+                                    <p className="text-sm text-gray-500">{doc.fileName}</p>
+                                    <p className="text-xs text-gray-400">
+                                      Subido: {format(doc.uploadedAt, "PPpp", { locale: es })}
+                                    </p>
+                                  </div>
+                                </div>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => window.open(doc.fileUrl, "_blank")}
+                                >
+                                  <Download className="w-4 h-4 mr-1" />
+                                  Ver
+                                </Button>
+                              </div>
+                            ))}
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => window.open(doc.fileUrl, "_blank")}
-                          >
-                            <Download className="w-4 h-4 mr-1" />
-                            Ver
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                      )}
+
+                      {documents.length === 0 && (
+                        <p className="text-gray-500 text-center py-8">No hay documentos subidos</p>
+                      )}
+                    </div>
+                  );
+                })()}
               </CardContent>
             </Card>
           </TabsContent>
