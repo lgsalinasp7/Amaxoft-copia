@@ -161,7 +161,6 @@ export function CompleteProfileModal({
       // Campos comunes
       email: quotationData?.clientEmail || initialData?.email || "",
       phone: quotationData?.clientPhone || initialData?.phone || "",
-      cellphone: "", // Ya no se usa, pero se mantiene para compatibilidad
       address: "",
       // Ubicación - IDs de relaciones
       countryId: undefined,

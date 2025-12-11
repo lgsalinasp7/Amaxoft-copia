@@ -33,8 +33,8 @@ export interface ExtendedProfile {
   email: string;
   phone: string;
   address: string;
-  city: string;
-  department: string;
+  city?: string | null; // Legacy field - usar cityLegacy desde Prisma
+  department?: string | null; // Legacy field - usar departmentLegacy desde Prisma
   fullName?: string;
   documentType?: DocumentType;
   documentNumber?: string;

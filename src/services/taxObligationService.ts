@@ -37,7 +37,7 @@ export class TaxObligationService {
         },
       });
 
-      return obligations.map((o) => ({
+      return obligations.map((o: any) => ({
         id: o.id,
         code: o.code,
         name: o.name,
@@ -112,7 +112,7 @@ export class TaxObligationService {
         },
       });
 
-      return obligations.map((o) => ({
+      return obligations.map((o: any) => ({
         id: o.id,
         code: o.code,
         name: o.name,

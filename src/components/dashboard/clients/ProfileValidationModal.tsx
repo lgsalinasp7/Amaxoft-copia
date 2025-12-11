@@ -120,6 +120,7 @@ const DOCUMENT_TYPE_LABELS_PROFILE: Record<DocumentType, string> = {
 const TAX_REGIME_LABELS: Record<TaxRegime, string> = {
   SIMPLIFICADO: "Régimen Simplificado",
   COMUN: "Régimen Común",
+  SIMPLE_TRIBUTARIO: "Régimen Simple Tributario",
 };
 
 const COMPANY_TAX_REGIME_LABELS: Record<CompanyTaxRegime, string> = {

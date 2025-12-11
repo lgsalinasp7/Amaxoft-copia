@@ -80,8 +80,8 @@ export const authOptions: NextAuthConfig = {
                     email,
                     phone: "", // Se completará después
                     address: "",
-                    city: "",
-                    department: "",
+                    cityLegacy: "",
+                    departmentLegacy: "",
                     userType: UserType.NATURAL,
                   },
                 },

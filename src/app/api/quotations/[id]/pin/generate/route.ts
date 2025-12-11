@@ -8,6 +8,7 @@ import {
   validateNaturalPersonProfile,
   validateJuridicalPersonProfile,
   validateRequiredDocuments,
+  ProfileData,
 } from "@/lib/profile-validation";
 import { UserType } from "@prisma/client";
 
@@ -163,12 +164,43 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     const profile = quotation.user.profile;
 
+    // Mapear profile de Prisma a ProfileData (usar campos legacy para compatibilidad)
+    const profileData: ProfileData = {
+      userType: profile.userType,
+      email: profile.email,
+      phone: profile.phone,
+      cellphone: profile.cellphone,
+      address: profile.address,
+      city: profile.cityLegacy || null,
+      department: profile.departmentLegacy || null,
+      country: profile.countryLegacy || null,
+      firstName: profile.firstName,
+      lastName: profile.lastName,
+      fullName: profile.fullName,
+      documentType: profile.documentType,
+      documentNumber: profile.documentNumber,
+      taxRegime: profile.taxRegime,
+      rutNumber: profile.rutNumber,
+      companyName: profile.companyName,
+      nit: profile.nit,
+      nitDv: profile.nitDv,
+      companyTaxRegime: profile.companyTaxRegime,
+      legalRepresentativeName: profile.legalRepresentativeName,
+      legalRepresentativeDocument: profile.legalRepresentativeDocument,
+      legalRepresentativeSuplenteName: profile.legalRepresentativeSuplenteName,
+      legalRepresentativeSuplenteDocument: profile.legalRepresentativeSuplenteDocument,
+      businessDevelopmentArea: null, // Ya no se usa como string, ahora es relación
+      ciiuCodes: null, // Ya no se usa como string, ahora es relación
+      obligationCodes: null, // Ya no se usa como string, ahora es relación
+      photoLogo: profile.photoLogo,
+    };
+
     // Validar campos del perfil según tipo de usuario
     let profileValidation;
-    if (profile.userType === UserType.NATURAL) {
-      profileValidation = validateNaturalPersonProfile(profile);
+    if (profileData.userType === UserType.NATURAL) {
+      profileValidation = validateNaturalPersonProfile(profileData);
     } else {
-      profileValidation = validateJuridicalPersonProfile(profile);
+      profileValidation = validateJuridicalPersonProfile(profileData);
     }
 
     if (!profileValidation.isValid) {

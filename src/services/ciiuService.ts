@@ -45,7 +45,7 @@ export class CiiuService {
         },
       });
 
-      return sections.map((s) => ({
+      return sections.map((s: any) => ({
         id: s.id,
         code: s.code,
         name: s.name,
@@ -83,7 +83,7 @@ export class CiiuService {
         },
       });
 
-      return codes.map((c) => ({
+      return codes.map((c: any) => ({
         id: c.id,
         code: c.code,
         name: c.name,
@@ -163,7 +163,7 @@ export class CiiuService {
         },
       });
 
-      return codes.map((c) => ({
+      return codes.map((c: any) => ({
         id: c.id,
         code: c.code,
         name: c.name,

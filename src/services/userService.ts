@@ -122,8 +122,8 @@ export class UserService {
             email: data.email,
             phone: data.phone,
             address: data.address,
-            city: data.city,
-            department: data.department,
+            cityLegacy: data.city,
+            departmentLegacy: data.department,
             fullName: data.fullName,
             documentType: data.documentType,
             documentNumber: data.documentNumber,
@@ -146,6 +146,11 @@ export class UserService {
     return {
       ...user,
       advisor: this.convertAdvisorTypes(user.advisor),
+      profile: user.profile ? {
+        ...user.profile,
+        city: user.profile.cityLegacy || null,
+        department: user.profile.departmentLegacy || null,
+      } : undefined,
     } as ExtendedUser;
   }
 
@@ -231,6 +236,11 @@ export class UserService {
       users: users.map((user) => ({
         ...user,
         advisor: this.convertAdvisorTypes(user.advisor),
+        profile: user.profile ? {
+          ...user.profile,
+          city: user.profile.cityLegacy || null,
+          department: user.profile.departmentLegacy || null,
+        } : undefined,
       })) as ExtendedUser[],
       total,
       page,
@@ -271,6 +281,11 @@ export class UserService {
     return {
       ...user,
       advisor: this.convertAdvisorTypes(user.advisor),
+      profile: user.profile ? {
+        ...user.profile,
+        city: user.profile.cityLegacy || null,
+        department: user.profile.departmentLegacy || null,
+      } : undefined,
     } as ExtendedUser;
   }
 
@@ -288,6 +303,11 @@ export class UserService {
     return {
       ...user,
       advisor: this.convertAdvisorTypes(user.advisor),
+      profile: user.profile ? {
+        ...user.profile,
+        city: user.profile.cityLegacy || null,
+        department: user.profile.departmentLegacy || null,
+      } : undefined,
     } as ExtendedUser;
   }
 
@@ -305,6 +325,11 @@ export class UserService {
     return {
       ...user,
       advisor: this.convertAdvisorTypes(user.advisor),
+      profile: user.profile ? {
+        ...user.profile,
+        city: user.profile.cityLegacy || null,
+        department: user.profile.departmentLegacy || null,
+      } : undefined,
     } as ExtendedUser;
   }
 
@@ -463,8 +488,8 @@ export class UserService {
         include: {
           profile: {
             select: {
-              city: true,
-              department: true,
+              cityLegacy: true,
+              departmentLegacy: true,
             },
           },
         },
@@ -489,8 +514,8 @@ export class UserService {
         role: user.role,
         customId: user.customId,
         createdAt: user.createdAt,
-        city: user.profile?.city,
-        department: user.profile?.department,
+        city: user.profile?.cityLegacy,
+        department: user.profile?.departmentLegacy,
       })),
     };
   }
@@ -533,6 +558,11 @@ export class UserService {
     return users.map((user) => ({
       ...user,
       advisor: this.convertAdvisorTypes(user.advisor),
+      profile: user.profile ? {
+        ...user.profile,
+        city: user.profile.cityLegacy || null,
+        department: user.profile.departmentLegacy || null,
+      } : undefined,
     })) as ExtendedUser[];
   }
 
@@ -559,6 +589,11 @@ export class UserService {
     return users.map((user) => ({
       ...user,
       advisor: this.convertAdvisorTypes(user.advisor),
+      profile: user.profile ? {
+        ...user.profile,
+        city: user.profile.cityLegacy || null,
+        department: user.profile.departmentLegacy || null,
+      } : undefined,
     })) as ExtendedUser[];
   }
 }
