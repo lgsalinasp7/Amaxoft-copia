@@ -509,6 +509,7 @@ export default function UnifiedMembershipSection({
                 <div className="flex items-center justify-between">
                   <h3 className="text-xl font-semibold text-slate-800">
                     {t("quotationManagement.yourQuotations", { count: quotations.length })}
+                    {quotations.length === 1 ? " abierta" : " abiertas"}
                   </h3>
                 </div>
 

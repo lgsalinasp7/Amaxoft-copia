@@ -1030,7 +1030,8 @@
       "pending": "Pagos Pendientes",
       "history": "Historial"
     },
-    "yourQuotations": "Tus Cotizaciones ({{count}} {{count, plural, =1 {abierta} other {abiertas}}})",
+    "yourQuotations": "Tus Cotizaciones ({{count}})",
+    "yourQuotationsWithPlural": "Tus Cotizaciones ({{count}} {{plural}})",
     "loading": "Cargando cotizaciones...",
     "noQuotations": "No tienes cotizaciones abiertas",
     "generateNew": "Generar Nueva Cotización",

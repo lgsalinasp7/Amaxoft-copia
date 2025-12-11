@@ -1020,7 +1020,7 @@
       "pending": "Pending Payments",
       "history": "History"
     },
-    "yourQuotations": "Your Quotations ({{count}} {{count, plural, =1 {open} other {open}}})",
+    "yourQuotations": "Your Quotations ({{count}})",
     "loading": "Loading quotations...",
     "noQuotations": "You have no open quotations",
     "generateNew": "Generate New Quotation",
