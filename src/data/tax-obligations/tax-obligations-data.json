@@ -1,0 +1,185 @@
+{
+  "obligations": [
+    {
+      "code": "01",
+      "name": "Declaración de Renta",
+      "nameEs": "Declaración de Renta",
+      "description": "Obligación de presentar declaración de renta anual"
+    },
+    {
+      "code": "02",
+      "name": "Declaración de IVA",
+      "nameEs": "Declaración de IVA",
+      "description": "Obligación de presentar declaración de IVA bimestral o mensual"
+    },
+    {
+      "code": "03",
+      "name": "Retención en la Fuente",
+      "nameEs": "Retención en la Fuente",
+      "description": "Obligación de retener y declarar retención en la fuente"
+    },
+    {
+      "code": "04",
+      "name": "Retención en la Fuente por Compras",
+      "nameEs": "Retención en la Fuente por Compras",
+      "description": "Obligación de retener en la fuente por compras realizadas"
+    },
+    {
+      "code": "05",
+      "name": "Declaración de Impuesto al Consumo",
+      "nameEs": "Declaración de Impuesto al Consumo",
+      "description": "Obligación de declarar impuesto al consumo"
+    },
+    {
+      "code": "06",
+      "name": "Declaración de Impuesto de Timbre",
+      "nameEs": "Declaración de Impuesto de Timbre",
+      "description": "Obligación de declarar impuesto de timbre"
+    },
+    {
+      "code": "07",
+      "name": "Declaración de Impuesto de Industria y Comercio",
+      "nameEs": "Declaración de Impuesto de Industria y Comercio",
+      "description": "Obligación de declarar impuesto de industria y comercio"
+    },
+    {
+      "code": "08",
+      "name": "Declaración de Impuesto de Avisos y Tableros",
+      "nameEs": "Declaración de Impuesto de Avisos y Tableros",
+      "description": "Obligación de declarar impuesto de avisos y tableros"
+    },
+    {
+      "code": "09",
+      "name": "Declaración de Impuesto de Vehículos",
+      "nameEs": "Declaración de Impuesto de Vehículos",
+      "description": "Obligación de declarar impuesto de vehículos"
+    },
+    {
+      "code": "10",
+      "name": "Declaración de Impuesto de Valorización",
+      "nameEs": "Declaración de Impuesto de Valorización",
+      "description": "Obligación de declarar impuesto de valorización"
+    },
+    {
+      "code": "11",
+      "name": "Facturación Electrónica",
+      "nameEs": "Facturación Electrónica",
+      "description": "Obligación de facturar electrónicamente"
+    },
+    {
+      "code": "12",
+      "name": "Declaración de Retención en la Fuente de Salarios",
+      "nameEs": "Declaración de Retención en la Fuente de Salarios",
+      "description": "Obligación de declarar retención en la fuente de salarios"
+    },
+    {
+      "code": "13",
+      "name": "Declaración de Retención en la Fuente de Dividendos",
+      "nameEs": "Declaración de Retención en la Fuente de Dividendos",
+      "description": "Obligación de declarar retención en la fuente de dividendos"
+    },
+    {
+      "code": "14",
+      "name": "Declaración de Retención en la Fuente de Intereses",
+      "nameEs": "Declaración de Retención en la Fuente de Intereses",
+      "description": "Obligación de declarar retención en la fuente de intereses"
+    },
+    {
+      "code": "15",
+      "name": "Declaración de Retención en la Fuente de Honorarios",
+      "nameEs": "Declaración de Retención en la Fuente de Honorarios",
+      "description": "Obligación de declarar retención en la fuente de honorarios"
+    },
+    {
+      "code": "16",
+      "name": "Declaración de Retención en la Fuente de Arrendamientos",
+      "nameEs": "Declaración de Retención en la Fuente de Arrendamientos",
+      "description": "Obligación de declarar retención en la fuente de arrendamientos"
+    },
+    {
+      "code": "17",
+      "name": "Declaración de Retención en la Fuente de Servicios",
+      "nameEs": "Declaración de Retención en la Fuente de Servicios",
+      "description": "Obligación de declarar retención en la fuente de servicios"
+    },
+    {
+      "code": "18",
+      "name": "Declaración de Retención en la Fuente de Compras Nacionales",
+      "nameEs": "Declaración de Retención en la Fuente de Compras Nacionales",
+      "description": "Obligación de declarar retención en la fuente de compras nacionales"
+    },
+    {
+      "code": "19",
+      "name": "Declaración de Retención en la Fuente de Compras Externas",
+      "nameEs": "Declaración de Retención en la Fuente de Compras Externas",
+      "description": "Obligación de declarar retención en la fuente de compras externas"
+    },
+    {
+      "code": "20",
+      "name": "Declaración de Retención en la Fuente de Regalías",
+      "nameEs": "Declaración de Retención en la Fuente de Regalías",
+      "description": "Obligación de declarar retención en la fuente de regalías"
+    },
+    {
+      "code": "21",
+      "name": "Declaración de Retención en la Fuente de Pagos al Exterior",
+      "nameEs": "Declaración de Retención en la Fuente de Pagos al Exterior",
+      "description": "Obligación de declarar retención en la fuente de pagos al exterior"
+    },
+    {
+      "code": "22",
+      "name": "Declaración de Retención en la Fuente de Juegos y Sorteos",
+      "nameEs": "Declaración de Retención en la Fuente de Juegos y Sorteos",
+      "description": "Obligación de declarar retención en la fuente de juegos y sorteos"
+    },
+    {
+      "code": "23",
+      "name": "Declaración de Retención en la Fuente de Loterías",
+      "nameEs": "Declaración de Retención en la Fuente de Loterías",
+      "description": "Obligación de declarar retención en la fuente de loterías"
+    },
+    {
+      "code": "24",
+      "name": "Declaración de Retención en la Fuente de Premios",
+      "nameEs": "Declaración de Retención en la Fuente de Premios",
+      "description": "Obligación de declarar retención en la fuente de premios"
+    },
+    {
+      "code": "25",
+      "name": "Declaración de Retención en la Fuente de Transporte de Carga",
+      "nameEs": "Declaración de Retención en la Fuente de Transporte de Carga",
+      "description": "Obligación de declarar retención en la fuente de transporte de carga"
+    },
+    {
+      "code": "26",
+      "name": "Declaración de Retención en la Fuente de Contratos de Construcción",
+      "nameEs": "Declaración de Retención en la Fuente de Contratos de Construcción",
+      "description": "Obligación de declarar retención en la fuente de contratos de construcción"
+    },
+    {
+      "code": "27",
+      "name": "Declaración de Retención en la Fuente de Contratos de Obra",
+      "nameEs": "Declaración de Retención en la Fuente de Contratos de Obra",
+      "description": "Obligación de declarar retención en la fuente de contratos de obra"
+    },
+    {
+      "code": "28",
+      "name": "Declaración de Retención en la Fuente de Contratos de Servicios",
+      "nameEs": "Declaración de Retención en la Fuente de Contratos de Servicios",
+      "description": "Obligación de declarar retención en la fuente de contratos de servicios"
+    },
+    {
+      "code": "29",
+      "name": "Declaración de Retención en la Fuente de Contratos de Suministro",
+      "nameEs": "Declaración de Retención en la Fuente de Contratos de Suministro",
+      "description": "Obligación de declarar retención en la fuente de contratos de suministro"
+    },
+    {
+      "code": "30",
+      "name": "Declaración de Retención en la Fuente de Contratos de Consultoría",
+      "nameEs": "Declaración de Retención en la Fuente de Contratos de Consultoría",
+      "description": "Obligación de declarar retención en la fuente de contratos de consultoría"
+    }
+  ]
+}
+

@@ -84,9 +84,17 @@ model Profile {
   phone                               String
   cellphone                           String? // Celular separado de teléfono
   address                             String
-  city                                String
-  department                          String
-  country                             String            @default("Colombia")
+  // Ubicación - Relaciones optimizadas
+  countryId                           String?
+  country                             Country?          @relation(fields: [countryId], references: [id])
+  stateId                             String?
+  state                               State?            @relation(fields: [stateId], references: [id])
+  cityId                              String?
+  cityRelation                        City?             @relation(fields: [cityId], references: [id])
+  // Campos legacy para migración (temporal - mantener compatibilidad)
+  cityLegacy                          String?           @map("city")
+  departmentLegacy                    String?           @map("department")
+  countryLegacy                       String?           @default("Colombia") @map("country")
   fullName                            String? // Persona Natural: nombres completos
   firstName                           String? // Persona Natural: nombres
   lastName                            String? // Persona Natural: apellidos
@@ -102,9 +110,16 @@ model Profile {
   legalRepresentativeDocument         String?
   legalRepresentativeSuplenteName     String? // Representante legal suplente
   legalRepresentativeSuplenteDocument String?
-  businessDevelopmentArea             String? // Área de desarrollo empresarial (opcional)
-  ciiuCodes                           String? // Códigos CIIU (texto libre)
-  obligationCodes                     String? // Códigos de obligaciones (texto libre)
+  // Área de desarrollo empresarial - Relación con CIIU Section
+  businessDevelopmentAreaId           String?
+  businessDevelopmentArea             CiiuSection?      @relation(fields: [businessDevelopmentAreaId], references: [id])
+  // Códigos CIIU principales (2 códigos)
+  ciiuCode1Id                         String?
+  ciiuCode1                           CiiuCode?         @relation("PrimaryCiiuCode1", fields: [ciiuCode1Id], references: [id])
+  ciiuCode2Id                         String?
+  ciiuCode2                           CiiuCode?         @relation("PrimaryCiiuCode2", fields: [ciiuCode2Id], references: [id])
+  // Códigos de obligaciones tributarias - Relación many-to-many
+  taxObligations                      TaxObligation[]
   photoLogo                           String? // URL de foto/logo subido a Vercel Blob
   // Campos de validación por admin/asesor
   profileValidated                    Boolean           @default(false)
@@ -1075,6 +1090,7 @@ enum DocumentType {
 enum TaxRegime {
   SIMPLIFICADO
   COMUN
+  SIMPLE_TRIBUTARIO
 }
 
 enum CompanyTaxRegime {
@@ -1277,4 +1293,121 @@ enum TaskStatus {
   IN_PROGRESS
   COMPLETED
   CANCELLED
+}
+
+// Modelos de Ubicación - Optimizados con índices
+model Country {
+  id        String   @id @default(cuid())
+  code      String   @unique @db.VarChar(2) // ISO 3166-1 alpha-2 (CO, MX, US, etc.)
+  name      String   @db.VarChar(100)
+  nameEs    String?  @db.VarChar(100) // Nombre en español
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  states   State[]
+  profiles Profile[]
+
+  @@index([code])
+  @@index([name])
+  @@index([isActive])
+  @@map("countries")
+}
+
+model State {
+  id        String   @id @default(cuid())
+  code      String   @db.VarChar(10) // Código del estado/departamento
+  name      String   @db.VarChar(100)
+  nameEs    String?  @db.VarChar(100) // Nombre en español
+  countryId String
+  country   Country  @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cities   City[]
+  profiles Profile[]
+
+  @@unique([countryId, code])
+  @@index([countryId])
+  @@index([code])
+  @@index([countryId, isActive])
+  @@map("states")
+}
+
+model City {
+  id        String   @id @default(cuid())
+  name      String   @db.VarChar(100)
+  nameEs    String?  @db.VarChar(100) // Nombre en español
+  stateId   String
+  state     State    @relation(fields: [stateId], references: [id], onDelete: Cascade)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profiles Profile[]
+
+  @@unique([stateId, name])
+  @@index([stateId])
+  @@index([name])
+  @@index([stateId, isActive])
+  @@map("cities")
+}
+
+// Modelos de CIIU (Clasificación Industrial Internacional Uniforme)
+model CiiuSection {
+  id        String   @id @default(cuid())
+  code      String   @unique @db.VarChar(1) // A, B, C, ..., U
+  name      String   @db.VarChar(200)
+  nameEs    String?  @db.VarChar(200) // Nombre en español
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  codes    CiiuCode[]
+  profiles Profile[]
+
+  @@index([code])
+  @@index([isActive])
+  @@map("ciiu_sections")
+}
+
+model CiiuCode {
+  id          String      @id @default(cuid())
+  code        String      @db.VarChar(4) // Código de 4 dígitos (ej: 1011, 1020)
+  name        String      @db.VarChar(300)
+  nameEs      String?     @db.VarChar(300) // Nombre en español
+  description String?     @db.Text
+  sectionId   String
+  section     CiiuSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  profiles1 Profile[] @relation("PrimaryCiiuCode1")
+  profiles2 Profile[] @relation("PrimaryCiiuCode2")
+
+  @@unique([sectionId, code])
+  @@index([sectionId])
+  @@index([code])
+  @@index([sectionId, isActive])
+  @@map("ciiu_codes")
+}
+
+// Modelos de Obligaciones Tributarias
+model TaxObligation {
+  id          String   @id @default(cuid())
+  code        String   @unique @db.VarChar(10) // Código de obligación (ej: 01, 02, 03)
+  name        String   @db.VarChar(200)
+  nameEs      String?  @db.VarChar(200) // Nombre en español
+  description String?  @db.Text
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  profiles Profile[]
+
+  @@index([code])
+  @@index([isActive])
+  @@map("tax_obligations")
 }

@@ -5,88 +5,10 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { calculateNitDv } from "@/lib/nit-validator";
 import { UserType, DocumentType, TaxRegime, CompanyTaxRegime } from "@prisma/client";
+import bcrypt from "bcryptjs";
+import { completeProfileSchema } from "@/lib/validations/profile-schemas";
 
-const completeProfileSchema = z
-  .object({
-    userType: z.nativeEnum(UserType),
-    // Campos comunes
-    email: z.string().email(),
-    phone: z.string().min(1),
-    cellphone: z.string().optional(),
-    address: z.string().min(1),
-    city: z.string().min(1),
-    department: z.string().min(1),
-    country: z.string().default("Colombia"),
-    // Persona Natural
-    firstName: z.string().optional(),
-    lastName: z.string().optional(),
-    fullName: z.string().optional(),
-    documentType: z.nativeEnum(DocumentType).optional(),
-    documentNumber: z.string().optional(),
-    taxRegime: z.nativeEnum(TaxRegime).optional(),
-    rutNumber: z.string().optional(),
-    // Persona Jurídica
-    companyName: z.string().optional(),
-    nit: z.string().optional(),
-    companyTaxRegime: z.nativeEnum(CompanyTaxRegime).optional(),
-    legalRepresentativeName: z.string().optional(),
-    legalRepresentativeDocument: z.string().optional(),
-    legalRepresentativeSuplenteName: z.string().optional(),
-    legalRepresentativeSuplenteDocument: z.string().optional(),
-    // Datos adicionales
-    businessDevelopmentArea: z.string().optional(),
-    ciiuCodes: z.string().optional(),
-    obligationCodes: z.string().optional(),
-    photoLogo: z.string().url().optional(),
-  })
-  .refine(
-    (data) => {
-      if (data.userType === UserType.NATURAL) {
-        return !!(data.firstName || data.fullName) && !!(data.lastName || data.fullName);
-      }
-      return true;
-    },
-    {
-      message: "Para persona natural se requieren nombres y apellidos",
-      path: ["firstName"],
-    }
-  )
-  .refine(
-    (data) => {
-      if (data.userType === UserType.NATURAL) {
-        return !!data.documentType && !!data.documentNumber && !!data.taxRegime;
-      }
-      return true;
-    },
-    {
-      message: "Para persona natural se requieren tipo de documento, número y régimen tributario",
-      path: ["documentType"],
-    }
-  )
-  .refine(
-    (data) => {
-      if (data.userType === UserType.JURIDICA) {
-        return !!data.companyName && !!data.nit && !!data.companyTaxRegime;
-      }
-      return true;
-    },
-    {
-      message: "Para persona jurídica se requieren razón social, NIT y régimen tributario",
-      path: ["companyName"],
-    }
-  )
-  .refine(
-    (data) => {
-      if (data.userType === UserType.JURIDICA) {
-        return !!data.legalRepresentativeName && !!data.legalRepresentativeDocument;
-      }
-      return true;
-    },
-    {
-      message: "Para persona jurídica se requiere representante legal principal",
-      path: ["legalRepresentativeName"],
-    }
-  );
+// El schema ahora se importa desde profile-schemas.ts
 
 /**
  * @swagger
@@ -157,6 +79,96 @@ export async function POST(request: NextRequest) {
 
     const data = validation.data;
 
+    // Obtener cotización para acceder a clientEmail
+    let quotation = null;
+    if (data.quotationId) {
+      quotation = await prisma.quotation.findUnique({
+        where: { id: data.quotationId },
+        select: { id: true, clientEmail: true, userId: true },
+      });
+
+      if (!quotation) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Cotización no encontrada",
+          },
+          { status: 404 }
+        );
+      }
+    }
+
+    // Determinar email final para User según las opciones
+    let finalAuthEmail: string;
+    if (data.userType === UserType.NATURAL) {
+      // Persona Natural siempre usa el email de la cotización
+      finalAuthEmail = quotation?.clientEmail || data.email;
+    } else if (data.userType === UserType.JURIDICA) {
+      // Persona Jurídica puede usar el mismo o crear uno nuevo
+      if (data.useQuotationEmail === true) {
+        finalAuthEmail = quotation?.clientEmail || data.email;
+      } else {
+        finalAuthEmail = data.authEmail!; // Ya validado en el schema
+      }
+    } else {
+      finalAuthEmail = data.email;
+    }
+
+    // Verificar si User existe con el email determinado
+    const existingUserWithEmail = await prisma.user.findUnique({
+      where: { email: finalAuthEmail },
+      select: { id: true },
+    });
+
+    let targetUserId = user.id;
+
+    // Si el email es diferente al del usuario actual y ya existe otro usuario con ese email
+    if (existingUserWithEmail && existingUserWithEmail.id !== user.id) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Este email ya está registrado por otro usuario",
+        },
+        { status: 400 }
+      );
+    }
+
+    // Si es nuevo usuario (email no existe) y se proporcionó password
+    if (!existingUserWithEmail && data.password) {
+      // Crear nuevo User con el email y password
+      const hashedPassword = await bcrypt.hash(data.password, 12);
+      const newUser = await prisma.user.create({
+        data: {
+          email: finalAuthEmail,
+          password: hashedPassword,
+          name: data.userType === UserType.NATURAL 
+            ? (data.fullName || `${data.firstName} ${data.lastName}`.trim() || finalAuthEmail.split("@")[0])
+            : data.companyName || finalAuthEmail.split("@")[0],
+          role: "USST",
+          customId: `USST-${Date.now()}`,
+          profileCompleted: false,
+        },
+      });
+      targetUserId = newUser.id;
+    } else if (existingUserWithEmail && existingUserWithEmail.id === user.id) {
+      // Usuario actual - actualizar email si cambió
+      if (user.email !== finalAuthEmail) {
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { email: finalAuthEmail },
+        });
+      }
+    } else if (!existingUserWithEmail && !data.password) {
+      // Email nuevo pero sin password - error
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Debes proporcionar una contraseña para el nuevo email",
+        },
+        { status: 400 }
+      );
+    }
+
     // Calcular dígito verificador del NIT si es persona jurídica
     let nitDv: string | undefined;
     if (data.userType === UserType.JURIDICA && data.nit) {
@@ -175,19 +187,23 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Crear o actualizar perfil
+    // Crear o actualizar perfil (usar targetUserId que puede ser el usuario actual o uno nuevo)
     const profile = await prisma.profile.upsert({
-      where: { userId: user.id },
+      where: { userId: targetUserId },
       create: {
-        userId: user.id,
+        userId: targetUserId,
         userType: data.userType,
         email: data.email,
         phone: data.phone,
-        cellphone: data.cellphone,
         address: data.address,
-        city: data.city,
-        department: data.department,
-        country: data.country || "Colombia",
+        // Ubicación - IDs de relaciones
+        countryId: data.countryId,
+        stateId: data.stateId,
+        cityId: data.cityId,
+        // Campos legacy para compatibilidad temporal
+        cityLegacy: data.city,
+        departmentLegacy: data.department,
+        countryLegacy: data.country || "Colombia",
         firstName: data.firstName,
         lastName: data.lastName,
         fullName:
@@ -205,9 +221,9 @@ export async function POST(request: NextRequest) {
         legalRepresentativeDocument: data.legalRepresentativeDocument,
         legalRepresentativeSuplenteName: data.legalRepresentativeSuplenteName,
         legalRepresentativeSuplenteDocument: data.legalRepresentativeSuplenteDocument,
-        businessDevelopmentArea: data.businessDevelopmentArea,
-        ciiuCodes: data.ciiuCodes,
-        obligationCodes: data.obligationCodes,
+        businessDevelopmentAreaId: data.businessDevelopmentAreaId,
+        ciiuCode1Id: data.ciiuCode1Id,
+        ciiuCode2Id: data.ciiuCode2Id,
         photoLogo: data.photoLogo,
         profileValidated: false, // Debe ser validado por admin/asesor
       },
@@ -215,11 +231,15 @@ export async function POST(request: NextRequest) {
         userType: data.userType,
         email: data.email,
         phone: data.phone,
-        cellphone: data.cellphone,
         address: data.address,
-        city: data.city,
-        department: data.department,
-        country: data.country || "Colombia",
+        // Ubicación - IDs de relaciones
+        countryId: data.countryId,
+        stateId: data.stateId,
+        cityId: data.cityId,
+        // Campos legacy para compatibilidad temporal
+        cityLegacy: data.city,
+        departmentLegacy: data.department,
+        countryLegacy: data.country || "Colombia",
         firstName: data.firstName,
         lastName: data.lastName,
         fullName:
@@ -237,26 +257,58 @@ export async function POST(request: NextRequest) {
         legalRepresentativeDocument: data.legalRepresentativeDocument,
         legalRepresentativeSuplenteName: data.legalRepresentativeSuplenteName,
         legalRepresentativeSuplenteDocument: data.legalRepresentativeSuplenteDocument,
-        businessDevelopmentArea: data.businessDevelopmentArea,
-        ciiuCodes: data.ciiuCodes,
-        obligationCodes: data.obligationCodes,
+        businessDevelopmentAreaId: data.businessDevelopmentAreaId,
+        ciiuCode1Id: data.ciiuCode1Id,
+        ciiuCode2Id: data.ciiuCode2Id,
         photoLogo: data.photoLogo,
         profileValidated: false, // Resetear validación si se actualiza
       },
     });
 
+    // Manejar relación many-to-many con taxObligations
+    if (data.obligationIds && data.obligationIds.length > 0) {
+      await prisma.profile.update({
+        where: { userId: targetUserId },
+        data: {
+          taxObligations: {
+            set: data.obligationIds.map((id) => ({ id })),
+          },
+        },
+      });
+    } else {
+      // Si no se proporcionan obligaciones, limpiar las existentes
+      await prisma.profile.update({
+        where: { userId: targetUserId },
+        data: {
+          taxObligations: {
+            set: [],
+          },
+        },
+      });
+    }
+
     // Actualizar flag de perfil completado en User (pero aún no validado)
     await prisma.user.update({
-      where: { id: user.id },
+      where: { id: targetUserId },
       data: {
         profileCompleted: true, // El usuario completó el formulario, pero necesita validación
       },
     });
 
+    // Vincular userId a Quotation si se proporcionó quotationId
+    if (quotation && quotation.id) {
+      await prisma.quotation.update({
+        where: { id: quotation.id },
+        data: {
+          userId: targetUserId,
+        },
+      });
+    }
+
     return NextResponse.json({
       success: true,
       message:
-        "Perfil guardado exitosamente. Será revisado por un administrador antes de poder generar PINs.",
+        "Perfil guardado exitosamente. Será revisado por un asesor o administrador antes de poder generar PINs. Recibirás un email con el PIN una vez que tu perfil sea aprobado.",
       data: {
         profileId: profile.id,
         profileValidated: profile.profileValidated,

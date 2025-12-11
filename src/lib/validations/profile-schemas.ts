@@ -2,8 +2,8 @@ import { z } from "zod";
 import { UserType, DocumentType, TaxRegime, CompanyTaxRegime } from "@prisma/client";
 import {
   emailSchema,
+  passwordSchema,
   phoneSchema,
-  cellphoneSchema,
   firstNameSchema,
   lastNameSchema,
   fullNameSchema,
@@ -28,13 +28,23 @@ import {
 export const completeProfileSchema = z
   .object({
     userType: userTypeSchema,
+    // Campos de autenticación (nuevos)
+    authEmail: emailSchema.optional(),
+    useQuotationEmail: z.boolean().optional(),
+    quotationId: z.string().cuid("quotationId debe ser un ID válido"),
+    password: passwordSchema.optional(),
+    confirmPassword: z.string().optional(),
     // Campos comunes
     email: emailSchema,
     phone: phoneSchema,
-    cellphone: cellphoneSchema.optional(),
     address: addressSchema,
-    city: citySchema,
-    department: departmentSchema,
+    // Ubicación - IDs de relaciones
+    countryId: z.string().cuid().optional(),
+    stateId: z.string().cuid().optional(),
+    cityId: z.string().cuid().optional(),
+    // Campos legacy para compatibilidad temporal
+    city: citySchema.optional(),
+    department: departmentSchema.optional(),
     country: z.string().default("Colombia").optional(),
     // Persona Natural
     firstName: firstNameSchema.optional(),
@@ -68,16 +78,11 @@ export const completeProfileSchema = z
       )
       .optional(),
     legalRepresentativeSuplenteDocument: documentNumberSchema.optional(),
-    // Datos adicionales (opcionales)
-    businessDevelopmentArea: z
-      .string()
-      .max(200, "El área de desarrollo no puede exceder 200 caracteres")
-      .optional(),
-    ciiuCodes: z.string().max(500, "Los códigos CIIU no pueden exceder 500 caracteres").optional(),
-    obligationCodes: z
-      .string()
-      .max(500, "Los códigos de obligaciones no pueden exceder 500 caracteres")
-      .optional(),
+    // Datos adicionales (opcionales) - Relaciones con CIIU y Obligaciones
+    businessDevelopmentAreaId: z.string().cuid("ID de área de desarrollo inválido").optional(),
+    ciiuCode1Id: z.string().cuid("ID de código CIIU 1 inválido").optional(),
+    ciiuCode2Id: z.string().cuid("ID de código CIIU 2 inválido").optional(),
+    obligationIds: z.array(z.string().cuid("ID de obligación inválido")).optional(),
     photoLogo: z.string().url("La URL del logo no es válida").optional().or(z.literal("")),
   })
   // Validación: Persona Natural debe tener nombres y apellidos
@@ -145,6 +150,71 @@ export const completeProfileSchema = z
     {
       message: "Para persona jurídica se requiere representante legal principal con documento",
       path: ["legalRepresentativeName"],
+    }
+  )
+  // Validación: Persona Natural siempre usa email de cotización
+  .refine(
+    (data) => {
+      if (data.userType === UserType.NATURAL) {
+        return data.useQuotationEmail === true || data.useQuotationEmail === undefined;
+      }
+      return true;
+    },
+    {
+      message: "Persona Natural debe usar el email de la cotización",
+      path: ["useQuotationEmail"],
+    }
+  )
+  // Validación: Persona Jurídica debe elegir opción de email
+  .refine(
+    (data) => {
+      if (data.userType === UserType.JURIDICA) {
+        return data.useQuotationEmail !== undefined;
+      }
+      return true;
+    },
+    {
+      message: "Debes elegir si usar el email de la cotización o crear uno nuevo",
+      path: ["useQuotationEmail"],
+    }
+  )
+  // Validación: Si Persona Jurídica crea email nuevo, authEmail es requerido y diferente
+  .refine(
+    (data) => {
+      if (data.userType === UserType.JURIDICA && data.useQuotationEmail === false) {
+        return !!data.authEmail;
+      }
+      return true;
+    },
+    {
+      message: "Debes proporcionar un email para autenticación",
+      path: ["authEmail"],
+    }
+  )
+  // Validación: Si crea email nuevo, password es requerido (asumimos que es nuevo usuario)
+  .refine(
+    (data) => {
+      if (data.userType === UserType.JURIDICA && data.useQuotationEmail === false && data.authEmail) {
+        return !!data.password;
+      }
+      return true;
+    },
+    {
+      message: "Debes establecer una contraseña para el nuevo email",
+      path: ["password"],
+    }
+  )
+  // Validación: confirmPassword debe coincidir con password
+  .refine(
+    (data) => {
+      if (data.password) {
+        return data.password === data.confirmPassword;
+      }
+      return true;
+    },
+    {
+      message: "Las contraseñas no coinciden",
+      path: ["confirmPassword"],
     }
   );
 

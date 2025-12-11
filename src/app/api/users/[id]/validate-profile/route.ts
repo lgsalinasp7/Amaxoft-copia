@@ -3,6 +3,8 @@ import { withAuth } from "@/middleware/auth";
 import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { PinService } from "@/services/pinService";
+import { logger } from "@/lib/logger";
 
 const validateProfileSchema = z.object({
   validated: z.boolean(),
@@ -122,15 +124,73 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       },
     });
 
+    // Si el perfil fue validado, generar PIN automáticamente para las cotizaciones pendientes
+    let pinsGenerated = 0;
+    if (validated) {
+      try {
+        // Buscar cotizaciones del usuario que estén en estado válido para generar PIN
+        const quotations = await prisma.quotation.findMany({
+          where: {
+            userId: userId,
+            status: {
+              in: ["ASSIGNED", "PENDING_AUTHORIZATION"],
+            },
+          },
+          select: {
+            id: true,
+            consecutiveNumber: true,
+          },
+        });
+
+        // Generar PIN para cada cotización válida
+        for (const quotation of quotations) {
+          try {
+            await PinService.createPin(quotation.id, validator.id);
+            pinsGenerated++;
+            logger.info(
+              {
+                quotationId: quotation.id,
+                consecutiveNumber: quotation.consecutiveNumber,
+                userId,
+                validatorId: validator.id,
+              },
+              "PIN auto-generated after profile validation"
+            );
+          } catch (pinError) {
+            logger.error(
+              {
+                quotationId: quotation.id,
+                error: pinError instanceof Error ? pinError.message : String(pinError),
+              },
+              "Error generating PIN after profile validation"
+            );
+            // Continuar con las demás cotizaciones aunque una falle
+          }
+        }
+      } catch (error) {
+        logger.error(
+          {
+            userId,
+            error: error instanceof Error ? error.message : String(error),
+          },
+          "Error processing quotations after profile validation"
+        );
+        // No fallar la validación si hay error al generar PINs
+      }
+    }
+
     return NextResponse.json({
       success: true,
-      message: validated ? "Perfil validado exitosamente" : "Perfil rechazado exitosamente",
+      message: validated
+        ? `Perfil validado exitosamente. ${pinsGenerated > 0 ? `Se generaron ${pinsGenerated} PIN(s) automáticamente y se enviaron por email al usuario.` : ""}`
+        : "Perfil rechazado exitosamente",
       data: {
         profileId: updatedProfile.id,
         profileValidated: updatedProfile.profileValidated,
         profileValidatedBy: updatedProfile.profileValidatedBy,
         profileValidatedAt: updatedProfile.profileValidatedAt,
         profileRejectionReason: updatedProfile.profileRejectionReason,
+        pinsGenerated,
       },
     });
   } catch (error) {

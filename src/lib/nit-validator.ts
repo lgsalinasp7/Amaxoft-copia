@@ -67,3 +67,32 @@ export function formatNitWithDv(nit: string): string {
   const dv = calculateNitDv(nit);
   return `${nit}-${dv}`;
 }
+
+/**
+ * Calcula el dígito verificador del RUT según el algoritmo de la DIAN
+ * El RUT usa el mismo algoritmo que el NIT
+ * @param rut - Número de RUT sin dígito verificador (generalmente el número de cédula)
+ * @returns Dígito verificador calculado
+ */
+export function calculateRutDv(rut: string): string {
+  // Remover guiones y espacios
+  const cleanRut = rut.replace(/[-\s]/g, "");
+
+  // Validar que solo contenga números
+  if (!/^\d+$/.test(cleanRut)) {
+    throw new Error("El RUT debe contener solo números");
+  }
+
+  // Usar el mismo algoritmo que el NIT
+  return calculateNitDv(cleanRut);
+}
+
+/**
+ * Formatea un RUT agregando el dígito verificador calculado
+ * @param rut - RUT sin dígito verificador
+ * @returns RUT formateado con dígito verificador (ej: "1234567890-5")
+ */
+export function formatRutWithDv(rut: string): string {
+  const dv = calculateRutDv(rut);
+  return `${rut}-${dv}`;
+}

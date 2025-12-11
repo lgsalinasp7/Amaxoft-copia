@@ -137,7 +137,7 @@ export const documentTypeSchema = z.enum(
   }
 );
 
-export const taxRegimeSchema = z.enum(["SIMPLIFICADO", "COMUN"], {
+export const taxRegimeSchema = z.enum(["SIMPLIFICADO", "COMUN", "SIMPLE_TRIBUTARIO"], {
   message: "Debe seleccionar un régimen tributario válido",
 });
 

@@ -26,6 +26,9 @@
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
+    "db:seed:locations": "tsx src/scripts/seed-locations.ts",
+    "db:seed:ciiu": "tsx src/scripts/seed-ciiu.ts",
+    "db:seed:tax-obligations": "tsx src/scripts/seed-tax-obligations.ts",
     "db:change-password": "tsx scripts/change-user-password.ts",
     "prepare": "husky"
   },

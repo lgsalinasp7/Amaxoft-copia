@@ -912,17 +912,22 @@ export default function UnifiedMembershipSection({
           setShowCompleteProfileModal(false);
           loadUserProfile();
           loadUserQuotations();
-          // Si había una cotización seleccionada, intentar autorizar después de completar el perfil
-          if (selectedQuotation) {
-            // Esperar un momento para que el perfil se actualice
-            setTimeout(() => {
-              handleAuthorize(selectedQuotation);
-            }, 500);
-          }
+          // NO intentar autorizar automáticamente - el usuario debe esperar validación del perfil
+          // El PIN se generará automáticamente cuando un asesor/admin valide el perfil
         }}
         initialData={{
           email: user?.email,
         }}
+        quotationData={
+          selectedQuotation
+            ? {
+                clientName: selectedQuotation.clientName,
+                clientEmail: selectedQuotation.clientEmail,
+                clientPhone: selectedQuotation.clientPhone,
+              }
+            : undefined
+        }
+        quotationId={selectedQuotation?.id}
       />
     </section>
   );
