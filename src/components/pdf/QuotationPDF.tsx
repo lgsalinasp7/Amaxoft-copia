@@ -434,16 +434,14 @@ export const QuotationPDF: React.FC<{ quotation: QuotationPdfData }> = ({ quotat
                 </View>
               )}
 
-                <View style={styles.discountRow}>
-                  <Text style={[styles.discountText, { fontWeight: "bold" }]}>
-                    Total Descuentos
-                  </Text>
-                  <Text style={[styles.discountValue, { fontWeight: "bold" }]}>
-                    -{formatCurrency(quotation.totalDiscount)}
-                  </Text>
-                </View>
-              </>
-            )}
+              <View style={styles.discountRow}>
+                <Text style={[styles.discountText, { fontWeight: "bold" }]}>Total Descuentos</Text>
+                <Text style={[styles.discountValue, { fontWeight: "bold" }]}>
+                  -{formatCurrency(quotation.totalDiscount)}
+                </Text>
+              </View>
+            </>
+          )}
 
           {/* Total Base de Impuesto */}
           <View style={styles.tableRowHighlighted}>
