@@ -22,7 +22,8 @@ import {
 import { Loader2, Eye, EyeOff, ArrowLeft, Lock, Mail, AlertCircle } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
-import { loginSchema, LoginData } from "@/lib/validations/auth-schemas";
+import { loginSchema } from "@/lib/validations/auth-schemas";
+import { z } from "zod";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -30,7 +31,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   // Inicializar React Hook Form con Zod resolver
-  const form = useForm<LoginData>({
+  const form = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
@@ -39,7 +40,7 @@ export default function LoginPage() {
     mode: "onBlur", // Validar al perder foco
   });
 
-  const onSubmit = async (data: LoginData) => {
+  const onSubmit = async (data: z.infer<typeof loginSchema>) => {
     // Toast de loading
     const loadingToast = toast.loading("Iniciando sesión...", {
       description: "Verificando tus credenciales",
@@ -78,7 +79,7 @@ export default function LoginPage() {
       // Si el backend retorna errores por campo, establecerlos en el formulario
       if ((result as any).details?.fieldErrors) {
         Object.entries((result as any).details.fieldErrors).forEach(([field, message]) => {
-          form.setError(field as keyof LoginData, {
+          form.setError(field as any, {
             type: "server",
             message: message as string,
           });

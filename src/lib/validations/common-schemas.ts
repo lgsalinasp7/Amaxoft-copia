@@ -133,23 +133,23 @@ export const rutNumberSchema = z
 export const documentTypeSchema = z.enum(
   ["CEDULA_CIUDADANIA", "CEDULA_EXTRANJERIA", "PASAPORTE", "NIT"],
   {
-    errorMap: () => ({ message: "Debe seleccionar un tipo de documento válido" }),
+    message: "Debe seleccionar un tipo de documento válido",
   }
 );
 
 export const taxRegimeSchema = z.enum(["SIMPLIFICADO", "COMUN"], {
-  errorMap: () => ({ message: "Debe seleccionar un régimen tributario válido" }),
+  message: "Debe seleccionar un régimen tributario válido",
 });
 
 export const companyTaxRegimeSchema = z.enum(
   ["RESPONSABLE_IVA", "NO_RESPONSABLE_IVA", "GRAN_CONTRIBUYENTE"],
   {
-    errorMap: () => ({ message: "Debe seleccionar un régimen tributario válido" }),
+    message: "Debe seleccionar un régimen tributario válido",
   }
 );
 
 export const userTypeSchema = z.enum(["NATURAL", "JURIDICA"], {
-  errorMap: () => ({ message: "Debe seleccionar un tipo de usuario válido" }),
+  message: "Debe seleccionar un tipo de usuario válido",
 });
 
 // Checkbox requerido (para aceptación de políticas)

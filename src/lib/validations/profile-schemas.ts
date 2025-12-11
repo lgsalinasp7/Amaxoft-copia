@@ -35,7 +35,7 @@ export const completeProfileSchema = z
     address: addressSchema,
     city: citySchema,
     department: departmentSchema,
-    country: z.string().default("Colombia"),
+    country: z.string().default("Colombia").optional(),
     // Persona Natural
     firstName: firstNameSchema.optional(),
     lastName: lastNameSchema.optional(),

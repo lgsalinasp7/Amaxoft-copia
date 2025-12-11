@@ -410,30 +410,29 @@ export const QuotationPDF: React.FC<{ quotation: QuotationPdfData }> = ({ quotat
           )}
 
           {/* Descuentos */}
-          {(quotation.membershipDiscount || quotation.contractDiscount) &&
-            (quotation.membershipDiscount > 0 || quotation.contractDiscount > 0) && (
-              <>
-                {quotation.membershipDiscount > 0 && (
-                  <View style={styles.discountRow}>
-                    <Text style={[styles.discountText, { paddingLeft: 10 }]}>
-                      Descuento Membresía ({quotation.membershipDiscountPercent || 0}%)
-                    </Text>
-                    <Text style={styles.discountValue}>
-                      -{formatCurrency(quotation.membershipDiscount)}
-                    </Text>
-                  </View>
-                )}
+          {((quotation.membershipDiscount ?? 0) > 0 || (quotation.contractDiscount ?? 0) > 0) && (
+            <>
+              {(quotation.membershipDiscount ?? 0) > 0 && (
+                <View style={styles.discountRow}>
+                  <Text style={[styles.discountText, { paddingLeft: 10 }]}>
+                    Descuento Membresía ({quotation.membershipDiscountPercent || 0}%)
+                  </Text>
+                  <Text style={styles.discountValue}>
+                    -{formatCurrency(quotation.membershipDiscount ?? 0)}
+                  </Text>
+                </View>
+              )}
 
-                {quotation.contractDiscount > 0 && (
-                  <View style={styles.discountRow}>
-                    <Text style={[styles.discountText, { paddingLeft: 10 }]}>
-                      Descuento Plan ({quotation.planDiscount || 0}%)
-                    </Text>
-                    <Text style={styles.discountValue}>
-                      -{formatCurrency(quotation.contractDiscount)}
-                    </Text>
-                  </View>
-                )}
+              {(quotation.contractDiscount ?? 0) > 0 && (
+                <View style={styles.discountRow}>
+                  <Text style={[styles.discountText, { paddingLeft: 10 }]}>
+                    Descuento Plan ({quotation.planDiscount || 0}%)
+                  </Text>
+                  <Text style={styles.discountValue}>
+                    -{formatCurrency(quotation.contractDiscount ?? 0)}
+                  </Text>
+                </View>
+              )}
 
                 <View style={styles.discountRow}>
                   <Text style={[styles.discountText, { fontWeight: "bold" }]}>

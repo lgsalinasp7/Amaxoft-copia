@@ -41,7 +41,8 @@ import {
   UserDocumentType,
 } from "@prisma/client";
 import { calculateNitDv } from "@/lib/nit-validator";
-import { completeProfileSchema, CompleteProfileData } from "@/lib/validations/profile-schemas";
+import { completeProfileSchema } from "@/lib/validations/profile-schemas";
+import { z } from "zod";
 
 interface CompleteProfileModalProps {
   isOpen: boolean;
@@ -82,7 +83,7 @@ export function CompleteProfileModal({
   const [userType, setUserType] = useState<UserType>(initialData?.userType || UserType.NATURAL);
 
   // Inicializar React Hook Form con Zod resolver
-  const form = useForm<CompleteProfileData>({
+  const form = useForm({
     resolver: zodResolver(completeProfileSchema),
     defaultValues: {
       userType: initialData?.userType || UserType.NATURAL,
@@ -148,7 +149,7 @@ export function CompleteProfileModal({
 
   // Actualizar userType en el formulario cuando cambia
   useEffect(() => {
-    form.setValue("userType", userType);
+    form.setValue("userType" as any, userType);
   }, [userType, form]);
 
   // Filtrar documentos según tipo de usuario
@@ -166,8 +167,8 @@ export function CompleteProfileModal({
     UserDocumentType.CARTA_AUTORIZACION_FACTURA,
   ];
 
-  const handleInputChange = (field: keyof CompleteProfileData, value: string) => {
-    form.setValue(field, value as any);
+  const handleInputChange = (field: string, value: string) => {
+    form.setValue(field as any, value as any);
   };
 
   const handleDocumentChange = async (index: number, file: File | null) => {
@@ -224,7 +225,7 @@ export function CompleteProfileModal({
     }
   };
 
-  const onSubmit = async (data: CompleteProfileData) => {
+  const onSubmit = async (data: z.infer<typeof completeProfileSchema>) => {
     setIsSubmitting(true);
 
     try {
@@ -245,7 +246,7 @@ export function CompleteProfileModal({
         // Si el backend retorna errores por campo, establecerlos en el formulario
         if (profileResult.details?.fieldErrors) {
           Object.entries(profileResult.details.fieldErrors).forEach(([field, message]) => {
-            form.setError(field as keyof CompleteProfileData, {
+            form.setError(field as any, {
               type: "server",
               message: message as string,
             });

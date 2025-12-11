@@ -23,7 +23,7 @@ export const quickRegistrationSchema = z
     confirmPassword: z.string().min(1, "Debe confirmar la contraseña"),
     acceptDataPolicy: requiredCheckboxSchema,
     acceptTerms: requiredCheckboxSchema,
-    acceptMarketing: optionalCheckboxSchema,
+    acceptMarketing: z.boolean().default(false),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Las contraseñas no coinciden",

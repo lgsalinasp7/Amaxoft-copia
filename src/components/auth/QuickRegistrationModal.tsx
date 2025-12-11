@@ -18,7 +18,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { quickRegistrationSchema, QuickRegistrationData } from "@/lib/validations/auth-schemas";
+import { quickRegistrationSchema } from "@/lib/validations/auth-schemas";
+import { z } from "zod";
 // import { GoogleAuthButton } from "./GoogleAuthButton"; // DESACTIVADO TEMPORALMENTE
 
 interface QuickRegistrationModalProps {
@@ -50,7 +51,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // Inicializar React Hook Form con Zod resolver
-  const form = useForm<QuickRegistrationData>({
+  const form = useForm({
     resolver: zodResolver(quickRegistrationSchema),
     defaultValues: {
       firstName: initialFirstName,
@@ -68,7 +69,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
 
   if (!isOpen) return null;
 
-  const onSubmit = async (data: QuickRegistrationData) => {
+  const onSubmit = async (data: z.infer<typeof quickRegistrationSchema>) => {
     try {
       // Registro rápido con nombres, email, teléfono y contraseña
       const registrationData = {
@@ -104,7 +105,7 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
         // Si el backend retorna errores por campo, establecerlos en el formulario
         if ((result as any).details?.fieldErrors) {
           Object.entries((result as any).details.fieldErrors).forEach(([field, message]) => {
-            form.setError(field as keyof QuickRegistrationData, {
+            form.setError(field as any, {
               type: "server",
               message: message as string,
             });

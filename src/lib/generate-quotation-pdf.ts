@@ -33,7 +33,9 @@ export interface QuotationPdfData {
 export async function generateQuotationPDF(quotation: QuotationPdfData): Promise<void> {
   try {
     // Generar el PDF usando @react-pdf/renderer
-    const blob = await pdf(React.createElement(QuotationPDF, { quotation })).toBlob();
+    const pdfDocument = React.createElement(QuotationPDF, { quotation });
+    // @ts-expect-error - @react-pdf/renderer types are complex, but this works at runtime
+    const blob = await pdf(pdfDocument).toBlob();
 
     // Crear URL del blob
     const url = URL.createObjectURL(blob);
