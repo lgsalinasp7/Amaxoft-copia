@@ -72,7 +72,8 @@ export function FormFieldWrapper<TFieldValues extends FieldValues = FieldValues>
                   rows={as === "textarea" ? rows : undefined}
                   className={cn(
                     Icon && "pl-10",
-                    hasError && "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20",
+                    hasError &&
+                      "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20",
                     as === "textarea" && "min-h-[80px]"
                   )}
                 />
@@ -88,4 +89,3 @@ export function FormFieldWrapper<TFieldValues extends FieldValues = FieldValues>
     />
   );
 }
-

@@ -9,7 +9,14 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useRouter } from "next/navigation";
 import { ExistingUserOptionsModal } from "./ExistingUserOptionsModal";
 import { useI18n } from "@/hooks/useI18n";
-import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { quickRegistrationSchema, QuickRegistrationData } from "@/lib/validations/auth-schemas";
 // import { GoogleAuthButton } from "./GoogleAuthButton"; // DESACTIVADO TEMPORALMENTE
@@ -363,7 +370,11 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
                         onClick={() => setShowPassword(!showPassword)}
                         className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
                       >
-                        {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                        {showPassword ? (
+                          <EyeOff className="w-5 h-5" />
+                        ) : (
+                          <Eye className="w-5 h-5" />
+                        )}
                       </button>
                       {fieldState.error && (
                         <AlertCircle className="absolute right-10 top-1/2 transform -translate-y-1/2 w-5 h-5 text-red-500" />
@@ -382,7 +393,8 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
               render={({ field, fieldState }) => (
                 <FormItem>
                   <FormLabel>
-                    {t("forms.quickRegistration.confirmPassword")} <span className="text-red-500">*</span>
+                    {t("forms.quickRegistration.confirmPassword")}{" "}
+                    <span className="text-red-500">*</span>
                   </FormLabel>
                   <FormControl>
                     <div className="relative">
@@ -406,7 +418,11 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                         className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
                       >
-                        {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                        {showConfirmPassword ? (
+                          <EyeOff className="w-5 h-5" />
+                        ) : (
+                          <Eye className="w-5 h-5" />
+                        )}
                       </button>
                       {fieldState.error && (
                         <AlertCircle className="absolute right-10 top-1/2 transform -translate-y-1/2 w-5 h-5 text-red-500" />

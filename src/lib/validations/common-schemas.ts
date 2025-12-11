@@ -78,7 +78,10 @@ export const companyNameSchema = z
 export const nitSchema = z
   .string()
   .min(1, "El NIT es obligatorio")
-  .regex(/^\d{9}-\d$/, "El NIT debe tener el formato: 123456789-0 (9 dígitos, guión, 1 dígito verificador)")
+  .regex(
+    /^\d{9}-\d$/,
+    "El NIT debe tener el formato: 123456789-0 (9 dígitos, guión, 1 dígito verificador)"
+  )
   .refine(
     (val) => {
       return validateNitWithDv(val);
@@ -150,13 +153,9 @@ export const userTypeSchema = z.enum(["NATURAL", "JURIDICA"], {
 });
 
 // Checkbox requerido (para aceptación de políticas)
-export const requiredCheckboxSchema = z.boolean().refine(
-  (val) => val === true,
-  {
-    message: "Debe aceptar este campo para continuar",
-  }
-);
+export const requiredCheckboxSchema = z.boolean().refine((val) => val === true, {
+  message: "Debe aceptar este campo para continuar",
+});
 
 // Checkbox opcional
 export const optionalCheckboxSchema = z.boolean().optional().default(false);
-

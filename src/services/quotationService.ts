@@ -537,14 +537,14 @@ export class QuotationService {
           quantity: true,
           unitPrice: true,
           totalPrice: true,
-              product: {
-                select: {
-                  id: true,
-                  name: true,
-                  basePrice: true,
-                  imageThumbnail: true,
-                },
-              },
+          product: {
+            select: {
+              id: true,
+              name: true,
+              basePrice: true,
+              imageThumbnail: true,
+            },
+          },
         },
       },
       quotationServiceItems: {

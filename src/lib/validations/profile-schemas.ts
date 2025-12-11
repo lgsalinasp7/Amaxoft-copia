@@ -69,9 +69,15 @@ export const completeProfileSchema = z
       .optional(),
     legalRepresentativeSuplenteDocument: documentNumberSchema.optional(),
     // Datos adicionales (opcionales)
-    businessDevelopmentArea: z.string().max(200, "El área de desarrollo no puede exceder 200 caracteres").optional(),
+    businessDevelopmentArea: z
+      .string()
+      .max(200, "El área de desarrollo no puede exceder 200 caracteres")
+      .optional(),
     ciiuCodes: z.string().max(500, "Los códigos CIIU no pueden exceder 500 caracteres").optional(),
-    obligationCodes: z.string().max(500, "Los códigos de obligaciones no pueden exceder 500 caracteres").optional(),
+    obligationCodes: z
+      .string()
+      .max(500, "Los códigos de obligaciones no pueden exceder 500 caracteres")
+      .optional(),
     photoLogo: z.string().url("La URL del logo no es válida").optional().or(z.literal("")),
   })
   // Validación: Persona Natural debe tener nombres y apellidos
@@ -143,4 +149,3 @@ export const completeProfileSchema = z
   );
 
 export type CompleteProfileData = z.infer<typeof completeProfileSchema>;
-

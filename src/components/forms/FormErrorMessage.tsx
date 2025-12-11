@@ -14,11 +14,7 @@ interface FormErrorMessageProps {
  * Componente para mostrar mensajes de error consistentes en formularios
  * Estilos unificados con animación de aparición
  */
-export function FormErrorMessage({
-  message,
-  className,
-  showIcon = true,
-}: FormErrorMessageProps) {
+export function FormErrorMessage({ message, className, showIcon = true }: FormErrorMessageProps) {
   if (!message) return null;
 
   return (
@@ -35,4 +31,3 @@ export function FormErrorMessage({
     </div>
   );
 }
-

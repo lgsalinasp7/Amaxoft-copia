@@ -488,4 +488,3 @@ export const QuotationPDF: React.FC<{ quotation: QuotationPdfData }> = ({ quotat
     </Document>
   );
 };
-

@@ -71,4 +71,3 @@ export function formatDateTimeForPDF(date: Date | string): string {
   });
   return `${dateStr} ${timeStr}`;
 }
-
