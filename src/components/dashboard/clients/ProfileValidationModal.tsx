@@ -505,7 +505,11 @@ export default function ProfileValidationModal({
                   // Determinar documentos requeridos según tipo de usuario
                   const requiredDocTypes: UserDocumentType[] =
                     profile.userType === UserType.NATURAL
-                      ? [UserDocumentType.CEDULA_COPIA, UserDocumentType.RUT, UserDocumentType.CAMARA_COMERCIO]
+                      ? [
+                          UserDocumentType.CEDULA_COPIA,
+                          UserDocumentType.RUT,
+                          UserDocumentType.CAMARA_COMERCIO,
+                        ]
                       : [UserDocumentType.RUT, UserDocumentType.CAMARA_COMERCIO];
 
                   const optionalDocTypes: UserDocumentType[] = [
@@ -555,7 +559,9 @@ export default function ProfileValidationModal({
                                   <div>
                                     <p className="font-medium flex items-center gap-2">
                                       {DOCUMENT_TYPE_LABELS[doc.documentType]}
-                                      <span className="text-xs text-green-600 font-normal">✓ Requerido</span>
+                                      <span className="text-xs text-green-600 font-normal">
+                                        ✓ Requerido
+                                      </span>
                                     </p>
                                     <p className="text-sm text-gray-500">{doc.fileName}</p>
                                     <p className="text-xs text-gray-400">
@@ -575,11 +581,15 @@ export default function ProfileValidationModal({
                             ))}
                           </div>
                         ) : (
-                          <p className="text-gray-500 text-sm py-2">No hay documentos requeridos subidos</p>
+                          <p className="text-gray-500 text-sm py-2">
+                            No hay documentos requeridos subidos
+                          </p>
                         )}
                         {missingRequired.length > 0 && (
                           <div className="mt-3 space-y-2">
-                            <p className="text-sm font-medium text-red-600">Documentos faltantes:</p>
+                            <p className="text-sm font-medium text-red-600">
+                              Documentos faltantes:
+                            </p>
                             {missingRequired.map((docType) => (
                               <div
                                 key={docType}
@@ -587,7 +597,8 @@ export default function ProfileValidationModal({
                               >
                                 <XCircle className="w-4 h-4 text-red-600" />
                                 <span className="text-sm text-red-700">
-                                  {DOCUMENT_TYPE_LABELS[docType]} <span className="font-semibold">*</span>
+                                  {DOCUMENT_TYPE_LABELS[docType]}{" "}
+                                  <span className="font-semibold">*</span>
                                 </span>
                               </div>
                             ))}
@@ -608,7 +619,9 @@ export default function ProfileValidationModal({
                                 <div className="flex items-center gap-3">
                                   <FileText className="w-5 h-5 text-blue-600" />
                                   <div>
-                                    <p className="font-medium">{DOCUMENT_TYPE_LABELS[doc.documentType]}</p>
+                                    <p className="font-medium">
+                                      {DOCUMENT_TYPE_LABELS[doc.documentType]}
+                                    </p>
                                     <p className="text-sm text-gray-500">{doc.fileName}</p>
                                     <p className="text-xs text-gray-400">
                                       Subido: {format(doc.uploadedAt, "PPpp", { locale: es })}

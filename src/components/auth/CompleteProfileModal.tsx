@@ -268,10 +268,12 @@ export function CompleteProfileModal({
   }, [nitValue, userType]);
 
   // Copiar automáticamente el número de cédula al RUT cuando cambia
+  const documentNumberValue = form.watch("documentNumber" as any);
+  const rutNumberValue = form.watch("rutNumber" as any);
   useEffect(() => {
-    if (userType === UserType.NATURAL && formData.documentNumber) {
-      const cleanDocumentNumber = formData.documentNumber.replace(/[-\s]/g, "");
-      const cleanRutNumber = formData.rutNumber?.replace(/[-\s]/g, "") || "";
+    if (userType === UserType.NATURAL && documentNumberValue) {
+      const cleanDocumentNumber = documentNumberValue.replace(/[-\s]/g, "");
+      const cleanRutNumber = rutNumberValue?.replace(/[-\s]/g, "") || "";
 
       // Solo copiar si el RUT está vacío o si el usuario no lo ha modificado manualmente
       // (es decir, si el RUT sigue siendo igual al documento anterior)
@@ -281,17 +283,17 @@ export function CompleteProfileModal({
           form.setValue("rutNumber" as any, cleanDocumentNumber);
         }
       }
-    } else if (userType === UserType.NATURAL && !formData.documentNumber) {
+    } else if (userType === UserType.NATURAL && !documentNumberValue) {
       // Limpiar RUT si se borra el documento
       form.setValue("rutNumber" as any, "");
     }
-  }, [formData.documentNumber, userType]);
+  }, [documentNumberValue, rutNumberValue, userType, form]);
 
   // Calcular dígito verificador del RUT cuando cambia
   useEffect(() => {
-    if (userType === UserType.NATURAL && formData.rutNumber) {
+    if (userType === UserType.NATURAL && rutNumberValue) {
       try {
-        const cleanRut = formData.rutNumber.replace(/[-\s]/g, "");
+        const cleanRut = rutNumberValue.replace(/[-\s]/g, "");
         if (cleanRut && /^\d+$/.test(cleanRut)) {
           const dv = calculateRutDv(cleanRut);
           setRutDv(dv);
@@ -304,7 +306,7 @@ export function CompleteProfileModal({
     } else {
       setRutDv("");
     }
-  }, [formData.rutNumber, userType]);
+  }, [rutNumberValue, userType]);
 
   // Cargar países al montar el componente
   useEffect(() => {
@@ -328,8 +330,8 @@ export function CompleteProfileModal({
   }, []);
 
   // Cargar estados cuando cambia el país seleccionado
+  const countryId = form.watch("countryId" as any);
   useEffect(() => {
-    const countryId = form.watch("countryId" as any);
     if (countryId) {
       const loadStates = async () => {
         setLoadingStates(true);
@@ -356,11 +358,11 @@ export function CompleteProfileModal({
       setStates([]);
       setCities([]);
     }
-  }, [form.watch("countryId" as any)]);
+  }, [countryId, form]);
 
   // Cargar ciudades cuando cambia el estado seleccionado
+  const stateId = form.watch("stateId" as any);
   useEffect(() => {
-    const stateId = form.watch("stateId" as any);
     if (stateId) {
       const loadCities = async () => {
         setLoadingCities(true);
@@ -384,7 +386,7 @@ export function CompleteProfileModal({
     } else {
       setCities([]);
     }
-  }, [form.watch("stateId" as any)]);
+  }, [stateId, form]);
 
   // Cargar secciones CIIU al montar el componente
   useEffect(() => {
@@ -408,16 +410,16 @@ export function CompleteProfileModal({
   }, []);
 
   // Cargar códigos CIIU cuando cambia la sección seleccionada
+  const businessDevelopmentAreaId = form.watch("businessDevelopmentAreaId" as any);
   useEffect(() => {
-    const sectionId = form.watch("businessDevelopmentAreaId" as any);
-    if (sectionId) {
+    if (businessDevelopmentAreaId) {
       const loadCiiuCodes = async () => {
         setLoadingCiiuCodes(true);
         setCiiuCodes([]);
         form.setValue("ciiuCode1Id" as any, undefined);
         form.setValue("ciiuCode2Id" as any, undefined);
         try {
-          const response = await fetch(`/api/ciiu/codes?sectionId=${sectionId}`);
+          const response = await fetch(`/api/ciiu/codes?sectionId=${businessDevelopmentAreaId}`);
           if (response.ok) {
             const result = await response.json();
             if (result.success) {
@@ -436,7 +438,7 @@ export function CompleteProfileModal({
       form.setValue("ciiuCode1Id" as any, undefined);
       form.setValue("ciiuCode2Id" as any, undefined);
     }
-  }, [form.watch("businessDevelopmentAreaId" as any)]);
+  }, [businessDevelopmentAreaId, form]);
 
   // Cargar obligaciones tributarias al montar el componente
   useEffect(() => {
