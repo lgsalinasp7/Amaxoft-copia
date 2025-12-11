@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, CreditCard, LogOut, ChevronDown, LayoutDashboard, FileText } from "lucide-react";
+import { User, LogOut, ChevronDown, LayoutDashboard, FileText } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/hooks/useI18n";
@@ -263,51 +263,7 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                         <span>{t("userAvatar.menu.dashboard")}</span>
                       </motion.button>
                     </>
-                  ) : (
-                    <>
-                      {/* Completar Pago - Para usuarios sin compra */}
-                      <motion.button
-                        whileHover={{ backgroundColor: "#f8fafc" }}
-                        onClick={() => {
-                          router.push("/#pago-en-linea");
-                          setIsDropdownOpen(false);
-                        }}
-                        className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-amaxoft-blue hover:bg-blue-50 transition-colors font-medium"
-                      >
-                        <CreditCard className="w-4 h-4 text-amaxoft-blue" />
-                        <span>{t("userAvatar.menu.completePayment")}</span>
-                        <span className="ml-auto text-xs bg-amaxoft-blue text-white px-2 py-1 rounded-full">
-                          {t("userAvatar.badges.new")}
-                        </span>
-                      </motion.button>
-
-                      {/* Botón de prueba - Solo para desarrollo */}
-                      <motion.button
-                        whileHover={{ backgroundColor: "#f0f9ff" }}
-                        onClick={async () => {
-                          try {
-                            const response = await fetch("/api/test/complete-purchase", {
-                              method: "POST",
-                              headers: { "Content-Type": "application/json" },
-                              body: JSON.stringify({ email: user.email }),
-                            });
-
-                            if (response.ok) {
-                              // Recargar página para actualizar estado
-                              window.location.reload();
-                            }
-                          } catch (error) {
-                            console.error("Error simulando compra:", error);
-                          }
-                          setIsDropdownOpen(false);
-                        }}
-                        className="w-full flex items-center space-x-3 px-4 py-3 text-left text-sm text-blue-600 hover:bg-blue-50 transition-colors font-medium"
-                      >
-                        <CreditCard className="w-4 h-4 text-blue-600" />
-                        <span>{t("userAvatar.menu.testPurchase")}</span>
-                      </motion.button>
-                    </>
-                  );
+                  ) : null;
                 })()}
 
                 {/* Mis Cotizaciones - Solo para usuarios nuevos con cotizaciones */}

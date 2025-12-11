@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Upload, X, AlertCircle, CheckCircle2 } from "lucide-react";
 import {
   Dialog,
@@ -21,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import { useErrorHandler } from "@/hooks/useErrorHandler";
 import { put } from "@vercel/blob";
 import {
@@ -31,6 +34,7 @@ import {
   UserDocumentType,
 } from "@prisma/client";
 import { calculateNitDv } from "@/lib/nit-validator";
+import { completeProfileSchema, CompleteProfileData } from "@/lib/validations/profile-schemas";
 
 interface CompleteProfileModalProps {
   isOpen: boolean;
@@ -70,38 +74,45 @@ export function CompleteProfileModal({
   const [activeTab, setActiveTab] = useState<"profile" | "documents">("profile");
   const [userType, setUserType] = useState<UserType>(initialData?.userType || UserType.NATURAL);
 
-  // Estado del formulario
-  const [formData, setFormData] = useState({
-    // Campos comunes
-    email: initialData?.email || "",
-    phone: initialData?.phone || "",
-    cellphone: "",
-    address: "",
-    city: "",
-    department: "",
-    country: "Colombia",
-    // Persona Natural
-    firstName: "",
-    lastName: "",
-    fullName: "",
-    documentType: "" as DocumentType | "",
-    documentNumber: "",
-    taxRegime: "" as TaxRegime | "",
-    rutNumber: "",
-    // Persona Jurídica
-    companyName: "",
-    nit: "",
-    companyTaxRegime: "" as CompanyTaxRegime | "",
-    legalRepresentativeName: "",
-    legalRepresentativeDocument: "",
-    legalRepresentativeSuplenteName: "",
-    legalRepresentativeSuplenteDocument: "",
-    // Datos adicionales
-    businessDevelopmentArea: "",
-    ciiuCodes: "",
-    obligationCodes: "",
-    photoLogo: "",
+  // Inicializar React Hook Form con Zod resolver
+  const form = useForm<CompleteProfileData>({
+    resolver: zodResolver(completeProfileSchema),
+    defaultValues: {
+      userType: initialData?.userType || UserType.NATURAL,
+      email: initialData?.email || "",
+      phone: initialData?.phone || "",
+      cellphone: "",
+      address: "",
+      city: "",
+      department: "",
+      country: "Colombia",
+      // Persona Natural
+      firstName: "",
+      lastName: "",
+      fullName: "",
+      documentType: undefined,
+      documentNumber: "",
+      taxRegime: undefined,
+      rutNumber: "",
+      // Persona Jurídica
+      companyName: "",
+      nit: "",
+      companyTaxRegime: undefined,
+      legalRepresentativeName: "",
+      legalRepresentativeDocument: "",
+      legalRepresentativeSuplenteName: "",
+      legalRepresentativeSuplenteDocument: "",
+      // Datos adicionales
+      businessDevelopmentArea: "",
+      ciiuCodes: "",
+      obligationCodes: "",
+      photoLogo: "",
+    },
+    mode: "onBlur", // Validar al perder foco
   });
+
+  // Mantener formData para compatibilidad temporal mientras migramos los campos
+  const formData = form.watch();
 
   // Estado de documentos
   const [documents, setDocuments] = useState<DocumentUpload[]>([
@@ -128,6 +139,11 @@ export function CompleteProfileModal({
     }
   }, [formData.nit, userType]);
 
+  // Actualizar userType en el formulario cuando cambia
+  useEffect(() => {
+    form.setValue("userType", userType);
+  }, [userType, form]);
+
   // Filtrar documentos según tipo de usuario
   const getRequiredDocuments = (): UserDocumentType[] => {
     if (userType === UserType.NATURAL) {
@@ -143,8 +159,8 @@ export function CompleteProfileModal({
     UserDocumentType.CARTA_AUTORIZACION_FACTURA,
   ];
 
-  const handleInputChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+  const handleInputChange = (field: keyof CompleteProfileData, value: string) => {
+    form.setValue(field, value as any);
   };
 
   const handleDocumentChange = async (index: number, file: File | null) => {
@@ -201,71 +217,17 @@ export function CompleteProfileModal({
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (data: CompleteProfileData) => {
     setIsSubmitting(true);
 
     try {
-      // Validar campos obligatorios según tipo de usuario
-      if (userType === UserType.NATURAL) {
-        if (!formData.firstName && !formData.fullName) {
-          throw new Error("Los nombres son obligatorios");
-        }
-        if (!formData.lastName && !formData.fullName) {
-          throw new Error("Los apellidos son obligatorios");
-        }
-        if (!formData.documentType) {
-          throw new Error("El tipo de documento es obligatorio");
-        }
-        if (!formData.documentNumber) {
-          throw new Error("El número de documento es obligatorio");
-        }
-        if (!formData.taxRegime) {
-          throw new Error("El régimen tributario es obligatorio");
-        }
-      } else {
-        if (!formData.companyName) {
-          throw new Error("La razón social es obligatoria");
-        }
-        if (!formData.nit) {
-          throw new Error("El NIT es obligatorio");
-        }
-        if (!formData.companyTaxRegime) {
-          throw new Error("El régimen tributario es obligatorio");
-        }
-        if (!formData.legalRepresentativeName) {
-          throw new Error("El nombre del representante legal principal es obligatorio");
-        }
-        if (!formData.legalRepresentativeDocument) {
-          throw new Error("El documento del representante legal principal es obligatorio");
-        }
-      }
-
-      // Validar campos comunes
-      if (!formData.phone) {
-        throw new Error("El teléfono es obligatorio");
-      }
-      if (!formData.cellphone) {
-        throw new Error("El celular es obligatorio");
-      }
-      if (!formData.address) {
-        throw new Error("La dirección es obligatoria");
-      }
-      if (!formData.city) {
-        throw new Error("La ciudad es obligatoria");
-      }
-      if (!formData.department) {
-        throw new Error("El departamento es obligatorio");
-      }
-
       // Guardar perfil
       const profileResponse = await fetch("/api/users/complete-profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          userType,
-          ...formData,
+          ...data,
           nitDv: userType === UserType.JURIDICA && nitDv ? nitDv : undefined,
         }),
       });
@@ -273,7 +235,23 @@ export function CompleteProfileModal({
       const profileResult = await profileResponse.json();
 
       if (!profileResponse.ok) {
-        throw new Error(profileResult.error || "Error al guardar el perfil");
+        // Si el backend retorna errores por campo, establecerlos en el formulario
+        if (profileResult.details?.fieldErrors) {
+          Object.entries(profileResult.details.fieldErrors).forEach(([field, message]) => {
+            form.setError(field as keyof CompleteProfileData, {
+              type: "server",
+              message: message as string,
+            });
+          });
+        } else {
+          form.setError("root", {
+            message: profileResult.error || "Error al guardar el perfil",
+          });
+          showError(new Error(profileResult.error || "Error al guardar el perfil"), {
+            customTitle: "Error al completar el perfil",
+          });
+        }
+        return;
       }
 
       // Subir documentos
@@ -297,6 +275,9 @@ export function CompleteProfileModal({
       onComplete();
       onClose();
     } catch (error) {
+      form.setError("root", {
+        message: "Error de conexión. Por favor intenta nuevamente.",
+      });
       showError(error as Error, {
         customTitle: "Error al completar el perfil",
       });
@@ -317,8 +298,15 @@ export function CompleteProfileModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "profile" | "documents")}>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            {/* Error general del formulario */}
+            {form.formState.errors.root && (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                <p className="text-red-600 text-sm">{form.formState.errors.root.message}</p>
+              </div>
+            )}
+            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "profile" | "documents")}>
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="profile">Datos del Perfil</TabsTrigger>
               <TabsTrigger value="documents">Documentos</TabsTrigger>
@@ -734,7 +722,8 @@ export function CompleteProfileModal({
               )}
             </Button>
           </div>
-        </form>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );

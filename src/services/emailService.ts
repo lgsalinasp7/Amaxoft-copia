@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { logger } from "@/lib/logger";
+import { formatDateTimeLong } from "@/lib/date-formatters";
 
 // Configuración de Resend con validación
 const getResendConfig = () => {
@@ -169,7 +170,7 @@ export class EmailService {
               <p><strong>Número:</strong> ${quotation.consecutiveNumber}</p>
               <p><strong>Estado:</strong> ${quotation.status}</p>
               <p><strong>Total:</strong> $${quotation.finalTotal.toLocaleString("es-CO")}</p>
-              <p><strong>Fecha:</strong> ${new Date(quotation.createdAt).toLocaleDateString("es-CO")}</p>
+              <p><strong>Fecha:</strong> ${formatDateTimeLong(new Date(quotation.createdAt))}</p>
             </div>
             
             <p>Un asesor se pondrá en contacto contigo en las próximas 24 horas para revisar tu cotización.</p>
@@ -361,7 +362,7 @@ export class EmailService {
               <p><strong>Email:</strong> ${quotation.clientEmail}</p>
               <p><strong>Total:</strong> $${quotation.finalTotal.toLocaleString("es-CO")}</p>
               <p><strong>Estado:</strong> ${quotation.status}</p>
-              <p><strong>Fecha:</strong> ${new Date(quotation.createdAt).toLocaleDateString("es-CO")}</p>
+              <p><strong>Fecha:</strong> ${formatDateTimeLong(new Date(quotation.createdAt))}</p>
             </div>
             
             <div style="text-align: center; margin: 30px 0;">
@@ -850,7 +851,7 @@ export class EmailService {
                           </div>
                           <div style="text-align: right;">
                             <p style="margin: 0; color: #666; font-size: 14px;">Fecha</p>
-                            <p style="margin: 5px 0 0 0; color: #333; font-size: 14px; font-weight: 600;">${new Date(quotation.createdAt).toLocaleDateString("es-CO", { year: "numeric", month: "long", day: "numeric" })}</p>
+                            <p style="margin: 5px 0 0 0; color: #333; font-size: 14px; font-weight: 600;">${formatDateTimeLong(new Date(quotation.createdAt))}</p>
                           </div>
                         </div>
 
@@ -1023,7 +1024,7 @@ export class EmailService {
                       </p>
                       <p style="margin: 15px 0 10px 0; color: #999; font-size: 12px;">
                         <a href="${baseUrl}/terminos-condiciones" style="color: #166099; text-decoration: none;">Términos y Condiciones</a> • 
-                        <a href="${baseUrl}/politica-datos-personales" style="color: #166099; text-decoration: none;">Política de Privacidad</a>
+                        <a href="${baseUrl}/politica-datos-personales" style="color: #166099; text-decoration: none;">Política de datos</a>
                       </p>
                       <p style="margin: 15px 0 0 0; color: #999; font-size: 11px;">
                         Este email fue enviado a ${user.email}<br>

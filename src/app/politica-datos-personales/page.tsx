@@ -61,7 +61,7 @@ export default function PoliticaDatosPersonales() {
                       <MapPin className="h-5 w-5 text-blue-600 mt-1" />
                       <div>
                         <p className="font-semibold">Razón Social</p>
-                        <p className="text-gray-600">[NOMBRE COMPLETO DE LA EMPRESA]</p>
+                        <p className="text-gray-600">AMAXOFT SAS</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-3">
@@ -80,7 +80,7 @@ export default function PoliticaDatosPersonales() {
                       <Phone className="h-5 w-5 text-blue-600 mt-1" />
                       <div>
                         <p className="font-semibold">Teléfono</p>
-                        <p className="text-gray-600">[TELÉFONO DE CONTACTO]</p>
+                        <p className="text-gray-600">3001234567</p>
                       </div>
                     </div>
                   </div>
@@ -170,7 +170,7 @@ export default function PoliticaDatosPersonales() {
                     </div>
                     <div className="flex items-center gap-3">
                       <Phone className="h-5 w-5 text-blue-600" />
-                      <p className="text-gray-700">[TELÉFONO DE CONTACTO]</p>
+                      <p className="text-gray-700">3001234567</p>
                     </div>
                   </div>
                   <p className="text-sm text-gray-600 mt-4">

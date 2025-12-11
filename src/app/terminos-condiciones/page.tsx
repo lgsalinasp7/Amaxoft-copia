@@ -262,7 +262,7 @@ export default function TerminosCondiciones() {
                       </a>
                     </p>
                     <p className="text-sm">
-                      <strong>Teléfono:</strong> [TELÉFONO DE CONTACTO]
+                      <strong>Teléfono:</strong> 3001234567
                     </p>
                   </div>
                 </CardContent>

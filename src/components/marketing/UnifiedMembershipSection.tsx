@@ -27,6 +27,7 @@ import dynamic from "next/dynamic";
 import { CompleteProfileModal } from "@/components/auth/CompleteProfileModal";
 import { generateQuotationPDF } from "@/lib/generate-quotation-pdf";
 import { useI18n } from "@/hooks/useI18n";
+import { formatDateTime } from "@/lib/date-formatters";
 
 const QuotationDetailModal = dynamic(() => import("./QuotationDetailModal"), {
   ssr: false,
@@ -40,6 +41,7 @@ const QuotationDetailModal = dynamic(() => import("./QuotationDetailModal"), {
 interface Quotation {
   id: string;
   number: string;
+  consecutiveNumber?: string; // Código consecutivo de la cotización (ej: COT-000001)
   date: string;
   membership: string;
   membershipPrice: number;
@@ -193,7 +195,8 @@ export default function UnifiedMembershipSection({
           return {
             id: q.id,
             number: q.consecutiveNumber || q.id,
-            date: new Date(q.createdAt).toLocaleDateString("es-CO"),
+            consecutiveNumber: q.consecutiveNumber || q.id, // Asegurar que siempre esté disponible
+            date: formatDateTime(new Date(q.createdAt)),
             membership: q.membership?.name || "Sin membresía",
             membershipPrice: membershipPrice,
             membershipDiscountPercent: q.membership?.discount || 0,
@@ -303,7 +306,7 @@ export default function UnifiedMembershipSection({
     setShowDetailModal(true);
   };
 
-  const handleDownloadPDF = (quotation: Quotation) => {
+  const handleDownloadPDF = async (quotation: Quotation) => {
     // Preparar productos y servicios manteniendo estructura de objetos
     const productsArray: Array<{ name: string; price: number }> = Array.isArray(quotation.products)
       ? quotation.products.length > 0 && typeof quotation.products[0] === "string"
@@ -328,30 +331,35 @@ export default function UnifiedMembershipSection({
             }>)
         : [];
 
-    generateQuotationPDF({
-      number: quotation.number,
-      date: quotation.date,
-      membership: quotation.membership,
-      membershipPrice: quotation.membershipPrice,
-      membershipDiscountPercent: quotation.membershipDiscountPercent,
-      plan: quotation.plan,
-      planDiscount: quotation.planDiscount,
-      products: productsArray,
-      services: servicesArray,
-      productsSubtotal: quotation.productsSubtotal,
-      servicesSubtotal: quotation.servicesSubtotal,
-      membershipDiscount: quotation.membershipDiscount,
-      contractDiscount: quotation.contractDiscount,
-      totalDiscount: quotation.totalDiscount,
-      subtotalBeforeTax: quotation.subtotalBeforeTax,
-      iva: quotation.iva,
-      total: quotation.total,
-      status: quotation.status,
-      clientName: quotation.clientName,
-      clientEmail: quotation.clientEmail,
-      clientPhone: quotation.clientPhone,
-      advisor: quotation.advisor,
-    });
+    try {
+      await generateQuotationPDF({
+        number: quotation.consecutiveNumber || quotation.number || quotation.id,
+        date: quotation.date,
+        membership: quotation.membership,
+        membershipPrice: quotation.membershipPrice,
+        membershipDiscountPercent: quotation.membershipDiscountPercent,
+        plan: quotation.plan,
+        planDiscount: quotation.planDiscount,
+        products: productsArray,
+        services: servicesArray,
+        productsSubtotal: quotation.productsSubtotal,
+        servicesSubtotal: quotation.servicesSubtotal,
+        membershipDiscount: quotation.membershipDiscount,
+        contractDiscount: quotation.contractDiscount,
+        totalDiscount: quotation.totalDiscount,
+        subtotalBeforeTax: quotation.subtotalBeforeTax,
+        iva: quotation.iva,
+        total: quotation.total,
+        status: quotation.status,
+        clientName: quotation.clientName,
+        clientEmail: quotation.clientEmail,
+        clientPhone: quotation.clientPhone,
+        advisor: quotation.advisor,
+      });
+    } catch (error) {
+      console.error("Error al generar PDF:", error);
+      alert("Error al generar el PDF. Por favor, inténtalo de nuevo.");
+    }
   };
 
   const handleAuthorize = async (quotation: Quotation) => {

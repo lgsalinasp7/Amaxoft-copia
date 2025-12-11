@@ -1,47 +1,44 @@
 "use client";
 
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { useAuthStore } from "@/stores/auth-store";
-import { LoginCredentials } from "@/types/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2, Eye, EyeOff, ArrowLeft, Lock, Mail } from "lucide-react";
+import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
+import { Loader2, Eye, EyeOff, ArrowLeft, Lock, Mail, AlertCircle } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
+import { loginSchema, LoginData } from "@/lib/validations/auth-schemas";
 
 export default function LoginPage() {
   const router = useRouter();
   const { login, isLoading, checkAuth } = useAuthStore();
-
-  const [formData, setFormData] = useState<LoginCredentials>({
-    email: "",
-    password: "",
-  });
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string>("");
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
+  // Inicializar React Hook Form con Zod resolver
+  const form = useForm<LoginData>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+    mode: "onBlur", // Validar al perder foco
+  });
 
-    if (!formData.email || !formData.password) {
-      toast.error("Campos incompletos", {
-        description: "Por favor completa todos los campos",
-      });
-      return;
-    }
-
+  const onSubmit = async (data: LoginData) => {
     // Toast de loading
     const loadingToast = toast.loading("Iniciando sesión...", {
       description: "Verificando tus credenciales",
     });
 
-    const result = await login(formData);
+    const result = await login(data);
 
     // Dismiss loading toast
     toast.dismiss(loadingToast);
@@ -71,19 +68,25 @@ export default function LoginPage() {
         }
       }, 1000);
     } else {
-      // Toast de error
-      toast.error("Error al iniciar sesión", {
-        description: result.error || "Credenciales inválidas",
-        duration: 5000,
-      });
-
-      setError(result.error || "Error al iniciar sesión");
+      // Si el backend retorna errores por campo, establecerlos en el formulario
+      if ((result as any).details?.fieldErrors) {
+        Object.entries((result as any).details.fieldErrors).forEach(([field, message]) => {
+          form.setError(field as keyof LoginData, {
+            type: "server",
+            message: message as string,
+          });
+        });
+      } else {
+        // Error general
+        form.setError("root", {
+          message: result.error || "Credenciales inválidas",
+        });
+        toast.error("Error al iniciar sesión", {
+          description: result.error || "Credenciales inválidas",
+          duration: 5000,
+        });
+      }
     }
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   return (
@@ -193,87 +196,122 @@ export default function LoginPage() {
           >
             <Card className="border-[3px] border-slate-300 rounded-2xl shadow-2xl bg-white/90 backdrop-blur-md hover:border-amaxoft-blue/70 transition-all duration-300 group">
               <CardContent className="pt-6">
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  {error && (
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                    >
-                      <Alert variant="destructive" className="border-red-200">
-                        <AlertDescription>{error}</AlertDescription>
-                      </Alert>
-                    </motion.div>
-                  )}
-
-                  <div className="space-y-2">
-                    <Label htmlFor="email" className="text-gray-700 font-medium">
-                      Correo electrónico
-                    </Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                      <Input
-                        id="email"
-                        name="email"
-                        type="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        placeholder="tu@email.com"
-                        className="pl-10 h-12 bg-white border-gray-200 focus:border-blue-500 focus:ring-blue-500"
-                        required
-                        disabled={isLoading}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="password" className="text-gray-700 font-medium">
-                      Contraseña
-                    </Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                      <Input
-                        id="password"
-                        name="password"
-                        type={showPassword ? "text" : "password"}
-                        value={formData.password}
-                        onChange={handleInputChange}
-                        placeholder="••••••••"
-                        className="pl-10 pr-12 h-12 bg-white border-gray-200 focus:border-blue-500 focus:ring-blue-500"
-                        required
-                        disabled={isLoading}
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
-                        onClick={() => setShowPassword(!showPassword)}
-                        disabled={isLoading}
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+                    {/* Error general del formulario */}
+                    {form.formState.errors.root && (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
                       >
-                        {showPassword ? (
-                          <EyeOff className="h-4 w-4 text-gray-400" />
-                        ) : (
-                          <Eye className="h-4 w-4 text-gray-400" />
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-
-                  <Button
-                    type="submit"
-                    className="w-full h-12 text-base bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-lg hover:shadow-xl transition-all duration-200"
-                    disabled={isLoading}
-                  >
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                        Iniciando sesión...
-                      </>
-                    ) : (
-                      "Iniciar Sesión"
+                        <Alert variant="destructive" className="border-red-200">
+                          <AlertDescription>{form.formState.errors.root.message}</AlertDescription>
+                        </Alert>
+                      </motion.div>
                     )}
-                  </Button>
-                </form>
+
+                    {/* Email */}
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field, fieldState }) => (
+                        <FormItem>
+                          <FormLabel className="text-gray-700 font-medium">
+                            Correo electrónico
+                          </FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <Mail
+                                className={`absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 ${
+                                  fieldState.error ? "text-red-500" : "text-gray-400"
+                                }`}
+                              />
+                              <Input
+                                {...field}
+                                type="email"
+                                placeholder="tu@email.com"
+                                className={`pl-10 h-12 bg-white border-gray-200 focus:border-blue-500 focus:ring-blue-500 ${
+                                  fieldState.error
+                                    ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                                    : ""
+                                }`}
+                                disabled={isLoading}
+                              />
+                              {fieldState.error && (
+                                <AlertCircle className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-red-500" />
+                              )}
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Contraseña */}
+                    <FormField
+                      control={form.control}
+                      name="password"
+                      render={({ field, fieldState }) => (
+                        <FormItem>
+                          <FormLabel className="text-gray-700 font-medium">Contraseña</FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <Lock
+                                className={`absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 ${
+                                  fieldState.error ? "text-red-500" : "text-gray-400"
+                                }`}
+                              />
+                              <Input
+                                {...field}
+                                type={showPassword ? "text" : "password"}
+                                placeholder="••••••••"
+                                className={`pl-10 pr-12 h-12 bg-white border-gray-200 focus:border-blue-500 focus:ring-blue-500 ${
+                                  fieldState.error
+                                    ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                                    : ""
+                                }`}
+                                disabled={isLoading}
+                              />
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                                onClick={() => setShowPassword(!showPassword)}
+                                disabled={isLoading}
+                              >
+                                {showPassword ? (
+                                  <EyeOff className="h-4 w-4 text-gray-400" />
+                                ) : (
+                                  <Eye className="h-4 w-4 text-gray-400" />
+                                )}
+                              </Button>
+                              {fieldState.error && (
+                                <AlertCircle className="absolute right-12 top-1/2 transform -translate-y-1/2 w-5 h-5 text-red-500" />
+                              )}
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <Button
+                      type="submit"
+                      className="w-full h-12 text-base bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-lg hover:shadow-xl transition-all duration-200"
+                      disabled={isLoading || form.formState.isSubmitting}
+                    >
+                      {isLoading || form.formState.isSubmitting ? (
+                        <>
+                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                          Iniciando sesión...
+                        </>
+                      ) : (
+                        "Iniciar Sesión"
+                      )}
+                    </Button>
+                  </form>
+                </Form>
               </CardContent>
             </Card>
           </motion.div>

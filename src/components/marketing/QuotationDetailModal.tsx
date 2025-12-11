@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 interface QuotationDetail {
   id: string;
   number: string;
+  consecutiveNumber?: string; // Código consecutivo de la cotización (ej: COT-000001)
   date: string;
   membership: string;
   membershipPrice?: number;
@@ -169,7 +170,9 @@ function QuotationDetailModal({ quotation, isOpen, onClose }: QuotationDetailMod
                     <FileText className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-bold text-white">{quotation.number}</h2>
+                    <h2 className="text-xl font-bold text-white">
+                      {quotation.consecutiveNumber || quotation.number}
+                    </h2>
                     <p className="text-white/80 text-sm">Detalle de Cotización</p>
                   </div>
                 </div>

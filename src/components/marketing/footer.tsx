@@ -308,13 +308,17 @@ const Footer: React.FC = () => {
 
             <div className="flex items-center space-x-6 flex-wrap justify-center">
               <a
-                href="#"
+                href="/terminos-condiciones"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="text-white hover:text-amaxoft-blue-light text-sm font-medium transition-colors"
               >
                 {t("footer.legal.terms")}
               </a>
               <a
-                href="#"
+                href="/politica-datos-personales"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="text-white hover:text-amaxoft-blue-light text-sm font-medium transition-colors"
               >
                 {t("footer.legal.privacy")}

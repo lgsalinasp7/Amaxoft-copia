@@ -181,10 +181,14 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
 
   // Formatear fecha
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("es-CO", {
-      day: "2-digit",
-      month: "2-digit",
+    return new Date(dateString).toLocaleString("es-CO", {
       year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
     });
   };
 

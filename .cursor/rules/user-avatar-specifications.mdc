@@ -36,44 +36,48 @@ description: Especificaciones del componente UserAvatar y funcionalidad de cerra
 ### Usuario CON Compra Completada (`hasCompletedPurchase = true`)
 ```typescript
 1. "Ir al Dashboard" 
-   - Icono: User
+   - Icono: LayoutDashboard
    - Acción: router.push('/dashboard')
    - Visible: Solo si hasCompletedPurchase = true
 
-2. "Pago en Línea"
-   - Icono: CreditCard
-   - Acción: router.push('/dashboard/payments')
-   - Visible: Solo si hasCompletedPurchase = true
-
-3. "Mi Perfil"
+2. "Mi Perfil"
    - Icono: User
-   - Acción: router.push('/dashboard/profile')
+   - Acción: Abre modal de perfil
    - Visible: Siempre
 
-4. "Configuración"
-   - Icono: Settings
-   - Acción: router.push('/dashboard/settings')
-   - Visible: Solo si hasCompletedPurchase = true
+3. "Cerrar Sesión"
+   - Icono: LogOut
+   - Acción: logout()
+   - Visible: Siempre (al final, separado por borde)
 ```
 
 ### Usuario SIN Compra Completada (`hasCompletedPurchase = false`)
 ```typescript
-1. "Completar Pago" (con badge "NUEVO")
-   - Icono: CreditCard
-   - Acción: router.push('/#pago-en-linea')
-   - Visible: Solo si hasCompletedPurchase = false
-   - Badge: "NUEVO" en azul
+1. "Mis Cotizaciones" (si tiene cotizaciones)
+   - Icono: FileText
+   - Acción: Scroll a sección de gestión de cotizaciones
+   - Visible: Solo si tiene cotizaciones pendientes
 
 2. "Mi Perfil"
    - Icono: User
-   - Acción: router.push('/dashboard/profile')
+   - Acción: Abre modal de perfil
    - Visible: Siempre
 
-3. "🧪 Simular Compra (Test)" (Solo desarrollo)
-   - Icono: CreditCard
-   - Acción: POST /api/test/complete-purchase
-   - Visible: Solo en desarrollo, si hasCompletedPurchase = false
+3. "Cerrar Sesión"
+   - Icono: LogOut
+   - Acción: logout()
+   - Visible: Siempre (al final, separado por borde)
 ```
+
+**IMPORTANTE:** 
+- NO hay botón de "Pago en Línea" en el avatar
+- NO hay botón de "Completar Pago" en el avatar
+- NO hay botón de "Simular Compra (Test)" en el avatar
+- El único camino para pagar es a través del flujo completo:
+  1. Usuario genera cotización (seleccionando membresía/servicios)
+  2. Asesor asigna cotización y genera PIN
+  3. Usuario autoriza con PIN → Cotización pasa a estado AUTHORIZED
+  4. Usuario puede pagar desde la cotización AUTHORIZED en la sección "Gestión de Cotizaciones"
 
 ## Botón Cerrar Sesión
 
@@ -167,11 +171,13 @@ logout: async () => {
 
 ### Autenticado SIN Compra
 - Muestra avatar con dropdown
-- Opciones: "Completar Pago", "Mi Perfil", "Simular Compra (Test)", "Cerrar Sesión"
+- Opciones: "Mis Cotizaciones" (si tiene), "Mi Perfil", "Cerrar Sesión"
+- NO muestra botones de pago directo
+- El pago solo está disponible desde cotizaciones con estado AUTHORIZED
 
 ### Autenticado CON Compra
 - Muestra avatar con dropdown
-- Opciones: "Ir al Dashboard", "Pago en Línea", "Mi Perfil", "Configuración", "Cerrar Sesión"
+- Opciones: "Ir al Dashboard", "Mi Perfil", "Cerrar Sesión"
 
 ## Archivos Relacionados
 
