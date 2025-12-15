@@ -105,7 +105,7 @@ const AdvertisementCarousel: React.FC = () => {
   return (
     <section
       id="inicio"
-      className="min-h-[40vh] sm:min-h-[45vh] md:min-h-[55vh] lg:min-h-[78vh] xl:min-h-[82vh] w-full overflow-hidden relative flex items-center justify-center pb-6"
+      className="min-h-[40vh] sm:min-h-[45vh] md:min-h-[55vh] lg:min-h-[78vh] xl:min-h-[82vh] w-full overflow-hidden relative pb-6"
       onMouseEnter={() => setIsAutoPlaying(false)}
       onMouseLeave={() => setIsAutoPlaying(true)}
     >
@@ -116,37 +116,43 @@ const AdvertisementCarousel: React.FC = () => {
 
       {/* Optimized Background Image - Responsive */}
       {!isLoading && (
-        <div className="absolute inset-0 z-0 flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 px-2 sm:px-4 lg:px-0">
-          <div className="relative w-full h-full flex items-center justify-center">
-            {!imageError ? (
-              <Image
-                src={currentAd.image}
-                alt={currentAd.title}
-                fill
-                className="object-contain object-center lg:object-cover lg:object-center"
-                priority={currentIndex === 0}
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 100vw"
-                quality={85}
-                onError={() => {
-                  console.error("Error loading image with Next.js Image:", currentAd.image);
-                  setImageError(true);
-                }}
-                onLoad={() => {
-                  setImageError(false);
-                }}
-              />
-            ) : (
-              // Fallback con img tag nativo
-              <img
-                src={currentAd.image}
-                alt={currentAd.title}
-                className="max-w-full max-h-full object-contain object-center lg:object-cover lg:object-center"
-                onError={() => {
-                  console.error("Error loading image with native img tag:", currentAd.image);
-                }}
-              />
-            )}
-          </div>
+        <div className="absolute inset-0 z-0 bg-gradient-to-br from-slate-100 to-slate-200">
+          {!imageError ? (
+            <Image
+              src={currentAd.image}
+              alt={currentAd.title || "Publicidad"}
+              fill
+              priority={currentIndex === 0}
+              sizes="100vw"
+              quality={90}
+              className="object-cover"
+              style={{
+                objectFit: "cover",
+                objectPosition: "center",
+              }}
+              onError={() => {
+                console.error("Error loading image with Next.js Image:", currentAd.image);
+                setImageError(true);
+              }}
+              onLoad={() => {
+                setImageError(false);
+              }}
+            />
+          ) : (
+            // Fallback con img tag nativo
+            <img
+              src={currentAd.image}
+              alt={currentAd.title || "Publicidad"}
+              className="w-full h-full object-cover"
+              style={{
+                objectFit: "cover",
+                objectPosition: "center",
+              }}
+              onError={() => {
+                console.error("Error loading image with native img tag:", currentAd.image);
+              }}
+            />
+          )}
         </div>
       )}
 

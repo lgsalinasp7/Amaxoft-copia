@@ -66,6 +66,7 @@ interface Quotation {
   clientName?: string;
   clientEmail?: string;
   clientPhone?: string;
+  clientCustomId?: string;
 }
 
 interface MembershipInfo {
@@ -236,6 +237,7 @@ export default function UnifiedMembershipSection({
             clientName: q.clientName || q.user?.name,
             clientEmail: q.clientEmail || q.user?.email,
             clientPhone: q.clientPhone || q.user?.phone,
+            clientCustomId: q.user?.customId || user?.customId,
           };
         });
 
@@ -354,6 +356,7 @@ export default function UnifiedMembershipSection({
         clientName: quotation.clientName,
         clientEmail: quotation.clientEmail,
         clientPhone: quotation.clientPhone,
+        clientCustomId: quotation.clientCustomId,
         advisor: quotation.advisor,
       });
     } catch (error) {

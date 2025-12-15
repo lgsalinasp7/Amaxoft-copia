@@ -24,6 +24,7 @@ interface QuotationPdfData {
   clientName?: string;
   clientEmail?: string;
   clientPhone?: string;
+  clientCustomId?: string;
   advisor?: {
     name: string;
     email: string;
@@ -312,6 +313,9 @@ export const QuotationPDF: React.FC<{ quotation: QuotationPdfData }> = ({ quotat
             )}
             {quotation.clientPhone && (
               <Text style={styles.clientInfo}>Teléfono: {quotation.clientPhone}</Text>
+            )}
+            {quotation.clientCustomId && (
+              <Text style={styles.clientInfo}>Código: {quotation.clientCustomId}</Text>
             )}
           </View>
         )}

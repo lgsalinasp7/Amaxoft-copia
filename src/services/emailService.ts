@@ -832,9 +832,12 @@ export class EmailService {
                           <span style="color: white; font-size: 30px;">✓</span>
                         </div>
                         <h2 style="color: #166099; margin: 0 0 15px 0; font-size: 24px; font-weight: bold;">Estamos emocionados de tenerte como parte de nuestra comunidad</h2>
-                        <p style="color: #666; margin: 0; font-size: 16px; line-height: 1.8;">
+                        <p style="color: #666; margin: 0 0 10px 0; font-size: 16px; line-height: 1.8;">
                           Has dado el primer paso hacia la <strong style="color: #166099;">transformación digital de tu negocio</strong>. 
                           Tu cotización está lista y nuestro equipo está listo para ayudarte a hacerla realidad.
+                        </p>
+                        <p style="color: #666; margin: 0; font-size: 14px; line-height: 1.6;">
+                          <strong style="color: #166099;">Código de Usuario:</strong> ${user.customId}
                         </p>
                       </div>
                     </td>

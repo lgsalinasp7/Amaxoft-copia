@@ -24,6 +24,7 @@ export interface QuotationPdfData {
   clientName?: string;
   clientEmail?: string;
   clientPhone?: string;
+  clientCustomId?: string;
   advisor?: {
     name: string;
     email: string;

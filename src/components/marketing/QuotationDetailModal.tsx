@@ -33,6 +33,7 @@ interface QuotationDetail {
   clientName?: string;
   clientEmail?: string;
   clientPhone?: string;
+  clientCustomId?: string;
 }
 
 interface QuotationDetailModalProps {
@@ -224,6 +225,12 @@ function QuotationDetailModal({ quotation, isOpen, onClose }: QuotationDetailMod
                       <div>
                         <span className="text-slate-500">Teléfono:</span>
                         <p className="font-medium text-slate-800">{quotation.clientPhone}</p>
+                      </div>
+                    )}
+                    {quotation.clientCustomId && (
+                      <div>
+                        <span className="text-slate-500">Código:</span>
+                        <p className="font-medium text-slate-800">{quotation.clientCustomId}</p>
                       </div>
                     )}
                   </div>

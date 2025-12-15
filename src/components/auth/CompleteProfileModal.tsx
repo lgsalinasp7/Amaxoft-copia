@@ -1231,7 +1231,7 @@ export function CompleteProfileModal({
                 )}
 
                 {/* Campos adicionales - CIIU y Obligaciones Tributarias */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Área de Desarrollo Empresarial</Label>
                     <Select
@@ -1241,15 +1241,33 @@ export function CompleteProfileModal({
                       }}
                       disabled={loadingCiiuSections}
                     >
-                      <SelectTrigger>
-                        <SelectValue
-                          placeholder={loadingCiiuSections ? "Cargando..." : "Seleccione un área"}
-                        />
+                      <SelectTrigger className="min-h-[44px] h-auto py-2">
+                        <SelectValue placeholder={loadingCiiuSections ? "Cargando..." : "Seleccione un área"}>
+                          {formData.businessDevelopmentAreaId &&
+                            (() => {
+                              const selected = ciiuSections.find((s) => s.id === formData.businessDevelopmentAreaId);
+                              return selected ? (
+                                <span className="block truncate text-left w-full pr-6 text-ellipsis overflow-hidden">
+                                  {selected.nameEs || selected.name}
+                                </span>
+                              ) : null;
+                            })()}
+                        </SelectValue>
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="min-w-[calc(100vw-2rem)] sm:min-w-[400px] max-w-[500px] max-h-[400px]">
                         {ciiuSections.map((section) => (
-                          <SelectItem key={section.id} value={section.id}>
-                            {section.code} - {section.nameEs || section.name}
+                          <SelectItem
+                            key={section.id}
+                            value={section.id}
+                            textValue={section.nameEs || section.name}
+                            className="py-3"
+                          >
+                            <div className="flex flex-col gap-1">
+                              <span className="font-semibold text-blue-600">SECCIÓN {section.code}</span>
+                              <span className="text-sm text-gray-700 leading-tight">
+                                {section.nameEs || section.name}
+                              </span>
+                            </div>
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -1264,7 +1282,7 @@ export function CompleteProfileModal({
                       }}
                       disabled={!formData.businessDevelopmentAreaId || loadingCiiuCodes}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger className="min-h-[44px] h-auto py-2">
                         <SelectValue
                           placeholder={
                             !formData.businessDevelopmentAreaId
@@ -1273,12 +1291,32 @@ export function CompleteProfileModal({
                                 ? "Cargando..."
                                 : "Seleccione un código CIIU"
                           }
-                        />
+                        >
+                          {formData.ciiuCode1Id &&
+                            (() => {
+                              const selected = ciiuCodes.find((c) => c.id === formData.ciiuCode1Id);
+                              return selected ? (
+                                <span className="block truncate text-left w-full pr-6 text-ellipsis overflow-hidden">
+                                  {selected.nameEs || selected.name}
+                                </span>
+                              ) : null;
+                            })()}
+                        </SelectValue>
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="min-w-[calc(100vw-2rem)] sm:min-w-[450px] max-w-[550px] max-h-[400px]">
                         {ciiuCodes.map((code) => (
-                          <SelectItem key={code.id} value={code.id}>
-                            {code.code} - {code.nameEs || code.name}
+                          <SelectItem
+                            key={code.id}
+                            value={code.id}
+                            textValue={code.nameEs || code.name}
+                            className="py-3"
+                          >
+                            <div className="flex flex-col gap-1">
+                              <span className="font-semibold text-blue-600">{code.code}</span>
+                              <span className="text-sm text-gray-700 leading-tight">
+                                {code.nameEs || code.name}
+                              </span>
+                            </div>
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -1293,7 +1331,7 @@ export function CompleteProfileModal({
                       }}
                       disabled={!formData.businessDevelopmentAreaId || loadingCiiuCodes}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger className="min-h-[44px] h-auto py-2">
                         <SelectValue
                           placeholder={
                             !formData.businessDevelopmentAreaId
@@ -1302,13 +1340,35 @@ export function CompleteProfileModal({
                                 ? "Cargando..."
                                 : "Seleccione un código CIIU (opcional)"
                           }
-                        />
+                        >
+                          {formData.ciiuCode2Id && formData.ciiuCode2Id !== "none" &&
+                            (() => {
+                              const selected = ciiuCodes.find((c) => c.id === formData.ciiuCode2Id);
+                              return selected ? (
+                                <span className="block truncate text-left w-full pr-6 text-ellipsis overflow-hidden">
+                                  {selected.nameEs || selected.name}
+                                </span>
+                              ) : null;
+                            })()}
+                        </SelectValue>
                       </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none">Ninguno</SelectItem>
+                      <SelectContent className="min-w-[calc(100vw-2rem)] sm:min-w-[450px] max-w-[550px] max-h-[400px]">
+                        <SelectItem value="none" className="py-2">
+                          <span className="text-gray-500 italic">Ninguno</span>
+                        </SelectItem>
                         {ciiuCodes.map((code) => (
-                          <SelectItem key={code.id} value={code.id}>
-                            {code.code} - {code.nameEs || code.name}
+                          <SelectItem
+                            key={code.id}
+                            value={code.id}
+                            textValue={code.nameEs || code.name}
+                            className="py-3"
+                          >
+                            <div className="flex flex-col gap-1">
+                              <span className="font-semibold text-blue-600">{code.code}</span>
+                              <span className="text-sm text-gray-700 leading-tight">
+                                {code.nameEs || code.name}
+                              </span>
+                            </div>
                           </SelectItem>
                         ))}
                       </SelectContent>
