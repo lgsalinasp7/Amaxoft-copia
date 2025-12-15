@@ -251,7 +251,7 @@ export default function UnifiedMembershipSection({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.customId]);
 
   const loadMembershipInfo = useCallback(() => {
     if (user?.hasCompletedPurchase) {

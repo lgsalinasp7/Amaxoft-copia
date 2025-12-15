@@ -1242,10 +1242,14 @@ export function CompleteProfileModal({
                       disabled={loadingCiiuSections}
                     >
                       <SelectTrigger className="min-h-[44px] h-auto py-2">
-                        <SelectValue placeholder={loadingCiiuSections ? "Cargando..." : "Seleccione un área"}>
+                        <SelectValue
+                          placeholder={loadingCiiuSections ? "Cargando..." : "Seleccione un área"}
+                        >
                           {formData.businessDevelopmentAreaId &&
                             (() => {
-                              const selected = ciiuSections.find((s) => s.id === formData.businessDevelopmentAreaId);
+                              const selected = ciiuSections.find(
+                                (s) => s.id === formData.businessDevelopmentAreaId
+                              );
                               return selected ? (
                                 <span className="block truncate text-left w-full pr-6 text-ellipsis overflow-hidden">
                                   {selected.nameEs || selected.name}
@@ -1263,7 +1267,9 @@ export function CompleteProfileModal({
                             className="py-3"
                           >
                             <div className="flex flex-col gap-1">
-                              <span className="font-semibold text-blue-600">SECCIÓN {section.code}</span>
+                              <span className="font-semibold text-blue-600">
+                                SECCIÓN {section.code}
+                              </span>
                               <span className="text-sm text-gray-700 leading-tight">
                                 {section.nameEs || section.name}
                               </span>
@@ -1341,7 +1347,8 @@ export function CompleteProfileModal({
                                 : "Seleccione un código CIIU (opcional)"
                           }
                         >
-                          {formData.ciiuCode2Id && formData.ciiuCode2Id !== "none" &&
+                          {formData.ciiuCode2Id &&
+                            formData.ciiuCode2Id !== "none" &&
                             (() => {
                               const selected = ciiuCodes.find((c) => c.id === formData.ciiuCode2Id);
                               return selected ? (
