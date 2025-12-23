@@ -397,6 +397,3 @@ class MercadoPagoService {
 
 // Exportar instancia singleton
 export const mercadoPagoService = new MercadoPagoService();
-
-// Exportar tipos
-export type { PaymentPreferenceData, SubscriptionData };
