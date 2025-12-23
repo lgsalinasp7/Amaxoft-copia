@@ -73,9 +73,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  // Los iconos (favicon, apple-icon) se generan automáticamente desde:
-  // - src/app/icon.tsx (favicon)
-  // - src/app/apple-icon.tsx (apple touch icon)
+  // Los iconos se sirven desde archivos estáticos en /public:
+  // - /public/icon.png (favicon)
+  // - /public/apple-icon.png (apple touch icon)
 };
 
 export default function RootLayout({
@@ -86,6 +86,9 @@ export default function RootLayout({
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon.png" />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#166099" />
       </head>
