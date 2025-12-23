@@ -395,5 +395,28 @@ class MercadoPagoService {
   }
 }
 
-// Exportar instancia singleton
-export const mercadoPagoService = new MercadoPagoService();
+// Instancia singleton lazy (solo se inicializa cuando se usa)
+let mercadoPagoServiceInstance: MercadoPagoService | null = null;
+
+/**
+ * Obtener instancia de MercadoPago Service (lazy initialization)
+ * Esto evita que se inicialice durante el build de Next.js
+ */
+function getMercadoPagoService(): MercadoPagoService {
+  if (!mercadoPagoServiceInstance) {
+    mercadoPagoServiceInstance = new MercadoPagoService();
+  }
+  return mercadoPagoServiceInstance;
+}
+
+// Proxy para lazy initialization
+export const mercadoPagoService = new Proxy({} as MercadoPagoService, {
+  get(_target, prop) {
+    const service = getMercadoPagoService();
+    const value = service[prop as keyof MercadoPagoService];
+    if (typeof value === "function") {
+      return value.bind(service);
+    }
+    return value;
+  },
+});
