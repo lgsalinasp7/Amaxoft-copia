@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Amaxoft - IT Solutions & Business Management",
+    default: "Amaxoft - Soluciones IT & Software Empresarial",
     template: "%s | Amaxoft",
   },
   description:
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   },
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
   openGraph: {
-    title: "Amaxoft - IT Solutions & Business Management",
+    title: "Amaxoft - Soluciones IT & Software Empresarial",
     description:
       "Soluciones tecnológicas integrales para empresas. Software contable, administrativo y servicios de tecnología profesional.",
     url: "/",
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Amaxoft - IT Solutions & Business Management",
+    title: "Amaxoft - Soluciones IT & Software Empresarial",
     description:
       "Soluciones tecnológicas integrales para empresas. Software contable, administrativo y servicios de tecnología profesional.",
     images: ["/LOGOAMAXOFT.png"],
@@ -73,10 +73,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  icons: {
-    icon: [{ url: "/favicon.ico" }, { url: "/icon.png", type: "image/png", sizes: "32x32" }],
-    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
-  },
+  // Los iconos (favicon, apple-icon) se generan automáticamente desde:
+  // - src/app/icon.tsx (favicon)
+  // - src/app/apple-icon.tsx (apple touch icon)
 };
 
 export default function RootLayout({
