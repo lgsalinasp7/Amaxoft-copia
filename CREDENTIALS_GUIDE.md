@@ -7,11 +7,13 @@ Esta guía te ayudará a obtener todas las credenciales necesarias para integrar
 Para usar Mercado Pago necesitas 3 conjuntos de credenciales:
 
 ### Credenciales de Test
+
 - `NEXT_PUBLIC_MP_TEST_PUBLIC_KEY` - Public Key para frontend
 - `MP_TEST_ACCESS_TOKEN` - Access Token para backend
 - `MP_WEBHOOK_SECRET_TEST` - Secret para validar webhooks
 
 ### Credenciales de Producción
+
 - `NEXT_PUBLIC_MP_PROD_PUBLIC_KEY` - Public Key para frontend
 - `MP_PROD_ACCESS_TOKEN` - Access Token para backend
 - `MP_WEBHOOK_SECRET_PROD` - Secret para validar webhooks
@@ -46,6 +48,7 @@ Para usar Mercado Pago necesitas 3 conjuntos de credenciales:
    - **Access Token**: Empieza con `TEST-` (ej: `TEST-123456...`)
 
 **Agregar a `.env.local`:**
+
 ```env
 NEXT_PUBLIC_MP_TEST_PUBLIC_KEY=TEST-abc123-your-public-key-here
 MP_TEST_ACCESS_TOKEN=TEST-123456-your-access-token-here
@@ -66,6 +69,7 @@ MP_TEST_ACCESS_TOKEN=TEST-123456-your-access-token-here
 7. **IMPORTANTE**: Copia el **"Secret"** que se muestra (solo se muestra una vez)
 
 **Agregar a `.env.local`:**
+
 ```env
 MP_WEBHOOK_SECRET_TEST=tu-secret-de-webhook-test
 ```
@@ -98,6 +102,7 @@ MP_WEBHOOK_SECRET_TEST=tu-secret-de-webhook-test
    - **Access Token**: Empieza con `APP_USR-` (ej: `APP_USR-123456...`)
 
 **Agregar a `.env.local`:**
+
 ```env
 NEXT_PUBLIC_MP_PROD_PUBLIC_KEY=APP_USR-your-prod-public-key
 MP_PROD_ACCESS_TOKEN=APP_USR-your-prod-access-token
@@ -114,6 +119,7 @@ MP_PROD_ACCESS_TOKEN=APP_USR-your-prod-access-token
 4. Si necesitas regenerar el secret, hazlo y actualiza tu `.env.local`
 
 **Agregar a `.env.local`:**
+
 ```env
 MP_WEBHOOK_SECRET_PROD=tu-secret-de-webhook-produccion
 ```
@@ -145,6 +151,7 @@ Una vez que tengas tus credenciales de test configuradas, puedes usar estas tarj
 ### Tarjetas para Aprobar Pagos
 
 **Mastercard**:
+
 ```
 Número: 5031 7557 3453 0604
 CVV: 123
@@ -153,6 +160,7 @@ Titular: APRO
 ```
 
 **Visa**:
+
 ```
 Número: 4509 9535 6623 3704
 CVV: 123
@@ -163,6 +171,7 @@ Titular: APRO
 ### Tarjetas para Rechazar Pagos
 
 **Fondos Insuficientes**:
+
 ```
 Número: 4000 0000 0000 0002
 CVV: 123
@@ -173,6 +182,7 @@ Titular: FUND
 ### Testing PSE
 
 Para probar pagos con PSE:
+
 1. Selecciona PSE como método de pago
 2. Elige cualquier banco de prueba
 3. El pago quedará en estado "pending"
@@ -269,6 +279,7 @@ APP_URL=https://tudominio.com
 ### Olvidé copiar mi Webhook Secret
 
 **Solución**:
+
 1. Ve a "Webhooks" en el panel
 2. Haz clic en "Regenerar secret"
 3. Copia el nuevo secret
@@ -278,6 +289,7 @@ APP_URL=https://tudominio.com
 ### Mis webhooks no están llegando
 
 **Solución**:
+
 1. Verifica que la URL del webhook esté correcta
 2. Asegúrate de que la URL sea HTTPS (excepto en localhost con ngrok)
 3. Verifica que tu servidor esté respondiendo con código 200
@@ -286,6 +298,7 @@ APP_URL=https://tudominio.com
 ### Error: "Invalid credentials"
 
 **Solución**:
+
 1. Verifica que estés usando las credenciales correctas (test o producción)
 2. Asegúrate de copiar las credenciales completas (sin espacios extras)
 3. Verifica que `NODE_ENV` esté configurado correctamente
@@ -315,4 +328,3 @@ APP_URL=https://tudominio.com
 - [ ] Variables de producción en Vercel configuradas
 
 ¡Listo! Ahora tienes todas tus credenciales configuradas y puedes comenzar a procesar pagos con Mercado Pago.
-

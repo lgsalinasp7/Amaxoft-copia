@@ -7,23 +7,23 @@ import { FEATURE_FLAGS } from "@/lib/config";
 /**
  * POST /api/webhooks/mercado-pago
  * Webhook para recibir notificaciones de Mercado Pago
- * 
+ *
  * Documentación: https://www.mercadopago.com.co/developers/es/docs/your-integrations/notifications/webhooks
  */
 export async function POST(request: NextRequest) {
   const startTime = Date.now();
-  
+
   try {
     // Obtener headers de seguridad de Mercado Pago
     const signature = request.headers.get("x-signature");
     const xRequestId = request.headers.get("x-request-id");
     const userAgent = request.headers.get("user-agent");
-    
+
     const webhookData = await request.json();
 
     logger.info(
-      { 
-        type: webhookData.type, 
+      {
+        type: webhookData.type,
         action: webhookData.action,
         dataId: webhookData.data?.id,
         hasSignature: !!signature,
@@ -36,8 +36,8 @@ export async function POST(request: NextRequest) {
     // Validación 1: Verificar formato del webhook
     if (!webhookData.type || !webhookData.data || !webhookData.data.id) {
       logger.warn(
-        { 
-          webhookData, 
+        {
+          webhookData,
           hasType: !!webhookData.type,
           hasData: !!webhookData.data,
           hasDataId: !!webhookData.data?.id,
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
 
       if (!isValid) {
         logger.error(
-          { 
+          {
             signaturePrefix: signature.substring(0, 20),
             xRequestId,
             dataId: webhookData.data.id,
@@ -93,10 +93,7 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      logger.info(
-        { dataId: webhookData.data.id },
-        "Webhook signature validated successfully"
-      );
+      logger.info({ dataId: webhookData.data.id }, "Webhook signature validated successfully");
     } else {
       logger.warn(
         { dataId: webhookData.data.id },
@@ -121,10 +118,10 @@ export async function POST(request: NextRequest) {
     // Procesar webhooks según tipo
     if (webhookData.type === "payment") {
       await paymentService.processWebhook(webhookData);
-      
+
       const processingTime = Date.now() - startTime;
       logger.info(
-        { 
+        {
           paymentId: webhookData.data.id,
           action: webhookData.action,
           processingTime: `${processingTime}ms`,
@@ -151,16 +148,16 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     const processingTime = Date.now() - startTime;
-    
+
     logger.error(
-      { 
+      {
         error: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : undefined,
         processingTime: `${processingTime}ms`,
       },
       "Error processing MercadoPago webhook"
     );
-    
+
     // Retornar 500 para que Mercado Pago reintente el webhook
     return NextResponse.json(
       { success: false, error: "Error interno del servidor" },

@@ -111,9 +111,9 @@ export class PaymentService {
     }
 
     logger.info(
-      { 
-        paymentId: data.paymentId, 
-        useRealMP: FEATURE_FLAGS.USE_REAL_MERCADOPAGO 
+      {
+        paymentId: data.paymentId,
+        useRealMP: FEATURE_FLAGS.USE_REAL_MERCADOPAGO,
       },
       "Processing payment with Mercado Pago"
     );
@@ -149,10 +149,7 @@ export class PaymentService {
         transactionId = preference.id!;
         mercadoPagoResponse = preference;
 
-        logger.info(
-          { preferenceId: preference.id },
-          "Payment preference created successfully"
-        );
+        logger.info({ preferenceId: preference.id }, "Payment preference created successfully");
       } catch (error) {
         logger.error({ error }, "Error creating payment preference");
         throw new Error("Error al crear preferencia de pago");
@@ -192,7 +189,7 @@ export class PaymentService {
     const updatedPayment = await prisma.payment.update({
       where: { id: data.paymentId },
       data: {
-        status: FEATURE_FLAGS.USE_REAL_MERCADOPAGO 
+        status: FEATURE_FLAGS.USE_REAL_MERCADOPAGO
           ? PaymentStatus.PENDING // Con SDK real, el webhook actualizará el estado
           : this.mapMercadoPagoStatus(mercadoPagoResponse.status),
         transactionId,
@@ -695,7 +692,7 @@ export class PaymentService {
 
     // Actualizar estado del pago
     const newStatus = this.mapMercadoPagoStatus(mercadoPagoPayment.status);
-    
+
     await prisma.payment.update({
       where: { id: payment.id },
       data: {

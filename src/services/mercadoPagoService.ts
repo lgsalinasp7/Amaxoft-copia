@@ -63,7 +63,7 @@ class MercadoPagoService {
 
   constructor() {
     this.isProduction = process.env.NODE_ENV === "production";
-    
+
     const accessToken = this.isProduction
       ? process.env.MP_PROD_ACCESS_TOKEN!
       : process.env.MP_TEST_ACCESS_TOKEN!;
@@ -72,14 +72,11 @@ class MercadoPagoService {
       const envType = this.isProduction ? "production" : "test";
       throw new Error(
         `Mercado Pago ${envType} access token no configurado. ` +
-        `Por favor configura MP_${this.isProduction ? "PROD" : "TEST"}_ACCESS_TOKEN en .env.local`
+          `Por favor configura MP_${this.isProduction ? "PROD" : "TEST"}_ACCESS_TOKEN en .env.local`
       );
     }
 
-    logger.info(
-      { isProduction: this.isProduction },
-      "Inicializando Mercado Pago Service"
-    );
+    logger.info({ isProduction: this.isProduction }, "Inicializando Mercado Pago Service");
 
     this.client = new MercadoPagoConfig({
       accessToken,
@@ -111,10 +108,7 @@ class MercadoPagoService {
       data.external_reference || `ref-${Date.now()}`
     );
 
-    logger.info(
-      { data, idempotencyKey },
-      "Creating Mercado Pago payment preference"
-    );
+    logger.info({ data, idempotencyKey }, "Creating Mercado Pago payment preference");
 
     try {
       const preference = await this.preferenceClient.create({
@@ -163,10 +157,7 @@ class MercadoPagoService {
         id: paymentId,
       });
 
-      logger.info(
-        { paymentId, status: payment.status },
-        "Payment retrieved successfully"
-      );
+      logger.info({ paymentId, status: payment.status }, "Payment retrieved successfully");
 
       return payment;
     } catch (error) {
@@ -268,14 +259,11 @@ class MercadoPagoService {
     try {
       // La API de Mercado Pago permite obtener métodos de pago
       // pero requiere hacer una llamada HTTP directa
-      const response = await fetch(
-        "https://api.mercadopago.com/v1/payment_methods",
-        {
-          headers: {
-            Authorization: `Bearer ${this.isProduction ? process.env.MP_PROD_ACCESS_TOKEN : process.env.MP_TEST_ACCESS_TOKEN}`,
-          },
-        }
-      );
+      const response = await fetch("https://api.mercadopago.com/v1/payment_methods", {
+        headers: {
+          Authorization: `Bearer ${this.isProduction ? process.env.MP_PROD_ACCESS_TOKEN : process.env.MP_TEST_ACCESS_TOKEN}`,
+        },
+      });
 
       if (!response.ok) {
         throw new Error("Error fetching payment methods");
@@ -328,7 +316,7 @@ class MercadoPagoService {
     try {
       // Parsear signature: "ts=1234567890,v1=hash"
       const parts = signature.split(",");
-      
+
       if (parts.length !== 2) {
         logger.warn({ signature }, "Invalid signature format: expected 2 parts");
         return false;
@@ -361,10 +349,7 @@ class MercadoPagoService {
 
       if (timeDiff < -60) {
         // Timestamp en el futuro (más de 1 minuto)
-        logger.warn(
-          { timestamp, currentTime, timeDiff },
-          "Webhook timestamp in the future"
-        );
+        logger.warn({ timestamp, currentTime, timeDiff }, "Webhook timestamp in the future");
         return false;
       }
 
@@ -415,4 +400,3 @@ export const mercadoPagoService = new MercadoPagoService();
 
 // Exportar tipos
 export type { PaymentPreferenceData, SubscriptionData };
-

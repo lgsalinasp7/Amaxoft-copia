@@ -18,7 +18,7 @@ const processBrickSchema = z.object({
 /**
  * POST /api/payments/process-brick
  * Procesar pago después de que el Payment Brick lo haya procesado
- * 
+ *
  * Flujo:
  * 1. Payment Brick procesa el pago en Mercado Pago
  * 2. Brick retorna payment_id al frontend
@@ -213,4 +213,3 @@ export async function POST(request: NextRequest) {
     return handleApiError(error);
   }
 }
-

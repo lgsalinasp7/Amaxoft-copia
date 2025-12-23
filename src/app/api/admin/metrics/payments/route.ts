@@ -32,19 +32,19 @@ export async function GET(request: NextRequest) {
     ] = await Promise.all([
       // Total de pagos
       prisma.payment.count(),
-      
+
       // Pagos por estado
       prisma.payment.groupBy({
         by: ["status"],
         _count: { status: true },
       }),
-      
+
       // Pagos por proveedor
       prisma.payment.groupBy({
         by: ["provider"],
         _count: { provider: true },
       }),
-      
+
       // Monto total procesado
       prisma.payment.aggregate({
         _sum: { amount: true },
@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
           status: "COMPLETED",
         },
       }),
-      
+
       // Pagos recientes (últimos 10)
       prisma.payment.findMany({
         take: 10,
@@ -75,7 +75,7 @@ export async function GET(request: NextRequest) {
           },
         },
       }),
-      
+
       // Pagos fallidos (últimas 24 horas)
       prisma.payment.count({
         where: {
@@ -85,7 +85,7 @@ export async function GET(request: NextRequest) {
           },
         },
       }),
-      
+
       // Pagos pendientes
       prisma.payment.count({
         where: {
@@ -95,15 +95,19 @@ export async function GET(request: NextRequest) {
     ]);
 
     // Calcular tasas de conversión
-    const completedPayments = paymentsByStatus.find((s) => s.status === "COMPLETED")?._count.status || 0;
+    const completedPayments =
+      paymentsByStatus.find((s) => s.status === "COMPLETED")?._count.status || 0;
     const conversionRate = totalPayments > 0 ? (completedPayments / totalPayments) * 100 : 0;
 
     // Métricas de Mercado Pago específicamente
     const mercadoPagoStats = {
       total: paymentsByProvider.find((p) => p.provider === "MERCADOPAGO")?._count.provider || 0,
-      percentage: totalPayments > 0 
-        ? ((paymentsByProvider.find((p) => p.provider === "MERCADOPAGO")?._count.provider || 0) / totalPayments) * 100 
-        : 0,
+      percentage:
+        totalPayments > 0
+          ? ((paymentsByProvider.find((p) => p.provider === "MERCADOPAGO")?._count.provider || 0) /
+              totalPayments) *
+            100
+          : 0,
     };
 
     const metrics = {
@@ -150,4 +154,3 @@ export async function GET(request: NextRequest) {
     return handleApiError(error);
   }
 }
-

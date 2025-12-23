@@ -34,6 +34,7 @@ curl -X POST \
 ```
 
 Las cuentas creadas tendrán:
+
 - Email: `test_user_XXXXXXXX@testuser.com`
 - Password: Generado automáticamente
 
@@ -42,6 +43,7 @@ Las cuentas creadas tendrán:
 ### Tarjetas para Aprobar Pagos
 
 #### Mastercard - Pago Aprobado
+
 ```
 Número: 5031 7557 3453 0604
 CVV: Cualquier número de 3 dígitos
@@ -50,6 +52,7 @@ Titular: APRO (o cualquier nombre)
 ```
 
 #### Visa - Pago Aprobado
+
 ```
 Número: 4509 9535 6623 3704
 CVV: 123
@@ -60,6 +63,7 @@ Titular: APRO
 ### Tarjetas para Rechazar Pagos
 
 #### Fondos Insuficientes
+
 ```
 Número: 4000 0000 0000 0002
 CVV: 123
@@ -68,6 +72,7 @@ Titular: FUND
 ```
 
 #### Tarjeta Rechazada por Forma de Pago
+
 ```
 Número: 4000 0000 0000 0010
 CVV: 123
@@ -78,6 +83,7 @@ Titular: FORM
 ### Tarjetas para Pagos Pendientes
 
 #### Tarjeta Pendiente de Autorizaci\u00f3n
+
 ```
 Número: 4000 0000 0000 0069
 CVV: 123
@@ -115,18 +121,21 @@ npm run dev
 ### 3. Probar Flujo de Pago
 
 #### Paso 1: Crear Cotización
+
 1. Ir a la landing page
 2. Seleccionar una membresía
 3. Completar el proceso de cotización
 4. El usuario debe estar autenticado
 
 #### Paso 2: Autorizar Cotización
+
 1. El asesor debe asignar la cotización
 2. Generar PIN de autorización
 3. El usuario ingresa el PIN
 4. La cotización pasa a estado "AUTHORIZED"
 
 #### Paso 3: Procesar Pago
+
 1. Abrir el modal de pago desde la cotización autorizada
 2. Seleccionar método de pago
 3. Para tarjetas: Se mostrará el Payment Brick de Mercado Pago
@@ -134,6 +143,7 @@ npm run dev
 5. Confirmar el pago
 
 #### Paso 4: Verificar Resultado
+
 1. El pago debe procesarse exitosamente
 2. El estado de la cotización debe cambiar a "PAID"
 3. El usuario debe obtener acceso al dashboard
@@ -146,6 +156,7 @@ npm run dev
 ⚠️ **IMPORTANTE**: Los webhooks NO funcionarán en localhost porque Mercado Pago no puede acceder a `http://localhost:3000`.
 
 **Opciones para testing:**
+
 1. **Usar mock** (`USE_REAL_MERCADOPAGO=false`) - Recomendado para desarrollo
 2. **Usar ngrok** (opcional) - Para debugging específico de webhooks
 3. **Deploy a staging en Vercel** - Recomendado para testing completo
@@ -212,12 +223,14 @@ curl -X POST http://localhost:3000/api/subscriptions/create \
 ## Checklist de Testing
 
 ### Funcionalidad Básica
+
 - [ ] SDK de Mercado Pago se inicializa correctamente
 - [ ] Public Key está configurada
 - [ ] Payment Brick se renderiza en el modal
 - [ ] Formulario de pago es responsive
 
 ### Pagos Únicos
+
 - [ ] Pago con tarjeta aprobada funciona
 - [ ] Pago con tarjeta rechazada muestra error
 - [ ] Pago pendiente muestra estado correcto
@@ -225,22 +238,26 @@ curl -X POST http://localhost:3000/api/subscriptions/create \
 - [ ] Usuario obtiene acceso al dashboard tras pago exitoso
 
 ### PSE
+
 - [ ] Selección de banco funciona
 - [ ] Redirección a banco de prueba funciona
 - [ ] Webhook de confirmación actualiza estado
 
 ### Suscripciones
+
 - [ ] Creación de suscripción funciona
 - [ ] Usuario queda asociado a la membresía
 - [ ] Mercado Pago procesa cobros recurrentes
 
 ### Estados y Errores
+
 - [ ] Loading states se muestran correctamente
 - [ ] Errores de red se manejan gracefully
 - [ ] Errores de validación se muestran claramente
 - [ ] Success messages son claros
 
 ### Logs y Monitoreo
+
 - [ ] Logs estructurados se registran
 - [ ] Errores se logean con contexto
 - [ ] Webhooks se logean correctamente
@@ -248,6 +265,7 @@ curl -X POST http://localhost:3000/api/subscriptions/create \
 ## Escenarios de Error
 
 ### 1. Credenciales Inválidas
+
 ```
 Error esperado: "Mercado Pago test access token no configurado"
 Verificar: .env.local tiene las credenciales correctas
@@ -255,6 +273,7 @@ Solución: Verificar ENV_VARIABLES.md para configuración completa
 ```
 
 ### 2. Preferencia de Pago Falla
+
 ```
 Error esperado: "Error creating payment preference"
 Verificar: Logs del servidor para detalles
@@ -262,15 +281,17 @@ Solución: Verificar que las credenciales sean válidas y el monto sea mayor a 0
 ```
 
 ### 3. Webhook con Firma Inválida
+
 ```
 Error esperado: "Webhook signature validation FAILED"
 Verificar: VALIDATE_WEBHOOK_SIGNATURE en config
-Solución: 
+Solución:
 - En desarrollo: Usar VALIDATE_WEBHOOK_SIGNATURE=false
 - En staging/prod: Verificar que MP_WEBHOOK_SECRET esté configurado correctamente
 ```
 
 ### 4. Webhook con Timestamp Antiguo
+
 ```
 Error esperado: "Webhook timestamp too old (replay attack?)"
 Causa: El webhook tiene más de 5 minutos de antigüedad
@@ -278,6 +299,7 @@ Solución: Verificar que el reloj del servidor esté sincronizado
 ```
 
 ### 5. Pago Rechazado
+
 ```
 Error esperado: "Error procesando el pago"
 Verificar: Usar tarjeta de prueba correcta
@@ -285,6 +307,7 @@ Solución: Consultar tarjetas de prueba en la guía
 ```
 
 ### 6. APP_URL Incorrecto
+
 ```
 Error esperado: Webhooks no llegan al servidor
 Causa: APP_URL apunta a localhost o URL incorrecta
@@ -296,11 +319,13 @@ Solución: En staging/prod, usar URL pública accesible (HTTPS)
 Cuando pases a producción:
 
 1. **Activar validación de firma:**
+
    ```
    VALIDATE_WEBHOOK_SIGNATURE=true
    ```
 
 2. **Usar credenciales de producción:**
+
    ```
    NODE_ENV=production
    NEXT_PUBLIC_MP_PROD_PUBLIC_KEY=APP_USR-xxx
@@ -323,4 +348,3 @@ Cuando pases a producción:
 - [Cuentas de Prueba](https://www.mercadopago.com.co/developers/es/docs/your-integrations/test/accounts)
 - [Webhooks](https://www.mercadopago.com.co/developers/es/docs/your-integrations/notifications/webhooks)
 - [Checkout Bricks](https://www.mercadopago.com.co/developers/es/docs/checkout-bricks/landing)
-

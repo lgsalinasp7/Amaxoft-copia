@@ -77,23 +77,26 @@ export async function POST(request: NextRequest) {
       payer: {
         email: fullUser.email,
         name: fullUser.name?.split(" ")[0] || fullUser.companyName?.split(" ")[0] || "Cliente",
-        surname: fullUser.name?.split(" ").slice(1).join(" ") || fullUser.companyName?.split(" ").slice(1).join(" ") || "",
+        surname:
+          fullUser.name?.split(" ").slice(1).join(" ") ||
+          fullUser.companyName?.split(" ").slice(1).join(" ") ||
+          "",
       },
-    back_urls: {
-      success: `${process.env.NEXT_PUBLIC_APP_URL}/payment/success?quotation=${quotationId}`,
-      failure: `${process.env.NEXT_PUBLIC_APP_URL}/payment/failure?quotation=${quotationId}`,
-      pending: `${process.env.NEXT_PUBLIC_APP_URL}/payment/pending?quotation=${quotationId}`,
-    },
-    notification_url: `${process.env.APP_URL}/api/webhooks/mercado-pago`,
+      back_urls: {
+        success: `${process.env.NEXT_PUBLIC_APP_URL}/payment/success?quotation=${quotationId}`,
+        failure: `${process.env.NEXT_PUBLIC_APP_URL}/payment/failure?quotation=${quotationId}`,
+        pending: `${process.env.NEXT_PUBLIC_APP_URL}/payment/pending?quotation=${quotationId}`,
+      },
+      notification_url: `${process.env.APP_URL}/api/webhooks/mercado-pago`,
       external_reference: quotationId,
       statement_descriptor: "Amaxoft",
     });
 
     logger.info(
-      { 
-        preferenceId: preference.id, 
-        quotationId, 
-        userId: user.id 
+      {
+        preferenceId: preference.id,
+        quotationId,
+        userId: user.id,
       },
       "Payment preference created successfully"
     );
@@ -115,4 +118,3 @@ export async function POST(request: NextRequest) {
     return handleApiError(error);
   }
 }
-

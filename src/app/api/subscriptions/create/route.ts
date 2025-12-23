@@ -38,10 +38,7 @@ export async function POST(request: NextRequest) {
     const { membershipId, userId: targetUserId } = bodyResult.data!;
     const finalUserId = targetUserId || user.id;
 
-    logger.info(
-      { userId: finalUserId, membershipId },
-      "Creating subscription for membership"
-    );
+    logger.info({ userId: finalUserId, membershipId }, "Creating subscription for membership");
 
     // Verificar que la membresía existe
     const membership = await prisma.membership.findUnique({
@@ -61,10 +58,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (!targetUser) {
-      return NextResponse.json(
-        { success: false, error: "Usuario no encontrado" },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "Usuario no encontrado" }, { status: 404 });
     }
 
     // Crear suscripción en Mercado Pago
@@ -122,4 +116,3 @@ export async function POST(request: NextRequest) {
     return handleApiError(error);
   }
 }
-

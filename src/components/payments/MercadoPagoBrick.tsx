@@ -33,7 +33,7 @@ export function MercadoPagoBrick({
     if (!publicKey) {
       const error = new Error(
         "Mercado Pago Public Key no configurada. " +
-        "Por favor configura NEXT_PUBLIC_MP_TEST_PUBLIC_KEY o NEXT_PUBLIC_MP_PROD_PUBLIC_KEY"
+          "Por favor configura NEXT_PUBLIC_MP_TEST_PUBLIC_KEY o NEXT_PUBLIC_MP_PROD_PUBLIC_KEY"
       );
       logger.error({ publicKey }, "Mercado Pago not configured");
       onError(error);
@@ -146,10 +146,10 @@ export function MercadoPagoBrick({
 
   const onSubmit = async (formData: any) => {
     logger.info({ formData }, "Payment Brick form submitted");
-    
+
     try {
       setIsProcessing(true);
-      
+
       // El Brick ya procesó el pago en Mercado Pago
       // formData contiene el payment_id generado
       if (!formData.payment_id) {
@@ -160,7 +160,7 @@ export function MercadoPagoBrick({
         { paymentId: formData.payment_id, quotationId },
         "Processing payment with backend"
       );
-      
+
       // Enviar al backend para verificar y completar el proceso
       const response = await fetch("/api/payments/process-brick", {
         method: "POST",
@@ -180,15 +180,15 @@ export function MercadoPagoBrick({
       }
 
       const data = await response.json();
-      
+
       logger.info(
         { paymentId: data.data.payment_id, status: data.data.status },
         "Payment processed successfully"
       );
-      
+
       // Llamar al handler de éxito
       onSuccess(data.data.payment_id);
-      
+
       return data;
     } catch (error) {
       logger.error({ error }, "Error in Payment Brick onSubmit");
@@ -239,4 +239,3 @@ export function MercadoPagoBrick({
     </div>
   );
 }
-

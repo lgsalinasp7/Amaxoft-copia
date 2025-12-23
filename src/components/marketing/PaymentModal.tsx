@@ -50,7 +50,7 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
   const handlePaymentSuccess = async (paymentId: string) => {
     setIsProcessing(false);
     setPaymentSuccess(true);
-    
+
     toast.success("¡Pago procesado exitosamente!", {
       description:
         "Tu pago ha sido confirmado y recibirás la factura por email. Acceso al dashboard habilitado.",
@@ -83,7 +83,7 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
     console.error("Error procesando pago:", error);
     setIsProcessing(false);
     setShowBrick(false);
-    
+
     toast.error("Error procesando el pago", {
       description: error.message || "Por favor, intenta nuevamente",
     });
@@ -351,7 +351,7 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                       <Card>
                         <CardHeader>
                           <CardTitle className="text-lg font-semibold text-slate-800">
-                            {FEATURE_FLAGS.USE_REAL_MERCADOPAGO 
+                            {FEATURE_FLAGS.USE_REAL_MERCADOPAGO
                               ? "Información de Pago"
                               : "Información de la Tarjeta (Simulación)"}
                           </CardTitle>
@@ -374,7 +374,9 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                                   id="cardNumber"
                                   placeholder="1234 5678 9012 3456"
                                   value={cardData.number}
-                                  onChange={(e) => setCardData({ ...cardData, number: e.target.value })}
+                                  onChange={(e) =>
+                                    setCardData({ ...cardData, number: e.target.value })
+                                  }
                                 />
                               </div>
 
@@ -396,7 +398,9 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                                     id="cvv"
                                     placeholder="123"
                                     value={cardData.cvv}
-                                    onChange={(e) => setCardData({ ...cardData, cvv: e.target.value })}
+                                    onChange={(e) =>
+                                      setCardData({ ...cardData, cvv: e.target.value })
+                                    }
                                   />
                                 </div>
                               </div>
@@ -407,7 +411,9 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                                   id="cardName"
                                   placeholder="Juan Pérez González"
                                   value={cardData.name}
-                                  onChange={(e) => setCardData({ ...cardData, name: e.target.value })}
+                                  onChange={(e) =>
+                                    setCardData({ ...cardData, name: e.target.value })
+                                  }
                                 />
                               </div>
                             </>
@@ -424,7 +430,10 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                         </Button>
                         <Button
                           onClick={() => {
-                            if (FEATURE_FLAGS.USE_REAL_MERCADOPAGO && (paymentMethod === "credit" || paymentMethod === "debit")) {
+                            if (
+                              FEATURE_FLAGS.USE_REAL_MERCADOPAGO &&
+                              (paymentMethod === "credit" || paymentMethod === "debit")
+                            ) {
                               setShowBrick(true);
                             } else {
                               handlePayment();
@@ -442,7 +451,7 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                             <div className="flex items-center space-x-2">
                               <CreditCard className="w-4 h-4" />
                               <span>
-                                {FEATURE_FLAGS.USE_REAL_MERCADOPAGO 
+                                {FEATURE_FLAGS.USE_REAL_MERCADOPAGO
                                   ? "Continuar al Pago"
                                   : "Proceder con Mercado Pago"}
                               </span>
