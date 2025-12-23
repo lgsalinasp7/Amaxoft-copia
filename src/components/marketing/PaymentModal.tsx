@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
+import { MercadoPagoBrick } from "@/components/payments/MercadoPagoBrick";
+import { FEATURE_FLAGS } from "@/lib/config";
 
 interface Quotation {
   id: string;
@@ -36,6 +38,7 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
   const [paymentMethod, setPaymentMethod] = useState("credit");
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
+  const [showBrick, setShowBrick] = useState(false);
   const [cardData, setCardData] = useState({
     number: "",
     expiry: "",
@@ -43,6 +46,50 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
     name: "",
   });
 
+  // Handler para éxito del Payment Brick
+  const handlePaymentSuccess = async (paymentId: string) => {
+    setIsProcessing(false);
+    setPaymentSuccess(true);
+    
+    toast.success("¡Pago procesado exitosamente!", {
+      description:
+        "Tu pago ha sido confirmado y recibirás la factura por email. Acceso al dashboard habilitado.",
+    });
+
+    // Actualizar estado en el backend
+    try {
+      await fetch("/api/payments/complete", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          quotationId: quotation.id,
+          paymentId,
+        }),
+      });
+    } catch (error) {
+      console.error("Error updating payment status:", error);
+    }
+
+    // Recargar la página para actualizar el estado del usuario
+    setTimeout(() => {
+      window.location.reload();
+    }, 3000);
+  };
+
+  // Handler para error del Payment Brick
+  const handlePaymentError = (error: Error) => {
+    console.error("Error procesando pago:", error);
+    setIsProcessing(false);
+    setShowBrick(false);
+    
+    toast.error("Error procesando el pago", {
+      description: error.message || "Por favor, intenta nuevamente",
+    });
+  };
+
+  // Handler legacy para pagos simulados (cuando no se usa Brick)
   const handlePayment = async () => {
     setIsProcessing(true);
 
@@ -299,84 +346,111 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                       </CardContent>
                     </Card>
 
-                    {/* Información de la Tarjeta (solo para tarjetas) */}
+                    {/* Payment Brick o Formulario Manual */}
                     {(paymentMethod === "credit" || paymentMethod === "debit") && (
                       <Card>
                         <CardHeader>
                           <CardTitle className="text-lg font-semibold text-slate-800">
-                            Información de la Tarjeta
+                            {FEATURE_FLAGS.USE_REAL_MERCADOPAGO 
+                              ? "Información de Pago"
+                              : "Información de la Tarjeta (Simulación)"}
                           </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                          <div>
-                            <Label htmlFor="cardNumber">Número de tarjeta</Label>
-                            <Input
-                              id="cardNumber"
-                              placeholder="1234 5678 9012 3456"
-                              value={cardData.number}
-                              onChange={(e) => setCardData({ ...cardData, number: e.target.value })}
+                          {FEATURE_FLAGS.USE_REAL_MERCADOPAGO && showBrick ? (
+                            // Payment Brick de Mercado Pago
+                            <MercadoPagoBrick
+                              amount={quotation.total}
+                              quotationId={quotation.id}
+                              onSuccess={handlePaymentSuccess}
+                              onError={handlePaymentError}
                             />
-                          </div>
+                          ) : (
+                            // Formulario manual (simulación o fallback)
+                            <>
+                              <div>
+                                <Label htmlFor="cardNumber">Número de tarjeta</Label>
+                                <Input
+                                  id="cardNumber"
+                                  placeholder="1234 5678 9012 3456"
+                                  value={cardData.number}
+                                  onChange={(e) => setCardData({ ...cardData, number: e.target.value })}
+                                />
+                              </div>
 
-                          <div className="grid grid-cols-2 gap-4">
-                            <div>
-                              <Label htmlFor="expiry">Vencimiento</Label>
-                              <Input
-                                id="expiry"
-                                placeholder="MM/AA"
-                                value={cardData.expiry}
-                                onChange={(e) =>
-                                  setCardData({ ...cardData, expiry: e.target.value })
-                                }
-                              />
-                            </div>
-                            <div>
-                              <Label htmlFor="cvv">CVV</Label>
-                              <Input
-                                id="cvv"
-                                placeholder="123"
-                                value={cardData.cvv}
-                                onChange={(e) => setCardData({ ...cardData, cvv: e.target.value })}
-                              />
-                            </div>
-                          </div>
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <Label htmlFor="expiry">Vencimiento</Label>
+                                  <Input
+                                    id="expiry"
+                                    placeholder="MM/AA"
+                                    value={cardData.expiry}
+                                    onChange={(e) =>
+                                      setCardData({ ...cardData, expiry: e.target.value })
+                                    }
+                                  />
+                                </div>
+                                <div>
+                                  <Label htmlFor="cvv">CVV</Label>
+                                  <Input
+                                    id="cvv"
+                                    placeholder="123"
+                                    value={cardData.cvv}
+                                    onChange={(e) => setCardData({ ...cardData, cvv: e.target.value })}
+                                  />
+                                </div>
+                              </div>
 
-                          <div>
-                            <Label htmlFor="cardName">Nombre en la tarjeta</Label>
-                            <Input
-                              id="cardName"
-                              placeholder="Juan Pérez González"
-                              value={cardData.name}
-                              onChange={(e) => setCardData({ ...cardData, name: e.target.value })}
-                            />
-                          </div>
+                              <div>
+                                <Label htmlFor="cardName">Nombre en la tarjeta</Label>
+                                <Input
+                                  id="cardName"
+                                  placeholder="Juan Pérez González"
+                                  value={cardData.name}
+                                  onChange={(e) => setCardData({ ...cardData, name: e.target.value })}
+                                />
+                              </div>
+                            </>
+                          )}
                         </CardContent>
                       </Card>
                     )}
 
                     {/* Botones de Acción */}
-                    <div className="flex space-x-3">
-                      <Button variant="outline" onClick={handleClose} className="flex-1">
-                        Cancelar
-                      </Button>
-                      <Button
-                        onClick={handlePayment}
-                        disabled={isProcessing}
-                        className="flex-1 bg-gradient-to-r from-amaxoft-blue to-amaxoft-red hover:from-amaxoft-blue-dark hover:to-amaxoft-red-dark"
-                      >
-                        {isProcessing ? (
-                          <div className="flex items-center space-x-2">
-                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                            <span>Procesando...</span>
-                          </div>
-                        ) : (
-                          <div className="flex items-center space-x-2">
-                            <CreditCard className="w-4 h-4" />
-                            <span>Proceder con Mercado Pago</span>
-                          </div>
-                        )}
-                      </Button>
-                    </div>
+                    {!showBrick || !FEATURE_FLAGS.USE_REAL_MERCADOPAGO ? (
+                      <div className="flex space-x-3">
+                        <Button variant="outline" onClick={handleClose} className="flex-1">
+                          Cancelar
+                        </Button>
+                        <Button
+                          onClick={() => {
+                            if (FEATURE_FLAGS.USE_REAL_MERCADOPAGO && (paymentMethod === "credit" || paymentMethod === "debit")) {
+                              setShowBrick(true);
+                            } else {
+                              handlePayment();
+                            }
+                          }}
+                          disabled={isProcessing}
+                          className="flex-1 bg-gradient-to-r from-amaxoft-blue to-amaxoft-red hover:from-amaxoft-blue-dark hover:to-amaxoft-red-dark"
+                        >
+                          {isProcessing ? (
+                            <div className="flex items-center space-x-2">
+                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                              <span>Procesando...</span>
+                            </div>
+                          ) : (
+                            <div className="flex items-center space-x-2">
+                              <CreditCard className="w-4 h-4" />
+                              <span>
+                                {FEATURE_FLAGS.USE_REAL_MERCADOPAGO 
+                                  ? "Continuar al Pago"
+                                  : "Proceder con Mercado Pago"}
+                              </span>
+                            </div>
+                          )}
+                        </Button>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               ) : (

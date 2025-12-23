@@ -1,6 +1,9 @@
 import { PaymentStatus, PaymentProvider, PaymentMethod } from "@prisma/client";
 import { mercadoPagoMock, MercadoPagoPaymentRequest } from "./mocks/mercadoPagoMock";
+import { mercadoPagoService } from "./mercadoPagoService";
 import { prisma } from "@/lib/prisma";
+import { logger } from "@/lib/logger";
+import { FEATURE_FLAGS } from "@/lib/config";
 
 export interface CreatePaymentData {
   orderId: string;
@@ -90,7 +93,7 @@ export class PaymentService {
     return payment;
   }
 
-  // Procesar pago con MercadoPago (mock)
+  // Procesar pago con MercadoPago (real o mock según configuración)
   async processPayment(data: ProcessPaymentData): Promise<any> {
     const payment = await prisma.payment.findUnique({
       where: { id: data.paymentId },
@@ -107,38 +110,95 @@ export class PaymentService {
       throw new Error("El pago ya fue procesado");
     }
 
-    // Crear request para MercadoPago
-    const mercadoPagoRequest: MercadoPagoPaymentRequest = {
-      transaction_amount: Number(payment.amount),
-      currency_id: "COP",
-      description: `Pago para orden ${payment.orderId}`,
-      payment_method_id: data.paymentMethodId,
-      payer: data.payerData,
-      external_reference: payment.id,
-      additional_info: {
-        items: [
-          {
-            id: payment.orderId,
-            title: `Pago Orden ${payment.orderId}`,
-            description: `Pago para la orden ${payment.orderId}`,
-            quantity: 1,
-            unit_price: Number(payment.amount),
-          },
-        ],
+    logger.info(
+      { 
+        paymentId: data.paymentId, 
+        useRealMP: FEATURE_FLAGS.USE_REAL_MERCADOPAGO 
       },
-    };
+      "Processing payment with Mercado Pago"
+    );
 
-    // Procesar con mock de MercadoPago
-    const mercadoPagoResponse = await mercadoPagoMock.createPayment(mercadoPagoRequest);
+    let mercadoPagoResponse: any;
+    let transactionId: string;
+
+    // Usar implementación real o mock según feature flag
+    if (FEATURE_FLAGS.USE_REAL_MERCADOPAGO) {
+      // Implementación real con SDK
+      try {
+        // Crear preferencia de pago
+        const preference = await mercadoPagoService.createPaymentPreference({
+          items: [
+            {
+              id: payment.orderId,
+              title: `Pago Orden ${payment.orderId}`,
+              description: `Pago para la orden ${payment.orderId}`,
+              quantity: 1,
+              unit_price: Number(payment.amount),
+            },
+          ],
+          payer: {
+            email: data.payerData.email,
+            name: data.payerData.first_name,
+            surname: data.payerData.last_name,
+            identification: data.payerData.identification,
+          },
+          external_reference: payment.id,
+          notification_url: `${process.env.APP_URL}/api/webhooks/mercado-pago`,
+        });
+
+        transactionId = preference.id!;
+        mercadoPagoResponse = preference;
+
+        logger.info(
+          { preferenceId: preference.id },
+          "Payment preference created successfully"
+        );
+      } catch (error) {
+        logger.error({ error }, "Error creating payment preference");
+        throw new Error("Error al crear preferencia de pago");
+      }
+    } else {
+      // Mock para desarrollo
+      const mercadoPagoRequest: MercadoPagoPaymentRequest = {
+        transaction_amount: Number(payment.amount),
+        currency_id: "COP",
+        description: `Pago para orden ${payment.orderId}`,
+        payment_method_id: data.paymentMethodId,
+        payer: data.payerData,
+        external_reference: payment.id,
+        additional_info: {
+          items: [
+            {
+              id: payment.orderId,
+              title: `Pago Orden ${payment.orderId}`,
+              description: `Pago para la orden ${payment.orderId}`,
+              quantity: 1,
+              unit_price: Number(payment.amount),
+            },
+          ],
+        },
+      };
+
+      mercadoPagoResponse = await mercadoPagoMock.createPayment(mercadoPagoRequest);
+      transactionId = mercadoPagoResponse.id.toString();
+
+      // Si es PSE, iniciar procesamiento asíncrono (solo en mock)
+      if (data.paymentMethodId === "pse") {
+        mercadoPagoMock.processPSEPayment(mercadoPagoResponse.id);
+      }
+    }
 
     // Actualizar pago en base de datos
     const updatedPayment = await prisma.payment.update({
       where: { id: data.paymentId },
       data: {
-        status: this.mapMercadoPagoStatus(mercadoPagoResponse.status),
-        transactionId: mercadoPagoResponse.id.toString(),
+        status: FEATURE_FLAGS.USE_REAL_MERCADOPAGO 
+          ? PaymentStatus.PENDING // Con SDK real, el webhook actualizará el estado
+          : this.mapMercadoPagoStatus(mercadoPagoResponse.status),
+        transactionId,
         metadata: {
           mercadoPagoResponse: JSON.parse(JSON.stringify(mercadoPagoResponse)),
+          useRealMP: FEATURE_FLAGS.USE_REAL_MERCADOPAGO,
           ...((payment.metadata as Record<string, any>) || {}),
         },
       },
@@ -157,11 +217,6 @@ export class PaymentService {
         },
       },
     });
-
-    // Si es PSE, iniciar procesamiento asíncrono
-    if (data.paymentMethodId === "pse") {
-      mercadoPagoMock.processPSEPayment(mercadoPagoResponse.id);
-    }
 
     return updatedPayment;
   }
@@ -599,31 +654,65 @@ export class PaymentService {
     const { data } = webhookData;
     const paymentId = data.id;
 
-    if (!paymentId) return;
+    if (!paymentId) {
+      logger.warn({}, "Webhook received without payment ID");
+      return;
+    }
 
-    // Obtener pago actualizado de MercadoPago
-    const mercadoPagoPayment = await mercadoPagoMock.getPayment(paymentId);
-    if (!mercadoPagoPayment) return;
+    logger.info(
+      { paymentId, useRealMP: FEATURE_FLAGS.USE_REAL_MERCADOPAGO },
+      "Processing Mercado Pago webhook"
+    );
+
+    let mercadoPagoPayment: any;
+
+    try {
+      // Obtener pago actualizado de MercadoPago (real o mock)
+      if (FEATURE_FLAGS.USE_REAL_MERCADOPAGO) {
+        mercadoPagoPayment = await mercadoPagoService.getPayment(paymentId);
+      } else {
+        mercadoPagoPayment = await mercadoPagoMock.getPayment(paymentId);
+      }
+
+      if (!mercadoPagoPayment) {
+        logger.warn({ paymentId }, "Payment not found in Mercado Pago");
+        return;
+      }
+    } catch (error) {
+      logger.error({ error, paymentId }, "Error fetching payment from Mercado Pago");
+      return;
+    }
 
     // Buscar pago en base de datos por transactionId
     const payment = await prisma.payment.findFirst({
       where: { transactionId: paymentId.toString() },
     });
 
-    if (!payment) return;
+    if (!payment) {
+      logger.warn({ paymentId }, "Payment not found in database");
+      return;
+    }
 
     // Actualizar estado del pago
+    const newStatus = this.mapMercadoPagoStatus(mercadoPagoPayment.status);
+    
     await prisma.payment.update({
       where: { id: payment.id },
       data: {
-        status: this.mapMercadoPagoStatus(mercadoPagoPayment.status),
+        status: newStatus,
         metadata: {
           ...((payment.metadata as Record<string, any>) || {}),
           lastWebhookUpdate: new Date().toISOString(),
           mercadoPagoStatus: mercadoPagoPayment.status,
+          mercadoPagoStatusDetail: mercadoPagoPayment.status_detail,
         },
       },
     });
+
+    logger.info(
+      { paymentId, oldStatus: payment.status, newStatus },
+      "Payment status updated from webhook"
+    );
   }
 
   // Actualizar pago
