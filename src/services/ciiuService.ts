@@ -177,6 +177,45 @@ export class CiiuService {
       throw error;
     }
   }
+
+  /**
+   * Obtener TODOS los códigos CIIU activos (sin filtrar por sección)
+   * Para uso en selectores independientes
+   */
+  static async getAllCodes(): Promise<CiiuCode[]> {
+    try {
+      const codes = await (prisma as any).ciiuCode.findMany({
+        where: {
+          isActive: true,
+        },
+        orderBy: {
+          code: "asc",
+        },
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          nameEs: true,
+          description: true,
+          sectionId: true,
+          isActive: true,
+        },
+      });
+
+      return codes.map((c: any) => ({
+        id: c.id,
+        code: c.code,
+        name: c.name,
+        nameEs: c.nameEs,
+        description: c.description,
+        sectionId: c.sectionId,
+        isActive: c.isActive,
+      }));
+    } catch (error) {
+      logger.error({ error }, "Error fetching all CIIU codes");
+      throw error;
+    }
+  }
 }
 
 export const ciiuService = new CiiuService();

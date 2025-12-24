@@ -55,13 +55,8 @@ export async function GET(request: NextRequest) {
     } else if (sectionId) {
       codes = await CiiuService.getCodesBySection(sectionId);
     } else {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Debe proporcionar sectionId o search",
-        },
-        { status: 400 }
-      );
+      // Si no hay sectionId ni search, retornar TODOS los códigos CIIU
+      codes = await CiiuService.getAllCodes();
     }
 
     return NextResponse.json({ success: true, data: codes });

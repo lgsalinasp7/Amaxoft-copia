@@ -26,17 +26,31 @@ DATABASE_URL="postgresql://username:password@host:port/database..."
 postgresql://usuario:contraseña@ep-jolly-morning-ahqdm7y6-pooler.c-3.us-east-1.aws.neon.tech:5432/neondb?sslmode=require
 ```
 
-4. **Agrega los parámetros adicionales** si no los tiene:
+4. **Agrega los parámetros adicionales** para evitar errores de timeout:
 
 ```env
-DATABASE_URL="postgresql://usuario:contraseña@ep-jolly-morning-ahqdm7y6-pooler.c-3.us-east-1.aws.neon.tech:5432/neondb?sslmode=require&pgbouncer=true&connect_timeout=15"
+DATABASE_URL="postgresql://usuario:contraseña@ep-jolly-morning-ahqdm7y6-pooler.c-3.us-east-1.aws.neon.tech:5432/neondb?sslmode=require&pgbouncer=true&connect_timeout=60&pool_timeout=20&connection_limit=10&statement_cache_size=0"
 ```
+
+**Parámetros importantes:**
+- `sslmode=require`: SSL obligatorio para conexiones seguras
+- `pgbouncer=true`: Optimiza la conexión para PgBouncer (Neon)
+- `connect_timeout=60`: Tiempo máximo para establecer conexión (60 segundos)
+- `pool_timeout=20`: Tiempo máximo para obtener conexión del pool (20 segundos)
+- `connection_limit=10`: Número máximo de conexiones en el pool
+- `statement_cache_size=0`: **CRÍTICO** Desactiva prepared statements (necesario con PgBouncer)
 
 **Ejemplo completo:**
 
 ```env
-DATABASE_URL="postgresql://neondb_owner:TuPassword123@ep-jolly-morning-ahqdm7y6-pooler.c-3.us-east-1.aws.neon.tech:5432/neondb?sslmode=require&pgbouncer=true&connect_timeout=15"
+DATABASE_URL="postgresql://neondb_owner:TuPassword123@ep-jolly-morning-ahqdm7y6-pooler.c-3.us-east-1.aws.neon.tech:5432/neondb?sslmode=require&pgbouncer=true&connect_timeout=60&pool_timeout=20&connection_limit=10&statement_cache_size=0"
 ```
+
+**⚠️ IMPORTANTE:** Estos parámetros previenen el error:
+```
+prisma:error Error in PostgreSQL connection: Error { kind: Closed, cause: None }
+```
+Este error ocurre cuando PostgreSQL cierra conexiones inactivas o cuando PgBouncer tiene problemas con prepared statements. Los parámetros anteriores aseguran una reconexión automática y desactivan el caché de statements.
 
 **⚠️ Importante:**
 
@@ -100,7 +114,7 @@ Estas variables ya están configuradas correctamente:
 Si tienes los datos por separado:
 
 ```
-postgresql://[USUARIO]:[CONTRASEÑA]@[HOST]:[PUERTO]/[BASE_DE_DATOS]?sslmode=require&pgbouncer=true&connect_timeout=15
+postgresql://[USUARIO]:[CONTRASEÑA]@[HOST]:[PUERTO]/[BASE_DE_DATOS]?sslmode=require&pgbouncer=true&connect_timeout=60&pool_timeout=20&connection_limit=10&statement_cache_size=0
 ```
 
 **Ejemplo:**
@@ -114,7 +128,7 @@ postgresql://[USUARIO]:[CONTRASEÑA]@[HOST]:[PUERTO]/[BASE_DE_DATOS]?sslmode=req
 **Resultado:**
 
 ```env
-DATABASE_URL="postgresql://neondb_owner:MiPassword123!@ep-jolly-morning-ahqdm7y6-pooler.c-3.us-east-1.aws.neon.tech:5432/neondb?sslmode=require&pgbouncer=true&connect_timeout=15"
+DATABASE_URL="postgresql://neondb_owner:MiPassword123!@ep-jolly-morning-ahqdm7y6-pooler.c-3.us-east-1.aws.neon.tech:5432/neondb?sslmode=require&pgbouncer=true&connect_timeout=60&pool_timeout=20&connection_limit=10&statement_cache_size=0"
 ```
 
 ---
@@ -187,7 +201,7 @@ Después de corregir tu `.env.local`:
 
 ```env
 # Base de Datos
-DATABASE_URL="postgresql://usuario:contraseña@ep-jolly-morning-ahqdm7y6-pooler.c-3.us-east-1.aws.neon.tech:5432/neondb?sslmode=require&pgbouncer=true&connect_timeout=15"
+DATABASE_URL="postgresql://usuario:contraseña@ep-jolly-morning-ahqdm7y6-pooler.c-3.us-east-1.aws.neon.tech:5432/neondb?sslmode=require&pgbouncer=true&connect_timeout=60&pool_timeout=20&connection_limit=10&statement_cache_size=0"
 
 # Autenticación
 JWT_SECRET="tu-jwt-secret-aqui-minimo-32-caracteres"

@@ -54,10 +54,15 @@ export const completeProfileSchema = z
     documentNumber: documentNumberSchema.optional(),
     taxRegime: taxRegimeSchema.optional(),
     rutNumber: rutNumberSchema.optional(),
-    // Persona Jurídica
-    companyName: companyNameSchema.optional(),
-    nit: z.string().optional(), // Se valida con refine según tipo
-    companyTaxRegime: companyTaxRegimeSchema.optional(),
+  // Persona Jurídica
+  companyName: companyNameSchema.optional(),
+  tradeName: z
+    .string()
+    .min(2, "El nombre comercial debe tener al menos 2 caracteres")
+    .max(100, "El nombre comercial no puede exceder 100 caracteres")
+    .optional(),
+  nit: z.string().optional(), // Se valida con refine según tipo
+  companyTaxRegime: companyTaxRegimeSchema.optional(),
     legalRepresentativeName: z
       .string()
       .min(2, "El nombre del representante legal debe tener al menos 2 caracteres")
@@ -68,6 +73,8 @@ export const completeProfileSchema = z
       )
       .optional(),
     legalRepresentativeDocument: documentNumberSchema.optional(),
+    legalRepresentativePhone: phoneSchema.optional(),
+    legalRepresentativeEmail: emailSchema.optional(),
     legalRepresentativeSuplenteName: z
       .string()
       .min(2, "El nombre del representante legal suplente debe tener al menos 2 caracteres")
@@ -150,6 +157,19 @@ export const completeProfileSchema = z
     {
       message: "Para persona jurídica se requiere representante legal principal con documento",
       path: ["legalRepresentativeName"],
+    }
+  )
+  // Validación: Persona Jurídica debe tener celular y correo del representante legal
+  .refine(
+    (data) => {
+      if (data.userType === UserType.JURIDICA) {
+        return !!data.legalRepresentativePhone && !!data.legalRepresentativeEmail;
+      }
+      return true;
+    },
+    {
+      message: "Para persona jurídica se requiere celular y correo del representante legal",
+      path: ["legalRepresentativePhone"],
     }
   )
   // Validación: Persona Natural siempre usa email de cotización

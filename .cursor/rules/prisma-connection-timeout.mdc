@@ -1,0 +1,225 @@
+# Solución: Error de Conexión PostgreSQL Cerrada (Prisma)
+
+## 🔴 Problema
+
+Después de varios minutos de inactividad, aparece este error al hacer peticiones:
+
+```
+prisma:error Error in PostgreSQL connection: Error { kind: Closed, cause: None }
+```
+
+## 🎯 Causa
+
+PostgreSQL cierra automáticamente las conexiones inactivas después de cierto tiempo (timeout). Prisma mantiene un pool de conexiones, y cuando intenta usar una conexión que PostgreSQL ya cerró, se produce este error.
+
+## ✅ Solución Completa
+
+### 1. Actualizar DATABASE_URL con Parámetros de Pool
+
+Agrega estos parámetros a tu `DATABASE_URL` en `.env.local`:
+
+```env
+DATABASE_URL="postgresql://usuario:contraseña@host:5432/db?sslmode=require&connection_limit=10&pool_timeout=20&connect_timeout=60&statement_cache_size=0"
+```
+
+**Parámetros importantes:**
+
+- `connection_limit=10`: Limita el número máximo de conexiones en el pool
+- `pool_timeout=20`: Tiempo máximo (segundos) para obtener una conexión del pool
+- `connect_timeout=60`: Tiempo máximo (segundos) para establecer una nueva conexión
+- `statement_cache_size=0`: **CRÍTICO** - Desactiva prepared statements (necesario para PgBouncer)
+- `sslmode=require`: Requiere SSL (obligatorio para Neon y la mayoría de servicios)
+
+### 2. Configuración Específica para Neon (o servicios con PgBouncer)
+
+Si usas **Neon** u otro servicio con **PgBouncer**, usa estos parámetros adicionales:
+
+```env
+DATABASE_URL="postgresql://usuario:contraseña@host-pooler.region.aws.neon.tech:5432/db?sslmode=require&pgbouncer=true&connect_timeout=60&pool_timeout=20&connection_limit=10&statement_cache_size=0"
+```
+
+**Parámetros adicionales:**
+
+- `pgbouncer=true`: Optimiza la conexión para PgBouncer
+- `statement_cache_size=0`: **MUY IMPORTANTE** - Desactiva prepared statements (evita errores con PgBouncer)
+- Usar el endpoint `-pooler` en el host para conexión a través del pooler
+
+**⚠️ NOTA CRÍTICA:** El parámetro `statement_cache_size=0` es **ESENCIAL** cuando usas PgBouncer. Sin este parámetro, obtendrás errores de "Connection Closed" después de las queries.
+
+### 3. Reiniciar el Servidor de Desarrollo
+
+Después de cambiar el `.env.local`:
+
+```bash
+# Detener el servidor actual (Ctrl + C)
+
+# Limpiar caché de Next.js (opcional pero recomendado)
+rm -rf .next
+
+# Reiniciar el servidor
+npm run dev
+```
+
+## 🔧 Configuración Avanzada (Opcional)
+
+### Agregar Parámetros a Prisma Client
+
+Si necesitas más control sobre el comportamiento del pool de conexiones, puedes configurar Prisma directamente (ya implementado en `src/lib/prisma.ts`):
+
+```typescript
+export const prisma = new PrismaClient({
+  log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
+  datasources: {
+    db: {
+      url: process.env.DATABASE_URL,
+    },
+  },
+});
+```
+
+**Manejo de señales de cierre** (ya implementado):
+
+```typescript
+if (typeof window === "undefined") {
+  const shutdownHandler = async () => {
+    await prisma.$disconnect();
+    process.exit(0);
+  };
+
+  process.on("SIGINT", shutdownHandler);
+  process.on("SIGTERM", shutdownHandler);
+}
+```
+
+Esto asegura que las conexiones se cierren correctamente cuando el servidor se detiene.
+
+## 📋 Ejemplo Completo de DATABASE_URL
+
+### Para Neon con PgBouncer:
+
+```env
+DATABASE_URL="postgresql://neondb_owner:MiPassword123@ep-jolly-morning-ahqdm7y6-pooler.c-3.us-east-1.aws.neon.tech:5432/neondb?sslmode=require&pgbouncer=true&connect_timeout=60&pool_timeout=20&connection_limit=10&statement_cache_size=0"
+```
+
+### Para PostgreSQL Estándar:
+
+```env
+DATABASE_URL="postgresql://postgres:password@localhost:5432/mydb?sslmode=prefer&connect_timeout=60&pool_timeout=20&connection_limit=10&statement_cache_size=0"
+```
+
+## ⚙️ Explicación de Parámetros
+
+| Parámetro | Valor Recomendado | Descripción |
+|---|---|---|
+| `sslmode` | `require` o `prefer` | Modo de SSL para la conexión |
+| `connection_limit` | `10` | Número máximo de conexiones en el pool |
+| `pool_timeout` | `20` | Tiempo máximo (seg) para obtener conexión del pool |
+| `connect_timeout` | `60` | Tiempo máximo (seg) para establecer nueva conexión |
+| `pgbouncer` | `true` | Optimiza para PgBouncer (solo si aplica) |
+| `statement_cache_size` | `0` | **CRÍTICO** Desactiva caché de statements (necesario con PgBouncer) |
+
+## 🔍 Verificación
+
+### 1. Verificar que la URL está correcta:
+
+```bash
+node scripts/check-env.js
+```
+
+Deberías ver algo como:
+
+```
+✅ DATABASE_URL: Configurado correctamente
+   - Host: ep-jolly-morning-ahqdm7y6-pooler.c-3.us-east-1.aws.neon.tech
+   - Puerto: 5432
+   - Parámetros: sslmode=require, pgbouncer=true, connect_timeout=60
+```
+
+### 2. Probar la conexión:
+
+```bash
+npm run db:studio
+```
+
+Si Prisma Studio se abre correctamente, la conexión funciona.
+
+### 3. Monitorear los logs:
+
+Después de reiniciar el servidor, espera 5-10 minutos sin hacer peticiones, luego realiza una petición a la API. Ya no deberías ver el error de conexión cerrada.
+
+## 🚨 Errores Comunes
+
+### Error: "connection pool timeout"
+
+**Causa:** Demasiadas conexiones simultáneas.
+
+**Solución:** Aumentar `connection_limit` y `pool_timeout`:
+
+```env
+DATABASE_URL="...?connection_limit=20&pool_timeout=30"
+```
+
+### Error: "SSL connection has been closed unexpectedly"
+
+**Causa:** Problemas con SSL.
+
+**Solución:** Asegurar `sslmode=require` y verificar que el host soporta SSL.
+
+### Error: "password authentication failed"
+
+**Causa:** Caracteres especiales en la contraseña no codificados.
+
+**Solución:** Codificar caracteres especiales en URL encoding:
+
+- `@` → `%40`
+- `#` → `%23`
+- `%` → `%25`
+- `&` → `%26`
+
+**Ejemplo:**
+
+```env
+# Contraseña original: Mi@Pass#123
+DATABASE_URL="postgresql://user:Mi%40Pass%23123@host:5432/db"
+```
+
+## 🎯 Checklist de Solución
+
+- [ ] Agregar parámetros de pool a `DATABASE_URL` en `.env.local`
+- [ ] Usar endpoint `-pooler` si el servicio lo proporciona (Neon)
+- [ ] Agregar `pgbouncer=true` si corresponde
+- [ ] Codificar caracteres especiales en la contraseña
+- [ ] Reiniciar el servidor de desarrollo
+- [ ] Limpiar caché de Next.js (`.next`)
+- [ ] Verificar con `npm run db:studio`
+- [ ] Probar después de varios minutos de inactividad
+
+## 📊 Valores Recomendados por Tipo de Proyecto
+
+### Desarrollo Local:
+```env
+connection_limit=5&pool_timeout=10&connect_timeout=30
+```
+
+### Producción (Serverless - Vercel):
+```env
+connection_limit=10&pool_timeout=20&connect_timeout=60&statement_cache_size=0
+```
+
+### Producción (Servidor Tradicional):
+```env
+connection_limit=20&pool_timeout=30&connect_timeout=60
+```
+
+## 🔗 Referencias
+
+- [Prisma Connection Pool](https://www.prisma.io/docs/guides/performance-and-optimization/connection-management)
+- [PostgreSQL Connection Strings](https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNSTRING)
+- [Neon Connection Pooling](https://neon.tech/docs/connect/connection-pooling)
+
+## ⚠️ Notas Importantes
+
+1. **Los cambios en `.env.local` NO requieren reconstruir la app**, solo reiniciar el servidor
+2. **Prisma genera el cliente en tiempo de compilación**, pero lee el `DATABASE_URL` en tiempo de ejecución
+3. **En producción (Vercel)**, configura las variables de entorno en el dashboard de Vercel
+4. **Nunca commits `.env.local`** al repositorio (ya está en `.gitignore`)

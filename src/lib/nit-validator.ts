@@ -1,5 +1,18 @@
 /**
- * Calcula el dígito verificador del NIT según el algoritmo de la DIAN
+ * Calcula el dígito verificador del NIT/RUT según el algoritmo oficial de la DIAN (Colombia)
+ *
+ * Algoritmo:
+ * 1. Se multiplica cada dígito del NIT (de izquierda a derecha) por la secuencia de factores [41, 37, 29, 23, 19, 17, 13, 7, 3]
+ * 2. Se suman todos los productos
+ * 3. Se divide la suma por 11 y se obtiene el residuo
+ * 4. Si el residuo es 0 o 1, el DV es el residuo
+ * 5. Si el residuo es mayor a 1, el DV es 11 - residuo
+ *
+ * Ejemplo con NIT 800191045:
+ * - 8×41 + 0×37 + 0×29 + 1×23 + 9×19 + 1×17 + 0×13 + 4×7 + 5×3 = 582
+ * - 582 ÷ 11 = 52 con residuo 10
+ * - DV = 11 - 10 = 1
+ *
  * @param nit - Número de identificación tributaria sin dígito verificador
  * @returns Dígito verificador calculado
  */
@@ -12,25 +25,25 @@ export function calculateNitDv(nit: string): string {
     throw new Error("El NIT debe contener solo números");
   }
 
-  // Factores para el cálculo
-  const factors = [71, 67, 59, 53, 47, 43, 41, 37, 29, 23, 19, 17, 13, 7, 3];
+  // Factores oficiales de la DIAN (se procesan de izquierda a derecha)
+  const factors = [41, 37, 29, 23, 19, 17, 13, 7, 3];
 
-  // Invertir el NIT para procesarlo de derecha a izquierda
-  const reversedNit = cleanNit.split("").reverse().join("");
-
+  // Procesar el NIT de izquierda a derecha (SIN invertir)
   let sum = 0;
-  for (let i = 0; i < reversedNit.length; i++) {
-    const digit = parseInt(reversedNit[i], 10);
+  for (let i = 0; i < cleanNit.length; i++) {
+    const digit = parseInt(cleanNit[i], 10);
+    // Si el NIT tiene más de 9 dígitos, se repite la secuencia de factores
     const factor = factors[i % factors.length];
     sum += digit * factor;
   }
 
-  // Calcular el módulo 11
-  const mod = sum % 11;
+  // Calcular el residuo al dividir por 11
+  const residuo = sum % 11;
 
-  // Si el módulo es menor a 2, el dígito verificador es el módulo
-  // Si el módulo es mayor o igual a 2, el dígito verificador es 11 - módulo
-  const dv = mod < 2 ? mod : 11 - mod;
+  // Determinar el dígito verificador según la regla de la DIAN
+  // Si residuo es 0 o 1: DV = residuo
+  // Si residuo es mayor a 1: DV = 11 - residuo
+  const dv = residuo < 2 ? residuo : 11 - residuo;
 
   return dv.toString();
 }

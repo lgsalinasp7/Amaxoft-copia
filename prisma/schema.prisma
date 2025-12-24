@@ -55,6 +55,7 @@ model User {
   reviews               Review[]
   verificationCodes     VerificationCode[]
   documents             UserDocument[]
+  tenants               Tenant[]
 
   @@index([role, isActive])
   @@index([email])
@@ -103,11 +104,14 @@ model Profile {
   taxRegime                           TaxRegime?
   rutNumber                           String?
   companyName                         String? // Persona Jurídica: razón social
+  tradeName                           String? // Nombre comercial (diferente de razón social)
   nit                                 String?
   nitDv                               String? // Dígito verificador NIT (calculado automáticamente)
   companyTaxRegime                    CompanyTaxRegime?
   legalRepresentativeName             String? // Representante legal principal
   legalRepresentativeDocument         String?
+  legalRepresentativePhone            String? // Celular del representante legal
+  legalRepresentativeEmail            String? // Correo del representante legal
   legalRepresentativeSuplenteName     String? // Representante legal suplente
   legalRepresentativeSuplenteDocument String?
   // Área de desarrollo empresarial - Relación con CIIU Section
@@ -1014,6 +1018,7 @@ model Quotation {
   quotationServiceItems QuotationServiceItem[]
   statusHistory         QuotationStatusHistory[]
   tasks                 QuotationTask[]
+  tenants               Tenant[]
   contractPlan          ContractPlan?            @relation(fields: [contractPlanId], references: [id])
   discountCode          DiscountCode?            @relation(fields: [discountCodeId], references: [id])
   membership            Membership?              @relation(fields: [membershipId], references: [id])
@@ -1293,6 +1298,79 @@ enum TaskStatus {
   IN_PROGRESS
   COMPLETED
   CANCELLED
+}
+
+// ============================================
+// ENUMS PARA MULTI-TENANT
+// ============================================
+
+enum TenantPlan {
+  BASIC      // 5 usuarios, 100 OTs/mes
+  PRO        // 15 usuarios, 500 OTs/mes
+  ENTERPRISE // Ilimitado
+}
+
+enum TenantStatus {
+  PENDING    // Esperando aprovisionamiento
+  ACTIVE     // Funcionando
+  SUSPENDED  // Suspendido por falta de pago
+  CANCELLED  // Cancelado
+}
+
+// ============================================
+// MODELO TENANT (Multi-tenant)
+// ============================================
+
+model Tenant {
+  id              String       @id @default(cuid())
+  
+  // Relación con usuario que compró
+  userId          String
+  user            User         @relation(fields: [userId], references: [id])
+  
+  // Relación con cotización origen (opcional)
+  quotationId     String?
+  quotation       Quotation?   @relation(fields: [quotationId], references: [id])
+  
+  // Relación con orden de compra (opcional)
+  orderId         String?
+  
+  // Información de la empresa
+  name            String       // "Brasa y Barril S.A.S"
+  slug            String       @unique // "brasaybarril"
+  nit             String?
+  email           String
+  phone           String?
+  address         String?
+  city            String?
+  logoUrl         String?
+  
+  // Configuración del Branch de Neon
+  branchName      String       @unique // "tenant_brasaybarril_abc123"
+  branchId        String?      // ID del branch en Neon
+  connectionUrl   String?      // URL de conexión (encriptada)
+  
+  // Plan y límites
+  plan            TenantPlan   @default(BASIC)
+  maxUsers        Int          @default(5)
+  maxOrdenes      Int          @default(100) // Órdenes de trabajo por mes
+  
+  // Estado
+  status          TenantStatus @default(PENDING)
+  
+  // Fechas
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  activatedAt     DateTime?
+  expiresAt       DateTime?
+  lastAccessAt    DateTime?
+  
+  @@index([slug])
+  @@index([status])
+  @@index([userId])
+  @@index([status, createdAt])
+  @@index([plan, status])
+  @@map("tenants")
 }
 
 // Modelos de Ubicación - Optimizados con índices

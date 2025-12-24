@@ -2,12 +2,13 @@ import { PrismaClient } from "@prisma/client";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
+  prismaPromise: Promise<void> | undefined;
 };
 
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
+// Función para crear una nueva instancia de Prisma con configuración optimizada
+function createPrismaClient() {
+  const client = new PrismaClient({
+    log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
     datasources: {
       db: {
         url: process.env.DATABASE_URL,
@@ -15,8 +16,45 @@ export const prisma =
     },
   });
 
+  return client;
+}
+
+// Configuración extendida para manejar conexiones cerradas por inactividad
+export const prisma = globalForPrisma.prisma ?? createPrismaClient();
+
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;
+}
+
+// Asegurar conexión inicial y manejo de errores
+if (typeof window === "undefined") {
+  // Conectar al inicio solo si no está conectado
+  if (!globalForPrisma.prismaPromise) {
+    globalForPrisma.prismaPromise = prisma
+      .$connect()
+      .then(() => {
+        console.log("✅ Prisma conectado a PostgreSQL");
+      })
+      .catch((error) => {
+        console.error("❌ Error al conectar Prisma:", error.message);
+        // No lanzar error, dejar que Prisma intente reconectar automáticamente
+      });
+  }
+
+  // Manejo de señales de cierre para cerrar conexiones correctamente
+  const shutdownHandler = async () => {
+    console.log("🔌 Cerrando conexiones de Prisma...");
+    try {
+      await prisma.$disconnect();
+    } catch (error) {
+      console.error("Error al desconectar Prisma:", error);
+    }
+    process.exit(0);
+  };
+
+  process.on("SIGINT", shutdownHandler);
+  process.on("SIGTERM", shutdownHandler);
+  process.on("SIGUSR2", shutdownHandler); // Nodemon restart
 }
 
 export default prisma;
@@ -81,14 +119,16 @@ export const db = {
         take: params?.take,
         where: params?.where,
         orderBy: params?.orderBy,
-        include: params?.include || {
-          category: true,
-          reviews: {
-            include: {
-              user: true,
+        include:
+          params?.include ||
+          ({
+            category: true,
+            reviews: {
+              include: {
+                user: true,
+              },
             },
-          },
-        },
+          } as any),
       });
     },
 

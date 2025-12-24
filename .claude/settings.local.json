@@ -16,7 +16,10 @@
       "Bash(nul)",
       "Bash(Select-String -Pattern \"Compiled successfully|error|Error|Edge Runtime|process.versions\")",
       "Bash(Select-Object -First 15)",
-      "Bash(rm:*)"
+      "Bash(rm:*)",
+      "Bash(npx tsc:*)",
+      "Bash(Select-String -Pattern \"Compiled|error|Error|warning|failed\")",
+      "Bash(Select-Object -First 20)"
     ],
     "deny": [],
     "ask": []
