@@ -131,7 +131,7 @@ const AdvertisementCarousel: React.FC = () => {
                 objectPosition: "center",
               }}
               onError={() => {
-                console.error("Error loading image with Next.js Image:", currentAd.image);
+                // Silently handle error and show fallback
                 setImageError(true);
               }}
               onLoad={() => {
@@ -139,17 +139,17 @@ const AdvertisementCarousel: React.FC = () => {
               }}
             />
           ) : (
-            // Fallback con img tag nativo
-            <img
-              src={currentAd.image}
+            // Fallback: use first fallback advertisement image
+            <Image
+              src={fallbackAdvertisements[0].image}
               alt={currentAd.title || "Publicidad"}
-              className="w-full h-full object-cover"
+              fill
+              sizes="100vw"
+              quality={90}
+              className="object-cover"
               style={{
                 objectFit: "cover",
                 objectPosition: "center",
-              }}
-              onError={() => {
-                console.error("Error loading image with native img tag:", currentAd.image);
               }}
             />
           )}
