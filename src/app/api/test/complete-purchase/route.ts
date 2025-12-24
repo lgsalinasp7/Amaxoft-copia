@@ -7,6 +7,14 @@ import { logger } from "@/lib/logger";
  * Solo para desarrollo - NO usar en producción
  */
 export async function POST(request: NextRequest) {
+  // Protección: Solo disponible en desarrollo
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { success: false, error: "Este endpoint no está disponible en producción" },
+      { status: 403 }
+    );
+  }
+
   logger.info({}, "Test: Simulating purchase completion");
 
   try {

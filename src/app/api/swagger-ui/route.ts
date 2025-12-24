@@ -102,7 +102,6 @@ export async function GET(request: NextRequest) {
             const baseUrl = '${baseUrl}';
             const swaggerUrl = baseUrl + '/api/swagger.json?' + new Date().getTime();
             const swaggerVercelUrl = baseUrl + '/api/swagger-vercel?' + new Date().getTime();
-            const swaggerManualUrl = baseUrl + '/api/swagger-manual?' + new Date().getTime();
             
             console.log('Environment:', '${isProduction ? "production" : "development"}');
             console.log('Base URL:', baseUrl);
@@ -234,85 +233,18 @@ export async function GET(request: NextRequest) {
                             });
                         })
                         .catch(fallbackError => {
-                            console.error('Error loading Vercel Swagger spec, trying manual fallback:', fallbackError);
-                            console.log('Trying manual Swagger spec from:', swaggerManualUrl);
-                            
-                            // Último fallback al manual
-                            fetch(swaggerManualUrl, {
-                                cache: 'no-cache',
-                                headers: {
-                                    'Cache-Control': 'no-cache',
-                                    'Accept': 'application/json'
-                                }
-                            })
-                                .then(response => {
-                                    console.log('Manual Swagger response status:', response.status);
-                                    if (!response.ok) {
-                                        throw new Error('HTTP ' + response.status + ': ' + response.statusText);
-                                    }
-                                    return response.json();
-                                })
-                                .then(spec => {
-                                    console.log('Manual Swagger spec loaded successfully');
-                                    console.log('Total paths:', Object.keys(spec.paths || {}).length);
-                                    console.log('Paths:', Object.keys(spec.paths || {}));
-                                    
-                                    const ui = SwaggerUIBundle({
-                                        spec: spec,
-                                        dom_id: '#swagger-ui',
-                                        deepLinking: true,
-                                        presets: [
-                                            SwaggerUIBundle.presets.apis,
-                                            SwaggerUIStandalonePreset
-                                        ],
-                                        plugins: [
-                                            SwaggerUIBundle.plugins.DownloadUrl
-                                        ],
-                                        layout: "StandaloneLayout",
-                                        docExpansion: "list",
-                                        tryItOutEnabled: true,
-                                        filter: false,
-                                        validatorUrl: null,
-                                        defaultModelsExpandDepth: 1,
-                                        defaultModelExpandDepth: 1,
-                                        showModels: true,
-                                        requestInterceptor: function(request) {
-                                            console.log('Making request to:', request.url);
-                                            return request;
-                                        },
-                                        onComplete: function() {
-                                            console.log('Manual SwaggerUI loaded successfully');
-                                            setTimeout(() => {
-                                                const modelElements = document.querySelectorAll('.model-container, .model-box, .model-title, .model-toggle');
-                                                modelElements.forEach(el => el.style.display = 'block');
-                                            }, 1000);
-                                        },
-                                        onFailure: function(data) {
-                                            console.error('Manual SwaggerUI failed to load:', data);
-                                            document.getElementById('swagger-ui').innerHTML = 
-                                                '<div style="padding: 20px; text-align: center; color: #ef4444;">' +
-                                                '<h2>Error en SwaggerUI Manual</h2>' +
-                                                '<p>Detalles: ' + JSON.stringify(data) + '</p>' +
-                                                '</div>';
-                                        }
-                                    });
-                                })
-                                .catch(manualError => {
-                                    console.error('Error loading manual Swagger spec:', manualError);
-                                    document.getElementById('swagger-ui').innerHTML = 
-                                        '<div style="padding: 20px; text-align: center; color: #ef4444;">' +
-                                        '<h2>Error cargando la documentación</h2>' +
-                                        '<p>Error original: ' + error.message + '</p>' +
-                                        '<p>Error Vercel: ' + fallbackError.message + '</p>' +
-                                        '<p>Error manual: ' + manualError.message + '</p>' +
-                                        '<p>URLs intentadas:</p>' +
-                                        '<ul style="text-align: left; display: inline-block;">' +
-                                        '<li>' + swaggerUrl + '</li>' +
-                                        '<li>' + swaggerVercelUrl + '</li>' +
-                                        '<li>' + swaggerManualUrl + '</li>' +
-                                        '</ul>' +
-                                        '</div>';
-                                });
+                            console.error('Error loading all Swagger specs:', fallbackError);
+                            document.getElementById('swagger-ui').innerHTML = 
+                                '<div style="padding: 20px; text-align: center; color: #ef4444;">' +
+                                '<h2>Error cargando la documentación</h2>' +
+                                '<p>Error Vercel: ' + error.message + '</p>' +
+                                '<p>Error Fallback: ' + fallbackError.message + '</p>' +
+                                '<p>URLs intentadas:</p>' +
+                                '<ul style="text-align: left; display: inline-block;">' +
+                                '<li>' + swaggerVercelUrl + '</li>' +
+                                '<li>' + swaggerUrl + '</li>' +
+                                '</ul>' +
+                                '</div>';
                         });
                 });
         };

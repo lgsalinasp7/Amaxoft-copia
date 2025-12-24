@@ -25,6 +25,5 @@ export type { ActaCierre, DatosActaCierre } from "./acta-cierre.service";
 export type {
   ReporteProgresoGeneral,
   ReporteCargaTrabajo,
-  ReporteCargaTrabajoUsuario,
   ReporteCostosOrden,
 } from "./reportes.service";

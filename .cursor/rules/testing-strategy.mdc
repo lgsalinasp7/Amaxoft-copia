@@ -1,0 +1,253 @@
+# 🧪 Estrategia de Testing - AMAXOFT Admin
+
+## 📋 Estado Actual
+
+### ✅ **Implementado:**
+- ✅ Linting (ESLint)
+- ✅ Formateo (Prettier)
+- ✅ Type Checking (TypeScript)
+- ✅ Build validation
+- ✅ CI/CD básico funcionando
+
+### ⏳ **Pendiente (Para el futuro):**
+- ⏳ Tests unitarios
+- ⏳ Tests de integración
+- ⏳ Tests E2E
+- ⏳ Tests de performance
+- ⏳ Scripts de seed mock data
+
+---
+
+## 🎯 Estrategia de Implementación
+
+### **Fase Actual: Desarrollo Activo**
+**Enfoque:** Dejar tests para el final cuando el código esté estable.
+
+**Razones:**
+- ✅ Muchos cambios constantes en el código
+- ✅ Evitar reescribir tests repetidamente
+- ✅ Enfoque en funcionalidad primero
+- ✅ Tests al final protegerán el código estable
+
+**Workflows:**
+- ✅ `ci-cd.yml` - Activo (con tests opcionales)
+- ⏸️ `quality-assurance.yml` - Deshabilitado temporalmente
+- ⏸️ `seed-mock-data.yml` - Deshabilitado temporalmente
+
+---
+
+## 🚀 Fase Futura: Implementación de Tests
+
+### **Cuándo Implementar:**
+- ✅ Cuando el código esté estable
+- ✅ Cuando las funcionalidades principales estén completas
+- ✅ Cuando se necesite proteger cambios futuros
+
+### **Orden de Implementación Recomendado:**
+
+#### **1. Tests Unitarios** (Prioridad Alta)
+**Qué testear:**
+- Utilidades y helpers (`src/lib/`, `src/utils/`)
+- Funciones puras (validaciones, formateo, cálculos)
+- Componentes UI simples (botones, inputs, cards)
+
+**Herramientas:**
+- Jest (ya instalado)
+- React Testing Library (ya instalado)
+
+**Scripts a agregar:**
+```json
+"test:unit": "jest --testPathPattern=unit"
+```
+
+---
+
+#### **2. Tests de Integración** (Prioridad Media)
+**Qué testear:**
+- APIs y endpoints (`src/app/api/`)
+- Integraciones con servicios externos (MercadoPago, Resend, etc.)
+- Flujos de autenticación
+- Operaciones de base de datos (Prisma)
+
+**Herramientas:**
+- Jest + Supertest (para APIs)
+- Prisma Client Mock
+
+**Scripts a agregar:**
+```json
+"test:integration": "jest --testPathPattern=integration"
+```
+
+---
+
+#### **3. Tests E2E** (Prioridad Media-Alta)
+**Qué testear:**
+- Flujos completos de usuario:
+  - Registro → Selección membresía → Cotización → Pago
+  - Login → Dashboard → Funcionalidades
+  - Gestión de membresías
+  - Proceso de compra completo
+
+**Herramientas:**
+- Playwright (recomendado) o Cypress
+- Base de datos de prueba
+
+**Scripts a agregar:**
+```json
+"test:e2e": "playwright test"
+```
+
+**Instalación futura:**
+```bash
+npm install -D @playwright/test
+npx playwright install
+```
+
+---
+
+#### **4. Tests de Performance** (Prioridad Baja)
+**Qué testear:**
+- Tiempos de carga de páginas
+- Rendimiento de APIs
+- Optimización de imágenes
+- Bundle size
+
+**Herramientas:**
+- Lighthouse CI
+- Web Vitals
+
+**Scripts a agregar:**
+```json
+"test:performance": "lhci autorun"
+```
+
+---
+
+## 📝 Scripts Pendientes en `package.json`
+
+Cuando implementes los tests, agrega estos scripts:
+
+```json
+{
+  "scripts": {
+    // Tests existentes
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    
+    // Tests a agregar en el futuro
+    "test:unit": "jest --testPathPattern=unit",
+    "test:integration": "jest --testPathPattern=integration",
+    "test:e2e": "playwright test",
+    "test:performance": "lhci autorun",
+    
+    // Seed mock data (cuando lo implementes)
+    "db:seed-mock": "tsx prisma/seed-mock.ts",
+    "db:seed-mock:dev": "tsx prisma/seed-mock-dev.ts"
+  }
+}
+```
+
+---
+
+## 🔄 Habilitar Workflows Futuros
+
+### **Cuando implementes los tests:**
+
+1. **Habilitar `quality-assurance.yml`:**
+   ```yaml
+   on:
+     pull_request:
+       branches: [main]
+     workflow_dispatch:
+   ```
+
+2. **Habilitar `seed-mock-data.yml`:**
+   ```yaml
+   on:
+     workflow_dispatch:
+     # O agregar triggers automáticos si es necesario
+   ```
+
+3. **Hacer tests obligatorios en `ci-cd.yml`:**
+   ```yaml
+   - name: 🧪 Ejecutar tests
+     run: npm run test
+     # Remover: continue-on-error: true
+   ```
+
+---
+
+## 📊 Cobertura Objetivo (Futuro)
+
+Cuando implementes tests, apunta a:
+
+- **Tests Unitarios:** 70-80% de cobertura
+- **Tests de Integración:** Flujos críticos (autenticación, pagos, membresías)
+- **Tests E2E:** Flujos principales de usuario (3-5 flujos críticos)
+- **Tests de Performance:** Páginas principales y APIs críticas
+
+---
+
+## ✅ Checklist para Implementación Futura
+
+Cuando el código esté estable:
+
+- [ ] Instalar herramientas de testing (Playwright, Lighthouse CI)
+- [ ] Crear estructura de carpetas para tests (`__tests__/`, `tests/`)
+- [ ] Implementar tests unitarios para utilidades
+- [ ] Implementar tests de integración para APIs
+- [ ] Implementar tests E2E para flujos críticos
+- [ ] Agregar scripts faltantes en `package.json`
+- [ ] Habilitar workflows deshabilitados
+- [ ] Configurar base de datos de prueba
+- [ ] Crear scripts de seed mock data
+- [ ] Configurar secrets en GitHub Actions
+
+---
+
+## 🎯 Beneficios de Esta Estrategia
+
+### **Ahora:**
+- ✅ Desarrollo rápido sin bloqueos
+- ✅ Enfoque en funcionalidad
+- ✅ CI/CD básico funcionando
+
+### **Futuro:**
+- ✅ Protección contra regresiones
+- ✅ Confianza en cambios futuros
+- ✅ Documentación viva del código
+- ✅ Mejor calidad de código
+
+---
+
+## 📚 Referencias
+
+- [Jest Documentation](https://jestjs.io/)
+- [React Testing Library](https://testing-library.com/react)
+- [Playwright Documentation](https://playwright.dev/)
+- [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci)
+
+---
+
+## 💡 Notas Importantes
+
+1. **No es necesario implementar todos los tests de una vez**
+   - Empieza con tests unitarios
+   - Luego integración
+   - Finalmente E2E
+
+2. **Tests críticos primero:**
+   - Autenticación
+   - Pagos
+   - Flujos de membresía
+   - Generación de cotizaciones
+
+3. **Mantén los tests simples y mantenibles:**
+   - Tests que sean fáciles de entender
+   - Tests que fallen por razones claras
+   - Tests que se ejecuten rápido
+
+---
+
+**Última actualización:** Configurado para desarrollo activo - Tests pendientes para fase de estabilización.

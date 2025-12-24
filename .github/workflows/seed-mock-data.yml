@@ -1,7 +1,8 @@
 name: 🌱 Seed Mock Data
 
+# ⚠️ DESHABILITADO TEMPORALMENTE - Se habilitará cuando los scripts estén implementados
 on:
-  workflow_dispatch:
+  workflow_dispatch: # Solo manual por ahora
     inputs:
       environment:
         description: "Ambiente para seedear datos"

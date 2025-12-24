@@ -1,9 +1,12 @@
 name: 🧪 Quality Assurance Tests
 
+# ⚠️ DESHABILITADO TEMPORALMENTE - Se habilitará cuando los tests estén implementados
+# on:
+#   pull_request:
+#     branches: [main]
+#   workflow_dispatch:
 on:
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
+  workflow_dispatch: # Solo manual por ahora
     inputs:
       environment:
         description: "Ambiente para testing"

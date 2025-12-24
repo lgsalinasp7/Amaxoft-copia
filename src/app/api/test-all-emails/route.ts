@@ -63,6 +63,14 @@ import { EmailService } from "@/services/emailService";
  *         description: Error enviando emails
  */
 export async function POST(request: NextRequest) {
+  // Protección: Solo disponible en desarrollo
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { success: false, error: "Este endpoint no está disponible en producción" },
+      { status: 403 }
+    );
+  }
+
   try {
     const body = await request.json();
     const { email, testTypes = ["all"] } = body;

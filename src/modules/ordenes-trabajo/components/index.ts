@@ -14,6 +14,9 @@ export { TablaActividades } from "./TablaActividades";
 export { ProgresoChart, ProgresoBarras, ResumenEstadisticas } from "./ProgresoChart";
 export { KanbanBoard } from "./KanbanBoard";
 
+// Alertas
+export { AlertasPanel } from "./AlertasPanel";
+
 // Placeholder exports - a implementar después
 export const OrdenDetail = () => null;
 export const OrdenForm = () => null;

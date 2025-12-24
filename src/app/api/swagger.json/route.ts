@@ -16,20 +16,20 @@ export async function GET(request: NextRequest) {
       "Generating Swagger spec from JSDoc"
     );
 
-    // Si no hay paths, usar el manual como fallback
+    // Si no hay paths, usar swagger-vercel como fallback
     if (pathsCount === 0) {
-      logger.debug({}, "No paths found, using manual specification");
+      logger.debug({}, "No paths found, using swagger-vercel specification");
 
-      // Importar dinámicamente el manual
-      const { GET: getManualSpec } = await import("../swagger-manual/route");
-      const manualResponse = await getManualSpec(request);
-      const manualSpec = await manualResponse.json();
+      // Importar dinámicamente swagger-vercel
+      const { GET: getVercelSpec } = await import("../swagger-vercel/route");
+      const vercelResponse = await getVercelSpec(request);
+      const vercelSpec = await vercelResponse.json();
 
       logger.debug(
-        { pathsCount: Object.keys(manualSpec.paths || {}).length },
-        "Using manual specification"
+        { pathsCount: Object.keys(vercelSpec.paths || {}).length },
+        "Using swagger-vercel specification"
       );
-      return NextResponse.json(manualSpec, {
+      return NextResponse.json(vercelSpec, {
         headers: {
           "Content-Type": "application/json",
           ...vercelConfig.swagger.cache,
@@ -53,14 +53,14 @@ export async function GET(request: NextRequest) {
       "Error generating Swagger spec"
     );
 
-    // Fallback a manual en caso de error
+    // Fallback a swagger-vercel en caso de error
     try {
-      logger.debug({}, "JSDoc error, using manual specification as fallback");
-      const { GET: getManualSpec } = await import("../swagger-manual/route");
-      const manualResponse = await getManualSpec(request);
-      const manualSpec = await manualResponse.json();
+      logger.debug({}, "JSDoc error, using swagger-vercel specification as fallback");
+      const { GET: getVercelSpec } = await import("../swagger-vercel/route");
+      const vercelResponse = await getVercelSpec(request);
+      const vercelSpec = await vercelResponse.json();
 
-      return NextResponse.json(manualSpec, {
+      return NextResponse.json(vercelSpec, {
         headers: {
           "Content-Type": "application/json",
           ...vercelConfig.swagger.cache,
