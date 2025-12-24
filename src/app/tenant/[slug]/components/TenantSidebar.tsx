@@ -101,9 +101,7 @@ export function TenantSidebar({ tenant }: TenantSidebarProps) {
         className={cn(
           "fixed left-0 top-0 z-50 flex h-screen flex-col border-r bg-white transition-all duration-300",
           isCollapsed ? "w-16" : "w-64",
-          isMobileOpen
-            ? "translate-x-0"
-            : "-translate-x-full lg:translate-x-0"
+          isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
       >
         {/* Header del sidebar */}
@@ -121,9 +119,7 @@ export function TenantSidebar({ tenant }: TenantSidebarProps) {
                   {tenant.name.charAt(0)}
                 </div>
               )}
-              <span className="font-semibold text-gray-900 truncate">
-                {tenant.name}
-              </span>
+              <span className="font-semibold text-gray-900 truncate">{tenant.name}</span>
             </div>
           )}
           <Button
@@ -133,10 +129,7 @@ export function TenantSidebar({ tenant }: TenantSidebarProps) {
             className="hidden lg:flex"
           >
             <ChevronLeft
-              className={cn(
-                "h-4 w-4 transition-transform",
-                isCollapsed && "rotate-180"
-              )}
+              className={cn("h-4 w-4 transition-transform", isCollapsed && "rotate-180")}
             />
           </Button>
           <Button
@@ -181,13 +174,10 @@ export function TenantSidebar({ tenant }: TenantSidebarProps) {
         {/* Footer del sidebar */}
         {!isCollapsed && (
           <div className="border-t p-4">
-            <p className="text-xs text-gray-500">
-              Órdenes de Trabajo v1.0
-            </p>
+            <p className="text-xs text-gray-500">Órdenes de Trabajo v1.0</p>
           </div>
         )}
       </aside>
     </>
   );
 }
-

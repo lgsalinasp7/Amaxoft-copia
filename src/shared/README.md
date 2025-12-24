@@ -18,7 +18,9 @@ shared/
 ## types/
 
 ### base.types.ts
+
 Tipos e interfaces base usados en múltiples módulos:
+
 - `BaseEntity`: ID, timestamps
 - `PaginatedResponse`: Respuestas paginadas
 - `ApiResponse`: Respuestas de API estándar
@@ -26,7 +28,9 @@ Tipos e interfaces base usados en múltiples módulos:
 ## utils/
 
 ### tenant-context.ts
+
 Utilidades para manejar el contexto del tenant:
+
 - Extraer slug del subdominio
 - Validar tenant activo
 - Cache de información del tenant
@@ -34,6 +38,7 @@ Utilidades para manejar el contexto del tenant:
 ## components/
 
 ### TenantProvider.tsx
+
 React Context Provider que provee información del tenant
 a todos los componentes hijos. Se usa en el layout de tenant.
 
@@ -41,12 +46,11 @@ a todos los componentes hijos. Se usa en el layout de tenant.
 
 ```typescript
 // Tipos
-import { BaseEntity, ApiResponse } from '@/shared/types';
+import { BaseEntity, ApiResponse } from "@/shared/types";
 
 // Utilidades
-import { extractTenantSlug } from '@/shared/utils/tenant-context';
+import { extractTenantSlug } from "@/shared/utils/tenant-context";
 
 // Componentes
-import { TenantProvider, useTenant } from '@/shared/components/TenantProvider';
+import { TenantProvider, useTenant } from "@/shared/components/TenantProvider";
 ```
-

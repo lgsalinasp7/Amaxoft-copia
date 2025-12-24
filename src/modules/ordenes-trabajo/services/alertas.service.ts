@@ -80,8 +80,7 @@ export class AlertasService {
 
     return ordenes.map((orden: any) => {
       const diasAtraso = Math.ceil(
-        (hoy.getTime() - new Date(orden.fechaFinEstimada).getTime()) /
-          (1000 * 60 * 60 * 24)
+        (hoy.getTime() - new Date(orden.fechaFinEstimada).getTime()) / (1000 * 60 * 60 * 24)
       );
 
       return {
@@ -124,16 +123,15 @@ export class AlertasService {
 
     return ordenes.map((orden: any) => {
       const diasRestantes = Math.ceil(
-        (new Date(orden.fechaFinEstimada).getTime() - hoy.getTime()) /
-          (1000 * 60 * 60 * 24)
+        (new Date(orden.fechaFinEstimada).getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24)
       );
 
       const severidad =
         diasRestantes <= 1 && orden.porcentajeAvance < 90
           ? "ALTA"
           : orden.porcentajeAvance < 50
-          ? "MEDIA"
-          : "BAJA";
+            ? "MEDIA"
+            : "BAJA";
 
       return {
         id: `vencimiento-${orden.id}`,
@@ -243,4 +241,3 @@ export class AlertasService {
 }
 
 export default AlertasService;
-

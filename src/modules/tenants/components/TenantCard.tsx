@@ -34,12 +34,7 @@ const planLabels: Record<string, string> = {
   ENTERPRISE: "Empresarial",
 };
 
-export function TenantCard({
-  tenant,
-  onClick,
-  onProvision,
-  onSuspend,
-}: TenantCardProps) {
+export function TenantCard({ tenant, onClick, onProvision, onSuspend }: TenantCardProps) {
   const statusStyle = statusColors[tenant.status] || statusColors.PENDING;
 
   return (
@@ -64,12 +59,8 @@ export function TenantCard({
             </div>
           )}
           <div>
-            <h3 className="font-semibold text-gray-900 dark:text-white">
-              {tenant.name}
-            </h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              {tenant.slug}.amaxoft.com
-            </p>
+            <h3 className="font-semibold text-gray-900 dark:text-white">{tenant.name}</h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{tenant.slug}.amaxoft.com</p>
           </div>
         </div>
         <span
@@ -133,4 +124,3 @@ export function TenantCard({
 }
 
 export default TenantCard;
-

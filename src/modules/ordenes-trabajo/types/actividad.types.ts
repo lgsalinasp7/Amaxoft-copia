@@ -7,11 +7,7 @@ import type { BaseEntity } from "@/shared/types";
 /**
  * Estado de la actividad
  */
-export type EstadoActividad =
-  | "PENDIENTE"
-  | "EN_PROGRESO"
-  | "COMPLETADA"
-  | "BLOQUEADA";
+export type EstadoActividad = "PENDIENTE" | "EN_PROGRESO" | "COMPLETADA" | "BLOQUEADA";
 
 /**
  * Tipo de dependencia entre actividades
@@ -122,4 +118,3 @@ export interface KanbanMoveResult {
   nuevoEstado: EstadoActividad;
   nuevaPosicion: number;
 }
-

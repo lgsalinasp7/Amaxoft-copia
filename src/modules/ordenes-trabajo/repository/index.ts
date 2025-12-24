@@ -3,4 +3,3 @@
  */
 export { OrdenRepository, default as OrdenRepositoryDefault } from "./orden.repository";
 export { ActividadRepository, default as ActividadRepositoryDefault } from "./actividad.repository";
-

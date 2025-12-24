@@ -27,10 +27,7 @@ export function OrdenList({
     return (
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {[1, 2, 3].map((i) => (
-          <div
-            key={i}
-            className="h-48 animate-pulse rounded-lg bg-gray-200 dark:bg-gray-700"
-          />
+          <div key={i} className="h-48 animate-pulse rounded-lg bg-gray-200 dark:bg-gray-700" />
         ))}
       </div>
     );
@@ -39,9 +36,7 @@ export function OrdenList({
   if (ordenes.length === 0) {
     return (
       <div className="rounded-lg border-2 border-dashed border-gray-300 p-12 text-center dark:border-gray-600">
-        <p className="text-gray-500 dark:text-gray-400">
-          No hay órdenes de trabajo
-        </p>
+        <p className="text-gray-500 dark:text-gray-400">No hay órdenes de trabajo</p>
       </div>
     );
   }
@@ -62,4 +57,3 @@ export function OrdenList({
 }
 
 export default OrdenList;
-

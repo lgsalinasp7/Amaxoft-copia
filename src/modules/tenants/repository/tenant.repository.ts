@@ -87,9 +87,7 @@ export class TenantRepository {
   /**
    * Listar tenants con filtros y paginación
    */
-  async findMany(
-    filters: TenantFilters
-  ): Promise<PaginatedResponse<Tenant>> {
+  async findMany(filters: TenantFilters): Promise<PaginatedResponse<Tenant>> {
     const { status, plan, search, page = 1, limit = 10 } = filters;
 
     const where: Record<string, unknown> = {};
@@ -299,4 +297,3 @@ export class TenantRepository {
 
 // Instancia singleton
 export const tenantRepository = new TenantRepository();
-

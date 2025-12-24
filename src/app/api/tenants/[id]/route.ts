@@ -121,4 +121,3 @@ export const DELETE = withAuth(
   },
   { requiredRoles: ["CEO1", "CEO2", "CEO3", "CEOM"] } // Solo CEOs pueden eliminar
 );
-

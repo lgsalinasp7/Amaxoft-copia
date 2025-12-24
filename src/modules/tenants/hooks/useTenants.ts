@@ -18,7 +18,7 @@ interface UseTenantReturn {
   isLoading: boolean;
   error: Error | null;
   pagination: PaginatedResponse<Tenant>["pagination"] | null;
-  
+
   // Acciones
   fetchTenants: (filters?: TenantFilters) => Promise<void>;
   createTenant: (data: CreateTenantDTO) => Promise<Tenant>;
@@ -26,7 +26,7 @@ interface UseTenantReturn {
   provisionTenant: (id: string) => Promise<void>;
   suspendTenant: (id: string) => Promise<void>;
   reactivateTenant: (id: string) => Promise<void>;
-  
+
   // Filtros
   filters: TenantFilters;
   setFilters: (filters: TenantFilters) => void;
@@ -36,41 +36,46 @@ export function useTenants(options: UseTenantOptions = {}): UseTenantReturn {
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
-  const [pagination, setPagination] = useState<PaginatedResponse<Tenant>["pagination"] | null>(null);
+  const [pagination, setPagination] = useState<PaginatedResponse<Tenant>["pagination"] | null>(
+    null
+  );
   const [filters, setFilters] = useState<TenantFilters>(options.initialFilters || {});
 
   /**
    * Obtener lista de tenants
    */
-  const fetchTenants = useCallback(async (customFilters?: TenantFilters) => {
-    setIsLoading(true);
-    setError(null);
+  const fetchTenants = useCallback(
+    async (customFilters?: TenantFilters) => {
+      setIsLoading(true);
+      setError(null);
 
-    try {
-      const queryFilters = customFilters || filters;
-      const params = new URLSearchParams();
-      
-      if (queryFilters.status) params.append("status", queryFilters.status);
-      if (queryFilters.plan) params.append("plan", queryFilters.plan);
-      if (queryFilters.search) params.append("search", queryFilters.search);
-      if (queryFilters.page) params.append("page", queryFilters.page.toString());
-      if (queryFilters.limit) params.append("limit", queryFilters.limit.toString());
+      try {
+        const queryFilters = customFilters || filters;
+        const params = new URLSearchParams();
 
-      const response = await fetch(`/api/tenants?${params.toString()}`);
-      
-      if (!response.ok) {
-        throw new Error("Error al obtener tenants");
+        if (queryFilters.status) params.append("status", queryFilters.status);
+        if (queryFilters.plan) params.append("plan", queryFilters.plan);
+        if (queryFilters.search) params.append("search", queryFilters.search);
+        if (queryFilters.page) params.append("page", queryFilters.page.toString());
+        if (queryFilters.limit) params.append("limit", queryFilters.limit.toString());
+
+        const response = await fetch(`/api/tenants?${params.toString()}`);
+
+        if (!response.ok) {
+          throw new Error("Error al obtener tenants");
+        }
+
+        const data: PaginatedResponse<Tenant> = await response.json();
+        setTenants(data.data);
+        setPagination(data.pagination);
+      } catch (err) {
+        setError(err instanceof Error ? err : new Error("Error desconocido"));
+      } finally {
+        setIsLoading(false);
       }
-
-      const data: PaginatedResponse<Tenant> = await response.json();
-      setTenants(data.data);
-      setPagination(data.pagination);
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error("Error desconocido"));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [filters]);
+    },
+    [filters]
+  );
 
   /**
    * Crear nuevo tenant
@@ -135,29 +140,32 @@ export function useTenants(options: UseTenantOptions = {}): UseTenantReturn {
   /**
    * Aprovisionar tenant
    */
-  const provisionTenant = useCallback(async (id: string): Promise<void> => {
-    setIsLoading(true);
-    setError(null);
+  const provisionTenant = useCallback(
+    async (id: string): Promise<void> => {
+      setIsLoading(true);
+      setError(null);
 
-    try {
-      const response = await fetch(`/api/tenants/${id}/provision`, {
-        method: "POST",
-      });
+      try {
+        const response = await fetch(`/api/tenants/${id}/provision`, {
+          method: "POST",
+        });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Error al aprovisionar tenant");
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "Error al aprovisionar tenant");
+        }
+
+        // Refrescar lista
+        await fetchTenants();
+      } catch (err) {
+        setError(err instanceof Error ? err : new Error("Error desconocido"));
+        throw err;
+      } finally {
+        setIsLoading(false);
       }
-
-      // Refrescar lista
-      await fetchTenants();
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error("Error desconocido"));
-      throw err;
-    } finally {
-      setIsLoading(false);
-    }
-  }, [fetchTenants]);
+    },
+    [fetchTenants]
+  );
 
   /**
    * Suspender tenant
@@ -234,4 +242,3 @@ export function useTenants(options: UseTenantOptions = {}): UseTenantReturn {
 }
 
 export default useTenants;
-

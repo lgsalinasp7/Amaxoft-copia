@@ -85,4 +85,3 @@ export function TenantHeader({ tenant }: TenantHeaderProps) {
     </header>
   );
 }
-

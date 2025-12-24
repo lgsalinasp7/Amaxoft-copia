@@ -116,11 +116,7 @@ export class ActividadRepository {
   /**
    * Actualizar estado de actividad
    */
-  async updateEstado(
-    id: string,
-    estado: EstadoActividad,
-    porcentaje?: number
-  ): Promise<Actividad> {
+  async updateEstado(id: string, estado: EstadoActividad, porcentaje?: number): Promise<Actividad> {
     const updateData: Record<string, unknown> = {
       estado,
       updatedAt: new Date(),
@@ -150,10 +146,7 @@ export class ActividadRepository {
   /**
    * Reordenar actividades
    */
-  async reordenar(
-    ordenTrabajoId: string,
-    idsEnOrden: string[]
-  ): Promise<void> {
+  async reordenar(ordenTrabajoId: string, idsEnOrden: string[]): Promise<void> {
     // Actualizar el orden de cada actividad
     await Promise.all(
       idsEnOrden.map((id, index) =>
@@ -230,9 +223,7 @@ export class ActividadRepository {
   /**
    * Contar actividades por estado en una orden
    */
-  async countByEstado(
-    ordenTrabajoId: string
-  ): Promise<Record<EstadoActividad, number>> {
+  async countByEstado(ordenTrabajoId: string): Promise<Record<EstadoActividad, number>> {
     const counts = await (this.prisma as any).actividad.groupBy({
       by: ["estado"],
       where: { ordenTrabajoId },
@@ -282,4 +273,3 @@ export class ActividadRepository {
 }
 
 export default ActividadRepository;
-

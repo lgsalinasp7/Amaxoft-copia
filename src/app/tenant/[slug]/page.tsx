@@ -105,12 +105,8 @@ export default function TenantDashboardPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            Órdenes de Trabajo
-          </h1>
-          <p className="text-gray-500">
-            Resumen general del sistema
-          </p>
+          <h1 className="text-2xl font-bold text-gray-900">Órdenes de Trabajo</h1>
+          <p className="text-gray-500">Resumen general del sistema</p>
         </div>
         <Link href={`/tenant/${slug}/ordenes/nueva`}>
           <Button>
@@ -208,17 +204,15 @@ export default function TenantDashboardPage() {
                           style={{ width: `${orden.porcentajeAvance}%` }}
                         />
                       </div>
-                      <span className="text-sm font-medium">
-                        {orden.porcentajeAvance}%
-                      </span>
+                      <span className="text-sm font-medium">{orden.porcentajeAvance}%</span>
                     </div>
                     <span
                       className={`inline-block rounded-full px-2 py-1 text-xs font-medium ${
                         orden.estado === "EN_PROGRESO"
                           ? "bg-blue-100 text-blue-700"
                           : orden.estado === "COMPLETADA"
-                          ? "bg-green-100 text-green-700"
-                          : "bg-gray-100 text-gray-700"
+                            ? "bg-green-100 text-green-700"
+                            : "bg-gray-100 text-gray-700"
                       }`}
                     >
                       {orden.estado.replace("_", " ")}
@@ -260,13 +254,10 @@ export default function TenantDashboardPage() {
               )}
 
               <div className="rounded-lg border p-4">
-                <h4 className="mb-2 font-medium text-gray-900">
-                  Consejo del día
-                </h4>
+                <h4 className="mb-2 font-medium text-gray-900">Consejo del día</h4>
                 <p className="text-sm text-gray-600">
-                  Revisa las actividades vencidas y actualiza sus fechas si es
-                  necesario. Mantener las órdenes actualizadas ayuda a tu equipo
-                  a mantenerse organizado.
+                  Revisa las actividades vencidas y actualiza sus fechas si es necesario. Mantener
+                  las órdenes actualizadas ayuda a tu equipo a mantenerse organizado.
                 </p>
               </div>
             </div>
@@ -276,4 +267,3 @@ export default function TenantDashboardPage() {
     </div>
   );
 }
-

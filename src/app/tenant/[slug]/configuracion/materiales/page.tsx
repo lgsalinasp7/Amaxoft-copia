@@ -134,14 +134,11 @@ export default function MaterialesPage() {
     const matchSearch =
       m.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
       m.codigo?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchCategoria =
-      categoriaFilter === "all" || m.categoria === categoriaFilter;
+    const matchCategoria = categoriaFilter === "all" || m.categoria === categoriaFilter;
     return matchSearch && matchCategoria;
   });
 
-  const materialesBajoStock = materiales.filter(
-    (m) => m.cantidad < m.cantidadMinima
-  );
+  const materialesBajoStock = materiales.filter((m) => m.cantidad < m.cantidadMinima);
 
   const formatCurrency = (value: number | null) => {
     if (value === null) return "N/A";
@@ -165,12 +162,8 @@ export default function MaterialesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            Recursos Materiales
-          </h1>
-          <p className="text-gray-500">
-            Administra el inventario de materiales y equipos
-          </p>
+          <h1 className="text-2xl font-bold text-gray-900">Recursos Materiales</h1>
+          <p className="text-gray-500">Administra el inventario de materiales y equipos</p>
         </div>
         <Button>
           <Plus className="mr-2 h-4 w-4" />
@@ -223,9 +216,7 @@ export default function MaterialesPage() {
               <AlertTriangle className="h-5 w-5 text-yellow-600" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-yellow-600">
-                {materialesBajoStock.length}
-              </p>
+              <p className="text-2xl font-bold text-yellow-600">{materialesBajoStock.length}</p>
               <p className="text-sm text-gray-500">Bajo stock</p>
             </div>
           </CardContent>
@@ -236,10 +227,7 @@ export default function MaterialesPage() {
             <div>
               <p className="text-lg font-bold">
                 {formatCurrency(
-                  materiales.reduce(
-                    (sum, m) => sum + (m.costoUnitario || 0) * m.cantidad,
-                    0
-                  )
+                  materiales.reduce((sum, m) => sum + (m.costoUnitario || 0) * m.cantidad, 0)
                 )}
               </p>
               <p className="text-sm text-gray-500">Valor inventario</p>
@@ -280,24 +268,12 @@ export default function MaterialesPage() {
         <table className="w-full">
           <thead className="border-b bg-gray-50">
             <tr>
-              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
-                Material
-              </th>
-              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
-                Código
-              </th>
-              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
-                Categoría
-              </th>
-              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
-                Stock
-              </th>
-              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
-                Costo Unit.
-              </th>
-              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
-                Valor Total
-              </th>
+              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Material</th>
+              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Código</th>
+              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Categoría</th>
+              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Stock</th>
+              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Costo Unit.</th>
+              <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Valor Total</th>
               <th className="px-4 py-3"></th>
             </tr>
           </thead>
@@ -309,48 +285,32 @@ export default function MaterialesPage() {
                 <tr key={material.id} className="hover:bg-gray-50">
                   <td className="px-4 py-3">
                     <div>
-                      <p className="font-medium text-gray-900">
-                        {material.nombre}
-                      </p>
+                      <p className="font-medium text-gray-900">{material.nombre}</p>
                       {material.descripcion && (
-                        <p className="text-sm text-gray-500">
-                          {material.descripcion}
-                        </p>
+                        <p className="text-sm text-gray-500">{material.descripcion}</p>
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-600">
-                    {material.codigo || "-"}
-                  </td>
+                  <td className="px-4 py-3 text-sm text-gray-600">{material.codigo || "-"}</td>
                   <td className="px-4 py-3">
-                    {material.categoria && (
-                      <Badge variant="secondary">{material.categoria}</Badge>
-                    )}
+                    {material.categoria && <Badge variant="secondary">{material.categoria}</Badge>}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       <span
-                        className={`font-medium ${
-                          bajoStock ? "text-red-600" : "text-gray-900"
-                        }`}
+                        className={`font-medium ${bajoStock ? "text-red-600" : "text-gray-900"}`}
                       >
                         {material.cantidad} {material.unidadMedida}
                       </span>
-                      {bajoStock && (
-                        <AlertTriangle className="h-4 w-4 text-yellow-500" />
-                      )}
+                      {bajoStock && <AlertTriangle className="h-4 w-4 text-yellow-500" />}
                     </div>
-                    <p className="text-xs text-gray-500">
-                      Mín: {material.cantidadMinima}
-                    </p>
+                    <p className="text-xs text-gray-500">Mín: {material.cantidadMinima}</p>
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-600">
                     {formatCurrency(material.costoUnitario)}
                   </td>
                   <td className="px-4 py-3 text-sm font-medium text-gray-900">
-                    {formatCurrency(
-                      (material.costoUnitario || 0) * material.cantidad
-                    )}
+                    {formatCurrency((material.costoUnitario || 0) * material.cantidad)}
                   </td>
                   <td className="px-4 py-3">
                     <DropdownMenu>
@@ -392,4 +352,3 @@ export default function MaterialesPage() {
     </div>
   );
 }
-

@@ -43,9 +43,7 @@ export function DocumentsTab({
                       className="flex-1"
                       disabled={doc.uploading}
                     />
-                    {doc.uploading && (
-                      <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
-                    )}
+                    {doc.uploading && <Loader2 className="w-4 h-4 animate-spin text-blue-500" />}
                     {doc.url && !doc.uploading && (
                       <CheckCircle2 className="w-4 h-4 text-green-500" />
                     )}
@@ -94,9 +92,7 @@ export function DocumentsTab({
                       className="flex-1"
                       disabled={doc.uploading}
                     />
-                    {doc.uploading && (
-                      <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
-                    )}
+                    {doc.uploading && <Loader2 className="w-4 h-4 animate-spin text-blue-500" />}
                     {doc.url && !doc.uploading && (
                       <CheckCircle2 className="w-4 h-4 text-green-500" />
                     )}

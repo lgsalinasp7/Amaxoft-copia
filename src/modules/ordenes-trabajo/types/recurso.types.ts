@@ -190,4 +190,3 @@ export interface ResumenCostos {
   presupuesto: number;
   diferencia: number; // Positivo = bajo presupuesto, Negativo = sobre presupuesto
 }
-

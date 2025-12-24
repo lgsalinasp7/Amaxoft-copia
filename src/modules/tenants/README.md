@@ -1,6 +1,7 @@
 # Módulo: Tenants (Empresas)
 
 ## Descripción
+
 Este módulo gestiona las empresas/clientes que utilizan el sistema ADM.
 Cada tenant tiene su propia base de datos (branch de Neon) con datos aislados.
 
@@ -46,21 +47,17 @@ tenants/
 
 ## Estados del Tenant
 
-| Estado | Descripción |
-|--------|-------------|
-| PENDING | Creado, esperando aprovisionamiento |
-| ACTIVE | Branch creado, funcionando |
-| SUSPENDED | Suspendido por falta de pago |
-| CANCELLED | Cancelado, branch eliminado |
+| Estado    | Descripción                         |
+| --------- | ----------------------------------- |
+| PENDING   | Creado, esperando aprovisionamiento |
+| ACTIVE    | Branch creado, funcionando          |
+| SUSPENDED | Suspendido por falta de pago        |
+| CANCELLED | Cancelado, branch eliminado         |
 
 ## Uso
 
 ```typescript
-import { 
-  TenantService, 
-  useTenants, 
-  TenantList 
-} from '@/modules/tenants';
+import { TenantService, useTenants, TenantList } from "@/modules/tenants";
 
 // En componente
 const { tenants, isLoading, provision } = useTenants();
@@ -76,4 +73,3 @@ await tenantService.provision(tenantId);
 NEON_API_KEY=your_api_key
 NEON_PROJECT_ID=your_project_id
 ```
-

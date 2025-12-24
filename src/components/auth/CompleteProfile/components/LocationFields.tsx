@@ -57,9 +57,7 @@ export function LocationFields({
           disabled={loadingCountries}
         >
           <SelectTrigger>
-            <SelectValue
-              placeholder={loadingCountries ? "Cargando..." : "Seleccione un país"}
-            />
+            <SelectValue placeholder={loadingCountries ? "Cargando..." : "Seleccione un país"} />
           </SelectTrigger>
           <SelectContent>
             {countries.map((country) => (

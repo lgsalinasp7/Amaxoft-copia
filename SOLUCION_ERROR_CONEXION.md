@@ -17,11 +17,13 @@ Este error aparece después de varios minutos sin usar la aplicación.
 Abre tu archivo `.env.local` y actualiza tu `DATABASE_URL` para incluir estos parámetros:
 
 **Antes:**
+
 ```env
 DATABASE_URL="postgresql://usuario:contraseña@host:5432/db?sslmode=require"
 ```
 
 **Después (con parámetros de timeout):**
+
 ```env
 DATABASE_URL="postgresql://usuario:contraseña@host:5432/db?sslmode=require&pgbouncer=true&connect_timeout=60&pool_timeout=20&connection_limit=10&statement_cache_size=0"
 ```
@@ -54,13 +56,13 @@ npm run dev
 
 ## 🎯 ¿Qué hacen estos parámetros?
 
-| Parámetro | Valor | ¿Para qué sirve? |
-|-----------|-------|------------------|
-| `connect_timeout` | `60` | Tiempo máximo (segundos) para establecer una nueva conexión |
-| `pool_timeout` | `20` | Tiempo máximo (segundos) para obtener una conexión del pool |
-| `connection_limit` | `10` | Número máximo de conexiones simultáneas |
-| `statement_cache_size` | `0` | **CRÍTICO** Desactiva prepared statements (necesario para PgBouncer) |
-| `pgbouncer` | `true` | Optimiza para PgBouncer (si usas Neon) |
+| Parámetro              | Valor  | ¿Para qué sirve?                                                     |
+| ---------------------- | ------ | -------------------------------------------------------------------- |
+| `connect_timeout`      | `60`   | Tiempo máximo (segundos) para establecer una nueva conexión          |
+| `pool_timeout`         | `20`   | Tiempo máximo (segundos) para obtener una conexión del pool          |
+| `connection_limit`     | `10`   | Número máximo de conexiones simultáneas                              |
+| `statement_cache_size` | `0`    | **CRÍTICO** Desactiva prepared statements (necesario para PgBouncer) |
+| `pgbouncer`            | `true` | Optimiza para PgBouncer (si usas Neon)                               |
 
 Estos parámetros previenen que Prisma intente usar conexiones que PostgreSQL ya cerró por inactividad.
 
@@ -74,7 +76,8 @@ Estos parámetros previenen que Prisma intente usar conexiones que PostgreSQL ya
 DATABASE_URL="postgresql://neondb_owner:TuPassword123@ep-jolly-morning-ahqdm7y6-pooler.c-3.us-east-1.aws.neon.tech:5432/neondb?sslmode=require&pgbouncer=true&connect_timeout=60&pool_timeout=20&connection_limit=10&statement_cache_size=0"
 ```
 
-**Notas importantes:** 
+**Notas importantes:**
+
 - Asegúrate de usar el endpoint `-pooler` en el host (ejemplo: `ep-nombre-pooler.region.aws.neon.tech`)
 - El parámetro `statement_cache_size=0` es **ESENCIAL** - sin él, el error persistirá
 
@@ -91,11 +94,11 @@ DATABASE_URL="postgresql://postgres:password@localhost:5432/mydb?sslmode=prefer&
 Debes codificar los caracteres especiales en la URL:
 
 | Carácter | Código |
-|----------|--------|
-| `@` | `%40` |
-| `#` | `%23` |
-| `%` | `%25` |
-| `&` | `%26` |
+| -------- | ------ |
+| `@`      | `%40`  |
+| `#`      | `%23`  |
+| `%`      | `%25`  |
+| `&`      | `%26`  |
 
 **Ejemplo:**
 
@@ -164,4 +167,3 @@ Busca mensajes específicos de error para identificar el problema exacto.
 ---
 
 **¡Listo!** Con estos cambios, el error de conexión cerrada debería estar resuelto.
-

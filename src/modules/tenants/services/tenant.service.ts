@@ -21,10 +21,7 @@ export class TenantService {
   private repository: TenantRepository;
   private neonService: NeonBranchService;
 
-  constructor(
-    repository?: TenantRepository,
-    neonService?: NeonBranchService
-  ) {
+  constructor(repository?: TenantRepository, neonService?: NeonBranchService) {
     this.repository = repository || tenantRepository;
     this.neonService = neonService || getNeonBranchService();
   }
@@ -37,9 +34,7 @@ export class TenantService {
    */
   async create(data: CreateTenantDTO): Promise<Tenant> {
     // Validar que no exista un tenant con el mismo nombre
-    const existing = await this.repository.findBySlug(
-      this.generateSlug(data.name)
-    );
+    const existing = await this.repository.findBySlug(this.generateSlug(data.name));
 
     if (existing) {
       throw new Error(`Ya existe un tenant con el nombre "${data.name}"`);
@@ -63,9 +58,7 @@ export class TenantService {
     }
 
     if (tenant.status !== "PENDING") {
-      throw new Error(
-        `El tenant ya fue aprovisionado (estado: ${tenant.status})`
-      );
+      throw new Error(`El tenant ya fue aprovisionado (estado: ${tenant.status})`);
     }
 
     // Verificar si Neon está configurado
@@ -90,15 +83,12 @@ export class TenantService {
     }
 
     // Actualizar tenant con datos del branch
-    const updatedTenant = await this.repository.updateProvisionData(
-      tenantId,
-      {
-        branchId: branchResult.branchId,
-        connectionUrl: branchResult.connectionUrl,
-        status: "ACTIVE",
-        activatedAt: new Date(),
-      }
-    );
+    const updatedTenant = await this.repository.updateProvisionData(tenantId, {
+      branchId: branchResult.branchId,
+      connectionUrl: branchResult.connectionUrl,
+      status: "ACTIVE",
+      activatedAt: new Date(),
+    });
 
     // TODO: Crear usuario admin del tenant
     // TODO: Enviar email con credenciales
@@ -298,4 +288,3 @@ export function getTenantService(): TenantService {
 }
 
 export default TenantService;
-

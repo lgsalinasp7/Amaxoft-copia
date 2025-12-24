@@ -75,9 +75,7 @@ export interface AsyncState<T> {
 /**
  * Resultado de operación
  */
-export type Result<T, E = Error> =
-  | { success: true; data: T }
-  | { success: false; error: E };
+export type Result<T, E = Error> = { success: true; data: T } | { success: false; error: E };
 
 /**
  * Información de usuario en contexto
@@ -99,4 +97,3 @@ export interface TenantContext {
   status: "PENDING" | "ACTIVE" | "SUSPENDED" | "CANCELLED";
   plan: "BASIC" | "PRO" | "ENTERPRISE";
 }
-

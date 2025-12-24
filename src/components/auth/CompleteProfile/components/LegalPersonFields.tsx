@@ -16,11 +16,7 @@ interface LegalPersonFieldsProps {
   nitDv: string;
 }
 
-export function LegalPersonFields({
-  formData,
-  handleInputChange,
-  nitDv,
-}: LegalPersonFieldsProps) {
+export function LegalPersonFields({ formData, handleInputChange, nitDv }: LegalPersonFieldsProps) {
   return (
     <div className="grid grid-cols-2 gap-4">
       <div className="space-y-2 col-span-2">
@@ -116,9 +112,7 @@ export function LegalPersonFields({
         <Label>Representante Legal Suplente - Documento</Label>
         <Input
           value={formData.legalRepresentativeSuplenteDocument}
-          onChange={(e) =>
-            handleInputChange("legalRepresentativeSuplenteDocument", e.target.value)
-          }
+          onChange={(e) => handleInputChange("legalRepresentativeSuplenteDocument", e.target.value)}
         />
       </div>
     </div>

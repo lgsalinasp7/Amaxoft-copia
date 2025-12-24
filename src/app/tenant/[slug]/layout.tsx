@@ -23,10 +23,7 @@ interface TenantLayoutProps {
   params: { slug: string };
 }
 
-export default async function TenantLayout({
-  children,
-  params,
-}: TenantLayoutProps) {
+export default async function TenantLayout({ children, params }: TenantLayoutProps) {
   const { slug } = await params;
 
   // Verificar que el tenant existe y está activo
@@ -52,9 +49,7 @@ export default async function TenantLayout({
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-100">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900">
-            Sistema en Mantenimiento
-          </h1>
+          <h1 className="text-2xl font-bold text-gray-900">Sistema en Mantenimiento</h1>
           <p className="mt-2 text-gray-600">
             El sistema de {tenant.name} no está disponible en este momento.
           </p>
@@ -71,9 +66,7 @@ export default async function TenantLayout({
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-100">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900">
-            Configuración Pendiente
-          </h1>
+          <h1 className="text-2xl font-bold text-gray-900">Configuración Pendiente</h1>
           <p className="mt-2 text-gray-600">
             Tu cuenta está siendo configurada. Por favor espera unos minutos.
           </p>
@@ -83,11 +76,7 @@ export default async function TenantLayout({
   }
 
   return (
-    <TenantProvider
-      tenantId={tenant.id}
-      tenantSlug={tenant.slug}
-      tenantName={tenant.name}
-    >
+    <TenantProvider tenantId={tenant.id} tenantSlug={tenant.slug} tenantName={tenant.name}>
       <div className="flex min-h-screen bg-gray-50">
         {/* Sidebar */}
         <TenantSidebar tenant={tenant} />
@@ -104,4 +93,3 @@ export default async function TenantLayout({
     </TenantProvider>
   );
 }
-

@@ -18,22 +18,27 @@ infrastructure/
 ## database/
 
 ### prisma-main.ts
+
 Cliente Prisma singleton para la base de datos principal (branch main).
 Contiene: Users, Quotations, Products, Tenants, Orders, etc.
 
 ### prisma-tenant.ts
+
 Fábrica de clientes Prisma para bases de datos de tenants.
 Cada tenant tiene su propio branch con su propia conexión.
 
 ### tenant-connection.ts
+
 Cache de conexiones a tenants para evitar crear nuevas conexiones
 en cada request. Implementa LRU cache con límite de conexiones.
 
 ## neon/
 
 ### neon-api.ts
+
 Wrapper para la API de Neon Database.
 Funcionalidades:
+
 - Crear branches
 - Eliminar branches
 - Obtener connection strings
@@ -43,17 +48,16 @@ Funcionalidades:
 
 ```typescript
 // BD Principal
-import { prismaMain } from '@/infrastructure/database/prisma-main';
+import { prismaMain } from "@/infrastructure/database/prisma-main";
 const users = await prismaMain.user.findMany();
 
 // BD de Tenant
-import { getTenantPrisma } from '@/infrastructure/database/prisma-tenant';
-const tenantPrisma = await getTenantPrisma('brasaybarril');
+import { getTenantPrisma } from "@/infrastructure/database/prisma-tenant";
+const tenantPrisma = await getTenantPrisma("brasaybarril");
 const ordenes = await tenantPrisma.ordenTrabajo.findMany();
 
 // API de Neon
-import { NeonAPI } from '@/infrastructure/neon/neon-api';
+import { NeonAPI } from "@/infrastructure/neon/neon-api";
 const neon = new NeonAPI();
-await neon.createBranch('tenant_abc');
+await neon.createBranch("tenant_abc");
 ```
-

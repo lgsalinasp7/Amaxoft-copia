@@ -57,11 +57,7 @@ export class ActaCierreService {
   /**
    * Genera un acta de cierre para una orden
    */
-  async generar(
-    ordenId: string,
-    titulo: string,
-    generadoPorId: string
-  ): Promise<ActaCierre> {
+  async generar(ordenId: string, titulo: string, generadoPorId: string): Promise<ActaCierre> {
     // Verificar que la orden exista y esté completada o en proceso de cierre
     const orden = await this.prisma.ordenTrabajo.findUnique({
       where: { id: ordenId },
@@ -236,23 +232,18 @@ export class ActaCierreService {
 
     // Mapear actividades
     const actividades = orden.actividades.map((a) => {
-      const horasTrabajadas = a.registrosHoras.reduce(
-        (sum, r) => sum + Number(r.hoursLogged),
-        0
-      );
+      const horasTrabajadas = a.registrosHoras.reduce((sum, r) => sum + Number(r.hoursLogged), 0);
       return {
         nombre: a.name,
         estado: a.status,
-        fechaCompletada:
-          a.status === "COMPLETADA" ? a.updatedAt : undefined,
+        fechaCompletada: a.status === "COMPLETADA" ? a.updatedAt : undefined,
         horasTrabajadas,
       };
     });
 
     // Mapear recursos
     const recursos = orden.recursosAsignados.map((r) => ({
-      nombre:
-        r.recursoHumano?.usuario.name ?? r.recursoMaterial?.name ?? "Desconocido",
+      nombre: r.recursoHumano?.usuario.name ?? r.recursoMaterial?.name ?? "Desconocido",
       tipo: (r.recursoHumanoId ? "HUMANO" : "MATERIAL") as "HUMANO" | "MATERIAL",
       cantidad: Number(r.quantity),
       costo: Number(r.cost),
@@ -260,13 +251,8 @@ export class ActaCierreService {
 
     // Calcular resumen
     const totalActividades = actividades.length;
-    const actividadesCompletadas = actividades.filter(
-      (a) => a.estado === "COMPLETADA"
-    ).length;
-    const horasTotales = actividades.reduce(
-      (sum, a) => sum + a.horasTrabajadas,
-      0
-    );
+    const actividadesCompletadas = actividades.filter((a) => a.estado === "COMPLETADA").length;
+    const horasTotales = actividades.reduce((sum, a) => sum + a.horasTrabajadas, 0);
     const costoRecursosHumanos = recursos
       .filter((r) => r.tipo === "HUMANO")
       .reduce((sum, r) => sum + r.costo, 0);
@@ -311,10 +297,7 @@ export class ActaCierreService {
   /**
    * Genera el contenido del acta en formato Markdown
    */
-  private generarContenidoMarkdown(
-    datos: DatosActaCierre,
-    titulo: string
-  ): string {
+  private generarContenidoMarkdown(datos: DatosActaCierre, titulo: string): string {
     const formatearFecha = (fecha: Date) =>
       fecha.toLocaleDateString("es-CO", {
         day: "2-digit",
@@ -364,19 +347,23 @@ ${datos.actividades.map((a) => `| ${a.nombre} | ${a.estado} | ${a.horasTrabajada
 
 | Recurso | Horas | Costo |
 |---------|-------|-------|
-${datos.recursos
-  .filter((r) => r.tipo === "HUMANO")
-  .map((r) => `| ${r.nombre} | ${r.cantidad}h | ${formatearMoneda(r.costo)} |`)
-  .join("\n") || "| Sin recursos humanos registrados | - | - |"}
+${
+  datos.recursos
+    .filter((r) => r.tipo === "HUMANO")
+    .map((r) => `| ${r.nombre} | ${r.cantidad}h | ${formatearMoneda(r.costo)} |`)
+    .join("\n") || "| Sin recursos humanos registrados | - | - |"
+}
 
 ### Recursos Materiales
 
 | Recurso | Cantidad | Costo |
 |---------|----------|-------|
-${datos.recursos
-  .filter((r) => r.tipo === "MATERIAL")
-  .map((r) => `| ${r.nombre} | ${r.cantidad} | ${formatearMoneda(r.costo)} |`)
-  .join("\n") || "| Sin recursos materiales registrados | - | - |"}
+${
+  datos.recursos
+    .filter((r) => r.tipo === "MATERIAL")
+    .map((r) => `| ${r.nombre} | ${r.cantidad} | ${formatearMoneda(r.costo)} |`)
+    .join("\n") || "| Sin recursos materiales registrados | - | - |"
+}
 
 ## Resumen Financiero
 
@@ -426,7 +413,10 @@ _[Espacio para observaciones adicionales]_
     // Convertir tablas (simplificado)
     const tableRegex = /\|(.+)\|\n\|[-|]+\|\n((?:\|.+\|\n?)+)/g;
     html = html.replace(tableRegex, (match, header, rows) => {
-      const headers = header.split("|").filter(Boolean).map((h: string) => h.trim());
+      const headers = header
+        .split("|")
+        .filter(Boolean)
+        .map((h: string) => h.trim());
       const rowLines = rows.trim().split("\n");
 
       let table = '<table class="acta-table"><thead><tr>';
@@ -436,7 +426,10 @@ _[Espacio para observaciones adicionales]_
       table += "</tr></thead><tbody>";
 
       rowLines.forEach((row: string) => {
-        const cells = row.split("|").filter(Boolean).map((c: string) => c.trim());
+        const cells = row
+          .split("|")
+          .filter(Boolean)
+          .map((c: string) => c.trim());
         table += "<tr>";
         cells.forEach((c: string) => {
           table += `<td>${c}</td>`;
@@ -458,4 +451,3 @@ _[Espacio para observaciones adicionales]_
     return html;
   }
 }
-

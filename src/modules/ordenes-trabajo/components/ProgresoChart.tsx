@@ -37,16 +37,10 @@ export function ProgresoChart({
   return (
     <div className="flex flex-col items-center">
       {titulo && (
-        <h4 className="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">
-          {titulo}
-        </h4>
+        <h4 className="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">{titulo}</h4>
       )}
       <div className="relative">
-        <svg
-          width={config.width}
-          height={config.width}
-          className="transform -rotate-90"
-        >
+        <svg width={config.width} height={config.width} className="transform -rotate-90">
           {/* Background circle */}
           <circle
             cx={config.width / 2}
@@ -155,17 +149,11 @@ export function ResumenEstadisticas({ estadisticas }: ResumenEstadisticasProps) 
           className="rounded-lg border bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
         >
           <div className="flex items-center justify-between">
-            <span className="text-sm text-gray-500 dark:text-gray-400">
-              {stat.label}
-            </span>
-            {stat.icono && (
-              <span className="text-gray-400">{stat.icono}</span>
-            )}
+            <span className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</span>
+            {stat.icono && <span className="text-gray-400">{stat.icono}</span>}
           </div>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-gray-900 dark:text-white">
-              {stat.valor}
-            </span>
+            <span className="text-2xl font-bold text-gray-900 dark:text-white">{stat.valor}</span>
             {stat.tendencia && (
               <span className={tendenciaColors[stat.tendencia]}>
                 {tendenciaIcons[stat.tendencia]}
@@ -173,9 +161,7 @@ export function ResumenEstadisticas({ estadisticas }: ResumenEstadisticasProps) 
             )}
           </div>
           {stat.subvalor && (
-            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              {stat.subvalor}
-            </p>
+            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{stat.subvalor}</p>
           )}
         </div>
       ))}
@@ -184,4 +170,3 @@ export function ResumenEstadisticas({ estadisticas }: ResumenEstadisticasProps) 
 }
 
 export default ProgresoChart;
-

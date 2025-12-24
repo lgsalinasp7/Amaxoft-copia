@@ -35,12 +35,12 @@ export async function isInTenantContext(): Promise<boolean> {
  */
 export function getTenantBaseUrl(slug: string): string {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://amaxoft.com";
-  
+
   // En desarrollo, agregar parámetro de query
   if (process.env.NODE_ENV === "development") {
     return `${baseUrl}?tenant=${slug}`;
   }
-  
+
   // En producción, usar subdominio
   const url = new URL(baseUrl);
   return `https://${slug}.${url.hostname}`;
@@ -65,4 +65,3 @@ export function isValidTenantSlug(slug: string): boolean {
   // Solo letras minúsculas y números, 3-30 caracteres
   return /^[a-z0-9]{3,30}$/.test(slug);
 }
-

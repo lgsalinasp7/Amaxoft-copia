@@ -240,12 +240,15 @@ export class HorasService {
     });
 
     // Agrupar por usuario
-    const porUsuario = new Map<string, {
-      nombre: string;
-      horasTotales: number;
-      costoTotal: number;
-      horasPorActividad: Map<string, { nombre: string; horas: number }>;
-    }>();
+    const porUsuario = new Map<
+      string,
+      {
+        nombre: string;
+        horasTotales: number;
+        costoTotal: number;
+        horasPorActividad: Map<string, { nombre: string; horas: number }>;
+      }
+    >();
 
     for (const r of registros) {
       const userId = r.recursoHumano.usuario.id;
@@ -281,13 +284,11 @@ export class HorasService {
       nombre: data.nombre,
       horasTotales: data.horasTotales,
       costoTotal: data.costoTotal,
-      horasPorActividad: Array.from(data.horasPorActividad.entries()).map(
-        ([actId, actData]) => ({
-          actividadId: actId,
-          actividadNombre: actData.nombre,
-          horas: actData.horas,
-        })
-      ),
+      horasPorActividad: Array.from(data.horasPorActividad.entries()).map(([actId, actData]) => ({
+        actividadId: actId,
+        actividadNombre: actData.nombre,
+        horas: actData.horas,
+      })),
     }));
   }
 
@@ -318,16 +319,10 @@ export class HorasService {
     }
 
     // Horas estimadas = suma de asignaciones de recursos humanos
-    const horasEstimadas = orden.recursosAsignados.reduce(
-      (sum, a) => sum + Number(a.quantity),
-      0
-    );
+    const horasEstimadas = orden.recursosAsignados.reduce((sum, a) => sum + Number(a.quantity), 0);
 
     // Costo estimado = suma de costos de asignaciones
-    const costoEstimado = orden.recursosAsignados.reduce(
-      (sum, a) => sum + Number(a.cost),
-      0
-    );
+    const costoEstimado = orden.recursosAsignados.reduce((sum, a) => sum + Number(a.cost), 0);
 
     // Horas trabajadas y costo real
     let horasTrabajadas = 0;
@@ -347,9 +342,7 @@ export class HorasService {
       (a) => a.status === "COMPLETADA"
     ).length;
     const porcentajeAvance =
-      totalActividades > 0
-        ? (actividadesCompletadas / totalActividades) * 100
-        : 0;
+      totalActividades > 0 ? (actividadesCompletadas / totalActividades) * 100 : 0;
 
     return {
       ordenId: orden.id,
@@ -406,4 +399,3 @@ export class HorasService {
     });
   }
 }
-

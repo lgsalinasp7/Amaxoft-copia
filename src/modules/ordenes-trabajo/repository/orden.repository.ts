@@ -271,9 +271,7 @@ export class OrdenRepository {
     }
 
     if (result.total > 0) {
-      result.porcentajeCompletado = Math.round(
-        (result.completadas / result.total) * 100
-      );
+      result.porcentajeCompletado = Math.round((result.completadas / result.total) * 100);
     }
 
     return result;
@@ -293,4 +291,3 @@ export class OrdenRepository {
 }
 
 export default OrdenRepository;
-

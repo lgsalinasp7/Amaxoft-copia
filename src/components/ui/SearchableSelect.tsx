@@ -51,10 +51,7 @@ export function SearchableSelect({
     const query = searchQuery.toLowerCase();
     return options.filter((option) => {
       const searchText = option.searchText || option.label;
-      return (
-        option.value.toLowerCase().includes(query) ||
-        searchText.toLowerCase().includes(query)
-      );
+      return option.value.toLowerCase().includes(query) || searchText.toLowerCase().includes(query);
     });
   }, [options, searchQuery]);
 
@@ -124,4 +121,3 @@ export function SearchableSelect({
     </Select>
   );
 }
-

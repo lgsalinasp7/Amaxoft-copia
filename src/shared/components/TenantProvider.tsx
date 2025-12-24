@@ -95,4 +95,3 @@ export function useTenantInfo(): TenantContextType | null {
 }
 
 export default TenantProvider;
-

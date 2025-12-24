@@ -263,8 +263,8 @@ export default function OrdenDetallePage() {
                   orden.estado === "EN_PROGRESO"
                     ? "bg-blue-100 text-blue-700"
                     : orden.estado === "COMPLETADA"
-                    ? "bg-green-100 text-green-700"
-                    : "bg-gray-100 text-gray-700"
+                      ? "bg-green-100 text-green-700"
+                      : "bg-gray-100 text-gray-700"
                 }`}
               >
                 {orden.estado.replace("_", " ")}
@@ -335,9 +335,7 @@ export default function OrdenDetallePage() {
             <DollarSign className="h-8 w-8 text-green-600" />
             <div>
               <p className="text-sm text-gray-500">Presupuesto</p>
-              <p className="font-semibold">
-                {formatCurrency(orden.presupuestoEstimado)}
-              </p>
+              <p className="font-semibold">{formatCurrency(orden.presupuestoEstimado)}</p>
             </div>
           </CardContent>
         </Card>
@@ -347,9 +345,7 @@ export default function OrdenDetallePage() {
             <Users className="h-8 w-8 text-purple-600" />
             <div>
               <p className="text-sm text-gray-500">Responsable</p>
-              <p className="font-semibold">
-                {orden.responsable?.nombre || "Sin asignar"}
-              </p>
+              <p className="font-semibold">{orden.responsable?.nombre || "Sin asignar"}</p>
             </div>
           </CardContent>
         </Card>
@@ -386,73 +382,61 @@ export default function OrdenDetallePage() {
           {activeView === "kanban" ? (
             /* Vista Kanban */
             <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-              {(["PENDIENTE", "EN_PROGRESO", "COMPLETADA", "BLOQUEADA"] as const).map(
-                (estado) => (
-                  <div key={estado} className="rounded-lg bg-gray-50 p-3">
-                    <h3 className="mb-3 flex items-center gap-2 font-medium text-gray-700">
-                      <span
-                        className={`h-2 w-2 rounded-full ${
-                          estado === "PENDIENTE"
-                            ? "bg-gray-400"
-                            : estado === "EN_PROGRESO"
+              {(["PENDIENTE", "EN_PROGRESO", "COMPLETADA", "BLOQUEADA"] as const).map((estado) => (
+                <div key={estado} className="rounded-lg bg-gray-50 p-3">
+                  <h3 className="mb-3 flex items-center gap-2 font-medium text-gray-700">
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        estado === "PENDIENTE"
+                          ? "bg-gray-400"
+                          : estado === "EN_PROGRESO"
                             ? "bg-blue-500"
                             : estado === "COMPLETADA"
-                            ? "bg-green-500"
-                            : "bg-red-500"
-                        }`}
-                      />
-                      {estado.replace("_", " ")}
-                      <span className="ml-auto text-sm text-gray-500">
-                        {actividadesPorEstado[estado].length}
-                      </span>
-                    </h3>
-                    <div className="space-y-2">
-                      {actividadesPorEstado[estado].map((actividad) => (
-                        <div
-                          key={actividad.id}
-                          className="cursor-pointer rounded-lg border bg-white p-3 shadow-sm transition-shadow hover:shadow-md"
-                        >
-                          <p className="font-medium text-gray-900">
-                            {actividad.nombre}
+                              ? "bg-green-500"
+                              : "bg-red-500"
+                      }`}
+                    />
+                    {estado.replace("_", " ")}
+                    <span className="ml-auto text-sm text-gray-500">
+                      {actividadesPorEstado[estado].length}
+                    </span>
+                  </h3>
+                  <div className="space-y-2">
+                    {actividadesPorEstado[estado].map((actividad) => (
+                      <div
+                        key={actividad.id}
+                        className="cursor-pointer rounded-lg border bg-white p-3 shadow-sm transition-shadow hover:shadow-md"
+                      >
+                        <p className="font-medium text-gray-900">{actividad.nombre}</p>
+                        {actividad.descripcion && (
+                          <p className="mt-1 text-sm text-gray-500 line-clamp-2">
+                            {actividad.descripcion}
                           </p>
-                          {actividad.descripcion && (
-                            <p className="mt-1 text-sm text-gray-500 line-clamp-2">
-                              {actividad.descripcion}
-                            </p>
-                          )}
-                          <div className="mt-2 flex items-center justify-between text-xs text-gray-500">
-                            <span>
-                              {actividad.asignadoA?.nombre || "Sin asignar"}
-                            </span>
-                            {actividad.fechaFinEstimada && (
-                              <span>
-                                {new Date(
-                                  actividad.fechaFinEstimada
-                                ).toLocaleDateString()}
-                              </span>
-                            )}
-                          </div>
-                          {actividad.estado !== "COMPLETADA" && (
-                            <div className="mt-2">
-                              <div className="h-1.5 rounded-full bg-gray-200">
-                                <div
-                                  className="h-full rounded-full bg-blue-500"
-                                  style={{ width: `${actividad.porcentaje}%` }}
-                                />
-                              </div>
-                            </div>
+                        )}
+                        <div className="mt-2 flex items-center justify-between text-xs text-gray-500">
+                          <span>{actividad.asignadoA?.nombre || "Sin asignar"}</span>
+                          {actividad.fechaFinEstimada && (
+                            <span>{new Date(actividad.fechaFinEstimada).toLocaleDateString()}</span>
                           )}
                         </div>
-                      ))}
-                      {actividadesPorEstado[estado].length === 0 && (
-                        <p className="py-4 text-center text-sm text-gray-400">
-                          Sin actividades
-                        </p>
-                      )}
-                    </div>
+                        {actividad.estado !== "COMPLETADA" && (
+                          <div className="mt-2">
+                            <div className="h-1.5 rounded-full bg-gray-200">
+                              <div
+                                className="h-full rounded-full bg-blue-500"
+                                style={{ width: `${actividad.porcentaje}%` }}
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                    {actividadesPorEstado[estado].length === 0 && (
+                      <p className="py-4 text-center text-sm text-gray-400">Sin actividades</p>
+                    )}
                   </div>
-                )
-              )}
+                </div>
+              ))}
             </div>
           ) : (
             /* Vista Tabla */
@@ -460,9 +444,7 @@ export default function OrdenDetallePage() {
               <table className="w-full">
                 <thead className="border-b bg-gray-50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
-                      #
-                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">#</th>
                     <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
                       Actividad
                     </th>
@@ -475,9 +457,7 @@ export default function OrdenDetallePage() {
                     <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
                       Fecha Fin
                     </th>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
-                      Horas
-                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Horas</th>
                     <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
                       Progreso
                     </th>
@@ -486,17 +466,11 @@ export default function OrdenDetallePage() {
                 <tbody className="divide-y">
                   {orden.actividades.map((actividad) => (
                     <tr key={actividad.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-sm text-gray-500">
-                        {actividad.orden}
-                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-500">{actividad.orden}</td>
                       <td className="px-4 py-3">
-                        <p className="font-medium text-gray-900">
-                          {actividad.nombre}
-                        </p>
+                        <p className="font-medium text-gray-900">{actividad.nombre}</p>
                         {actividad.descripcion && (
-                          <p className="text-sm text-gray-500">
-                            {actividad.descripcion}
-                          </p>
+                          <p className="text-sm text-gray-500">{actividad.descripcion}</p>
                         )}
                       </td>
                       <td className="px-4 py-3">
@@ -539,4 +513,3 @@ export default function OrdenDetallePage() {
     </div>
   );
 }
-

@@ -109,4 +109,3 @@ export async function invalidateTenantConnection(slug: string): Promise<void> {
 }
 
 export { closeTenantConnection, closeAllConnections } from "./tenant-connection";
-

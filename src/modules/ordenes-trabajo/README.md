@@ -1,8 +1,9 @@
 # Módulo: Órdenes de Trabajo
 
 ## Descripción
+
 Sistema de gestión de órdenes de trabajo para empresas.
-Permite convertir cualquier actividad empresarial en un proyecto 
+Permite convertir cualquier actividad empresarial en un proyecto
 con tareas, recursos y seguimiento de progreso.
 
 ## Características
@@ -48,40 +49,40 @@ ordenes-trabajo/
 
 ## Estados de Orden de Trabajo
 
-| Estado | Descripción |
-|--------|-------------|
-| PENDIENTE | Creada, sin iniciar |
-| EN_PROGRESO | En ejecución |
-| PAUSADA | Temporalmente detenida |
-| COMPLETADA | Finalizada exitosamente |
-| CANCELADA | Cancelada |
+| Estado      | Descripción             |
+| ----------- | ----------------------- |
+| PENDIENTE   | Creada, sin iniciar     |
+| EN_PROGRESO | En ejecución            |
+| PAUSADA     | Temporalmente detenida  |
+| COMPLETADA  | Finalizada exitosamente |
+| CANCELADA   | Cancelada               |
 
 ## Estados de Actividad
 
-| Estado | Descripción |
-|--------|-------------|
-| PENDIENTE | Sin iniciar |
-| EN_PROGRESO | En ejecución |
-| COMPLETADA | Terminada |
-| BLOQUEADA | Esperando dependencia |
+| Estado      | Descripción           |
+| ----------- | --------------------- |
+| PENDIENTE   | Sin iniciar           |
+| EN_PROGRESO | En ejecución          |
+| COMPLETADA  | Terminada             |
+| BLOQUEADA   | Esperando dependencia |
 
 ## Dependencias entre Actividades
 
 ```typescript
 enum TipoDependencia {
-  NINGUNA,       // Sin dependencia
-  FIN_A_INICIO,  // No puede iniciar hasta que la anterior termine
-  PARALELA,      // Puede ejecutarse en paralelo
+  NINGUNA, // Sin dependencia
+  FIN_A_INICIO, // No puede iniciar hasta que la anterior termine
+  PARALELA, // Puede ejecutarse en paralelo
 }
 ```
 
 ## Uso
 
 ```typescript
-import { 
-  OrdenService, 
-  useOrdenes, 
-  KanbanBoard 
+import {
+  OrdenService,
+  useOrdenes,
+  KanbanBoard
 } from '@/modules/ordenes-trabajo';
 
 // En componente
@@ -98,4 +99,3 @@ await ordenService.crear({ nombre: 'Evento', ... });
 2. **POR_HORAS**: % basado en horas trabajadas vs estimadas
 3. **POR_ENTREGABLES**: % basado en entregables aprobados
 4. **MANUAL**: % ingresado manualmente
-

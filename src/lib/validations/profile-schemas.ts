@@ -54,15 +54,15 @@ export const completeProfileSchema = z
     documentNumber: documentNumberSchema.optional(),
     taxRegime: taxRegimeSchema.optional(),
     rutNumber: rutNumberSchema.optional(),
-  // Persona Jurídica
-  companyName: companyNameSchema.optional(),
-  tradeName: z
-    .string()
-    .min(2, "El nombre comercial debe tener al menos 2 caracteres")
-    .max(100, "El nombre comercial no puede exceder 100 caracteres")
-    .optional(),
-  nit: z.string().optional(), // Se valida con refine según tipo
-  companyTaxRegime: companyTaxRegimeSchema.optional(),
+    // Persona Jurídica
+    companyName: companyNameSchema.optional(),
+    tradeName: z
+      .string()
+      .min(2, "El nombre comercial debe tener al menos 2 caracteres")
+      .max(100, "El nombre comercial no puede exceder 100 caracteres")
+      .optional(),
+    nit: z.string().optional(), // Se valida con refine según tipo
+    companyTaxRegime: companyTaxRegimeSchema.optional(),
     legalRepresentativeName: z
       .string()
       .min(2, "El nombre del representante legal debe tener al menos 2 caracteres")

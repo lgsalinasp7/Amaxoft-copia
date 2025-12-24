@@ -146,9 +146,7 @@ export class ReportesService {
       ordenes.length > 0
         ? ordenes.reduce((sum, o) => {
             const totalAct = o.actividades.length;
-            const completadas = o.actividades.filter(
-              (a) => a.status === "COMPLETADA"
-            ).length;
+            const completadas = o.actividades.filter((a) => a.status === "COMPLETADA").length;
             return sum + (totalAct > 0 ? (completadas / totalAct) * 100 : 0);
           }, 0) / ordenes.length
         : 0;
@@ -156,20 +154,14 @@ export class ReportesService {
     // Contar órdenes atrasadas
     const hoy = new Date();
     const ordenesAtrasadas = ordenes.filter(
-      (o) =>
-        o.endDate &&
-        o.endDate < hoy &&
-        o.status !== "COMPLETADA" &&
-        o.status !== "CANCELADA"
+      (o) => o.endDate && o.endDate < hoy && o.status !== "COMPLETADA" && o.status !== "CANCELADA"
     ).length;
 
     // Órdenes críticas (muy atrasadas o con progreso muy bajo)
     const ordenesCriticas = ordenes.filter((o) => {
       if (o.status === "COMPLETADA" || o.status === "CANCELADA") return false;
       const totalAct = o.actividades.length;
-      const completadas = o.actividades.filter(
-        (a) => a.status === "COMPLETADA"
-      ).length;
+      const completadas = o.actividades.filter((a) => a.status === "COMPLETADA").length;
       const progreso = totalAct > 0 ? (completadas / totalAct) * 100 : 0;
 
       // Crítica si está muy atrasada o tiene muy bajo progreso
@@ -191,15 +183,10 @@ export class ReportesService {
       fechaSig.setDate(fechaSig.getDate() + 1);
 
       const completadas = ordenes.filter(
-        (o) =>
-          o.status === "COMPLETADA" &&
-          o.updatedAt >= fecha &&
-          o.updatedAt < fechaSig
+        (o) => o.status === "COMPLETADA" && o.updatedAt >= fecha && o.updatedAt < fechaSig
       ).length;
 
-      const nuevas = ordenes.filter(
-        (o) => o.createdAt >= fecha && o.createdAt < fechaSig
-      ).length;
+      const nuevas = ordenes.filter((o) => o.createdAt >= fecha && o.createdAt < fechaSig).length;
 
       tendencia.push({
         fecha: fecha.toLocaleDateString("es-CO", { weekday: "short", day: "numeric" }),
@@ -243,24 +230,17 @@ export class ReportesService {
     const horasSemanales = 40;
 
     const datosRecursos = recursosHumanos.map((r) => {
-      const horasAsignadas = r.asignaciones.reduce(
-        (sum, a) => sum + Number(a.quantity),
-        0
-      );
+      const horasAsignadas = r.asignaciones.reduce((sum, a) => sum + Number(a.quantity), 0);
       const horasTrabajadas = r.registrosHoras.reduce(
         (sum, reg) => sum + Number(reg.hoursLogged),
         0
       );
       const horasDisponibles = Math.max(0, horasSemanales - horasAsignadas);
-      const porcentajeOcupacion =
-        horasSemanales > 0 ? (horasAsignadas / horasSemanales) * 100 : 0;
+      const porcentajeOcupacion = horasSemanales > 0 ? (horasAsignadas / horasSemanales) * 100 : 0;
 
       const ordenesActivas = new Set(
         r.asignaciones
-          .filter(
-            (a) =>
-              a.orden.status !== "COMPLETADA" && a.orden.status !== "CANCELADA"
-          )
+          .filter((a) => a.orden.status !== "COMPLETADA" && a.orden.status !== "CANCELADA")
           .map((a) => a.ordenId)
       );
 
@@ -282,8 +262,7 @@ export class ReportesService {
 
     const promedioCargaEquipo =
       datosRecursos.length > 0
-        ? datosRecursos.reduce((sum, r) => sum + r.porcentajeOcupacion, 0) /
-          datosRecursos.length
+        ? datosRecursos.reduce((sum, r) => sum + r.porcentajeOcupacion, 0) / datosRecursos.length
         : 0;
 
     const recursoMasOcupado =
@@ -331,14 +310,11 @@ export class ReportesService {
 
     const ordenes = ordenesAtrasadas.map((o) => {
       const diasAtraso = Math.ceil(
-        (hoy.getTime() - (o.endDate?.getTime() ?? hoy.getTime())) /
-          (1000 * 60 * 60 * 24)
+        (hoy.getTime() - (o.endDate?.getTime() ?? hoy.getTime())) / (1000 * 60 * 60 * 24)
       );
 
       const totalAct = o.actividades.length;
-      const completadas = o.actividades.filter(
-        (a) => a.status === "COMPLETADA"
-      ).length;
+      const completadas = o.actividades.filter((a) => a.status === "COMPLETADA").length;
       const progreso = totalAct > 0 ? (completadas / totalAct) * 100 : 0;
 
       return {
@@ -355,19 +331,13 @@ export class ReportesService {
 
     const totalAtrasadas = ordenes.length;
     const promedioDiasAtraso =
-      totalAtrasadas > 0
-        ? ordenes.reduce((sum, o) => sum + o.diasAtraso, 0) / totalAtrasadas
-        : 0;
+      totalAtrasadas > 0 ? ordenes.reduce((sum, o) => sum + o.diasAtraso, 0) / totalAtrasadas : 0;
 
     // Impacto presupuestario (costo adicional estimado por atraso)
     const impactoPresupuestario = ordenesAtrasadas.reduce((sum, o) => {
-      const costoAsignado = o.recursosAsignados.reduce(
-        (s, r) => s + Number(r.cost),
-        0
-      );
+      const costoAsignado = o.recursosAsignados.reduce((s, r) => s + Number(r.cost), 0);
       const diasAtraso = Math.ceil(
-        (hoy.getTime() - (o.endDate?.getTime() ?? hoy.getTime())) /
-          (1000 * 60 * 60 * 24)
+        (hoy.getTime() - (o.endDate?.getTime() ?? hoy.getTime())) / (1000 * 60 * 60 * 24)
       );
       // Estimación: 5% del costo por cada día de atraso
       return sum + costoAsignado * 0.05 * diasAtraso;
@@ -399,24 +369,15 @@ export class ReportesService {
     });
 
     const datosOrdenes = ordenes.map((o) => {
-      const horasEstimadas = o.recursosAsignados.reduce(
-        (sum, r) => sum + Number(r.quantity),
-        0
-      );
+      const horasEstimadas = o.recursosAsignados.reduce((sum, r) => sum + Number(r.quantity), 0);
 
       const horasReales = o.actividades.reduce(
-        (sum, a) =>
-          sum +
-          a.registrosHoras.reduce(
-            (s, r) => s + Number(r.hoursLogged),
-            0
-          ),
+        (sum, a) => sum + a.registrosHoras.reduce((s, r) => s + Number(r.hoursLogged), 0),
         0
       );
 
       const diferencia = horasReales - horasEstimadas;
-      const porcentajeDesviacion =
-        horasEstimadas > 0 ? (diferencia / horasEstimadas) * 100 : 0;
+      const porcentajeDesviacion = horasEstimadas > 0 ? (diferencia / horasEstimadas) * 100 : 0;
 
       return {
         id: o.id,
@@ -432,25 +393,14 @@ export class ReportesService {
 
     const promedioDesviacion =
       datosOrdenes.length > 0
-        ? datosOrdenes.reduce((sum, o) => sum + o.porcentajeDesviacion, 0) /
-          datosOrdenes.length
+        ? datosOrdenes.reduce((sum, o) => sum + o.porcentajeDesviacion, 0) / datosOrdenes.length
         : 0;
 
-    const ordenesSubestimadas = datosOrdenes.filter(
-      (o) => o.diferencia > 0
-    ).length;
-    const ordenesSobreestimadas = datosOrdenes.filter(
-      (o) => o.diferencia < 0
-    ).length;
+    const ordenesSubestimadas = datosOrdenes.filter((o) => o.diferencia > 0).length;
+    const ordenesSobreestimadas = datosOrdenes.filter((o) => o.diferencia < 0).length;
 
-    const totalHorasEstimadas = datosOrdenes.reduce(
-      (sum, o) => sum + o.horasEstimadas,
-      0
-    );
-    const totalHorasReales = datosOrdenes.reduce(
-      (sum, o) => sum + o.horasReales,
-      0
-    );
+    const totalHorasEstimadas = datosOrdenes.reduce((sum, o) => sum + o.horasEstimadas, 0);
+    const totalHorasReales = datosOrdenes.reduce((sum, o) => sum + o.horasReales, 0);
 
     return {
       ordenes: datosOrdenes,
@@ -465,10 +415,7 @@ export class ReportesService {
   /**
    * Genera reporte de costos
    */
-  async generarCostos(
-    fechaInicio?: Date,
-    fechaFin?: Date
-  ): Promise<ReporteCostos> {
+  async generarCostos(fechaInicio?: Date, fechaFin?: Date): Promise<ReporteCostos> {
     const where = {
       ...(fechaInicio && { startDate: { gte: fechaInicio } }),
       ...(fechaFin && { endDate: { lte: fechaFin } }),
@@ -487,18 +434,13 @@ export class ReportesService {
     });
 
     // Resumen general
-    const presupuestoTotal = ordenes.reduce(
-      (sum, o) => sum + Number(o.budget),
-      0
-    );
+    const presupuestoTotal = ordenes.reduce((sum, o) => sum + Number(o.budget), 0);
     const costoTotal = ordenes.reduce(
-      (sum, o) =>
-        sum + o.recursosAsignados.reduce((s, r) => s + Number(r.cost), 0),
+      (sum, o) => sum + o.recursosAsignados.reduce((s, r) => s + Number(r.cost), 0),
       0
     );
     const diferencia = presupuestoTotal - costoTotal;
-    const porcentajeEjecucion =
-      presupuestoTotal > 0 ? (costoTotal / presupuestoTotal) * 100 : 0;
+    const porcentajeEjecucion = presupuestoTotal > 0 ? (costoTotal / presupuestoTotal) * 100 : 0;
 
     // Por categoría (humanos vs materiales)
     const costoHumanos = ordenes.reduce(
@@ -569,13 +511,9 @@ export class ReportesService {
         return mesOrden === fecha.getMonth() && yearOrden === fecha.getFullYear();
       });
 
-      const presupuestoMes = ordenesDelMes.reduce(
-        (sum, o) => sum + Number(o.budget),
-        0
-      );
+      const presupuestoMes = ordenesDelMes.reduce((sum, o) => sum + Number(o.budget), 0);
       const costoMes = ordenesDelMes.reduce(
-        (sum, o) =>
-          sum + o.recursosAsignados.reduce((s, r) => s + Number(r.cost), 0),
+        (sum, o) => sum + o.recursosAsignados.reduce((s, r) => s + Number(r.cost), 0),
         0
       );
 
@@ -608,13 +546,12 @@ export class ReportesService {
     proyectosAtrasados: { totalAtrasadas: number; promedioDiasAtraso: number };
     costos: { presupuestoTotal: number; costoTotal: number; diferencia: number };
   }> {
-    const [progresoGeneral, cargaTrabajo, proyectosAtrasados, costos] =
-      await Promise.all([
-        this.generarProgresoGeneral(),
-        this.generarCargaTrabajo(),
-        this.generarProyectosAtrasados(),
-        this.generarCostos(),
-      ]);
+    const [progresoGeneral, cargaTrabajo, proyectosAtrasados, costos] = await Promise.all([
+      this.generarProgresoGeneral(),
+      this.generarCargaTrabajo(),
+      this.generarProyectosAtrasados(),
+      this.generarCostos(),
+    ]);
 
     return {
       progresoGeneral,
@@ -631,4 +568,3 @@ export class ReportesService {
     };
   }
 }
-

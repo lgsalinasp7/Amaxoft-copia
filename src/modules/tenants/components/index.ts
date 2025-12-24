@@ -6,4 +6,3 @@ export { TenantCard } from "./TenantCard";
 export { TenantDetail } from "./TenantDetail";
 export { ProvisionButton } from "./ProvisionButton";
 export { ImpersonateButton } from "./ImpersonateButton";
-

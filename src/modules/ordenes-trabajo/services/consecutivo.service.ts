@@ -16,10 +16,7 @@ export class ConsecutivoService {
   private prisma: PrismaClient;
   private config: ConsecutivoConfig;
 
-  constructor(
-    prismaClient: PrismaClient,
-    config?: Partial<ConsecutivoConfig>
-  ) {
+  constructor(prismaClient: PrismaClient, config?: Partial<ConsecutivoConfig>) {
     this.prisma = prismaClient;
     this.config = {
       prefijo: config?.prefijo || "OT",
@@ -36,16 +33,16 @@ export class ConsecutivoService {
     // Intentar obtener el siguiente número de la configuración
     try {
       const config = await (this.prisma as any).configuracion.findFirst();
-      
+
       if (config) {
         const numero = config.siguienteNumero;
-        
+
         // Actualizar el siguiente número
         await (this.prisma as any).configuracion.update({
           where: { id: config.id },
           data: { siguienteNumero: numero + 1 },
         });
-        
+
         return this.formatearNumero(numero, config.prefijoOrdenes || this.config.prefijo);
       }
     } catch {
@@ -91,9 +88,7 @@ export class ConsecutivoService {
    * Validar formato de número de orden
    */
   validarFormato(numero: string): boolean {
-    const pattern = new RegExp(
-      `^[A-Z]+-\\d{${this.config.longitudNumero}}$`
-    );
+    const pattern = new RegExp(`^[A-Z]+-\\d{${this.config.longitudNumero}}$`);
     return pattern.test(numero);
   }
 
@@ -123,4 +118,3 @@ export class ConsecutivoService {
 }
 
 export default ConsecutivoService;
-

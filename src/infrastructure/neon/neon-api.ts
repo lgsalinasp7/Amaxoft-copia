@@ -69,24 +69,21 @@ export class NeonAPI {
     branchName: string;
     connectionUrl: string;
   }> {
-    const response = await fetch(
-      `${this.baseUrl}/projects/${this.projectId}/branches`,
-      {
-        method: "POST",
-        headers: this.headers,
-        body: JSON.stringify({
-          branch: {
-            name: branchName,
-            parent_id: "main",
+    const response = await fetch(`${this.baseUrl}/projects/${this.projectId}/branches`, {
+      method: "POST",
+      headers: this.headers,
+      body: JSON.stringify({
+        branch: {
+          name: branchName,
+          parent_id: "main",
+        },
+        endpoints: [
+          {
+            type: "read_write",
           },
-          endpoints: [
-            {
-              type: "read_write",
-            },
-          ],
-        }),
-      }
-    );
+        ],
+      }),
+    });
 
     if (!response.ok) {
       const error: NeonApiError = await response.json();
@@ -148,12 +145,9 @@ export class NeonAPI {
    * Listar todos los branches del proyecto
    */
   async listBranches(): Promise<NeonBranch[]> {
-    const response = await fetch(
-      `${this.baseUrl}/projects/${this.projectId}/branches`,
-      {
-        headers: this.headers,
-      }
-    );
+    const response = await fetch(`${this.baseUrl}/projects/${this.projectId}/branches`, {
+      headers: this.headers,
+    });
 
     if (!response.ok) {
       const error: NeonApiError = await response.json();
@@ -220,4 +214,3 @@ export function getNeonAPI(): NeonAPI {
 }
 
 export default NeonAPI;
-

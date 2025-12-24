@@ -53,9 +53,7 @@ export function EmailSelection({
         ¿Qué email deseas usar para autenticación? *
       </Label>
       <RadioGroup
-        value={
-          useQuotationEmail === true ? "same" : useQuotationEmail === false ? "new" : ""
-        }
+        value={useQuotationEmail === true ? "same" : useQuotationEmail === false ? "new" : ""}
         onValueChange={(value) => {
           const useSame = value === "same";
           setUseQuotationEmail(useSame);
@@ -113,9 +111,7 @@ export function EmailSelection({
             required
             className={form.formState.errors.authEmail ? "border-red-500" : ""}
           />
-          {checkingEmail && (
-            <p className="text-xs text-blue-600">Verificando disponibilidad...</p>
-          )}
+          {checkingEmail && <p className="text-xs text-blue-600">Verificando disponibilidad...</p>}
           {form.formState.errors.authEmail && (
             <p className="text-xs text-red-500">
               {String(form.formState.errors.authEmail.message || "")}

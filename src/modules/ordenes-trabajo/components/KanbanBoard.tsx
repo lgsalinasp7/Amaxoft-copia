@@ -47,20 +47,12 @@ export function KanbanBoard({
   return (
     <div className="flex gap-4 overflow-x-auto pb-4">
       {columns.map((column) => (
-        <div
-          key={column.id}
-          className="min-w-[280px] rounded-lg bg-gray-100 p-4 dark:bg-gray-800"
-        >
+        <div key={column.id} className="min-w-[280px] rounded-lg bg-gray-100 p-4 dark:bg-gray-800">
           {/* Column Header */}
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div
-                className="h-3 w-3 rounded-full"
-                style={{ backgroundColor: column.color }}
-              />
-              <h3 className="font-semibold text-gray-900 dark:text-white">
-                {column.title}
-              </h3>
+              <div className="h-3 w-3 rounded-full" style={{ backgroundColor: column.color }} />
+              <h3 className="font-semibold text-gray-900 dark:text-white">{column.title}</h3>
             </div>
             <span className="rounded-full bg-gray-200 px-2 py-0.5 text-sm text-gray-700 dark:bg-gray-700 dark:text-gray-300">
               {column.items.length}
@@ -95,9 +87,7 @@ export function KanbanBoard({
                     }
                   }}
                 >
-                  <h4 className="mb-1 font-medium text-gray-900 dark:text-white">
-                    {item.nombre}
-                  </h4>
+                  <h4 className="mb-1 font-medium text-gray-900 dark:text-white">{item.nombre}</h4>
                   {item.descripcion && (
                     <p className="mb-2 line-clamp-2 text-sm text-gray-600 dark:text-gray-400">
                       {item.descripcion}
@@ -108,9 +98,7 @@ export function KanbanBoard({
                       {item.ordenTrabajoNombre}
                     </span>
                     {item.asignadoANombre && (
-                      <span className="truncate max-w-[100px]">
-                        {item.asignadoANombre}
-                      </span>
+                      <span className="truncate max-w-[100px]">{item.asignadoANombre}</span>
                     )}
                   </div>
                   {item.fechaFinEstimada && (
@@ -150,4 +138,3 @@ export function KanbanBoard({
 }
 
 export default KanbanBoard;
-

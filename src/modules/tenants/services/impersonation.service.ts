@@ -30,10 +30,7 @@ export class ImpersonationService {
   /**
    * Genera un token de impersonación para acceder a un tenant
    */
-  async generarToken(
-    adminId: string,
-    tenantId: string
-  ): Promise<ImpersonationToken> {
+  async generarToken(adminId: string, tenantId: string): Promise<ImpersonationToken> {
     // Verificar que el admin existe y tiene permisos
     const admin = await prismaMain.user.findUnique({
       where: { id: adminId },
@@ -173,7 +170,7 @@ export class ImpersonationService {
       desde?: Date;
       hasta?: Date;
     },
-     
+
     _paginacion?: { pagina: number; limite: number }
   ): Promise<{
     accesos: {
@@ -196,4 +193,3 @@ export class ImpersonationService {
 }
 
 export const impersonationService = new ImpersonationService();
-

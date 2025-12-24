@@ -58,10 +58,7 @@ export class PlantillasService {
   async listar(usuarioId?: string): Promise<Plantilla[]> {
     const plantillas = await this.prisma.plantilla.findMany({
       where: {
-        OR: [
-          { isPublic: true },
-          ...(usuarioId ? [{ ownerId: usuarioId }] : []),
-        ],
+        OR: [{ isPublic: true }, ...(usuarioId ? [{ ownerId: usuarioId }] : [])],
       },
       include: {
         owner: {
@@ -185,10 +182,7 @@ export class PlantillasService {
   /**
    * Actualiza una plantilla existente
    */
-  async actualizar(
-    id: string,
-    data: Partial<CrearPlantillaDTO>
-  ): Promise<Plantilla> {
+  async actualizar(id: string, data: Partial<CrearPlantillaDTO>): Promise<Plantilla> {
     // Primero actualizar la plantilla
     const plantilla = await this.prisma.plantilla.update({
       where: { id },
@@ -303,10 +297,7 @@ export class PlantillasService {
     const consecutiveNumber = `OT-${nextNumber.toString().padStart(6, "0")}`;
 
     // Calcular fecha de fin basada en duraciones
-    const totalDias = plantilla.actividades.reduce(
-      (sum, a) => sum + (a.duracionDias ?? 1),
-      0
-    );
+    const totalDias = plantilla.actividades.reduce((sum, a) => sum + (a.duracionDias ?? 1), 0);
     const fechaFin = new Date(data.fechaInicio);
     fechaFin.setDate(fechaFin.getDate() + totalDias);
 
@@ -332,9 +323,7 @@ export class PlantillasService {
             fechaInicioAct.setDate(fechaInicioAct.getDate() + diasAnteriores);
 
             const fechaFinAct = new Date(fechaInicioAct);
-            fechaFinAct.setDate(
-              fechaFinAct.getDate() + (a.duracionDias ?? 1) - 1
-            );
+            fechaFinAct.setDate(fechaFinAct.getDate() + (a.duracionDias ?? 1) - 1);
 
             return {
               name: a.nombre,
@@ -481,10 +470,7 @@ export class PlantillasService {
   /**
    * Reordena las actividades de una plantilla
    */
-  async reordenarActividades(
-    plantillaId: string,
-    ordenIds: string[]
-  ): Promise<void> {
+  async reordenarActividades(plantillaId: string, ordenIds: string[]): Promise<void> {
     // Actualizar el orden de cada actividad en una transacción
     await this.prisma.$transaction(
       ordenIds.map((id, index) =>
@@ -508,4 +494,3 @@ export class PlantillasService {
     return tipos.map((t) => t.type);
   }
 }
-

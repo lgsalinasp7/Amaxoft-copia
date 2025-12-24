@@ -16,7 +16,13 @@ interface TablaActividadesProps {
   onCambiarEstado?: (id: string, estado: EstadoActividad) => void;
 }
 
-type SortField = "nombre" | "estado" | "prioridad" | "fechaInicio" | "fechaFinEstimada" | "progreso";
+type SortField =
+  | "nombre"
+  | "estado"
+  | "prioridad"
+  | "fechaInicio"
+  | "fechaFinEstimada"
+  | "progreso";
 type SortDirection = "asc" | "desc";
 
 const estadoLabels: Record<EstadoActividad, string> = {
@@ -81,8 +87,7 @@ export function TablaActividades({
       const texto = filtroTexto.toLowerCase();
       result = result.filter(
         (a) =>
-          a.nombre.toLowerCase().includes(texto) ||
-          a.descripcion?.toLowerCase().includes(texto)
+          a.nombre.toLowerCase().includes(texto) || a.descripcion?.toLowerCase().includes(texto)
       );
     }
 
@@ -101,12 +106,14 @@ export function TablaActividades({
           comparison = prioridadOrder.indexOf(a.prioridad) - prioridadOrder.indexOf(b.prioridad);
           break;
         case "fechaInicio":
-          comparison = (a.fechaInicio ? new Date(a.fechaInicio).getTime() : 0) -
-                       (b.fechaInicio ? new Date(b.fechaInicio).getTime() : 0);
+          comparison =
+            (a.fechaInicio ? new Date(a.fechaInicio).getTime() : 0) -
+            (b.fechaInicio ? new Date(b.fechaInicio).getTime() : 0);
           break;
         case "fechaFinEstimada":
-          comparison = (a.fechaFinEstimada ? new Date(a.fechaFinEstimada).getTime() : 0) -
-                       (b.fechaFinEstimada ? new Date(b.fechaFinEstimada).getTime() : 0);
+          comparison =
+            (a.fechaFinEstimada ? new Date(a.fechaFinEstimada).getTime() : 0) -
+            (b.fechaFinEstimada ? new Date(b.fechaFinEstimada).getTime() : 0);
           break;
         case "progreso":
           comparison = a.porcentajeAvance - b.porcentajeAvance;
@@ -130,7 +137,11 @@ export function TablaActividades({
   const SortIcon = ({ field }: { field: SortField }) => (
     <span className="ml-1 inline-block">
       {sortField === field ? (
-        sortDirection === "asc" ? "↑" : "↓"
+        sortDirection === "asc" ? (
+          "↑"
+        ) : (
+          "↓"
+        )
       ) : (
         <span className="text-gray-300">↕</span>
       )}
@@ -371,4 +382,3 @@ export function TablaActividades({
 }
 
 export default TablaActividades;
-

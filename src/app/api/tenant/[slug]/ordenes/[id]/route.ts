@@ -50,10 +50,7 @@ export async function GET(
     const tenant = await getTenant(slug);
 
     if (!tenant) {
-      return NextResponse.json(
-        { error: "Tenant no encontrado o inactivo" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
     }
 
     // TODO: Conectar a la BD del tenant y obtener la orden
@@ -104,10 +101,7 @@ export async function GET(
     });
   } catch (error) {
     console.error("Error obteniendo orden:", error);
-    return NextResponse.json(
-      { error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
 
@@ -121,10 +115,7 @@ export async function PUT(
     const tenant = await getTenant(slug);
 
     if (!tenant) {
-      return NextResponse.json(
-        { error: "Tenant no encontrado o inactivo" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
     }
 
     const body = await request.json();
@@ -155,10 +146,7 @@ export async function PUT(
     }
 
     console.error("Error actualizando orden:", error);
-    return NextResponse.json(
-      { error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
 
@@ -172,10 +160,7 @@ export async function DELETE(
     const tenant = await getTenant(slug);
 
     if (!tenant) {
-      return NextResponse.json(
-        { error: "Tenant no encontrado o inactivo" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
     }
 
     // TODO: Conectar a la BD del tenant y eliminar la orden
@@ -187,10 +172,6 @@ export async function DELETE(
     });
   } catch (error) {
     console.error("Error eliminando orden:", error);
-    return NextResponse.json(
-      { error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
-

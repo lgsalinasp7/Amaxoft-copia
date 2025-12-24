@@ -70,10 +70,7 @@ export class RecursosService {
 
     if (!recurso) return null;
 
-    const horasAsignadas = recurso.asignaciones.reduce(
-      (sum, a) => sum + Number(a.quantity),
-      0
-    );
+    const horasAsignadas = recurso.asignaciones.reduce((sum, a) => sum + Number(a.quantity), 0);
     const horasTrabajadas = recurso.registrosHoras.reduce(
       (sum, r) => sum + Number(r.hoursLogged),
       0
@@ -222,10 +219,7 @@ export class RecursosService {
 
     if (!recurso) return null;
 
-    const cantidadAsignada = recurso.asignaciones.reduce(
-      (sum, a) => sum + Number(a.quantity),
-      0
-    );
+    const cantidadAsignada = recurso.asignaciones.reduce((sum, a) => sum + Number(a.quantity), 0);
 
     return {
       id: recurso.id,
@@ -515,18 +509,14 @@ export class RecursosService {
     const horasTotales = diasHabiles * horasPorDia;
 
     return recursos.map((r) => {
-      const horasAsignadas = r.asignaciones.reduce(
-        (sum, a) => sum + Number(a.quantity),
-        0
-      );
+      const horasAsignadas = r.asignaciones.reduce((sum, a) => sum + Number(a.quantity), 0);
 
       return {
         recursoId: r.id,
         nombre: r.usuario.name,
         horasDisponibles: horasTotales - horasAsignadas,
         horasAsignadas,
-        porcentajeOcupacion:
-          horasTotales > 0 ? (horasAsignadas / horasTotales) * 100 : 0,
+        porcentajeOcupacion: horasTotales > 0 ? (horasAsignadas / horasTotales) * 100 : 0,
       };
     });
   }
@@ -594,4 +584,3 @@ export class RecursosService {
     };
   }
 }
-

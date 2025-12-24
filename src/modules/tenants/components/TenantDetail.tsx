@@ -54,12 +54,8 @@ export function TenantDetail({
             </div>
           )}
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              {tenant.name}
-            </h1>
-            <p className="text-gray-500 dark:text-gray-400">
-              {tenant.slug}.amaxoft.com
-            </p>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{tenant.name}</h1>
+            <p className="text-gray-500 dark:text-gray-400">{tenant.slug}.amaxoft.com</p>
           </div>
         </div>
 
@@ -125,9 +121,7 @@ export function TenantDetail({
           </p>
         </div>
         <div className="rounded-lg border bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Órdenes de Trabajo
-          </p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Órdenes de Trabajo</p>
           <p className="text-lg font-semibold text-gray-900 dark:text-white">
             {metrics?.totalOrdenes || 0}
           </p>
@@ -148,9 +142,7 @@ export function TenantDetail({
             </div>
             {tenant.phone && (
               <div>
-                <dt className="text-sm text-gray-500 dark:text-gray-400">
-                  Teléfono
-                </dt>
+                <dt className="text-sm text-gray-500 dark:text-gray-400">Teléfono</dt>
                 <dd className="text-gray-900 dark:text-white">{tenant.phone}</dd>
               </div>
             )}
@@ -162,17 +154,13 @@ export function TenantDetail({
             )}
             {tenant.address && (
               <div>
-                <dt className="text-sm text-gray-500 dark:text-gray-400">
-                  Dirección
-                </dt>
+                <dt className="text-sm text-gray-500 dark:text-gray-400">Dirección</dt>
                 <dd className="text-gray-900 dark:text-white">{tenant.address}</dd>
               </div>
             )}
             {tenant.city && (
               <div>
-                <dt className="text-sm text-gray-500 dark:text-gray-400">
-                  Ciudad
-                </dt>
+                <dt className="text-sm text-gray-500 dark:text-gray-400">Ciudad</dt>
                 <dd className="text-gray-900 dark:text-white">{tenant.city}</dd>
               </div>
             )}
@@ -186,27 +174,21 @@ export function TenantDetail({
           </h2>
           <dl className="space-y-3">
             <div>
-              <dt className="text-sm text-gray-500 dark:text-gray-400">
-                Branch Name
-              </dt>
+              <dt className="text-sm text-gray-500 dark:text-gray-400">Branch Name</dt>
               <dd className="font-mono text-sm text-gray-900 dark:text-white">
                 {tenant.branchName}
               </dd>
             </div>
             {tenant.branchId && (
               <div>
-                <dt className="text-sm text-gray-500 dark:text-gray-400">
-                  Branch ID
-                </dt>
+                <dt className="text-sm text-gray-500 dark:text-gray-400">Branch ID</dt>
                 <dd className="font-mono text-sm text-gray-900 dark:text-white">
                   {tenant.branchId}
                 </dd>
               </div>
             )}
             <div>
-              <dt className="text-sm text-gray-500 dark:text-gray-400">
-                Creado
-              </dt>
+              <dt className="text-sm text-gray-500 dark:text-gray-400">Creado</dt>
               <dd className="text-gray-900 dark:text-white">
                 {new Date(tenant.createdAt).toLocaleDateString("es-CO", {
                   year: "numeric",
@@ -217,9 +199,7 @@ export function TenantDetail({
             </div>
             {tenant.activatedAt && (
               <div>
-                <dt className="text-sm text-gray-500 dark:text-gray-400">
-                  Activado
-                </dt>
+                <dt className="text-sm text-gray-500 dark:text-gray-400">Activado</dt>
                 <dd className="text-gray-900 dark:text-white">
                   {new Date(tenant.activatedAt).toLocaleDateString("es-CO", {
                     year: "numeric",
@@ -231,9 +211,7 @@ export function TenantDetail({
             )}
             {tenant.expiresAt && (
               <div>
-                <dt className="text-sm text-gray-500 dark:text-gray-400">
-                  Vence
-                </dt>
+                <dt className="text-sm text-gray-500 dark:text-gray-400">Vence</dt>
                 <dd className="text-gray-900 dark:text-white">
                   {new Date(tenant.expiresAt).toLocaleDateString("es-CO", {
                     year: "numeric",
@@ -245,9 +223,7 @@ export function TenantDetail({
             )}
             {tenant.lastAccessAt && (
               <div>
-                <dt className="text-sm text-gray-500 dark:text-gray-400">
-                  Último Acceso
-                </dt>
+                <dt className="text-sm text-gray-500 dark:text-gray-400">Último Acceso</dt>
                 <dd className="text-gray-900 dark:text-white">
                   {new Date(tenant.lastAccessAt).toLocaleDateString("es-CO", {
                     year: "numeric",
@@ -267,4 +243,3 @@ export function TenantDetail({
 }
 
 export default TenantDetail;
-

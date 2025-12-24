@@ -61,8 +61,7 @@ export default function PlantillasPage() {
         {
           id: "p1",
           nombre: "Implementación de Software",
-          descripcion:
-            "Plantilla estándar para proyectos de implementación de software",
+          descripcion: "Plantilla estándar para proyectos de implementación de software",
           categoria: "Tecnología",
           duracionEstimadaDias: 45,
           presupuestoEstimado: 15000000,
@@ -174,9 +173,7 @@ export default function PlantillasPage() {
           <CardContent className="flex items-center gap-4 p-4">
             <Globe className="h-8 w-8 text-green-600" />
             <div>
-              <p className="text-2xl font-bold">
-                {plantillas.filter((p) => p.publica).length}
-              </p>
+              <p className="text-2xl font-bold">{plantillas.filter((p) => p.publica).length}</p>
               <p className="text-sm text-gray-500">Públicas</p>
             </div>
           </CardContent>
@@ -185,9 +182,7 @@ export default function PlantillasPage() {
           <CardContent className="flex items-center gap-4 p-4">
             <Lock className="h-8 w-8 text-gray-600" />
             <div>
-              <p className="text-2xl font-bold">
-                {plantillas.filter((p) => !p.publica).length}
-              </p>
+              <p className="text-2xl font-bold">{plantillas.filter((p) => !p.publica).length}</p>
               <p className="text-sm text-gray-500">Privadas</p>
             </div>
           </CardContent>
@@ -231,9 +226,7 @@ export default function PlantillasPage() {
                       <FileText className="h-5 w-5 text-blue-600" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">
-                        {plantilla.nombre}
-                      </h3>
+                      <h3 className="font-semibold text-gray-900">{plantilla.nombre}</h3>
                       {plantilla.categoria && (
                         <Badge variant="secondary" className="mt-1">
                           {plantilla.categoria}
@@ -272,9 +265,7 @@ export default function PlantillasPage() {
 
               <div className="p-4">
                 {plantilla.descripcion && (
-                  <p className="mb-4 text-sm text-gray-600 line-clamp-2">
-                    {plantilla.descripcion}
-                  </p>
+                  <p className="mb-4 text-sm text-gray-600 line-clamp-2">{plantilla.descripcion}</p>
                 )}
 
                 <div className="grid grid-cols-2 gap-3">
@@ -334,4 +325,3 @@ export default function PlantillasPage() {
     </div>
   );
 }
-

@@ -25,4 +25,3 @@ export const GET = withAuth(
   },
   { requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"] }
 );
-

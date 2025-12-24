@@ -7,4 +7,3 @@ export * as tenants from "./tenants";
 
 // Módulo de Órdenes de Trabajo
 export * as ordenesTrabajo from "./ordenes-trabajo";
-

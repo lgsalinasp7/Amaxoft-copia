@@ -33,6 +33,7 @@ DATABASE_URL="postgresql://usuario:contraseña@ep-jolly-morning-ahqdm7y6-pooler.
 ```
 
 **Parámetros importantes:**
+
 - `sslmode=require`: SSL obligatorio para conexiones seguras
 - `pgbouncer=true`: Optimiza la conexión para PgBouncer (Neon)
 - `connect_timeout=60`: Tiempo máximo para establecer conexión (60 segundos)
@@ -47,9 +48,11 @@ DATABASE_URL="postgresql://neondb_owner:TuPassword123@ep-jolly-morning-ahqdm7y6-
 ```
 
 **⚠️ IMPORTANTE:** Estos parámetros previenen el error:
+
 ```
 prisma:error Error in PostgreSQL connection: Error { kind: Closed, cause: None }
 ```
+
 Este error ocurre cuando PostgreSQL cierra conexiones inactivas o cuando PgBouncer tiene problemas con prepared statements. Los parámetros anteriores aseguran una reconexión automática y desactivan el caché de statements.
 
 **⚠️ Importante:**

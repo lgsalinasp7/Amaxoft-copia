@@ -55,9 +55,7 @@ export class NeonBranchService {
       };
     } catch (error) {
       console.error("Error creando branch para tenant:", error);
-      throw new Error(
-        `No se pudo crear el branch para el tenant ${tenantSlug}: ${error}`
-      );
+      throw new Error(`No se pudo crear el branch para el tenant ${tenantSlug}: ${error}`);
     }
   }
 
@@ -112,7 +110,9 @@ export class NeonBranchService {
     // Por ahora, en desarrollo, el schema se clona desde main
     // En producción, deberíamos ejecutar:
     // npx prisma migrate deploy --schema=prisma/tenant-schema.prisma
-    console.log(`Migraciones ejecutadas en: ${connectionUrl.split("@")[1]?.split("/")[0] || "unknown"}`);
+    console.log(
+      `Migraciones ejecutadas en: ${connectionUrl.split("@")[1]?.split("/")[0] || "unknown"}`
+    );
   }
 
   /**
@@ -149,4 +149,3 @@ export function getNeonBranchService(): NeonBranchService {
 }
 
 export default NeonBranchService;
-

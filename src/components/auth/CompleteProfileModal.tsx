@@ -209,12 +209,9 @@ export function CompleteProfileModal({
           authEmail: finalAuthEmail,
           useQuotationEmail: userType === UserType.NATURAL ? true : useQuotationEmail,
           quotationId: quotationId || "",
-          password:
-            emailVerification.isNewUser && data.password ? data.password : undefined,
+          password: emailVerification.isNewUser && data.password ? data.password : undefined,
           confirmPassword:
-            emailVerification.isNewUser && data.confirmPassword
-              ? data.confirmPassword
-              : undefined,
+            emailVerification.isNewUser && data.confirmPassword ? data.confirmPassword : undefined,
           nitDv: userType === UserType.JURIDICA && nitDv ? nitDv : undefined,
         }),
       });
@@ -285,8 +282,8 @@ export function CompleteProfileModal({
             <DialogTitle>Completar perfil Tributario</DialogTitle>
             <DialogDescription>
               Completa todos los datos requeridos para generar facturas según la normativa
-              colombiana. Estos datos serán revisados por un administrador antes de poder
-              generar PINs de autorización.
+              colombiana. Estos datos serán revisados por un administrador antes de poder generar
+              PINs de autorización.
             </DialogDescription>
           </DialogHeader>
         </div>

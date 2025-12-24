@@ -15,12 +15,7 @@ import { execSync } from "child_process";
 import * as fs from "fs";
 import * as path from "path";
 
-const TENANT_SCHEMA_PATH = path.join(
-  __dirname,
-  "..",
-  "prisma",
-  "tenant-schema.prisma"
-);
+const TENANT_SCHEMA_PATH = path.join(__dirname, "..", "prisma", "tenant-schema.prisma");
 
 async function migrateTenantDb(connectionUrl: string) {
   console.log("🚀 Iniciando migración de BD de tenant...\n");
@@ -100,4 +95,3 @@ async function migrateTenantDb(connectionUrl: string) {
 // Ejecutar script
 const connectionUrl = process.argv[2];
 migrateTenantDb(connectionUrl);
-

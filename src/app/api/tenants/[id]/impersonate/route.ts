@@ -25,7 +25,12 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
         // Registrar el acceso para auditoría
         const ip = request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip");
         const userAgent = request.headers.get("user-agent");
-        await impersonationService.registrarAcceso(user.id, id, ip || undefined, userAgent || undefined);
+        await impersonationService.registrarAcceso(
+          user.id,
+          id,
+          ip || undefined,
+          userAgent || undefined
+        );
 
         logger.info(
           { tenantId: id, adminId: user.id, slug: resultado.tenantSlug },
@@ -61,4 +66,3 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     }
   );
 }
-

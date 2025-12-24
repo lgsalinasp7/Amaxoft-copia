@@ -7,12 +7,7 @@ import type { BaseEntity } from "@/shared/types";
 /**
  * Estado de la orden de trabajo
  */
-export type EstadoOrden =
-  | "PENDIENTE"
-  | "EN_PROGRESO"
-  | "PAUSADA"
-  | "COMPLETADA"
-  | "CANCELADA";
+export type EstadoOrden = "PENDIENTE" | "EN_PROGRESO" | "PAUSADA" | "COMPLETADA" | "CANCELADA";
 
 /**
  * Prioridad de la orden
@@ -22,11 +17,7 @@ export type Prioridad = "BAJA" | "MEDIA" | "ALTA" | "URGENTE";
 /**
  * Método de cálculo de progreso
  */
-export type MetodoProgreso =
-  | "POR_ACTIVIDADES"
-  | "POR_HORAS"
-  | "POR_ENTREGABLES"
-  | "MANUAL";
+export type MetodoProgreso = "POR_ACTIVIDADES" | "POR_HORAS" | "POR_ENTREGABLES" | "MANUAL";
 
 /**
  * Modelo de Orden de Trabajo
@@ -138,4 +129,3 @@ export interface OrdenEstadisticas {
 // Importar tipos relacionados
 import type { Actividad } from "./actividad.types";
 import type { AsignacionRecurso } from "./recurso.types";
-

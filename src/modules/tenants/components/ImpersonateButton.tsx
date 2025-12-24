@@ -77,12 +77,7 @@ export function ImpersonateButton({
           </>
         ) : (
           <>
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -95,9 +90,7 @@ export function ImpersonateButton({
         )}
       </button>
 
-      {error && (
-        <p className="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
-      )}
+      {error && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       {tenant.status !== "ACTIVE" && (
         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
@@ -109,4 +102,3 @@ export function ImpersonateButton({
 }
 
 export default ImpersonateButton;
-

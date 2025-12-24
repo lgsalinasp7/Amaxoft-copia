@@ -45,9 +45,7 @@ export function TaxDataFields({
           disabled={loadingCiiuSections}
         >
           <SelectTrigger className="min-h-[44px] h-auto py-2">
-            <SelectValue
-              placeholder={loadingCiiuSections ? "Cargando..." : "Seleccione un área"}
-            >
+            <SelectValue placeholder={loadingCiiuSections ? "Cargando..." : "Seleccione un área"}>
               {formData.businessDevelopmentAreaId &&
                 (() => {
                   const selected = ciiuSections.find(
@@ -125,9 +123,7 @@ export function TaxDataFields({
           onValueChange={(value) => {
             form.setValue("ciiuCode2Id", value === "none" ? undefined : value);
           }}
-          placeholder={
-            loadingCiiuCodes ? "Cargando..." : "Seleccione un código CIIU (opcional)"
-          }
+          placeholder={loadingCiiuCodes ? "Cargando..." : "Seleccione un código CIIU (opcional)"}
           searchPlaceholder="Buscar por código o descripción..."
           disabled={loadingCiiuCodes}
           emptyMessage="No se encontraron códigos CIIU"

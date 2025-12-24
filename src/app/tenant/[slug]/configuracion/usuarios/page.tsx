@@ -158,9 +158,7 @@ export default function UsuariosPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Recursos Humanos</h1>
-          <p className="text-gray-500">
-            Gestiona los usuarios y sus roles en el sistema
-          </p>
+          <p className="text-gray-500">Gestiona los usuarios y sus roles en el sistema</p>
         </div>
         <Button>
           <Plus className="mr-2 h-4 w-4" />
@@ -225,18 +223,14 @@ export default function UsuariosPage() {
                 <div className="flex items-center gap-3">
                   <div
                     className={`flex h-12 w-12 items-center justify-center rounded-full text-lg font-semibold ${
-                      usuario.activo
-                        ? "bg-blue-100 text-blue-600"
-                        : "bg-gray-100 text-gray-400"
+                      usuario.activo ? "bg-blue-100 text-blue-600" : "bg-gray-100 text-gray-400"
                     }`}
                   >
                     {usuario.nombre.charAt(0)}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="font-semibold text-gray-900">
-                        {usuario.nombre}
-                      </h3>
+                      <h3 className="font-semibold text-gray-900">{usuario.nombre}</h3>
                       {!usuario.activo && (
                         <Badge variant="secondary" className="text-xs">
                           Inactivo
@@ -293,19 +287,13 @@ export default function UsuariosPage() {
               </div>
 
               <div className="mt-4 flex items-center justify-between">
-                <Badge className={rolColors[usuario.rol] || ""}>
-                  {usuario.rol}
-                </Badge>
-                <span className="text-sm text-gray-500">
-                  {usuario.horasSemanales}h/semana
-                </span>
+                <Badge className={rolColors[usuario.rol] || ""}>{usuario.rol}</Badge>
+                <span className="text-sm text-gray-500">{usuario.horasSemanales}h/semana</span>
               </div>
 
               <div className="mt-3 flex items-center justify-between border-t pt-3 text-sm">
                 <span className="text-gray-500">Costo/hora:</span>
-                <span className="font-medium">
-                  {formatCurrency(usuario.costoHora)}
-                </span>
+                <span className="font-medium">{formatCurrency(usuario.costoHora)}</span>
               </div>
             </CardContent>
           </Card>
@@ -320,4 +308,3 @@ export default function UsuariosPage() {
     </div>
   );
 }
-

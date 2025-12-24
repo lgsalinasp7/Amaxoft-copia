@@ -23,10 +23,4 @@ export {
 export { useTenants } from "./hooks";
 
 // Components
-export {
-  TenantList,
-  TenantCard,
-  TenantDetail,
-  ProvisionButton,
-} from "./components";
-
+export { TenantList, TenantCard, TenantDetail, ProvisionButton } from "./components";

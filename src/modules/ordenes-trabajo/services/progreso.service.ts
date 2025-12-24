@@ -65,9 +65,7 @@ export class ProgresoService {
   /**
    * Calcular progreso por actividades completadas
    */
-  private async calcularPorActividades(
-    ordenTrabajoId: string
-  ): Promise<ProgresoResult> {
+  private async calcularPorActividades(ordenTrabajoId: string): Promise<ProgresoResult> {
     const actividades = await (this.prisma as any).actividad.findMany({
       where: { ordenTrabajoId },
       select: { estado: true, porcentaje: true },
@@ -78,15 +76,10 @@ export class ProgresoService {
     }
 
     // Calcular promedio ponderado de porcentajes
-    const sumaTotal = actividades.reduce(
-      (sum: number, act: any) => sum + (act.porcentaje || 0),
-      0
-    );
+    const sumaTotal = actividades.reduce((sum: number, act: any) => sum + (act.porcentaje || 0), 0);
     const porcentaje = Math.round(sumaTotal / actividades.length);
 
-    const completadas = actividades.filter(
-      (a: any) => a.estado === "COMPLETADA"
-    ).length;
+    const completadas = actividades.filter((a: any) => a.estado === "COMPLETADA").length;
 
     return {
       porcentaje,
@@ -100,9 +93,7 @@ export class ProgresoService {
   /**
    * Calcular progreso por horas trabajadas
    */
-  private async calcularPorHoras(
-    ordenTrabajoId: string
-  ): Promise<ProgresoResult> {
+  private async calcularPorHoras(ordenTrabajoId: string): Promise<ProgresoResult> {
     // Obtener horas estimadas de todas las actividades
     const actividades = await (this.prisma as any).actividad.findMany({
       where: { ordenTrabajoId },
@@ -138,9 +129,7 @@ export class ProgresoService {
    * Calcular progreso por entregables
    * (Similar a actividades, pero solo cuenta las completadas)
    */
-  private async calcularPorEntregables(
-    ordenTrabajoId: string
-  ): Promise<ProgresoResult> {
+  private async calcularPorEntregables(ordenTrabajoId: string): Promise<ProgresoResult> {
     const actividades = await (this.prisma as any).actividad.findMany({
       where: { ordenTrabajoId },
       select: { estado: true },
@@ -150,9 +139,7 @@ export class ProgresoService {
       return { porcentaje: 0, detalles: { completadas: 0, total: 0 } };
     }
 
-    const completadas = actividades.filter(
-      (a: any) => a.estado === "COMPLETADA"
-    ).length;
+    const completadas = actividades.filter((a: any) => a.estado === "COMPLETADA").length;
 
     const porcentaje = Math.round((completadas / actividades.length) * 100);
 
@@ -185,10 +172,7 @@ export class ProgresoService {
   /**
    * Cambiar método de progreso de una orden
    */
-  async cambiarMetodo(
-    ordenTrabajoId: string,
-    nuevoMetodo: MetodoProgreso
-  ): Promise<number> {
+  async cambiarMetodo(ordenTrabajoId: string, nuevoMetodo: MetodoProgreso): Promise<number> {
     await (this.prisma as any).ordenTrabajo.update({
       where: { id: ordenTrabajoId },
       data: { metodoProgreso: nuevoMetodo },
@@ -201,10 +185,7 @@ export class ProgresoService {
   /**
    * Establecer progreso manual
    */
-  async establecerProgresoManual(
-    ordenTrabajoId: string,
-    porcentaje: number
-  ): Promise<void> {
+  async establecerProgresoManual(ordenTrabajoId: string, porcentaje: number): Promise<void> {
     const porcentajeValidado = Math.min(100, Math.max(0, porcentaje));
 
     await (this.prisma as any).ordenTrabajo.update({
@@ -219,4 +200,3 @@ export class ProgresoService {
 }
 
 export default ProgresoService;
-

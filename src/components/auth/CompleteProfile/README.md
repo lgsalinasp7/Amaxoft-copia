@@ -32,9 +32,11 @@ CompleteProfile/
 ## 🎯 Componentes
 
 ### EmailSelection
+
 Maneja la selección de email para autenticación (persona natural vs jurídica).
 
 **Props:**
+
 - `userType`: Tipo de usuario (NATURAL | JURIDICA)
 - `quotationEmail`: Email de la cotización
 - `useQuotationEmail`: Boolean para indicar si usa el email de cotización
@@ -42,46 +44,58 @@ Maneja la selección de email para autenticación (persona natural vs jurídica)
 - `checkEmailExists`, `checkingEmail`, `isNewUser`: Verificación de email
 
 ### LocationFields
+
 Campos de ubicación (país, estado/departamento, ciudad, dirección).
 
 **Props:**
+
 - `form`, `formData`, `handleInputChange`: Gestión del formulario
 - `countries`, `states`, `cities`: Datos de ubicación
 - `loadingCountries`, `loadingStates`, `loadingCities`: Estados de carga
 
 ### NaturalPersonFields
+
 Campos específicos para personas naturales (nombres, apellidos, documento, RUT).
 
 **Props:**
+
 - `formData`, `handleInputChange`: Gestión del formulario
 - `rutDv`: Dígito verificador del RUT calculado automáticamente
 
 ### LegalPersonFields
+
 Campos específicos para personas jurídicas (razón social, NIT, representante legal).
 
 **Props:**
+
 - `formData`, `handleInputChange`: Gestión del formulario
 - `nitDv`: Dígito verificador del NIT calculado automáticamente
 
 ### TaxDataFields
+
 Campos de información tributaria (CIIU, obligaciones tributarias).
 
 **Props:**
+
 - `form`, `formData`: Gestión del formulario
 - `ciiuSections`, `ciiuCodes`, `taxObligations`: Datos fiscales
 - Estados de carga correspondientes
 
 ### AdditionalInfoFields
+
 Campos adicionales (nombre comercial, logo).
 
 **Props:**
+
 - `formData`, `handleInputChange`: Gestión del formulario
 - `handleLogoUpload`, `photoLogoUploading`: Gestión del logo
 
 ### DocumentsTab
+
 Pestaña de documentos (obligatorios y opcionales).
 
 **Props:**
+
 - `documents`: Array de documentos
 - `requiredDocuments`, `optionalDocuments`: Tipos de documentos
 - `DOCUMENT_LABELS`: Etiquetas de documentos
@@ -90,23 +104,29 @@ Pestaña de documentos (obligatorios y opcionales).
 ## 🪝 Hooks Personalizados
 
 ### useLocations
+
 Gestiona la carga de países, estados y ciudades.
 
 **Returns:**
+
 - `countries`, `states`, `cities`: Datos de ubicación
 - `loadingCountries`, `loadingStates`, `loadingCities`: Estados de carga
 
 ### useTaxData
+
 Gestiona la carga de secciones CIIU, códigos CIIU y obligaciones tributarias.
 
 **Returns:**
+
 - `ciiuSections`, `ciiuCodes`, `taxObligations`: Datos fiscales
 - Estados de carga correspondientes
 
 ### useDocuments
+
 Gestiona la subida y validación de documentos.
 
 **Returns:**
+
 - `documents`: Array de documentos
 - `handleDocumentChange`: Función para manejar cambios
 - `validateRequiredDocuments`: Validación de documentos obligatorios
@@ -114,35 +134,44 @@ Gestiona la subida y validación de documentos.
 - `DOCUMENT_LABELS`: Etiquetas de documentos
 
 ### useVerificationDigit
+
 Calcula automáticamente los dígitos verificadores de NIT y RUT según el algoritmo de la DIAN.
 
 **Parameters:**
+
 - `form`: Formulario de react-hook-form
 - `userType`: Tipo de usuario
 
 **Returns:**
+
 - `nitDv`: Dígito verificador del NIT
 - `rutDv`: Dígito verificador del RUT
 
 ### useEmailVerification
+
 Verifica si un email ya existe en el sistema.
 
 **Parameters:**
+
 - `quotationEmail`: Email de la cotización (opcional)
 
 **Returns:**
+
 - `isNewUser`: Boolean indicando si es nuevo usuario
 - `checkingEmail`: Boolean indicando si está verificando
 - `checkEmailExists`: Función para verificar email
 - `setIsNewUser`: Setter para isNewUser
 
 ### useLogoUpload
+
 Gestiona la subida del logo a Vercel Blob.
 
 **Parameters:**
+
 - `form`: Formulario de react-hook-form
 
 **Returns:**
+
 - `photoLogoFile`: Archivo del logo
 - `photoLogoUploading`: Estado de carga
 - `handleLogoUpload`: Función para subir logo
@@ -150,9 +179,11 @@ Gestiona la subida del logo a Vercel Blob.
 ## 🔧 Utilidades
 
 ### parseClientName
+
 Parsea un nombre completo en nombres y apellidos según las convenciones colombianas.
 
 **Casos:**
+
 - 2 palabras: primera = nombres, segunda = apellidos
 - 3 palabras: primeras 2 = nombres, tercera = apellidos
 - 4 palabras: primeras 2 = nombres, últimas 2 = apellidos
@@ -161,6 +192,7 @@ Parsea un nombre completo en nombres y apellidos según las convenciones colombi
 ## 📝 Tipos
 
 Todos los tipos están centralizados en `types/index.ts`:
+
 - `CompleteProfileModalProps`
 - `DocumentUpload`
 - `Country`, `State`, `City`
@@ -181,6 +213,7 @@ Todos los tipos están centralizados en `types/index.ts`:
 El archivo original se respaldó como `CompleteProfileModal.backup.tsx`.
 
 Para revertir los cambios si es necesario:
+
 ```bash
 cp CompleteProfileModal.backup.tsx CompleteProfileModal.tsx
 ```

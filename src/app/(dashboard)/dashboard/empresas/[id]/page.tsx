@@ -257,13 +257,10 @@ export default function EmpresaDetailPage() {
         <TabsContent value="configuracion" className="mt-4">
           <div className="rounded-lg border bg-white p-6 dark:border-gray-700 dark:bg-gray-800">
             <h3 className="mb-4 text-lg font-semibold">Configuración</h3>
-            <p className="text-gray-500">
-              Próximamente: Configuración avanzada del tenant
-            </p>
+            <p className="text-gray-500">Próximamente: Configuración avanzada del tenant</p>
           </div>
         </TabsContent>
       </Tabs>
     </div>
   );
 }
-

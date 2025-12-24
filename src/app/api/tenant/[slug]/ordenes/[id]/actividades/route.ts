@@ -50,10 +50,7 @@ export async function GET(
     const tenant = await getTenant(slug);
 
     if (!tenant) {
-      return NextResponse.json(
-        { error: "Tenant no encontrado o inactivo" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
     }
 
     // TODO: Conectar a la BD del tenant y obtener actividades
@@ -115,10 +112,7 @@ export async function GET(
     });
   } catch (error) {
     console.error("Error obteniendo actividades:", error);
-    return NextResponse.json(
-      { error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
 
@@ -132,10 +126,7 @@ export async function POST(
     const tenant = await getTenant(slug);
 
     if (!tenant) {
-      return NextResponse.json(
-        { error: "Tenant no encontrado o inactivo" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
     }
 
     const body = await request.json();
@@ -174,10 +165,6 @@ export async function POST(
     }
 
     console.error("Error creando actividad:", error);
-    return NextResponse.json(
-      { error: "Error interno del servidor" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
-

@@ -64,7 +64,6 @@ export default function EmpresasPage() {
     fetchSummary();
   }, [fetchTenants, fetchSummary]);
 
-
   // Aplicar filtros
   const handleSearch = () => {
     setFilters({
@@ -126,9 +125,7 @@ export default function EmpresasPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            Empresas
-          </h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Empresas</h1>
           <p className="text-gray-500 dark:text-gray-400">
             Gestiona las empresas que usan el sistema ADM
           </p>
@@ -154,27 +151,19 @@ export default function EmpresasPage() {
             </div>
           </div>
           <div className="rounded-lg border bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
-            <p className="text-2xl font-bold text-green-600">
-              {summary.byStatus?.ACTIVE || 0}
-            </p>
+            <p className="text-2xl font-bold text-green-600">{summary.byStatus?.ACTIVE || 0}</p>
             <p className="text-sm text-gray-500">Activas</p>
           </div>
           <div className="rounded-lg border bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
-            <p className="text-2xl font-bold text-yellow-600">
-              {summary.byStatus?.PENDING || 0}
-            </p>
+            <p className="text-2xl font-bold text-yellow-600">{summary.byStatus?.PENDING || 0}</p>
             <p className="text-sm text-gray-500">Pendientes</p>
           </div>
           <div className="rounded-lg border bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
-            <p className="text-2xl font-bold text-red-600">
-              {summary.byStatus?.SUSPENDED || 0}
-            </p>
+            <p className="text-2xl font-bold text-red-600">{summary.byStatus?.SUSPENDED || 0}</p>
             <p className="text-sm text-gray-500">Suspendidas</p>
           </div>
           <div className="rounded-lg border bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
-            <p className="text-2xl font-bold text-gray-600">
-              {summary.byStatus?.CANCELLED || 0}
-            </p>
+            <p className="text-2xl font-bold text-gray-600">{summary.byStatus?.CANCELLED || 0}</p>
             <p className="text-sm text-gray-500">Canceladas</p>
           </div>
         </div>
@@ -298,4 +287,3 @@ export default function EmpresasPage() {
     </div>
   );
 }
-

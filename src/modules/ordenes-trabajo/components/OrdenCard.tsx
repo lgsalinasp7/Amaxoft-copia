@@ -37,12 +37,7 @@ const prioridadColors: Record<string, string> = {
   URGENTE: "bg-red-200 text-red-700",
 };
 
-export function OrdenCard({
-  orden,
-  onClick,
-  onIniciar,
-  onCompletar,
-}: OrdenCardProps) {
+export function OrdenCard({ orden, onClick, onIniciar, onCompletar }: OrdenCardProps) {
   const estadoStyle = estadoColors[orden.estado] || estadoColors.PENDIENTE;
 
   return (
@@ -55,12 +50,8 @@ export function OrdenCard({
       {/* Header */}
       <div className="mb-3 flex items-start justify-between">
         <div>
-          <p className="text-sm font-mono text-gray-500 dark:text-gray-400">
-            {orden.numero}
-          </p>
-          <h3 className="font-semibold text-gray-900 dark:text-white">
-            {orden.nombre}
-          </h3>
+          <p className="text-sm font-mono text-gray-500 dark:text-gray-400">{orden.numero}</p>
+          <h3 className="font-semibold text-gray-900 dark:text-white">{orden.nombre}</h3>
         </div>
         <div className="flex flex-col items-end gap-1">
           <span
@@ -68,9 +59,7 @@ export function OrdenCard({
           >
             {estadoLabels[orden.estado]}
           </span>
-          <span
-            className={`rounded px-1.5 py-0.5 text-xs ${prioridadColors[orden.prioridad]}`}
-          >
+          <span className={`rounded px-1.5 py-0.5 text-xs ${prioridadColors[orden.prioridad]}`}>
             {orden.prioridad}
           </span>
         </div>
@@ -94,9 +83,7 @@ export function OrdenCard({
       <div className="mb-3 grid grid-cols-2 gap-2 text-sm">
         <div>
           <p className="text-gray-500 dark:text-gray-400">Inicio</p>
-          <p className="font-medium">
-            {new Date(orden.fechaInicio).toLocaleDateString("es-CO")}
-          </p>
+          <p className="font-medium">{new Date(orden.fechaInicio).toLocaleDateString("es-CO")}</p>
         </div>
         <div>
           <p className="text-gray-500 dark:text-gray-400">Fin Estimado</p>
@@ -153,4 +140,3 @@ export function OrdenCard({
 }
 
 export default OrdenCard;
-

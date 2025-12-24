@@ -149,8 +149,7 @@ export default function OrdenesPage() {
       orden.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
       orden.numero.toLowerCase().includes(searchTerm.toLowerCase());
     const matchEstado = estadoFilter === "all" || orden.estado === estadoFilter;
-    const matchPrioridad =
-      prioridadFilter === "all" || orden.prioridad === prioridadFilter;
+    const matchPrioridad = prioridadFilter === "all" || orden.prioridad === prioridadFilter;
     return matchSearch && matchEstado && matchPrioridad;
   });
 
@@ -167,12 +166,8 @@ export default function OrdenesPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            Órdenes de Trabajo
-          </h1>
-          <p className="text-gray-500">
-            {filteredOrdenes.length} orden(es) encontrada(s)
-          </p>
+          <h1 className="text-2xl font-bold text-gray-900">Órdenes de Trabajo</h1>
+          <p className="text-gray-500">{filteredOrdenes.length} orden(es) encontrada(s)</p>
         </div>
         <Link href={`/tenant/${slug}/ordenes/nueva`}>
           <Button>
@@ -260,9 +255,7 @@ export default function OrdenesPage() {
                   <div className="mb-3 flex items-start justify-between">
                     <div>
                       <p className="text-sm text-gray-500">{orden.numero}</p>
-                      <h3 className="font-semibold text-gray-900">
-                        {orden.nombre}
-                      </h3>
+                      <h3 className="font-semibold text-gray-900">{orden.nombre}</h3>
                     </div>
                     <span
                       className={`rounded-full px-2 py-1 text-xs font-medium ${prioridadConfig[orden.prioridad]?.color}`}
@@ -272,20 +265,14 @@ export default function OrdenesPage() {
                   </div>
 
                   {orden.descripcion && (
-                    <p className="mb-3 text-sm text-gray-600 line-clamp-2">
-                      {orden.descripcion}
-                    </p>
+                    <p className="mb-3 text-sm text-gray-600 line-clamp-2">{orden.descripcion}</p>
                   )}
 
                   <div className="mb-3 flex items-center gap-2">
-                    <div
-                      className={`rounded-full p-1.5 ${config?.bg}`}
-                    >
+                    <div className={`rounded-full p-1.5 ${config?.bg}`}>
                       <Icon className={`h-3 w-3 ${config?.color}`} />
                     </div>
-                    <span className="text-sm text-gray-600">
-                      {orden.estado.replace("_", " ")}
-                    </span>
+                    <span className="text-sm text-gray-600">{orden.estado.replace("_", " ")}</span>
                   </div>
 
                   <div className="mb-3">
@@ -326,24 +313,14 @@ export default function OrdenesPage() {
           <table className="w-full">
             <thead className="border-b bg-gray-50">
               <tr>
-                <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
-                  Orden
-                </th>
-                <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
-                  Estado
-                </th>
-                <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
-                  Prioridad
-                </th>
-                <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
-                  Progreso
-                </th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Orden</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Estado</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Prioridad</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Progreso</th>
                 <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
                   Responsable
                 </th>
-                <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
-                  Fecha Fin
-                </th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Fecha Fin</th>
                 <th className="px-4 py-3"></th>
               </tr>
             </thead>
@@ -413,4 +390,3 @@ export default function OrdenesPage() {
     </div>
   );
 }
-

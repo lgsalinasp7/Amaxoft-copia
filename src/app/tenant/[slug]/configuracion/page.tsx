@@ -91,19 +91,13 @@ export default function ConfiguracionPage() {
               <Card className="cursor-pointer transition-shadow hover:shadow-md">
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between">
-                    <div
-                      className={`rounded-lg p-3 ${section.color}`}
-                    >
+                    <div className={`rounded-lg p-3 ${section.color}`}>
                       <Icon className="h-6 w-6" />
                     </div>
                     <ChevronRight className="h-5 w-5 text-gray-400" />
                   </div>
-                  <h3 className="mt-4 font-semibold text-gray-900">
-                    {section.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-gray-500">
-                    {section.description}
-                  </p>
+                  <h3 className="mt-4 font-semibold text-gray-900">{section.title}</h3>
+                  <p className="mt-1 text-sm text-gray-500">{section.description}</p>
                 </CardContent>
               </Card>
             </Link>
@@ -120,9 +114,7 @@ export default function ConfiguracionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="font-semibold text-gray-900">Plan PRO</p>
-              <p className="text-sm text-gray-500">
-                15 usuarios · 500 órdenes/mes
-              </p>
+              <p className="text-sm text-gray-500">15 usuarios · 500 órdenes/mes</p>
             </div>
             <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-700">
               Activo
@@ -143,4 +135,3 @@ export default function ConfiguracionPage() {
     </div>
   );
 }
-

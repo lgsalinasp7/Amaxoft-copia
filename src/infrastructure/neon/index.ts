@@ -3,4 +3,3 @@
  */
 
 export { NeonAPI, getNeonAPI, default } from "./neon-api";
-

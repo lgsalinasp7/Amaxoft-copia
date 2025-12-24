@@ -13,7 +13,7 @@ interface UseOrdenesReturn {
   isLoading: boolean;
   error: Error | null;
   pagination: PaginatedResponse<OrdenTrabajo>["pagination"] | null;
-  
+
   // Acciones
   fetchOrdenes: (filters?: OrdenFilters) => Promise<void>;
   crearOrden: (data: CreateOrdenDTO) => Promise<OrdenTrabajo>;
@@ -22,7 +22,7 @@ interface UseOrdenesReturn {
   pausarOrden: (id: string) => Promise<void>;
   completarOrden: (id: string) => Promise<void>;
   cancelarOrden: (id: string) => Promise<void>;
-  
+
   // Filtros
   filters: OrdenFilters;
   setFilters: (filters: OrdenFilters) => void;
@@ -32,7 +32,9 @@ export function useOrdenes(tenantSlug?: string): UseOrdenesReturn {
   const [ordenes, setOrdenes] = useState<OrdenTrabajo[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
-  const [pagination, setPagination] = useState<PaginatedResponse<OrdenTrabajo>["pagination"] | null>(null);
+  const [pagination, setPagination] = useState<
+    PaginatedResponse<OrdenTrabajo>["pagination"] | null
+  >(null);
   const [filters, setFilters] = useState<OrdenFilters>({});
 
   const baseUrl = tenantSlug ? `/api/tenant/${tenantSlug}/ordenes` : "/api/ordenes";
@@ -40,170 +42,191 @@ export function useOrdenes(tenantSlug?: string): UseOrdenesReturn {
   /**
    * Obtener lista de órdenes
    */
-  const fetchOrdenes = useCallback(async (customFilters?: OrdenFilters) => {
-    setIsLoading(true);
-    setError(null);
+  const fetchOrdenes = useCallback(
+    async (customFilters?: OrdenFilters) => {
+      setIsLoading(true);
+      setError(null);
 
-    try {
-      const queryFilters = customFilters || filters;
-      const params = new URLSearchParams();
-      
-      if (queryFilters.estado) params.append("estado", queryFilters.estado);
-      if (queryFilters.prioridad) params.append("prioridad", queryFilters.prioridad);
-      if (queryFilters.responsableId) params.append("responsableId", queryFilters.responsableId);
-      if (queryFilters.search) params.append("search", queryFilters.search);
-      if (queryFilters.page) params.append("page", queryFilters.page.toString());
-      if (queryFilters.limit) params.append("limit", queryFilters.limit.toString());
+      try {
+        const queryFilters = customFilters || filters;
+        const params = new URLSearchParams();
 
-      const response = await fetch(`${baseUrl}?${params.toString()}`);
-      
-      if (!response.ok) {
-        throw new Error("Error al obtener órdenes de trabajo");
+        if (queryFilters.estado) params.append("estado", queryFilters.estado);
+        if (queryFilters.prioridad) params.append("prioridad", queryFilters.prioridad);
+        if (queryFilters.responsableId) params.append("responsableId", queryFilters.responsableId);
+        if (queryFilters.search) params.append("search", queryFilters.search);
+        if (queryFilters.page) params.append("page", queryFilters.page.toString());
+        if (queryFilters.limit) params.append("limit", queryFilters.limit.toString());
+
+        const response = await fetch(`${baseUrl}?${params.toString()}`);
+
+        if (!response.ok) {
+          throw new Error("Error al obtener órdenes de trabajo");
+        }
+
+        const data: PaginatedResponse<OrdenTrabajo> = await response.json();
+        setOrdenes(data.data);
+        setPagination(data.pagination);
+      } catch (err) {
+        setError(err instanceof Error ? err : new Error("Error desconocido"));
+      } finally {
+        setIsLoading(false);
       }
-
-      const data: PaginatedResponse<OrdenTrabajo> = await response.json();
-      setOrdenes(data.data);
-      setPagination(data.pagination);
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error("Error desconocido"));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [baseUrl, filters]);
+    },
+    [baseUrl, filters]
+  );
 
   /**
    * Crear nueva orden
    */
-  const crearOrden = useCallback(async (data: CreateOrdenDTO): Promise<OrdenTrabajo> => {
-    setIsLoading(true);
-    setError(null);
+  const crearOrden = useCallback(
+    async (data: CreateOrdenDTO): Promise<OrdenTrabajo> => {
+      setIsLoading(true);
+      setError(null);
 
-    try {
-      const response = await fetch(baseUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
+      try {
+        const response = await fetch(baseUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Error al crear orden");
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "Error al crear orden");
+        }
+
+        const orden: OrdenTrabajo = await response.json();
+        setOrdenes((prev) => [orden, ...prev]);
+        return orden;
+      } catch (err) {
+        setError(err instanceof Error ? err : new Error("Error desconocido"));
+        throw err;
+      } finally {
+        setIsLoading(false);
       }
-
-      const orden: OrdenTrabajo = await response.json();
-      setOrdenes((prev) => [orden, ...prev]);
-      return orden;
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error("Error desconocido"));
-      throw err;
-    } finally {
-      setIsLoading(false);
-    }
-  }, [baseUrl]);
+    },
+    [baseUrl]
+  );
 
   /**
    * Actualizar orden
    */
-  const actualizarOrden = useCallback(async (id: string, data: UpdateOrdenDTO): Promise<OrdenTrabajo> => {
-    setIsLoading(true);
-    setError(null);
+  const actualizarOrden = useCallback(
+    async (id: string, data: UpdateOrdenDTO): Promise<OrdenTrabajo> => {
+      setIsLoading(true);
+      setError(null);
 
-    try {
-      const response = await fetch(`${baseUrl}/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
+      try {
+        const response = await fetch(`${baseUrl}/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Error al actualizar orden");
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "Error al actualizar orden");
+        }
+
+        const orden: OrdenTrabajo = await response.json();
+        setOrdenes((prev) => prev.map((o) => (o.id === id ? orden : o)));
+        return orden;
+      } catch (err) {
+        setError(err instanceof Error ? err : new Error("Error desconocido"));
+        throw err;
+      } finally {
+        setIsLoading(false);
       }
-
-      const orden: OrdenTrabajo = await response.json();
-      setOrdenes((prev) => prev.map((o) => (o.id === id ? orden : o)));
-      return orden;
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error("Error desconocido"));
-      throw err;
-    } finally {
-      setIsLoading(false);
-    }
-  }, [baseUrl]);
+    },
+    [baseUrl]
+  );
 
   /**
    * Iniciar orden
    */
-  const iniciarOrden = useCallback(async (id: string): Promise<void> => {
-    const response = await fetch(`${baseUrl}/${id}/iniciar`, {
-      method: "POST",
-    });
+  const iniciarOrden = useCallback(
+    async (id: string): Promise<void> => {
+      const response = await fetch(`${baseUrl}/${id}/iniciar`, {
+        method: "POST",
+      });
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error || "Error al iniciar orden");
-    }
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Error al iniciar orden");
+      }
 
-    setOrdenes((prev) =>
-      prev.map((o) => (o.id === id ? { ...o, estado: "EN_PROGRESO" as const } : o))
-    );
-  }, [baseUrl]);
+      setOrdenes((prev) =>
+        prev.map((o) => (o.id === id ? { ...o, estado: "EN_PROGRESO" as const } : o))
+      );
+    },
+    [baseUrl]
+  );
 
   /**
    * Pausar orden
    */
-  const pausarOrden = useCallback(async (id: string): Promise<void> => {
-    const response = await fetch(`${baseUrl}/${id}/pausar`, {
-      method: "POST",
-    });
+  const pausarOrden = useCallback(
+    async (id: string): Promise<void> => {
+      const response = await fetch(`${baseUrl}/${id}/pausar`, {
+        method: "POST",
+      });
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error || "Error al pausar orden");
-    }
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Error al pausar orden");
+      }
 
-    setOrdenes((prev) =>
-      prev.map((o) => (o.id === id ? { ...o, estado: "PAUSADA" as const } : o))
-    );
-  }, [baseUrl]);
+      setOrdenes((prev) =>
+        prev.map((o) => (o.id === id ? { ...o, estado: "PAUSADA" as const } : o))
+      );
+    },
+    [baseUrl]
+  );
 
   /**
    * Completar orden
    */
-  const completarOrden = useCallback(async (id: string): Promise<void> => {
-    const response = await fetch(`${baseUrl}/${id}/completar`, {
-      method: "POST",
-    });
+  const completarOrden = useCallback(
+    async (id: string): Promise<void> => {
+      const response = await fetch(`${baseUrl}/${id}/completar`, {
+        method: "POST",
+      });
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error || "Error al completar orden");
-    }
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Error al completar orden");
+      }
 
-    setOrdenes((prev) =>
-      prev.map((o) =>
-        o.id === id ? { ...o, estado: "COMPLETADA" as const, porcentajeAvance: 100 } : o
-      )
-    );
-  }, [baseUrl]);
+      setOrdenes((prev) =>
+        prev.map((o) =>
+          o.id === id ? { ...o, estado: "COMPLETADA" as const, porcentajeAvance: 100 } : o
+        )
+      );
+    },
+    [baseUrl]
+  );
 
   /**
    * Cancelar orden
    */
-  const cancelarOrden = useCallback(async (id: string): Promise<void> => {
-    const response = await fetch(`${baseUrl}/${id}/cancelar`, {
-      method: "POST",
-    });
+  const cancelarOrden = useCallback(
+    async (id: string): Promise<void> => {
+      const response = await fetch(`${baseUrl}/${id}/cancelar`, {
+        method: "POST",
+      });
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error || "Error al cancelar orden");
-    }
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Error al cancelar orden");
+      }
 
-    setOrdenes((prev) =>
-      prev.map((o) => (o.id === id ? { ...o, estado: "CANCELADA" as const } : o))
-    );
-  }, [baseUrl]);
+      setOrdenes((prev) =>
+        prev.map((o) => (o.id === id ? { ...o, estado: "CANCELADA" as const } : o))
+      );
+    },
+    [baseUrl]
+  );
 
   return {
     ordenes,
@@ -223,4 +246,3 @@ export function useOrdenes(tenantSlug?: string): UseOrdenesReturn {
 }
 
 export default useOrdenes;
-

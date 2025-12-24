@@ -33,4 +33,3 @@ export { ActividadList } from "./components/ActividadList";
 export { KanbanBoard } from "./components/KanbanBoard";
 export { TablaActividades } from "./components/TablaActividades";
 export { ProgresoChart } from "./components/ProgresoChart";
-

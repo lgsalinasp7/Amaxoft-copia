@@ -17,4 +17,3 @@ export { KanbanBoard } from "./KanbanBoard";
 // Placeholder exports - a implementar después
 export const OrdenDetail = () => null;
 export const OrdenForm = () => null;
-
