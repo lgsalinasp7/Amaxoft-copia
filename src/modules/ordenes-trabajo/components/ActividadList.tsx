@@ -109,7 +109,9 @@ export function ActividadList({
                         <div className="h-1.5 w-16 rounded-full bg-gray-200 dark:bg-gray-700">
                           <div
                             className="h-full rounded-full bg-blue-600"
-                            style={{ width: `${actividad.porcentajeAvance ?? actividad.porcentaje}%` }}
+                            style={{
+                              width: `${actividad.porcentajeAvance ?? actividad.porcentaje}%`,
+                            }}
                           />
                         </div>
                       </div>

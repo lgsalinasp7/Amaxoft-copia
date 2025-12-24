@@ -7,7 +7,13 @@ import type { BaseEntity } from "@/shared/types";
 /**
  * Estado de la actividad
  */
-export type EstadoActividad = "PENDIENTE" | "EN_PROGRESO" | "PAUSADA" | "COMPLETADA" | "CANCELADA" | "BLOQUEADA";
+export type EstadoActividad =
+  | "PENDIENTE"
+  | "EN_PROGRESO"
+  | "PAUSADA"
+  | "COMPLETADA"
+  | "CANCELADA"
+  | "BLOQUEADA";
 
 /**
  * Prioridad de la actividad

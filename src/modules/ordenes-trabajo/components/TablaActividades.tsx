@@ -107,7 +107,9 @@ export function TablaActividades({
           break;
         case "prioridad": {
           const prioridadOrder = ["BAJA", "MEDIA", "ALTA", "CRITICA", "URGENTE"];
-          comparison = prioridadOrder.indexOf(a.prioridad || "MEDIA") - prioridadOrder.indexOf(b.prioridad || "MEDIA");
+          comparison =
+            prioridadOrder.indexOf(a.prioridad || "MEDIA") -
+            prioridadOrder.indexOf(b.prioridad || "MEDIA");
           break;
         }
         case "fechaInicio":
@@ -313,7 +315,9 @@ export function TablaActividades({
                       <div className="h-2 w-20 rounded-full bg-gray-200 dark:bg-gray-700">
                         <div
                           className="h-full rounded-full bg-blue-600"
-                          style={{ width: `${actividad.porcentajeAvance ?? actividad.porcentaje}%` }}
+                          style={{
+                            width: `${actividad.porcentajeAvance ?? actividad.porcentaje}%`,
+                          }}
                         />
                       </div>
                       <span className="text-sm text-gray-600 dark:text-gray-400">
