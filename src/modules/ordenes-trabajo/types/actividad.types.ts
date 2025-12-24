@@ -7,7 +7,12 @@ import type { BaseEntity } from "@/shared/types";
 /**
  * Estado de la actividad
  */
-export type EstadoActividad = "PENDIENTE" | "EN_PROGRESO" | "COMPLETADA" | "BLOQUEADA";
+export type EstadoActividad = "PENDIENTE" | "EN_PROGRESO" | "PAUSADA" | "COMPLETADA" | "CANCELADA" | "BLOQUEADA";
+
+/**
+ * Prioridad de la actividad
+ */
+export type PrioridadActividad = "BAJA" | "MEDIA" | "ALTA" | "CRITICA" | "URGENTE";
 
 /**
  * Tipo de dependencia entre actividades
@@ -41,7 +46,9 @@ export interface Actividad extends BaseEntity {
 
   // Estado y progreso
   estado: EstadoActividad;
+  prioridad?: PrioridadActividad;
   porcentaje: number; // 0-100
+  porcentajeAvance?: number; // Alias para porcentaje
 
   // Asignación
   asignadoAId?: string | null;

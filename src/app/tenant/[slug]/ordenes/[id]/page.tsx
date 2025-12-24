@@ -88,8 +88,8 @@ const estadoColors: Record<string, string> = {
 export default function OrdenDetallePage() {
   const params = useParams();
   const router = useRouter();
-  const slug = params.slug as string;
-  const ordenId = params.id as string;
+  const slug = (params?.slug as string) || "";
+  const ordenId = (params?.id as string) || "";
 
   const [orden, setOrden] = useState<OrdenDetalle | null>(null);
   const [isLoading, setIsLoading] = useState(true);

@@ -31,6 +31,7 @@ const estadoLabels: Record<EstadoActividad, string> = {
   PAUSADA: "Pausada",
   COMPLETADA: "Completada",
   CANCELADA: "Cancelada",
+  BLOQUEADA: "Bloqueada",
 };
 
 const estadoColors: Record<EstadoActividad, string> = {
@@ -39,12 +40,14 @@ const estadoColors: Record<EstadoActividad, string> = {
   PAUSADA: "bg-orange-100 text-orange-800",
   COMPLETADA: "bg-green-100 text-green-800",
   CANCELADA: "bg-gray-100 text-gray-800",
+  BLOQUEADA: "bg-red-100 text-red-800",
 };
 
 const prioridadLabels: Record<PrioridadActividad, string> = {
   BAJA: "Baja",
   MEDIA: "Media",
   ALTA: "Alta",
+  CRITICA: "Crítica",
   URGENTE: "Urgente",
 };
 
@@ -52,6 +55,7 @@ const prioridadColors: Record<PrioridadActividad, string> = {
   BAJA: "bg-gray-100 text-gray-700",
   MEDIA: "bg-blue-100 text-blue-700",
   ALTA: "bg-orange-100 text-orange-700",
+  CRITICA: "bg-red-200 text-red-800",
   URGENTE: "bg-red-100 text-red-700",
 };
 
@@ -101,10 +105,11 @@ export function TablaActividades({
         case "estado":
           comparison = a.estado.localeCompare(b.estado);
           break;
-        case "prioridad":
-          const prioridadOrder = ["BAJA", "MEDIA", "ALTA", "URGENTE"];
-          comparison = prioridadOrder.indexOf(a.prioridad) - prioridadOrder.indexOf(b.prioridad);
+        case "prioridad": {
+          const prioridadOrder = ["BAJA", "MEDIA", "ALTA", "CRITICA", "URGENTE"];
+          comparison = prioridadOrder.indexOf(a.prioridad || "MEDIA") - prioridadOrder.indexOf(b.prioridad || "MEDIA");
           break;
+        }
         case "fechaInicio":
           comparison =
             (a.fechaInicio ? new Date(a.fechaInicio).getTime() : 0) -
@@ -116,7 +121,7 @@ export function TablaActividades({
             (b.fechaFinEstimada ? new Date(b.fechaFinEstimada).getTime() : 0);
           break;
         case "progreso":
-          comparison = a.porcentajeAvance - b.porcentajeAvance;
+          comparison = (a.porcentajeAvance ?? a.porcentaje) - (b.porcentajeAvance ?? b.porcentaje);
           break;
       }
       return sortDirection === "asc" ? comparison : -comparison;
@@ -288,9 +293,9 @@ export function TablaActividades({
                   </td>
                   <td className="px-4 py-3">
                     <span
-                      className={`rounded px-2 py-1 text-xs font-medium ${prioridadColors[actividad.prioridad]}`}
+                      className={`rounded px-2 py-1 text-xs font-medium ${prioridadColors[actividad.prioridad || "MEDIA"]}`}
                     >
-                      {prioridadLabels[actividad.prioridad]}
+                      {prioridadLabels[actividad.prioridad || "MEDIA"]}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
@@ -308,11 +313,11 @@ export function TablaActividades({
                       <div className="h-2 w-20 rounded-full bg-gray-200 dark:bg-gray-700">
                         <div
                           className="h-full rounded-full bg-blue-600"
-                          style={{ width: `${actividad.porcentajeAvance}%` }}
+                          style={{ width: `${actividad.porcentajeAvance ?? actividad.porcentaje}%` }}
                         />
                       </div>
                       <span className="text-sm text-gray-600 dark:text-gray-400">
-                        {actividad.porcentajeAvance}%
+                        {actividad.porcentajeAvance ?? actividad.porcentaje}%
                       </span>
                     </div>
                   </td>

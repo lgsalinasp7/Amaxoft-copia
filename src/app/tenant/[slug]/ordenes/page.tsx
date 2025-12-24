@@ -69,7 +69,7 @@ const prioridadConfig: Record<string, { label: string; color: string }> = {
 export default function OrdenesPage() {
   const params = useParams();
   const router = useRouter();
-  const slug = params.slug as string;
+  const slug = (params?.slug as string) || "";
 
   const [ordenes, setOrdenes] = useState<OrdenTrabajo[]>([]);
   const [isLoading, setIsLoading] = useState(true);

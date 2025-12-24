@@ -7,16 +7,20 @@
 
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import React, { createContext, useContext, useMemo } from "react";
 import type { TenantContext as TenantContextType } from "../types";
 
 interface TenantProviderProps {
   children: React.ReactNode;
-  slug: string;
+  slug?: string;
+  tenantId: string;
+  tenantSlug: string;
+  tenantName: string;
 }
 
 interface TenantContextValue {
   tenant: TenantContextType | null;
+  tenantSlug: string;
   isLoading: boolean;
   error: Error | null;
   refetch: () => Promise<void>;
@@ -24,48 +28,40 @@ interface TenantContextValue {
 
 const TenantContext = createContext<TenantContextValue | null>(null);
 
-export function TenantProvider({ children, slug }: TenantProviderProps) {
-  const [tenant, setTenant] = useState<TenantContextType | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
+export function TenantProvider({
+  children,
+  tenantId,
+  tenantSlug,
+  tenantName,
+}: TenantProviderProps) {
+  // Crear objeto tenant a partir de los props
+  const tenant = useMemo<TenantContextType>(
+    () => ({
+      id: tenantId,
+      slug: tenantSlug,
+      name: tenantName,
+      status: "ACTIVE" as const,
+      plan: "ADM-001",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }),
+    [tenantId, tenantSlug, tenantName]
+  );
 
-  const fetchTenant = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await fetch(`/api/tenant/${slug}/info`);
-
-      if (!response.ok) {
-        if (response.status === 404) {
-          throw new Error("Empresa no encontrada");
-        }
-        throw new Error("Error al cargar información de la empresa");
-      }
-
-      const data = await response.json();
-      setTenant(data);
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error("Error desconocido"));
-      setTenant(null);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [slug]);
-
-  useEffect(() => {
-    if (slug) {
-      fetchTenant();
-    }
-  }, [slug, fetchTenant]);
+  // No-op refetch cuando los datos vienen del server
+  const refetch = async () => {
+    // En este caso, los datos vienen del layout del servidor
+    // No necesitamos refetch
+  };
 
   return (
     <TenantContext.Provider
       value={{
         tenant,
-        isLoading,
-        error,
-        refetch: fetchTenant,
+        tenantSlug,
+        isLoading: false,
+        error: null,
+        refetch,
       }}
     >
       {children}

@@ -34,7 +34,7 @@ export class ImpersonationService {
     // Verificar que el admin existe y tiene permisos
     const admin = await prismaMain.user.findUnique({
       where: { id: adminId },
-      select: { id: true, email: true, name: true, roleId: true },
+      select: { id: true, email: true, name: true, role: true },
     });
 
     if (!admin) {

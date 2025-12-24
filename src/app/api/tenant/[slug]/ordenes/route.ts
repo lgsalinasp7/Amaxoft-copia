@@ -122,7 +122,7 @@ export async function POST(request: NextRequest, { params }: { params: { slug: s
       return NextResponse.json(
         {
           error: "Datos inválidos",
-          details: error.errors,
+          details: error.issues,
         },
         { status: 400 }
       );

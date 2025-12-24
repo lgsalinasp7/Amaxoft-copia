@@ -8,7 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/error-handler";
 import { createError, ErrorCode } from "@/lib/errors";
 import { withAuth } from "@/middleware/auth";
-import { TenantService, getTenantService } from "@/modules/tenants";
+import { getTenantService } from "@/modules/tenants";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -17,38 +17,43 @@ interface RouteParams {
 /**
  * POST /api/tenants/[id]/reactivate - Reactivar tenant
  */
-export const POST = withAuth(
-  async (request: NextRequest, context: RouteParams) => {
-    try {
-      const { id } = await context.params;
+export async function POST(request: NextRequest, context: RouteParams) {
+  const auth = await withAuth(request, {
+    requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+  });
 
-      const tenantService = getTenantService();
+  if (!auth.success) {
+    return auth.response;
+  }
 
-      // Verificar que el tenant existe
-      const existing = await tenantService.getById(id);
-      if (!existing) {
-        throw createError.notFound("Tenant", ErrorCode.NOT_FOUND);
-      }
+  try {
+    const { id } = await context.params;
 
-      // Verificar que está suspendido
-      if (existing.status !== "SUSPENDED") {
-        throw createError.conflict(
-          `El tenant no está suspendido (estado: ${existing.status})`,
-          ErrorCode.DUPLICATE_ENTRY
-        );
-      }
+    const tenantService = getTenantService();
 
-      // Reactivar
-      const tenant = await tenantService.reactivate(id);
-
-      return NextResponse.json({
-        success: true,
-        message: "Tenant reactivado",
-        data: tenant,
-      });
-    } catch (error) {
-      return handleApiError(error);
+    // Verificar que el tenant existe
+    const existing = await tenantService.getById(id);
+    if (!existing) {
+      throw createError.notFound("Tenant", ErrorCode.NOT_FOUND);
     }
-  },
-  { requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"] }
-);
+
+    // Verificar que está suspendido
+    if (existing.status !== "SUSPENDED") {
+      throw createError.conflict(
+        `El tenant no está suspendido (estado: ${existing.status})`,
+        ErrorCode.DUPLICATE_ENTRY
+      );
+    }
+
+    // Reactivar
+    const tenant = await tenantService.reactivate(id);
+
+    return NextResponse.json({
+      success: true,
+      message: "Tenant reactivado",
+      data: tenant,
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}

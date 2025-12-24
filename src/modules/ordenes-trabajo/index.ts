@@ -27,8 +27,9 @@ export { useKanban } from "./hooks/useKanban";
 // Components
 export { OrdenList } from "./components/OrdenList";
 export { OrdenCard } from "./components/OrdenCard";
-export { OrdenDetail } from "./components/OrdenDetail";
-export { OrdenForm } from "./components/OrdenForm";
+// TODO: Implementar OrdenDetail y OrdenForm
+// export { OrdenDetail } from "./components/OrdenDetail";
+// export { OrdenForm } from "./components/OrdenForm";
 export { ActividadList } from "./components/ActividadList";
 export { KanbanBoard } from "./components/KanbanBoard";
 export { TablaActividades } from "./components/TablaActividades";

@@ -9,7 +9,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { handleApiError } from "@/lib/error-handler";
 import { withAuth } from "@/middleware/auth";
-import { TenantService, getTenantService } from "@/modules/tenants";
+import { getTenantService } from "@/modules/tenants";
 
 // Schema de validación para crear tenant
 const createTenantSchema = z.object({
@@ -37,49 +37,59 @@ const filtersSchema = z.object({
 /**
  * GET /api/tenants - Listar tenants
  */
-export const GET = withAuth(
-  async (request: NextRequest) => {
-    try {
-      const { searchParams } = new URL(request.url);
+export async function GET(request: NextRequest) {
+  const auth = await withAuth(request, {
+    requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+  });
 
-      // Parsear filtros
-      const filters = filtersSchema.parse({
-        status: searchParams.get("status") || undefined,
-        plan: searchParams.get("plan") || undefined,
-        search: searchParams.get("search") || undefined,
-        page: searchParams.get("page") || 1,
-        limit: searchParams.get("limit") || 10,
-      });
+  if (!auth.success) {
+    return auth.response;
+  }
 
-      const tenantService = getTenantService();
-      const result = await tenantService.list(filters);
+  try {
+    const { searchParams } = new URL(request.url);
 
-      return NextResponse.json(result);
-    } catch (error) {
-      return handleApiError(error);
-    }
-  },
-  { requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"] }
-);
+    // Parsear filtros
+    const filters = filtersSchema.parse({
+      status: searchParams.get("status") || undefined,
+      plan: searchParams.get("plan") || undefined,
+      search: searchParams.get("search") || undefined,
+      page: searchParams.get("page") || 1,
+      limit: searchParams.get("limit") || 10,
+    });
+
+    const tenantService = getTenantService();
+    const result = await tenantService.list(filters);
+
+    return NextResponse.json(result);
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
 
 /**
  * POST /api/tenants - Crear nuevo tenant
  */
-export const POST = withAuth(
-  async (request: NextRequest) => {
-    try {
-      const body = await request.json();
+export async function POST(request: NextRequest) {
+  const auth = await withAuth(request, {
+    requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+  });
 
-      // Validar datos
-      const data = createTenantSchema.parse(body);
+  if (!auth.success) {
+    return auth.response;
+  }
 
-      const tenantService = getTenantService();
-      const tenant = await tenantService.create(data);
+  try {
+    const body = await request.json();
 
-      return NextResponse.json(tenant, { status: 201 });
-    } catch (error) {
-      return handleApiError(error);
-    }
-  },
-  { requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"] }
-);
+    // Validar datos
+    const data = createTenantSchema.parse(body);
+
+    const tenantService = getTenantService();
+    const tenant = await tenantService.create(data);
+
+    return NextResponse.json(tenant, { status: 201 });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}

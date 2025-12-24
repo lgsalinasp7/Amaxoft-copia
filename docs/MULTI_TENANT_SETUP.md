@@ -2,9 +2,22 @@
 
 Este documento describe cómo configurar el sistema multi-tenant para el producto ADM (Gestión Empresarial).
 
+## ✅ Estado Actual del Sistema
+
+El sistema multi-tenant está **CONFIGURADO Y FUNCIONANDO** con los siguientes recursos:
+
+| Recurso           | Valor                              | Estado         |
+| ----------------- | ---------------------------------- | -------------- |
+| Neon Project ID   | `plain-shape-31663852`             | ✅ Activo      |
+| Neon Main Branch  | `br-green-cake-ahwwshfx`           | ✅ Activo      |
+| Neon Organization | `org-aged-sound-67724576`          | ✅ Activo      |
+| Vercel Team ID    | `team_MlVjALQunsaQSFQPmNj1rWB8`    | ✅ Activo      |
+| Vercel Project    | `prj_wgqpHjTs4wwB8S33I0vVBJW2yVa2` | ✅ Activo      |
+| Dominio Principal | `amaxoft.com`                      | ✅ Configurado |
+
 ## Variables de Entorno Requeridas
 
-Agrega las siguientes variables a tu archivo `.env`:
+Agrega las siguientes variables a tu archivo `.env.local`:
 
 ```env
 # ============================================
@@ -12,83 +25,96 @@ Agrega las siguientes variables a tu archivo `.env`:
 # ============================================
 
 # API Key de Neon (obtener desde: https://console.neon.tech/app/settings/api-keys)
+# ⚠️ IMPORTANTE: Debes crear esta API Key manualmente
 NEON_API_KEY=neon_api_key_xxxxxxxxxxxxxxxxxxxxxxxx
 
-# ID del proyecto Neon (se encuentra en la URL del dashboard de Neon)
-NEON_PROJECT_ID=project_id_xxxxxxxx
+# ID del proyecto Neon (YA CONOCIDO)
+NEON_PROJECT_ID=plain-shape-31663852
 
-# Branch principal del proyecto Neon (generalmente "main" o "br-xxxxx")
-NEON_MAIN_BRANCH_ID=br-xxxxxxxx
+# Branch principal del proyecto Neon (YA CONOCIDO)
+NEON_MAIN_BRANCH_ID=br-green-cake-ahwwshfx
 
 # ============================================
 # IMPERSONATION (Acceso como Admin a Tenants)
 # ============================================
 
 # Secret para tokens de impersonación (generar uno seguro)
+# Puedes generar uno con: openssl rand -hex 32
 IMPERSONATION_SECRET=tu_secret_seguro_de_al_menos_32_caracteres
 
 # ============================================
 # TENANT CONFIGURATION
 # ============================================
 
-# URL base de la aplicación (para construir URLs de tenants)
-NEXT_PUBLIC_APP_URL=https://tudominio.com
+# URL base de la aplicación
+NEXT_PUBLIC_APP_URL=https://amaxoft.com
 
 # Dominio base para subdomains de tenants
 # En desarrollo: localhost:3000
-# En producción: tudominio.com
-TENANT_BASE_DOMAIN=tudominio.com
+# En producción: amaxoft.com
+TENANT_BASE_DOMAIN=amaxoft.com
 ```
 
 ## Obtener Credenciales de Neon
 
-### 1. API Key de Neon
+### ✅ Project ID y Branch ID (YA CONOCIDOS)
 
-1. Ve a [Neon Console](https://console.neon.tech)
-2. Navega a **Settings** → **API Keys**
-3. Click en **Create new API Key**
+No necesitas buscar estos valores, ya están identificados:
+
+- **Project ID**: `plain-shape-31663852`
+- **Main Branch ID**: `br-green-cake-ahwwshfx`
+
+### ⚠️ API Key de Neon (ÚNICO PASO MANUAL REQUERIDO)
+
+1. Ve a [Neon Console - API Keys](https://console.neon.tech/app/settings/api-keys)
+2. Click en **Create new API Key**
+3. Nombre sugerido: `amaxoft-admin-multi-tenant`
 4. Copia la key generada (solo se muestra una vez)
-
-### 2. Project ID de Neon
-
-1. Ve a [Neon Console](https://console.neon.tech)
-2. Selecciona tu proyecto
-3. El ID está en la URL: `https://console.neon.tech/app/projects/[PROJECT_ID]`
-
-### 3. Main Branch ID de Neon
-
-1. Ve a tu proyecto en Neon Console
-2. Navega a **Branches**
-3. Copia el ID del branch principal (generalmente `main` o comienza con `br-`)
+5. Pégala en tu archivo `.env.local` como `NEON_API_KEY`
 
 ## Configuración en Vercel
+
+### ✅ Dominios Actuales Configurados
+
+El proyecto ya tiene configurados:
+
+- `amaxoft.com` (dominio principal)
+- `amaxoft-admin.vercel.app`
+- `amaxoft-admin-amaxofts-projects.vercel.app`
 
 ### 1. Variables de Entorno
 
 En el dashboard de Vercel:
 
-1. Ve a tu proyecto → **Settings** → **Environment Variables**
-2. Agrega todas las variables mencionadas arriba
+1. Ve a [tu proyecto](https://vercel.com/amaxofts-projects/amaxoft-admin/settings/environment-variables)
+2. Agrega las siguientes variables:
 
-### 2. Wildcard Subdomain
+| Variable               | Valor                                | Entornos                         |
+| ---------------------- | ------------------------------------ | -------------------------------- |
+| `NEON_API_KEY`         | `(tu API key de Neon)`               | Production, Preview, Development |
+| `NEON_PROJECT_ID`      | `plain-shape-31663852`               | Production, Preview, Development |
+| `NEON_MAIN_BRANCH_ID`  | `br-green-cake-ahwwshfx`             | Production, Preview, Development |
+| `IMPERSONATION_SECRET` | `(generar con openssl rand -hex 32)` | Production, Preview, Development |
+| `TENANT_BASE_DOMAIN`   | `amaxoft.com`                        | Production                       |
+| `TENANT_BASE_DOMAIN`   | `localhost:3000`                     | Development, Preview             |
 
-Para que funcionen los subdominios de tenants:
+### 2. Wildcard Subdomain (REQUERIDO)
 
-1. Ve a **Settings** → **Domains**
-2. Agrega tu dominio principal (ej: `tudominio.com`)
-3. Agrega el wildcard: `*.tudominio.com`
-4. Configura los DNS en tu proveedor:
-   - `A` record: `tudominio.com` → IP de Vercel
-   - `CNAME` record: `*.tudominio.com` → `cname.vercel-dns.com`
+Para que funcionen los subdominios de tenants (ej: `empresa-demo.amaxoft.com`):
+
+1. Ve a [Settings → Domains](https://vercel.com/amaxofts-projects/amaxoft-admin/settings/domains)
+2. Agrega el wildcard: `*.amaxoft.com`
+3. En tu proveedor de DNS (donde compraste `amaxoft.com`), agrega:
+   - `CNAME` record: `*` → `cname.vercel-dns.com`
 
 ### 3. Verificar Configuración DNS
 
-```
-# En terminal, verificar que el wildcard funciona:
-nslookup test.tudominio.com
+```bash
+# En PowerShell, verificar que el wildcard funciona:
+nslookup empresa-test.amaxoft.com
 ```
 
-Debería resolver a los servidores de Vercel.
+Debería resolver a los servidores de Vercel (76.76.21.21 o similar).
 
 ## Flujo de Creación de Tenant
 
@@ -120,8 +146,8 @@ Esto ejecuta automáticamente:
 
 Una vez activo, el cliente puede acceder:
 
-- URL: `https://{slug}.tudominio.com`
-- Credenciales: Las mismas del usuario principal
+- URL: `https://{slug}.amaxoft.com` (ej: `https://brasaybarril.amaxoft.com`)
+- Credenciales: Las mismas del usuario principal que compró el ADM
 
 ### 4. Acceso de Admin (Impersonación)
 
@@ -233,3 +259,37 @@ El branch se creó pero las migraciones no se ejecutaron.
 - **Desarrollo**: $0 (planes free)
 - **Producción (hasta 50 tenants)**: ~$40-60/mes
 - **Producción (100+ tenants)**: Contactar a Neon/Vercel para pricing enterprise
+
+---
+
+## 🚀 Checklist de Configuración
+
+### Configuración Local (Desarrollo)
+
+- [ ] Crear API Key en [Neon Console](https://console.neon.tech/app/settings/api-keys)
+- [ ] Agregar variables a `.env.local`:
+  ```env
+  NEON_API_KEY=tu_api_key_aqui
+  NEON_PROJECT_ID=plain-shape-31663852
+  NEON_MAIN_BRANCH_ID=br-green-cake-ahwwshfx
+  IMPERSONATION_SECRET=tu_secret_aqui
+  TENANT_BASE_DOMAIN=localhost:3000
+  ```
+- [ ] Reiniciar el servidor de desarrollo (`npm run dev`)
+- [ ] Probar en `http://localhost:3000/dashboard/empresas`
+
+### Configuración Producción (Vercel)
+
+- [ ] Agregar variables de entorno en [Vercel Dashboard](https://vercel.com/amaxofts-projects/amaxoft-admin/settings/environment-variables)
+- [ ] Configurar wildcard domain `*.amaxoft.com` en [Domains](https://vercel.com/amaxofts-projects/amaxoft-admin/settings/domains)
+- [ ] Configurar registro CNAME `*` → `cname.vercel-dns.com` en tu proveedor DNS
+- [ ] Esperar propagación DNS (hasta 48 horas)
+- [ ] Verificar con `nslookup test.amaxoft.com`
+
+### Probar el Sistema
+
+1. Ve a `/dashboard/empresas`
+2. Crea un tenant de prueba
+3. Haz clic en "Aprovisionar"
+4. Verifica que el branch se creó en [Neon Branches](https://console.neon.tech/app/projects/plain-shape-31663852/branches)
+5. Accede al subdomain del tenant (ej: `empresa-demo.amaxoft.com`)

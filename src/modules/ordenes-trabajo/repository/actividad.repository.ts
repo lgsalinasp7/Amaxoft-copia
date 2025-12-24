@@ -233,7 +233,9 @@ export class ActividadRepository {
     const result: Record<EstadoActividad, number> = {
       PENDIENTE: 0,
       EN_PROGRESO: 0,
+      PAUSADA: 0,
       COMPLETADA: 0,
+      CANCELADA: 0,
       BLOQUEADA: 0,
     };
 

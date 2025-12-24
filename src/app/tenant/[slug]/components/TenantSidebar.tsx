@@ -71,6 +71,7 @@ export function TenantSidebar({ tenant }: TenantSidebarProps) {
   const basePath = `/tenant/${tenant.slug}`;
 
   const isActive = (href: string) => {
+    if (!pathname) return false;
     const fullPath = `${basePath}${href}`;
     if (href === "") {
       return pathname === basePath || pathname === `${basePath}/`;

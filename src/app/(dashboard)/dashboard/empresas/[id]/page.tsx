@@ -19,7 +19,7 @@ import { toast } from "sonner";
 export default function EmpresaDetailPage() {
   const params = useParams();
   const router = useRouter();
-  const tenantId = params.id as string;
+  const tenantId = (params?.id as string) || "";
 
   const [tenant, setTenant] = useState<Tenant | null>(null);
   const [metrics, setMetrics] = useState<TenantMetrics | null>(null);

@@ -20,6 +20,7 @@ const estadoColors: Record<EstadoActividad, string> = {
   PAUSADA: "border-l-orange-500",
   COMPLETADA: "border-l-green-500",
   CANCELADA: "border-l-gray-500",
+  BLOQUEADA: "border-l-red-500",
 };
 
 const estadoLabels: Record<EstadoActividad, string> = {
@@ -28,6 +29,7 @@ const estadoLabels: Record<EstadoActividad, string> = {
   PAUSADA: "Pausada",
   COMPLETADA: "Completada",
   CANCELADA: "Cancelada",
+  BLOQUEADA: "Bloqueada",
 };
 
 export function ActividadList({
@@ -102,12 +104,12 @@ export function ActividadList({
                       {/* Progreso */}
                       <div className="text-center">
                         <div className="text-lg font-bold text-blue-600">
-                          {actividad.porcentajeAvance}%
+                          {actividad.porcentajeAvance ?? actividad.porcentaje}%
                         </div>
                         <div className="h-1.5 w-16 rounded-full bg-gray-200 dark:bg-gray-700">
                           <div
                             className="h-full rounded-full bg-blue-600"
-                            style={{ width: `${actividad.porcentajeAvance}%` }}
+                            style={{ width: `${actividad.porcentajeAvance ?? actividad.porcentaje}%` }}
                           />
                         </div>
                       </div>

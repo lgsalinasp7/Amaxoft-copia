@@ -95,5 +95,7 @@ export interface TenantContext {
   slug: string;
   name: string;
   status: "PENDING" | "ACTIVE" | "SUSPENDED" | "CANCELLED";
-  plan: "BASIC" | "PRO" | "ENTERPRISE";
+  plan: string; // SKU del producto (ej: "ADM-001", "BASIC", etc.)
+  createdAt?: string;
+  updatedAt?: string;
 }

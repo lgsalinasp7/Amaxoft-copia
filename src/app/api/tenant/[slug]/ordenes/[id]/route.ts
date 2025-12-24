@@ -139,7 +139,7 @@ export async function PUT(
       return NextResponse.json(
         {
           error: "Datos inválidos",
-          details: error.errors,
+          details: error.issues,
         },
         { status: 400 }
       );

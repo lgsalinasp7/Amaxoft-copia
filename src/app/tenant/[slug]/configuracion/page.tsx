@@ -68,7 +68,7 @@ const configSections = [
 
 export default function ConfiguracionPage() {
   const params = useParams();
-  const slug = params.slug as string;
+  const slug = (params?.slug as string) || "";
   const basePath = `/tenant/${slug}`;
 
   return (

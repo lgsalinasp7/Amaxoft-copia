@@ -48,7 +48,7 @@ interface Plantilla {
 
 export default function PlantillasPage() {
   const params = useParams();
-  const slug = params.slug as string;
+  const slug = (params?.slug as string) || "";
 
   const [plantillas, setPlantillas] = useState<Plantilla[]>([]);
   const [searchTerm, setSearchTerm] = useState("");

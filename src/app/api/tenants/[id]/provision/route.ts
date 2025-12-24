@@ -8,7 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/error-handler";
 import { createError, ErrorCode } from "@/lib/errors";
 import { withAuth } from "@/middleware/auth";
-import { TenantService, getTenantService } from "@/modules/tenants";
+import { getTenantService } from "@/modules/tenants";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -17,45 +17,50 @@ interface RouteParams {
 /**
  * POST /api/tenants/[id]/provision - Aprovisionar tenant
  */
-export const POST = withAuth(
-  async (request: NextRequest, context: RouteParams) => {
-    try {
-      const { id } = await context.params;
+export async function POST(request: NextRequest, context: RouteParams) {
+  const auth = await withAuth(request, {
+    requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+  });
 
-      const tenantService = getTenantService();
+  if (!auth.success) {
+    return auth.response;
+  }
 
-      // Verificar que el tenant existe
-      const existing = await tenantService.getById(id);
-      if (!existing) {
-        throw createError.notFound("Tenant", ErrorCode.NOT_FOUND);
-      }
+  try {
+    const { id } = await context.params;
 
-      // Verificar que está en estado PENDING
-      if (existing.status !== "PENDING") {
-        throw createError.conflict(
-          `El tenant ya fue aprovisionado (estado: ${existing.status})`,
-          ErrorCode.DUPLICATE_ENTRY
-        );
-      }
+    const tenantService = getTenantService();
 
-      // Aprovisionar
-      const result = await tenantService.provision(id);
-
-      // TODO: Enviar email con credenciales al cliente
-      // await emailService.sendTenantCredentials(result);
-
-      return NextResponse.json({
-        success: true,
-        message: "Tenant aprovisionado exitosamente",
-        data: {
-          tenant: result.tenant,
-          branchName: result.branchName,
-          // No exponer connectionUrl ni credenciales en la respuesta
-        },
-      });
-    } catch (error) {
-      return handleApiError(error);
+    // Verificar que el tenant existe
+    const existing = await tenantService.getById(id);
+    if (!existing) {
+      throw createError.notFound("Tenant", ErrorCode.NOT_FOUND);
     }
-  },
-  { requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"] }
-);
+
+    // Verificar que está en estado PENDING
+    if (existing.status !== "PENDING") {
+      throw createError.conflict(
+        `El tenant ya fue aprovisionado (estado: ${existing.status})`,
+        ErrorCode.DUPLICATE_ENTRY
+      );
+    }
+
+    // Aprovisionar
+    const result = await tenantService.provision(id);
+
+    // TODO: Enviar email con credenciales al cliente
+    // await emailService.sendTenantCredentials(result);
+
+    return NextResponse.json({
+      success: true,
+      message: "Tenant aprovisionado exitosamente",
+      data: {
+        tenant: result.tenant,
+        branchName: result.branchName,
+        // No exponer connectionUrl ni credenciales en la respuesta
+      },
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}

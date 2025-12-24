@@ -11,7 +11,7 @@ import { z } from "zod";
 import { handleApiError } from "@/lib/error-handler";
 import { createError, ErrorCode } from "@/lib/errors";
 import { withAuth } from "@/middleware/auth";
-import { TenantService, getTenantService } from "@/modules/tenants";
+import { getTenantService } from "@/modules/tenants";
 
 // Schema de validación para actualizar
 const updateTenantSchema = z.object({
@@ -36,88 +36,103 @@ interface RouteParams {
 /**
  * GET /api/tenants/[id] - Obtener tenant por ID
  */
-export const GET = withAuth(
-  async (request: NextRequest, context: RouteParams) => {
-    try {
-      const { id } = await context.params;
+export async function GET(request: NextRequest, context: RouteParams) {
+  const auth = await withAuth(request, {
+    requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+  });
 
-      const tenantService = getTenantService();
-      const tenant = await tenantService.getById(id);
+  if (!auth.success) {
+    return auth.response;
+  }
 
-      if (!tenant) {
-        throw createError.notFound("Tenant", ErrorCode.NOT_FOUND);
-      }
+  try {
+    const { id } = await context.params;
 
-      // Obtener métricas si está activo
-      let metrics = null;
-      if (tenant.status === "ACTIVE") {
-        try {
-          metrics = await tenantService.getMetrics(id);
-        } catch {
-          // Ignorar errores de métricas
-        }
-      }
+    const tenantService = getTenantService();
+    const tenant = await tenantService.getById(id);
 
-      return NextResponse.json({ ...tenant, metrics });
-    } catch (error) {
-      return handleApiError(error);
+    if (!tenant) {
+      throw createError.notFound("Tenant", ErrorCode.NOT_FOUND);
     }
-  },
-  { requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"] }
-);
+
+    // Obtener métricas si está activo
+    let metrics = null;
+    if (tenant.status === "ACTIVE") {
+      try {
+        metrics = await tenantService.getMetrics(id);
+      } catch {
+        // Ignorar errores de métricas
+      }
+    }
+
+    return NextResponse.json({ ...tenant, metrics });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
 
 /**
  * PATCH /api/tenants/[id] - Actualizar tenant
  */
-export const PATCH = withAuth(
-  async (request: NextRequest, context: RouteParams) => {
-    try {
-      const { id } = await context.params;
-      const body = await request.json();
+export async function PATCH(request: NextRequest, context: RouteParams) {
+  const auth = await withAuth(request, {
+    requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+  });
 
-      // Validar datos
-      const data = updateTenantSchema.parse(body);
+  if (!auth.success) {
+    return auth.response;
+  }
 
-      const tenantService = getTenantService();
+  try {
+    const { id } = await context.params;
+    const body = await request.json();
 
-      // Verificar que el tenant existe
-      const existing = await tenantService.getById(id);
-      if (!existing) {
-        throw createError.notFound("Tenant", ErrorCode.NOT_FOUND);
-      }
+    // Validar datos
+    const data = updateTenantSchema.parse(body);
 
-      const tenant = await tenantService.update(id, data);
+    const tenantService = getTenantService();
 
-      return NextResponse.json(tenant);
-    } catch (error) {
-      return handleApiError(error);
+    // Verificar que el tenant existe
+    const existing = await tenantService.getById(id);
+    if (!existing) {
+      throw createError.notFound("Tenant", ErrorCode.NOT_FOUND);
     }
-  },
-  { requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"] }
-);
+
+    const tenant = await tenantService.update(id, data);
+
+    return NextResponse.json(tenant);
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
 
 /**
  * DELETE /api/tenants/[id] - Cancelar tenant
  */
-export const DELETE = withAuth(
-  async (request: NextRequest, context: RouteParams) => {
-    try {
-      const { id } = await context.params;
+export async function DELETE(request: NextRequest, context: RouteParams) {
+  const auth = await withAuth(request, {
+    requiredRoles: ["CEO1", "CEO2", "CEO3", "CEOM"], // Solo CEOs pueden eliminar
+  });
 
-      const tenantService = getTenantService();
+  if (!auth.success) {
+    return auth.response;
+  }
 
-      // Verificar que el tenant existe
-      const existing = await tenantService.getById(id);
-      if (!existing) {
-        throw createError.notFound("Tenant", ErrorCode.NOT_FOUND);
-      }
+  try {
+    const { id } = await context.params;
 
-      await tenantService.cancel(id);
+    const tenantService = getTenantService();
 
-      return NextResponse.json({ success: true, message: "Tenant cancelado" });
-    } catch (error) {
-      return handleApiError(error);
+    // Verificar que el tenant existe
+    const existing = await tenantService.getById(id);
+    if (!existing) {
+      throw createError.notFound("Tenant", ErrorCode.NOT_FOUND);
     }
-  },
-  { requiredRoles: ["CEO1", "CEO2", "CEO3", "CEOM"] } // Solo CEOs pueden eliminar
-);
+
+    await tenantService.cancel(id);
+
+    return NextResponse.json({ success: true, message: "Tenant cancelado" });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}

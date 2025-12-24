@@ -52,7 +52,7 @@ interface RecursoMaterial {
 
 export default function MaterialesPage() {
   const params = useParams();
-  const slug = params.slug as string;
+  const slug = (params?.slug as string) || "";
 
   const [materiales, setMateriales] = useState<RecursoMaterial[]>([]);
   const [searchTerm, setSearchTerm] = useState("");

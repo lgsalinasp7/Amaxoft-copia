@@ -212,7 +212,7 @@ export class TenantService {
       totalOrdenes: 0,
       ordenesThisMonth: 0,
       completedOrdenes: 0,
-      lastActivity: tenant.lastAccessAt,
+      lastActivity: tenant.lastAccessAt ?? null,
       storageUsedMB: 0,
     };
   }

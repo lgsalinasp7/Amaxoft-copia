@@ -158,7 +158,7 @@ export async function POST(
       return NextResponse.json(
         {
           error: "Datos inválidos",
-          details: error.errors,
+          details: error.issues,
         },
         { status: 400 }
       );

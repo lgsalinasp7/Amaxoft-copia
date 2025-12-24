@@ -53,7 +53,7 @@ const rolColors: Record<string, string> = {
 
 export default function UsuariosPage() {
   const params = useParams();
-  const slug = params.slug as string;
+  const slug = (params?.slug as string) || "";
 
   const [usuarios, setUsuarios] = useState<UsuarioTenant[]>([]);
   const [searchTerm, setSearchTerm] = useState("");

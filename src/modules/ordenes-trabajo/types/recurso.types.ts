@@ -15,11 +15,17 @@ export type TipoRecurso = "HUMANO" | "MATERIAL";
 export type RolRecurso = "LIDER" | "COLABORADOR" | "REVISOR" | "APOYO";
 
 /**
+ * Disponibilidad del recurso
+ */
+export type DisponibilidadRecursoHumano = "DISPONIBLE" | "PARCIAL" | "NO_DISPONIBLE";
+
+/**
  * Modelo de Recurso Humano
  */
 export interface RecursoHumano extends BaseEntity {
   // Referencia al usuario (puede ser del tenant o externo)
   userIdPrincipal?: string | null;
+  usuarioId?: string | null; // Alias para compatibilidad
 
   // Información básica
   nombre: string;
@@ -30,6 +36,7 @@ export interface RecursoHumano extends BaseEntity {
   // Disponibilidad
   horasSemanales: number; // Horas disponibles por semana
   costoHora?: number | null; // Costo por hora
+  disponibilidad?: DisponibilidadRecursoHumano; // Estado de disponibilidad
 
   // Estado
   activo: boolean;
@@ -49,6 +56,7 @@ export interface RecursoMaterial extends BaseEntity {
 
   // Inventario
   cantidad: number;
+  stock?: number; // Alias para compatibilidad
   unidadMedida: string; // "UND", "KG", "LT", "MT", etc.
   cantidadMinima: number; // Stock mínimo
 
@@ -190,3 +198,8 @@ export interface ResumenCostos {
   presupuesto: number;
   diferencia: number; // Positivo = bajo presupuesto, Negativo = sobre presupuesto
 }
+
+/**
+ * Alias para compatibilidad
+ */
+export type RecursoAsignado = AsignacionRecurso;

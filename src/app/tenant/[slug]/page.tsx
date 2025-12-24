@@ -42,7 +42,7 @@ interface OrdenReciente {
 
 export default function TenantDashboardPage() {
   const params = useParams();
-  const slug = params.slug as string;
+  const slug = (params?.slug as string) || "";
 
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [ordenesRecientes, setOrdenesRecientes] = useState<OrdenReciente[]>([]);
