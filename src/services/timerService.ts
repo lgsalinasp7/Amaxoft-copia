@@ -183,7 +183,10 @@ export class TimerService {
 
       logger.info({ quotationId, reason }, "Timer expirado - Cotización marcada como expirada");
     } catch (error) {
-      logger.error({ error: error instanceof Error ? error.message : String(error), quotationId }, "Error marcando cotización como expirada");
+      logger.error(
+        { error: error instanceof Error ? error.message : String(error), quotationId },
+        "Error marcando cotización como expirada"
+      );
       throw error;
     }
   }
@@ -217,7 +220,10 @@ export class TimerService {
 
       logger.info({ quotationId, extendedBy, reason }, "Timer extendido por 24 horas adicionales");
     } catch (error) {
-      logger.error({ error: error instanceof Error ? error.message : String(error), quotationId }, "Error extendiendo timer");
+      logger.error(
+        { error: error instanceof Error ? error.message : String(error), quotationId },
+        "Error extendiendo timer"
+      );
       throw error;
     }
   }
@@ -262,7 +268,10 @@ export class TimerService {
         "Escalamientos procesados exitosamente"
       );
     } catch (error) {
-      logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error procesando escalamientos");
+      logger.error(
+        { error: error instanceof Error ? error.message : String(error) },
+        "Error procesando escalamientos"
+      );
       throw error;
     }
   }

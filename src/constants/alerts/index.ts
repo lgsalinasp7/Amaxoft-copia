@@ -4,4 +4,3 @@
 
 export * from "./severity";
 export * from "./tipos";
-

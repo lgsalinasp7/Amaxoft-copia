@@ -184,7 +184,13 @@ export class TenantService {
       try {
         await this.neonService.deleteBranch(tenant.branchId);
       } catch (error) {
-        logger.error({ error: error instanceof Error ? error.message : String(error), branchId: tenant.branchId }, "Error eliminando branch");
+        logger.error(
+          {
+            error: error instanceof Error ? error.message : String(error),
+            branchId: tenant.branchId,
+          },
+          "Error eliminando branch"
+        );
         // Continuar con la cancelación aunque falle la eliminación
       }
     }

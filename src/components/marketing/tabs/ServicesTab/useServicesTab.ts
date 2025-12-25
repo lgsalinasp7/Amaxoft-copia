@@ -13,7 +13,10 @@ export interface UseServicesTabOptions {
   selectedPlanColor?: string;
 }
 
-export function useServicesTab({ onContinue, selectedPlanColor = "#166099" }: UseServicesTabOptions) {
+export function useServicesTab({
+  onContinue,
+  selectedPlanColor = "#166099",
+}: UseServicesTabOptions) {
   const { t } = useI18n();
   const {
     selectedServices,
@@ -104,4 +107,3 @@ export function useServicesTab({ onContinue, selectedPlanColor = "#166099" }: Us
 }
 
 export default useServicesTab;
-

@@ -157,10 +157,7 @@ export class UserRepository extends BaseRepository<User, CreateUserDTO, UpdateUs
   /**
    * Actualiza estado de compra
    */
-  async completePurchase(
-    userId: string,
-    membershipId: string
-  ): Promise<User> {
+  async completePurchase(userId: string, membershipId: string): Promise<User> {
     return this.prisma.user.update({
       where: { id: userId },
       data: {
@@ -233,4 +230,3 @@ export class UserRepository extends BaseRepository<User, CreateUserDTO, UpdateUs
 }
 
 export default UserRepository;
-

@@ -41,7 +41,10 @@ export async function GET(request: NextRequest) {
     const sections = await CiiuService.getSections();
     return NextResponse.json({ success: true, data: sections });
   } catch (error) {
-    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error en /api/ciiu/sections");
+    logger.error(
+      { error: error instanceof Error ? error.message : String(error) },
+      "Error en /api/ciiu/sections"
+    );
     return handleApiError(error);
   }
 }

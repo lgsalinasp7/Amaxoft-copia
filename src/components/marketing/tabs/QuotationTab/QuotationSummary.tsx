@@ -88,7 +88,11 @@ const getServiceImageByName = (serviceName: string): string | null => {
     nameLower.includes("estructuración")
   )
     return "/optimized/profesionales2_sm.webp";
-  if (nameLower.includes("marketing") || nameLower.includes("medios") || nameLower.includes("estrategias"))
+  if (
+    nameLower.includes("marketing") ||
+    nameLower.includes("medios") ||
+    nameLower.includes("estrategias")
+  )
     return "/optimized/profesionales3_sm.webp";
   if (nameLower.includes("servicios técnicos") || nameLower.includes("técnicos"))
     return "/optimized/profesionales4_sm.webp";
@@ -102,7 +106,9 @@ const getServiceImageByName = (serviceName: string): string | null => {
     return "/optimized/entrenamiento3_sm.webp";
   if (
     nameLower.includes("pmp") &&
-    (nameLower.includes("ágil") || nameLower.includes("scrum") || nameLower.includes("product owner"))
+    (nameLower.includes("ágil") ||
+      nameLower.includes("scrum") ||
+      nameLower.includes("product owner"))
   )
     return "/optimized/entrenamiento4_sm.webp";
 
@@ -225,7 +231,13 @@ const ProductsSummary = memo(function ProductsSummary({
                   {product.image && (
                     <div className="flex-shrink-0">
                       <div className="relative w-12 h-12 rounded-lg overflow-hidden shadow-md bg-slate-100">
-                        <Image src={product.image} alt={product.name} fill className="object-cover" sizes="48px" />
+                        <Image
+                          src={product.image}
+                          alt={product.name}
+                          fill
+                          className="object-cover"
+                          sizes="48px"
+                        />
                       </div>
                     </div>
                   )}
@@ -234,7 +246,10 @@ const ProductsSummary = memo(function ProductsSummary({
                   </div>
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <span className="font-semibold text-sm" style={{ color: membershipColor || "#166099" }}>
+                  <span
+                    className="font-semibold text-sm"
+                    style={{ color: membershipColor || "#166099" }}
+                  >
                     {formatCOP(product.basePrice)} {t("tabs.quotation.units.month")}
                   </span>
                 </div>
@@ -295,21 +310,34 @@ const ServicesSummary = memo(function ServicesSummary({
                   {serviceImage && (
                     <div className="flex-shrink-0">
                       <div className="relative w-12 h-12 rounded-lg overflow-hidden shadow-md bg-slate-100">
-                        <Image src={serviceImage} alt={service.name} fill className="object-cover" sizes="48px" />
+                        <Image
+                          src={serviceImage}
+                          alt={service.name}
+                          fill
+                          className="object-cover"
+                          sizes="48px"
+                        />
                       </div>
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
                     <span className="font-medium text-slate-800 text-sm">{service.name}</span>
                     {service.quantity && service.quantity > 1 && (
-                      <span className="text-xs text-slate-500 ml-2">(Cantidad: {service.quantity})</span>
+                      <span className="text-xs text-slate-500 ml-2">
+                        (Cantidad: {service.quantity})
+                      </span>
                     )}
                   </div>
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <span className="font-semibold text-sm" style={{ color: membershipColor || "#166099" }}>
+                  <span
+                    className="font-semibold text-sm"
+                    style={{ color: membershipColor || "#166099" }}
+                  >
                     {formatCOP(serviceTotal)}{" "}
-                    <span className="text-xs font-normal">{getServiceUnit(service.pricingType || "FIXED")}</span>
+                    <span className="text-xs font-normal">
+                      {getServiceUnit(service.pricingType || "FIXED")}
+                    </span>
                   </span>
                 </div>
               </div>
@@ -344,13 +372,20 @@ function QuotationSummaryComponent({
         />
       )}
 
-      <ProductsSummary products={selectedProducts} membershipColor={selectedMembership?.color} t={t} />
+      <ProductsSummary
+        products={selectedProducts}
+        membershipColor={selectedMembership?.color}
+        t={t}
+      />
 
-      <ServicesSummary services={selectedServices} membershipColor={selectedMembership?.color} t={t} />
+      <ServicesSummary
+        services={selectedServices}
+        membershipColor={selectedMembership?.color}
+        t={t}
+      />
     </div>
   );
 }
 
 export const QuotationSummary = memo(QuotationSummaryComponent);
 export default QuotationSummary;
-

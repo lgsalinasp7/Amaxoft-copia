@@ -94,4 +94,3 @@ export function shouldRedirectToLogin(pathname: string): boolean {
 export function isApiRoute(pathname: string): boolean {
   return pathname.startsWith("/api/");
 }
-

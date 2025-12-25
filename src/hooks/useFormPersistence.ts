@@ -56,13 +56,7 @@ const STORAGE_PREFIX = "form_persistence_";
 export function useFormPersistence<T extends Record<string, unknown>>(
   options: UseFormPersistenceOptions<T>
 ): UseFormPersistenceReturn<T> {
-  const {
-    key,
-    initialData,
-    debounceMs = 500,
-    autoSave = true,
-    expirationMinutes = 60,
-  } = options;
+  const { key, initialData, debounceMs = 500, autoSave = true, expirationMinutes = 60 } = options;
 
   const storageKey = `${STORAGE_PREFIX}${key}`;
   const [data, setDataState] = useState<T>(initialData);
@@ -190,4 +184,3 @@ export function clearAllPersistedForms(): void {
 }
 
 export default useFormPersistence;
-

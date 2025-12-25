@@ -215,4 +215,3 @@ export function clearTenantCache(): void {
 }
 
 export default useTenantData;
-

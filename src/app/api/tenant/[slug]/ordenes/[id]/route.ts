@@ -7,9 +7,9 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
+import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
 
 // Schema de validación para actualizar orden
 const updateOrdenSchema = z.object({
@@ -23,24 +23,6 @@ const updateOrdenSchema = z.object({
   responsableId: z.string().optional(),
 });
 
-// Obtener tenant y verificar acceso
-async function getTenant(slug: string) {
-  const tenant = await prisma.tenant.findUnique({
-    where: { slug },
-    select: {
-      id: true,
-      status: true,
-      connectionUrl: true,
-    },
-  });
-
-  if (!tenant || tenant.status !== "ACTIVE") {
-    return null;
-  }
-
-  return tenant;
-}
-
 // GET - Detalle de orden
 export async function GET(
   request: NextRequest,
@@ -48,7 +30,7 @@ export async function GET(
 ) {
   try {
     const { slug, id } = await params;
-    const tenant = await getTenant(slug);
+    const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
@@ -101,7 +83,10 @@ export async function GET(
       data: orden,
     });
   } catch (error) {
-    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error obteniendo orden");
+    logger.error(
+      { error: error instanceof Error ? error.message : String(error) },
+      "Error obteniendo orden"
+    );
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
@@ -113,7 +98,7 @@ export async function PUT(
 ) {
   try {
     const { slug, id } = await params;
-    const tenant = await getTenant(slug);
+    const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
@@ -146,7 +131,10 @@ export async function PUT(
       );
     }
 
-    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error actualizando orden");
+    logger.error(
+      { error: error instanceof Error ? error.message : String(error) },
+      "Error actualizando orden"
+    );
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
@@ -158,7 +146,7 @@ export async function DELETE(
 ) {
   try {
     const { slug, id } = await params;
-    const tenant = await getTenant(slug);
+    const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
@@ -172,7 +160,10 @@ export async function DELETE(
       message: "Orden eliminada exitosamente",
     });
   } catch (error) {
-    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error eliminando orden");
+    logger.error(
+      { error: error instanceof Error ? error.message : String(error) },
+      "Error eliminando orden"
+    );
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }

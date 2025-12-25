@@ -2,17 +2,9 @@
  * Barrel export para repositorios core
  */
 
-export {
-  BaseRepository,
-  type FindManyOptions,
-  type PaginatedResult,
-} from "./base.repository";
+export { BaseRepository, type FindManyOptions, type PaginatedResult } from "./base.repository";
 
-export {
-  UserRepository,
-  type CreateUserDTO,
-  type UpdateUserDTO,
-} from "./user.repository";
+export { UserRepository, type CreateUserDTO, type UpdateUserDTO } from "./user.repository";
 
 export {
   QuotationRepository,
@@ -52,4 +44,3 @@ export {
   type ProjectWithRelations,
   type ProjectWithDetails,
 } from "./project.repository";
-

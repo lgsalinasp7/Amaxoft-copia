@@ -21,7 +21,12 @@ interface QuotationActionsProps {
   temporaryQuotationEmail: string;
   temporaryQuotationPhone: string;
   onGenerateQuotation: () => void;
-  onContinueAfterEmailPhone: (firstName: string, lastName: string, email: string, phone: string) => void;
+  onContinueAfterEmailPhone: (
+    firstName: string,
+    lastName: string,
+    email: string,
+    phone: string
+  ) => void;
   onCancelEmailPhone: () => void;
   onRegistrationSuccess: () => void;
   onCloseRegistrationModal: () => void;
@@ -41,7 +46,12 @@ const ContractPlanWarning = memo(function ContractPlanWarning({
       <div className="bg-amber-50 border-2 border-amber-300 rounded-xl p-6 shadow-lg">
         <div className="flex items-start">
           <div className="flex-shrink-0">
-            <svg className="h-6 w-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              className="h-6 w-6 text-amber-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -51,7 +61,9 @@ const ContractPlanWarning = memo(function ContractPlanWarning({
             </svg>
           </div>
           <div className="ml-3 flex-1">
-            <h4 className="text-lg font-semibold text-amber-800 mb-2">{t("tabs.quotation.selectContractPlan")}</h4>
+            <h4 className="text-lg font-semibold text-amber-800 mb-2">
+              {t("tabs.quotation.selectContractPlan")}
+            </h4>
             <p className="text-amber-700 mb-4">{t("tabs.quotation.selectContractPlanWarning")}</p>
             <button
               onClick={onNavigate}
@@ -103,7 +115,11 @@ const GenerateQuotationButton = memo(function GenerateQuotationButton({
 });
 
 // Subcomponente: Mensaje de Cotización Generada
-const QuotationGeneratedMessage = memo(function QuotationGeneratedMessage({ t }: { t: (key: string) => string }) {
+const QuotationGeneratedMessage = memo(function QuotationGeneratedMessage({
+  t,
+}: {
+  t: (key: string) => string;
+}) {
   return (
     <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
       <div className="flex items-center mb-2">
@@ -141,7 +157,11 @@ function QuotationActionsComponent({
       {/* Área de Acciones */}
       <div className="text-center pt-3 border-t border-slate-200 bg-white p-4">
         {!showEmailPhoneForm && !showQuickRegistrationModal && !temporaryQuotationCreated ? (
-          <GenerateQuotationButton disabled={isMissingContractPlan} onClick={onGenerateQuotation} t={t} />
+          <GenerateQuotationButton
+            disabled={isMissingContractPlan}
+            onClick={onGenerateQuotation}
+            t={t}
+          />
         ) : showEmailPhoneForm ? (
           <EmailPhoneForm onContinue={onContinueAfterEmailPhone} onCancel={onCancelEmailPhone} />
         ) : temporaryQuotationCreated && showQuickRegistrationModal ? (
@@ -167,4 +187,3 @@ function QuotationActionsComponent({
 
 export const QuotationActions = memo(QuotationActionsComponent);
 export default QuotationActions;
-

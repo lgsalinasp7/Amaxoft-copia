@@ -399,4 +399,3 @@ export class ServiceRepository extends BaseRepository<Service, CreateServiceDTO,
 
 // Instancia singleton
 export const serviceRepository = new ServiceRepository();
-

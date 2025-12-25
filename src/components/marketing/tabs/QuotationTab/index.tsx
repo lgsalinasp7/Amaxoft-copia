@@ -54,8 +54,12 @@ const QuotationTabComponent: React.FC<QuotationTabProps> = ({ selectedPlan, onCl
         <div className="space-y-4">
           {/* Título */}
           <div className="text-center">
-            <h3 className="text-2xl font-bold text-slate-800 mb-2">{t("tabs.quotation.customQuoteTitle")}</h3>
-            <p className="text-slate-600 text-base max-w-2xl mx-auto">{t("tabs.quotation.customQuoteSubtitle")}</p>
+            <h3 className="text-2xl font-bold text-slate-800 mb-2">
+              {t("tabs.quotation.customQuoteTitle")}
+            </h3>
+            <p className="text-slate-600 text-base max-w-2xl mx-auto">
+              {t("tabs.quotation.customQuoteSubtitle")}
+            </p>
           </div>
 
           {/* Contenido Principal */}
@@ -106,4 +110,3 @@ export const QuotationTab = memo(QuotationTabComponent, (prevProps, nextProps) =
 });
 
 export default QuotationTab;
-

@@ -77,4 +77,3 @@ export const MIDDLEWARE_MATCHER = [
   "/api/tenants/:path*", // API de gestión de tenants
   "/api/tenant/:path*", // API de operaciones del tenant
 ];
-

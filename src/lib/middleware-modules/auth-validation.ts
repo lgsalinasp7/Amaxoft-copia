@@ -109,4 +109,3 @@ export function validateToken(token: string): TokenValidationResult {
     };
   }
 }
-

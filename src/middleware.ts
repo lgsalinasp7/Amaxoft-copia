@@ -56,7 +56,10 @@ export async function middleware(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = tenantPath;
 
-      requestLogger.debug({ original: pathname, rewritten: tenantPath }, "Rewriting to tenant path");
+      requestLogger.debug(
+        { original: pathname, rewritten: tenantPath },
+        "Rewriting to tenant path"
+      );
 
       const response = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
       response.headers.set("x-request-id", requestId);
@@ -95,12 +98,18 @@ export async function middleware(request: NextRequest) {
   const validationResult = validateToken(token);
 
   if (!validationResult.isValid || !validationResult.payload) {
-    requestLogger.error({ error: validationResult.error, path: pathname }, "Token validation failed");
+    requestLogger.error(
+      { error: validationResult.error, path: pathname },
+      "Token validation failed"
+    );
     return handleUnauthorized(request, requestId, pathname);
   }
 
   const { payload } = validationResult;
-  requestLogger.info({ userId: payload.userId, email: payload.email, role: payload.role }, "Token validated successfully");
+  requestLogger.info(
+    { userId: payload.userId, email: payload.email, role: payload.role },
+    "Token validated successfully"
+  );
 
   // ============================================
   // CONTROL DE ACCESO AL DASHBOARD
@@ -109,7 +118,10 @@ export async function middleware(request: NextRequest) {
     const accessResult = canAccessDashboard(payload);
 
     if (!accessResult.allowed) {
-      requestLogger.warn({ userId: payload.userId, email: payload.email, path: pathname }, "Access denied: User without completed purchase");
+      requestLogger.warn(
+        { userId: payload.userId, email: payload.email, path: pathname },
+        "Access denied: User without completed purchase"
+      );
       const landingUrl = new URL("/", request.url);
       landingUrl.searchParams.set("message", "complete-purchase");
       landingUrl.searchParams.set("user", payload.email);
@@ -118,7 +130,10 @@ export async function middleware(request: NextRequest) {
       return applySecurityHeaders(response);
     }
 
-    requestLogger.info({ userId: payload.userId, reason: accessResult.reason }, "Access granted to dashboard");
+    requestLogger.info(
+      { userId: payload.userId, reason: accessResult.reason },
+      "Access granted to dashboard"
+    );
   }
 
   // ============================================
@@ -137,7 +152,11 @@ export async function middleware(request: NextRequest) {
 /**
  * Maneja respuestas no autorizadas
  */
-function handleUnauthorized(request: NextRequest, requestId: string, pathname: string): NextResponse {
+function handleUnauthorized(
+  request: NextRequest,
+  requestId: string,
+  pathname: string
+): NextResponse {
   if (shouldRedirectToLogin(pathname)) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("redirect", pathname);
@@ -152,7 +171,10 @@ function handleUnauthorized(request: NextRequest, requestId: string, pathname: s
     return applySecurityHeaders(response);
   }
 
-  const response = NextResponse.json({ success: false, error: "Token inválido o expirado" }, { status: 401 });
+  const response = NextResponse.json(
+    { success: false, error: "Token inválido o expirado" },
+    { status: 401 }
+  );
   response.headers.set("x-request-id", requestId);
   return applySecurityHeaders(response);
 }

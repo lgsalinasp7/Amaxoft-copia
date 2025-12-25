@@ -73,6 +73,33 @@ export class TenantRepository {
   }
 
   /**
+   * Obtener tenant activo por slug (para validación en API routes)
+   *
+   * Este método es usado por las rutas de API para validar
+   * que el tenant existe y está activo antes de procesar.
+   *
+   * @returns Tenant con campos mínimos necesarios o null si no existe/inactivo
+   */
+  async findActiveBySlug(
+    slug: string
+  ): Promise<{ id: string; status: string; connectionUrl: string | null } | null> {
+    const tenant = await prismaMain.tenant.findUnique({
+      where: { slug },
+      select: {
+        id: true,
+        status: true,
+        connectionUrl: true,
+      },
+    });
+
+    if (!tenant || tenant.status !== "ACTIVE") {
+      return null;
+    }
+
+    return tenant;
+  }
+
+  /**
    * Obtener tenant por userId
    */
   async findByUserId(userId: string): Promise<Tenant[]> {

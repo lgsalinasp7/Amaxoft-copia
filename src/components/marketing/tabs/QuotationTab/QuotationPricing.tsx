@@ -70,14 +70,23 @@ const getServiceTranslationKey = (serviceId: string, serviceName?: string): stri
       nameLower.includes("analysis, configuration and project structuring")
     )
       return "prof-003";
-    if (nameLower.includes("marketing - medios y estrategias") || nameLower.includes("marketing - media and strategies"))
+    if (
+      nameLower.includes("marketing - medios y estrategias") ||
+      nameLower.includes("marketing - media and strategies")
+    )
       return "prof-004";
-    if (nameLower.includes("servicios técnicos") || nameLower.includes("technical services")) return "prof-005";
+    if (nameLower.includes("servicios técnicos") || nameLower.includes("technical services"))
+      return "prof-005";
 
-    if (nameLower.includes("sistema contable amaxoft") || nameLower.includes("amaxoft accounting system"))
+    if (
+      nameLower.includes("sistema contable amaxoft") ||
+      nameLower.includes("amaxoft accounting system")
+    )
       return "cap-001";
-    if (nameLower.includes("sistemas pos amaxoft") || nameLower.includes("amaxoft pos systems")) return "cap-002";
-    if (nameLower.includes("sistema adm amaxoft") || nameLower.includes("amaxoft adm system")) return "cap-003";
+    if (nameLower.includes("sistemas pos amaxoft") || nameLower.includes("amaxoft pos systems"))
+      return "cap-002";
+    if (nameLower.includes("sistema adm amaxoft") || nameLower.includes("amaxoft adm system"))
+      return "cap-003";
     if (
       nameLower.includes("análisis contable - financiero gerencial") ||
       nameLower.includes("accounting analysis - financial management")
@@ -101,12 +110,16 @@ function QuotationPricingComponent({
 
   return (
     <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200">
-      <h4 className="text-xl font-bold text-slate-800 mb-4">{t("tabs.quotation.pricing.summaryTitle")}</h4>
+      <h4 className="text-xl font-bold text-slate-800 mb-4">
+        {t("tabs.quotation.pricing.summaryTitle")}
+      </h4>
 
       <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
         {/* Header */}
         <div className="grid grid-cols-2 bg-slate-50 border-b border-slate-200">
-          <div className="px-4 py-3 font-semibold text-slate-700 text-sm">{t("tabs.quotation.pricing.concept")}</div>
+          <div className="px-4 py-3 font-semibold text-slate-700 text-sm">
+            {t("tabs.quotation.pricing.concept")}
+          </div>
           <div className="px-4 py-3 font-semibold text-slate-700 text-sm text-right">
             {t("tabs.quotation.pricing.value")}
           </div>
@@ -147,7 +160,10 @@ function QuotationPricingComponent({
               if (!product?.name || typeof product.basePrice !== "number") return null;
 
               return (
-                <div key={product.id || index} className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
+                <div
+                  key={product.id || index}
+                  className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50"
+                >
                   <div className="px-4 py-3 text-slate-600 text-sm pl-6">
                     • {t("tabs.quotation.pricing.productLabel", { name: product.name })}
                   </div>
@@ -199,7 +215,10 @@ function QuotationPricingComponent({
                     });
 
               return (
-                <div key={service.id || index} className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
+                <div
+                  key={service.id || index}
+                  className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50"
+                >
                   <div className="px-4 py-3 text-slate-600 text-sm pl-6">{conceptText}</div>
                   <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
                     {formatCOP(serviceTotal)}
@@ -225,7 +244,9 @@ function QuotationPricingComponent({
               {t("tabs.quotation.pricing.totalMembershipProductsServices")}
             </div>
             <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono font-bold">
-              {formatCOP(pricing.membershipPrice + pricing.subtotalProducts + pricing.subtotalServices)}
+              {formatCOP(
+                pricing.membershipPrice + pricing.subtotalProducts + pricing.subtotalServices
+              )}
             </div>
           </div>
         )}
@@ -236,7 +257,9 @@ function QuotationPricingComponent({
             {pricing.membershipDiscount > 0 && (
               <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-green-50">
                 <div className="px-4 py-3 text-slate-600 text-sm pl-6">
-                  {t("tabs.quotation.pricing.membershipDiscount", { percent: pricing.membershipDiscountPercent })}
+                  {t("tabs.quotation.pricing.membershipDiscount", {
+                    percent: pricing.membershipDiscountPercent,
+                  })}
                 </div>
                 <div className="px-4 py-3 text-green-600 text-sm text-right font-mono">
                   -{formatCOP(pricing.membershipDiscount)}
@@ -247,7 +270,9 @@ function QuotationPricingComponent({
             {pricing.contractDiscount > 0 && selectedContractPlan && (
               <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-green-50">
                 <div className="px-4 py-3 text-slate-600 text-sm pl-6">
-                  {t("tabs.quotation.pricing.contractDiscount", { percent: pricing.contractDiscountPercent })}
+                  {t("tabs.quotation.pricing.contractDiscount", {
+                    percent: pricing.contractDiscountPercent,
+                  })}
                 </div>
                 <div className="px-4 py-3 text-green-600 text-sm text-right font-mono">
                   -{formatCOP(pricing.contractDiscount)}
@@ -268,7 +293,9 @@ function QuotationPricingComponent({
 
         {/* Total Base de Impuesto */}
         <div className="grid grid-cols-2 border-b-2 border-slate-300 bg-blue-50">
-          <div className="px-4 py-3 text-slate-800 text-sm font-bold">{t("tabs.quotation.pricing.baseTaxNote")}</div>
+          <div className="px-4 py-3 text-slate-800 text-sm font-bold">
+            {t("tabs.quotation.pricing.baseTaxNote")}
+          </div>
           <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono font-bold">
             {formatCOP(pricing.totalBaseImpuesto)}
           </div>
@@ -277,14 +304,21 @@ function QuotationPricingComponent({
         {/* IVA */}
         <div className="grid grid-cols-2 border-b border-slate-100 hover:bg-slate-50">
           <div className="px-4 py-3 text-slate-600 text-sm">{t("tabs.quotation.pricing.iva")}</div>
-          <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">{formatCOP(pricing.ivaAmount)}</div>
+          <div className="px-4 py-3 text-slate-800 text-sm text-right font-mono">
+            {formatCOP(pricing.ivaAmount)}
+          </div>
         </div>
 
         {/* Total Final */}
         <div className="grid grid-cols-2 bg-gradient-to-r from-blue-100 to-indigo-100 border-t-2 border-blue-300">
-          <div className="px-4 py-4 text-slate-800 text-lg font-bold">{t("tabs.quotation.pricing.total")}</div>
+          <div className="px-4 py-4 text-slate-800 text-lg font-bold">
+            {t("tabs.quotation.pricing.total")}
+          </div>
           <div className="px-4 py-4 text-right">
-            <span className="text-lg font-bold font-mono" style={{ color: selectedMembership?.color || "#166099" }}>
+            <span
+              className="text-lg font-bold font-mono"
+              style={{ color: selectedMembership?.color || "#166099" }}
+            >
               {formatCOP(pricing.totalToPay)}
             </span>
           </div>
@@ -300,4 +334,3 @@ function QuotationPricingComponent({
 
 export const QuotationPricing = memo(QuotationPricingComponent);
 export default QuotationPricing;
-

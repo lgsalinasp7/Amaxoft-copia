@@ -7,7 +7,16 @@
 /**
  * Roles administrativos que siempre tienen acceso al dashboard
  */
-export const ADMIN_ROLES = ["ADM1", "ADM2", "ASIN", "ASEX", "CEO1", "CEO2", "CEO3", "CEOM"] as const;
+export const ADMIN_ROLES = [
+  "ADM1",
+  "ADM2",
+  "ASIN",
+  "ASEX",
+  "CEO1",
+  "CEO2",
+  "CEO3",
+  "CEOM",
+] as const;
 
 /**
  * Roles de asesores
@@ -32,10 +41,7 @@ export const STANDARD_USER_ROLE = "USST" as const;
 /**
  * Todos los roles del sistema
  */
-export const ALL_ROLES = [
-  ...ADMIN_ROLES,
-  STANDARD_USER_ROLE,
-] as const;
+export const ALL_ROLES = [...ADMIN_ROLES, STANDARD_USER_ROLE] as const;
 
 /**
  * Configuración de JWT
@@ -125,4 +131,3 @@ export function isExecutiveRole(role: string): role is ExecutiveRole {
 export function isAdministratorRole(role: string): role is AdministratorRole {
   return ADMINISTRATOR_ROLES.includes(role as AdministratorRole);
 }
-

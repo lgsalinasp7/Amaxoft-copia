@@ -270,12 +270,7 @@ export function getPaginationParams(page: number = 1, limit: number = 10) {
 /**
  * Helper para construir resultado de paginación
  */
-export function buildPaginatedResult<T>(
-  data: T[],
-  total: number,
-  page: number,
-  limit: number
-) {
+export function buildPaginatedResult<T>(data: T[], total: number, page: number, limit: number) {
   const totalPages = Math.ceil(total / limit);
 
   return {
@@ -361,4 +356,3 @@ export interface PaginatedResponse<T> {
     hasPrev: boolean;
   };
 }
-

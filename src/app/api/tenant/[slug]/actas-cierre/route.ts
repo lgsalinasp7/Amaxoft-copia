@@ -7,8 +7,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
+import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
 
 // Schema de validación para crear acta
 const createActaSchema = z.object({
@@ -19,29 +19,11 @@ const createActaSchema = z.object({
   lecciones: z.array(z.string()).optional(),
 });
 
-// Verificar que el tenant existe y está activo
-async function getTenant(slug: string) {
-  const tenant = await prisma.tenant.findUnique({
-    where: { slug },
-    select: {
-      id: true,
-      status: true,
-      connectionUrl: true,
-    },
-  });
-
-  if (!tenant || tenant.status !== "ACTIVE") {
-    return null;
-  }
-
-  return tenant;
-}
-
 // GET - Lista actas de cierre
 export async function GET(request: NextRequest, { params }: { params: { slug: string } }) {
   try {
     const { slug } = await params;
-    const tenant = await getTenant(slug);
+    const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
@@ -83,7 +65,10 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
       total: actas.length,
     });
   } catch (error) {
-    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error obteniendo actas de cierre");
+    logger.error(
+      { error: error instanceof Error ? error.message : String(error) },
+      "Error obteniendo actas de cierre"
+    );
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
@@ -92,7 +77,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
 export async function POST(request: NextRequest, { params }: { params: { slug: string } }) {
   try {
     const { slug } = await params;
-    const tenant = await getTenant(slug);
+    const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
@@ -248,7 +233,10 @@ export async function POST(request: NextRequest, { params }: { params: { slug: s
       );
     }
 
-    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error generando acta de cierre");
+    logger.error(
+      { error: error instanceof Error ? error.message : String(error) },
+      "Error generando acta de cierre"
+    );
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }

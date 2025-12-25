@@ -64,4 +64,3 @@ export function detectTenantSlug(request: NextRequest): string | null {
 
   return subdomain;
 }
-

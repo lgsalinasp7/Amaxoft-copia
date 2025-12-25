@@ -48,7 +48,10 @@ if (typeof window === "undefined") {
     try {
       await prisma.$disconnect();
     } catch (error) {
-      logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error al desconectar Prisma");
+      logger.error(
+        { error: error instanceof Error ? error.message : String(error) },
+        "Error al desconectar Prisma"
+      );
     }
     process.exit(0);
   };

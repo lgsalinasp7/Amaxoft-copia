@@ -6,9 +6,9 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
+import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
 
 // Schema de validación para crear orden
 const createOrdenSchema = z.object({
@@ -22,29 +22,11 @@ const createOrdenSchema = z.object({
   plantillaId: z.string().optional(),
 });
 
-// Obtener tenant y verificar acceso
-async function getTenant(slug: string) {
-  const tenant = await prisma.tenant.findUnique({
-    where: { slug },
-    select: {
-      id: true,
-      status: true,
-      connectionUrl: true,
-    },
-  });
-
-  if (!tenant || tenant.status !== "ACTIVE") {
-    return null;
-  }
-
-  return tenant;
-}
-
 // GET - Lista órdenes
 export async function GET(request: NextRequest, { params }: { params: { slug: string } }) {
   try {
     const { slug } = await params;
-    const tenant = await getTenant(slug);
+    const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
@@ -80,7 +62,10 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
       },
     });
   } catch (error) {
-    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error obteniendo órdenes");
+    logger.error(
+      { error: error instanceof Error ? error.message : String(error) },
+      "Error obteniendo órdenes"
+    );
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
@@ -89,7 +74,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
 export async function POST(request: NextRequest, { params }: { params: { slug: string } }) {
   try {
     const { slug } = await params;
-    const tenant = await getTenant(slug);
+    const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
@@ -129,7 +114,10 @@ export async function POST(request: NextRequest, { params }: { params: { slug: s
       );
     }
 
-    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error creando orden");
+    logger.error(
+      { error: error instanceof Error ? error.message : String(error) },
+      "Error creando orden"
+    );
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }

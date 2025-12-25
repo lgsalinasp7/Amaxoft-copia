@@ -114,7 +114,10 @@ export class NotificationService {
         return { success: false, error: "Error enviando notificación" };
       }
     } catch (error) {
-      logger.error({ error: error instanceof Error ? error.message : String(error), notificationId }, "Error enviando notificación");
+      logger.error(
+        { error: error instanceof Error ? error.message : String(error), notificationId },
+        "Error enviando notificación"
+      );
       return {
         success: false,
         error: error instanceof Error ? error.message : "Error desconocido",
@@ -134,7 +137,10 @@ export class NotificationService {
       // Simular envío exitoso
       return true;
     } catch (error) {
-      logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error enviando email");
+      logger.error(
+        { error: error instanceof Error ? error.message : String(error) },
+        "Error enviando email"
+      );
       return false;
     }
   }
@@ -154,7 +160,10 @@ export class NotificationService {
       // Simular envío exitoso
       return true;
     } catch (error) {
-      logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error enviando SMS");
+      logger.error(
+        { error: error instanceof Error ? error.message : String(error) },
+        "Error enviando SMS"
+      );
       return false;
     }
   }
@@ -164,7 +173,10 @@ export class NotificationService {
     try {
       const phone = notification.user.profile?.phone;
       if (!phone) {
-        logger.warn({ userId: notification.userId }, "No hay número de teléfono para enviar WhatsApp");
+        logger.warn(
+          { userId: notification.userId },
+          "No hay número de teléfono para enviar WhatsApp"
+        );
         return false;
       }
 
@@ -174,7 +186,10 @@ export class NotificationService {
       // Simular envío exitoso
       return true;
     } catch (error) {
-      logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error enviando WhatsApp");
+      logger.error(
+        { error: error instanceof Error ? error.message : String(error) },
+        "Error enviando WhatsApp"
+      );
       return false;
     }
   }

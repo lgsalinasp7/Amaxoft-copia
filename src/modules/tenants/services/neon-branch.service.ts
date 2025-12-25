@@ -55,7 +55,10 @@ export class NeonBranchService {
         createdAt: new Date().toISOString(),
       };
     } catch (error) {
-      logger.error({ error: error instanceof Error ? error.message : String(error), tenantSlug }, "Error creando branch para tenant");
+      logger.error(
+        { error: error instanceof Error ? error.message : String(error), tenantSlug },
+        "Error creando branch para tenant"
+      );
       throw new Error(`No se pudo crear el branch para el tenant ${tenantSlug}: ${error}`);
     }
   }
@@ -69,7 +72,10 @@ export class NeonBranchService {
     try {
       await this.neonApi.deleteBranch(branchId);
     } catch (error) {
-      logger.error({ error: error instanceof Error ? error.message : String(error), branchId }, "Error eliminando branch");
+      logger.error(
+        { error: error instanceof Error ? error.message : String(error), branchId },
+        "Error eliminando branch"
+      );
       throw new Error(`No se pudo eliminar el branch ${branchId}: ${error}`);
     }
   }

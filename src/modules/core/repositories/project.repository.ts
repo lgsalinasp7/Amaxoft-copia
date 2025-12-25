@@ -569,4 +569,3 @@ export class ProjectRepository extends BaseRepository<Project, CreateProjectDTO,
 
 // Instancia singleton
 export const projectRepository = new ProjectRepository();
-

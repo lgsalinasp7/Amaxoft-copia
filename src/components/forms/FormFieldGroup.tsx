@@ -58,8 +58,7 @@ export function FormFieldGroup({
 /**
  * Props para FormTextField
  */
-interface FormTextFieldProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange"> {
+interface FormTextFieldProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange"> {
   /** Etiqueta del campo */
   label: string;
   /** Si el campo es requerido */
@@ -168,4 +167,3 @@ export function FormInputWithDV({
 }
 
 export default FormFieldGroup;
-

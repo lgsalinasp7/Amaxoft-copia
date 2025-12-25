@@ -177,4 +177,3 @@ export const COLORES_ESTADO: Record<string, string> = {
   COMPLETADA: "#10B981",
   CANCELADA: "#EF4444",
 };
-

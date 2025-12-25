@@ -41,7 +41,11 @@ export interface UpdateQuotationDTO {
   paidAt?: Date | null;
 }
 
-export class QuotationRepository extends BaseRepository<Quotation, CreateQuotationDTO, UpdateQuotationDTO> {
+export class QuotationRepository extends BaseRepository<
+  Quotation,
+  CreateQuotationDTO,
+  UpdateQuotationDTO
+> {
   protected modelName = "quotation";
 
   constructor(prisma: PrismaClient) {
@@ -276,4 +280,3 @@ export class QuotationRepository extends BaseRepository<Quotation, CreateQuotati
 }
 
 export default QuotationRepository;
-

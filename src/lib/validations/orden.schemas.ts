@@ -73,7 +73,10 @@ export const createOrdenSchema = z.object({
   fechaInicio: z.coerce.date().optional(),
   fechaEntregaEstimada: z.coerce.date().optional(),
   presupuesto: z.coerce.number().nonnegative("El presupuesto debe ser positivo").optional(),
-  horasEstimadas: z.coerce.number().nonnegative("Las horas estimadas deben ser positivas").optional(),
+  horasEstimadas: z.coerce
+    .number()
+    .nonnegative("Las horas estimadas deben ser positivas")
+    .optional(),
 });
 
 export type CreateOrdenInput = z.infer<typeof createOrdenSchema>;
@@ -92,7 +95,10 @@ export const updateOrdenSchema = z.object({
   fechaEntregaEstimada: z.coerce.date().optional().nullable(),
   fechaEntregaReal: z.coerce.date().optional().nullable(),
   presupuesto: z.coerce.number().nonnegative("El presupuesto debe ser positivo").optional(),
-  horasEstimadas: z.coerce.number().nonnegative("Las horas estimadas deben ser positivas").optional(),
+  horasEstimadas: z.coerce
+    .number()
+    .nonnegative("Las horas estimadas deben ser positivas")
+    .optional(),
   horasReales: z.coerce.number().nonnegative("Las horas reales deben ser positivas").optional(),
   notas: z.string().max(1000, "Las notas no pueden exceder 1000 caracteres").optional(),
 });
@@ -114,7 +120,9 @@ export const ordenFiltersSchema = z.object({
   fechaHasta: z.coerce.date().optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(10),
-  orderBy: z.enum(["createdAt", "fechaEntregaEstimada", "prioridad", "numero"]).default("createdAt"),
+  orderBy: z
+    .enum(["createdAt", "fechaEntregaEstimada", "prioridad", "numero"])
+    .default("createdAt"),
   orderDirection: z.enum(["asc", "desc"]).default("desc"),
 });
 
@@ -202,4 +210,3 @@ export const createActaCierreSchema = z.object({
 });
 
 export type CreateActaCierreInput = z.infer<typeof createActaCierreSchema>;
-

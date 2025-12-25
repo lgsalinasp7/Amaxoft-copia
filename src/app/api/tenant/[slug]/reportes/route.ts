@@ -5,32 +5,14 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
-
-// Verificar que el tenant existe y está activo
-async function getTenant(slug: string) {
-  const tenant = await prisma.tenant.findUnique({
-    where: { slug },
-    select: {
-      id: true,
-      status: true,
-      connectionUrl: true,
-    },
-  });
-
-  if (!tenant || tenant.status !== "ACTIVE") {
-    return null;
-  }
-
-  return tenant;
-}
+import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
 
 // GET - Obtener reportes
 export async function GET(request: NextRequest, { params }: { params: { slug: string } }) {
   try {
     const { slug } = await params;
-    const tenant = await getTenant(slug);
+    const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
@@ -232,7 +214,10 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
       generadoEn: new Date().toISOString(),
     });
   } catch (error) {
-    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error generando reporte");
+    logger.error(
+      { error: error instanceof Error ? error.message : String(error) },
+      "Error generando reporte"
+    );
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }

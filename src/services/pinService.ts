@@ -133,7 +133,10 @@ export class PinService {
         createdAt: pinRecord.createdAt,
       };
     } catch (error) {
-      logger.error({ error: error instanceof Error ? error.message : String(error), quotationId }, "Error creando PIN");
+      logger.error(
+        { error: error instanceof Error ? error.message : String(error), quotationId },
+        "Error creando PIN"
+      );
       throw error;
     }
   }
@@ -282,7 +285,10 @@ export class PinService {
         const attemptsRemaining = pinRecord.maxAttempts - newAttempts;
 
         if (shouldBlock) {
-          logger.warn({ quotationId, attempts: newAttempts }, "PIN bloqueado por intentos fallidos");
+          logger.warn(
+            { quotationId, attempts: newAttempts },
+            "PIN bloqueado por intentos fallidos"
+          );
           return {
             isValid: false,
             isExpired: false,
@@ -291,7 +297,10 @@ export class PinService {
             message: `PIN incorrecto. Se agotaron los intentos. Bloqueado por ${this.BLOCK_DURATION_MINUTES} minutos`,
           };
         } else {
-          logger.warn({ quotationId, attempts: newAttempts, maxAttempts: pinRecord.maxAttempts }, "PIN incorrecto");
+          logger.warn(
+            { quotationId, attempts: newAttempts, maxAttempts: pinRecord.maxAttempts },
+            "PIN incorrecto"
+          );
           return {
             isValid: false,
             isExpired: false,
@@ -302,7 +311,10 @@ export class PinService {
         }
       }
     } catch (error) {
-      logger.error({ error: error instanceof Error ? error.message : String(error), quotationId }, "Error validando PIN");
+      logger.error(
+        { error: error instanceof Error ? error.message : String(error), quotationId },
+        "Error validando PIN"
+      );
       throw error;
     }
   }
@@ -348,7 +360,10 @@ export class PinService {
         blockedUntil: pinRecord.blockedUntil || undefined,
       };
     } catch (error) {
-      logger.error({ error: error instanceof Error ? error.message : String(error), quotationId }, "Error obteniendo estado del PIN");
+      logger.error(
+        { error: error instanceof Error ? error.message : String(error), quotationId },
+        "Error obteniendo estado del PIN"
+      );
       throw error;
     }
   }
@@ -378,7 +393,10 @@ export class PinService {
 
       logger.info({ quotationId, unblockedBy, reason }, "PIN desbloqueado exitosamente");
     } catch (error) {
-      logger.error({ error: error instanceof Error ? error.message : String(error), quotationId }, "Error desbloqueando PIN");
+      logger.error(
+        { error: error instanceof Error ? error.message : String(error), quotationId },
+        "Error desbloqueando PIN"
+      );
       throw error;
     }
   }

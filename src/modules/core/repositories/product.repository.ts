@@ -389,4 +389,3 @@ export class ProductRepository extends BaseRepository<Product, CreateProductDTO,
 
 // Instancia singleton
 export const productRepository = new ProductRepository();
-

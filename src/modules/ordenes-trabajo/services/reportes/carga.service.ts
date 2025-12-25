@@ -68,15 +68,18 @@ export class CargaTrabajoReportService {
         ordenesAsignadas: u.actividadesAsignadas.length,
         actividadesEnProgreso,
         actividadesCompletadas,
-        eficiencia: horasTrabajadas > 0 ? Math.round((horasAsignadas / horasTrabajadas) * 100) : 100,
+        eficiencia:
+          horasTrabajadas > 0 ? Math.round((horasAsignadas / horasTrabajadas) * 100) : 100,
       };
     });
 
     const promedioCargaEquipo =
       recursosHumanos.length > 0
         ? Math.round(
-            recursosHumanos.reduce((sum: number, r: RecursoHumano) => sum + r.porcentajeOcupacion, 0) /
-              recursosHumanos.length
+            recursosHumanos.reduce(
+              (sum: number, r: RecursoHumano) => sum + r.porcentajeOcupacion,
+              0
+            ) / recursosHumanos.length
           )
         : 0;
 
@@ -166,4 +169,3 @@ export class CargaTrabajoReportService {
 }
 
 export default CargaTrabajoReportService;
-

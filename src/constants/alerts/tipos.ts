@@ -4,23 +4,12 @@
  * Define los tipos de alertas y sus características.
  */
 
-import {
-  Clock,
-  AlertTriangle,
-  Lock,
-  DollarSign,
-  type LucideIcon,
-} from "lucide-react";
+import { Clock, AlertTriangle, Lock, DollarSign, type LucideIcon } from "lucide-react";
 
 /**
  * Tipos de alertas disponibles
  */
-export const ALERT_TYPES = [
-  "RETRASO",
-  "VENCIMIENTO",
-  "BLOQUEADA",
-  "SOBRE_PRESUPUESTO",
-] as const;
+export const ALERT_TYPES = ["RETRASO", "VENCIMIENTO", "BLOQUEADA", "SOBRE_PRESUPUESTO"] as const;
 
 /**
  * Tipo para tipos de alertas
@@ -99,4 +88,3 @@ export const SEVERITY_OPTIONS = [
   { value: "MEDIA", label: "Media" },
   { value: "BAJA", label: "Baja" },
 ] as const;
-

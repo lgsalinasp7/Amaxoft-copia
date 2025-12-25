@@ -4,13 +4,7 @@
  * Define los colores, iconos y estilos para cada nivel de severidad.
  */
 
-import {
-  XCircle,
-  AlertTriangle,
-  AlertCircle,
-  Info,
-  type LucideIcon,
-} from "lucide-react";
+import { XCircle, AlertTriangle, AlertCircle, Info, type LucideIcon } from "lucide-react";
 
 /**
  * Niveles de severidad disponibles
@@ -110,4 +104,3 @@ export function getSeverityPriority(severity: SeverityLevel): number {
 export function compareSeverity(a: SeverityLevel, b: SeverityLevel): number {
   return getSeverityPriority(a) - getSeverityPriority(b);
 }
-

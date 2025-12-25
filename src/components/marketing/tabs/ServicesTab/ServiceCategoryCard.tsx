@@ -142,4 +142,3 @@ function ServiceCategoryCardComponent({
 
 export const ServiceCategoryCard = memo(ServiceCategoryCardComponent);
 export default ServiceCategoryCard;
-

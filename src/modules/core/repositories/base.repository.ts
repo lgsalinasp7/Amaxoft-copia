@@ -185,11 +185,7 @@ export abstract class BaseRepository<
   /**
    * Busca o crea un registro
    */
-  async upsert(
-    where: Partial<TEntity>,
-    create: TCreateDTO,
-    update: TUpdateDTO
-  ): Promise<TEntity> {
+  async upsert(where: Partial<TEntity>, create: TCreateDTO, update: TUpdateDTO): Promise<TEntity> {
     return this.model.upsert({
       where,
       create,
@@ -199,4 +195,3 @@ export abstract class BaseRepository<
 }
 
 export default BaseRepository;
-

@@ -6,9 +6,9 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
+import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
 
 // Schema de validación para crear actividad
 const createActividadSchema = z.object({
@@ -23,24 +23,6 @@ const createActividadSchema = z.object({
   tipoDependencia: z.enum(["NINGUNA", "FIN_A_INICIO", "PARALELA"]).optional(),
 });
 
-// Obtener tenant y verificar acceso
-async function getTenant(slug: string) {
-  const tenant = await prisma.tenant.findUnique({
-    where: { slug },
-    select: {
-      id: true,
-      status: true,
-      connectionUrl: true,
-    },
-  });
-
-  if (!tenant || tenant.status !== "ACTIVE") {
-    return null;
-  }
-
-  return tenant;
-}
-
 // GET - Lista actividades de una orden
 export async function GET(
   request: NextRequest,
@@ -48,7 +30,7 @@ export async function GET(
 ) {
   try {
     const { slug, id: ordenId } = await params;
-    const tenant = await getTenant(slug);
+    const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
@@ -112,7 +94,10 @@ export async function GET(
       data: actividades,
     });
   } catch (error) {
-    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error obteniendo actividades");
+    logger.error(
+      { error: error instanceof Error ? error.message : String(error) },
+      "Error obteniendo actividades"
+    );
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
@@ -124,7 +109,7 @@ export async function POST(
 ) {
   try {
     const { slug, id: ordenId } = await params;
-    const tenant = await getTenant(slug);
+    const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
@@ -165,7 +150,10 @@ export async function POST(
       );
     }
 
-    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error creando actividad");
+    logger.error(
+      { error: error instanceof Error ? error.message : String(error) },
+      "Error creando actividad"
+    );
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }

@@ -135,7 +135,8 @@ export const VALIDATION_MESSAGES = {
   REQUIRED: "Este campo es obligatorio",
   EMAIL_INVALID: "El formato del email no es válido",
   PHONE_INVALID: "El teléfono debe tener 10 dígitos",
-  PASSWORD_WEAK: "La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número",
+  PASSWORD_WEAK:
+    "La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número",
   NAME_INVALID: "El nombre solo puede contener letras y espacios",
   NIT_INVALID: "El NIT no tiene un formato válido",
   CEDULA_INVALID: "La cédula debe tener entre 6 y 10 dígitos",
@@ -190,9 +191,11 @@ export function isValidPassword(password: string): boolean {
  * Valida un nombre
  */
 export function isValidName(name: string): boolean {
-  return NAME_REGEX.test(name) && 
-         name.length >= LENGTH_LIMITS.NAME_MIN && 
-         name.length <= LENGTH_LIMITS.NAME_MAX;
+  return (
+    NAME_REGEX.test(name) &&
+    name.length >= LENGTH_LIMITS.NAME_MIN &&
+    name.length <= LENGTH_LIMITS.NAME_MAX
+  );
 }
 
 /**
@@ -201,4 +204,3 @@ export function isValidName(name: string): boolean {
 export function isValidSlug(slug: string): boolean {
   return SLUG_REGEX.test(slug) && slug.length <= LENGTH_LIMITS.SLUG_MAX;
 }
-

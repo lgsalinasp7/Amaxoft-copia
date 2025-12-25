@@ -161,7 +161,14 @@ class MembershipService {
         membershipHistory,
       };
     } catch (error) {
-      logger.error({ error: error instanceof Error ? error.message : String(error), userId: data.userId, membershipId: data.membershipId }, "Error en acquireMembership");
+      logger.error(
+        {
+          error: error instanceof Error ? error.message : String(error),
+          userId: data.userId,
+          membershipId: data.membershipId,
+        },
+        "Error en acquireMembership"
+      );
       return {
         success: false,
         error: error instanceof Error ? error.message : "Error al adquirir membresía",
