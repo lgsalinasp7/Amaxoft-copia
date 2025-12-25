@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withAuth } from "@/middleware/auth";
-import { validateBody } from "@/middleware/validation";
+import { withAuth } from "@/lib/middleware-modules/auth";
+import { validateBody } from "@/lib/middleware-modules/validation";
 import { handleApiError } from "@/lib/error-handler";
 import { mercadoPagoService } from "@/services/mercadoPagoService";
 import { prisma } from "@/lib/prisma";

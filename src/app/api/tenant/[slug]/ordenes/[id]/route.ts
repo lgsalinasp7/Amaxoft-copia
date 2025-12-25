@@ -9,6 +9,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
+import { logger } from "@/lib/logger";
 
 // Schema de validación para actualizar orden
 const updateOrdenSchema = z.object({
@@ -100,7 +101,7 @@ export async function GET(
       data: orden,
     });
   } catch (error) {
-    console.error("Error obteniendo orden:", error);
+    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error obteniendo orden");
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
@@ -145,7 +146,7 @@ export async function PUT(
       );
     }
 
-    console.error("Error actualizando orden:", error);
+    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error actualizando orden");
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
@@ -171,7 +172,7 @@ export async function DELETE(
       message: "Orden eliminada exitosamente",
     });
   } catch (error) {
-    console.error("Error eliminando orden:", error);
+    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error eliminando orden");
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }

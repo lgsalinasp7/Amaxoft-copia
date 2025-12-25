@@ -2,6 +2,7 @@
  * Servicio de impersonación para acceso de administradores a tenants
  */
 
+import { logger } from "@/lib/logger";
 import { prismaMain } from "@/infrastructure/database";
 import jwt from "jsonwebtoken";
 
@@ -141,13 +142,7 @@ export class ImpersonationService {
     userAgent?: string
   ): Promise<void> {
     // En producción, esto debería guardar en una tabla de auditoría
-    console.log("[IMPERSONATION] Acceso registrado:", {
-      adminId,
-      tenantId,
-      ip,
-      userAgent,
-      timestamp: new Date().toISOString(),
-    });
+    logger.info({ adminId, tenantId, ip, userAgent }, "Acceso de impersonación registrado");
 
     // TODO: Implementar tabla de auditoría cuando se agregue al schema
     // await prismaMain.impersonationLog.create({
@@ -183,7 +178,7 @@ export class ImpersonationService {
     total: number;
   }> {
     // TODO: Implementar cuando se agregue la tabla de auditoría
-    console.log("[IMPERSONATION] Consultando historial con filtros:", filtros);
+    logger.debug({ filtros }, "Consultando historial de impersonación");
 
     return {
       accesos: [],

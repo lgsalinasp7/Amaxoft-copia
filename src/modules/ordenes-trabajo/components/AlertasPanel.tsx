@@ -11,18 +11,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  AlertTriangle,
-  Clock,
-  DollarSign,
-  Lock,
-  Bell,
-  ChevronRight,
-  XCircle,
-  AlertCircle,
-  Info,
-  CheckCircle,
-} from "lucide-react";
+import { Bell, ChevronRight, CheckCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +23,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { Alerta } from "../services/alertas.service";
+import {
+  SEVERITY_CONFIG,
+  ALERT_TYPE_CONFIG,
+  type SeverityLevel,
+  type AlertType,
+} from "@/constants/alerts";
 
 interface AlertasPanelProps {
   alertas: Alerta[];
@@ -43,43 +38,9 @@ interface AlertasPanelProps {
   onRefresh?: () => void;
 }
 
-const severidadConfig = {
-  CRITICA: {
-    icon: XCircle,
-    color: "text-red-600",
-    bg: "bg-red-50",
-    border: "border-red-200",
-    badge: "bg-red-100 text-red-700",
-  },
-  ALTA: {
-    icon: AlertTriangle,
-    color: "text-orange-600",
-    bg: "bg-orange-50",
-    border: "border-orange-200",
-    badge: "bg-orange-100 text-orange-700",
-  },
-  MEDIA: {
-    icon: AlertCircle,
-    color: "text-yellow-600",
-    bg: "bg-yellow-50",
-    border: "border-yellow-200",
-    badge: "bg-yellow-100 text-yellow-700",
-  },
-  BAJA: {
-    icon: Info,
-    color: "text-blue-600",
-    bg: "bg-blue-50",
-    border: "border-blue-200",
-    badge: "bg-blue-100 text-blue-700",
-  },
-};
-
-const tipoConfig = {
-  RETRASO: { icon: Clock, label: "Retraso", color: "text-red-500" },
-  VENCIMIENTO: { icon: AlertTriangle, label: "Vencimiento", color: "text-orange-500" },
-  BLOQUEADA: { icon: Lock, label: "Bloqueada", color: "text-yellow-500" },
-  SOBRE_PRESUPUESTO: { icon: DollarSign, label: "Presupuesto", color: "text-purple-500" },
-};
+// Re-mapear para compatibilidad con el código existente
+const severidadConfig = SEVERITY_CONFIG;
+const tipoConfig = ALERT_TYPE_CONFIG;
 
 export function AlertasPanel({
   alertas,
@@ -100,9 +61,7 @@ export function AlertasPanel({
   });
 
   // Limitar si es necesario
-  const alertasVisibles = maxAlertas
-    ? alertasFiltradas.slice(0, maxAlertas)
-    : alertasFiltradas;
+  const alertasVisibles = maxAlertas ? alertasFiltradas.slice(0, maxAlertas) : alertasFiltradas;
 
   // Calcular resumen
   const resumen = {
@@ -277,9 +236,7 @@ export function AlertasPanel({
                         <TipoIcon className={`h-4 w-4 ${tipo.color}`} />
                         {tipo.label}
                       </span>
-                      <span className="flex items-center gap-1">
-                        📋 {alerta.ordenNumero}
-                      </span>
+                      <span className="flex items-center gap-1">📋 {alerta.ordenNumero}</span>
                       <span className="flex items-center gap-1">
                         🕐 {new Date(alerta.fechaCreacion).toLocaleDateString("es-CO")}
                       </span>
@@ -300,4 +257,3 @@ export function AlertasPanel({
 }
 
 export default AlertasPanel;
-

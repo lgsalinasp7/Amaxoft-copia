@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
 import { handleApiError } from "@/lib/error-handler";
 import { removeAuthCookie } from "@/lib/auth-cookies";
 

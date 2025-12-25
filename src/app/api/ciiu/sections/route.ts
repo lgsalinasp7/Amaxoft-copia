@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/error-handler";
 import { CiiuService } from "@/services/ciiuService";
+import { logger } from "@/lib/logger";
 
 /**
  * @swagger
@@ -40,7 +41,7 @@ export async function GET(request: NextRequest) {
     const sections = await CiiuService.getSections();
     return NextResponse.json({ success: true, data: sections });
   } catch (error) {
-    console.error("Error en /api/ciiu/sections:", error);
+    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error en /api/ciiu/sections");
     return handleApiError(error);
   }
 }

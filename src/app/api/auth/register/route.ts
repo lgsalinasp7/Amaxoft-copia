@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
 import { prisma } from "@/lib/prisma";
 import { userService } from "@/services/userService";
 import { EmailService } from "@/services/emailService";

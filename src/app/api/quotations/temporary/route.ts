@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
-import { validateBody } from "@/middleware/validation";
-import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { validateBody } from "@/lib/middleware-modules/validation";
+import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
 import { quotationService } from "@/services/quotationService";
 import { getTemporaryQuotationExpiryDate } from "@/lib/quotation-temporary";
 import { logger } from "@/lib/logger";

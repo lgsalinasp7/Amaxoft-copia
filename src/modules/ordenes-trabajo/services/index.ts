@@ -15,15 +15,39 @@ export { HorasService } from "./horas.service";
 // Servicios adicionales
 export { PlantillasService } from "./plantillas.service";
 export { ActaCierreService } from "./acta-cierre.service";
-export { ReportesService } from "./reportes.service";
+
+// Servicios de reportes (modularizados)
+export {
+  ReportesService,
+  ProgresoReportService,
+  CargaTrabajoReportService,
+  CostosReportService,
+  AtrasadasReportService,
+  TiempoEstimadoReportService,
+  COLORES_ESTADO,
+} from "./reportes";
 
 // Types
 export type { Alerta } from "./alertas.service";
 export type { RegistroHoras, ResumenHorasUsuario, ResumenHorasOrden } from "./horas.service";
 export type { Plantilla, PlantillaActividad, CrearPlantillaDTO } from "./plantillas.service";
 export type { ActaCierre, DatosActaCierre } from "./acta-cierre.service";
+
+// Types de reportes
 export type {
   ReporteProgresoGeneral,
+  TendenciaItem,
+  MetricasProgreso,
+  RecursoHumano,
+  AlertaSobrecarga,
   ReporteCargaTrabajo,
+  DesglosePorCategoria,
+  DesglosePorActividad,
   ReporteCostosOrden,
-} from "./reportes.service";
+  DistribucionCategoria,
+  ReporteCostosGeneral,
+  OrdenAtrasada,
+  ReporteAtrasadas,
+  OrdenTiempoEstimado,
+  ReporteTiempoVsEstimado,
+} from "./reportes";

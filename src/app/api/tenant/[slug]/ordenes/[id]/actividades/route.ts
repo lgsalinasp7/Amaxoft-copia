@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
+import { logger } from "@/lib/logger";
 
 // Schema de validación para crear actividad
 const createActividadSchema = z.object({
@@ -111,7 +112,7 @@ export async function GET(
       data: actividades,
     });
   } catch (error) {
-    console.error("Error obteniendo actividades:", error);
+    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error obteniendo actividades");
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
@@ -164,7 +165,7 @@ export async function POST(
       );
     }
 
-    console.error("Error creando actividad:", error);
+    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error creando actividad");
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }

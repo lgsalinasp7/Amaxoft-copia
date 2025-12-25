@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withAuth } from "@/middleware/auth";
-import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
-import { logDataChange } from "@/middleware/audit";
+import { withAuth } from "@/lib/middleware-modules/auth";
+import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
+import { logDataChange } from "@/lib/middleware-modules/audit";
 import { handleApiError } from "@/lib/error-handler";
 import { invoiceService } from "@/services/invoiceService";
 import { InvoiceStatus } from "@prisma/client";

@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withAuth } from "@/middleware/auth";
-import { validateQuery, validateBody } from "@/middleware/validation";
-import { logDataChange } from "@/middleware/audit";
-import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { withAuth } from "@/lib/middleware-modules/auth";
+import { validateQuery, validateBody } from "@/lib/middleware-modules/validation";
+import { logDataChange } from "@/lib/middleware-modules/audit";
+import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
 import { handleApiError } from "@/lib/error-handler";
 import { discountCodeService } from "@/services/discountCodeService";
 import { DiscountType } from "@prisma/client";

@@ -359,8 +359,8 @@ export default function ReportesPage() {
                 <p className="text-sm text-gray-500">Órdenes Totales</p>
                 <p className="text-3xl font-bold">{progreso?.totalOrdenes}</p>
                 <p className="flex items-center text-xs text-green-600 mt-1">
-                  <ArrowUp className="h-3 w-3 mr-1" />
-                  +{progreso?.ordenesCompletadasMes} completadas este mes
+                  <ArrowUp className="h-3 w-3 mr-1" />+{progreso?.ordenesCompletadasMes} completadas
+                  este mes
                 </p>
               </div>
               <div className="rounded-full bg-blue-100 p-3">
@@ -396,7 +396,8 @@ export default function ReportesPage() {
                 <p className="text-3xl font-bold">{progreso?.progresoPromedio}%</p>
                 <p className="flex items-center text-xs text-blue-600 mt-1">
                   <Activity className="h-3 w-3 mr-1" />
-                  {progreso?.ordenesPorEstado.find((e) => e.estado === "EN_PROGRESO")?.cantidad} en progreso
+                  {progreso?.ordenesPorEstado.find((e) => e.estado === "EN_PROGRESO")?.cantidad} en
+                  progreso
                 </p>
               </div>
               <div className="rounded-full bg-yellow-100 p-3">
@@ -533,7 +534,9 @@ export default function ReportesPage() {
             </Card>
             <Card className="p-6 text-center">
               <DollarSign className="mx-auto h-8 w-8 text-green-500 mb-2" />
-              <p className="text-2xl font-bold">{formatCurrency(progreso?.metricas.costoPromedio || 0)}</p>
+              <p className="text-2xl font-bold">
+                {formatCurrency(progreso?.metricas.costoPromedio || 0)}
+              </p>
               <p className="text-sm text-gray-500">Costo promedio por orden</p>
             </Card>
             <Card className="p-6 text-center">
@@ -549,7 +552,9 @@ export default function ReportesPage() {
           {/* Resumen del equipo */}
           <div className="grid gap-4 md:grid-cols-4">
             <Card className="p-4 text-center">
-              <p className="text-3xl font-bold text-blue-600">{cargaTrabajo?.recursosHumanos.length}</p>
+              <p className="text-3xl font-bold text-blue-600">
+                {cargaTrabajo?.recursosHumanos.length}
+              </p>
               <p className="text-sm text-gray-500">Miembros del equipo</p>
             </Card>
             <Card className="p-4 text-center">
@@ -557,7 +562,9 @@ export default function ReportesPage() {
               <p className="text-sm text-gray-500">Carga promedio</p>
             </Card>
             <Card className="p-4 text-center bg-green-50">
-              <p className="text-xl font-bold text-green-600">{cargaTrabajo?.recursoMenosOcupado}</p>
+              <p className="text-xl font-bold text-green-600">
+                {cargaTrabajo?.recursoMenosOcupado}
+              </p>
               <p className="text-sm text-green-600">Menor carga</p>
             </Card>
             <Card className="p-4 text-center bg-red-50">
@@ -573,9 +580,7 @@ export default function ReportesPage() {
                 <Users className="h-5 w-5" />
                 Carga de Trabajo por Usuario
               </CardTitle>
-              <CardDescription>
-                Distribución de trabajo y eficiencia del equipo
-              </CardDescription>
+              <CardDescription>Distribución de trabajo y eficiencia del equipo</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
@@ -602,16 +607,16 @@ export default function ReportesPage() {
                             <div>
                               <span className="font-medium">{usuario.nombre}</span>
                               {usuario.cargo && (
-                                <span className="text-sm text-gray-500 ml-2">• {usuario.cargo}</span>
+                                <span className="text-sm text-gray-500 ml-2">
+                                  • {usuario.cargo}
+                                </span>
                               )}
                             </div>
                             <div className="flex items-center gap-3">
                               <Badge variant="outline" className={eficienciaColor}>
                                 {usuario.eficiencia}% eficiencia
                               </Badge>
-                              {sobrecargado && (
-                                <Badge variant="destructive">⚠️ Sobrecargado</Badge>
-                              )}
+                              {sobrecargado && <Badge variant="destructive">⚠️ Sobrecargado</Badge>}
                             </div>
                           </div>
                           <div className="h-2 rounded-full bg-gray-200 mb-2">
@@ -661,9 +666,13 @@ export default function ReportesPage() {
               <p className="text-sm text-gray-500">Total Ejecutado</p>
               <p className="text-xl font-bold">{formatCurrency(costos?.totalGastado || 0)}</p>
             </Card>
-            <Card className={`p-4 ${(costos?.diferenciaTotalTotal || 0) < 0 ? "bg-green-50" : "bg-red-50"}`}>
+            <Card
+              className={`p-4 ${(costos?.diferenciaTotalTotal || 0) < 0 ? "bg-green-50" : "bg-red-50"}`}
+            >
               <p className="text-sm text-gray-500">Diferencia</p>
-              <p className={`text-xl font-bold ${(costos?.diferenciaTotalTotal || 0) < 0 ? "text-green-600" : "text-red-600"}`}>
+              <p
+                className={`text-xl font-bold ${(costos?.diferenciaTotalTotal || 0) < 0 ? "text-green-600" : "text-red-600"}`}
+              >
                 {formatCurrency(costos?.diferenciaTotalTotal || 0)}
               </p>
             </Card>
@@ -728,10 +737,14 @@ export default function ReportesPage() {
                       <ArrowUp className="h-6 w-6 text-red-500" />
                       <div>
                         <p className="font-medium text-red-700">Sobre presupuesto</p>
-                        <p className="text-sm text-red-600">Órdenes que excedieron su presupuesto</p>
+                        <p className="text-sm text-red-600">
+                          Órdenes que excedieron su presupuesto
+                        </p>
                       </div>
                     </div>
-                    <p className="text-3xl font-bold text-red-600">{costos?.ordenesSobrePresupuesto}</p>
+                    <p className="text-3xl font-bold text-red-600">
+                      {costos?.ordenesSobrePresupuesto}
+                    </p>
                   </div>
 
                   <div className="flex items-center justify-between p-4 rounded-lg bg-green-50 border border-green-200">
@@ -742,7 +755,9 @@ export default function ReportesPage() {
                         <p className="text-sm text-green-600">Órdenes con ahorro de costos</p>
                       </div>
                     </div>
-                    <p className="text-3xl font-bold text-green-600">{costos?.ordenesBajoPresupuesto}</p>
+                    <p className="text-3xl font-bold text-green-600">
+                      {costos?.ordenesBajoPresupuesto}
+                    </p>
                   </div>
                 </div>
               </CardContent>
@@ -767,7 +782,9 @@ export default function ReportesPage() {
               <p className="text-sm text-gray-500">Orden más atrasada</p>
             </Card>
             <Card className="p-4 text-center">
-              <p className="text-xl font-bold text-red-600">{formatCurrency(atrasadas?.impactoEstimado || 0)}</p>
+              <p className="text-xl font-bold text-red-600">
+                {formatCurrency(atrasadas?.impactoEstimado || 0)}
+              </p>
               <p className="text-sm text-gray-500">Impacto estimado</p>
             </Card>
           </div>
@@ -792,12 +809,24 @@ export default function ReportesPage() {
                   <table className="w-full">
                     <thead className="border-b bg-gray-50">
                       <tr>
-                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Orden</th>
-                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Responsable</th>
-                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Prioridad</th>
-                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Días Atraso</th>
-                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Progreso</th>
-                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">Pendientes</th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                          Orden
+                        </th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                          Responsable
+                        </th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                          Prioridad
+                        </th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                          Días Atraso
+                        </th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                          Progreso
+                        </th>
+                        <th className="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                          Pendientes
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y">
@@ -820,7 +849,9 @@ export default function ReportesPage() {
                             </Badge>
                           </td>
                           <td className="px-4 py-3">
-                            <span className="text-red-600 font-semibold">{orden.diasAtraso} días</span>
+                            <span className="text-red-600 font-semibold">
+                              {orden.diasAtraso} días
+                            </span>
                           </td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
@@ -833,7 +864,9 @@ export default function ReportesPage() {
                               <span className="text-sm">{orden.porcentajeAvance}%</span>
                             </div>
                           </td>
-                          <td className="px-4 py-3 text-sm">{orden.actividadesPendientes} actividades</td>
+                          <td className="px-4 py-3 text-sm">
+                            {orden.actividadesPendientes} actividades
+                          </td>
                         </tr>
                       ))}
                     </tbody>

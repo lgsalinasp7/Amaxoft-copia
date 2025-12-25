@@ -1,6 +1,8 @@
 // Mock de MercadoPago API compatible con la estructura real
 // Este mock simula el comportamiento de la API de MercadoPago para desarrollo y testing
 
+import { logger } from "@/lib/logger";
+
 export interface MercadoPagoPayment {
   id: number;
   status: "approved" | "pending" | "rejected" | "in_process" | "cancelled" | "refunded";
@@ -372,7 +374,7 @@ export class MercadoPagoMock {
     };
 
     // En un entorno real, aquí se enviaría el webhook a la URL configurada
-    console.log("Webhook simulado:", webhook);
+    logger.debug({ webhook }, "Webhook simulado de MercadoPago");
   }
 
   // Simular cancelación de pago

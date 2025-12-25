@@ -8,7 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { handleApiError } from "@/lib/error-handler";
 import { createError, ErrorCode } from "@/lib/errors";
-import { withAuth } from "@/middleware/auth";
+import { withAuth } from "@/lib/middleware-modules/auth";
 import { getTenantService } from "@/modules/tenants";
 
 interface RouteParams {

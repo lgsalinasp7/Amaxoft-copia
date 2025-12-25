@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logger } from "@/lib/logger";
 
 // Verificar que el tenant existe y está activo
 async function getTenant(slug: string) {
@@ -93,9 +94,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
 
     // Ordenar por severidad
     const ordenSeveridad: Record<string, number> = { CRITICA: 0, ALTA: 1, MEDIA: 2, BAJA: 3 };
-    alertasFiltradas.sort(
-      (a, b) => ordenSeveridad[a.severidad] - ordenSeveridad[b.severidad]
-    );
+    alertasFiltradas.sort((a, b) => ordenSeveridad[a.severidad] - ordenSeveridad[b.severidad]);
 
     // Calcular resumen
     const resumen = {
@@ -112,8 +111,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
       resumen,
     });
   } catch (error) {
-    console.error("Error obteniendo alertas:", error);
+    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error obteniendo alertas");
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
-

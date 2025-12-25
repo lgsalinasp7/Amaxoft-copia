@@ -8,7 +8,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { handleApiError } from "@/lib/error-handler";
-import { withAuth } from "@/middleware/auth";
+import { withAuth } from "@/lib/middleware-modules/auth";
 import { getTenantService } from "@/modules/tenants";
 
 // Schema de validación para crear tenant

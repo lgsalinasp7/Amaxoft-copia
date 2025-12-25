@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
+import { logger } from "@/lib/logger";
 
 // Schema de validación para crear orden
 const createOrdenSchema = z.object({
@@ -79,7 +80,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
       },
     });
   } catch (error) {
-    console.error("Error obteniendo órdenes:", error);
+    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error obteniendo órdenes");
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
@@ -128,7 +129,7 @@ export async function POST(request: NextRequest, { params }: { params: { slug: s
       );
     }
 
-    console.error("Error creando orden:", error);
+    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error creando orden");
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }

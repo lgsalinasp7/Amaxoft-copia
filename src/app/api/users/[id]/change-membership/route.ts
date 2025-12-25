@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withAuth } from "@/middleware/auth";
+import { withAuth } from "@/lib/middleware-modules/auth";
 import { handleApiError } from "@/lib/error-handler";
 import { membershipService } from "@/services/membershipService";
 

@@ -1,6 +1,11 @@
 import { ShoppingCart, CreditCard, BarChart3, Users, Shield, Zap, TrendingUp } from "lucide-react";
 import { Feature } from "@/types";
 
+// Re-export all constants
+export * from "./auth";
+export * from "./validation";
+export * from "./alerts";
+
 export const ANIMATION_CONFIG = {
   durations: {
     fast: 0.2,

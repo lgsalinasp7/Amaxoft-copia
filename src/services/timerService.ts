@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { AdvisorQuotationStatus } from "@prisma/client";
+import { logger } from "@/lib/logger";
 
 export interface TimerStatus {
   status: "GREEN" | "YELLOW" | "RED" | "EXPIRED";
@@ -180,9 +181,9 @@ export class TimerService {
         },
       });
 
-      console.log(`⏰ [TIMER EXPIRADO] Cotización ${quotationId} marcada como expirada: ${reason}`);
+      logger.info({ quotationId, reason }, "Timer expirado - Cotización marcada como expirada");
     } catch (error) {
-      console.error("Error marcando cotización como expirada:", error);
+      logger.error({ error: error instanceof Error ? error.message : String(error), quotationId }, "Error marcando cotización como expirada");
       throw error;
     }
   }
@@ -214,11 +215,9 @@ export class TimerService {
         },
       });
 
-      console.log(
-        `⏰ [TIMER EXTENDIDO] Cotización ${quotationId} extendida por ${extendedBy}: ${reason}`
-      );
+      logger.info({ quotationId, extendedBy, reason }, "Timer extendido por 24 horas adicionales");
     } catch (error) {
-      console.error("Error extendiendo timer:", error);
+      logger.error({ error: error instanceof Error ? error.message : String(error), quotationId }, "Error extendiendo timer");
       throw error;
     }
   }
@@ -228,7 +227,7 @@ export class TimerService {
    */
   static async processEscalations(): Promise<void> {
     try {
-      console.log("🔄 [ESCALAMIENTO] Procesando escalamientos...");
+      logger.info({}, "Procesando escalamientos de cotizaciones");
 
       // Obtener cotizaciones expiradas
       const expiredQuotations = await this.getQuotationsNeedingEscalation();
@@ -242,9 +241,9 @@ export class TimerService {
           `Asesor ${advisor.user.name} (${advisor.user.customId}) no aprobó en 24 horas`
         );
 
-        // Aquí se enviarían las notificaciones por email
-        console.log(
-          `📧 [NOTIFICACIÓN] Enviando alerta de escalamiento para cotización ${quotation.consecutiveNumber}`
+        logger.info(
+          { consecutiveNumber: quotation.consecutiveNumber },
+          "Enviando alerta de escalamiento"
         );
       }
 
@@ -252,16 +251,18 @@ export class TimerService {
       const unassignedQuotations = await this.getUnassignedQuotationsNeedingAlert();
 
       for (const quotation of unassignedQuotations) {
-        console.log(
-          `📧 [NOTIFICACIÓN] Enviando alerta ${quotation.alertLevel} para cotización sin asignar ${quotation.consecutiveNumber}`
+        logger.info(
+          { alertLevel: quotation.alertLevel, consecutiveNumber: quotation.consecutiveNumber },
+          "Enviando alerta para cotización sin asignar"
         );
       }
 
-      console.log(
-        `✅ [ESCALAMIENTO] Procesadas ${expiredQuotations.length} cotizaciones expiradas y ${unassignedQuotations.length} sin asignar`
+      logger.info(
+        { expiredCount: expiredQuotations.length, unassignedCount: unassignedQuotations.length },
+        "Escalamientos procesados exitosamente"
       );
     } catch (error) {
-      console.error("Error procesando escalamientos:", error);
+      logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error procesando escalamientos");
       throw error;
     }
   }

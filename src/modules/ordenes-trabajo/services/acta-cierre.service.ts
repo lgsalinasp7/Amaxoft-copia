@@ -406,7 +406,8 @@ export class ActaCierreService {
       (a) => a.estado === "COMPLETADA"
     ).length;
 
-    const cumplimientoTiempo = diasReales <= diasPlanificados ? 100 : (diasPlanificados / diasReales) * 100;
+    const cumplimientoTiempo =
+      diasReales <= diasPlanificados ? 100 : (diasPlanificados / diasReales) * 100;
     const cumplimientoCosto =
       datos.orden.costoReal <= datos.orden.presupuestoEstimado
         ? 100
@@ -472,21 +473,15 @@ export class ActaCierreService {
     const lecciones: string[] = [];
 
     if (metricas.horasReales > metricas.horasPlanificadas * 1.1) {
-      lecciones.push(
-        "📌 Mejorar estimación de horas para futuros proyectos similares"
-      );
+      lecciones.push("📌 Mejorar estimación de horas para futuros proyectos similares");
     }
 
     if (metricas.diferenciaDias > 0) {
-      lecciones.push(
-        "📌 Considerar buffer de tiempo adicional para imprevistos"
-      );
+      lecciones.push("📌 Considerar buffer de tiempo adicional para imprevistos");
     }
 
     if (metricas.diferenciaCosto > 0) {
-      lecciones.push(
-        "📌 Revisar proceso de estimación de costos y contingencias"
-      );
+      lecciones.push("📌 Revisar proceso de estimación de costos y contingencias");
     }
 
     if (lecciones.length === 0) {
@@ -524,8 +519,16 @@ export class ActaCierreService {
     recursos: RecursoResumen[];
     firmas: FirmaDigital[];
   }): string {
-    const { orden, metricas, resumenEjecutivo, logrosAlcanzados, leccionesAprendidas, actividades, recursos, firmas } =
-      data;
+    const {
+      orden,
+      metricas,
+      resumenEjecutivo,
+      logrosAlcanzados,
+      leccionesAprendidas,
+      actividades,
+      recursos,
+      firmas,
+    } = data;
 
     return `
 <!DOCTYPE html>
@@ -679,7 +682,7 @@ export class ActaCierreService {
     <div class="section">
         <h2>📊 Métricas del Proyecto</h2>
         <div class="metricas-grid">
-            <div class="metrica-card ${metricas.porcentajeCumplimiento >= 80 ? 'positivo' : 'negativo'}">
+            <div class="metrica-card ${metricas.porcentajeCumplimiento >= 80 ? "positivo" : "negativo"}">
                 <div class="valor">${metricas.porcentajeCumplimiento}%</div>
                 <div class="label">Cumplimiento</div>
             </div>
@@ -687,7 +690,7 @@ export class ActaCierreService {
                 <div class="valor">${metricas.diasReales}</div>
                 <div class="label">Días de ejecución</div>
             </div>
-            <div class="metrica-card ${metricas.diferenciaCosto <= 0 ? 'positivo' : 'negativo'}">
+            <div class="metrica-card ${metricas.diferenciaCosto <= 0 ? "positivo" : "negativo"}">
                 <div class="valor">$${metricas.costoReal.toLocaleString()}</div>
                 <div class="label">Costo Final</div>
             </div>
@@ -770,8 +773,8 @@ export class ActaCierreService {
                         <td>${r.tipo}</td>
                         <td>$${r.costoEstimado.toLocaleString()}</td>
                         <td>$${r.costoReal.toLocaleString()}</td>
-                        <td style="color: ${r.costoReal <= r.costoEstimado ? '#28a745' : '#dc3545'}">
-                            ${r.costoReal <= r.costoEstimado ? '-' : '+'}$${Math.abs(r.costoReal - r.costoEstimado).toLocaleString()}
+                        <td style="color: ${r.costoReal <= r.costoEstimado ? "#28a745" : "#dc3545"}">
+                            ${r.costoReal <= r.costoEstimado ? "-" : "+"}$${Math.abs(r.costoReal - r.costoEstimado).toLocaleString()}
                         </td>
                     </tr>
                 `
@@ -807,8 +810,8 @@ export class ActaCierreService {
                 </tr>
                 <tr>
                     <td><strong>Diferencia</strong></td>
-                    <td style="color: ${metricas.diferenciaDias <= 0 ? '#28a745' : '#dc3545'}">
-                        ${metricas.diferenciaDias <= 0 ? '' : '+'}${metricas.diferenciaDias} días
+                    <td style="color: ${metricas.diferenciaDias <= 0 ? "#28a745" : "#dc3545"}">
+                        ${metricas.diferenciaDias <= 0 ? "" : "+"}${metricas.diferenciaDias} días
                     </td>
                 </tr>
             </tbody>

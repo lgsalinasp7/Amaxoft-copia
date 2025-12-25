@@ -114,7 +114,7 @@ export class NotificationService {
         return { success: false, error: "Error enviando notificación" };
       }
     } catch (error) {
-      console.error("Error enviando notificación:", error);
+      logger.error({ error: error instanceof Error ? error.message : String(error), notificationId }, "Error enviando notificación");
       return {
         success: false,
         error: error instanceof Error ? error.message : "Error desconocido",
@@ -126,14 +126,15 @@ export class NotificationService {
   private async sendEmailNotification(notification: any): Promise<boolean> {
     try {
       // En un entorno real, aquí se usaría un servicio de email como SendGrid, Nodemailer, etc.
-      console.log(`Enviando email a ${notification.user.email}:`);
-      console.log(`Asunto: ${notification.title}`);
-      console.log(`Mensaje: ${notification.message}`);
+      logger.info(
+        { email: notification.user.email, title: notification.title },
+        "Enviando notificación por email"
+      );
 
       // Simular envío exitoso
       return true;
     } catch (error) {
-      console.error("Error enviando email:", error);
+      logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error enviando email");
       return false;
     }
   }
@@ -143,18 +144,17 @@ export class NotificationService {
     try {
       const phone = notification.user.profile?.phone;
       if (!phone) {
-        console.error("No hay número de teléfono para enviar SMS");
+        logger.warn({ userId: notification.userId }, "No hay número de teléfono para enviar SMS");
         return false;
       }
 
       // En un entorno real, aquí se usaría un servicio de SMS como Twilio, etc.
-      console.log(`Enviando SMS a ${phone}:`);
-      console.log(`Mensaje: ${notification.message}`);
+      logger.info({ phone }, "Enviando notificación por SMS");
 
       // Simular envío exitoso
       return true;
     } catch (error) {
-      console.error("Error enviando SMS:", error);
+      logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error enviando SMS");
       return false;
     }
   }
@@ -164,18 +164,17 @@ export class NotificationService {
     try {
       const phone = notification.user.profile?.phone;
       if (!phone) {
-        console.error("No hay número de teléfono para enviar WhatsApp");
+        logger.warn({ userId: notification.userId }, "No hay número de teléfono para enviar WhatsApp");
         return false;
       }
 
       // En un entorno real, aquí se usaría la API de WhatsApp Business
-      console.log(`Enviando WhatsApp a ${phone}:`);
-      console.log(`Mensaje: ${notification.message}`);
+      logger.info({ phone }, "Enviando notificación por WhatsApp");
 
       // Simular envío exitoso
       return true;
     } catch (error) {
-      console.error("Error enviando WhatsApp:", error);
+      logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error enviando WhatsApp");
       return false;
     }
   }

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { Membership, MembershipHistory, MembershipStatus, Prisma } from "@prisma/client";
+import { logger } from "@/lib/logger";
 
 export interface AcquireMembershipData {
   userId: string;
@@ -160,7 +161,7 @@ class MembershipService {
         membershipHistory,
       };
     } catch (error) {
-      console.error("Error en acquireMembership:", error);
+      logger.error({ error: error instanceof Error ? error.message : String(error), userId: data.userId, membershipId: data.membershipId }, "Error en acquireMembership");
       return {
         success: false,
         error: error instanceof Error ? error.message : "Error al adquirir membresía",

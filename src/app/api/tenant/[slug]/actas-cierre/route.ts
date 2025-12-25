@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { logger } from "@/lib/logger";
 
 // Schema de validación para crear acta
 const createActaSchema = z.object({
@@ -82,7 +83,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
       total: actas.length,
     });
   } catch (error) {
-    console.error("Error obteniendo actas:", error);
+    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error obteniendo actas de cierre");
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
@@ -123,24 +124,24 @@ export async function POST(request: NextRequest, { params }: { params: { slug: s
       ordenNumero: "OT-2025-000003",
       ordenNombre: "Proyecto de Ejemplo",
       titulo: "Acta de Cierre - OT-2025-000003",
-      
+
       resumenEjecutivo:
         validatedData.resumenPersonalizado ||
         `El proyecto ha sido completado exitosamente con un nivel de cumplimiento del 95%. El proyecto se ejecutó en ${diasReales} días con un costo total de $48,500,000, completando todas las actividades planificadas.`,
-      
+
       logrosAlcanzados: validatedData.logros || [
         "✅ Se completaron todas las actividades planificadas",
         "💰 Proyecto entregado bajo presupuesto (ahorro: $1,500,000)",
         "⏱️ Proyecto entregado dentro del tiempo planificado",
         "🎯 Excelente nivel de cumplimiento de objetivos",
       ],
-      
+
       leccionesAprendidas: validatedData.lecciones || [
         "📌 Mantener las prácticas actuales de gestión de proyectos",
         "📌 Documentar el proceso para replicar en futuros proyectos",
         "📌 La comunicación temprana con stakeholders fue clave para el éxito",
       ],
-      
+
       metricas: {
         fechaInicio,
         fechaFinPlanificada,
@@ -157,7 +158,7 @@ export async function POST(request: NextRequest, { params }: { params: { slug: s
         horasPlanificadas: 400,
         horasReales: 385,
       },
-      
+
       actividades: [
         {
           nombre: "Análisis de requerimientos",
@@ -188,7 +189,7 @@ export async function POST(request: NextRequest, { params }: { params: { slug: s
           horasReales: 48,
         },
       ],
-      
+
       recursos: [
         {
           nombre: "Desarrollador Senior",
@@ -203,7 +204,7 @@ export async function POST(request: NextRequest, { params }: { params: { slug: s
           costoReal: 4250000,
         },
       ],
-      
+
       firmas: [
         {
           nombre: "Responsable del Proyecto",
@@ -216,7 +217,7 @@ export async function POST(request: NextRequest, { params }: { params: { slug: s
           fecha: new Date(),
         },
       ],
-      
+
       generadoPorId: validatedData.generadoPorId,
       generadoPorNombre: "Usuario",
       generadoEn: new Date(),
@@ -247,7 +248,7 @@ export async function POST(request: NextRequest, { params }: { params: { slug: s
       );
     }
 
-    console.error("Error generando acta:", error);
+    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error generando acta de cierre");
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
@@ -364,4 +365,3 @@ function generarHTMLActa(acta: any): string {
 </html>
   `.trim();
 }
-

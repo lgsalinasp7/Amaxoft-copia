@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { withAuth } from "@/middleware/auth";
-import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { withAuth } from "@/lib/middleware-modules/auth";
+import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
 import { handleApiError } from "@/lib/error-handler";
 import { paymentService } from "@/services/paymentService";
 

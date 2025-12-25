@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { logger } from "@/lib/logger";
 
 // Verificar que el tenant existe y está activo
 async function getTenant(slug: string) {
@@ -121,9 +122,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
             promedioCargaEquipo: 86,
             recursoMasOcupado: "María García",
             recursoMenosOcupado: "Carlos López",
-            alertaSobrecarga: [
-              { recursoId: "u2", nombre: "María García", porcentaje: 105 },
-            ],
+            alertaSobrecarga: [{ recursoId: "u2", nombre: "María García", porcentaje: 105 }],
           },
         };
         break;
@@ -233,8 +232,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
       generadoEn: new Date().toISOString(),
     });
   } catch (error) {
-    console.error("Error generando reporte:", error);
+    logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error generando reporte");
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }
-

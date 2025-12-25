@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withAuth } from "@/middleware/auth";
-import { validateBody } from "@/middleware/validation";
-import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { withAuth } from "@/lib/middleware-modules/auth";
+import { validateBody } from "@/lib/middleware-modules/validation";
+import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
 import { handleApiError } from "@/lib/error-handler";
 import { discountCodeService } from "@/services/discountCodeService";
 

@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { logger } from "./logger";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -33,21 +34,21 @@ if (typeof window === "undefined") {
     globalForPrisma.prismaPromise = prisma
       .$connect()
       .then(() => {
-        console.log("✅ Prisma conectado a PostgreSQL");
+        logger.info({}, "Prisma conectado a PostgreSQL");
       })
       .catch((error) => {
-        console.error("❌ Error al conectar Prisma:", error.message);
+        logger.error({ error: error.message }, "Error al conectar Prisma");
         // No lanzar error, dejar que Prisma intente reconectar automáticamente
       });
   }
 
   // Manejo de señales de cierre para cerrar conexiones correctamente
   const shutdownHandler = async () => {
-    console.log("🔌 Cerrando conexiones de Prisma...");
+    logger.info({}, "Cerrando conexiones de Prisma");
     try {
       await prisma.$disconnect();
     } catch (error) {
-      console.error("Error al desconectar Prisma:", error);
+      logger.error({ error: error instanceof Error ? error.message : String(error) }, "Error al desconectar Prisma");
     }
     process.exit(0);
   };

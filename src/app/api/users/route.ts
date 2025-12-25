@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
-import { withAuth } from "@/middleware/auth";
-import { validateQuery } from "@/middleware/validation";
-import { logDataChange } from "@/middleware/audit";
-import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { withAuth } from "@/lib/middleware-modules/auth";
+import { validateQuery } from "@/lib/middleware-modules/validation";
+import { logDataChange } from "@/lib/middleware-modules/audit";
+import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
 import { userService } from "@/services/userService";
 import { UserRole } from "@prisma/client";
 import bcrypt from "bcryptjs";

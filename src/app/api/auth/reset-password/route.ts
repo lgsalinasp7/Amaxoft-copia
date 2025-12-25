@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { handleApiError } from "@/lib/error-handler";
-import { withRateLimit, RateLimitMiddleware } from "@/middleware/rate-limit";
+import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
 import { verifyConfirmationToken } from "@/lib/jwt-utils";
 import bcrypt from "bcryptjs";
 

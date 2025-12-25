@@ -5,6 +5,7 @@
  * aprovisionamiento y gestión de tenants.
  */
 
+import { logger } from "@/lib/logger";
 import { TenantRepository, tenantRepository } from "../repository/tenant.repository";
 import { NeonBranchService, getNeonBranchService } from "./neon-branch.service";
 import type {
@@ -67,7 +68,7 @@ export class TenantService {
     let branchResult;
 
     if (useSimulation) {
-      console.warn("Neon no configurado, usando modo simulado");
+      logger.warn({ tenantId }, "Neon no configurado, usando modo simulado");
       branchResult = await this.neonService.createBranchSimulated({
         tenantId: tenant.id,
         tenantSlug: tenant.slug,
@@ -183,7 +184,7 @@ export class TenantService {
       try {
         await this.neonService.deleteBranch(tenant.branchId);
       } catch (error) {
-        console.error("Error eliminando branch:", error);
+        logger.error({ error: error instanceof Error ? error.message : String(error), branchId: tenant.branchId }, "Error eliminando branch");
         // Continuar con la cancelación aunque falle la eliminación
       }
     }
