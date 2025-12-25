@@ -1,0 +1,266 @@
+---
+alwaysApply: true
+---
+
+## 🏗️ Repository Pattern
+
+### Cuándo Usar
+
+- Para **cualquier acceso a Prisma** que se use en múltiples lugares
+- Repositorios existentes: `UserRepository`, `QuotationRepository`, `TenantRepository`, `ProductRepository`, `ServiceRepository`, `ProjectRepository`
+
+### Cómo Crear un Nuevo Repository
+
+```typescript
+// src/modules/core/repositories/[nombre].repository.ts
+import { PrismaClient, MiModelo } from "@prisma/client";
+import { BaseRepository } from "./base.repository";
+
+export class MiModeloRepository extends BaseRepository<MiModelo, CreateDTO, UpdateDTO> {
+  protected modelName = "miModelo";
+
+  constructor(prisma: PrismaClient) {
+    super(prisma);
+  }
+
+  // Métodos específicos del modelo
+  async findBySlug(slug: string) {
+    return this.model.findUnique({ where: { slug } });
+  }
+}
+
+// Instancia singleton
+export const miModeloRepository = new MiModeloRepository(prisma);
+```
+
+### Uso en API Routes
+
+```typescript
+// ✅ CORRECTO
+import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
+const tenant = await tenantRepository.findActiveBySlug(slug);
+
+// ❌ INCORRECTO - No usar prisma directo si hay repository
+const tenant = await prisma.tenant.findUnique({ where: { slug } });
+```
+
+---
+
+## 🧩 Componentes React
+
+### Tamaño Máximo Recomendado
+
+- **< 200 líneas** por componente
+- Si supera 200 líneas → dividir en subcomponentes
+
+### Estructura de Componente Grande (Refactorizado)
+
+```
+src/components/[categoria]/[NombreComponente]/
+├── index.tsx              # Componente principal (orquestador)
+├── use[Nombre].ts         # Hook con lógica
+├── [Subcomponente1].tsx   # Parte de UI
+├── [Subcomponente2].tsx   # Parte de UI
+└── types.ts               # Tipos (opcional)
+```
+
+### Ejemplo Real: QuotationTab
+
+```
+src/components/marketing/tabs/QuotationTab/
+├── index.tsx              # Orquestador (~50 líneas)
+├── useQuotationTab.ts     # Lógica (~150 líneas)
+├── QuotationSummary.tsx   # UI de resumen
+├── QuotationPricing.tsx   # UI de precios
+└── QuotationActions.tsx   # UI de acciones
+```
+
+---
+
+## 🪝 Hooks Reutilizables
+
+### Hooks Existentes (Usar antes de crear nuevos)
+
+```typescript
+// src/hooks/useDebounce.ts
+const debouncedValue = useDebounce(value, 300);
+
+// src/hooks/useFormPersistence.ts
+const { saveData, loadData, clearData } = useFormPersistence("form-key");
+
+// src/hooks/useTenantData.ts
+const { tenant, isLoading, error } = useTenantData(slug);
+```
+
+### Cuándo Crear un Nuevo Hook
+
+- Lógica que se repite en **2+ componentes**
+- Lógica compleja que ensucia el componente
+
+---
+
+## 📝 Validaciones con Zod
+
+### Ubicación de Schemas
+
+```
+src/lib/validations/
+├── common.schemas.ts      # Schemas reutilizables (email, phone, etc.)
+├── tenant.schemas.ts      # Schemas de tenant
+├── orden.schemas.ts       # Schemas de órdenes
+└── [nuevo].schemas.ts     # Nuevos schemas
+```
+
+### Patrón de Schema
+
+```typescript
+// src/lib/validations/[nombre].schemas.ts
+import { z } from "zod";
+import { VALIDATION_MESSAGES, VALIDATION_LIMITS } from "@/constants/validation";
+
+export const createMiModeloSchema = z.object({
+  nombre: z
+    .string()
+    .min(VALIDATION_LIMITS.NAME_MIN, VALIDATION_MESSAGES.MIN_LENGTH(VALIDATION_LIMITS.NAME_MIN))
+    .max(VALIDATION_LIMITS.NAME_MAX, VALIDATION_MESSAGES.MAX_LENGTH(VALIDATION_LIMITS.NAME_MAX)),
+  // ... más campos
+});
+
+export type CreateMiModeloDTO = z.infer<typeof createMiModeloSchema>;
+```
+
+---
+
+## 🔧 Constantes y Configuración
+
+### Ubicación
+
+```
+src/constants/
+├── auth.ts          # Roles, JWT, rutas de auth
+├── validation.ts    # Regex, límites, mensajes
+├── alerts/          # Configuración de alertas
+│   ├── severity.ts
+│   └── tipos.ts
+└── index.ts         # Barrel export
+```
+
+### Cuándo Extraer a Constantes
+
+- Valores que se usan en **2+ lugares**
+- "Magic numbers" o strings hardcodeados
+- Configuración que podría cambiar
+
+---
+
+## 🚨 Manejo de Errores
+
+### En API Routes
+
+```typescript
+import { handleApiError } from "@/lib/error-handler";
+import { logger } from "@/lib/logger";
+
+export async function GET(request: NextRequest) {
+  try {
+    // Lógica
+    return NextResponse.json({ success: true, data: result });
+  } catch (error) {
+    logger.error({ error }, "Error en endpoint");
+    return handleApiError(error);
+  }
+}
+```
+
+### En Frontend
+
+```typescript
+import { useErrorHandler } from "@/hooks/useErrorHandler";
+
+const { showError, ErrorModalComponent } = useErrorHandler();
+
+try {
+  await api.call();
+} catch (error) {
+  showError(error);
+}
+```
+
+---
+
+## 📊 Optimización Prisma
+
+### Usar Selects Predefinidos
+
+```typescript
+// src/lib/prisma-optimizations.ts
+import { USER_SELECT, PRODUCT_SELECT } from "@/lib/prisma-optimizations";
+
+// ✅ CORRECTO
+const user = await prisma.user.findUnique({
+  where: { id },
+  select: USER_SELECT,
+});
+
+// ❌ EVITAR - Trae todos los campos
+const user = await prisma.user.findUnique({ where: { id } });
+```
+
+### Helpers de Paginación
+
+```typescript
+import { getPaginationParams, createPaginatedResult } from "@/lib/prisma-optimizations";
+
+const { skip, take, page, pageSize } = getPaginationParams({ page: 1, pageSize: 10 });
+const [data, total] = await Promise.all([
+  prisma.model.findMany({ skip, take }),
+  prisma.model.count(),
+]);
+return createPaginatedResult(data, total, page, pageSize);
+```
+
+---
+
+## ❌ Anti-Patrones (NO HACER)
+
+1. **NO mover archivos que funcionan** solo para "reorganizar"
+2. **NO crear abstracciones** hasta que el código se repita 3+ veces
+3. **NO optimizar** sin medir primero
+4. **NO crear clases wrapper** como `ApiResponse<T>` - complejidad innecesaria
+5. **NO usar `console.log`** en backend - usar `logger`
+
+---
+
+## ✅ Checklist para Código Nuevo
+
+### Nuevo Módulo
+
+- [ ] ¿Tiene múltiples archivos relacionados?
+- [ ] ¿Justifica su propia carpeta en `src/modules/`?
+- [ ] ¿Seguí la estructura de módulos existentes?
+
+### Nuevo Componente
+
+- [ ] ¿Tiene menos de 200 líneas?
+- [ ] ¿La lógica compleja está en un hook separado?
+- [ ] ¿Los subcomponentes están en la misma carpeta?
+
+### Nueva API Route
+
+- [ ] ¿Usa `handleApiError` para errores?
+- [ ] ¿Usa `logger` en lugar de `console.log`?
+- [ ] ¿Usa repository si existe para el modelo?
+
+### Nuevo Repository
+
+- [ ] ¿Extiende de `BaseRepository`?
+- [ ] ¿Está exportado en `src/modules/core/repositories/index.ts`?
+
+---
+
+## 📚 Referencias
+
+- Módulos ejemplo: `src/modules/tenants/`, `src/modules/ordenes-trabajo/`
+- Componentes ejemplo: `src/components/marketing/tabs/QuotationTab/`
+- Hooks ejemplo: `src/hooks/useDebounce.ts`
+- Repositories: `src/modules/core/repositories/`
