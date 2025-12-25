@@ -58,7 +58,7 @@ export function useQuotationTab({ selectedPlan }: UseQuotationTabOptions) {
     if (selectedPlan && selectedPlan.id !== selectedMembership?.id) {
       setSelectedMembership(selectedPlan);
     }
-  }, [selectedPlan?.id, selectedMembership?.id, setSelectedMembership]);
+  }, [selectedPlan, selectedMembership?.id, setSelectedMembership]);
 
   // Guardar datos automáticamente cuando cambien
   useEffect(() => {
@@ -67,7 +67,7 @@ export function useQuotationTab({ selectedPlan }: UseQuotationTabOptions) {
     }
   }, [
     selectedMembership?.id,
-    selectedContractPlan?.id,
+    selectedContractPlan,
     selectedProducts.length,
     debouncedSaveCurrentMembershipData,
   ]);
