@@ -11,7 +11,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logger } from "@/lib/logger";
 import {
-  MIDDLEWARE_MATCHER,
   detectTenantSlug,
   applySecurityHeaders,
   extractToken,
@@ -180,6 +179,25 @@ function handleUnauthorized(
 }
 
 // Aplicar middleware a rutas específicas
+// NOTA: El matcher DEBE ser un valor literal estático para que Next.js pueda analizarlo
+// en tiempo de compilación. No se puede usar una variable importada aquí.
+// Si necesitas modificar estas rutas, asegúrate de actualizarlas también en
+// src/lib/middleware-modules/config.ts para mantener la consistencia.
 export const config = {
-  matcher: MIDDLEWARE_MATCHER,
+  matcher: [
+    "/dashboard/:path*",
+    "/docs/:path*",
+    "/tenant/:path*",
+    "/api/quotations/:path*",
+    "/api/users/:path*",
+    "/api/payments/:path*",
+    "/api/projects/:path*",
+    "/api/advisors/:path*",
+    "/api/discount-codes/:path*",
+    "/api/notifications/:path*",
+    "/api/invoices/:path*",
+    "/api/audit-logs/:path*",
+    "/api/tenants/:path*",
+    "/api/tenant/:path*",
+  ],
 };
