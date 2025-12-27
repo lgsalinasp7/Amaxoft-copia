@@ -2,48 +2,53 @@
  * Calcula el dígito verificador del NIT/RUT según el algoritmo oficial de la DIAN (Colombia)
  *
  * Algoritmo:
- * 1. Se multiplica cada dígito del NIT (de izquierda a derecha) por la secuencia de factores [41, 37, 29, 23, 19, 17, 13, 7, 3]
- * 2. Se suman todos los productos
- * 3. Se divide la suma por 11 y se obtiene el residuo
- * 4. Si el residuo es 0 o 1, el DV es el residuo
- * 5. Si el residuo es mayor a 1, el DV es 11 - residuo
+ * 1. Se rellena el NIT con ceros a la izquierda hasta tener 15 dígitos
+ * 2. Se multiplica cada dígito por su peso correspondiente (números primos)
+ *    Pesos: [71, 67, 59, 53, 47, 43, 41, 37, 29, 23, 19, 17, 13, 7, 3]
+ * 3. Se suman todos los productos
+ * 4. Se divide la suma por 11 y se obtiene el residuo
+ * 5. Si el residuo es 0 o 1, el DV es el residuo
+ * 6. Si el residuo es mayor a 1, el DV es 11 - residuo
  *
- * Ejemplo con NIT 800191045:
- * - 8×41 + 0×37 + 0×29 + 1×23 + 9×19 + 1×17 + 0×13 + 4×7 + 5×3 = 582
- * - 582 ÷ 11 = 52 con residuo 10
- * - DV = 11 - 10 = 1
+ * Ejemplo con NIT 830999999:
+ * - Rellenar a 15 dígitos: 000000830999999
+ * - Multiplicar: 0×71 + 0×67 + 0×59 + 0×53 + 0×47 + 0×43 + 8×41 + 3×37 + 0×29 + 9×23 + 9×19 + 9×17 + 9×13 + 9×7 + 9×3
+ * - = 328 + 111 + 207 + 171 + 153 + 117 + 63 + 27 = 1177
+ * - 1177 % 11 = 0
+ * - DV = 0
  *
  * @param nit - Número de identificación tributaria sin dígito verificador
  * @returns Dígito verificador calculado
  */
 export function calculateNitDv(nit: string): string {
-  // Remover guiones y espacios
-  const cleanNit = nit.replace(/[-\s]/g, "");
+  // Remover cualquier carácter no numérico (guiones, espacios, puntos, etc.)
+  const cleanNit = nit.replace(/\D/g, "");
 
-  // Validar que solo contenga números
-  if (!/^\d+$/.test(cleanNit)) {
-    throw new Error("El NIT debe contener solo números");
+  // Validar que no esté vacío después de limpiar
+  if (!cleanNit) {
+    throw new Error("El NIT debe contener al menos un número");
   }
 
-  // Factores oficiales de la DIAN (se procesan de izquierda a derecha)
-  const factors = [41, 37, 29, 23, 19, 17, 13, 7, 3];
+  // Pesos oficiales de la DIAN (números primos en orden descendente)
+  const PESOS = [71, 67, 59, 53, 47, 43, 41, 37, 29, 23, 19, 17, 13, 7, 3];
 
-  // Procesar el NIT de izquierda a derecha (SIN invertir)
-  let sum = 0;
-  for (let i = 0; i < cleanNit.length; i++) {
-    const digit = parseInt(cleanNit[i], 10);
-    // Si el NIT tiene más de 9 dígitos, se repite la secuencia de factores
-    const factor = factors[i % factors.length];
-    sum += digit * factor;
+  // Rellenar con ceros a la izquierda hasta 15 dígitos
+  const nitPadded = cleanNit.padStart(15, "0");
+
+  // Multiplicar cada dígito por su peso correspondiente y sumar
+  let suma = 0;
+  for (let i = 0; i < 15; i++) {
+    const digito = parseInt(nitPadded[i], 10);
+    suma += digito * PESOS[i];
   }
 
   // Calcular el residuo al dividir por 11
-  const residuo = sum % 11;
+  const resto = suma % 11;
 
   // Determinar el dígito verificador según la regla de la DIAN
-  // Si residuo es 0 o 1: DV = residuo
-  // Si residuo es mayor a 1: DV = 11 - residuo
-  const dv = residuo < 2 ? residuo : 11 - residuo;
+  // Si resto es 0 o 1: DV = resto
+  // Si resto es mayor a 1: DV = 11 - resto
+  const dv = resto <= 1 ? resto : 11 - resto;
 
   return dv.toString();
 }
@@ -83,21 +88,13 @@ export function formatNitWithDv(nit: string): string {
 
 /**
  * Calcula el dígito verificador del RUT según el algoritmo de la DIAN
- * El RUT usa el mismo algoritmo que el NIT
+ * El RUT usa el mismo algoritmo que el NIT (números primos + módulo 11)
  * @param rut - Número de RUT sin dígito verificador (generalmente el número de cédula)
  * @returns Dígito verificador calculado
  */
 export function calculateRutDv(rut: string): string {
-  // Remover guiones y espacios
-  const cleanRut = rut.replace(/[-\s]/g, "");
-
-  // Validar que solo contenga números
-  if (!/^\d+$/.test(cleanRut)) {
-    throw new Error("El RUT debe contener solo números");
-  }
-
-  // Usar el mismo algoritmo que el NIT
-  return calculateNitDv(cleanRut);
+  // Usar el mismo algoritmo que el NIT (la función ya limpia caracteres no numéricos)
+  return calculateNitDv(rut);
 }
 
 /**

@@ -17,6 +17,9 @@ import {
   Filter,
   Key,
   Send,
+  UserCheck,
+  UserX,
+  ClipboardCheck,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -32,6 +35,7 @@ interface ActivityItem {
     | "advisor_assignment"
     | "pin_generation"
     | "pin_sent"
+    | "profile_event"
     | "note";
   title: string;
   description?: string;
@@ -50,6 +54,7 @@ interface ActivityItem {
     advisorCustomId?: string;
     assignedBy?: string;
     pinExpiresAt?: Date | string;
+    profileEventType?: "submitted" | "validated" | "rejected";
   };
 }
 
@@ -89,6 +94,15 @@ const getActivityIcon = (type: string, metadata?: ActivityItem["metadata"]) => {
   if (type === "pin_generation" || type === "pin_sent") {
     return <Key className="w-4 h-4" />;
   }
+  if (type === "profile_event") {
+    const eventType = metadata?.profileEventType;
+    if (eventType === "validated") {
+      return <UserCheck className="w-4 h-4" />;
+    } else if (eventType === "rejected") {
+      return <UserX className="w-4 h-4" />;
+    }
+    return <ClipboardCheck className="w-4 h-4" />;
+  }
   return <Edit className="w-4 h-4" />;
 };
 
@@ -120,6 +134,15 @@ const getActivityColor = (type: string, metadata?: ActivityItem["metadata"]) => 
   }
   if (type === "pin_generation" || type === "pin_sent") {
     return "bg-amber-100 text-amber-700 border-amber-200";
+  }
+  if (type === "profile_event") {
+    const eventType = metadata?.profileEventType;
+    if (eventType === "validated") {
+      return "bg-green-100 text-green-700 border-green-200";
+    } else if (eventType === "rejected") {
+      return "bg-red-100 text-red-700 border-red-200";
+    }
+    return "bg-cyan-100 text-cyan-700 border-cyan-200";
   }
   return "bg-gray-100 text-gray-700 border-gray-200";
 };
@@ -268,6 +291,24 @@ export default function ActivityTimeline({ activities, quotationId }: ActivityTi
                                 }`}
                               >
                                 {activity.metadata?.completed ? "Completada" : "Pendiente"}
+                              </Badge>
+                            )}
+                            {activity.type === "profile_event" && (
+                              <Badge
+                                variant="outline"
+                                className={`text-xs ${
+                                  activity.metadata?.profileEventType === "validated"
+                                    ? "bg-green-50 text-green-700 border-green-200"
+                                    : activity.metadata?.profileEventType === "rejected"
+                                      ? "bg-red-50 text-red-700 border-red-200"
+                                      : "bg-cyan-50 text-cyan-700 border-cyan-200"
+                                }`}
+                              >
+                                {activity.metadata?.profileEventType === "validated"
+                                  ? "Validado"
+                                  : activity.metadata?.profileEventType === "rejected"
+                                    ? "Rechazado"
+                                    : "Enviado"}
                               </Badge>
                             )}
                           </div>

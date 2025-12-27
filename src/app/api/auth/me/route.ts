@@ -96,19 +96,57 @@ export async function GET(request: NextRequest) {
 
     const authUser = authResult.context!.user;
 
-    // Obtener datos completos del usuario desde la base de datos usando selector
+    // Obtener datos completos del usuario desde la base de datos incluyendo profile
     const dbUser = await prisma.user.findUnique({
       where: { id: authUser.id },
-      select: USER_BASIC_SELECT,
+      select: {
+        ...USER_BASIC_SELECT,
+        profileCompleted: true,
+        profile: {
+          select: {
+            id: true,
+            profileValidated: true,
+          },
+        },
+      },
     });
 
     if (!dbUser) {
       return NextResponse.json({ success: false, error: "Usuario no encontrado" }, { status: 404 });
     }
 
+    // Crear respuesta base del usuario
+    const userResponse = createUserResponse({
+      id: dbUser.id,
+      email: dbUser.email,
+      name: dbUser.name,
+      role: dbUser.role,
+      customId: dbUser.customId,
+      currentMembershipId: dbUser.currentMembershipId,
+      companyName: dbUser.companyName,
+      profilePhoto: dbUser.profilePhoto,
+      hasCompletedPurchase: dbUser.hasCompletedPurchase,
+      purchaseDate: dbUser.purchaseDate,
+      membershipId: dbUser.membershipId,
+      isActive: dbUser.isActive,
+      createdAt: dbUser.createdAt,
+    });
+    
+    // Agregar información del perfil de forma segura
     return NextResponse.json({
       success: true,
-      data: createUserResponse(dbUser),
+      data: {
+        user: {
+          ...userResponse,
+          profileCompleted: dbUser.profileCompleted ?? false,
+          profile: dbUser.profile
+            ? {
+                id: dbUser.profile.id,
+                profileValidated: dbUser.profile.profileValidated ?? false,
+              }
+            : null,
+        },
+      },
     });
   } catch (error) {
     return handleApiError(error);

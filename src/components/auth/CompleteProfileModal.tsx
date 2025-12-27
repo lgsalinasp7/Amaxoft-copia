@@ -68,6 +68,7 @@ export function CompleteProfileModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState<"profile" | "documents">("profile");
   const [userType, setUserType] = useState<UserType>(initialData?.userType || UserType.NATURAL);
+  const [showDocumentErrors, setShowDocumentErrors] = useState(false);
   const [useQuotationEmail, setUseQuotationEmail] = useState<boolean | undefined>(
     initialData?.userType === UserType.NATURAL ? true : undefined
   );
@@ -130,6 +131,77 @@ export function CompleteProfileModal({
   const emailVerification = useEmailVerification(quotationData?.clientEmail);
   const logoUpload = useLogoUpload(form);
 
+  // Limpiar errores de documentos cuando se suben documentos
+  const handleDocumentChangeWithReset = (index: number, file: File | null) => {
+    // Limpiar el estado de error cuando el usuario sube un documento
+    if (file) {
+      setShowDocumentErrors(false);
+      form.clearErrors("root");
+    }
+    documentsData.handleDocumentChange(index, file);
+  };
+
+  // Handler personalizado que valida documentos ANTES de la validación del formulario
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    console.log("=== handleFormSubmit iniciado ===");
+
+    // Validar documentos primero (antes de la validación de Zod)
+    const { valid, missingDocs } = documentsData.validateRequiredDocuments();
+    console.log("Validación de documentos:", { valid, missingDocs });
+    
+    if (!valid) {
+      const errorMessage = `Debe cargar los siguientes documentos obligatorios: ${missingDocs.join(", ")}`;
+      form.setError("root", {
+        message: errorMessage,
+      });
+      // Mostrar toast de error más visible
+      toast.error("Documentos faltantes", {
+        description: errorMessage,
+        duration: 6000,
+      });
+      // Activar indicadores visuales de error en la pestaña de documentos
+      setShowDocumentErrors(true);
+      setActiveTab("documents");
+      return;
+    }
+
+    console.log("Documentos válidos, procediendo con validación del formulario...");
+    console.log("Datos del formulario:", form.getValues());
+    
+    // Validar el formulario manualmente primero para ver errores
+    const isValid = await form.trigger();
+    console.log("Formulario válido:", isValid);
+    
+    if (!isValid) {
+      console.log("Errores del formulario:", form.formState.errors);
+      // Mostrar errores de validación
+      const errors = form.formState.errors;
+      const errorMessages: string[] = [];
+      
+      Object.entries(errors).forEach(([field, error]) => {
+        if (error && typeof error === 'object' && 'message' in error) {
+          errorMessages.push(`${field}: ${error.message}`);
+        }
+      });
+      
+      if (errorMessages.length > 0) {
+        toast.error("Errores en el formulario", {
+          description: errorMessages.slice(0, 3).join(", "),
+          duration: 6000,
+        });
+      }
+      
+      // Cambiar a la pestaña de perfil si hay errores allí
+      setActiveTab("profile");
+      return;
+    }
+
+    // Si todo está válido, proceder con el submit
+    console.log("Todo válido, enviando formulario...");
+    form.handleSubmit(onSubmit)(e);
+  };
+
   // Actualizar userType en el formulario cuando cambia
   useEffect(() => {
     form.setValue("userType", userType);
@@ -178,16 +250,7 @@ export function CompleteProfileModal({
     setIsSubmitting(true);
 
     try {
-      // Validar que todos los documentos requeridos estén cargados
-      const { valid, missingDocs } = documentsData.validateRequiredDocuments();
-      if (!valid) {
-        form.setError("root", {
-          message: `Debe cargar los siguientes documentos obligatorios: ${missingDocs.join(", ")}`,
-        });
-        setActiveTab("documents");
-        setIsSubmitting(false);
-        return;
-      }
+      // Nota: La validación de documentos ya se hace en handleFormSubmit
 
       // Determinar authEmail según la opción elegida
       let finalAuthEmail: string | undefined;
@@ -238,21 +301,44 @@ export function CompleteProfileModal({
         return;
       }
 
-      // Subir documentos
+      // Subir documentos al servidor
       for (const doc of documentsData.documents) {
-        if (doc.file && doc.url) {
-          await fetch("/api/users/documents", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-            body: JSON.stringify({
-              documentType: doc.type,
-              fileName: doc.file.name,
-              fileUrl: doc.url,
-              fileSize: doc.file.size,
-              mimeType: doc.file.type,
-            }),
-          });
+        if (doc.file) {
+          try {
+            // Primero subir el archivo a Vercel Blob via API
+            const formData = new FormData();
+            formData.append("file", doc.file);
+            formData.append("documentType", doc.type);
+
+            const uploadResponse = await fetch("/api/upload/document", {
+              method: "POST",
+              credentials: "include",
+              body: formData,
+            });
+
+            const uploadResult = await uploadResponse.json();
+
+            if (uploadResponse.ok && uploadResult.success) {
+              // Guardar referencia del documento en la base de datos
+              await fetch("/api/users/documents", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({
+                  documentType: doc.type,
+                  fileName: doc.file.name,
+                  fileUrl: uploadResult.data.url,
+                  fileSize: doc.file.size,
+                  mimeType: doc.file.type,
+                }),
+              });
+            } else {
+              console.warn(`No se pudo subir el documento ${doc.type}:`, uploadResult.error);
+            }
+          } catch (uploadError) {
+            console.warn(`Error al subir documento ${doc.type}:`, uploadError);
+            // Continuar con los otros documentos aunque uno falle
+          }
         }
       }
 
@@ -293,7 +379,7 @@ export function CompleteProfileModal({
 
         <Form {...form}>
           <form
-            onSubmit={form.handleSubmit(onSubmit)}
+            onSubmit={handleFormSubmit}
             className="flex flex-col h-full overflow-hidden"
           >
             <Tabs
@@ -419,7 +505,8 @@ export function CompleteProfileModal({
                     requiredDocuments={documentsData.requiredDocuments}
                     optionalDocuments={documentsData.optionalDocuments}
                     DOCUMENT_LABELS={documentsData.DOCUMENT_LABELS}
-                    handleDocumentChange={documentsData.handleDocumentChange}
+                    handleDocumentChange={handleDocumentChangeWithReset}
+                    showMissingError={showDocumentErrors}
                   />
                 </TabsContent>
               </div>

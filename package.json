@@ -30,6 +30,10 @@
     "db:seed:ciiu": "tsx src/scripts/seed-ciiu.ts",
     "db:seed:tax-obligations": "tsx src/scripts/seed-tax-obligations.ts",
     "db:change-password": "tsx scripts/change-user-password.ts",
+    "db:reset-admin": "tsx scripts/reset-admin-password.ts",
+    "db:fix-users": "tsx scripts/fix-user-tokens.ts",
+    "db:migrate-locations": "tsx scripts/migrate-profile-locations.ts",
+    "db:sync-location-relations": "tsx scripts/sync-profile-location-relations.ts",
     "prepare": "husky"
   },
   "dependencies": {

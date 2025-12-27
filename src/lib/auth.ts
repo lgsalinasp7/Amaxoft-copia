@@ -63,9 +63,10 @@ export class AuthService {
       if (typeof window !== "undefined") {
         const response = await httpService.get("/api/auth/me", { requireAuth: true });
 
-        if (response.success && response.data) {
+        if (response.success && response.data && response.data.user) {
           // Transformar respuesta del API a AuthUser usando helper
-          return transformUserToAuthUser(response.data);
+          // El endpoint retorna { success: true, data: { user: {...} } }
+          return transformUserToAuthUser(response.data.user);
         }
       }
       return null;

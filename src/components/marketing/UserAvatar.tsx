@@ -23,9 +23,26 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Función para obtener solo el primer nombre y primer apellido
-  const getShortName = (fullName: string): string => {
-    const parts = fullName.trim().split(/\s+/);
-    if (parts.length <= 2) return fullName;
+  const getShortName = (fullName: string | null | undefined): string => {
+    if (!fullName || typeof fullName !== "string") {
+      return "Usuario";
+    }
+    const trimmed = fullName.trim();
+    if (!trimmed) {
+      return "Usuario";
+    }
+    // Filtrar caracteres extraños como @, node, etc.
+    const cleaned = trimmed.replace(/[@()0-9]/g, "").trim();
+    if (!cleaned || cleaned.toLowerCase().includes("node")) {
+      return "Usuario";
+    }
+    const parts = cleaned
+      .split(/\s+/)
+      .filter((part) => part.length > 0 && !part.toLowerCase().includes("node"));
+    if (parts.length === 0) {
+      return "Usuario";
+    }
+    if (parts.length <= 2) return cleaned;
     // Primer nombre + primer apellido (asumiendo formato: "nombre1 nombre2 apellido1 apellido2")
     // Tomamos el primer y el tercero si hay 4 partes, o primero y segundo si hay 3
     if (parts.length === 4) {
@@ -132,19 +149,39 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
   }
 
   // Generar iniciales del usuario
-  const getInitials = (name: string) => {
-    return name
+  const getInitials = (name: string | null | undefined) => {
+    if (!name || typeof name !== "string") {
+      return "U"; // Inicial por defecto si no hay nombre
+    }
+    // Filtrar caracteres extraños y "node"
+    const cleaned = name.replace(/[@()0-9]/g, "").trim();
+    if (!cleaned || cleaned.toLowerCase().includes("node")) {
+      return "U";
+    }
+    const parts = cleaned
       .split(" ")
+      .filter((word) => word.length > 0 && !word.toLowerCase().includes("node"));
+    if (parts.length === 0) {
+      return cleaned.charAt(0).toUpperCase() || "U";
+    }
+    return parts
       .map((word) => word.charAt(0))
       .join("")
       .toUpperCase()
       .slice(0, 2);
   };
 
-  const initials = getInitials(user.name || user.email);
+  // Obtener nombre para mostrar - usar email si no hay nombre
+  const userName = user?.name || user?.email || "Usuario";
+  const initials = getInitials(userName);
 
   // Nombre corto para mostrar (primer nombre + primer apellido)
-  const displayName = user.name ? getShortName(user.name) : user.email;
+  // Si no hay nombre pero hay email, usar la parte antes del @ del email
+  const displayName = user?.name 
+    ? getShortName(user.name) 
+    : user?.email 
+      ? user.email.split("@")[0] 
+      : "Usuario";
 
   return (
     <div ref={dropdownRef} className={`relative ${className}`} style={{ zIndex: 9999 }}>
@@ -222,10 +259,14 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                     {initials}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-gray-900 truncate">{displayName}</p>
-                    <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                    <p className="text-sm font-semibold text-gray-900 truncate">
+                      {user?.name || user?.email?.split("@")[0] || "Usuario"}
+                    </p>
+                    <p className="text-xs text-gray-500 truncate">
+                      {user?.email || "Sin email"}
+                    </p>
                     <p className="text-xs text-amaxoft-blue font-medium">
-                      {user.customId || user.role}
+                      {user?.customId || user?.role || "Usuario"}
                     </p>
                   </div>
                 </div>

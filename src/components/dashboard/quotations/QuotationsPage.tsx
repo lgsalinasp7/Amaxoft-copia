@@ -160,21 +160,51 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
         const quotationsArray = quotationsData.quotations || [];
 
         // Transformar datos de la API
-        const transformedQuotations: Quotation[] = quotationsArray.map((q: any) => ({
-          id: q.id,
-          consecutiveNumber: q.consecutiveNumber || "COT-000000",
-          clientName: q.clientName || q.user?.name || "Sin nombre",
-          clientEmail: q.clientEmail || q.user?.email || "Sin email",
-          membership: q.membership?.name || null,
-          plan: q.contractPlan?.name || null,
-          services: q.quotationServiceItems?.map((s: any) => s.service?.name) || [],
-          total: parseFloat(q.finalTotal || q.total || 0),
-          status: q.status || "OPEN",
-          advisorName: q.advisorQuotations?.[0]?.advisor?.user?.name || null,
-          advisorId: q.advisorQuotations?.[0]?.advisorId || null,
-          createdAt: q.createdAt,
-          timerExpiresAt: q.timerExpiresAt,
-        }));
+        const transformedQuotations: Quotation[] = quotationsArray.map((q: any) => {
+          // Calcular grandTotal si no está guardado (para cotizaciones antiguas)
+          let grandTotal = parseFloat(q.grandTotal?.toString() || "0");
+          
+          // Si grandTotal es 0 o no existe, calcularlo desde los valores guardados
+          if (grandTotal === 0) {
+            const membershipPrice = parseFloat(q.membershipPrice?.toString() || "0");
+            const membershipDiscount = parseFloat(q.membershipDiscount?.toString() || "0");
+            const subtotalProducts = parseFloat(q.subtotalProducts?.toString() || "0");
+            const subtotalServices = parseFloat(q.subtotalServices?.toString() || "0");
+            const contractDiscount = parseFloat(q.contractDiscount?.toString() || "0");
+            const taxAmount = parseFloat(q.taxAmount?.toString() || "0");
+            
+            // Si taxAmount está guardado, usar valores guardados
+            if (taxAmount > 0) {
+              const membershipWithDiscount = membershipPrice - membershipDiscount;
+              const productsServicesWithDiscount = subtotalProducts + subtotalServices - contractDiscount;
+              const totalBaseImpuesto = membershipWithDiscount + productsServicesWithDiscount;
+              grandTotal = totalBaseImpuesto + taxAmount;
+            } else {
+              // Calcular desde relaciones si no hay valores guardados
+              const membershipWithDiscount = membershipPrice - membershipDiscount;
+              const productsServicesWithDiscount = subtotalProducts + subtotalServices - contractDiscount;
+              const totalBaseImpuesto = membershipWithDiscount + productsServicesWithDiscount;
+              const calculatedTax = totalBaseImpuesto * 0.19;
+              grandTotal = totalBaseImpuesto + calculatedTax;
+            }
+          }
+          
+          return {
+            id: q.id,
+            consecutiveNumber: q.consecutiveNumber || "COT-000000",
+            clientName: q.clientName || q.user?.name || "Sin nombre",
+            clientEmail: q.clientEmail || q.user?.email || "Sin email",
+            membership: q.membership?.name || null,
+            plan: q.contractPlan?.name || null,
+            services: q.quotationServiceItems?.map((s: any) => s.service?.name) || [],
+            total: grandTotal, // Usar grandTotal que incluye membresía + productos/servicios + IVA
+            status: q.status || "OPEN",
+            advisorName: q.advisorQuotations?.[0]?.advisor?.user?.name || null,
+            advisorId: q.advisorQuotations?.[0]?.advisorId || null,
+            createdAt: q.createdAt,
+            timerExpiresAt: q.timerExpiresAt,
+          };
+        });
 
         setQuotations(transformedQuotations);
         setTotalPages(

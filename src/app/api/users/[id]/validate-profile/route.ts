@@ -115,6 +115,44 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       );
     }
 
+    // Si es un asesor (no admin), verificar que tenga asignada alguna cotización de este usuario
+    const isAdvisorRole = ["ASIN", "ASEX"].includes(validator.role);
+    const isAdminRole = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"].includes(validator.role);
+
+    if (isAdvisorRole && !isAdminRole) {
+      // Obtener el advisor del usuario que está validando
+      const validatorAdvisor = await prisma.advisor.findUnique({
+        where: { userId: validator.id },
+      });
+
+      if (!validatorAdvisor) {
+        return NextResponse.json(
+          { success: false, error: "No se encontró tu perfil de asesor" },
+          { status: 403 }
+        );
+      }
+
+      // Verificar que el asesor tenga asignada alguna cotización de este cliente
+      const hasAssignment = await prisma.advisorQuotation.findFirst({
+        where: {
+          advisorId: validatorAdvisor.id,
+          quotation: {
+            userId: userId,
+          },
+        },
+      });
+
+      if (!hasAssignment) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Solo puedes validar perfiles de clientes cuyas cotizaciones tengas asignadas",
+          },
+          { status: 403 }
+        );
+      }
+    }
+
     // Si se está validando, verificar que todos los documentos requeridos estén presentes
     if (validated) {
       const userDocuments = await prisma.userDocument.findMany({
@@ -159,6 +197,28 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         profileRejectionReason: validated ? null : rejectionReason,
       },
     });
+
+    // Registrar evento de validación/rechazo en historial de cotizaciones asociadas
+    const userQuotations = await prisma.quotation.findMany({
+      where: { userId: userId },
+      select: { id: true, status: true },
+    });
+
+    for (const quotation of userQuotations) {
+      const eventType = validated ? "[PROFILE_VALIDATED]" : "[PROFILE_REJECTED]";
+      const eventMessage = validated
+        ? "El perfil tributario del cliente ha sido aprobado"
+        : `El perfil tributario del cliente ha sido rechazado. Motivo: ${rejectionReason}`;
+
+      await prisma.quotationStatusHistory.create({
+        data: {
+          quotationId: quotation.id,
+          status: quotation.status,
+          changedBy: validator.id,
+          reason: `${eventType} ${eventMessage}`,
+        },
+      });
+    }
 
     // Si el perfil fue validado, generar PIN automáticamente para las cotizaciones pendientes
     let pinsGenerated = 0;

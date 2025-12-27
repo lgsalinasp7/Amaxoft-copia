@@ -36,18 +36,6 @@ export const phoneSchema = z
     { message: "El teléfono no puede ser solo ceros" }
   );
 
-// Celular (mismo formato que teléfono)
-export const cellphoneSchema = z
-  .string()
-  .min(1, "El celular es obligatorio")
-  .regex(/^[0-9]{10}$/, "El celular debe tener exactamente 10 dígitos numéricos")
-  .refine(
-    (val) => {
-      return val !== "0000000000";
-    },
-    { message: "El celular no puede ser solo ceros" }
-  );
-
 // Nombres (texto con longitud mínima y máxima)
 export const firstNameSchema = z
   .string()

@@ -103,7 +103,7 @@ export class AuthMiddleware {
       if (!options.requiredRoles.includes(authContext.user.role)) {
         return {
           success: false,
-          error: "Rol insuficiente",
+          error: `Rol insuficiente. Rol actual: ${authContext.user.role}. Roles permitidos: ${options.requiredRoles.join(", ")}`,
         };
       }
     }

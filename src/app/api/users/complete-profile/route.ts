@@ -33,8 +33,6 @@ import { completeProfileSchema } from "@/lib/validations/profile-schemas";
  *                 type: string
  *               phone:
  *                 type: string
- *               cellphone:
- *                 type: string
  *               address:
  *                 type: string
  *               city:
@@ -190,6 +188,44 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Obtener nombres de ubicaciones desde las relaciones
+    // SIEMPRE obtener los nombres desde las relaciones si se proporcionaron IDs
+    // Esto asegura que los campos legacy siempre estén sincronizados
+    let cityName: string | undefined = data.city;
+    let departmentName: string | undefined = data.department;
+    let countryName: string | undefined = data.country || "Colombia";
+
+    // Priorizar relaciones sobre campos legacy
+    if (data.cityId) {
+      const city = await prisma.city.findUnique({
+        where: { id: data.cityId },
+        select: { nameEs: true, name: true },
+      });
+      if (city) {
+        cityName = city.nameEs || city.name || data.city || undefined;
+      }
+    }
+
+    if (data.stateId) {
+      const state = await prisma.state.findUnique({
+        where: { id: data.stateId },
+        select: { nameEs: true, name: true },
+      });
+      if (state) {
+        departmentName = state.nameEs || state.name || data.department || undefined;
+      }
+    }
+
+    if (data.countryId) {
+      const country = await prisma.country.findUnique({
+        where: { id: data.countryId },
+        select: { nameEs: true, name: true },
+      });
+      if (country) {
+        countryName = country.nameEs || country.name || data.country || "Colombia";
+      }
+    }
+
     // Crear o actualizar perfil (usar targetUserId que puede ser el usuario actual o uno nuevo)
     const profile = await prisma.profile.upsert({
       where: { userId: targetUserId },
@@ -203,10 +239,10 @@ export async function POST(request: NextRequest) {
         countryId: data.countryId,
         stateId: data.stateId,
         cityId: data.cityId,
-        // Campos legacy para compatibilidad temporal
-        cityLegacy: data.city,
-        departmentLegacy: data.department,
-        countryLegacy: data.country || "Colombia",
+        // Campos legacy para compatibilidad temporal (llenar automáticamente desde relaciones si no se proporcionaron)
+        cityLegacy: cityName,
+        departmentLegacy: departmentName,
+        countryLegacy: countryName,
         firstName: data.firstName,
         lastName: data.lastName,
         fullName:
@@ -241,10 +277,10 @@ export async function POST(request: NextRequest) {
         countryId: data.countryId,
         stateId: data.stateId,
         cityId: data.cityId,
-        // Campos legacy para compatibilidad temporal
-        cityLegacy: data.city,
-        departmentLegacy: data.department,
-        countryLegacy: data.country || "Colombia",
+        // Campos legacy para compatibilidad temporal (llenar automáticamente desde relaciones si no se proporcionaron)
+        cityLegacy: cityName,
+        departmentLegacy: departmentName,
+        countryLegacy: countryName,
         firstName: data.firstName,
         lastName: data.lastName,
         fullName:
@@ -304,12 +340,30 @@ export async function POST(request: NextRequest) {
 
     // Vincular userId a Quotation si se proporcionó quotationId
     if (quotation && quotation.id) {
+      // Obtener el status actual de la cotización
+      const currentQuotation = await prisma.quotation.findUnique({
+        where: { id: quotation.id },
+        select: { status: true },
+      });
+
       await prisma.quotation.update({
         where: { id: quotation.id },
         data: {
           userId: targetUserId,
         },
       });
+
+      // Registrar evento de perfil completado en el historial de la cotización
+      if (currentQuotation) {
+        await prisma.quotationStatusHistory.create({
+          data: {
+            quotationId: quotation.id,
+            status: currentQuotation.status,
+            changedBy: targetUserId,
+            reason: "[PROFILE_SUBMITTED] El cliente ha enviado su perfil tributario para validación",
+          },
+        });
+      }
     }
 
     return NextResponse.json({

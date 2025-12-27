@@ -110,12 +110,29 @@ export default function UnifiedMembershipSection({
 
       if (response.ok) {
         const data = await response.json();
-        if (data.success && data.user) {
+        if (data?.success && data?.data?.user) {
+          const user = data.data.user;
+          const profileState = {
+            profileCompleted: Boolean(user?.profileCompleted),
+            profileValidated: Boolean(user?.profile?.profileValidated),
+          };
+          console.log("[UnifiedMembershipSection] Profile state loaded:", profileState, "User data:", user);
+          setUserProfile(profileState);
+        } else {
+          console.warn("[UnifiedMembershipSection] User data not found in response:", data);
+          // Establecer estado por defecto si no hay datos
           setUserProfile({
-            profileCompleted: data.user.profileCompleted || false,
-            profileValidated: data.user.profile?.profileValidated || false,
+            profileCompleted: false,
+            profileValidated: false,
           });
         }
+      } else {
+        console.error("[UnifiedMembershipSection] Failed to load user profile:", response.status);
+        // Establecer estado por defecto en caso de error
+        setUserProfile({
+          profileCompleted: false,
+          profileValidated: false,
+        });
       }
     } catch (error) {
       console.error("Error loading user profile:", error);
@@ -376,10 +393,11 @@ export default function UnifiedMembershipSection({
       return;
     }
 
-    // Si el perfil no está validado, mostrar mensaje
+    // Si el perfil no está validado, mostrar mensaje más prominente
     if (!userProfile?.profileValidated) {
-      toast.info("Perfil en revisión", {
-        description: t("quotationManagement.profileUnderReview"),
+      toast.info("⏳ Documentos en revisión", {
+        description: "Tu asesor está revisando tus documentos. Una vez validados, podrás autorizar esta cotización con PIN. Si hay algún problema, el asesor te notificará para que puedas corregirlos.",
+        duration: 10000, // 10 segundos para que el usuario pueda leer el mensaje completo
       });
       return;
     }
@@ -556,7 +574,7 @@ export default function UnifiedMembershipSection({
                         <Card className="border border-slate-200 shadow-lg hover:shadow-xl transition-all duration-300">
                           <CardHeader className="pb-4">
                             <div className="flex items-center justify-between">
-                              <div className="flex items-center space-x-3">
+                              <div className="flex items-center space-x-3 flex-wrap gap-2">
                                 <CardTitle className="text-lg font-semibold text-slate-800">
                                   {quotation.number}
                                 </CardTitle>
@@ -566,6 +584,13 @@ export default function UnifiedMembershipSection({
                                   {getStatusIcon(quotation.status)}
                                   <span>{getStatusText(quotation.status)}</span>
                                 </Badge>
+                                {/* Badge de documentos enviados */}
+                                {userProfile?.profileCompleted && !userProfile?.profileValidated && (
+                                  <Badge className="bg-blue-100 text-blue-800 border-blue-200 text-[10px] font-medium px-2 py-0.5 flex items-center gap-1">
+                                    <FileText className="w-3 h-3" />
+                                    Documentos enviados
+                                  </Badge>
+                                )}
                               </div>
                               <span className="text-sm text-slate-500">
                                 {t("quotationManagement.date")}: {quotation.date}
@@ -655,13 +680,46 @@ export default function UnifiedMembershipSection({
                               </Button>
 
                               {quotation.status === "PENDING_AUTHORIZATION" && (
-                                <Button
-                                  onClick={() => handleAuthorize(quotation)}
-                                  className="flex items-center space-x-2 bg-yellow-600 hover:bg-yellow-700"
-                                >
-                                  <CheckCircle className="w-4 h-4" />
-                                  <span>{t("quotationManagement.actions.authorize")}</span>
-                                </Button>
+                                <div className="flex flex-col items-end gap-2">
+                                  {/* Mostrar badge si perfil está en revisión */}
+                                  {userProfile?.profileCompleted && !userProfile?.profileValidated && (
+                                    <>
+                                      <Badge className="bg-amber-100 text-amber-800 text-[10px] font-medium px-2 py-0.5 flex items-center gap-1">
+                                        <Clock className="w-3 h-3" />
+                                        Esperando validación del asesor
+                                      </Badge>
+                                      <p className="text-xs text-amber-700 text-right max-w-[200px]">
+                                        Tu asesor está revisando tus documentos. Una vez validados, podrás autorizar con PIN.
+                                      </p>
+                                    </>
+                                  )}
+                                  <Button
+                                    onClick={() => handleAuthorize(quotation)}
+                                    disabled={userProfile?.profileCompleted && !userProfile?.profileValidated}
+                                    className={`flex items-center space-x-2 ${
+                                      userProfile?.profileCompleted && !userProfile?.profileValidated
+                                        ? "bg-gray-400 cursor-not-allowed opacity-70"
+                                        : "bg-yellow-600 hover:bg-yellow-700"
+                                    }`}
+                                    title={
+                                      userProfile?.profileCompleted && !userProfile?.profileValidated
+                                        ? "No puedes autorizar hasta que el asesor valide tus documentos. Si hay algún problema, el asesor te notificará para que puedas corregirlos."
+                                        : ""
+                                    }
+                                  >
+                                    {userProfile?.profileCompleted && !userProfile?.profileValidated ? (
+                                      <>
+                                        <Clock className="w-4 h-4" />
+                                        <span>Esperando Validación</span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <CheckCircle className="w-4 h-4" />
+                                        <span>{t("quotationManagement.actions.authorize")}</span>
+                                      </>
+                                    )}
+                                  </Button>
+                                </div>
                               )}
 
                               {quotation.status === "AUTHORIZED" && (

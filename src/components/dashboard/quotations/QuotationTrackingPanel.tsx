@@ -1,17 +1,19 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { X, Filter, Phone, Loader2, CheckCircle } from "lucide-react";
+import { X, Filter, Phone, Loader2, CheckCircle, User } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
 import ActivityTimeline from "./ActivityTimeline";
 import TaskList from "./TaskList";
 import InteractionList from "./InteractionList";
 import CreateTaskModal from "./CreateTaskModal";
 import CreateInteractionModal from "./CreateInteractionModal";
 import ChangeStatusModal from "./ChangeStatusModal";
+import ClientProfileTab from "./ClientProfileTab";
 import { ContactType, TaskPriority, TaskStatus, QuotationStatus } from "@prisma/client";
 
 interface QuotationTrackingPanelProps {
@@ -35,6 +37,7 @@ interface ActivityItem {
     | "advisor_assignment"
     | "pin_generation"
     | "pin_sent"
+    | "profile_event"
     | "note";
   title: string;
   description?: string;
@@ -53,6 +56,7 @@ interface ActivityItem {
     advisorCustomId?: string;
     assignedBy?: string;
     pinExpiresAt?: Date | string;
+    profileEventType?: "submitted" | "validated" | "rejected";
   };
 }
 
@@ -115,6 +119,10 @@ export default function QuotationTrackingPanel({
     clientEmail: string;
     clientPhone?: string;
   } | null>(null);
+  // Información del cliente y asesor para la pestaña de perfil
+  const [clientUserId, setClientUserId] = useState<string | null>(null);
+  const [isAssignedAdvisor, setIsAssignedAdvisor] = useState(false);
+  const [profileNeedsValidation, setProfileNeedsValidation] = useState(false);
 
   const getStatusLabel = useCallback((status: string) => {
     const statusMap: Record<string, string> = {
@@ -151,6 +159,23 @@ export default function QuotationTrackingPanel({
           const status = data.data.status as QuotationStatus;
           console.log("Estado cargado en loadQuotationInfo:", status);
           setCurrentStatus(status || null);
+
+          // Establecer userId del cliente si existe
+          if (data.data.user?.id || data.data.userId) {
+            setClientUserId(data.data.user?.id || data.data.userId);
+          }
+
+          // Verificar si el usuario actual es el asesor asignado
+          // Esto se valida en la API, pero aquí verificamos si hay algún asesor asignado
+          if (data.data.advisorQuotations && data.data.advisorQuotations.length > 0) {
+            // El usuario puede ser el asesor asignado - esto se valida realmente en la API
+            setIsAssignedAdvisor(true);
+          }
+
+          // Verificar si el perfil necesita validación
+          if (data.data.user?.profileCompleted && !data.data.user?.profile?.profileValidated) {
+            setProfileNeedsValidation(true);
+          }
         }
       }
     } catch (error) {
@@ -229,21 +254,68 @@ export default function QuotationTrackingPanel({
             customId: statusItem.changedBy,
           };
 
-          combinedActivities.push({
-            id: `status-${statusItem.id}`,
-            type: "status_change",
-            title: `Estado cambiado a ${getStatusLabel(statusItem.status)}`,
-            description: statusItem.reason || undefined,
-            timestamp: statusItem.changedAt,
-            user: {
-              name: changedByUser.name,
-              customId: changedByUser.customId,
-            },
-            metadata: {
-              status: statusItem.status,
-              previousStatus: previousStatus,
-            },
-          });
+          // Detectar eventos de perfil basados en el reason
+          const reason = statusItem.reason || "";
+          const isProfileEvent =
+            reason.includes("[PROFILE_SUBMITTED]") ||
+            reason.includes("[PROFILE_VALIDATED]") ||
+            reason.includes("[PROFILE_REJECTED]");
+
+          if (isProfileEvent) {
+            // Determinar tipo de evento de perfil
+            let profileEventType: "submitted" | "validated" | "rejected" = "submitted";
+            let profileTitle = "Evento de perfil";
+
+            if (reason.includes("[PROFILE_SUBMITTED]")) {
+              profileEventType = "submitted";
+              profileTitle = "Perfil tributario enviado";
+            } else if (reason.includes("[PROFILE_VALIDATED]")) {
+              profileEventType = "validated";
+              profileTitle = "Perfil tributario validado";
+            } else if (reason.includes("[PROFILE_REJECTED]")) {
+              profileEventType = "rejected";
+              profileTitle = "Perfil tributario rechazado";
+            }
+
+            // Limpiar el reason del prefijo de evento
+            const cleanReason = reason
+              .replace("[PROFILE_SUBMITTED]", "")
+              .replace("[PROFILE_VALIDATED]", "")
+              .replace("[PROFILE_REJECTED]", "")
+              .trim();
+
+            combinedActivities.push({
+              id: `profile-${statusItem.id}`,
+              type: "profile_event",
+              title: profileTitle,
+              description: cleanReason || undefined,
+              timestamp: statusItem.changedAt,
+              user: {
+                name: changedByUser.name,
+                customId: changedByUser.customId,
+              },
+              metadata: {
+                profileEventType,
+              },
+            });
+          } else {
+            // Evento normal de cambio de estado
+            combinedActivities.push({
+              id: `status-${statusItem.id}`,
+              type: "status_change",
+              title: `Estado cambiado a ${getStatusLabel(statusItem.status)}`,
+              description: reason || undefined,
+              timestamp: statusItem.changedAt,
+              user: {
+                name: changedByUser.name,
+                customId: changedByUser.customId,
+              },
+              metadata: {
+                status: statusItem.status,
+                previousStatus: previousStatus,
+              },
+            });
+          }
         });
       }
 
@@ -512,10 +584,19 @@ export default function QuotationTrackingPanel({
           </div>
         ) : (
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="timeline">Cronología</TabsTrigger>
               <TabsTrigger value="tasks">Tareas</TabsTrigger>
               <TabsTrigger value="interactions">Interacciones</TabsTrigger>
+              <TabsTrigger value="profile" className="relative">
+                <User className="w-4 h-4 mr-1" />
+                Perfil
+                {profileNeedsValidation && (
+                  <Badge className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center bg-yellow-500 text-white text-xs">
+                    !
+                  </Badge>
+                )}
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="timeline" className="mt-6">
@@ -557,6 +638,21 @@ export default function QuotationTrackingPanel({
                 quotationId={quotationId}
                 onInteractionDelete={handleInteractionDelete}
                 onCreateInteraction={() => setIsCreateInteractionModalOpen(true)}
+              />
+            </TabsContent>
+
+            <TabsContent value="profile" className="mt-6">
+              <ClientProfileTab
+                quotationId={quotationId}
+                userId={clientUserId}
+                isAssignedAdvisor={isAssignedAdvisor}
+                onProfileValidated={() => {
+                  // Recargar datos cuando el perfil sea validado
+                  loadData();
+                  loadQuotationInfo();
+                  setProfileNeedsValidation(false);
+                  onRefresh?.();
+                }}
               />
             </TabsContent>
           </Tabs>

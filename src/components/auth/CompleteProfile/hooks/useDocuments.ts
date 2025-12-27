@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { put } from "@vercel/blob";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { UserType, UserDocumentType } from "@prisma/client";
 import { DocumentUpload } from "../types";
 import { useErrorHandler } from "@/hooks/useErrorHandler";
@@ -28,11 +27,20 @@ export function useDocuments(userType: UserType) {
     },
   ]);
 
+  // Ref para mantener el estado más reciente de documentos
+  const documentsRef = useRef<DocumentUpload[]>(documents);
+  
+  // Actualizar ref cuando cambia el estado
+  useEffect(() => {
+    documentsRef.current = documents;
+  }, [documents]);
+
   const handleDocumentChange = async (index: number, file: File | null) => {
     if (!file) {
       const updated = [...documents];
       updated[index] = { ...updated[index], file: null, url: null };
       setDocuments(updated);
+      documentsRef.current = updated;
       return;
     }
 
@@ -56,33 +64,51 @@ export function useDocuments(userType: UserType) {
     const updated = [...documents];
     updated[index] = { ...updated[index], file, uploading: true };
     setDocuments(updated);
+    documentsRef.current = updated;
 
     try {
-      // Subir archivo a Vercel Blob
-      const timestamp = Date.now();
-      const fileName = `users/documents/${timestamp}-${file.name}`;
-      const blob = await put(fileName, file, {
-        access: "public",
-        contentType: file.type,
+      // Crear URL temporal del archivo para validación inmediata
+      // El archivo se subirá a Vercel Blob cuando se envíe el formulario completo
+      const tempUrl = URL.createObjectURL(file);
+      
+      console.log(`[Upload] Documento seleccionado:`, {
+        index,
+        type: updated[index].type,
+        fileName: file.name,
+        tempUrl,
       });
 
-      updated[index] = {
-        ...updated[index],
+      // Actualizar estado con el archivo y URL temporal
+      const finalUpdate = [...documentsRef.current];
+      finalUpdate[index] = {
+        ...finalUpdate[index],
         file,
-        url: blob.url,
+        url: tempUrl, // URL temporal para validación
         uploading: false,
       };
-      setDocuments(updated);
+      
+      // Actualizar tanto el estado como el ref
+      setDocuments(finalUpdate);
+      documentsRef.current = finalUpdate;
+      
+      console.log(`[Upload] Estado actualizado:`, finalUpdate.map(d => ({
+        type: d.type,
+        hasFile: !!d.file,
+        hasUrl: !!d.url,
+      })));
     } catch (error) {
-      updated[index] = { ...updated[index], file: null, uploading: false };
-      setDocuments(updated);
+      console.error(`[Upload] Error al procesar documento:`, error);
+      const errorUpdate = [...documentsRef.current];
+      errorUpdate[index] = { ...errorUpdate[index], file: null, uploading: false, url: null };
+      setDocuments(errorUpdate);
+      documentsRef.current = errorUpdate;
       showError(error as Error, {
-        customTitle: "Error al subir archivo",
+        customTitle: "Error al procesar archivo",
       });
     }
   };
 
-  const getRequiredDocuments = (): UserDocumentType[] => {
+  const getRequiredDocuments = useCallback((): UserDocumentType[] => {
     if (userType === UserType.NATURAL) {
       return [
         UserDocumentType.CEDULA_COPIA,
@@ -92,24 +118,45 @@ export function useDocuments(userType: UserType) {
     } else {
       return [UserDocumentType.RUT, UserDocumentType.CAMARA_COMERCIO];
     }
-  };
+  }, [userType]);
 
-  const validateRequiredDocuments = (): { valid: boolean; missingDocs: string[] } => {
-    const requiredDocuments = getRequiredDocuments();
+  const validateRequiredDocuments = useCallback((): { valid: boolean; missingDocs: string[] } => {
+    const requiredDocs = getRequiredDocuments();
     const missing: string[] = [];
 
-    requiredDocuments.forEach((docType) => {
-      const doc = documents.find((d) => d.type === docType);
+    // Usar el ref para obtener el estado más reciente
+    const currentDocuments = documentsRef.current;
+
+    // Debug: mostrar estado actual de documentos
+    console.log("=== Validación de documentos ===");
+    console.log("Tipo de usuario:", userType);
+    console.log("Documentos requeridos:", requiredDocs);
+    console.log(
+      "Estado actual de documentos (ref):",
+      currentDocuments.map((d) => ({
+        type: d.type,
+        hasFile: !!d.file,
+        hasUrl: !!d.url,
+        uploading: d.uploading,
+      }))
+    );
+
+    requiredDocs.forEach((docType) => {
+      const doc = currentDocuments.find((d) => d.type === docType);
+      console.log(`Verificando ${docType}:`, doc ? { hasFile: !!doc.file, hasUrl: !!doc.url } : "NO ENCONTRADO");
       if (!doc || (!doc.file && !doc.url)) {
         missing.push(DOCUMENT_LABELS[docType]);
       }
     });
 
+    console.log("Documentos faltantes:", missing);
+    console.log("================================");
+
     return {
       valid: missing.length === 0,
       missingDocs: missing,
     };
-  };
+  }, [userType, getRequiredDocuments]);
 
   const requiredDocuments = getRequiredDocuments();
   const optionalDocuments: UserDocumentType[] = [

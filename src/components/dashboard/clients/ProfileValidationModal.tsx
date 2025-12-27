@@ -53,7 +53,6 @@ interface ProfileData {
   userType: UserType;
   email: string;
   phone: string | null;
-  cellphone: string | null;
   address: string | null;
   city: string | null;
   department: string | null;
@@ -323,10 +322,6 @@ export default function ProfileValidationModal({
                     <div>
                       <Label>Teléfono</Label>
                       <p className="text-sm text-gray-700">{profile.phone || "N/A"}</p>
-                    </div>
-                    <div>
-                      <Label>Celular</Label>
-                      <p className="text-sm text-gray-700">{profile.cellphone || "N/A"}</p>
                     </div>
                     <div>
                       <Label>Dirección</Label>

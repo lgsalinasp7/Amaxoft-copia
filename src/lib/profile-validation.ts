@@ -5,11 +5,14 @@ export interface ProfileData {
   // Campos comunes
   email: string;
   phone: string;
-  cellphone?: string | null;
   address: string;
-  city?: string | null; // Legacy field - usar cityLegacy desde Prisma
-  department?: string | null; // Legacy field - usar departmentLegacy desde Prisma
-  country?: string | null;
+  city?: string | null; // Legacy field - usar cityLegacy desde Prisma o "Válido" si hay cityId
+  department?: string | null; // Legacy field - usar departmentLegacy desde Prisma o "Válido" si hay stateId
+  country?: string | null; // Legacy field o "Válido" si hay countryId
+  // Relaciones de ubicación (opcionales, para validación)
+  cityId?: string | null;
+  stateId?: string | null;
+  countryId?: string | null;
   // Persona Natural
   firstName?: string | null;
   lastName?: string | null;
@@ -68,19 +71,29 @@ export function validateNaturalPersonProfile(profile: ProfileData): {
   if (!profile.phone) {
     missingFields.push("Teléfono");
   }
-  if (!profile.cellphone) {
-    missingFields.push("Celular");
-  }
   if (!profile.address) {
     missingFields.push("Dirección");
   }
-  if (!profile.city) {
+  // Validar ciudad: puede ser campo legacy o relación
+  // Excluir valores inválidos como "Por definir", "null", strings vacíos
+  const hasValidCity =
+    (profile.city && profile.city.trim() !== "" && profile.city.toLowerCase() !== "por definir" && profile.city.toLowerCase() !== "null") ||
+    profile.cityId;
+  if (!hasValidCity) {
     missingFields.push("Ciudad");
   }
-  if (!profile.department) {
+  // Validar departamento: puede ser campo legacy o relación
+  const hasValidDepartment =
+    (profile.department && profile.department.trim() !== "" && profile.department.toLowerCase() !== "por definir" && profile.department.toLowerCase() !== "null") ||
+    profile.stateId;
+  if (!hasValidDepartment) {
     missingFields.push("Departamento");
   }
-  if (!profile.country) {
+  // Validar país: puede ser campo legacy o relación
+  const hasValidCountry =
+    (profile.country && profile.country.trim() !== "" && profile.country.toLowerCase() !== "por definir" && profile.country.toLowerCase() !== "null") ||
+    profile.countryId;
+  if (!hasValidCountry) {
     missingFields.push("País");
   }
 
@@ -118,19 +131,29 @@ export function validateJuridicalPersonProfile(profile: ProfileData): {
   if (!profile.phone) {
     missingFields.push("Teléfono");
   }
-  if (!profile.cellphone) {
-    missingFields.push("Celular");
-  }
   if (!profile.address) {
     missingFields.push("Dirección");
   }
-  if (!profile.city) {
+  // Validar ciudad: puede ser campo legacy o relación
+  // Excluir valores inválidos como "Por definir", "null", strings vacíos
+  const hasValidCity =
+    (profile.city && profile.city.trim() !== "" && profile.city.toLowerCase() !== "por definir" && profile.city.toLowerCase() !== "null") ||
+    profile.cityId;
+  if (!hasValidCity) {
     missingFields.push("Ciudad");
   }
-  if (!profile.department) {
+  // Validar departamento: puede ser campo legacy o relación
+  const hasValidDepartment =
+    (profile.department && profile.department.trim() !== "" && profile.department.toLowerCase() !== "por definir" && profile.department.toLowerCase() !== "null") ||
+    profile.stateId;
+  if (!hasValidDepartment) {
     missingFields.push("Departamento");
   }
-  if (!profile.country) {
+  // Validar país: puede ser campo legacy o relación
+  const hasValidCountry =
+    (profile.country && profile.country.trim() !== "" && profile.country.toLowerCase() !== "por definir" && profile.country.toLowerCase() !== "null") ||
+    profile.countryId;
+  if (!hasValidCountry) {
     missingFields.push("País");
   }
 
@@ -205,7 +228,7 @@ export function getProfileCompleteness(
   let totalFields = 0;
 
   // Campos comunes
-  const commonFields = ["email", "phone", "cellphone", "address", "city", "department", "country"];
+  const commonFields = ["email", "phone", "address", "city", "department", "country"];
   totalFields += commonFields.length;
   commonFields.forEach((field) => {
     if (profile[field as keyof ProfileData]) completedFields++;

@@ -31,60 +31,40 @@ export const completeProfileSchema = z
     // Campos de autenticación (nuevos)
     authEmail: emailSchema.optional(),
     useQuotationEmail: z.boolean().optional(),
-    quotationId: z.string().cuid("quotationId debe ser un ID válido"),
+    quotationId: z.string().optional(), // Opcional si no viene de cotización
     password: passwordSchema.optional(),
     confirmPassword: z.string().optional(),
     // Campos comunes
     email: emailSchema,
-    phone: phoneSchema,
+    phone: z.string().min(7, "El teléfono debe tener al menos 7 dígitos").max(15, "El teléfono no puede exceder 15 dígitos"),
     address: addressSchema,
     // Ubicación - IDs de relaciones
     countryId: z.string().cuid().optional(),
     stateId: z.string().cuid().optional(),
     cityId: z.string().cuid().optional(),
     // Campos legacy para compatibilidad temporal
-    city: citySchema.optional(),
-    department: departmentSchema.optional(),
+    city: z.string().optional(), // Ahora completamente opcional
+    department: z.string().optional(), // Ahora completamente opcional
     country: z.string().default("Colombia").optional(),
-    // Persona Natural
-    firstName: firstNameSchema.optional(),
-    lastName: lastNameSchema.optional(),
-    fullName: fullNameSchema.optional(),
+    // Persona Natural - todos opcionales, se validan con refine solo si userType === NATURAL
+    firstName: z.string().optional().or(z.literal("")),
+    lastName: z.string().optional().or(z.literal("")),
+    fullName: z.string().optional().or(z.literal("")),
     documentType: documentTypeSchema.optional(),
-    documentNumber: documentNumberSchema.optional(),
+    documentNumber: z.string().optional().or(z.literal("")),
     taxRegime: taxRegimeSchema.optional(),
-    rutNumber: rutNumberSchema.optional(),
-    // Persona Jurídica
-    companyName: companyNameSchema.optional(),
-    tradeName: z
-      .string()
-      .min(2, "El nombre comercial debe tener al menos 2 caracteres")
-      .max(100, "El nombre comercial no puede exceder 100 caracteres")
-      .optional(),
-    nit: z.string().optional(), // Se valida con refine según tipo
+    rutNumber: z.string().optional().or(z.literal("")),
+    // Persona Jurídica - todos opcionales, se validan con refine solo si userType === JURIDICA
+    companyName: z.string().optional().or(z.literal("")),
+    tradeName: z.string().optional().or(z.literal("")),
+    nit: z.string().optional().or(z.literal("")),
     companyTaxRegime: companyTaxRegimeSchema.optional(),
-    legalRepresentativeName: z
-      .string()
-      .min(2, "El nombre del representante legal debe tener al menos 2 caracteres")
-      .max(100, "El nombre del representante legal no puede exceder 100 caracteres")
-      .regex(
-        /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/,
-        "El nombre del representante legal solo puede contener letras y espacios"
-      )
-      .optional(),
-    legalRepresentativeDocument: documentNumberSchema.optional(),
-    legalRepresentativePhone: phoneSchema.optional(),
-    legalRepresentativeEmail: emailSchema.optional(),
-    legalRepresentativeSuplenteName: z
-      .string()
-      .min(2, "El nombre del representante legal suplente debe tener al menos 2 caracteres")
-      .max(100, "El nombre del representante legal suplente no puede exceder 100 caracteres")
-      .regex(
-        /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/,
-        "El nombre del representante legal suplente solo puede contener letras y espacios"
-      )
-      .optional(),
-    legalRepresentativeSuplenteDocument: documentNumberSchema.optional(),
+    legalRepresentativeName: z.string().optional().or(z.literal("")),
+    legalRepresentativeDocument: z.string().optional().or(z.literal("")),
+    legalRepresentativePhone: z.string().optional().or(z.literal("")),
+    legalRepresentativeEmail: z.string().optional().or(z.literal("")),
+    legalRepresentativeSuplenteName: z.string().optional().or(z.literal("")),
+    legalRepresentativeSuplenteDocument: z.string().optional().or(z.literal("")),
     // Datos adicionales (opcionales) - Relaciones con CIIU y Obligaciones
     businessDevelopmentAreaId: z.string().cuid("ID de área de desarrollo inválido").optional(),
     ciiuCode1Id: z.string().cuid("ID de código CIIU 1 inválido").optional(),
@@ -92,84 +72,138 @@ export const completeProfileSchema = z
     obligationIds: z.array(z.string().cuid("ID de obligación inválido")).optional(),
     photoLogo: z.string().url("La URL del logo no es válida").optional().or(z.literal("")),
   })
-  // Validación: Persona Natural debe tener nombres y apellidos
+  // ===== VALIDACIONES PARA PERSONA NATURAL =====
+  // Nombre requerido para persona natural
   .refine(
     (data) => {
       if (data.userType === UserType.NATURAL) {
-        return !!(data.firstName || data.fullName) && !!(data.lastName || data.fullName);
+        const hasName = (data.firstName && data.firstName.length >= 2) || (data.fullName && data.fullName.length >= 2);
+        return hasName;
       }
       return true;
     },
     {
-      message: "Para persona natural se requieren nombres y apellidos",
+      message: "El nombre es obligatorio (mínimo 2 caracteres)",
       path: ["firstName"],
     }
   )
-  // Validación: Persona Natural debe tener tipo de documento, número y régimen tributario
+  // Apellido requerido para persona natural
   .refine(
     (data) => {
       if (data.userType === UserType.NATURAL) {
-        return !!data.documentType && !!data.documentNumber && !!data.taxRegime;
+        const hasLastName = (data.lastName && data.lastName.length >= 2) || (data.fullName && data.fullName.length >= 2);
+        return hasLastName;
       }
       return true;
     },
     {
-      message: "Para persona natural se requieren tipo de documento, número y régimen tributario",
+      message: "El apellido es obligatorio (mínimo 2 caracteres)",
+      path: ["lastName"],
+    }
+  )
+  // Tipo de documento requerido para persona natural
+  .refine(
+    (data) => {
+      if (data.userType === UserType.NATURAL) {
+        return !!data.documentType;
+      }
+      return true;
+    },
+    {
+      message: "Selecciona un tipo de documento",
       path: ["documentType"],
     }
   )
-  // Validación: Persona Jurídica debe tener razón social, NIT y régimen tributario
+  // Número de documento requerido para persona natural
   .refine(
     (data) => {
-      if (data.userType === UserType.JURIDICA) {
-        return !!data.companyName && !!data.nit && !!data.companyTaxRegime;
+      if (data.userType === UserType.NATURAL) {
+        return data.documentNumber && data.documentNumber.length >= 5;
       }
       return true;
     },
     {
-      message: "Para persona jurídica se requieren razón social, NIT y régimen tributario",
+      message: "El número de documento es obligatorio (mínimo 5 caracteres)",
+      path: ["documentNumber"],
+    }
+  )
+  // Régimen tributario requerido para persona natural
+  .refine(
+    (data) => {
+      if (data.userType === UserType.NATURAL) {
+        return !!data.taxRegime;
+      }
+      return true;
+    },
+    {
+      message: "Selecciona un régimen tributario",
+      path: ["taxRegime"],
+    }
+  )
+  // ===== VALIDACIONES PARA PERSONA JURÍDICA =====
+  // Razón social requerida para persona jurídica
+  .refine(
+    (data) => {
+      if (data.userType === UserType.JURIDICA) {
+        return data.companyName && data.companyName.length >= 3;
+      }
+      return true;
+    },
+    {
+      message: "La razón social es obligatoria (mínimo 3 caracteres)",
       path: ["companyName"],
     }
   )
-  // Validación: NIT debe tener formato correcto para persona jurídica
+  // NIT requerido para persona jurídica
   .refine(
     (data) => {
-      if (data.userType === UserType.JURIDICA && data.nit) {
-        // Validar formato básico (9 dígitos o formato con DV)
-        const nitRegex = /^\d{9}(-\d)?$/;
-        return nitRegex.test(data.nit);
+      if (data.userType === UserType.JURIDICA) {
+        return data.nit && data.nit.length >= 9;
       }
       return true;
     },
     {
-      message: "El NIT debe tener el formato correcto (9 dígitos o formato con dígito verificador)",
+      message: "El NIT es obligatorio (9 dígitos)",
       path: ["nit"],
     }
   )
-  // Validación: Persona Jurídica debe tener representante legal principal
+  // Régimen tributario requerido para persona jurídica
   .refine(
     (data) => {
       if (data.userType === UserType.JURIDICA) {
-        return !!data.legalRepresentativeName && !!data.legalRepresentativeDocument;
+        return !!data.companyTaxRegime;
       }
       return true;
     },
     {
-      message: "Para persona jurídica se requiere representante legal principal con documento",
+      message: "Selecciona un régimen tributario",
+      path: ["companyTaxRegime"],
+    }
+  )
+  // Representante legal requerido para persona jurídica
+  .refine(
+    (data) => {
+      if (data.userType === UserType.JURIDICA) {
+        return data.legalRepresentativeName && data.legalRepresentativeName.length >= 2;
+      }
+      return true;
+    },
+    {
+      message: "El nombre del representante legal es obligatorio",
       path: ["legalRepresentativeName"],
     }
   )
-  // Validación: Persona Jurídica debe tener celular y correo del representante legal
+  // Documento del representante legal requerido para persona jurídica
   .refine(
     (data) => {
       if (data.userType === UserType.JURIDICA) {
-        return !!data.legalRepresentativePhone && !!data.legalRepresentativeEmail;
+        return data.legalRepresentativeDocument && data.legalRepresentativeDocument.length >= 5;
       }
       return true;
     },
     {
-      message: "Para persona jurídica se requiere celular y correo del representante legal",
-      path: ["legalRepresentativePhone"],
+      message: "El documento del representante legal es obligatorio",
+      path: ["legalRepresentativeDocument"],
     }
   )
   // Validación: Persona Natural siempre usa email de cotización

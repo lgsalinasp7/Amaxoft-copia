@@ -11,6 +11,7 @@ import {
   ProfileData,
 } from "@/lib/profile-validation";
 import { UserType } from "@prisma/client";
+import { logger } from "@/lib/logger";
 
 const quotationIdParamsSchema = z.object({
   id: z.string().min(1),
@@ -80,8 +81,10 @@ const quotationIdParamsSchema = z.object({
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // Autenticación y autorización
+    // Permitir tanto administradores como asesores para generar PINs
+    const allowedRoles = ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
     const authResult = await withAuth(request, {
-      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+      requiredRoles: allowedRoles,
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -89,8 +92,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     const user = authResult.context!.user;
 
-    // Verificar que el usuario tenga permisos para generar PINs
-    const allowedRoles = ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
+    // Verificación adicional de seguridad (aunque ya se verificó en withAuth)
     if (!allowedRoles.includes(user.role)) {
       return NextResponse.json(
         { success: false, error: "No tienes permisos para generar PINs" },
@@ -116,13 +118,19 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     const { id: quotationId } = paramsValidation.data;
 
-    // Obtener cotización con usuario y perfil
+    // Obtener cotización con usuario y perfil (incluyendo relaciones de ubicación)
     const quotation = await prisma.quotation.findUnique({
       where: { id: quotationId },
       include: {
         user: {
           include: {
-            profile: true,
+            profile: {
+              include: {
+                city: true,
+                state: true,
+                country: true,
+              },
+            },
             documents: {
               select: {
                 documentType: true,
@@ -164,16 +172,78 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     const profile = quotation.user.profile;
 
-    // Mapear profile de Prisma a ProfileData (usar campos legacy para compatibilidad)
+    // Obtener nombres de ubicación desde relaciones si los campos legacy están null
+    // Esto asegura que siempre tengamos los nombres para validación
+    let cityName = profile.cityLegacy;
+    let departmentName = profile.departmentLegacy;
+    let countryName = profile.countryLegacy || "Colombia";
+
+    if (!cityName && profile.cityId) {
+      const city = await prisma.city.findUnique({
+        where: { id: profile.cityId },
+        select: { nameEs: true, name: true },
+      });
+      if (city) {
+        cityName = city.nameEs || city.name || null;
+      }
+    }
+
+    if (!departmentName && profile.stateId) {
+      const state = await prisma.state.findUnique({
+        where: { id: profile.stateId },
+        select: { nameEs: true, name: true },
+      });
+      if (state) {
+        departmentName = state.nameEs || state.name || null;
+      }
+    }
+
+    if (!countryName && profile.countryId) {
+      const country = await prisma.country.findUnique({
+        where: { id: profile.countryId },
+        select: { nameEs: true, name: true },
+      });
+      if (country) {
+        countryName = country.nameEs || country.name || "Colombia";
+      }
+    }
+
+    // Log detallado del estado del perfil antes de validar
+    logger.info(
+      {
+        quotationId,
+        userId: quotation.user.id,
+        userType: profile.userType,
+        locationData: {
+          cityLegacy: profile.cityLegacy,
+          cityId: profile.cityId,
+          cityName,
+          departmentLegacy: profile.departmentLegacy,
+          stateId: profile.stateId,
+          departmentName,
+          countryLegacy: profile.countryLegacy,
+          countryId: profile.countryId,
+          countryName,
+        },
+      },
+      "Estado del perfil antes de validar para generar PIN"
+    );
+
+    // Mapear profile de Prisma a ProfileData
+    // Usar nombres obtenidos desde relaciones si los campos legacy están null
     const profileData: ProfileData = {
       userType: profile.userType,
       email: profile.email,
       phone: profile.phone,
-      cellphone: profile.cellphone,
       address: profile.address,
-      city: profile.cityLegacy || null,
-      department: profile.departmentLegacy || null,
-      country: profile.countryLegacy || null,
+      // Campos legacy (llenados desde relaciones si estaban null)
+      city: cityName,
+      department: departmentName,
+      country: countryName,
+      // IDs de relaciones (para validación alternativa)
+      cityId: profile.cityId || null,
+      stateId: profile.stateId || null,
+      countryId: profile.countryId || null,
       firstName: profile.firstName,
       lastName: profile.lastName,
       fullName: profile.fullName,
@@ -204,10 +274,28 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     if (!profileValidation.isValid) {
+      logger.warn(
+        {
+          quotationId,
+          userId: quotation.user.id,
+          userType: profileData.userType,
+          missingFields: profileValidation.missingFields,
+          profileData: {
+            city: profileData.city,
+            cityId: profileData.cityId,
+            department: profileData.department,
+            stateId: profileData.stateId,
+            country: profileData.country,
+            countryId: profileData.countryId,
+          },
+        },
+        "Perfil incompleto al intentar generar PIN"
+      );
+
       return NextResponse.json(
         {
           success: false,
-          error: "El perfil tiene campos incompletos",
+          error: `El perfil tiene campos incompletos: ${profileValidation.missingFields.join(", ")}`,
           code: "PROFILE_FIELDS_INCOMPLETE",
           missingFields: profileValidation.missingFields,
         },
@@ -225,10 +313,21 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const documentsValidation = validateRequiredDocuments(documents, profile.userType);
 
     if (!documentsValidation.isValid) {
+      logger.warn(
+        {
+          quotationId,
+          userId: quotation.user.id,
+          userType: profile.userType,
+          missingDocuments: documentsValidation.missingDocuments,
+          uploadedDocuments: documents.map((d) => d.documentType),
+        },
+        "Documentos incompletos al intentar generar PIN"
+      );
+
       return NextResponse.json(
         {
           success: false,
-          error: "Faltan documentos requeridos",
+          error: `Faltan documentos requeridos: ${documentsValidation.missingDocuments.join(", ")}`,
           code: "DOCUMENTS_INCOMPLETE",
           missingDocuments: documentsValidation.missingDocuments,
         },

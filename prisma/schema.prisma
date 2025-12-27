@@ -83,7 +83,6 @@ model Profile {
   userType                            UserType          @default(NATURAL)
   email                               String
   phone                               String
-  cellphone                           String? // Celular separado de teléfono
   address                             String
   // Ubicación - Relaciones optimizadas
   countryId                           String?
