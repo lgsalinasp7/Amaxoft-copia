@@ -29,6 +29,7 @@ NODE_ENV=development
 ```
 
 **Cómo funciona:**
+
 - El sistema usa un simulador de pagos
 - No se procesan pagos reales
 - Perfecto para desarrollo de UI y flujos
@@ -117,6 +118,7 @@ npx localtunnel --port 3000
 3. Agrega las siguientes variables:
 
 **Para Preview/Development:**
+
 ```
 USE_REAL_MERCADOPAGO = true
 NODE_ENV = production
@@ -128,6 +130,7 @@ APP_URL = https://tu-app-preview.vercel.app
 ```
 
 **Para Production:**
+
 ```
 USE_REAL_MERCADOPAGO = true
 NODE_ENV = production
@@ -214,6 +217,7 @@ Mercado Pago proporciona tarjetas de prueba para simular diferentes escenarios:
 ### ✅ Tarjetas que Aproban el Pago
 
 **Visa:**
+
 ```
 Número: 4509 9535 6623 3704
 CVV: 123
@@ -222,6 +226,7 @@ Nombre: APRO
 ```
 
 **Mastercard:**
+
 ```
 Número: 5031 7557 3453 0604
 CVV: 123
@@ -232,6 +237,7 @@ Nombre: APRO
 ### ❌ Tarjetas que Rechazan el Pago
 
 **Visa:**
+
 ```
 Número: 4013 5406 8274 6260
 CVV: 123
@@ -242,6 +248,7 @@ Nombre: OTHE
 ### ⏳ Tarjetas que Quedan Pendientes
 
 **Visa:**
+
 ```
 Número: 4013 5406 8274 6260
 CVV: 123
@@ -261,6 +268,7 @@ https://www.mercadopago.com.co/developers/es/docs/checkout-api/testing
 ### ❌ Error: "Mercado Pago access token no configurado"
 
 **Solución:**
+
 1. Verifica que las variables estén en `.env.local` (local) o en Vercel (producción)
 2. Reinicia el servidor después de agregar variables
 3. Verifica que los nombres de las variables sean exactos:
@@ -269,6 +277,7 @@ https://www.mercadopago.com.co/developers/es/docs/checkout-api/testing
 ### ❌ Error: "Public Key no configurada"
 
 **Solución:**
+
 1. Verifica que `NEXT_PUBLIC_MP_TEST_PUBLIC_KEY` esté configurada
 2. Las variables que empiezan con `NEXT_PUBLIC_` deben estar disponibles en el cliente
 3. Reinicia el servidor
@@ -276,6 +285,7 @@ https://www.mercadopago.com.co/developers/es/docs/checkout-api/testing
 ### ❌ El Payment Brick no se muestra
 
 **Solución:**
+
 1. Verifica la consola del navegador para errores
 2. Asegúrate de que `USE_REAL_MERCADOPAGO=true`
 3. Verifica que la Public Key sea válida y empiece con `TEST-` o `APP_USR-`
@@ -284,6 +294,7 @@ https://www.mercadopago.com.co/developers/es/docs/checkout-api/testing
 ### ❌ Webhook no recibe notificaciones
 
 **Solución:**
+
 1. Verifica que la URL del webhook sea accesible públicamente
 2. Usa ngrok para desarrollo local
 3. Verifica que el endpoint `/api/webhooks/mercado-pago` exista
@@ -292,6 +303,7 @@ https://www.mercadopago.com.co/developers/es/docs/checkout-api/testing
 ### ❌ El pago se procesa pero no se actualiza en la BD
 
 **Solución:**
+
 1. Verifica que el webhook esté configurado correctamente
 2. Revisa los logs del endpoint `/api/payments/process-brick`
 3. Verifica que el usuario tenga `hasCompletedPurchase: true` después del pago
@@ -364,4 +376,3 @@ https://www.mercadopago.com.co/developers/es/docs/checkout-api/testing
 4. Configura webhook de producción
 5. Prueba con tarjeta de prueba primero
 6. Luego prueba con transacción real pequeña
-
