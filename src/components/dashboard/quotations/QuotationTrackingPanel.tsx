@@ -364,7 +364,7 @@ export default function QuotationTrackingPanel({
     } finally {
       setIsLoading(false);
     }
-  }, [quotationId, getStatusLabel]);
+  }, [quotationId, getStatusLabel, showOnlyToday]);
 
   useEffect(() => {
     if (isOpen && quotationId) {
