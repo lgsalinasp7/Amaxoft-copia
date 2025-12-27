@@ -25,6 +25,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import PaymentModal from "./PaymentModal";
 import dynamic from "next/dynamic";
 import { CompleteProfileModal } from "@/components/auth/CompleteProfileModal";
+import ValidatePINModal from "./ValidatePINModal";
 import { generateQuotationPDF } from "@/lib/generate-quotation-pdf";
 import { useI18n } from "@/hooks/useI18n";
 import { formatDateTime } from "@/lib/date-formatters";
@@ -94,6 +95,7 @@ export default function UnifiedMembershipSection({
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [showCompleteProfileModal, setShowCompleteProfileModal] = useState(false);
+  const [showValidatePINModal, setShowValidatePINModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [currentMembership, setCurrentMembership] = useState<MembershipInfo | null>(null);
   const [userProfile, setUserProfile] = useState<{
@@ -391,6 +393,12 @@ export default function UnifiedMembershipSection({
   };
 
   const handleAuthorize = async (quotation: Quotation) => {
+    console.log("handleAuthorize called for quotation:", quotation.id);
+    console.log("User role:", user?.role);
+    
+    // IMPORTANTE: Los clientes NO pueden generar PINs, solo validarlos
+    // Si el usuario es cliente (USPL, USPR, USST), debe usar el modal de validación
+    
     // Verificar si el usuario tiene el perfil completo
     if (!userProfile?.profileCompleted) {
       setSelectedQuotation(quotation); // Guardar la cotización para cuando complete el perfil
@@ -408,32 +416,11 @@ export default function UnifiedMembershipSection({
       return;
     }
 
-    // Generar PIN para autorización
-    try {
-      const response = await fetch(`/api/quotations/${quotation.id}/pin/generate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-      });
-
-      const result = await response.json();
-
-      if (result.success) {
-        toast.success("PIN generado", {
-          description: result.message || t("quotationManagement.pinGenerated"),
-        });
-        loadUserQuotations();
-      } else {
-        toast.error("Error al generar PIN", {
-          description: result.error || t("quotationManagement.pinError"),
-        });
-      }
-    } catch (error) {
-      console.error("Error generating PIN:", error);
-      toast.error("Error al generar PIN", {
-        description: "Ocurrió un error inesperado. Intenta nuevamente.",
-      });
-    }
+    // Abrir modal para que el cliente ingrese el PIN recibido por email
+    // NO intentar generar el PIN - eso solo lo hacen asesores/admins
+    console.log("Opening ValidatePINModal for quotation:", quotation.id);
+    setSelectedQuotation(quotation);
+    setShowValidatePINModal(true);
   };
 
   const handleProfileComplete = () => {
@@ -1016,6 +1003,26 @@ export default function UnifiedMembershipSection({
         }
         quotationId={selectedQuotation?.id}
       />
+
+      {/* Modal para validar PIN (cliente) */}
+      {selectedQuotation && (
+        <ValidatePINModal
+          isOpen={showValidatePINModal}
+          onClose={() => {
+            setShowValidatePINModal(false);
+            setSelectedQuotation(null);
+          }}
+          quotationId={selectedQuotation.id}
+          quotationNumber={selectedQuotation.consecutiveNumber || selectedQuotation.number}
+          onSuccess={() => {
+            setShowValidatePINModal(false);
+            loadUserQuotations();
+            toast.success("✅ Cotización autorizada", {
+              description: "Tu cotización ha sido autorizada exitosamente. Puedes proceder al pago.",
+            });
+          }}
+        />
+      )}
     </section>
   );
 }

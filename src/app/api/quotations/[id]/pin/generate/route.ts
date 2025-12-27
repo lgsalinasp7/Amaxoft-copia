@@ -12,6 +12,7 @@ import {
 } from "@/lib/profile-validation";
 import { UserType } from "@prisma/client";
 import { logger } from "@/lib/logger";
+import { UserRole } from "@/types/auth-extended";
 
 const quotationIdParamsSchema = z.object({
   id: z.string().min(1),
@@ -82,7 +83,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     // Autenticación y autorización
     // Permitir tanto administradores como asesores para generar PINs
-    const allowedRoles = ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
+    const allowedRoles: UserRole[] = ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
     const authResult = await withAuth(request, {
       requiredRoles: allowedRoles,
     });
@@ -126,7 +127,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
           include: {
             profile: {
               include: {
-                city: true,
+                cityRelation: true,
                 state: true,
                 country: true,
               },

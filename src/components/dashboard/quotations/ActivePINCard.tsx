@@ -34,17 +34,31 @@ export default function ActivePINCard({ quotationId, onRefresh }: ActivePINCardP
     setIsLoading(true);
     try {
       const response = await fetch(`/api/quotations/${quotationId}/pin/get`);
+      
+      // 404 es esperado cuando no hay PIN activo, no es un error
+      if (response.status === 404) {
+        setPinData(null);
+        setIsLoading(false);
+        return;
+      }
+
+      if (!response.ok) {
+        // Otros errores (403, 500, etc.)
+        setPinData(null);
+        setIsLoading(false);
+        return;
+      }
+
       const result = await response.json();
 
       if (result.success && result.data) {
         setPinData(result.data);
         setTimeRemaining(result.data.expiresInMinutes);
       } else {
-        // Si no hay PIN activo o el usuario no tiene permisos, no mostrar nada
         setPinData(null);
       }
     } catch (error) {
-      // Si hay error (403, 404, etc.), no mostrar nada
+      // Solo loggear errores de red reales, no 404 que son esperados
       console.error("Error loading active PIN:", error);
       setPinData(null);
     } finally {

@@ -4,6 +4,7 @@ import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
+import { UserRole } from "@/types/auth-extended";
 
 const quotationIdParamsSchema = z.object({
   id: z.string().min(1),
@@ -40,7 +41,7 @@ const quotationIdParamsSchema = z.object({
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // Solo asesores y administradores pueden ver el PIN
-    const allowedRoles = ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
+    const allowedRoles: UserRole[] = ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
     const authResult = await withAuth(request, {
       requiredRoles: allowedRoles,
     });
@@ -91,6 +92,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     });
 
     if (!pinRecord) {
+      // No loggear como error, es comportamiento esperado cuando no hay PIN activo
       return NextResponse.json(
         {
           success: false,
