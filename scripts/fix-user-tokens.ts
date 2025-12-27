@@ -6,10 +6,7 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("🔧 Verificando y corrigiendo usuarios...\n");
 
-  const usersToCheck = [
-    "admin.general@amaxoft.com",
-    "lgsalinasp@gmail.com",
-  ];
+  const usersToCheck = ["admin.general@amaxoft.com", "lgsalinasp@gmail.com"];
 
   for (const email of usersToCheck) {
     try {
@@ -43,14 +40,18 @@ async function main() {
       // Verificar si el nombre tiene caracteres extraños
       if (user.name && (user.name.includes("@") || user.name.includes("node"))) {
         console.log(`   ⚠️  Nombre contiene caracteres extraños: "${user.name}"`);
-        
+
         // Intentar obtener el nombre del perfil
         const profile = await prisma.profile.findUnique({
           where: { userId: user.id },
           select: { fullName: true },
         });
 
-        if (profile?.fullName && !profile.fullName.includes("@") && !profile.fullName.includes("node")) {
+        if (
+          profile?.fullName &&
+          !profile.fullName.includes("@") &&
+          !profile.fullName.includes("node")
+        ) {
           console.log(`   ✅ Corrigiendo nombre desde perfil: "${profile.fullName}"`);
           await prisma.user.update({
             where: { id: user.id },
@@ -72,7 +73,6 @@ async function main() {
         });
         console.log(`   ✅ Acceso al dashboard activado`);
       }
-
     } catch (error) {
       console.error(`❌ ${email} - Error:`, error);
     }
@@ -91,4 +91,3 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
-

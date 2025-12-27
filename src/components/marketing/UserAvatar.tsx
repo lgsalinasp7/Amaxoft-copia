@@ -177,10 +177,10 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
 
   // Nombre corto para mostrar (primer nombre + primer apellido)
   // Si no hay nombre pero hay email, usar la parte antes del @ del email
-  const displayName = user?.name 
-    ? getShortName(user.name) 
-    : user?.email 
-      ? user.email.split("@")[0] 
+  const displayName = user?.name
+    ? getShortName(user.name)
+    : user?.email
+      ? user.email.split("@")[0]
       : "Usuario";
 
   return (
@@ -262,9 +262,7 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                     <p className="text-sm font-semibold text-gray-900 truncate">
                       {user?.name || user?.email?.split("@")[0] || "Usuario"}
                     </p>
-                    <p className="text-xs text-gray-500 truncate">
-                      {user?.email || "Sin email"}
-                    </p>
+                    <p className="text-xs text-gray-500 truncate">{user?.email || "Sin email"}</p>
                     <p className="text-xs text-amaxoft-blue font-medium">
                       {user?.customId || user?.role || "Usuario"}
                     </p>

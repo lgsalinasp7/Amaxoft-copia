@@ -29,7 +29,7 @@ export function useDocuments(userType: UserType) {
 
   // Ref para mantener el estado más reciente de documentos
   const documentsRef = useRef<DocumentUpload[]>(documents);
-  
+
   // Actualizar ref cuando cambia el estado
   useEffect(() => {
     documentsRef.current = documents;
@@ -70,7 +70,7 @@ export function useDocuments(userType: UserType) {
       // Crear URL temporal del archivo para validación inmediata
       // El archivo se subirá a Vercel Blob cuando se envíe el formulario completo
       const tempUrl = URL.createObjectURL(file);
-      
+
       console.log(`[Upload] Documento seleccionado:`, {
         index,
         type: updated[index].type,
@@ -86,16 +86,19 @@ export function useDocuments(userType: UserType) {
         url: tempUrl, // URL temporal para validación
         uploading: false,
       };
-      
+
       // Actualizar tanto el estado como el ref
       setDocuments(finalUpdate);
       documentsRef.current = finalUpdate;
-      
-      console.log(`[Upload] Estado actualizado:`, finalUpdate.map(d => ({
-        type: d.type,
-        hasFile: !!d.file,
-        hasUrl: !!d.url,
-      })));
+
+      console.log(
+        `[Upload] Estado actualizado:`,
+        finalUpdate.map((d) => ({
+          type: d.type,
+          hasFile: !!d.file,
+          hasUrl: !!d.url,
+        }))
+      );
     } catch (error) {
       console.error(`[Upload] Error al procesar documento:`, error);
       const errorUpdate = [...documentsRef.current];
@@ -143,7 +146,10 @@ export function useDocuments(userType: UserType) {
 
     requiredDocs.forEach((docType) => {
       const doc = currentDocuments.find((d) => d.type === docType);
-      console.log(`Verificando ${docType}:`, doc ? { hasFile: !!doc.file, hasUrl: !!doc.url } : "NO ENCONTRADO");
+      console.log(
+        `Verificando ${docType}:`,
+        doc ? { hasFile: !!doc.file, hasUrl: !!doc.url } : "NO ENCONTRADO"
+      );
       if (!doc || (!doc.file && !doc.url)) {
         missing.push(DOCUMENT_LABELS[docType]);
       }

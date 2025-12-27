@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -30,7 +30,7 @@ export default function ActivePINCard({ quotationId, onRefresh }: ActivePINCardP
   const [isGenerating, setIsGenerating] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
 
-  const loadActivePIN = async () => {
+  const loadActivePIN = useCallback(async () => {
     setIsLoading(true);
     try {
       const response = await fetch(`/api/quotations/${quotationId}/pin/get`);
@@ -50,13 +50,13 @@ export default function ActivePINCard({ quotationId, onRefresh }: ActivePINCardP
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [quotationId]);
 
   useEffect(() => {
     if (quotationId) {
       loadActivePIN();
     }
-  }, [quotationId]);
+  }, [quotationId, loadActivePIN]);
 
   // Actualizar contador de tiempo cada minuto
   useEffect(() => {
@@ -163,9 +163,7 @@ export default function ActivePINCard({ quotationId, onRefresh }: ActivePINCardP
     return (
       <Card className="border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50">
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg font-semibold text-gray-900">
-            PIN de Autorización
-          </CardTitle>
+          <CardTitle className="text-lg font-semibold text-gray-900">PIN de Autorización</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="bg-white rounded-lg p-6 border-2 border-blue-300 shadow-sm text-center">
@@ -174,7 +172,8 @@ export default function ActivePINCard({ quotationId, onRefresh }: ActivePINCardP
               No hay PIN activo para esta cotización
             </p>
             <p className="text-xs text-gray-500 mb-6">
-              El PIN se genera automáticamente cuando se valida el perfil del cliente. Si no aparece aquí, puedes generarlo manualmente haciendo clic en el botón de abajo.
+              El PIN se genera automáticamente cuando se valida el perfil del cliente. Si no aparece
+              aquí, puedes generarlo manualmente haciendo clic en el botón de abajo.
             </p>
             <Button
               onClick={handleGeneratePIN}
@@ -344,4 +343,3 @@ export default function ActivePINCard({ quotationId, onRefresh }: ActivePINCardP
     </Card>
   );
 }
-

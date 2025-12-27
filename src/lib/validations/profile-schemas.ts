@@ -36,7 +36,10 @@ export const completeProfileSchema = z
     confirmPassword: z.string().optional(),
     // Campos comunes
     email: emailSchema,
-    phone: z.string().min(7, "El teléfono debe tener al menos 7 dígitos").max(15, "El teléfono no puede exceder 15 dígitos"),
+    phone: z
+      .string()
+      .min(7, "El teléfono debe tener al menos 7 dígitos")
+      .max(15, "El teléfono no puede exceder 15 dígitos"),
     address: addressSchema,
     // Ubicación - IDs de relaciones
     countryId: z.string().cuid().optional(),
@@ -77,7 +80,9 @@ export const completeProfileSchema = z
   .refine(
     (data) => {
       if (data.userType === UserType.NATURAL) {
-        const hasName = (data.firstName && data.firstName.length >= 2) || (data.fullName && data.fullName.length >= 2);
+        const hasName =
+          (data.firstName && data.firstName.length >= 2) ||
+          (data.fullName && data.fullName.length >= 2);
         return hasName;
       }
       return true;
@@ -91,7 +96,9 @@ export const completeProfileSchema = z
   .refine(
     (data) => {
       if (data.userType === UserType.NATURAL) {
-        const hasLastName = (data.lastName && data.lastName.length >= 2) || (data.fullName && data.fullName.length >= 2);
+        const hasLastName =
+          (data.lastName && data.lastName.length >= 2) ||
+          (data.fullName && data.fullName.length >= 2);
         return hasLastName;
       }
       return true;

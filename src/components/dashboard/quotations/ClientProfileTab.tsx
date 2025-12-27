@@ -336,7 +336,9 @@ export default function ClientProfileTab({
                     <div>
                       <span className="text-gray-500">Nombre:</span>
                       <p className="font-medium">
-                        {profile.fullName || `${profile.firstName || ""} ${profile.lastName || ""}`.trim() || "N/A"}
+                        {profile.fullName ||
+                          `${profile.firstName || ""} ${profile.lastName || ""}`.trim() ||
+                          "N/A"}
                       </p>
                     </div>
                     <div>
@@ -393,9 +395,7 @@ export default function ClientProfileTab({
                     </div>
                     <div>
                       <span className="text-gray-500">Doc. Rep.:</span>
-                      <p className="font-medium">
-                        {profile.legalRepresentativeDocument || "N/A"}
-                      </p>
+                      <p className="font-medium">{profile.legalRepresentativeDocument || "N/A"}</p>
                     </div>
                   </div>
                 </div>
@@ -698,4 +698,3 @@ export default function ClientProfileTab({
     </div>
   );
 }
-

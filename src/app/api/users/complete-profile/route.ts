@@ -360,7 +360,8 @@ export async function POST(request: NextRequest) {
             quotationId: quotation.id,
             status: currentQuotation.status,
             changedBy: targetUserId,
-            reason: "[PROFILE_SUBMITTED] El cliente ha enviado su perfil tributario para validación",
+            reason:
+              "[PROFILE_SUBMITTED] El cliente ha enviado su perfil tributario para validación",
           },
         });
       }

@@ -145,9 +145,7 @@ async function main() {
   }
 }
 
-main()
-  .catch((error) => {
-    console.error("❌ Error fatal:", error);
-    process.exit(1);
-  });
-
+main().catch((error) => {
+  console.error("❌ Error fatal:", error);
+  process.exit(1);
+});

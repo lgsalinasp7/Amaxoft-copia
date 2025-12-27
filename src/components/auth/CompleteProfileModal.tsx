@@ -149,7 +149,7 @@ export function CompleteProfileModal({
     // Validar documentos primero (antes de la validación de Zod)
     const { valid, missingDocs } = documentsData.validateRequiredDocuments();
     console.log("Validación de documentos:", { valid, missingDocs });
-    
+
     if (!valid) {
       const errorMessage = `Debe cargar los siguientes documentos obligatorios: ${missingDocs.join(", ")}`;
       form.setError("root", {
@@ -168,30 +168,30 @@ export function CompleteProfileModal({
 
     console.log("Documentos válidos, procediendo con validación del formulario...");
     console.log("Datos del formulario:", form.getValues());
-    
+
     // Validar el formulario manualmente primero para ver errores
     const isValid = await form.trigger();
     console.log("Formulario válido:", isValid);
-    
+
     if (!isValid) {
       console.log("Errores del formulario:", form.formState.errors);
       // Mostrar errores de validación
       const errors = form.formState.errors;
       const errorMessages: string[] = [];
-      
+
       Object.entries(errors).forEach(([field, error]) => {
-        if (error && typeof error === 'object' && 'message' in error) {
+        if (error && typeof error === "object" && "message" in error) {
           errorMessages.push(`${field}: ${error.message}`);
         }
       });
-      
+
       if (errorMessages.length > 0) {
         toast.error("Errores en el formulario", {
           description: errorMessages.slice(0, 3).join(", "),
           duration: 6000,
         });
       }
-      
+
       // Cambiar a la pestaña de perfil si hay errores allí
       setActiveTab("profile");
       return;
@@ -378,10 +378,7 @@ export function CompleteProfileModal({
         </div>
 
         <Form {...form}>
-          <form
-            onSubmit={handleFormSubmit}
-            className="flex flex-col h-full overflow-hidden"
-          >
+          <form onSubmit={handleFormSubmit} className="flex flex-col h-full overflow-hidden">
             <Tabs
               value={activeTab}
               onValueChange={(v) => setActiveTab(v as "profile" | "documents")}

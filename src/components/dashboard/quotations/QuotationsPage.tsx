@@ -163,7 +163,7 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
         const transformedQuotations: Quotation[] = quotationsArray.map((q: any) => {
           // Calcular grandTotal si no está guardado (para cotizaciones antiguas)
           let grandTotal = parseFloat(q.grandTotal?.toString() || "0");
-          
+
           // Si grandTotal es 0 o no existe, calcularlo desde los valores guardados
           if (grandTotal === 0) {
             const membershipPrice = parseFloat(q.membershipPrice?.toString() || "0");
@@ -172,23 +172,25 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
             const subtotalServices = parseFloat(q.subtotalServices?.toString() || "0");
             const contractDiscount = parseFloat(q.contractDiscount?.toString() || "0");
             const taxAmount = parseFloat(q.taxAmount?.toString() || "0");
-            
+
             // Si taxAmount está guardado, usar valores guardados
             if (taxAmount > 0) {
               const membershipWithDiscount = membershipPrice - membershipDiscount;
-              const productsServicesWithDiscount = subtotalProducts + subtotalServices - contractDiscount;
+              const productsServicesWithDiscount =
+                subtotalProducts + subtotalServices - contractDiscount;
               const totalBaseImpuesto = membershipWithDiscount + productsServicesWithDiscount;
               grandTotal = totalBaseImpuesto + taxAmount;
             } else {
               // Calcular desde relaciones si no hay valores guardados
               const membershipWithDiscount = membershipPrice - membershipDiscount;
-              const productsServicesWithDiscount = subtotalProducts + subtotalServices - contractDiscount;
+              const productsServicesWithDiscount =
+                subtotalProducts + subtotalServices - contractDiscount;
               const totalBaseImpuesto = membershipWithDiscount + productsServicesWithDiscount;
               const calculatedTax = totalBaseImpuesto * 0.19;
               grandTotal = totalBaseImpuesto + calculatedTax;
             }
           }
-          
+
           return {
             id: q.id,
             consecutiveNumber: q.consecutiveNumber || "COT-000000",

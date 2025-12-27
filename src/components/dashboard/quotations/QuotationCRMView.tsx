@@ -220,7 +220,9 @@ export default function QuotationCRMView({
                     )}
                     <div className="flex items-center gap-2 text-sm text-gray-600">
                       <DollarSign className="w-4 h-4" />
-                      <span className="font-semibold">${quotation.total.toLocaleString("es-CO")}</span>
+                      <span className="font-semibold">
+                        ${quotation.total.toLocaleString("es-CO")}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2 text-sm text-gray-600">
                       <Calendar className="w-4 h-4" />

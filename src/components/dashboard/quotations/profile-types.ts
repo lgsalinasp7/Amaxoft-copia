@@ -100,11 +100,7 @@ export const COMPANY_TAX_REGIME_LABELS: Record<CompanyTaxRegime, string> = {
 // Documentos requeridos por tipo de usuario
 export const getRequiredDocuments = (userType: UserType): UserDocumentType[] => {
   if (userType === UserType.NATURAL) {
-    return [
-      UserDocumentType.CEDULA_COPIA,
-      UserDocumentType.RUT,
-      UserDocumentType.CAMARA_COMERCIO,
-    ];
+    return [UserDocumentType.CEDULA_COPIA, UserDocumentType.RUT, UserDocumentType.CAMARA_COMERCIO];
   } else {
     return [UserDocumentType.RUT, UserDocumentType.CAMARA_COMERCIO];
   }
@@ -139,4 +135,3 @@ export const getMissingRequiredDocuments = (
   const uploadedDocTypes = documents.map((doc) => doc.documentType);
   return requiredDocs.filter((type) => !uploadedDocTypes.includes(type));
 };
-

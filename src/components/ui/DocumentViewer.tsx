@@ -1,12 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Loader2, Download, X, FileText, Image as ImageIcon } from "lucide-react";
 
@@ -31,8 +26,7 @@ export function DocumentViewer({
 
   // Determinar el tipo de archivo
   const isPDF = fileUrl.includes(".pdf") || fileUrl.startsWith("data:application/pdf");
-  const isImage = fileUrl.match(/\.(jpg|jpeg|png|webp|gif)$/i) || 
-                  fileUrl.startsWith("data:image/");
+  const isImage = fileUrl.match(/\.(jpg|jpeg|png|webp|gif)$/i) || fileUrl.startsWith("data:image/");
 
   const handleLoad = () => {
     setIsLoading(false);
@@ -120,12 +114,8 @@ export function DocumentViewer({
           {hasError ? (
             <div className="flex flex-col items-center justify-center h-full p-8">
               <X className="w-12 h-12 text-red-500 mb-4" />
-              <p className="text-lg font-medium text-gray-900 mb-2">
-                Error al cargar el documento
-              </p>
-              <p className="text-sm text-gray-600 mb-6 text-center max-w-md">
-                {errorMessage}
-              </p>
+              <p className="text-lg font-medium text-gray-900 mb-2">Error al cargar el documento</p>
+              <p className="text-sm text-gray-600 mb-6 text-center max-w-md">{errorMessage}</p>
               <div className="flex gap-3">
                 <Button onClick={handleDownload} variant="default">
                   <Download className="w-4 h-4 mr-2" />
@@ -178,4 +168,3 @@ export function DocumentViewer({
     </Dialog>
   );
 }
-

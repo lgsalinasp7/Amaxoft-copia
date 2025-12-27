@@ -114,4 +114,3 @@ export async function syncLegacyFieldsFromRelations(profileId: string): Promise<
     });
   }
 }
-

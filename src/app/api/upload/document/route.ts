@@ -52,14 +52,14 @@ export async function POST(request: NextRequest) {
       try {
         const timestamp = Date.now();
         const fileName = `users/documents/${timestamp}-${file.name}`;
-        
+
         console.log(`[API Upload] Subiendo a Vercel Blob: ${fileName}`);
-        
+
         const blob = await vercelBlobPut(fileName, file, {
           access: "public",
           contentType: file.type,
         });
-        
+
         fileUrl = blob.url;
         console.log(`[API Upload] Subido a Vercel Blob: ${fileUrl}`);
       } catch (blobError) {
@@ -75,7 +75,9 @@ export async function POST(request: NextRequest) {
       const buffer = await file.arrayBuffer();
       const base64 = Buffer.from(buffer).toString("base64");
       fileUrl = `data:${file.type};base64,${base64}`;
-      console.log(`[API Upload] Archivo convertido a Base64 (${Math.round(fileUrl.length / 1024)}KB)`);
+      console.log(
+        `[API Upload] Archivo convertido a Base64 (${Math.round(fileUrl.length / 1024)}KB)`
+      );
     }
 
     return NextResponse.json({
@@ -92,4 +94,3 @@ export async function POST(request: NextRequest) {
     return handleApiError(error);
   }
 }
-

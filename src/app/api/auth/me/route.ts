@@ -131,7 +131,7 @@ export async function GET(request: NextRequest) {
       isActive: dbUser.isActive,
       createdAt: dbUser.createdAt,
     });
-    
+
     // Agregar información del perfil de forma segura
     return NextResponse.json({
       success: true,
