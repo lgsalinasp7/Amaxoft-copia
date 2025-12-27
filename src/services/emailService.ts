@@ -1,6 +1,8 @@
 import { Resend } from "resend";
 import { logger } from "@/lib/logger";
 import { formatDateTimeLong } from "@/lib/date-formatters";
+import * as fs from "fs";
+import * as path from "path";
 
 // Configuración de Resend con validación
 const getResendConfig = () => {
@@ -20,6 +22,23 @@ const getResendConfig = () => {
 };
 
 const resend = getResendConfig();
+
+/**
+ * Obtiene el logo de Amaxoft en formato base64 para usar en emails
+ * @returns Data URI del logo en formato SVG base64
+ */
+function getLogoBase64(): string {
+  try {
+    const logoPath = path.join(process.cwd(), "public", "amasoftLogoRec.svg");
+    const svgContent = fs.readFileSync(logoPath, "utf-8");
+    const base64 = Buffer.from(svgContent, "utf-8").toString("base64");
+    return `data:image/svg+xml;base64,${base64}`;
+  } catch (error) {
+    logger.error({ error }, "Error al leer el logo para emails");
+    // Fallback: retornar una URL pública si falla la lectura
+    return "https://amaxoft.com/amasoftLogoRec.svg";
+  }
+}
 
 export interface EmailTemplate {
   to: string;
@@ -612,7 +631,10 @@ export class EmailService {
 
     try {
       const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
-      const logoUrl = `${baseUrl}/amasoftLogoRec.svg`;
+
+      // Usar logo embebido en base64 para garantizar que siempre se muestre en emails
+      const logoUrl = getLogoBase64();
+
       const dashboardUrl = `${baseUrl}/dashboard/quotations`;
       const quotationUrl = `${baseUrl}/dashboard/quotations?quotation=${quotation.id}`;
 

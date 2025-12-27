@@ -186,29 +186,79 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
         top: 0,
         behavior: "smooth",
       });
-    } else if (sectionId === "historia") {
-      // Redirect to "Nuestra Historia" section
+      return;
+    }
+
+    // Función helper para hacer scroll a un elemento
+    const scrollToElement = (element: HTMLElement, offset: number = 100) => {
+      const elementPosition = element.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset - offset;
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: "smooth",
+      });
+    };
+
+    // Caso especial para "historia"
+    if (sectionId === "historia") {
       const element = document.getElementById("nuestra-evolucion");
       if (element) {
-        const elementPosition = element.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - 120; // Offset para mostrar el título completo
-
-        window.scrollTo({
-          top: offsetPosition,
-          behavior: "smooth",
-        });
+        scrollToElement(element, 120);
+        return;
       }
+    }
+
+    // Para otras secciones, buscar el elemento
+    let element = document.getElementById(sectionId);
+    
+    if (element) {
+      // Elemento ya existe, hacer scroll inmediatamente
+      scrollToElement(element);
     } else {
-      const element = document.getElementById(sectionId);
-      if (element) {
-        const elementPosition = element.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - 100; // Offset general
+      // Elemento no existe (probablemente lazy-loaded)
+      // Intentar scroll hacia donde debería estar para activar el lazy loading
+      // Luego esperar a que el elemento aparezca
+      
+      // Estimar posición basada en el orden de las secciones
+      // Esto fuerza el scroll hacia abajo para activar el lazy loading
+      const estimatedPositions: { [key: string]: number } = {
+        membresia: 2000, // Aproximadamente donde está la sección de membresías
+        productos: 3000,
+        servicios: 4000,
+        contacto: 5000,
+      };
 
-        window.scrollTo({
-          top: offsetPosition,
-          behavior: "smooth",
-        });
-      }
+      const estimatedPosition = estimatedPositions[sectionId] || 2000;
+      
+      // Scroll inicial para activar lazy loading
+      window.scrollTo({
+        top: estimatedPosition - 200, // Scroll un poco antes para activar el lazy loading
+        behavior: "smooth",
+      });
+
+      // Esperar a que el elemento aparezca (máximo 2 segundos, intentos cada 100ms)
+      let attempts = 0;
+      const maxAttempts = 20; // 20 * 100ms = 2 segundos máximo
+      
+      const checkForElement = setInterval(() => {
+        attempts++;
+        element = document.getElementById(sectionId);
+        
+        if (element) {
+          clearInterval(checkForElement);
+          // Esperar un poco más para que el componente termine de renderizar
+          setTimeout(() => {
+            scrollToElement(element!);
+          }, 100);
+        } else if (attempts >= maxAttempts) {
+          clearInterval(checkForElement);
+          // Si después de 2 segundos no aparece, hacer scroll a la posición estimada
+          window.scrollTo({
+            top: estimatedPosition - 100,
+            behavior: "smooth",
+          });
+        }
+      }, 100);
     }
   };
 

@@ -43,7 +43,12 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
   };
 
   return (
-    <section id="membresia" className="pt-4 pb-16 bg-slate-50 relative overflow-hidden">
+    <section
+      id="membresia"
+      aria-label="Sección de membresías disponibles"
+      aria-busy={isLoading}
+      className="pt-4 pb-16 bg-slate-50 relative overflow-hidden"
+    >
       <MembershipBackgroundDecorations />
 
       <div className="container mx-auto px-4 relative z-10">

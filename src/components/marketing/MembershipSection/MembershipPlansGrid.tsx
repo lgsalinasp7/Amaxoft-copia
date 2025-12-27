@@ -51,10 +51,13 @@ export const MembershipPlansGrid: React.FC<MembershipPlansGridProps> = ({
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-16 sm:gap-20 md:gap-24 lg:gap-16 max-w-8xl mx-auto pt-20 pb-20 sm:pt-24 sm:pb-24 md:pt-16 md:pb-16 px-4 sm:px-6 md:px-2">
+    <section
+      className="grid grid-cols-1 md:grid-cols-3 gap-16 sm:gap-20 md:gap-24 lg:gap-16 max-w-8xl mx-auto pt-20 pb-20 sm:pt-24 sm:pb-24 md:pt-16 md:pb-16 px-4 sm:px-6 md:px-2"
+      aria-label="Lista de planes de membresía disponibles"
+      role="list"
+    >
       {memberships.map((membership, index) => {
         const colors = getButtonColors(membership.name, membership.popular || false);
-        const hasDiscount = membership.discount > 0;
 
         return (
           <MembershipCard
@@ -83,6 +86,6 @@ export const MembershipPlansGrid: React.FC<MembershipPlansGridProps> = ({
           />
         );
       })}
-    </div>
+    </section>
   );
 };

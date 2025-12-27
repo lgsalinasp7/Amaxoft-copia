@@ -16,6 +16,9 @@ const Footer: React.FC = () => {
         background:
           "radial-gradient(ellipse at top left, rgba(255,255,255,0.2) 0%, rgba(54,152,208,0.3) 15%, rgba(22,96,153,0.95) 40%, #166099 70%, #0d4a6b 100%)",
       }}
+      role="contentinfo"
+      aria-label="Información de contacto y pie de página"
+      data-testid="footer"
     >
       {/* Floating Elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">

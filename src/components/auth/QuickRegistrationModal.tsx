@@ -360,6 +360,8 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
                         {...field}
                         type={showPassword ? "text" : "password"}
                         placeholder={t("forms.quickRegistration.passwordPlaceholder")}
+                        data-testid="registration-password"
+                        aria-label="Contraseña"
                         className={`pl-10 pr-10 ${
                           fieldState.error
                             ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
@@ -408,6 +410,8 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
                         {...field}
                         type={showConfirmPassword ? "text" : "password"}
                         placeholder={t("forms.quickRegistration.confirmPasswordPlaceholder")}
+                        data-testid="registration-confirm-password"
+                        aria-label="Confirmar contraseña"
                         className={`pl-10 pr-10 ${
                           fieldState.error
                             ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
@@ -448,6 +452,8 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
                           type="checkbox"
                           checked={field.value}
                           onChange={field.onChange}
+                          data-testid="checkbox-data-policy"
+                          aria-label="Aceptar política de datos personales"
                           className={`mt-1 mr-3 w-4 h-4 text-amaxoft-blue border-gray-300 rounded focus:ring-amaxoft-blue ${
                             fieldState.error ? "border-red-500" : ""
                           }`}
@@ -483,6 +489,8 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
                           type="checkbox"
                           checked={field.value}
                           onChange={field.onChange}
+                          data-testid="checkbox-terms"
+                          aria-label="Aceptar términos y condiciones"
                           className={`mt-1 mr-3 w-4 h-4 text-amaxoft-blue border-gray-300 rounded focus:ring-amaxoft-blue ${
                             fieldState.error ? "border-red-500" : ""
                           }`}
@@ -518,6 +526,8 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
                           type="checkbox"
                           checked={field.value}
                           onChange={field.onChange}
+                          data-testid="checkbox-marketing"
+                          aria-label="Aceptar publicidad"
                           className="mt-1 mr-3 w-4 h-4 text-amaxoft-blue border-gray-300 rounded focus:ring-amaxoft-blue"
                         />
                       </FormControl>
@@ -542,6 +552,8 @@ export const QuickRegistrationModal: React.FC<QuickRegistrationModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoading || form.formState.isSubmitting}
+                data-testid="submit-registration"
+                aria-label="Registrarse"
                 className="flex-1 px-4 py-2 bg-amaxoft-blue text-white rounded-lg font-semibold hover:bg-amaxoft-blue-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading || form.formState.isSubmitting

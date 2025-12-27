@@ -72,6 +72,8 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${isScrolled ? "bg-white/95 backdrop-blur-xl shadow-2xl border-b border-amaxoft-blue/20" : "bg-white/90 backdrop-blur-md"}`}
+      role="banner"
+      aria-label="Navegación principal"
     >
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-14 md:h-16 lg:h-18 xl:h-22">
@@ -100,7 +102,7 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
             >
               <Image
                 src="/amasoftLogoRec.svg"
-                alt="AMAXOFT IT SOLUTIONS"
+                alt="AMAXOFT IT SOLUTIONS - Inicio"
                 width={140}
                 height={56}
                 className="drop-shadow-lg w-32 h-12 md:w-36 md:h-14 lg:w-40 lg:h-16 xl:w-44 xl:h-18"
@@ -111,7 +113,7 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
           </motion.div>
 
           {/* Premium Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-3 xl:space-x-6">
+          <nav className="hidden lg:flex items-center space-x-3 xl:space-x-6" aria-label="Menú de navegación principal">
             {navigationItems.map((item, index) => {
               const isActive = activeSection === item.id;
 
@@ -131,6 +133,9 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
                       delay: index * 0.1,
                     }}
                     onClick={() => onNavigate("membresia")}
+                    aria-label={`Navegar a ${t(item.labelKey)}`}
+                    aria-current={isActive ? "page" : undefined}
+                    data-testid={`nav-button-${item.id}`}
                     className={`relative font-semibold transition-all duration-300 px-2 py-1 lg:px-3 lg:py-2 rounded-lg text-sm lg:text-base ${
                       isActive
                         ? "text-amaxoft-blue bg-amaxoft-blue/20"
@@ -152,6 +157,7 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
                       transition={{
                         duration: 0.3,
                       }}
+                      aria-hidden="true"
                     />
                   </motion.button>
                 );
@@ -172,6 +178,9 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
                     delay: index * 0.1,
                   }}
                   onClick={() => onNavigate(item.id)}
+                  aria-label={`Navegar a ${t(item.labelKey)}`}
+                  aria-current={isActive ? "page" : undefined}
+                  data-testid={`nav-button-${item.id}`}
                   className={`relative font-semibold transition-all duration-300 px-2 py-1 lg:px-3 lg:py-2 rounded-lg group text-sm lg:text-base ${
                     isActive
                       ? "text-amaxoft-blue bg-amaxoft-blue/20"
@@ -193,6 +202,7 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
                     transition={{
                       duration: 0.3,
                     }}
+                    aria-hidden="true"
                   />
                 </motion.button>
               );
@@ -221,6 +231,8 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
                 whileTap={{
                   scale: 0.95,
                 }}
+                aria-label={`Cambiar idioma a ${currentLanguage === "es" ? "inglés" : "español"}`}
+                data-testid="language-toggle"
                 className="flex items-center space-x-1 lg:space-x-2 px-2 py-1 lg:px-3 lg:py-2 rounded-lg hover:bg-amaxoft-blue/10 transition-all duration-300 group"
               >
                 <div className="w-6 h-4 rounded-sm overflow-hidden shadow-sm border border-slate-200">
@@ -274,6 +286,9 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
             }}
             className="lg:hidden p-3 text-slate-700 hover:text-amaxoft-blue transition-colors rounded-xl hover:bg-amaxoft-blue/10"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label={isMobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={isMobileMenuOpen}
+            data-testid="mobile-menu-button"
           >
             <motion.div
               animate={{

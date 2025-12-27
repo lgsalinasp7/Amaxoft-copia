@@ -108,6 +108,10 @@ const AdvertisementCarousel: React.FC = () => {
       className="min-h-[40vh] sm:min-h-[45vh] md:min-h-[55vh] lg:min-h-[78vh] xl:min-h-[82vh] w-full overflow-hidden relative pb-6"
       onMouseEnter={() => setIsAutoPlaying(false)}
       onMouseLeave={() => setIsAutoPlaying(true)}
+      aria-label="Carrusel de anuncios y promociones"
+      aria-live="polite"
+      aria-atomic="true"
+      data-testid="hero-carousel"
     >
       {/* Loading State - Skeleton */}
       {isLoading && (
@@ -158,13 +162,16 @@ const AdvertisementCarousel: React.FC = () => {
 
       {/* Enhanced Dots Indicator - Solo mostrar si hay contenido cargado */}
       {!isLoading && advertisements.length > 1 && (
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex justify-center space-x-4 z-10">
-          {advertisements.map((_, index) => (
+        <nav className="absolute bottom-8 left-1/2 -translate-x-1/2 flex justify-center space-x-4 z-10" aria-label="Navegación de carrusel">
+          {advertisements.map((ad, index) => (
             <motion.button
               key={index}
               whileHover={{ scale: 1.2 }}
               whileTap={{ scale: 0.9 }}
               onClick={() => setCurrentIndex(index)}
+              aria-label={`Ir a anuncio ${index + 1}: ${ad.title}`}
+              aria-current={index === currentIndex ? "true" : "false"}
+              data-testid={`carousel-dot-${index}`}
               className={`relative transition-all duration-300 ${index === currentIndex ? "w-12 h-4" : "w-4 h-4"} rounded-full`}
               style={{
                 backgroundColor: index === currentIndex ? "#166099" : "rgba(22, 96, 153, 0.5)",
@@ -174,11 +181,12 @@ const AdvertisementCarousel: React.FC = () => {
                 <motion.div
                   layoutId="activeIndicator"
                   className="absolute inset-0 rounded-full border-2 border-blue-300 shadow-lg"
+                  aria-hidden="true"
                 />
               )}
             </motion.button>
           ))}
-        </div>
+        </nav>
       )}
     </section>
   );
