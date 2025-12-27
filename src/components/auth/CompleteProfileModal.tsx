@@ -257,7 +257,8 @@ export function CompleteProfileModal({
       }
 
       toast.success("Perfil enviado para revisión", {
-        description: "Un asesor o administrador validará tus datos. Recibirás un email con el PIN una vez que tu perfil sea aprobado.",
+        description:
+          "Un asesor o administrador validará tus datos. Recibirás un email con el PIN una vez que tu perfil sea aprobado.",
         duration: 6000,
       });
 

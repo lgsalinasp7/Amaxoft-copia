@@ -348,9 +348,10 @@ export default function QuotationTrackingPanel({
         tomorrow.setDate(tomorrow.getDate() + 1);
 
         const todayActivities = combinedActivities.filter((activity) => {
-          const activityDate = typeof activity.timestamp === "string" 
-            ? new Date(activity.timestamp) 
-            : activity.timestamp;
+          const activityDate =
+            typeof activity.timestamp === "string"
+              ? new Date(activity.timestamp)
+              : activity.timestamp;
           return activityDate >= today && activityDate < tomorrow;
         });
 
@@ -382,9 +383,10 @@ export default function QuotationTrackingPanel({
         tomorrow.setDate(tomorrow.getDate() + 1);
 
         const todayActivities = allActivities.filter((activity) => {
-          const activityDate = typeof activity.timestamp === "string" 
-            ? new Date(activity.timestamp) 
-            : activity.timestamp;
+          const activityDate =
+            typeof activity.timestamp === "string"
+              ? new Date(activity.timestamp)
+              : activity.timestamp;
           return activityDate >= today && activityDate < tomorrow;
         });
 
@@ -522,8 +524,8 @@ export default function QuotationTrackingPanel({
                   Historial de línea de tiempo
                 </h3>
                 <div className="flex items-center gap-3">
-                  <label 
-                    htmlFor="filter-toggle" 
+                  <label
+                    htmlFor="filter-toggle"
                     className="text-sm font-medium text-gray-700 cursor-pointer"
                   >
                     Solo hoy

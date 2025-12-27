@@ -313,8 +313,8 @@ export default function EmpresasPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>¿Suspender empresa?</AlertDialogTitle>
             <AlertDialogDescription>
-              ¿Estás seguro de suspender {suspendDialog.tenant?.name}? Esta acción
-              deshabilitará temporalmente el acceso de la empresa al sistema.
+              ¿Estás seguro de suspender {suspendDialog.tenant?.name}? Esta acción deshabilitará
+              temporalmente el acceso de la empresa al sistema.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

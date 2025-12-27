@@ -152,7 +152,9 @@ export function MembershipFormModal({
 
       if (response.ok) {
         toast.success("Membresía guardada", {
-          description: membership ? "La membresía se actualizó correctamente." : "La membresía se creó correctamente.",
+          description: membership
+            ? "La membresía se actualizó correctamente."
+            : "La membresía se creó correctamente.",
         });
         onSave();
       } else {
