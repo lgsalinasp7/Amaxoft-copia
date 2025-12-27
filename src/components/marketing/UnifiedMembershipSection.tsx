@@ -28,6 +28,7 @@ import { CompleteProfileModal } from "@/components/auth/CompleteProfileModal";
 import { generateQuotationPDF } from "@/lib/generate-quotation-pdf";
 import { useI18n } from "@/hooks/useI18n";
 import { formatDateTime } from "@/lib/date-formatters";
+import { toast } from "sonner";
 
 const QuotationDetailModal = dynamic(() => import("./QuotationDetailModal"), {
   ssr: false,
@@ -361,7 +362,9 @@ export default function UnifiedMembershipSection({
       });
     } catch (error) {
       console.error("Error al generar PDF:", error);
-      alert("Error al generar el PDF. Por favor, inténtalo de nuevo.");
+      toast.error("Error al generar el PDF", {
+        description: "Por favor, inténtalo de nuevo.",
+      });
     }
   };
 
@@ -375,7 +378,9 @@ export default function UnifiedMembershipSection({
 
     // Si el perfil no está validado, mostrar mensaje
     if (!userProfile?.profileValidated) {
-      alert(t("quotationManagement.profileUnderReview"));
+      toast.info("Perfil en revisión", {
+        description: t("quotationManagement.profileUnderReview"),
+      });
       return;
     }
 
@@ -390,14 +395,20 @@ export default function UnifiedMembershipSection({
       const result = await response.json();
 
       if (result.success) {
-        alert(result.message || t("quotationManagement.pinGenerated"));
+        toast.success("PIN generado", {
+          description: result.message || t("quotationManagement.pinGenerated"),
+        });
         loadUserQuotations();
       } else {
-        alert(result.error || t("quotationManagement.pinError"));
+        toast.error("Error al generar PIN", {
+          description: result.error || t("quotationManagement.pinError"),
+        });
       }
     } catch (error) {
       console.error("Error generating PIN:", error);
-      alert("Error al generar PIN");
+      toast.error("Error al generar PIN", {
+        description: "Ocurrió un error inesperado. Intenta nuevamente.",
+      });
     }
   };
 

@@ -20,6 +20,7 @@ import { ColorPicker } from "../shared/ColorPicker";
 import { FeaturesEditor } from "../shared/FeaturesEditor";
 import { ImageUploader } from "../shared/ImageUploader";
 import { PreviewCard } from "../shared/PreviewCard";
+import { toast } from "sonner";
 
 interface Membership {
   id: string;
@@ -150,14 +151,21 @@ export function MembershipFormModal({
       });
 
       if (response.ok) {
+        toast.success("Membresía guardada", {
+          description: membership ? "La membresía se actualizó correctamente." : "La membresía se creó correctamente.",
+        });
         onSave();
       } else {
         const error = await response.json();
-        alert(`Error: ${error.error || "Error al guardar"}`);
+        toast.error("Error al guardar", {
+          description: error.error || "No se pudo guardar la membresía",
+        });
       }
     } catch (error) {
       console.error("Error saving membership:", error);
-      alert("Error al guardar la membresía");
+      toast.error("Error al guardar la membresía", {
+        description: "Ocurrió un error inesperado. Intenta nuevamente.",
+      });
     } finally {
       setIsLoading(false);
     }

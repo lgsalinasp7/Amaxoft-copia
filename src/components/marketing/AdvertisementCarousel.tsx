@@ -162,7 +162,10 @@ const AdvertisementCarousel: React.FC = () => {
 
       {/* Enhanced Dots Indicator - Solo mostrar si hay contenido cargado */}
       {!isLoading && advertisements.length > 1 && (
-        <nav className="absolute bottom-8 left-1/2 -translate-x-1/2 flex justify-center space-x-4 z-10" aria-label="Navegación de carrusel">
+        <nav
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex justify-center space-x-4 z-10"
+          aria-label="Navegación de carrusel"
+        >
           {advertisements.map((ad, index) => (
             <motion.button
               key={index}

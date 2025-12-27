@@ -113,7 +113,10 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
           </motion.div>
 
           {/* Premium Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-3 xl:space-x-6" aria-label="Menú de navegación principal">
+          <nav
+            className="hidden lg:flex items-center space-x-3 xl:space-x-6"
+            aria-label="Menú de navegación principal"
+          >
             {navigationItems.map((item, index) => {
               const isActive = activeSection === item.id;
 

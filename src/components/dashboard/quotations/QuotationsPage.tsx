@@ -27,6 +27,19 @@ import AssignAdvisorModal from "./AssignAdvisorModal";
 import PINModal from "./PINModal";
 import dynamic from "next/dynamic";
 import QuotationCRMView from "./QuotationCRMView";
+import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const QuotationDetailModal = dynamic(() => import("./QuotationDetailModal"), {
   ssr: false,
@@ -95,6 +108,38 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
   const [viewMode, setViewMode] = useState<"table" | "crm">(isAdvisor ? "crm" : "table");
   const [advisorId, setAdvisorId] = useState<string | null>(null);
   const itemsPerPage = 10;
+
+  // Estados para diálogos de confirmación
+  const [confirmDialog, setConfirmDialog] = useState<{
+    isOpen: boolean;
+    title: string;
+    description: string;
+    action: () => Promise<void>;
+    variant?: "default" | "destructive";
+  }>({
+    isOpen: false,
+    title: "",
+    description: "",
+    action: async () => {},
+    variant: "default",
+  });
+
+  // Estados para modal de input (razón de desestimación)
+  const [inputDialog, setInputDialog] = useState<{
+    isOpen: boolean;
+    title: string;
+    description: string;
+    placeholder: string;
+    value: string;
+    action: (value: string) => Promise<void>;
+  }>({
+    isOpen: false,
+    title: "",
+    description: "",
+    placeholder: "",
+    value: "",
+    action: async () => {},
+  });
 
   const loadQuotations = useCallback(async () => {
     setIsLoading(true);
@@ -427,14 +472,20 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
 
       const result = await response.json();
       if (!response.ok) {
-        alert(result.error || result.message || "Error al tomar cotización");
+        toast.error("Error al tomar cotización", {
+          description: result.error || result.message || "No se pudo procesar la solicitud",
+        });
         return;
       }
 
-      alert("Cotización tomada exitosamente. Tienes 24 horas para aprobarla.");
+      toast.success("Cotización tomada exitosamente", {
+        description: "Tienes 24 horas para aprobarla.",
+      });
       loadQuotations();
     } catch (error: any) {
-      alert(error.message || "Error al tomar cotización");
+      toast.error("Error al tomar cotización", {
+        description: error.message || "Ocurrió un error inesperado",
+      });
     }
   };
 
@@ -448,14 +499,20 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
 
       const result = await response.json();
       if (!response.ok) {
-        alert(result.error || result.message || "Error al enviar PIN");
+        toast.error("Error al enviar PIN", {
+          description: result.error || result.message || "No se pudo enviar el PIN",
+        });
         return;
       }
 
-      alert("PIN enviado exitosamente al cliente.");
+      toast.success("PIN enviado exitosamente", {
+        description: "El cliente recibirá el PIN en su correo.",
+      });
       loadQuotations();
     } catch (error: any) {
-      alert(error.message || "Error al enviar PIN");
+      toast.error("Error al enviar PIN", {
+        description: error.message || "Ocurrió un error inesperado",
+      });
     }
   };
 
@@ -468,109 +525,168 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
   // Iniciar negociación
   const handleStartNegotiation = async (quotation: Quotation) => {
     // Esto podría actualizar el estado o crear un registro
-    alert("Funcionalidad de negociación en desarrollo");
+    toast.info("Funcionalidad en desarrollo", {
+      description: "La funcionalidad de negociación estará disponible próximamente.",
+    });
   };
 
   // Confirmar pago
   const handleConfirmPayment = async (quotation: Quotation) => {
-    if (!confirm("¿Confirmas que el cliente ha realizado el pago?")) return;
+    setConfirmDialog({
+      isOpen: true,
+      title: "Confirmar pago",
+      description: `¿Confirmas que el cliente "${quotation.clientName}" ha realizado el pago de la cotización ${quotation.consecutiveNumber}?`,
+      variant: "default",
+      action: async () => {
+        try {
+          const response = await fetch(`/api/quotations/${quotation.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "PAID" }),
+          });
 
-    try {
-      const response = await fetch(`/api/quotations/${quotation.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "PAID" }),
-      });
+          const result = await response.json();
+          if (!response.ok) {
+            toast.error("Error al confirmar pago", {
+              description: result.error || result.message || "No se pudo procesar la solicitud",
+            });
+            return;
+          }
 
-      const result = await response.json();
-      if (!response.ok) {
-        alert(result.error || result.message || "Error al confirmar pago");
-        return;
-      }
-
-      alert("Pago confirmado exitosamente.");
-      loadQuotations();
-    } catch (error: any) {
-      alert(error.message || "Error al confirmar pago");
-    }
+          toast.success("Pago confirmado exitosamente", {
+            description: "La cotización ha sido marcada como pagada.",
+          });
+          loadQuotations();
+        } catch (error: any) {
+          toast.error("Error al confirmar pago", {
+            description: error.message || "Ocurrió un error inesperado",
+          });
+        }
+      },
+    });
   };
 
   // Entregar credenciales
   const handleDeliverCredentials = async (quotation: Quotation) => {
-    alert("Funcionalidad de entrega de credenciales en desarrollo");
+    toast.info("Funcionalidad en desarrollo", {
+      description: "La entrega de credenciales estará disponible próximamente.",
+    });
   };
 
   // Cerrar cotización
   const handleCloseQuotation = async (quotation: Quotation) => {
-    if (!confirm("¿Estás seguro de cerrar esta cotización?")) return;
+    setConfirmDialog({
+      isOpen: true,
+      title: "Cerrar cotización",
+      description: `¿Estás seguro de cerrar la cotización ${quotation.consecutiveNumber}? Esta acción marcará la cotización como completada.`,
+      variant: "default",
+      action: async () => {
+        try {
+          const response = await fetch(`/api/quotations/${quotation.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "CLOSED" }),
+          });
 
-    try {
-      const response = await fetch(`/api/quotations/${quotation.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "CLOSED" }),
-      });
+          const result = await response.json();
+          if (!response.ok) {
+            toast.error("Error al cerrar cotización", {
+              description: result.error || result.message || "No se pudo procesar la solicitud",
+            });
+            return;
+          }
 
-      const result = await response.json();
-      if (!response.ok) {
-        alert(result.error || result.message || "Error al cerrar cotización");
-        return;
-      }
-
-      alert("Cotización cerrada exitosamente.");
-      loadQuotations();
-    } catch (error: any) {
-      alert(error.message || "Error al cerrar cotización");
-    }
+          toast.success("Cotización cerrada exitosamente", {
+            description: "La cotización ha sido marcada como completada.",
+          });
+          loadQuotations();
+        } catch (error: any) {
+          toast.error("Error al cerrar cotización", {
+            description: error.message || "Ocurrió un error inesperado",
+          });
+        }
+      },
+    });
   };
 
   // Desestimar cotización
   const handleDismissQuotation = async (quotation: Quotation) => {
-    const reason = prompt("Ingresa la razón de desestimación:");
-    if (!reason) return;
+    setInputDialog({
+      isOpen: true,
+      title: "Desestimar cotización",
+      description: `¿Estás seguro de desestimar la cotización ${quotation.consecutiveNumber}? Por favor ingresa el motivo:`,
+      placeholder: "Ingresa la razón de desestimación...",
+      value: "",
+      action: async (reason: string) => {
+        if (!reason.trim()) {
+          toast.error("Razón requerida", {
+            description: "Debes ingresar una razón para desestimar la cotización.",
+          });
+          return;
+        }
 
-    try {
-      const response = await fetch(`/api/quotations/${quotation.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "DISMISSED", dismissalReason: reason }),
-      });
+        try {
+          const response = await fetch(`/api/quotations/${quotation.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "DISMISSED", dismissalReason: reason }),
+          });
 
-      const result = await response.json();
-      if (!response.ok) {
-        alert(result.error || result.message || "Error al desestimar cotización");
-        return;
-      }
+          const result = await response.json();
+          if (!response.ok) {
+            toast.error("Error al desestimar cotización", {
+              description: result.error || result.message || "No se pudo procesar la solicitud",
+            });
+            return;
+          }
 
-      alert("Cotización desestimada exitosamente.");
-      loadQuotations();
-    } catch (error: any) {
-      alert(error.message || "Error al desestimar cotización");
-    }
+          toast.success("Cotización desestimada", {
+            description: "La cotización ha sido marcada como desestimada.",
+          });
+          loadQuotations();
+        } catch (error: any) {
+          toast.error("Error al desestimar cotización", {
+            description: error.message || "Ocurrió un error inesperado",
+          });
+        }
+      },
+    });
   };
 
   // Reabrir cotización
   const handleReopenQuotation = async (quotation: Quotation) => {
-    if (!confirm("¿Estás seguro de reabrir esta cotización?")) return;
+    setConfirmDialog({
+      isOpen: true,
+      title: "Reabrir cotización",
+      description: `¿Estás seguro de reabrir la cotización ${quotation.consecutiveNumber}? La cotización volverá al estado "Abierta".`,
+      variant: "default",
+      action: async () => {
+        try {
+          const response = await fetch(`/api/quotations/${quotation.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "OPEN" }),
+          });
 
-    try {
-      const response = await fetch(`/api/quotations/${quotation.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "OPEN" }),
-      });
+          const result = await response.json();
+          if (!response.ok) {
+            toast.error("Error al reabrir cotización", {
+              description: result.error || result.message || "No se pudo procesar la solicitud",
+            });
+            return;
+          }
 
-      const result = await response.json();
-      if (!response.ok) {
-        alert(result.error || result.message || "Error al reabrir cotización");
-        return;
-      }
-
-      alert("Cotización reabierta exitosamente.");
-      loadQuotations();
-    } catch (error: any) {
-      alert(error.message || "Error al reabrir cotización");
-    }
+          toast.success("Cotización reabierta exitosamente", {
+            description: "La cotización está disponible nuevamente.",
+          });
+          loadQuotations();
+        } catch (error: any) {
+          toast.error("Error al reabrir cotización", {
+            description: error.message || "Ocurrió un error inesperado",
+          });
+        }
+      },
+    });
   };
 
   return (
@@ -924,6 +1040,74 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
         }}
         quotationId={selectedQuotation?.id || null}
       />
+
+      {/* Diálogo de Confirmación */}
+      <AlertDialog
+        open={confirmDialog.isOpen}
+        onOpenChange={(open) => setConfirmDialog((prev) => ({ ...prev, isOpen: open }))}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{confirmDialog.title}</AlertDialogTitle>
+            <AlertDialogDescription>{confirmDialog.description}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={async () => {
+                await confirmDialog.action();
+                setConfirmDialog((prev) => ({ ...prev, isOpen: false }));
+              }}
+              className={
+                confirmDialog.variant === "destructive"
+                  ? "bg-red-600 hover:bg-red-700"
+                  : "bg-[#166099] hover:bg-[#124d7a]"
+              }
+            >
+              Confirmar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Diálogo de Input (para razón de desestimación) */}
+      <AlertDialog
+        open={inputDialog.isOpen}
+        onOpenChange={(open) => setInputDialog((prev) => ({ ...prev, isOpen: open }))}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{inputDialog.title}</AlertDialogTitle>
+            <AlertDialogDescription>{inputDialog.description}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="py-4">
+            <Label htmlFor="reason" className="text-sm font-medium text-gray-700">
+              Razón
+            </Label>
+            <Input
+              id="reason"
+              placeholder={inputDialog.placeholder}
+              value={inputDialog.value}
+              onChange={(e) => setInputDialog((prev) => ({ ...prev, value: e.target.value }))}
+              className="mt-2"
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setInputDialog((prev) => ({ ...prev, value: "" }))}>
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={async () => {
+                await inputDialog.action(inputDialog.value);
+                setInputDialog((prev) => ({ ...prev, isOpen: false, value: "" }));
+              }}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Desestimar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

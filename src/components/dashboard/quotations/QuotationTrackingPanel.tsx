@@ -5,6 +5,7 @@ import { X, Filter, Phone, Loader2, CheckCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import ActivityTimeline from "./ActivityTimeline";
 import TaskList from "./TaskList";
 import InteractionList from "./InteractionList";
@@ -102,11 +103,13 @@ export default function QuotationTrackingPanel({
   const [interactions, setInteractions] = useState<Interaction[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [activities, setActivities] = useState<ActivityItem[]>([]);
+  const [allActivities, setAllActivities] = useState<ActivityItem[]>([]); // Guardar todas las actividades
   const [isLoading, setIsLoading] = useState(false);
   const [isCreateTaskModalOpen, setIsCreateTaskModalOpen] = useState(false);
   const [isCreateInteractionModalOpen, setIsCreateInteractionModalOpen] = useState(false);
   const [isChangeStatusModalOpen, setIsChangeStatusModalOpen] = useState(false);
   const [currentStatus, setCurrentStatus] = useState<QuotationStatus | null>(null);
+  const [showOnlyToday, setShowOnlyToday] = useState(true); // Toggle para mostrar solo hoy o todo
   const [quotationInfo, setQuotationInfo] = useState<{
     clientName: string;
     clientEmail: string;
@@ -334,7 +337,27 @@ export default function QuotationTrackingPanel({
         return dateB.getTime() - dateA.getTime();
       });
 
-      setActivities(combinedActivities);
+      // Guardar todas las actividades
+      setAllActivities(combinedActivities);
+
+      // Filtrar según el toggle
+      if (showOnlyToday) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+
+        const todayActivities = combinedActivities.filter((activity) => {
+          const activityDate = typeof activity.timestamp === "string" 
+            ? new Date(activity.timestamp) 
+            : activity.timestamp;
+          return activityDate >= today && activityDate < tomorrow;
+        });
+
+        setActivities(todayActivities);
+      } else {
+        setActivities(combinedActivities);
+      }
     } catch (error) {
       console.error("Error loading tracking data:", error);
     } finally {
@@ -348,6 +371,29 @@ export default function QuotationTrackingPanel({
       loadQuotationInfo();
     }
   }, [isOpen, quotationId, loadData, loadQuotationInfo]);
+
+  // Efecto para filtrar actividades cuando cambia el toggle
+  useEffect(() => {
+    if (allActivities.length > 0) {
+      if (showOnlyToday) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+
+        const todayActivities = allActivities.filter((activity) => {
+          const activityDate = typeof activity.timestamp === "string" 
+            ? new Date(activity.timestamp) 
+            : activity.timestamp;
+          return activityDate >= today && activityDate < tomorrow;
+        });
+
+        setActivities(todayActivities);
+      } else {
+        setActivities(allActivities);
+      }
+    }
+  }, [showOnlyToday, allActivities]);
 
   const handleTaskComplete = async (taskId: string) => {
     try {
@@ -475,9 +521,20 @@ export default function QuotationTrackingPanel({
                 <h3 className="text-lg font-semibold text-gray-900">
                   Historial de línea de tiempo
                 </h3>
-                <button className="p-2 hover:bg-gray-100 rounded-md transition-colors">
-                  <Filter className="w-4 h-4 text-gray-500" />
-                </button>
+                <div className="flex items-center gap-3">
+                  <label 
+                    htmlFor="filter-toggle" 
+                    className="text-sm font-medium text-gray-700 cursor-pointer"
+                  >
+                    Solo hoy
+                  </label>
+                  <Switch
+                    id="filter-toggle"
+                    checked={showOnlyToday}
+                    onCheckedChange={setShowOnlyToday}
+                    aria-label="Mostrar solo actividades de hoy"
+                  />
+                </div>
               </div>
               <ActivityTimeline activities={activities} quotationId={quotationId} />
             </TabsContent>

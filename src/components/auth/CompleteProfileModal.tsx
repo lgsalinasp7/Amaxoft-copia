@@ -27,6 +27,7 @@ import { useErrorHandler } from "@/hooks/useErrorHandler";
 import { UserType } from "@prisma/client";
 import { completeProfileSchema } from "@/lib/validations/profile-schemas";
 import { z } from "zod";
+import { toast } from "sonner";
 
 // Importar tipos
 import { CompleteProfileModalProps } from "./CompleteProfile/types";
@@ -255,9 +256,10 @@ export function CompleteProfileModal({
         }
       }
 
-      alert(
-        "Tu perfil ha sido enviado para revisión. Un asesor o administrador validará tus datos. Recibirás un email con el PIN una vez que tu perfil sea aprobado."
-      );
+      toast.success("Perfil enviado para revisión", {
+        description: "Un asesor o administrador validará tus datos. Recibirás un email con el PIN una vez que tu perfil sea aprobado.",
+        duration: 6000,
+      });
 
       onComplete();
       onClose();

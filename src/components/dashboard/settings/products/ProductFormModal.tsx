@@ -27,6 +27,7 @@ import { ColorPicker } from "../shared/ColorPicker";
 import { FeaturesEditor } from "../shared/FeaturesEditor";
 import { ImageUploader } from "../shared/ImageUploader";
 import { PreviewCard } from "../shared/PreviewCard";
+import { toast } from "sonner";
 
 interface Category {
   id: string;
@@ -203,14 +204,23 @@ export function ProductFormModal({ isOpen, onClose, onSave, product }: ProductFo
       });
 
       if (response.ok) {
+        toast.success("Producto guardado", {
+          description: product
+            ? "El producto se actualizó correctamente."
+            : "El producto se creó correctamente.",
+        });
         onSave();
       } else {
         const error = await response.json();
-        alert(`Error: ${error.error || "Error al guardar"}`);
+        toast.error("Error al guardar", {
+          description: error.error || "No se pudo guardar el producto",
+        });
       }
     } catch (error) {
       console.error("Error saving product:", error);
-      alert("Error al guardar el producto");
+      toast.error("Error al guardar el producto", {
+        description: "Ocurrió un error inesperado. Intenta nuevamente.",
+      });
     } finally {
       setIsLoading(false);
     }

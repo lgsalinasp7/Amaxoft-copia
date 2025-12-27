@@ -30,6 +30,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { useErrorHandler } from "@/hooks/useErrorHandler";
+import { toast } from "sonner";
 import {
   UserType,
   DocumentType,
@@ -196,7 +197,9 @@ export default function ProfileValidationModal({
 
   const handleValidate = async (validated: boolean) => {
     if (!validated && !rejectionReason.trim()) {
-      alert("Debe proporcionar un motivo de rechazo");
+      toast.error("Motivo requerido", {
+        description: "Debe proporcionar un motivo de rechazo",
+      });
       return;
     }
 
@@ -215,7 +218,9 @@ export default function ProfileValidationModal({
       const result = await response.json();
 
       if (response.ok) {
-        alert(result.message);
+        toast.success("Perfil validado", {
+          description: result.message,
+        });
         onValidationComplete();
         onClose();
       } else {

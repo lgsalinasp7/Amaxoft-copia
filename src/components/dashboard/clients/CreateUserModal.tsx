@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { X, UserPlus, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { UserRole } from "@/types/auth-extended";
+import { toast } from "sonner";
 
 interface CreateUserModalProps {
   isOpen: boolean;
@@ -63,7 +64,9 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
       }
     } catch (err) {
       console.error("Error al copiar:", err);
-      alert("No se pudo copiar la contraseña. Por favor, cópiala manualmente.");
+      toast.error("Error al copiar", {
+        description: "No se pudo copiar la contraseña. Por favor, cópiala manualmente.",
+      });
     }
   };
 

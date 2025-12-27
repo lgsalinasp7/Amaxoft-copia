@@ -77,7 +77,10 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
     >
       {/* Borde especial */}
       {borderColor && (
-        <div className={`absolute inset-0 border-2 ${borderColor} rounded-2xl z-5`} aria-hidden="true"></div>
+        <div
+          className={`absolute inset-0 border-2 ${borderColor} rounded-2xl z-5`}
+          aria-hidden="true"
+        ></div>
       )}
 
       {/* Badge "Más Popular" */}
@@ -106,7 +109,10 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
         className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 pt-[120px] sm:pt-[130px] md:pt-[140px] lg:pt-[130px] pb-8 sm:pb-6 px-4 sm:px-6 md:px-8 lg:px-12 flex flex-col min-h-[460px] sm:min-h-[480px] md:min-h-[500px] lg:min-h-[490px] relative z-10 border-[3px] border-slate-300 group-hover:border-amaxoft-blue/70 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amaxoft-blue focus:ring-offset-2"
       >
         {/* Icono */}
-        <div className="absolute top-[-50px] sm:top-[-55px] md:top-[-60px] lg:top-[-50px] left-1/2 transform -translate-x-1/2 z-20" aria-hidden="true">
+        <div
+          className="absolute top-[-50px] sm:top-[-55px] md:top-[-60px] lg:top-[-50px] left-1/2 transform -translate-x-1/2 z-20"
+          aria-hidden="true"
+        >
           <div
             className="border-2 shadow-lg group-hover:shadow-xl transition-shadow duration-300 relative rounded overflow-hidden"
             style={{ borderColor: color }}
@@ -125,7 +131,10 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
         </div>
 
         {/* Logo específico de la membresía */}
-        <div className="flex items-center justify-center mb-1 -mt-2 sm:-mt-3 md:-mt-4" aria-hidden="true">
+        <div
+          className="flex items-center justify-center mb-1 -mt-2 sm:-mt-3 md:-mt-4"
+          aria-hidden="true"
+        >
           <div className="rounded-2xl flex items-center justify-center shadow-lg w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 bg-white/90">
             {title === "PRO" || title.includes("PRO") ? (
               <Image
@@ -169,14 +178,20 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
 
         {/* Precio */}
         <div className="text-center mb-3 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
-          <span className={`text-xl sm:text-2xl font-bold ${textColor} break-words`} aria-label={`Precio: ${price} ${period}`}>
+          <span
+            className={`text-xl sm:text-2xl font-bold ${textColor} break-words`}
+            aria-label={`Precio: ${price} ${period}`}
+          >
             {price}
           </span>
           <span className="text-slate-600 text-xs sm:text-sm">{period}</span>
         </div>
 
         {/* Características */}
-        <ul className="space-y-1.5 mb-0 flex-grow overflow-hidden" aria-label={`Características de membresía ${title}`}>
+        <ul
+          className="space-y-1.5 mb-0 flex-grow overflow-hidden"
+          aria-label={`Características de membresía ${title}`}
+        >
           {features.map((feature, index) => {
             // Intentar obtener traducción del feature basándose en el nombre de la membresía
             const translationKey = `membership.card.features.${membershipKey}.${index}`;

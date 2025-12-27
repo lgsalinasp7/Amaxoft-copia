@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/select";
 import { FormSection } from "../shared/FormSection";
 import { PreviewCard } from "../shared/PreviewCard";
+import { toast } from "sonner";
 
 interface ServiceCategory {
   id: string;
@@ -143,14 +144,23 @@ export function ServiceFormModal({ isOpen, onClose, onSave, service }: ServiceFo
       });
 
       if (response.ok) {
+        toast.success("Servicio guardado", {
+          description: service
+            ? "El servicio se actualizó correctamente."
+            : "El servicio se creó correctamente.",
+        });
         onSave();
       } else {
         const error = await response.json();
-        alert(`Error: ${error.error || "Error al guardar"}`);
+        toast.error("Error al guardar", {
+          description: error.error || "No se pudo guardar el servicio",
+        });
       }
     } catch (error) {
       console.error("Error saving service:", error);
-      alert("Error al guardar el servicio");
+      toast.error("Error al guardar el servicio", {
+        description: "Ocurrió un error inesperado. Intenta nuevamente.",
+      });
     } finally {
       setIsLoading(false);
     }

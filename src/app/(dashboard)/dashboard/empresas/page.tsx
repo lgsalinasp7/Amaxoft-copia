@@ -22,6 +22,16 @@ import {
 import { TenantList, useTenants } from "@/modules/tenants";
 import type { Tenant, TenantStatus, TenantPlan } from "@/modules/tenants";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function EmpresasPage() {
   const router = useRouter();
@@ -44,6 +54,10 @@ export default function EmpresasPage() {
     total: number;
     byStatus: Record<string, number>;
   } | null>(null);
+  const [suspendDialog, setSuspendDialog] = useState<{ isOpen: boolean; tenant: Tenant | null }>({
+    isOpen: false,
+    tenant: null,
+  });
 
   // Cargar resumen de tenants
   const fetchSummary = useCallback(async () => {
@@ -102,21 +116,26 @@ export default function EmpresasPage() {
   };
 
   // Manejar suspensión
-  const handleSuspend = async (tenant: Tenant) => {
-    if (!confirm(`¿Estás seguro de suspender ${tenant.name}?`)) {
-      return;
-    }
+  const handleSuspend = (tenant: Tenant) => {
+    setSuspendDialog({ isOpen: true, tenant });
+  };
+
+  // Confirmar suspensión
+  const confirmSuspend = async () => {
+    if (!suspendDialog.tenant) return;
 
     try {
-      await suspendTenant(tenant.id);
+      await suspendTenant(suspendDialog.tenant.id);
       toast.success("Empresa suspendida", {
-        description: `${tenant.name} ha sido suspendida`,
+        description: `${suspendDialog.tenant.name} ha sido suspendida`,
       });
       fetchSummary();
     } catch (err) {
       toast.error("Error al suspender", {
         description: err instanceof Error ? err.message : "Error desconocido",
       });
+    } finally {
+      setSuspendDialog({ isOpen: false, tenant: null });
     }
   };
 
@@ -284,6 +303,28 @@ export default function EmpresasPage() {
           </div>
         </div>
       )}
+
+      {/* Diálogo de confirmación de suspensión */}
+      <AlertDialog
+        open={suspendDialog.isOpen}
+        onOpenChange={(open) => !open && setSuspendDialog({ isOpen: false, tenant: null })}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Suspender empresa?</AlertDialogTitle>
+            <AlertDialogDescription>
+              ¿Estás seguro de suspender {suspendDialog.tenant?.name}? Esta acción
+              deshabilitará temporalmente el acceso de la empresa al sistema.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmSuspend} className="bg-red-600 hover:bg-red-700">
+              Suspender
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

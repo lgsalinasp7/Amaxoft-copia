@@ -210,7 +210,7 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
 
     // Para otras secciones, buscar el elemento
     let element = document.getElementById(sectionId);
-    
+
     if (element) {
       // Elemento ya existe, hacer scroll inmediatamente
       scrollToElement(element);
@@ -218,7 +218,7 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
       // Elemento no existe (probablemente lazy-loaded)
       // Intentar scroll hacia donde debería estar para activar el lazy loading
       // Luego esperar a que el elemento aparezca
-      
+
       // Estimar posición basada en el orden de las secciones
       // Esto fuerza el scroll hacia abajo para activar el lazy loading
       const estimatedPositions: { [key: string]: number } = {
@@ -229,7 +229,7 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
       };
 
       const estimatedPosition = estimatedPositions[sectionId] || 2000;
-      
+
       // Scroll inicial para activar lazy loading
       window.scrollTo({
         top: estimatedPosition - 200, // Scroll un poco antes para activar el lazy loading
@@ -239,11 +239,11 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
       // Esperar a que el elemento aparezca (máximo 2 segundos, intentos cada 100ms)
       let attempts = 0;
       const maxAttempts = 20; // 20 * 100ms = 2 segundos máximo
-      
+
       const checkForElement = setInterval(() => {
         attempts++;
         element = document.getElementById(sectionId);
-        
+
         if (element) {
           clearInterval(checkForElement);
           // Esperar un poco más para que el componente termine de renderizar

@@ -15,6 +15,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TenantDetail } from "@/modules/tenants";
 import type { Tenant, TenantMetrics } from "@/modules/tenants";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function EmpresaDetailPage() {
   const params = useParams();
@@ -25,6 +35,7 @@ export default function EmpresaDetailPage() {
   const [metrics, setMetrics] = useState<TenantMetrics | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const [showSuspendDialog, setShowSuspendDialog] = useState(false);
 
   // Cargar datos del tenant
   const fetchTenant = useCallback(async () => {
@@ -86,10 +97,12 @@ export default function EmpresaDetailPage() {
   // Suspender tenant
   const handleSuspend = async () => {
     if (!tenant) return;
+    setShowSuspendDialog(true);
+  };
 
-    if (!confirm(`¿Estás seguro de suspender ${tenant.name}?`)) {
-      return;
-    }
+  // Confirmar suspensión
+  const confirmSuspend = async () => {
+    if (!tenant) return;
 
     try {
       const response = await fetch(`/api/tenants/${tenant.id}/suspend`, {
@@ -261,6 +274,28 @@ export default function EmpresaDetailPage() {
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Diálogo de confirmación de suspensión */}
+      <AlertDialog open={showSuspendDialog} onOpenChange={setShowSuspendDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Suspender empresa?</AlertDialogTitle>
+            <AlertDialogDescription>
+              ¿Estás seguro de suspender {tenant?.name}? Esta acción deshabilitará
+              temporalmente el acceso de la empresa al sistema.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmSuspend}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Suspender
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
