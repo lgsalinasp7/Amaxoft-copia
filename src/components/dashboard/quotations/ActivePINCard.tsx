@@ -34,7 +34,7 @@ export default function ActivePINCard({ quotationId, onRefresh }: ActivePINCardP
     setIsLoading(true);
     try {
       const response = await fetch(`/api/quotations/${quotationId}/pin/get`);
-      
+
       // 404 es esperado cuando no hay PIN activo, no es un error
       if (response.status === 404) {
         setPinData(null);

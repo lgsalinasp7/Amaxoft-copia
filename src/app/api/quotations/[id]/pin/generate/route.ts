@@ -83,7 +83,16 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     // Autenticación y autorización
     // Permitir tanto administradores como asesores para generar PINs
-    const allowedRoles: UserRole[] = ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
+    const allowedRoles: UserRole[] = [
+      "ASIN",
+      "ASEX",
+      "ADM1",
+      "ADM2",
+      "CEO1",
+      "CEO2",
+      "CEO3",
+      "CEOM",
+    ];
     const authResult = await withAuth(request, {
       requiredRoles: allowedRoles,
     });

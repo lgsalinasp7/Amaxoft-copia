@@ -395,10 +395,10 @@ export default function UnifiedMembershipSection({
   const handleAuthorize = async (quotation: Quotation) => {
     console.log("handleAuthorize called for quotation:", quotation.id);
     console.log("User role:", user?.role);
-    
+
     // IMPORTANTE: Los clientes NO pueden generar PINs, solo validarlos
     // Si el usuario es cliente (USPL, USPR, USST), debe usar el modal de validación
-    
+
     // Verificar si el usuario tiene el perfil completo
     if (!userProfile?.profileCompleted) {
       setSelectedQuotation(quotation); // Guardar la cotización para cuando complete el perfil
@@ -1018,7 +1018,8 @@ export default function UnifiedMembershipSection({
             setShowValidatePINModal(false);
             loadUserQuotations();
             toast.success("✅ Cotización autorizada", {
-              description: "Tu cotización ha sido autorizada exitosamente. Puedes proceder al pago.",
+              description:
+                "Tu cotización ha sido autorizada exitosamente. Puedes proceder al pago.",
             });
           }}
         />
