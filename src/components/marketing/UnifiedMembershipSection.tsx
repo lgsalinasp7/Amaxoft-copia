@@ -338,7 +338,14 @@ export default function UnifiedMembershipSection({
       loadMembershipInfo();
       loadUserTenants();
     }
-  }, [isAuthenticated, user, loadUserProfile, loadUserQuotations, loadMembershipInfo, loadUserTenants]);
+  }, [
+    isAuthenticated,
+    user,
+    loadUserProfile,
+    loadUserQuotations,
+    loadMembershipInfo,
+    loadUserTenants,
+  ]);
 
   const mapQuotationStatus = (status: string): Quotation["status"] => {
     switch (status) {
@@ -526,12 +533,8 @@ export default function UnifiedMembershipSection({
   const activeQuotations = quotations.filter(
     (q) => q.status === "PENDING_AUTHORIZATION" || q.status === "AUTHORIZED"
   );
-  const pendingActivationQuotations = quotations.filter(
-    (q) => q.status === "PAYMENT_VALIDATING"
-  );
-  const historyQuotations = quotations.filter(
-    (q) => q.status === "PAID" || q.status === "EXPIRED"
-  );
+  const pendingActivationQuotations = quotations.filter((q) => q.status === "PAYMENT_VALIDATING");
+  const historyQuotations = quotations.filter((q) => q.status === "PAID" || q.status === "EXPIRED");
 
   return (
     <section
@@ -587,7 +590,8 @@ export default function UnifiedMembershipSection({
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xl font-semibold text-slate-800">
-                    {activeQuotations.length} Cotizacion{activeQuotations.length === 1 ? "" : "es"} Activa{activeQuotations.length === 1 ? "" : "s"}
+                    {activeQuotations.length} Cotizacion{activeQuotations.length === 1 ? "" : "es"}{" "}
+                    Activa{activeQuotations.length === 1 ? "" : "s"}
                   </h3>
                 </div>
 
@@ -599,9 +603,11 @@ export default function UnifiedMembershipSection({
                 ) : activeQuotations.length === 0 ? (
                   <div className="text-center py-12 bg-white rounded-xl border border-slate-200">
                     <FileText className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                    <h4 className="text-lg font-semibold text-slate-700 mb-2">No tienes cotizaciones activas</h4>
+                    <h4 className="text-lg font-semibold text-slate-700 mb-2">
+                      No tienes cotizaciones activas
+                    </h4>
                     <p className="text-slate-600 mb-4">
-                      {pendingActivationQuotations.length > 0 
+                      {pendingActivationQuotations.length > 0
                         ? "Tus cotizaciones pagadas estan en proceso de activacion. Revisa la pestana 'Por Activar'."
                         : historyQuotations.length > 0
                           ? "Todas tus cotizaciones han sido procesadas. Revisa el historial."
@@ -815,9 +821,9 @@ export default function UnifiedMembershipSection({
                                           Pago Recibido - En Validacion
                                         </h4>
                                         <p className="text-sm text-amber-700 mb-3">
-                                          Tu pago ha sido recibido exitosamente. Nuestro equipo
-                                          esta validando la transaccion. Este proceso puede tomar
-                                          unas horas.
+                                          Tu pago ha sido recibido exitosamente. Nuestro equipo esta
+                                          validando la transaccion. Este proceso puede tomar unas
+                                          horas.
                                         </p>
                                         <div className="flex flex-wrap gap-2">
                                           <div className="flex items-center space-x-1 text-xs text-amber-600 bg-amber-100 px-2 py-1 rounded-full">
@@ -838,8 +844,8 @@ export default function UnifiedMembershipSection({
                                     <div className="mt-3 pt-3 border-t border-amber-200">
                                       <p className="text-xs text-amber-600 flex items-center">
                                         <span className="mr-1">📧</span>
-                                        Te notificaremos por email cuando tu pago sea validado y
-                                        tu acceso este listo.
+                                        Te notificaremos por email cuando tu pago sea validado y tu
+                                        acceso este listo.
                                       </p>
                                     </div>
                                   </div>
@@ -859,15 +865,21 @@ export default function UnifiedMembershipSection({
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xl font-semibold text-slate-800">
-                    {pendingActivationQuotations.length} Pago{pendingActivationQuotations.length === 1 ? "" : "s"} por Activar
+                    {pendingActivationQuotations.length} Pago
+                    {pendingActivationQuotations.length === 1 ? "" : "s"} por Activar
                   </h3>
                 </div>
 
                 {pendingActivationQuotations.length === 0 ? (
                   <div className="text-center py-12 bg-white rounded-xl border border-slate-200">
                     <Clock className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                    <h4 className="text-lg font-semibold text-slate-700 mb-2">No hay pagos pendientes de activacion</h4>
-                    <p className="text-slate-600">Los pagos que realices apareceran aqui hasta que sean activados por nuestro equipo.</p>
+                    <h4 className="text-lg font-semibold text-slate-700 mb-2">
+                      No hay pagos pendientes de activacion
+                    </h4>
+                    <p className="text-slate-600">
+                      Los pagos que realices apareceran aqui hasta que sean activados por nuestro
+                      equipo.
+                    </p>
                   </div>
                 ) : (
                   <div className="grid gap-6">
@@ -890,9 +902,7 @@ export default function UnifiedMembershipSection({
                                   <span>Pago en Validacion</span>
                                 </Badge>
                               </div>
-                              <span className="text-sm text-slate-500">
-                                {quotation.date}
-                              </span>
+                              <span className="text-sm text-slate-500">{quotation.date}</span>
                             </div>
                           </CardHeader>
 
@@ -913,7 +923,8 @@ export default function UnifiedMembershipSection({
                                     Tu pago esta siendo procesado
                                   </h4>
                                   <p className="text-sm text-amber-700 mb-3">
-                                    Nuestro equipo esta validando tu pago y preparando tu producto. Te notificaremos cuando este listo.
+                                    Nuestro equipo esta validando tu pago y preparando tu producto.
+                                    Te notificaremos cuando este listo.
                                   </p>
                                   <div className="flex flex-wrap gap-2">
                                     <div className="flex items-center space-x-1 text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full">
@@ -944,7 +955,8 @@ export default function UnifiedMembershipSection({
                                     <>
                                       {quotation.products.map((product, index) => (
                                         <p key={`product-${index}`}>
-                                          Producto: {typeof product === "string" ? product : product.name}
+                                          Producto:{" "}
+                                          {typeof product === "string" ? product : product.name}
                                         </p>
                                       ))}
                                     </>
@@ -999,7 +1011,9 @@ export default function UnifiedMembershipSection({
                 {historyQuotations.length === 0 ? (
                   <div className="text-center py-12 bg-white rounded-xl border border-slate-200">
                     <CheckCircle className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                    <h4 className="text-lg font-semibold text-slate-700 mb-2">No hay historial aun</h4>
+                    <h4 className="text-lg font-semibold text-slate-700 mb-2">
+                      No hay historial aun
+                    </h4>
                     <p className="text-slate-600">Las cotizaciones completadas apareceran aqui.</p>
                   </div>
                 ) : (
@@ -1011,21 +1025,23 @@ export default function UnifiedMembershipSection({
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5 }}
                       >
-                        <Card className={`border shadow-lg ${quotation.status === "PAID" ? "border-green-200 bg-gradient-to-r from-green-50/50 to-white" : "border-slate-200"}`}>
+                        <Card
+                          className={`border shadow-lg ${quotation.status === "PAID" ? "border-green-200 bg-gradient-to-r from-green-50/50 to-white" : "border-slate-200"}`}
+                        >
                           <CardHeader className="pb-4">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center space-x-3">
                                 <CardTitle className="text-lg font-semibold text-slate-800">
                                   {quotation.number}
                                 </CardTitle>
-                                <Badge className={`${getStatusColor(quotation.status)} flex items-center space-x-1`}>
+                                <Badge
+                                  className={`${getStatusColor(quotation.status)} flex items-center space-x-1`}
+                                >
                                   {getStatusIcon(quotation.status)}
                                   <span>{getStatusText(quotation.status)}</span>
                                 </Badge>
                               </div>
-                              <span className="text-sm text-slate-500">
-                                {quotation.date}
-                              </span>
+                              <span className="text-sm text-slate-500">{quotation.date}</span>
                             </div>
                           </CardHeader>
 
@@ -1041,7 +1057,8 @@ export default function UnifiedMembershipSection({
                                     <>
                                       {quotation.products.map((product, index) => (
                                         <p key={`product-${index}`}>
-                                          Producto: {typeof product === "string" ? product : product.name}
+                                          Producto:{" "}
+                                          {typeof product === "string" ? product : product.name}
                                         </p>
                                       ))}
                                     </>
@@ -1366,8 +1383,12 @@ export default function UnifiedMembershipSection({
                           </a>
                         ) : tenant.status === "PENDING" ? (
                           <div className="text-right">
-                            <p className="text-sm font-medium text-amber-700">Configurando tu espacio...</p>
-                            <p className="text-xs text-amber-600">Te notificaremos cuando este listo</p>
+                            <p className="text-sm font-medium text-amber-700">
+                              Configurando tu espacio...
+                            </p>
+                            <p className="text-xs text-amber-600">
+                              Te notificaremos cuando este listo
+                            </p>
                           </div>
                         ) : (
                           <Button variant="outline" size="sm" disabled>
@@ -1385,8 +1406,9 @@ export default function UnifiedMembershipSection({
                               Tu producto empresarial esta siendo configurado
                             </p>
                             <p className="text-xs text-amber-700 mt-1">
-                              Nuestro equipo esta preparando tu espacio de trabajo. Este proceso puede tomar entre 24-48 horas habiles.
-                              Te enviaremos un correo electronico con los datos de acceso cuando este listo.
+                              Nuestro equipo esta preparando tu espacio de trabajo. Este proceso
+                              puede tomar entre 24-48 horas habiles. Te enviaremos un correo
+                              electronico con los datos de acceso cuando este listo.
                             </p>
                           </div>
                         </div>

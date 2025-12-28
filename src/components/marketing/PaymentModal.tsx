@@ -2,7 +2,17 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, CreditCard, Shield, CheckCircle, Download, Mail, Phone, Clock, ArrowRight } from "lucide-react";
+import {
+  X,
+  CreditCard,
+  Shield,
+  CheckCircle,
+  Download,
+  Mail,
+  Phone,
+  Clock,
+  ArrowRight,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -457,7 +467,9 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                           ) : (
                             <div className="flex items-center space-x-2 text-white">
                               <CreditCard className="w-4 h-4" />
-                              <span className="text-white font-medium">Proceder con Mercado Pago</span>
+                              <span className="text-white font-medium">
+                                Proceder con Mercado Pago
+                              </span>
                             </div>
                           )}
                         </Button>
@@ -500,8 +512,8 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                       <h4 className="font-semibold text-amber-800">Pago en Validacion</h4>
                     </div>
                     <p className="text-sm text-amber-700">
-                      Nuestro equipo esta validando tu pago. Este proceso puede tomar unas horas.
-                      Te notificaremos por email cuando este listo.
+                      Nuestro equipo esta validando tu pago. Este proceso puede tomar unas horas. Te
+                      notificaremos por email cuando este listo.
                     </p>
                   </div>
 
@@ -537,12 +549,18 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
 
                   {/* Botones de accion */}
                   <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                    <Button variant="outline" className="flex items-center space-x-2 border-slate-300 hover:border-[#166099] hover:text-[#166099]">
+                    <Button
+                      variant="outline"
+                      className="flex items-center space-x-2 border-slate-300 hover:border-[#166099] hover:text-[#166099]"
+                    >
                       <Download className="w-4 h-4" />
                       <span>Descargar Comprobante</span>
                     </Button>
 
-                    <Button variant="outline" className="flex items-center space-x-2 border-slate-300 hover:border-[#166099] hover:text-[#166099]">
+                    <Button
+                      variant="outline"
+                      className="flex items-center space-x-2 border-slate-300 hover:border-[#166099] hover:text-[#166099]"
+                    >
                       <Mail className="w-4 h-4" />
                       <span>Enviar por Email</span>
                     </Button>

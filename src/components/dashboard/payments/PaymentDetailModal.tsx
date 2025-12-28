@@ -186,8 +186,8 @@ export default function PaymentDetailModal({
   }, [isOpen, loadStatusHistory]);
 
   // Verificar si contiene producto ADM
-  const hasADMProduct = quotation.quotationItems?.some(
-    (item) => item.product?.sku?.startsWith("ADM")
+  const hasADMProduct = quotation.quotationItems?.some((item) =>
+    item.product?.sku?.startsWith("ADM")
   );
 
   return (
@@ -218,9 +218,7 @@ export default function PaymentDetailModal({
                     <CreditCard className="w-7 h-7 text-white" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-bold text-white">
-                      Detalle de Pago
-                    </h2>
+                    <h2 className="text-xl font-bold text-white">Detalle de Pago</h2>
                     <p className="text-white/80 text-sm flex items-center gap-2">
                       <FileText className="w-4 h-4" />
                       {quotation.consecutiveNumber}
@@ -272,12 +270,10 @@ export default function PaymentDetailModal({
                 <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start gap-3">
                   <Building2 className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-medium text-blue-800">
-                      Producto Empresarial (ADM)
-                    </p>
+                    <p className="font-medium text-blue-800">Producto Empresarial (ADM)</p>
                     <p className="text-sm text-blue-700 mt-1">
-                      Esta cotizacion incluye un producto empresarial. Al validar
-                      el pago, se creara automaticamente un tenant para el cliente.
+                      Esta cotizacion incluye un producto empresarial. Al validar el pago, se creara
+                      automaticamente un tenant para el cliente.
                     </p>
                   </div>
                 </div>
@@ -293,26 +289,18 @@ export default function PaymentDetailModal({
                   </h3>
                   <div className="space-y-3">
                     <div>
-                      <p className="text-xs text-slate-500 uppercase tracking-wide">
-                        Nombre
-                      </p>
-                      <p className="font-medium text-slate-800">
-                        {quotation.clientName}
-                      </p>
+                      <p className="text-xs text-slate-500 uppercase tracking-wide">Nombre</p>
+                      <p className="font-medium text-slate-800">{quotation.clientName}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-slate-500 uppercase tracking-wide">
-                        Email
-                      </p>
+                      <p className="text-xs text-slate-500 uppercase tracking-wide">Email</p>
                       <p className="text-slate-700 flex items-center gap-1">
                         <Mail className="w-4 h-4 text-slate-400" />
                         {quotation.clientEmail}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-slate-500 uppercase tracking-wide">
-                        Telefono
-                      </p>
+                      <p className="text-xs text-slate-500 uppercase tracking-wide">Telefono</p>
                       <p className="text-slate-700 flex items-center gap-1">
                         <Phone className="w-4 h-4 text-slate-400" />
                         {quotation.clientPhone || "No registrado"}
@@ -341,9 +329,7 @@ export default function PaymentDetailModal({
                         <p className="text-xs text-slate-500 uppercase tracking-wide">
                           Pago Recibido
                         </p>
-                        <p className="font-medium text-green-700">
-                          {formatDate(quotation.paidAt)}
-                        </p>
+                        <p className="font-medium text-green-700">{formatDate(quotation.paidAt)}</p>
                       </div>
                     )}
                   </div>
@@ -370,9 +356,7 @@ export default function PaymentDetailModal({
                           <p className="font-medium text-slate-800">
                             Membresia {quotation.membership.name}
                           </p>
-                          <p className="text-xs text-slate-500">
-                            Plan anual
-                          </p>
+                          <p className="text-xs text-slate-500">Plan anual</p>
                         </div>
                       </div>
                       {quotation.membership.price && (
@@ -400,9 +384,7 @@ export default function PaymentDetailModal({
                               {item.product?.name || "Producto"}
                             </p>
                             {item.product?.sku && (
-                              <p className="text-xs text-slate-500">
-                                SKU: {item.product.sku}
-                              </p>
+                              <p className="text-xs text-slate-500">SKU: {item.product.sku}</p>
                             )}
                           </div>
                         </div>
@@ -448,8 +430,7 @@ export default function PaymentDetailModal({
                     ))}
 
                   {/* Sin productos ni servicios */}
-                  {(!quotation.quotationItems ||
-                    quotation.quotationItems.length === 0) &&
+                  {(!quotation.quotationItems || quotation.quotationItems.length === 0) &&
                     (!quotation.quotationServiceItems ||
                       quotation.quotationServiceItems.length === 0) &&
                     !quotation.membership && (
@@ -476,10 +457,7 @@ export default function PaymentDetailModal({
                   ) : statusHistory.length > 0 ? (
                     <div className="space-y-4">
                       {statusHistory.map((history, index) => (
-                        <div
-                          key={history.id}
-                          className="flex items-start gap-4"
-                        >
+                        <div key={history.id} className="flex items-start gap-4">
                           {/* Timeline */}
                           <div className="flex flex-col items-center">
                             <div
@@ -494,9 +472,7 @@ export default function PaymentDetailModal({
                           {/* Contenido */}
                           <div className="flex-1 pb-4">
                             <div className="flex items-center gap-2">
-                              <Badge
-                                className={`${getStatusColor(history.status)} text-xs`}
-                              >
+                              <Badge className={`${getStatusColor(history.status)} text-xs`}>
                                 {getStatusText(history.status)}
                               </Badge>
                             </div>
@@ -504,9 +480,7 @@ export default function PaymentDetailModal({
                               {formatDate(history.changedAt)}
                             </p>
                             {history.reason && (
-                              <p className="text-sm text-slate-600 mt-1">
-                                {history.reason}
-                              </p>
+                              <p className="text-sm text-slate-600 mt-1">{history.reason}</p>
                             )}
                             {history.changedByUser && (
                               <p className="text-xs text-slate-400 mt-1">
@@ -549,4 +523,3 @@ export default function PaymentDetailModal({
     </AnimatePresence>
   );
 }
-

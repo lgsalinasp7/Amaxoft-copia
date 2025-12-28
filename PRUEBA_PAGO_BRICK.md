@@ -3,26 +3,28 @@
 ## ✅ Cambios Realizados
 
 ### 1. **MercadoPagoBrick.tsx** - Corrección Principal
+
 - ✅ **Eliminado** el uso de `preferenceId` en la inicialización
 - ✅ **Configurado** para usar `amount` directamente (método correcto para Payment Brick)
 - ✅ Simplificada la lógica de inicialización
 - ✅ Removidas variables innecesarias (`preferenceId`, `hasCreatedPreferenceRef`)
 
 **Antes:**
+
 ```typescript
-const initialization = preferenceId
-  ? { preferenceId: preferenceId }
-  : { amount: amount };
+const initialization = preferenceId ? { preferenceId: preferenceId } : { amount: amount };
 ```
 
 **Ahora:**
+
 ```typescript
 const initialization = {
-  amount: amount,  // Payment Brick usa amount directamente
+  amount: amount, // Payment Brick usa amount directamente
 };
 ```
 
 ### 2. **PaymentModal.tsx** - Simplificación
+
 - ✅ Eliminado el estado `showBrick` (innecesario)
 - ✅ Simplificada la lógica de renderización
 - ✅ El Brick se muestra directamente cuando `useRealMercadoPago === true` y es pago con tarjeta
@@ -33,6 +35,7 @@ const initialization = {
 Según la documentación oficial de Mercado Pago:
 
 #### Payment Brick (lo que usas ahora)
+
 - ✅ Usa `amount` en la inicialización
 - ✅ Renderiza formulario de pago inline
 - ✅ Procesa el pago directamente
@@ -40,6 +43,7 @@ Según la documentación oficial de Mercado Pago:
 - ✅ NO necesita `back_urls` (maneja todo internamente)
 
 #### Checkout Pro (alternativa, NO aplicable aquí)
+
 - ❌ Usa `preferenceId` creada previamente
 - ❌ Redirige a página de Mercado Pago
 - ❌ Requiere `back_urls` para retornar
@@ -83,6 +87,7 @@ Al abrir el modal de pago, deberías ver:
 ### 3. Comportamiento Esperado
 
 #### ✅ CORRECTO
+
 1. Abres el modal de pago
 2. Seleccionas "Tarjeta de crédito" o "Tarjeta de débito"
 3. **Inmediatamente** aparece el formulario de Mercado Pago con:
@@ -94,6 +99,7 @@ Al abrir el modal de pago, deberías ver:
    - Botón "Pagar" del Brick
 
 #### ❌ INCORRECTO (problema anterior)
+
 1. Abres el modal de pago
 2. Seleccionas tarjeta
 3. Ves "Inicializando..." o "Esperando preferencia..."
@@ -104,6 +110,7 @@ Al abrir el modal de pago, deberías ver:
 Usa estas tarjetas de prueba (válidas para Colombia):
 
 #### Tarjeta Aprobada
+
 ```
 Número: 4509 9535 6623 3704
 CVV: 123
@@ -112,6 +119,7 @@ Nombre: APRO
 ```
 
 #### Tarjeta Rechazada (Fondos Insuficientes)
+
 ```
 Número: 5031 7557 3453 0604
 CVV: 123
@@ -120,6 +128,7 @@ Nombre: FUND
 ```
 
 #### Tarjeta Rechazada (Otros Motivos)
+
 ```
 Número: 3711 803032 57522
 CVV: 1234

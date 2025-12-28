@@ -284,25 +284,27 @@ export default function ActivePINCard({ quotationId, onRefresh }: ActivePINCardP
           <div className="flex items-center justify-between">
             <span className="text-gray-600">Generado:</span>
             <span className="text-gray-900">
-              {pinData?.createdAt && new Date(pinData.createdAt).toLocaleString("es-ES", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
+              {pinData?.createdAt &&
+                new Date(pinData.createdAt).toLocaleString("es-ES", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
             </span>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-gray-600">Expira:</span>
             <span className="text-gray-900">
-              {pinData?.expiresAt && new Date(pinData.expiresAt).toLocaleString("es-ES", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
+              {pinData?.expiresAt &&
+                new Date(pinData.expiresAt).toLocaleString("es-ES", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
             </span>
           </div>
         </div>

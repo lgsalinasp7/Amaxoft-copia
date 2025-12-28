@@ -162,15 +162,15 @@ export default function EmpresaDetailPage() {
 
     // Generar un password temporal aleatorio
     const tempPassword = `Temp${Math.random().toString(36).substring(2, 8)}${Math.random().toString(36).substring(2, 4).toUpperCase()}!`;
-    
+
     try {
       // Aqui iria la llamada al API para resetear el password
       // Por ahora solo retornamos el password generado
       // TODO: Implementar endpoint /api/tenants/[id]/reset-password
-      
+
       // Simulacion de llamada al API
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
       return tempPassword;
     } catch (error) {
       throw new Error("Error al resetear el password");
@@ -180,18 +180,17 @@ export default function EmpresaDetailPage() {
   // Enviar credenciales por email al usuario del tenant
   const handleSendCredentials = async () => {
     if (!tenant) throw new Error("Tenant no encontrado");
-    
+
     try {
       // TODO: Implementar endpoint /api/tenants/[id]/send-credentials
       // Por ahora solo simulamos el envio
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
       // La implementacion real haria:
       // const response = await fetch(`/api/tenants/${tenant.id}/send-credentials`, {
       //   method: "POST",
       // });
       // if (!response.ok) throw new Error("Error al enviar credenciales");
-      
     } catch (error) {
       throw new Error("Error al enviar las credenciales");
     }

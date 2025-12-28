@@ -185,10 +185,7 @@ export function MercadoPagoBrick({
   const submitPaymentWithRetry = useCallback(
     async (formData: any, attempt: number = 1): Promise<any> => {
       try {
-        logger.info(
-          { formData, quotationId, attempt },
-          "Processing payment with backend"
-        );
+        logger.info({ formData, quotationId, attempt }, "Processing payment with backend");
 
         const response = await fetch("/api/payments/create-preference", {
           method: "POST",
@@ -204,17 +201,12 @@ export function MercadoPagoBrick({
 
         if (!response.ok) {
           const errorData = await response.json();
-          throw new Error(
-            errorData.error || `Error ${response.status}: Error al procesar el pago`
-          );
+          throw new Error(errorData.error || `Error ${response.status}: Error al procesar el pago`);
         }
 
         return await response.json();
       } catch (error) {
-        logger.warn(
-          { error, attempt, maxRetries: MAX_RETRIES },
-          "Payment attempt failed"
-        );
+        logger.warn({ error, attempt, maxRetries: MAX_RETRIES }, "Payment attempt failed");
 
         // Si aun quedan reintentos, esperar y reintentar
         if (attempt < MAX_RETRIES) {
@@ -362,15 +354,11 @@ export function MercadoPagoBrick({
           <Loader2 className="w-8 h-8 text-white animate-spin" />
         </div>
         <div className="text-center space-y-2">
-          <p className="text-base font-medium text-amber-700">
-            Reintentando pago...
-          </p>
+          <p className="text-base font-medium text-amber-700">Reintentando pago...</p>
           <p className="text-sm text-slate-600">
             Intento {retryCount} de {MAX_RETRIES}
           </p>
-          {detailedError && (
-            <p className="text-xs text-amber-600 max-w-sm">{detailedError}</p>
-          )}
+          {detailedError && <p className="text-xs text-amber-600 max-w-sm">{detailedError}</p>}
         </div>
       </div>
     );

@@ -20,24 +20,24 @@ Esta guía te ayuda a verificar que todas las variables de Mercado Pago estén c
 
 Deben estar configuradas con el entorno **Production** seleccionado:
 
-| Variable | Valor Esperado | ¿Tiene `NEXT_PUBLIC_`? | Estado |
-|----------|---------------|------------------------|--------|
-| `NODE_ENV` | `production` | ❌ No | ⬜ Verificar |
-| `USE_REAL_MERCADOPAGO` | `true` | ❌ No | ⬜ Verificar |
-| `NEXT_PUBLIC_MP_PROD_PUBLIC_KEY` | `APP_USR-47ea6542-e733-4ee6-a2c7-d608e66176a7` | ✅ Sí | ⬜ Verificar |
-| `MP_PROD_ACCESS_TOKEN` | `APP_USR-5766254406546662-122211-719e9a22a9a0c8bb6d660b5f3f1d038a-3068718221` | ❌ No | ⬜ Verificar |
-| `MP_WEBHOOK_SECRET_PROD` | `(tu-webhook-secret)` | ❌ No | ⬜ Verificar |
-| `NEXT_PUBLIC_APP_URL` | `https://tudominio.com` | ✅ Sí | ⬜ Verificar |
-| `APP_URL` | `https://tudominio.com` | ❌ No | ⬜ Verificar |
+| Variable                         | Valor Esperado                                                                | ¿Tiene `NEXT_PUBLIC_`? | Estado       |
+| -------------------------------- | ----------------------------------------------------------------------------- | ---------------------- | ------------ |
+| `NODE_ENV`                       | `production`                                                                  | ❌ No                  | ⬜ Verificar |
+| `USE_REAL_MERCADOPAGO`           | `true`                                                                        | ❌ No                  | ⬜ Verificar |
+| `NEXT_PUBLIC_MP_PROD_PUBLIC_KEY` | `APP_USR-47ea6542-e733-4ee6-a2c7-d608e66176a7`                                | ✅ Sí                  | ⬜ Verificar |
+| `MP_PROD_ACCESS_TOKEN`           | `APP_USR-5766254406546662-122211-719e9a22a9a0c8bb6d660b5f3f1d038a-3068718221` | ❌ No                  | ⬜ Verificar |
+| `MP_WEBHOOK_SECRET_PROD`         | `(tu-webhook-secret)`                                                         | ❌ No                  | ⬜ Verificar |
+| `NEXT_PUBLIC_APP_URL`            | `https://tudominio.com`                                                       | ✅ Sí                  | ⬜ Verificar |
+| `APP_URL`                        | `https://tudominio.com`                                                       | ❌ No                  | ⬜ Verificar |
 
 ### ✅ Variables para PREVIEW/DEVELOPMENT (Opcional)
 
 Pueden estar configuradas con **Preview** y **Development** seleccionados:
 
-| Variable | Valor Esperado | ¿Tiene `NEXT_PUBLIC_`? | Estado |
-|----------|---------------|------------------------|--------|
-| `NEXT_PUBLIC_MP_TEST_PUBLIC_KEY` | `TEST-31f799bd-893c-4229-ba93-afe018e6c55c` | ✅ Sí | ⬜ Verificar |
-| `MP_TEST_ACCESS_TOKEN` | `TEST-5766254406546662-122211-24ed19c851e0d4c800c919fb2193038e-3068718221` | ❌ No | ⬜ Verificar |
+| Variable                         | Valor Esperado                                                             | ¿Tiene `NEXT_PUBLIC_`? | Estado       |
+| -------------------------------- | -------------------------------------------------------------------------- | ---------------------- | ------------ |
+| `NEXT_PUBLIC_MP_TEST_PUBLIC_KEY` | `TEST-31f799bd-893c-4229-ba93-afe018e6c55c`                                | ✅ Sí                  | ⬜ Verificar |
+| `MP_TEST_ACCESS_TOKEN`           | `TEST-5766254406546662-122211-24ed19c851e0d4c800c919fb2193038e-3068718221` | ❌ No                  | ⬜ Verificar |
 
 ---
 
@@ -103,6 +103,7 @@ Para cada variable, verifica que esté asignada al entorno correcto:
 **Síntoma**: Ves `NEXT_PUBLIC_MP_PROD_ACCESS_TOKEN` en Vercel
 
 **Solución**:
+
 1. Elimina la variable incorrecta
 2. Crea una nueva variable `MP_PROD_ACCESS_TOKEN` (sin `NEXT_PUBLIC_`)
 3. Asigna el mismo valor
@@ -113,6 +114,7 @@ Para cada variable, verifica que esté asignada al entorno correcto:
 **Síntoma**: Ves `MP_PROD_PUBLIC_KEY` (sin `NEXT_PUBLIC_`)
 
 **Solución**:
+
 1. Elimina la variable incorrecta
 2. Crea una nueva variable `NEXT_PUBLIC_MP_PROD_PUBLIC_KEY` (con `NEXT_PUBLIC_`)
 3. Asigna el mismo valor
@@ -158,4 +160,3 @@ MP_WEBHOOK_SECRET_PROD=tu-webhook-secret-produccion
 2. Compara con esta guía
 3. Verifica manualmente en Vercel Dashboard
 4. Si encuentras discrepancias, corrígelas siguiendo esta guía
-

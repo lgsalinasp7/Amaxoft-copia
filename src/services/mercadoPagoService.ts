@@ -160,7 +160,7 @@ class MercadoPagoService {
       const errorMessage = error?.message || "Error desconocido al crear preferencia";
       const errorStatus = error?.status || error?.statusCode || "N/A";
       const errorCause = error?.cause || "N/A";
-      
+
       logger.error(
         {
           error: {

@@ -112,8 +112,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Verificar si contiene producto ADM (para crear tenant)
-    const admProduct = quotation.quotationItems.find(
-      (item) => item.product?.sku?.startsWith("ADM")
+    const admProduct = quotation.quotationItems.find((item) =>
+      item.product?.sku?.startsWith("ADM")
     );
 
     let tenantCreated = false;
@@ -171,9 +171,7 @@ export async function POST(request: NextRequest) {
           where: { slug },
         });
 
-        const finalSlug = existingTenant
-          ? `${slug}-${Date.now().toString(36)}`
-          : slug;
+        const finalSlug = existingTenant ? `${slug}-${Date.now().toString(36)}` : slug;
 
         await tx.tenant.create({
           data: {
@@ -295,4 +293,3 @@ export async function POST(request: NextRequest) {
     return handleApiError(error);
   }
 }
-

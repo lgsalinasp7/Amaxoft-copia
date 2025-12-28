@@ -79,10 +79,7 @@ interface PaymentsManagementPageProps {
   userId: string;
 }
 
-export default function PaymentsManagementPage({
-  userRole,
-  userId,
-}: PaymentsManagementPageProps) {
+export default function PaymentsManagementPage({ userRole, userId }: PaymentsManagementPageProps) {
   const [quotations, setQuotations] = useState<PaymentQuotation[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -92,16 +89,9 @@ export default function PaymentsManagementPage({
   const [showDetailModal, setShowDetailModal] = useState(false);
 
   // Verificar si el usuario tiene permisos
-  const hasPermission = [
-    "ADM1",
-    "ADM2",
-    "CEO1",
-    "CEO2",
-    "CEO3",
-    "CEOM",
-    "ASIN",
-    "ASEX",
-  ].includes(userRole);
+  const hasPermission = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM", "ASIN", "ASEX"].includes(
+    userRole
+  );
 
   const loadQuotations = useCallback(async () => {
     if (!hasPermission) return;
@@ -216,20 +206,14 @@ export default function PaymentsManagementPage({
   };
 
   // Contar pagos pendientes de validacion
-  const pendingCount = quotations.filter(
-    (q) => q.status === "PAYMENT_VALIDATING"
-  ).length;
+  const pendingCount = quotations.filter((q) => q.status === "PAYMENT_VALIDATING").length;
 
   if (!hasPermission) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] text-center">
         <AlertCircle className="w-16 h-16 text-red-500 mb-4" />
-        <h2 className="text-xl font-semibold text-slate-800 mb-2">
-          Acceso Denegado
-        </h2>
-        <p className="text-slate-600">
-          No tienes permisos para acceder a esta seccion.
-        </p>
+        <h2 className="text-xl font-semibold text-slate-800 mb-2">Acceso Denegado</h2>
+        <p className="text-slate-600">No tienes permisos para acceder a esta seccion.</p>
       </div>
     );
   }
@@ -287,9 +271,7 @@ export default function PaymentsManagementPage({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos los estados</SelectItem>
-                <SelectItem value="PAYMENT_VALIDATING">
-                  Pendientes de Validacion
-                </SelectItem>
+                <SelectItem value="PAYMENT_VALIDATING">Pendientes de Validacion</SelectItem>
                 <SelectItem value="PAID">Pagados y Validados</SelectItem>
                 <SelectItem value="AUTHORIZED">Autorizados</SelectItem>
               </SelectContent>
@@ -313,9 +295,7 @@ export default function PaymentsManagementPage({
         <Card className="border border-slate-200">
           <CardContent className="py-12 text-center">
             <CreditCard className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-slate-700 mb-2">
-              No hay pagos para mostrar
-            </h3>
+            <h3 className="text-lg font-semibold text-slate-700 mb-2">No hay pagos para mostrar</h3>
             <p className="text-slate-500">
               {statusFilter === "PAYMENT_VALIDATING"
                 ? "No hay pagos pendientes de validacion en este momento."
@@ -362,9 +342,7 @@ export default function PaymentsManagementPage({
                           {quotation.consecutiveNumber}
                         </CardTitle>
                         <div className="flex items-center gap-2 mt-1">
-                          <Badge
-                            className={`${getStatusColor(quotation.status)} text-xs`}
-                          >
+                          <Badge className={`${getStatusColor(quotation.status)} text-xs`}>
                             {getStatusText(quotation.status)}
                           </Badge>
                           {quotation.paidAt && (
@@ -398,9 +376,7 @@ export default function PaymentsManagementPage({
                         Informacion del Cliente
                       </h4>
                       <div className="bg-slate-50 rounded-lg p-3 space-y-1 text-sm">
-                        <p className="font-medium text-slate-800">
-                          {quotation.clientName}
-                        </p>
+                        <p className="font-medium text-slate-800">{quotation.clientName}</p>
                         <p className="text-slate-600 flex items-center gap-1">
                           <Mail className="w-3 h-3" />
                           {quotation.clientEmail}
@@ -419,15 +395,12 @@ export default function PaymentsManagementPage({
                         Productos Adquiridos
                       </h4>
                       <div className="bg-slate-50 rounded-lg p-3 space-y-1 text-sm">
-                        {quotation.quotationItems &&
-                        quotation.quotationItems.length > 0 ? (
+                        {quotation.quotationItems && quotation.quotationItems.length > 0 ? (
                           quotation.quotationItems.map((item, index) => (
                             <p key={item.id || index} className="text-slate-600">
                               - {item.product?.name || "Producto"}{" "}
                               {item.product?.sku && (
-                                <span className="text-slate-400">
-                                  ({item.product.sku})
-                                </span>
+                                <span className="text-slate-400">({item.product.sku})</span>
                               )}
                             </p>
                           ))
@@ -491,9 +464,7 @@ export default function PaymentsManagementPage({
           isOpen={showDetailModal}
           onClose={handleCloseDetailModal}
           onValidate={
-            selectedQuotation.status === "PAYMENT_VALIDATING"
-              ? handleValidateFromDetail
-              : undefined
+            selectedQuotation.status === "PAYMENT_VALIDATING" ? handleValidateFromDetail : undefined
           }
         />
       )}
@@ -513,4 +484,3 @@ export default function PaymentsManagementPage({
     </div>
   );
 }
-

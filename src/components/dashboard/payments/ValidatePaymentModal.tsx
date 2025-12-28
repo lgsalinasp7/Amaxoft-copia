@@ -80,8 +80,8 @@ export default function ValidatePaymentModal({
   };
 
   // Verificar si contiene producto ADM (tenant)
-  const hasADMProduct = quotation.quotationItems?.some(
-    (item) => item.product?.sku?.startsWith("ADM")
+  const hasADMProduct = quotation.quotationItems?.some((item) =>
+    item.product?.sku?.startsWith("ADM")
   );
 
   const handleValidate = async () => {
@@ -114,8 +114,7 @@ export default function ValidatePaymentModal({
     } catch (error) {
       console.error("Error validating payment:", error);
       toast.error("Error al validar el pago", {
-        description:
-          error instanceof Error ? error.message : "Error desconocido",
+        description: error instanceof Error ? error.message : "Error desconocido",
       });
     } finally {
       setIsValidating(false);
@@ -150,12 +149,8 @@ export default function ValidatePaymentModal({
                     <CheckCircle className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-bold text-white">
-                      Validar Pago
-                    </h2>
-                    <p className="text-white/80 text-sm">
-                      {quotation.consecutiveNumber}
-                    </p>
+                    <h2 className="text-xl font-bold text-white">Validar Pago</h2>
+                    <p className="text-white/80 text-sm">{quotation.consecutiveNumber}</p>
                   </div>
                 </div>
                 <button
@@ -172,9 +167,7 @@ export default function ValidatePaymentModal({
               {/* Resumen del pago */}
               <div className="bg-green-50 border border-green-200 rounded-xl p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-green-700 font-medium">
-                    Monto recibido:
-                  </span>
+                  <span className="text-green-700 font-medium">Monto recibido:</span>
                   <span className="text-2xl font-bold text-green-700">
                     {formatCurrency(quotation.grandTotal)}
                   </span>
@@ -188,9 +181,7 @@ export default function ValidatePaymentModal({
                   Cliente
                 </h3>
                 <div className="bg-slate-50 rounded-lg p-4 space-y-2">
-                  <p className="font-medium text-slate-800">
-                    {quotation.clientName}
-                  </p>
+                  <p className="font-medium text-slate-800">{quotation.clientName}</p>
                   <p className="text-sm text-slate-600 flex items-center gap-2">
                     <Mail className="w-4 h-4" />
                     {quotation.clientEmail}
@@ -199,45 +190,37 @@ export default function ValidatePaymentModal({
               </div>
 
               {/* Productos */}
-              {quotation.quotationItems &&
-                quotation.quotationItems.length > 0 && (
-                  <div className="space-y-3">
-                    <h3 className="font-semibold text-slate-800 flex items-center gap-2">
-                      <CreditCard className="w-4 h-4" />
-                      Productos
-                    </h3>
-                    <div className="bg-slate-50 rounded-lg p-4 space-y-2">
-                      {quotation.quotationItems.map((item, index) => (
-                        <div
-                          key={item.id || index}
-                          className="flex items-center justify-between text-sm"
-                        >
-                          <span className="text-slate-700">
-                            {item.product?.name || "Producto"}
-                          </span>
-                          {item.product?.sku && (
-                            <span className="text-slate-400 text-xs">
-                              {item.product.sku}
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
+              {quotation.quotationItems && quotation.quotationItems.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="font-semibold text-slate-800 flex items-center gap-2">
+                    <CreditCard className="w-4 h-4" />
+                    Productos
+                  </h3>
+                  <div className="bg-slate-50 rounded-lg p-4 space-y-2">
+                    {quotation.quotationItems.map((item, index) => (
+                      <div
+                        key={item.id || index}
+                        className="flex items-center justify-between text-sm"
+                      >
+                        <span className="text-slate-700">{item.product?.name || "Producto"}</span>
+                        {item.product?.sku && (
+                          <span className="text-slate-400 text-xs">{item.product.sku}</span>
+                        )}
+                      </div>
+                    ))}
                   </div>
-                )}
+                </div>
+              )}
 
               {/* Alerta si contiene ADM */}
               {hasADMProduct && (
                 <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start gap-3">
                   <Building2 className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-medium text-blue-800">
-                      Producto Empresarial (ADM)
-                    </p>
+                    <p className="font-medium text-blue-800">Producto Empresarial (ADM)</p>
                     <p className="text-sm text-blue-700 mt-1">
-                      Al validar este pago, se creara automaticamente un tenant
-                      para el cliente. Podras gestionar el tenant desde la
-                      seccion &quot;Empresas&quot;.
+                      Al validar este pago, se creara automaticamente un tenant para el cliente.
+                      Podras gestionar el tenant desde la seccion &quot;Empresas&quot;.
                     </p>
                   </div>
                 </div>
@@ -247,13 +230,10 @@ export default function ValidatePaymentModal({
               <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium text-amber-800">
-                    Confirmar validacion
-                  </p>
+                  <p className="font-medium text-amber-800">Confirmar validacion</p>
                   <p className="text-sm text-amber-700 mt-1">
-                    Al validar este pago, el cliente obtendra acceso inmediato
-                    al dashboard y sus productos. Esta accion no se puede
-                    deshacer.
+                    Al validar este pago, el cliente obtendra acceso inmediato al dashboard y sus
+                    productos. Esta accion no se puede deshacer.
                   </p>
                 </div>
               </div>
@@ -288,4 +268,3 @@ export default function ValidatePaymentModal({
     </AnimatePresence>
   );
 }
-

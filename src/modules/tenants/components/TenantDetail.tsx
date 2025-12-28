@@ -64,9 +64,10 @@ export function TenantDetail({
   const [temporaryPassword, setTemporaryPassword] = useState<string | null>(null);
 
   // Obtener la URL base del tenant
-  const tenantUrl = typeof window !== "undefined" 
-    ? `${window.location.origin}/tenant/${tenant.slug}`
-    : `/tenant/${tenant.slug}`;
+  const tenantUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/tenant/${tenant.slug}`
+      : `/tenant/${tenant.slug}`;
 
   // Copiar al portapapeles
   const copyToClipboard = async (text: string, field: string) => {
@@ -83,7 +84,7 @@ export function TenantDetail({
   // Resetear password
   const handleResetPassword = async () => {
     if (!onResetPassword) return;
-    
+
     setIsResettingPassword(true);
     try {
       const newPassword = await onResetPassword();
@@ -104,7 +105,7 @@ export function TenantDetail({
   // Enviar credenciales por email
   const handleSendCredentials = async () => {
     if (!onSendCredentials) return;
-    
+
     setIsSendingCredentials(true);
     try {
       await onSendCredentials();
@@ -346,7 +347,9 @@ export function TenantDetail({
                     <Globe className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400">URL de Acceso</p>
+                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                      URL de Acceso
+                    </p>
                     <p className="font-mono text-sm text-gray-900 dark:text-white">{tenantUrl}</p>
                   </div>
                 </div>
@@ -385,8 +388,12 @@ export function TenantDetail({
                     <User className="h-5 w-5 text-purple-600 dark:text-purple-400" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Usuario Principal</p>
-                    <p className="font-mono text-sm text-gray-900 dark:text-white">{tenant.email}</p>
+                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                      Usuario Principal
+                    </p>
+                    <p className="font-mono text-sm text-gray-900 dark:text-white">
+                      {tenant.email}
+                    </p>
                   </div>
                 </div>
                 <button
@@ -411,7 +418,9 @@ export function TenantDetail({
                     <Lock className="h-5 w-5 text-amber-600 dark:text-amber-400" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Password Temporal</p>
+                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                      Password Temporal
+                    </p>
                     {temporaryPassword ? (
                       <div className="flex items-center gap-2">
                         <p className="font-mono text-sm text-gray-900 dark:text-white">
@@ -474,7 +483,11 @@ export function TenantDetail({
                   onClick={handleSendCredentials}
                   disabled={isSendingCredentials || !temporaryPassword}
                   className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-md hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                  title={!temporaryPassword ? "Genera un password primero" : "Enviar credenciales por email"}
+                  title={
+                    !temporaryPassword
+                      ? "Genera un password primero"
+                      : "Enviar credenciales por email"
+                  }
                 >
                   {isSendingCredentials ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -512,8 +525,10 @@ Equipo Amaxoft
             {/* Nota informativa */}
             <div className="mt-4 rounded-lg bg-blue-100/50 p-3 dark:bg-blue-900/20">
               <p className="text-xs text-blue-700 dark:text-blue-300">
-                <strong>Nota:</strong> El password temporal debe ser cambiado por el cliente en su primer acceso. 
-                {tenant.status === "PENDING" && " El tenant debe ser aprovisionado antes de que el cliente pueda acceder."}
+                <strong>Nota:</strong> El password temporal debe ser cambiado por el cliente en su
+                primer acceso.
+                {tenant.status === "PENDING" &&
+                  " El tenant debe ser aprovisionado antes de que el cliente pueda acceder."}
               </p>
             </div>
           </div>

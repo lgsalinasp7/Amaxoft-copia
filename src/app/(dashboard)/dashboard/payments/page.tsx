@@ -20,4 +20,3 @@ export default function DashboardPaymentsPage() {
 
   return <PaymentsManagementPage userRole={user.role} userId={user.id} />;
 }
-

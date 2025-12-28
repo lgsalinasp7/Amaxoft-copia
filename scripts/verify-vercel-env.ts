@@ -17,12 +17,7 @@ const requiredEnvVars = {
     "MP_WEBHOOK_SECRET_PROD", // Opcional pero recomendado
   ],
   // Configuración general
-  general: [
-    "USE_REAL_MERCADOPAGO",
-    "NODE_ENV",
-    "NEXT_PUBLIC_APP_URL",
-    "APP_URL",
-  ],
+  general: ["USE_REAL_MERCADOPAGO", "NODE_ENV", "NEXT_PUBLIC_APP_URL", "APP_URL"],
 };
 
 const optionalEnvVars = [
@@ -32,7 +27,10 @@ const optionalEnvVars = [
   "NEXTAUTH_SECRET",
 ];
 
-function checkEnvVar(name: string, required: boolean = true): {
+function checkEnvVar(
+  name: string,
+  required: boolean = true
+): {
   exists: boolean;
   value: string | undefined;
   masked: string;
@@ -62,10 +60,10 @@ function verifyEnvironment() {
   const environment = isProduction ? "production" : "development";
 
   console.log("\n🔍 Verificación de Variables de Entorno");
-  console.log("=" .repeat(60));
+  console.log("=".repeat(60));
   console.log(`Entorno: ${environment.toUpperCase()}`);
   console.log(`Plataforma: ${process.env.VERCEL ? "Vercel" : "Local"}`);
-  console.log("=" .repeat(60));
+  console.log("=".repeat(60));
 
   let allPassed = true;
   let warnings: string[] = [];
@@ -100,9 +98,7 @@ function verifyEnvironment() {
 
   // Verificar que las variables públicas no contengan tokens secretos
   console.log("\n🔐 Verificación de Seguridad:");
-  const publicVars = Object.keys(process.env).filter((key) =>
-    key.startsWith("NEXT_PUBLIC_")
-  );
+  const publicVars = Object.keys(process.env).filter((key) => key.startsWith("NEXT_PUBLIC_"));
   const secretVars = Object.keys(process.env).filter(
     (key) => (key.includes("TOKEN") || key.includes("SECRET")) && !key.startsWith("NEXT_PUBLIC_")
   );
@@ -169,4 +165,3 @@ if (require.main === module) {
 }
 
 export { verifyEnvironment };
-
