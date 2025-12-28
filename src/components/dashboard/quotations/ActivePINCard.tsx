@@ -91,7 +91,7 @@ export default function ActivePINCard({ quotationId, onRefresh }: ActivePINCardP
 
   const handleCopyPIN = () => {
     if (pinData) {
-      navigator.clipboard.writeText(pinData.pin);
+      navigator.clipboard.writeText(pinData?.pin || "");
       setCopied(true);
       toast.success("PIN copiado al portapapeles");
       setTimeout(() => setCopied(false), 2000);
@@ -242,7 +242,7 @@ export default function ActivePINCard({ quotationId, onRefresh }: ActivePINCardP
           <p className="text-sm text-gray-600 mb-3 text-center">PIN Generado</p>
           <div className="text-center">
             <div className="text-5xl font-bold text-blue-600 tracking-wider font-mono mb-2">
-              {pinData.pin}
+              {pinData?.pin}
             </div>
             <Button
               variant="ghost"
@@ -278,13 +278,13 @@ export default function ActivePINCard({ quotationId, onRefresh }: ActivePINCardP
           <div className="flex items-center justify-between">
             <span className="text-gray-600">Intentos restantes:</span>
             <span className="font-semibold text-gray-900">
-              {pinData.attemptsRemaining} de {pinData.maxAttempts}
+              {pinData?.attemptsRemaining} de {pinData?.maxAttempts}
             </span>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-gray-600">Generado:</span>
             <span className="text-gray-900">
-              {new Date(pinData.createdAt).toLocaleString("es-ES", {
+              {pinData?.createdAt && new Date(pinData.createdAt).toLocaleString("es-ES", {
                 day: "2-digit",
                 month: "2-digit",
                 year: "numeric",
@@ -296,7 +296,7 @@ export default function ActivePINCard({ quotationId, onRefresh }: ActivePINCardP
           <div className="flex items-center justify-between">
             <span className="text-gray-600">Expira:</span>
             <span className="text-gray-900">
-              {new Date(pinData.expiresAt).toLocaleString("es-ES", {
+              {pinData?.expiresAt && new Date(pinData.expiresAt).toLocaleString("es-ES", {
                 day: "2-digit",
                 month: "2-digit",
                 year: "numeric",

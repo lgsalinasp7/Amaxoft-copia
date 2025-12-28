@@ -82,12 +82,15 @@ export async function POST(request: NextRequest) {
           fullUser.companyName?.split(" ").slice(1).join(" ") ||
           "",
       },
-      back_urls: {
-        success: `${process.env.NEXT_PUBLIC_APP_URL}/payment/success?quotation=${quotationId}`,
-        failure: `${process.env.NEXT_PUBLIC_APP_URL}/payment/failure?quotation=${quotationId}`,
-        pending: `${process.env.NEXT_PUBLIC_APP_URL}/payment/pending?quotation=${quotationId}`,
-      },
-      notification_url: `${process.env.APP_URL}/api/webhooks/mercado-pago`,
+      // Para Payment Brick, NO necesitamos back_urls porque el Brick maneja el flujo internamente
+      // Las back_urls solo son necesarias para Checkout Pro (redirección)
+      // Comentamos back_urls para evitar el error de auto_return con Payment Brick
+      // back_urls: {
+      //   success: `${process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || "http://localhost:3000"}/payment/success?quotation=${quotationId}`,
+      //   failure: `${process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || "http://localhost:3000"}/payment/failure?quotation=${quotationId}`,
+      //   pending: `${process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || "http://localhost:3000"}/payment/pending?quotation=${quotationId}`,
+      // },
+      notification_url: `${process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/webhooks/mercado-pago`,
       external_reference: quotationId,
       statement_descriptor: "Amaxoft",
     });

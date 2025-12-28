@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, CreditCard, Shield, CheckCircle, Download, Mail, Phone } from "lucide-react";
+import { X, CreditCard, Shield, CheckCircle, Download, Mail, Phone, Clock, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -38,7 +38,6 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
   const [paymentMethod, setPaymentMethod] = useState("credit");
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
-  const [showBrick, setShowBrick] = useState(false);
   const [cardData, setCardData] = useState({
     number: "",
     expiry: "",
@@ -46,17 +45,34 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
     name: "",
   });
 
+  // Verificar si Mercado Pago real está habilitado
+  const useRealMercadoPago = FEATURE_FLAGS.USE_REAL_MERCADOPAGO;
+  const isCardPayment = paymentMethod === "credit" || paymentMethod === "debit";
+
+  // Debug: Verificar valores en consola
+  useEffect(() => {
+    console.log("🔍 PaymentModal Debug:", {
+      useRealMercadoPago,
+      isCardPayment,
+      paymentMethod,
+      FEATURE_FLAGS_USE_REAL_MERCADOPAGO: FEATURE_FLAGS.USE_REAL_MERCADOPAGO,
+      NEXT_PUBLIC_USE_REAL_MERCADOPAGO: process.env.NEXT_PUBLIC_USE_REAL_MERCADOPAGO,
+      USE_REAL_MERCADOPAGO: process.env.USE_REAL_MERCADOPAGO,
+      NODE_ENV: process.env.NODE_ENV,
+    });
+  }, [useRealMercadoPago, isCardPayment, paymentMethod]);
+
   // Handler para éxito del Payment Brick
   const handlePaymentSuccess = async (paymentId: string) => {
     setIsProcessing(false);
     setPaymentSuccess(true);
 
-    toast.success("¡Pago procesado exitosamente!", {
+    toast.success("Pago recibido exitosamente", {
       description:
-        "Tu pago ha sido confirmado y recibirás la factura por email. Acceso al dashboard habilitado.",
+        "Tu pago ha sido recibido y esta siendo procesado. Nuestro equipo validara el pago pronto.",
     });
 
-    // Actualizar estado en el backend
+    // Actualizar estado en el backend (status = PAYMENT_VALIDATING)
     try {
       await fetch("/api/payments/complete", {
         method: "POST",
@@ -72,17 +88,19 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
       console.error("Error updating payment status:", error);
     }
 
-    // Recargar la página para actualizar el estado del usuario
-    setTimeout(() => {
-      window.location.reload();
-    }, 3000);
+    // NO recargar automaticamente - el usuario cierra manualmente con el boton "Continuar"
+  };
+
+  // Handler para continuar después del pago exitoso
+  const handleContinueAfterPayment = () => {
+    handleClose();
+    window.location.reload();
   };
 
   // Handler para error del Payment Brick
   const handlePaymentError = (error: Error) => {
     console.error("Error procesando pago:", error);
     setIsProcessing(false);
-    setShowBrick(false);
 
     toast.error("Error procesando el pago", {
       description: error.message || "Por favor, intenta nuevamente",
@@ -113,15 +131,12 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
       if (data.success) {
         setIsProcessing(false);
         setPaymentSuccess(true);
-        toast.success("¡Pago procesado exitosamente!", {
+        toast.success("Pago recibido exitosamente", {
           description:
-            "Tu pago ha sido confirmado y recibirás la factura por email. Acceso al dashboard habilitado.",
+            "Tu pago ha sido recibido y esta siendo procesado. Nuestro equipo validara el pago pronto.",
         });
 
-        // Recargar la página para actualizar el estado del usuario
-        setTimeout(() => {
-          window.location.reload();
-        }, 3000);
+        // NO recargar automaticamente - el usuario cierra manualmente con el boton "Continuar"
       } else {
         throw new Error(data.error || "Error procesando el pago");
       }
@@ -351,13 +366,13 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                       <Card>
                         <CardHeader>
                           <CardTitle className="text-lg font-semibold text-slate-800">
-                            {FEATURE_FLAGS.USE_REAL_MERCADOPAGO
+                            {useRealMercadoPago
                               ? "Información de Pago"
                               : "Información de la Tarjeta (Simulación)"}
                           </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                          {FEATURE_FLAGS.USE_REAL_MERCADOPAGO && showBrick ? (
+                          {useRealMercadoPago ? (
                             // Payment Brick de Mercado Pago
                             <MercadoPagoBrick
                               amount={quotation.total}
@@ -423,96 +438,122 @@ export default function PaymentModal({ quotation, isOpen, onClose }: PaymentModa
                     )}
 
                     {/* Botones de Acción */}
-                    {!showBrick || !FEATURE_FLAGS.USE_REAL_MERCADOPAGO ? (
+                    {/* Solo mostrar botones si NO es pago real con tarjeta (el Brick tiene su propio botón) */}
+                    {!(useRealMercadoPago && isCardPayment) && (
                       <div className="flex space-x-3">
                         <Button variant="outline" onClick={handleClose} className="flex-1">
                           Cancelar
                         </Button>
                         <Button
-                          onClick={() => {
-                            if (
-                              FEATURE_FLAGS.USE_REAL_MERCADOPAGO &&
-                              (paymentMethod === "credit" || paymentMethod === "debit")
-                            ) {
-                              setShowBrick(true);
-                            } else {
-                              handlePayment();
-                            }
-                          }}
+                          onClick={handlePayment}
                           disabled={isProcessing}
-                          className="flex-1 bg-gradient-to-r from-amaxoft-blue to-amaxoft-red hover:from-amaxoft-blue-dark hover:to-amaxoft-red-dark"
+                          className="flex-1 bg-gradient-to-r from-[#166099] to-[#cc131c] text-white font-semibold hover:from-[#124d7a] hover:to-[#a01018] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition-all duration-200"
                         >
                           {isProcessing ? (
                             <div className="flex items-center space-x-2">
                               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                              <span>Procesando...</span>
+                              <span className="text-white">Procesando...</span>
                             </div>
                           ) : (
-                            <div className="flex items-center space-x-2">
+                            <div className="flex items-center space-x-2 text-white">
                               <CreditCard className="w-4 h-4" />
-                              <span>
-                                {FEATURE_FLAGS.USE_REAL_MERCADOPAGO
-                                  ? "Continuar al Pago"
-                                  : "Proceder con Mercado Pago"}
-                              </span>
+                              <span className="text-white font-medium">Proceder con Mercado Pago</span>
                             </div>
                           )}
                         </Button>
                       </div>
-                    ) : null}
+                    )}
                   </div>
                 </div>
               ) : (
-                /* Pantalla de Éxito */
-                <div className="text-center py-12">
+                /* Pantalla de Pago Recibido - En Validacion */
+                <div className="text-center py-8">
+                  {/* Icono de exito con animacion */}
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                    className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6"
+                    className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg"
+                    style={{
+                      background: "linear-gradient(135deg, #16a34a 0%, #22c55e 100%)",
+                    }}
                   >
-                    <CheckCircle className="w-10 h-10 text-green-600" />
+                    <CheckCircle className="w-10 h-10 text-white" />
                   </motion.div>
 
-                  <h3 className="text-2xl font-bold text-green-800 mb-4">
-                    ✅ ¡Pago recibido exitosamente!
+                  <h3 className="text-2xl font-bold text-green-700 mb-2">
+                    Pago Recibido Exitosamente
                   </h3>
 
                   <p className="text-lg text-slate-600 mb-6">
                     Tu pago de{" "}
-                    <span className="font-bold text-amaxoft-blue">
+                    <span className="font-bold text-[#166099]">
                       {formatCurrency(quotation.total)}
                     </span>{" "}
                     ha sido procesado correctamente.
                   </p>
 
-                  <div className="bg-slate-50 rounded-lg p-6 mb-8">
-                    <h4 className="font-semibold text-slate-800 mb-4">Próximos pasos:</h4>
-                    <div className="space-y-2 text-sm text-slate-600">
-                      <p>1. Recibirás tu factura electrónica en las próximas 24 horas</p>
-                      <p>
-                        2. Tu asesor se pondrá en contacto contigo para coordinar la implementación
-                      </p>
-                      <p>3. Acceso a tu dashboard estará disponible en 2-3 días hábiles</p>
+                  {/* Card de estado de validacion */}
+                  <div className="bg-gradient-to-br from-amber-50 via-orange-50 to-amber-50 border-2 border-amber-200 rounded-xl p-6 mb-6 mx-auto max-w-md">
+                    <div className="flex items-center justify-center space-x-2 mb-3">
+                      <Clock className="w-5 h-5 text-amber-600 animate-pulse" />
+                      <h4 className="font-semibold text-amber-800">Pago en Validacion</h4>
+                    </div>
+                    <p className="text-sm text-amber-700">
+                      Nuestro equipo esta validando tu pago. Este proceso puede tomar unas horas.
+                      Te notificaremos por email cuando este listo.
+                    </p>
+                  </div>
+
+                  {/* Proximos pasos */}
+                  <div className="bg-slate-50 rounded-xl p-6 mb-8 text-left max-w-md mx-auto">
+                    <h4 className="font-semibold text-slate-800 mb-4 flex items-center">
+                      <span className="w-6 h-6 bg-[#166099] text-white rounded-full flex items-center justify-center text-xs mr-2">
+                        i
+                      </span>
+                      Proximos pasos:
+                    </h4>
+                    <div className="space-y-3 text-sm text-slate-600">
+                      <div className="flex items-start space-x-3">
+                        <span className="w-5 h-5 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
+                          1
+                        </span>
+                        <p>Tu asesor validara el pago en las proximas horas</p>
+                      </div>
+                      <div className="flex items-start space-x-3">
+                        <span className="w-5 h-5 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
+                          2
+                        </span>
+                        <p>Recibiras un email de confirmacion con tu factura electronica</p>
+                      </div>
+                      <div className="flex items-start space-x-3">
+                        <span className="w-5 h-5 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
+                          3
+                        </span>
+                        <p>Se habilitara el acceso a tu dashboard y productos</p>
+                      </div>
                     </div>
                   </div>
 
+                  {/* Botones de accion */}
                   <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                    <Button variant="outline" className="flex items-center space-x-2">
+                    <Button variant="outline" className="flex items-center space-x-2 border-slate-300 hover:border-[#166099] hover:text-[#166099]">
                       <Download className="w-4 h-4" />
                       <span>Descargar Comprobante</span>
                     </Button>
 
-                    <Button variant="outline" className="flex items-center space-x-2">
+                    <Button variant="outline" className="flex items-center space-x-2 border-slate-300 hover:border-[#166099] hover:text-[#166099]">
                       <Mail className="w-4 h-4" />
                       <span>Enviar por Email</span>
                     </Button>
 
+                    {/* Boton principal "Continuar" */}
                     <Button
-                      onClick={handleClose}
-                      className="bg-gradient-to-r from-amaxoft-blue to-amaxoft-red hover:from-amaxoft-blue-dark hover:to-amaxoft-red-dark"
+                      onClick={handleContinueAfterPayment}
+                      className="bg-gradient-to-r from-[#166099] to-[#cc131c] hover:from-[#124d7a] hover:to-[#a01018] text-white font-semibold shadow-md hover:shadow-lg transition-all duration-200"
                     >
-                      Finalizar
+                      <span>Continuar</span>
+                      <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
                   </div>
                 </div>

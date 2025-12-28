@@ -117,53 +117,35 @@ export async function POST(request: NextRequest) {
 
     const paymentStatus = mapMercadoPagoStatus(mercadoPagoPayment.status || "pending");
 
-    // Si el pago fue aprobado, completar el proceso
+    // Si el pago fue aprobado por Mercado Pago, marcarlo como pendiente de validacion
+    // El asesor validara el pago y habilitara el acceso al dashboard
     if (paymentStatus === PaymentStatus.COMPLETED) {
-      // Actualizar usuario: marcar como compra completada
-      await prisma.user.update({
-        where: { id: user.id },
-        data: {
-          hasCompletedPurchase: true,
-          purchaseDate: new Date(),
-        },
-      });
-
-      // Actualizar cotización: marcar como pagada
+      // Actualizar cotización: marcar como pago en validacion
+      // NO actualizar hasCompletedPurchase todavia - eso lo hace el asesor
       await prisma.quotation.update({
         where: { id: quotationId },
         data: {
-          status: "PAID",
+          status: "PAYMENT_VALIDATING", // Nuevo status: pago recibido, pendiente validacion
+          paidAt: new Date(), // Registrar cuando se recibio el pago
         },
       });
 
-      // Crear historial de membresía si hay membresía
-      if (quotation.membershipId && quotation.membership) {
-        await prisma.membershipHistory.create({
-          data: {
-            userId: user.id,
-            membershipId: quotation.membershipId,
-            startDate: new Date(),
-            endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 año
-            status: "ACTIVE",
-            price: quotation.membership.price || 0,
-          },
-        });
-      }
+      // NO crear historial de membresia todavia - eso lo hace el asesor al validar
 
       logger.info(
         { userId: user.id, quotationId, paymentId },
-        "Payment completed successfully - user granted access to dashboard"
+        "Payment received successfully - pending validation by advisor"
       );
 
       return NextResponse.json({
         success: true,
         data: {
           payment_id: paymentId,
-          status: paymentStatus,
+          status: "PAYMENT_VALIDATING",
           quotationId,
-          dashboardAccess: true,
+          dashboardAccess: false, // NO dar acceso todavia
         },
-        message: "Pago procesado exitosamente. Acceso al dashboard habilitado.",
+        message: "Pago recibido exitosamente. Pendiente de validacion por nuestro equipo.",
       });
     } else if (paymentStatus === PaymentStatus.PENDING) {
       // Pago pendiente (ej: PSE)

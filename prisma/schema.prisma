@@ -1202,6 +1202,7 @@ enum QuotationStatus {
   OPEN
   PENDING_AUTHORIZATION
   AUTHORIZED
+  PAYMENT_VALIDATING // Pago recibido, pendiente validacion por asesor
   PAID
   CLOSED
   DISMISSED

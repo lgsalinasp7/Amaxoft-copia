@@ -16,6 +16,9 @@ import {
   Star,
   Sparkles,
   TrendingUp,
+  Building2,
+  ExternalLink,
+  Package,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -60,7 +63,7 @@ interface Quotation {
   subtotalBeforeTax?: number;
   iva?: number;
   total: number;
-  status: "PENDING_AUTHORIZATION" | "AUTHORIZED" | "PAID" | "EXPIRED";
+  status: "PENDING_AUTHORIZATION" | "AUTHORIZED" | "PAYMENT_VALIDATING" | "PAID" | "EXPIRED";
   advisor?: {
     name: string;
     email: string;
@@ -77,6 +80,15 @@ interface MembershipInfo {
   startDate: Date | null;
   endDate: Date | null;
   features: string[];
+}
+
+interface UserTenant {
+  id: string;
+  name: string;
+  slug: string;
+  status: "PENDING" | "ACTIVE" | "SUSPENDED" | "CANCELLED";
+  plan: string;
+  createdAt: string;
 }
 
 interface UnifiedMembershipSectionProps {
@@ -98,6 +110,7 @@ export default function UnifiedMembershipSection({
   const [showValidatePINModal, setShowValidatePINModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [currentMembership, setCurrentMembership] = useState<MembershipInfo | null>(null);
+  const [userTenants, setUserTenants] = useState<UserTenant[]>([]);
   const [userProfile, setUserProfile] = useState<{
     profileCompleted: boolean;
     profileValidated: boolean;
@@ -281,7 +294,7 @@ export default function UnifiedMembershipSection({
   const loadMembershipInfo = useCallback(() => {
     if (user?.hasCompletedPurchase) {
       setCurrentMembership({
-        name: "BÁSICO",
+        name: "BASICO",
         status: "ACTIVA",
         startDate: user.purchaseDate ? new Date(user.purchaseDate) : null,
         endDate: user.purchaseDate
@@ -289,8 +302,8 @@ export default function UnifiedMembershipSection({
           : null,
         features: [
           "Acceso al Dashboard",
-          "Soporte Técnico",
-          "Actualizaciones Automáticas",
+          "Soporte Tecnico",
+          "Actualizaciones Automaticas",
           "Backup en la Nube",
         ],
       });
@@ -299,20 +312,44 @@ export default function UnifiedMembershipSection({
     }
   }, [user]);
 
+  // Cargar tenants del usuario
+  const loadUserTenants = useCallback(async () => {
+    try {
+      const response = await fetch("/api/tenants?userId=" + user?.id, {
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data?.success && data?.data) {
+          const tenants = Array.isArray(data.data) ? data.data : data.data.tenants || [];
+          setUserTenants(tenants);
+        }
+      }
+    } catch (error) {
+      console.error("Error loading user tenants:", error);
+    }
+  }, [user?.id]);
+
   useEffect(() => {
     if (isAuthenticated && user) {
       loadUserProfile();
       loadUserQuotations();
       loadMembershipInfo();
+      loadUserTenants();
     }
-  }, [isAuthenticated, user, loadUserProfile, loadUserQuotations, loadMembershipInfo]);
+  }, [isAuthenticated, user, loadUserProfile, loadUserQuotations, loadMembershipInfo, loadUserTenants]);
 
   const mapQuotationStatus = (status: string): Quotation["status"] => {
     switch (status) {
       case "OPEN":
+      case "ASSIGNED":
+      case "PENDING_AUTHORIZATION":
         return "PENDING_AUTHORIZATION";
       case "AUTHORIZED":
         return "AUTHORIZED";
+      case "PAYMENT_VALIDATING":
+        return "PAYMENT_VALIDATING";
       case "PAID":
         return "PAID";
       case "DISMISSED":
@@ -434,6 +471,8 @@ export default function UnifiedMembershipSection({
         return "bg-green-100 text-green-800 border-green-200";
       case "PENDING_AUTHORIZATION":
         return "bg-yellow-100 text-yellow-800 border-yellow-200";
+      case "PAYMENT_VALIDATING":
+        return "bg-amber-100 text-amber-800 border-amber-200";
       case "PAID":
         return "bg-blue-100 text-blue-800 border-blue-200";
       case "EXPIRED":
@@ -449,6 +488,8 @@ export default function UnifiedMembershipSection({
         return <CheckCircle className="w-4 h-4" />;
       case "PENDING_AUTHORIZATION":
         return <Clock className="w-4 h-4" />;
+      case "PAYMENT_VALIDATING":
+        return <Clock className="w-4 h-4 animate-pulse" />;
       case "PAID":
         return <CheckCircle className="w-4 h-4" />;
       case "EXPIRED":
@@ -464,6 +505,8 @@ export default function UnifiedMembershipSection({
         return t("quotationManagement.status.authorized");
       case "PENDING_AUTHORIZATION":
         return t("quotationManagement.status.pendingAuthorization");
+      case "PAYMENT_VALIDATING":
+        return "Pago en Validacion";
       case "PAID":
         return t("quotationManagement.status.paid");
       case "EXPIRED":
@@ -478,6 +521,17 @@ export default function UnifiedMembershipSection({
   }
 
   const hasCompletedPurchase = user?.hasCompletedPurchase || false;
+
+  // Filtrar cotizaciones por estado
+  const activeQuotations = quotations.filter(
+    (q) => q.status === "PENDING_AUTHORIZATION" || q.status === "AUTHORIZED"
+  );
+  const pendingActivationQuotations = quotations.filter(
+    (q) => q.status === "PAYMENT_VALIDATING"
+  );
+  const historyQuotations = quotations.filter(
+    (q) => q.status === "PAID" || q.status === "EXPIRED"
+  );
 
   return (
     <section
@@ -517,15 +571,15 @@ export default function UnifiedMembershipSection({
             <TabsList className="grid w-full grid-cols-3 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-xl p-1">
               <TabsTrigger value="quotations" className="flex items-center space-x-2">
                 <FileText className="w-4 h-4" />
-                <span>{t("quotationManagement.tabs.quotations")}</span>
+                <span>Cotizaciones Activas</span>
               </TabsTrigger>
               <TabsTrigger value="pending" className="flex items-center space-x-2">
                 <Clock className="w-4 h-4" />
-                <span>{t("quotationManagement.tabs.pending")}</span>
+                <span>Por Activar</span>
               </TabsTrigger>
               <TabsTrigger value="history" className="flex items-center space-x-2">
                 <CheckCircle className="w-4 h-4" />
-                <span>{t("quotationManagement.tabs.history")}</span>
+                <span>Historico</span>
               </TabsTrigger>
             </TabsList>
 
@@ -533,8 +587,7 @@ export default function UnifiedMembershipSection({
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xl font-semibold text-slate-800">
-                    {t("quotationManagement.yourQuotations", { count: quotations.length })}
-                    {quotations.length === 1 ? " abierta" : " abiertas"}
+                    {activeQuotations.length} Cotizacion{activeQuotations.length === 1 ? "" : "es"} Activa{activeQuotations.length === 1 ? "" : "s"}
                   </h3>
                 </div>
 
@@ -543,21 +596,30 @@ export default function UnifiedMembershipSection({
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
                     <p className="text-slate-600">{t("quotationManagement.loading")}</p>
                   </div>
-                ) : quotations.length === 0 ? (
+                ) : activeQuotations.length === 0 ? (
                   <div className="text-center py-12 bg-white rounded-xl border border-slate-200">
                     <FileText className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                    <p className="text-slate-600 mb-4">{t("quotationManagement.noQuotations")}</p>
-                    <Button
-                      onClick={() => onNavigate("membresia")}
-                      className="bg-blue-600 hover:bg-blue-700"
-                    >
-                      {t("quotationManagement.generateNew")}
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
+                    <h4 className="text-lg font-semibold text-slate-700 mb-2">No tienes cotizaciones activas</h4>
+                    <p className="text-slate-600 mb-4">
+                      {pendingActivationQuotations.length > 0 
+                        ? "Tus cotizaciones pagadas estan en proceso de activacion. Revisa la pestana 'Por Activar'."
+                        : historyQuotations.length > 0
+                          ? "Todas tus cotizaciones han sido procesadas. Revisa el historial."
+                          : "Genera una nueva cotizacion para comenzar."}
+                    </p>
+                    {pendingActivationQuotations.length === 0 && historyQuotations.length === 0 && (
+                      <Button
+                        onClick={() => onNavigate("membresia")}
+                        className="bg-blue-600 hover:bg-blue-700"
+                      >
+                        {t("quotationManagement.generateNew")}
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                      </Button>
+                    )}
                   </div>
                 ) : (
                   <div className="grid gap-6">
-                    {quotations.map((quotation) => (
+                    {activeQuotations.map((quotation) => (
                       <motion.div
                         key={quotation.id}
                         initial={{ opacity: 0, y: 20 }}
@@ -733,6 +795,56 @@ export default function UnifiedMembershipSection({
                                   <span>{t("quotationManagement.actions.payNow")}</span>
                                 </Button>
                               )}
+
+                              {quotation.status === "PAYMENT_VALIDATING" && (
+                                <div className="w-full">
+                                  {/* Card de Pago en Validacion */}
+                                  <div className="bg-gradient-to-br from-amber-50 via-orange-50 to-amber-50 border-2 border-amber-200 rounded-xl p-4 shadow-md">
+                                    <div className="flex items-start space-x-3">
+                                      <div
+                                        className="w-10 h-10 rounded-full flex items-center justify-center shadow-md flex-shrink-0"
+                                        style={{
+                                          background:
+                                            "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)",
+                                        }}
+                                      >
+                                        <Clock className="w-5 h-5 text-white animate-pulse" />
+                                      </div>
+                                      <div className="flex-1">
+                                        <h4 className="font-semibold text-amber-800 mb-1">
+                                          Pago Recibido - En Validacion
+                                        </h4>
+                                        <p className="text-sm text-amber-700 mb-3">
+                                          Tu pago ha sido recibido exitosamente. Nuestro equipo
+                                          esta validando la transaccion. Este proceso puede tomar
+                                          unas horas.
+                                        </p>
+                                        <div className="flex flex-wrap gap-2">
+                                          <div className="flex items-center space-x-1 text-xs text-amber-600 bg-amber-100 px-2 py-1 rounded-full">
+                                            <CheckCircle className="w-3 h-3" />
+                                            <span>Pago recibido</span>
+                                          </div>
+                                          <div className="flex items-center space-x-1 text-xs text-amber-600 bg-amber-100 px-2 py-1 rounded-full animate-pulse">
+                                            <Clock className="w-3 h-3" />
+                                            <span>Validando...</span>
+                                          </div>
+                                          <div className="flex items-center space-x-1 text-xs text-slate-400 bg-slate-100 px-2 py-1 rounded-full">
+                                            <CheckCircle className="w-3 h-3" />
+                                            <span>Acceso habilitado</span>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <div className="mt-3 pt-3 border-t border-amber-200">
+                                      <p className="text-xs text-amber-600 flex items-center">
+                                        <span className="mr-1">📧</span>
+                                        Te notificaremos por email cuando tu pago sea validado y
+                                        tu acceso este listo.
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
                             </div>
                           </CardContent>
                         </Card>
@@ -744,16 +856,232 @@ export default function UnifiedMembershipSection({
             </TabsContent>
 
             <TabsContent value="pending" className="mt-8">
-              <div className="text-center py-12 bg-white rounded-xl border border-slate-200">
-                <Clock className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                <p className="text-slate-600">{t("quotationManagement.noPendingPayments")}</p>
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xl font-semibold text-slate-800">
+                    {pendingActivationQuotations.length} Pago{pendingActivationQuotations.length === 1 ? "" : "s"} por Activar
+                  </h3>
+                </div>
+
+                {pendingActivationQuotations.length === 0 ? (
+                  <div className="text-center py-12 bg-white rounded-xl border border-slate-200">
+                    <Clock className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+                    <h4 className="text-lg font-semibold text-slate-700 mb-2">No hay pagos pendientes de activacion</h4>
+                    <p className="text-slate-600">Los pagos que realices apareceran aqui hasta que sean activados por nuestro equipo.</p>
+                  </div>
+                ) : (
+                  <div className="grid gap-6">
+                    {pendingActivationQuotations.map((quotation) => (
+                      <motion.div
+                        key={quotation.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5 }}
+                      >
+                        <Card className="border-2 border-amber-200 shadow-lg bg-gradient-to-r from-amber-50/50 to-white">
+                          <CardHeader className="pb-4">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center space-x-3">
+                                <CardTitle className="text-lg font-semibold text-slate-800">
+                                  {quotation.number}
+                                </CardTitle>
+                                <Badge className="bg-amber-100 text-amber-800 border-amber-200 flex items-center space-x-1">
+                                  <Clock className="w-4 h-4 animate-pulse" />
+                                  <span>Pago en Validacion</span>
+                                </Badge>
+                              </div>
+                              <span className="text-sm text-slate-500">
+                                {quotation.date}
+                              </span>
+                            </div>
+                          </CardHeader>
+
+                          <CardContent className="space-y-4">
+                            {/* Card de estado de activacion */}
+                            <div className="bg-gradient-to-br from-amber-50 via-orange-50 to-amber-50 border-2 border-amber-200 rounded-xl p-4">
+                              <div className="flex items-start space-x-3">
+                                <div
+                                  className="w-10 h-10 rounded-full flex items-center justify-center shadow-md flex-shrink-0"
+                                  style={{
+                                    background: "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)",
+                                  }}
+                                >
+                                  <Clock className="w-5 h-5 text-white animate-pulse" />
+                                </div>
+                                <div className="flex-1">
+                                  <h4 className="font-semibold text-amber-800 mb-1">
+                                    Tu pago esta siendo procesado
+                                  </h4>
+                                  <p className="text-sm text-amber-700 mb-3">
+                                    Nuestro equipo esta validando tu pago y preparando tu producto. Te notificaremos cuando este listo.
+                                  </p>
+                                  <div className="flex flex-wrap gap-2">
+                                    <div className="flex items-center space-x-1 text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full">
+                                      <CheckCircle className="w-3 h-3" />
+                                      <span>Pago recibido</span>
+                                    </div>
+                                    <div className="flex items-center space-x-1 text-xs text-amber-600 bg-amber-100 px-2 py-1 rounded-full animate-pulse">
+                                      <Clock className="w-3 h-3" />
+                                      <span>Validando pago...</span>
+                                    </div>
+                                    <div className="flex items-center space-x-1 text-xs text-slate-400 bg-slate-100 px-2 py-1 rounded-full">
+                                      <Star className="w-3 h-3" />
+                                      <span>Activacion del producto</span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="grid md:grid-cols-2 gap-4">
+                              <div>
+                                <h4 className="font-medium text-slate-700 mb-2">Detalles:</h4>
+                                <div className="space-y-1 text-sm text-slate-600">
+                                  {quotation.membership !== "Sin membresia" && (
+                                    <p>Membresia: {quotation.membership}</p>
+                                  )}
+                                  {quotation.products.length > 0 && (
+                                    <>
+                                      {quotation.products.map((product, index) => (
+                                        <p key={`product-${index}`}>
+                                          Producto: {typeof product === "string" ? product : product.name}
+                                        </p>
+                                      ))}
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+                              <div>
+                                <h4 className="font-medium text-slate-700 mb-2">Total Pagado:</h4>
+                                <p className="text-2xl font-bold text-green-600">
+                                  ${Math.round(quotation.total).toLocaleString("es-CO")}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex flex-wrap gap-3 pt-4 border-t border-slate-200">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="flex items-center space-x-2"
+                                onClick={() => handleViewDetail(quotation)}
+                              >
+                                <Eye className="w-4 h-4" />
+                                <span>Ver Detalle</span>
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="flex items-center space-x-2"
+                                onClick={() => handleDownloadPDF(quotation)}
+                              >
+                                <Download className="w-4 h-4" />
+                                <span>Descargar PDF</span>
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </motion.div>
+                    ))}
+                  </div>
+                )}
               </div>
             </TabsContent>
 
             <TabsContent value="history" className="mt-8">
-              <div className="text-center py-12 bg-white rounded-xl border border-slate-200">
-                <CheckCircle className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                <p className="text-slate-600">{t("quotationManagement.noPaymentHistory")}</p>
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xl font-semibold text-slate-800">
+                    Historial de Cotizaciones ({historyQuotations.length})
+                  </h3>
+                </div>
+
+                {historyQuotations.length === 0 ? (
+                  <div className="text-center py-12 bg-white rounded-xl border border-slate-200">
+                    <CheckCircle className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+                    <h4 className="text-lg font-semibold text-slate-700 mb-2">No hay historial aun</h4>
+                    <p className="text-slate-600">Las cotizaciones completadas apareceran aqui.</p>
+                  </div>
+                ) : (
+                  <div className="grid gap-6">
+                    {historyQuotations.map((quotation) => (
+                      <motion.div
+                        key={quotation.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5 }}
+                      >
+                        <Card className={`border shadow-lg ${quotation.status === "PAID" ? "border-green-200 bg-gradient-to-r from-green-50/50 to-white" : "border-slate-200"}`}>
+                          <CardHeader className="pb-4">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center space-x-3">
+                                <CardTitle className="text-lg font-semibold text-slate-800">
+                                  {quotation.number}
+                                </CardTitle>
+                                <Badge className={`${getStatusColor(quotation.status)} flex items-center space-x-1`}>
+                                  {getStatusIcon(quotation.status)}
+                                  <span>{getStatusText(quotation.status)}</span>
+                                </Badge>
+                              </div>
+                              <span className="text-sm text-slate-500">
+                                {quotation.date}
+                              </span>
+                            </div>
+                          </CardHeader>
+
+                          <CardContent className="space-y-4">
+                            <div className="grid md:grid-cols-2 gap-4">
+                              <div>
+                                <h4 className="font-medium text-slate-700 mb-2">Detalles:</h4>
+                                <div className="space-y-1 text-sm text-slate-600">
+                                  {quotation.membership !== "Sin membresia" && (
+                                    <p>Membresia: {quotation.membership}</p>
+                                  )}
+                                  {quotation.products.length > 0 && (
+                                    <>
+                                      {quotation.products.map((product, index) => (
+                                        <p key={`product-${index}`}>
+                                          Producto: {typeof product === "string" ? product : product.name}
+                                        </p>
+                                      ))}
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+                              <div>
+                                <h4 className="font-medium text-slate-700 mb-2">Total:</h4>
+                                <p className="text-2xl font-bold text-slate-800">
+                                  ${Math.round(quotation.total).toLocaleString("es-CO")}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex flex-wrap gap-3 pt-4 border-t border-slate-200">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="flex items-center space-x-2"
+                                onClick={() => handleViewDetail(quotation)}
+                              >
+                                <Eye className="w-4 h-4" />
+                                <span>Ver Detalle</span>
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="flex items-center space-x-2"
+                                onClick={() => handleDownloadPDF(quotation)}
+                              >
+                                <Download className="w-4 h-4" />
+                                <span>Descargar PDF</span>
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </motion.div>
+                    ))}
+                  </div>
+                )}
               </div>
             </TabsContent>
           </Tabs>
@@ -943,6 +1271,131 @@ export default function UnifiedMembershipSection({
                 </motion.div>
               </div>
             </div>
+          </motion.div>
+        )}
+
+        {/* Sección de Productos Adquiridos (Tenants) */}
+        {userTenants.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.5 }}
+            className="mt-8"
+          >
+            <Card className="shadow-lg rounded-xl border border-slate-200 bg-white">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-xl md:text-2xl font-bold text-slate-800 flex items-center gap-3">
+                  <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center shadow-md">
+                    <Package className="w-5 h-5 text-white" />
+                  </div>
+                  Tus Productos Adquiridos
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {userTenants.map((tenant) => (
+                  <div
+                    key={tenant.id}
+                    className={`p-4 rounded-xl border-2 ${
+                      tenant.status === "ACTIVE"
+                        ? "border-green-200 bg-gradient-to-r from-green-50 to-emerald-50"
+                        : tenant.status === "PENDING"
+                          ? "border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50"
+                          : "border-slate-200 bg-slate-50"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div
+                          className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-md ${
+                            tenant.status === "ACTIVE"
+                              ? "bg-gradient-to-br from-green-500 to-emerald-600"
+                              : tenant.status === "PENDING"
+                                ? "bg-gradient-to-br from-amber-500 to-orange-600"
+                                : "bg-gradient-to-br from-slate-400 to-slate-500"
+                          }`}
+                        >
+                          <Building2 className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                          <h4 className="font-semibold text-lg text-slate-800">{tenant.name}</h4>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge
+                              className={`text-xs ${
+                                tenant.status === "ACTIVE"
+                                  ? "bg-green-100 text-green-800 border-green-200"
+                                  : tenant.status === "PENDING"
+                                    ? "bg-amber-100 text-amber-800 border-amber-200"
+                                    : "bg-slate-100 text-slate-800 border-slate-200"
+                              }`}
+                            >
+                              {tenant.status === "ACTIVE" && (
+                                <>
+                                  <CheckCircle className="w-3 h-3 mr-1" /> Activo
+                                </>
+                              )}
+                              {tenant.status === "PENDING" && (
+                                <>
+                                  <Clock className="w-3 h-3 mr-1 animate-pulse" /> En Configuracion
+                                </>
+                              )}
+                              {tenant.status === "SUSPENDED" && (
+                                <>
+                                  <AlertCircle className="w-3 h-3 mr-1" /> Suspendido
+                                </>
+                              )}
+                              {tenant.status === "CANCELLED" && (
+                                <>
+                                  <AlertCircle className="w-3 h-3 mr-1" /> Cancelado
+                                </>
+                              )}
+                            </Badge>
+                            <span className="text-xs text-slate-500">Plan: {tenant.plan}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        {tenant.status === "ACTIVE" ? (
+                          <a
+                            href={`/tenant/${tenant.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-medium rounded-lg shadow-md hover:shadow-lg hover:from-green-600 hover:to-emerald-700 transition-all"
+                          >
+                            <ExternalLink className="w-4 h-4" />
+                            Acceder a Mi Empresa
+                          </a>
+                        ) : tenant.status === "PENDING" ? (
+                          <div className="text-right">
+                            <p className="text-sm font-medium text-amber-700">Configurando tu espacio...</p>
+                            <p className="text-xs text-amber-600">Te notificaremos cuando este listo</p>
+                          </div>
+                        ) : (
+                          <Button variant="outline" size="sm" disabled>
+                            No Disponible
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                    {tenant.status === "PENDING" && (
+                      <div className="mt-4 p-3 bg-amber-100/50 rounded-lg">
+                        <div className="flex items-start gap-2">
+                          <Clock className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
+                          <div>
+                            <p className="text-sm text-amber-800 font-medium">
+                              Tu producto empresarial esta siendo configurado
+                            </p>
+                            <p className="text-xs text-amber-700 mt-1">
+                              Nuestro equipo esta preparando tu espacio de trabajo. Este proceso puede tomar entre 24-48 horas habiles.
+                              Te enviaremos un correo electronico con los datos de acceso cuando este listo.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
           </motion.div>
         )}
       </div>

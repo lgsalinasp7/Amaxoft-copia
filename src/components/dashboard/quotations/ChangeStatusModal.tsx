@@ -28,6 +28,7 @@ const STATUS_LABELS: Record<QuotationStatus, string> = {
   ASSIGNED: "Asignada",
   PENDING_AUTHORIZATION: "Por Autorizar",
   AUTHORIZED: "Autorizada",
+  PAYMENT_VALIDATING: "Pago en Validacion",
   PAID: "Pagada",
   CLOSED: "Cerrada",
   DISMISSED: "Desestimada",
@@ -47,7 +48,8 @@ const NEXT_STATUSES: Record<QuotationStatus, QuotationStatus[]> = {
     QuotationStatus.EXPIRED,
   ],
   PENDING_AUTHORIZATION: [QuotationStatus.AUTHORIZED, QuotationStatus.DISMISSED],
-  AUTHORIZED: [QuotationStatus.PAID, QuotationStatus.DISMISSED],
+  AUTHORIZED: [QuotationStatus.PAYMENT_VALIDATING, QuotationStatus.PAID, QuotationStatus.DISMISSED],
+  PAYMENT_VALIDATING: [QuotationStatus.PAID, QuotationStatus.AUTHORIZED, QuotationStatus.DISMISSED], // Pago en validacion puede ir a PAID o volver a AUTHORIZED
   PAID: [QuotationStatus.CLOSED],
   CLOSED: [], // Estado final, no se puede cambiar
   DISMISSED: [QuotationStatus.OPEN], // Solo reapertura

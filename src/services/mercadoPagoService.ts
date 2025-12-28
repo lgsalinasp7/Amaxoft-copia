@@ -111,24 +111,39 @@ class MercadoPagoService {
     logger.info({ data, idempotencyKey }, "Creating Mercado Pago payment preference");
 
     try {
+      // Construir el body de la preferencia
+      const preferenceBody: any = {
+        items: data.items.map((item) => ({
+          id: item.id || "item",
+          title: item.title,
+          description: item.description || "",
+          quantity: item.quantity,
+          unit_price: item.unit_price,
+          currency_id: item.currency_id || "COP",
+        })),
+        payer: data.payer,
+        external_reference: data.external_reference,
+        statement_descriptor: data.statement_descriptor,
+        payment_methods: data.payment_methods,
+      };
+
+      // Solo agregar notification_url si está definido y válido
+      if (data.notification_url && data.notification_url.trim() !== "") {
+        preferenceBody.notification_url = data.notification_url;
+      }
+
+      // Para Payment Brick, NO usar auto_return ni back_urls
+      // El Brick maneja el flujo internamente con callbacks
+      // Solo agregar back_urls si están definidas (para Checkout Pro, no para Brick)
+      // Pero NO agregar auto_return porque causa error con Payment Brick
+      if (data.back_urls?.success) {
+        preferenceBody.back_urls = data.back_urls;
+        // NO agregar auto_return para Payment Brick
+        // auto_return solo se usa para Checkout Pro (redirección)
+      }
+
       const preference = await this.preferenceClient.create({
-        body: {
-          items: data.items.map((item) => ({
-            id: item.id || "item",
-            title: item.title,
-            description: item.description || "",
-            quantity: item.quantity,
-            unit_price: item.unit_price,
-            currency_id: item.currency_id || "COP",
-          })),
-          payer: data.payer,
-          back_urls: data.back_urls,
-          notification_url: data.notification_url,
-          external_reference: data.external_reference,
-          statement_descriptor: data.statement_descriptor,
-          payment_methods: data.payment_methods,
-          auto_return: "approved",
-        },
+        body: preferenceBody,
         requestOptions: {
           idempotencyKey,
         },
@@ -140,9 +155,32 @@ class MercadoPagoService {
       );
 
       return preference;
-    } catch (error) {
-      logger.error({ error, data, idempotencyKey }, "Error creating payment preference");
-      throw error;
+    } catch (error: any) {
+      // Log detallado del error para debugging
+      const errorMessage = error?.message || "Error desconocido al crear preferencia";
+      const errorStatus = error?.status || error?.statusCode || "N/A";
+      const errorCause = error?.cause || "N/A";
+      
+      logger.error(
+        {
+          error: {
+            message: errorMessage,
+            status: errorStatus,
+            cause: errorCause,
+            fullError: error,
+          },
+          data,
+          idempotencyKey,
+        },
+        "Error creating payment preference"
+      );
+
+      // Lanzar error con mensaje más descriptivo
+      const enhancedError = new Error(
+        `Error al crear preferencia de Mercado Pago: ${errorMessage}${errorStatus !== "N/A" ? ` (Status: ${errorStatus})` : ""}`
+      );
+      (enhancedError as any).originalError = error;
+      throw enhancedError;
     }
   }
 

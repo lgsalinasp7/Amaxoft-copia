@@ -1,8 +1,11 @@
 // Configuración de Feature Flags del sistema
 export const FEATURE_FLAGS = {
   // Mercado Pago: usar implementación real o mock
+  // Usar NEXT_PUBLIC_ para que esté disponible en el cliente
   USE_REAL_MERCADOPAGO:
-    process.env.USE_REAL_MERCADOPAGO === "true" || process.env.NODE_ENV === "production",
+    process.env.NEXT_PUBLIC_USE_REAL_MERCADOPAGO === "true" ||
+    process.env.USE_REAL_MERCADOPAGO === "true" ||
+    process.env.NODE_ENV === "production",
 
   // Suscripciones: habilitar pagos recurrentes
   USE_SUBSCRIPTIONS: process.env.USE_SUBSCRIPTIONS !== "false",

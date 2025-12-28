@@ -150,10 +150,51 @@ export default function EmpresaDetailPage() {
   const handleImpersonate = async () => {
     if (!tenant) return;
 
-    // TODO: Implementar impersonación
-    toast.info("Funcionalidad próximamente", {
-      description: "La impersonación estará disponible pronto",
+    // TODO: Implementar impersonacion
+    toast.info("Funcionalidad proximamente", {
+      description: "La impersonacion estara disponible pronto",
     });
+  };
+
+  // Resetear password del usuario principal del tenant
+  const handleResetPassword = async (): Promise<string> => {
+    if (!tenant) throw new Error("Tenant no encontrado");
+
+    // Generar un password temporal aleatorio
+    const tempPassword = `Temp${Math.random().toString(36).substring(2, 8)}${Math.random().toString(36).substring(2, 4).toUpperCase()}!`;
+    
+    try {
+      // Aqui iria la llamada al API para resetear el password
+      // Por ahora solo retornamos el password generado
+      // TODO: Implementar endpoint /api/tenants/[id]/reset-password
+      
+      // Simulacion de llamada al API
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      return tempPassword;
+    } catch (error) {
+      throw new Error("Error al resetear el password");
+    }
+  };
+
+  // Enviar credenciales por email al usuario del tenant
+  const handleSendCredentials = async () => {
+    if (!tenant) throw new Error("Tenant no encontrado");
+    
+    try {
+      // TODO: Implementar endpoint /api/tenants/[id]/send-credentials
+      // Por ahora solo simulamos el envio
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // La implementacion real haria:
+      // const response = await fetch(`/api/tenants/${tenant.id}/send-credentials`, {
+      //   method: "POST",
+      // });
+      // if (!response.ok) throw new Error("Error al enviar credenciales");
+      
+    } catch (error) {
+      throw new Error("Error al enviar las credenciales");
+    }
   };
 
   // Loading
@@ -225,6 +266,8 @@ export default function EmpresaDetailPage() {
         onSuspend={tenant.status === "ACTIVE" ? handleSuspend : undefined}
         onReactivate={tenant.status === "SUSPENDED" ? handleReactivate : undefined}
         onImpersonate={tenant.status === "ACTIVE" ? handleImpersonate : undefined}
+        onResetPassword={handleResetPassword}
+        onSendCredentials={handleSendCredentials}
       />
 
       {/* Tabs con información adicional */}

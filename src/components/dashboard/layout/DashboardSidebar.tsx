@@ -11,6 +11,7 @@ import {
   Briefcase,
   FileText,
   FolderOpen,
+  Building2,
   Image as ImageIcon,
   Settings,
   ChevronDown,
@@ -77,6 +78,12 @@ const sidebarItems: SidebarItem[] = [
     name: "Clientes",
     href: "/dashboard/clients",
     icon: Users,
+    roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"], // Solo administradores y CEOs
+  },
+  {
+    name: "Empresas",
+    href: "/dashboard/empresas",
+    icon: Building2,
     roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"], // Solo administradores y CEOs
   },
   {

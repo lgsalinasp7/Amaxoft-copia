@@ -25,7 +25,7 @@ interface QuotationDetail {
   subtotalBeforeTax?: number;
   iva?: number;
   total: number;
-  status: "PENDING_AUTHORIZATION" | "AUTHORIZED" | "PAID" | "EXPIRED";
+  status: "PENDING_AUTHORIZATION" | "AUTHORIZED" | "PAYMENT_VALIDATING" | "PAID" | "EXPIRED";
   advisor?: {
     name: string;
     email: string;
