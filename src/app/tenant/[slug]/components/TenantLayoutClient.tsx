@@ -30,11 +30,7 @@ export function TenantLayoutClient({ tenant, children }: TenantLayoutClientProps
       <div className="lg:hidden flex items-center justify-between bg-white border-b border-gray-200 px-4 py-3 z-50 shadow-sm">
         {/* Logo o nombre del tenant */}
         {tenant.logoUrl ? (
-          <img
-            src={tenant.logoUrl}
-            alt={tenant.name}
-            className="h-9 w-auto object-contain"
-          />
+          <img src={tenant.logoUrl} alt={tenant.name} className="h-9 w-auto object-contain" />
         ) : (
           <div className="flex items-center gap-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-blue-600 font-semibold">
@@ -85,11 +81,7 @@ export function TenantLayoutClient({ tenant, children }: TenantLayoutClientProps
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
               className="fixed top-0 left-0 h-full w-72 bg-white z-50 flex flex-col shadow-2xl lg:hidden"
             >
-              <TenantSidebar
-                tenant={tenant}
-                variant="mobile"
-                onClose={toggleMobileMenu}
-              />
+              <TenantSidebar tenant={tenant} variant="mobile" onClose={toggleMobileMenu} />
             </motion.aside>
           </>
         )}
