@@ -15,18 +15,20 @@ import {
   Image as ImageIcon,
   Settings,
   ChevronDown,
-  Menu,
   X,
   LogOut,
 } from "lucide-react";
 import Image from "next/image";
 import { UserRole } from "@/types/auth-extended";
 import { useAuthStore } from "@/stores/auth-store";
+import { cn } from "@/lib/utils";
 
 interface DashboardSidebarProps {
   userRole: UserRole;
   userName: string;
   userAvatar?: string;
+  variant?: "desktop" | "mobile";
+  onClose?: () => void;
 }
 
 interface SidebarItem {
@@ -48,49 +50,49 @@ const sidebarItems: SidebarItem[] = [
     name: "Membresías",
     href: "/dashboard/memberships",
     icon: Users,
-    roles: ["USST", "USPR", "USPL"], // Solo clientes
+    roles: ["USST", "USPR", "USPL"],
   },
   {
     name: "Cotizaciones",
     href: "/dashboard/quotations",
     icon: FileText,
-    roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"], // Solo administradores y CEOs
+    roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
   },
   {
     name: "Pagos",
     href: "/dashboard/payments",
     icon: CreditCard,
-    roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"], // Solo administradores y CEOs
+    roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
   },
   {
     name: "Proyectos",
     href: "/dashboard/projects",
     icon: FolderOpen,
-    roles: ["USST", "USPR", "USPL", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"], // Clientes y administradores/CEOs
+    roles: ["USST", "USPR", "USPL", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
   },
   {
     name: "Productos",
     href: "/dashboard/products",
     icon: Package,
-    roles: ["USST", "USPR", "USPL"], // Solo clientes
+    roles: ["USST", "USPR", "USPL"],
   },
   {
     name: "Clientes",
     href: "/dashboard/clients",
     icon: Users,
-    roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"], // Solo administradores y CEOs
+    roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
   },
   {
     name: "Empresas",
     href: "/dashboard/empresas",
     icon: Building2,
-    roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"], // Solo administradores y CEOs
+    roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
   },
   {
-    name: "Configuración",
+    name: "Configuracion",
     href: "/dashboard/settings",
     icon: Settings,
-    roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"], // Solo administradores y CEOs
+    roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
     subItems: [
       {
         name: "Publicidades",
@@ -141,11 +143,11 @@ const getRoleName = (role: UserRole): string => {
 export default function DashboardSidebar({
   userRole,
   userName,
-  userAvatar,
+  variant = "desktop",
+  onClose,
 }: DashboardSidebarProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const [isMobileOpen, setIsMobileOpen] = React.useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
   const { logout } = useAuthStore();
@@ -173,10 +175,10 @@ export default function DashboardSidebar({
     });
   };
 
-  // Auto-expand configuración si estamos en una ruta de settings
+  // Auto-expand configuracion si estamos en una ruta de settings
   React.useEffect(() => {
     if (pathname?.startsWith("/dashboard/settings")) {
-      setExpandedItems((prev) => new Set(prev).add("Configuración"));
+      setExpandedItems((prev) => new Set(prev).add("Configuracion"));
     }
   }, [pathname]);
 
@@ -189,9 +191,8 @@ export default function DashboardSidebar({
 
   const handleLogout = async () => {
     await logout();
-    setIsMobileOpen(false);
+    onClose?.();
     setIsUserMenuOpen(false);
-    // Redirigir a landing page después del logout
     router.push("/");
   };
 
@@ -212,233 +213,164 @@ export default function DashboardSidebar({
     };
   }, [isUserMenuOpen, handleClickOutside]);
 
+  // Cerrar sidebar en mobile cuando se navega
+  const handleNavigation = (href: string) => {
+    router.push(href);
+    if (variant === "mobile") {
+      onClose?.();
+    }
+  };
+
+  const isMobile = variant === "mobile";
+
   return (
-    <>
-      {/* Mobile menu button */}
-      <button
-        onClick={() => setIsMobileOpen(!isMobileOpen)}
-        className="lg:hidden fixed top-4 left-4 z-50 bg-white p-2 rounded-md shadow-md hover:bg-gray-50 transition-colors"
-        aria-label="Toggle menu"
-      >
-        {isMobileOpen ? (
-          <X className="h-6 w-6 text-gray-700" />
-        ) : (
-          <Menu className="h-6 w-6 text-gray-700" />
-        )}
-      </button>
-
-      {/* Mobile overlay */}
-      {isMobileOpen && (
-        <div
-          className="lg:hidden fixed inset-0 bg-black bg-opacity-50 z-40"
-          onClick={() => setIsMobileOpen(false)}
-        />
-      )}
-
-      {/* Sidebar */}
-      <aside
-        className={`
-        fixed inset-y-0 left-0 z-50 bg-white border-r border-gray-200 flex flex-col 
-        shadow-lg lg:shadow-sm h-screen transform transition-all duration-300 ease-in-out
-        ${isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
-      `}
-        style={{
-          width: "clamp(200px, 12vw, 320px)",
-          margin: 0,
-          padding: 0,
-        }}
-      >
+    <div className="flex flex-col h-full bg-white border-r border-gray-200">
+      {/* Header del sidebar */}
+      <div className="flex items-center justify-between border-b border-gray-200 p-4">
         {/* Logo */}
-        <div
-          className="border-b border-gray-200"
-          style={{
-            paddingTop: "clamp(1rem, 3vw, 2rem)",
-            paddingBottom: "clamp(0.625rem, 1.75vw, 1.25rem)",
-            paddingLeft: "clamp(0.5rem, 2vw, 1rem)",
-            paddingRight: "clamp(0.5rem, 2vw, 1rem)",
-          }}
-        >
-          <div className="flex items-center justify-center">
-            <Image
-              src="/amasoftLogoRec.svg"
-              alt="Amaxoft Logo"
-              width={160}
-              height={60}
-              className="object-contain"
-              style={{ height: "auto", maxWidth: "clamp(120px, 10vw, 160px)" }}
-              priority
-            />
-          </div>
+        <div className="flex items-center justify-center flex-1">
+          <Image
+            src="/amasoftLogoRec.svg"
+            alt="Amaxoft Logo"
+            width={140}
+            height={50}
+            className="object-contain h-auto max-w-[140px]"
+            priority
+          />
         </div>
-
-        {/* Navigation */}
-        <nav className="flex-1 fluid-padding-sm overflow-y-auto">
-          <div className="space-y-1">
-            {filteredItems.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(item.href);
-              const hasSubItems = item.subItems && item.subItems.length > 0;
-              const isExpanded = expandedItems.has(item.name);
-              const filteredSubItems = hasSubItems
-                ? item.subItems!.filter((subItem) => subItem.roles.includes(userRole))
-                : [];
-
-              return (
-                <div key={item.name}>
-                  <button
-                    onClick={() => {
-                      if (hasSubItems) {
-                        toggleSubmenu(item.name);
-                      } else {
-                        router.push(item.href);
-                        setIsMobileOpen(false);
-                      }
-                    }}
-                    className={`
-                      w-full text-left rounded-lg flex items-center font-medium 
-                      transition-all duration-200 fluid-text-sm fluid-padding-sm fluid-gap-sm
-                      ${
-                        active
-                          ? "bg-gradient-to-r from-[#166099] to-[#3698d0] text-white shadow-sm"
-                          : "text-gray-700 hover:bg-gray-50"
-                      }
-                    `}
-                  >
-                    <div
-                      className="flex-shrink-0 flex items-center justify-center"
-                      style={{
-                        width: "clamp(0.875rem, 1.2vw, 1rem)",
-                        height: "clamp(0.875rem, 1.2vw, 1rem)",
-                        minWidth: "0.875rem",
-                        minHeight: "0.875rem",
-                      }}
-                    >
-                      <Icon className="w-full h-full flex-shrink-0 block" />
-                    </div>
-                    <span className="flex-1">{item.name}</span>
-                    {hasSubItems && (
-                      <ChevronDown
-                        className="transition-transform duration-200"
-                        style={{
-                          width: "clamp(0.875rem, 1.2vw, 1rem)",
-                          height: "clamp(0.875rem, 1.2vw, 1rem)",
-                          transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
-                        }}
-                      />
-                    )}
-                  </button>
-                  {hasSubItems && isExpanded && (
-                    <AnimatePresence>
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="ml-4 mt-1 space-y-1 border-l-2 border-gray-200 pl-2"
-                      >
-                        {filteredSubItems.map((subItem) => {
-                          const SubIcon = subItem.icon;
-                          const subActive = isActive(subItem.href);
-                          return (
-                            <button
-                              key={subItem.name}
-                              onClick={() => {
-                                router.push(subItem.href);
-                                setIsMobileOpen(false);
-                              }}
-                              className={`
-                                w-full text-left rounded-lg flex items-center font-medium 
-                                transition-all duration-200 fluid-text-xs fluid-padding-sm fluid-gap-sm
-                                ${
-                                  subActive
-                                    ? "bg-gradient-to-r from-[#166099] to-[#3698d0] text-white shadow-sm"
-                                    : "text-gray-600 hover:bg-gray-50"
-                                }
-                              `}
-                            >
-                              <div
-                                className="flex-shrink-0 flex items-center justify-center"
-                                style={{
-                                  width: "clamp(0.75rem, 1vw, 0.875rem)",
-                                  height: "clamp(0.75rem, 1vw, 0.875rem)",
-                                  minWidth: "0.75rem",
-                                  minHeight: "0.75rem",
-                                }}
-                              >
-                                <SubIcon className="w-full h-full flex-shrink-0 block" />
-                              </div>
-                              <span>{subItem.name}</span>
-                            </button>
-                          );
-                        })}
-                      </motion.div>
-                    </AnimatePresence>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </nav>
-
-        {/* User info with dropdown */}
-        <div className="fluid-padding-sm border-t border-gray-200" ref={userMenuRef}>
+        {/* Boton cerrar solo en mobile */}
+        {isMobile && (
           <button
-            onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-            className="w-full flex items-center fluid-gap-sm fluid-padding-sm rounded-xl hover:bg-gray-50 cursor-pointer transition-all duration-200"
+            onClick={onClose}
+            className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+            aria-label="Cerrar menu"
           >
-            <div
-              className="rounded-full bg-gradient-to-br from-[#166099] to-[#3698d0] flex items-center justify-center text-white font-bold shadow-sm"
-              style={{
-                width: "clamp(2.5rem, 3vw, 2.75rem)",
-                height: "clamp(2.5rem, 3vw, 2.75rem)",
-                fontSize: "clamp(0.75rem, 1vw, 0.875rem)",
-              }}
-            >
-              {initials}
-            </div>
-            <div className="flex-1 min-w-0 text-left">
-              <div className="fluid-text-sm font-semibold text-gray-900 truncate">{userName}</div>
-              <div className="fluid-text-xs text-[#166099] font-medium">
-                {getRoleName(userRole)}
-              </div>
-            </div>
-            <ChevronDown
-              className="text-gray-500 transition-transform duration-200"
-              style={{
-                width: "clamp(0.875rem, 1.2vw, 1rem)",
-                height: "clamp(0.875rem, 1.2vw, 1rem)",
-                transform: isUserMenuOpen ? "rotate(180deg)" : "rotate(0deg)",
-              }}
-            />
+            <X className="h-5 w-5 text-gray-500" />
           </button>
+        )}
+      </div>
 
-          {/* Dropdown menu */}
-          <AnimatePresence>
-            {isUserMenuOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2 }}
-                className="mt-2 bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden"
-              >
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto p-3">
+        <div className="space-y-1">
+          {filteredItems.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item.href);
+            const hasSubItems = item.subItems && item.subItems.length > 0;
+            const isExpanded = expandedItems.has(item.name);
+            const filteredSubItems = hasSubItems
+              ? item.subItems!.filter((subItem) => subItem.roles.includes(userRole))
+              : [];
+
+            return (
+              <div key={item.name}>
                 <button
-                  onClick={handleLogout}
-                  className="w-full text-left flex items-center font-medium text-red-600 hover:bg-red-50 transition-all duration-200 fluid-text-sm fluid-padding-sm fluid-gap-sm"
+                  onClick={() => {
+                    if (hasSubItems) {
+                      toggleSubmenu(item.name);
+                    } else {
+                      handleNavigation(item.href);
+                    }
+                  }}
+                  className={cn(
+                    "w-full text-left rounded-lg flex items-center font-medium",
+                    "transition-all duration-200 px-3 py-2.5 gap-3 text-sm",
+                    active
+                      ? "bg-gradient-to-r from-[#166099] to-[#3698d0] text-white shadow-sm"
+                      : "text-gray-700 hover:bg-gray-100"
+                  )}
                 >
-                  <LogOut
-                    style={{
-                      width: "clamp(0.875rem, 1.2vw, 1rem)",
-                      height: "clamp(0.875rem, 1.2vw, 1rem)",
-                    }}
-                  />
-                  <span>Cerrar sesión</span>
+                  <Icon className="h-5 w-5 flex-shrink-0" />
+                  <span className="flex-1 truncate">{item.name}</span>
+                  {hasSubItems && (
+                    <ChevronDown
+                      className={cn(
+                        "h-4 w-4 transition-transform duration-200",
+                        isExpanded && "rotate-180"
+                      )}
+                    />
+                  )}
                 </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                {hasSubItems && isExpanded && (
+                  <AnimatePresence>
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="ml-4 mt-1 space-y-1 border-l-2 border-gray-200 pl-3"
+                    >
+                      {filteredSubItems.map((subItem) => {
+                        const SubIcon = subItem.icon;
+                        const subActive = isActive(subItem.href);
+                        return (
+                          <button
+                            key={subItem.name}
+                            onClick={() => handleNavigation(subItem.href)}
+                            className={cn(
+                              "w-full text-left rounded-lg flex items-center font-medium",
+                              "transition-all duration-200 px-3 py-2 gap-2.5 text-sm",
+                              subActive
+                                ? "bg-gradient-to-r from-[#166099] to-[#3698d0] text-white shadow-sm"
+                                : "text-gray-600 hover:bg-gray-100"
+                            )}
+                          >
+                            <SubIcon className="h-4 w-4 flex-shrink-0" />
+                            <span className="truncate">{subItem.name}</span>
+                          </button>
+                        );
+                      })}
+                    </motion.div>
+                  </AnimatePresence>
+                )}
+              </div>
+            );
+          })}
         </div>
-      </aside>
-    </>
+      </nav>
+
+      {/* User info with dropdown */}
+      <div className="p-3 border-t border-gray-200" ref={userMenuRef}>
+        <button
+          onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+          className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-50 cursor-pointer transition-all duration-200"
+        >
+          <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[#166099] to-[#3698d0] flex items-center justify-center text-white font-bold shadow-sm text-sm flex-shrink-0">
+            {initials}
+          </div>
+          <div className="flex-1 min-w-0 text-left">
+            <div className="text-sm font-semibold text-gray-900 truncate">{userName}</div>
+            <div className="text-xs text-[#166099] font-medium">{getRoleName(userRole)}</div>
+          </div>
+          <ChevronDown
+            className={cn(
+              "h-4 w-4 text-gray-500 transition-transform duration-200",
+              isUserMenuOpen && "rotate-180"
+            )}
+          />
+        </button>
+
+        {/* Dropdown menu */}
+        <AnimatePresence>
+          {isUserMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2 }}
+              className="mt-2 bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden"
+            >
+              <button
+                onClick={handleLogout}
+                className="w-full text-left flex items-center font-medium text-red-600 hover:bg-red-50 transition-all duration-200 px-3 py-2.5 gap-2.5 text-sm"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Cerrar sesion</span>
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
   );
 }

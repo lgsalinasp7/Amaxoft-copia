@@ -1,12 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { useAuthStore } from "@/stores/auth-store";
 import DashboardSidebar from "@/components/dashboard/layout/DashboardSidebar";
 import DashboardHeader from "@/components/dashboard/layout/DashboardHeader";
-import { Loader2 } from "lucide-react";
+import { Loader2, Menu, X } from "lucide-react";
 import { UserRole } from "@/types/auth-extended";
-import { useViewport } from "@/hooks/useViewport";
-import { useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
 
 const getRoleName = (role: UserRole): string => {
   const roleNames: Record<UserRole, string> = {
@@ -28,16 +29,11 @@ const getRoleName = (role: UserRole): string => {
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuthStore();
-  const viewport = useViewport();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Actualizar variables CSS dinámicamente basado en viewport
-  useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty("--sidebar-width", `${viewport.sidebarWidth}px`);
-    root.style.setProperty("--container-max-width", `${viewport.containerMaxWidth}px`);
-    root.style.setProperty("--base-font-size", `${viewport.baseFontSize}px`);
-    root.style.setProperty("--spacing-unit", `${viewport.spacingUnit}px`);
-  }, [viewport]);
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen);
+  };
 
   if (isLoading) {
     return (
@@ -59,45 +55,84 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const roleName = getRoleName(userRole);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 w-full font-sans">
-      <div className="flex h-screen overflow-hidden">
-        {/* Sidebar */}
+    <div className="flex flex-col lg:flex-row h-screen w-full overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100 font-sans">
+      {/* Header movil con hamburguesa a la DERECHA - Solo visible en mobile/tablet */}
+      <div className="lg:hidden flex items-center justify-between bg-white border-b border-gray-200 px-4 py-3 z-50 shadow-sm">
+        <Image
+          src="/amasoftLogoRec.svg"
+          alt="Amaxoft Logo"
+          width={120}
+          height={40}
+          className="h-9 w-auto object-contain"
+          priority
+        />
+        <button
+          onClick={toggleMobileMenu}
+          className="p-2.5 rounded-lg hover:bg-gray-100 transition-colors"
+          aria-label={isMobileMenuOpen ? "Cerrar menu" : "Abrir menu"}
+        >
+          {isMobileMenuOpen ? (
+            <X className="w-6 h-6 text-gray-700" />
+          ) : (
+            <Menu className="w-6 h-6 text-gray-700" />
+          )}
+        </button>
+      </div>
+
+      {/* Sidebar Desktop - Oculto en mobile, siempre visible en desktop */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 lg:flex-shrink-0">
         <DashboardSidebar
           userRole={userRole}
           userName={userName}
           userAvatar={user.profilePhoto || user.image || undefined}
+          variant="desktop"
         />
+      </aside>
 
-        {/* Main Content */}
-        <main
-          className="flex-1 overflow-y-auto w-full"
-          style={{
-            marginLeft: viewport.isDesktop ? `var(--sidebar-width)` : "0",
-            maxWidth: viewport.isDesktop ? `calc(100% - var(--sidebar-width))` : "100%",
-          }}
-        >
-          {/* Header - Se extiende hasta el borde derecho */}
-          <DashboardHeader roleName={roleName} />
+      {/* Sidebar Movil como Overlay con animacion */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
+              onClick={toggleMobileMenu}
+            />
 
-          {/* Content - Con maxWidth limitado */}
-          <div
-            className="w-full"
-            style={{
-              maxWidth: `${viewport.containerMaxWidth}px`,
-            }}
-          >
-            <div
-              className="fluid-padding-y"
-              style={{
-                paddingLeft: "clamp(0.75rem, 1.5vw, 1.25rem)",
-                paddingRight: "clamp(1rem, 3vw, 2rem)",
-              }}
+            {/* Mobile Sidebar */}
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", damping: 25, stiffness: 200 }}
+              className="fixed top-0 left-0 h-full w-72 bg-white z-50 flex flex-col shadow-2xl lg:hidden"
             >
-              {children}
-            </div>
-          </div>
-        </main>
-      </div>
+              <DashboardSidebar
+                userRole={userRole}
+                userName={userName}
+                userAvatar={user.profilePhoto || user.image || undefined}
+                variant="mobile"
+                onClose={toggleMobileMenu}
+              />
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Contenido principal */}
+      <main className="flex-1 flex flex-col overflow-y-auto">
+        {/* Header */}
+        <DashboardHeader roleName={roleName} />
+
+        {/* Content */}
+        <div className="flex-1 w-full max-w-7xl mx-auto">
+          <div className="py-4 md:py-6 px-4 md:px-6 lg:px-8">{children}</div>
+        </div>
+      </main>
     </div>
   );
 }

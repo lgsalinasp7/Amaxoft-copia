@@ -1,17 +1,15 @@
 /**
  * Layout del Dashboard de Tenant
  *
- * Este layout se aplica a todas las páginas del tenant.
- * Incluye sidebar y header específicos del tenant.
+ * Este layout se aplica a todas las paginas del tenant.
+ * Incluye sidebar y header especificos del tenant.
  */
 
 import { Metadata } from "next";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { TenantProvider } from "@/shared/components/TenantProvider";
-import { TenantSidebar } from "./components/TenantSidebar";
-import { TenantHeader } from "./components/TenantHeader";
+import { TenantLayoutClient } from "./components/TenantLayoutClient";
 
 export const metadata: Metadata = {
   title: "Órdenes de Trabajo | Tenant Dashboard",
@@ -77,19 +75,7 @@ export default async function TenantLayout({ children, params }: TenantLayoutPro
 
   return (
     <TenantProvider tenantId={tenant.id} tenantSlug={tenant.slug} tenantName={tenant.name}>
-      <div className="flex min-h-screen bg-gray-50">
-        {/* Sidebar */}
-        <TenantSidebar tenant={tenant} />
-
-        {/* Contenido principal */}
-        <div className="flex flex-1 flex-col lg:ml-64">
-          {/* Header */}
-          <TenantHeader tenant={tenant} />
-
-          {/* Contenido de la página */}
-          <main className="flex-1 p-6">{children}</main>
-        </div>
-      </div>
+      <TenantLayoutClient tenant={tenant}>{children}</TenantLayoutClient>
     </TenantProvider>
   );
 }
