@@ -61,19 +61,19 @@ describe("auth-cookies", () => {
     it("debe incluir Secure en produccion", () => {
       // Guardar valor original
       const originalEnv = process.env.NODE_ENV;
-      
+
       // Mockear process.env.NODE_ENV usando jest.spyOn
       const envSpy = jest.spyOn(process.env, "NODE_ENV", "get");
       envSpy.mockReturnValue("production");
-      
+
       // Recargar el módulo para que lea el nuevo valor
       jest.resetModules();
       const { createAuthCookie: createAuthCookieProd } = require("../auth-cookies");
-      
+
       const cookie = createAuthCookieProd("token");
 
       expect(cookie).toContain("Secure");
-      
+
       // Restaurar
       envSpy.mockReturnValue(originalEnv || "test");
       envSpy.mockRestore();
@@ -83,19 +83,19 @@ describe("auth-cookies", () => {
     it("no debe incluir Secure en desarrollo", () => {
       // Guardar valor original
       const originalEnv = process.env.NODE_ENV;
-      
+
       // Mockear process.env.NODE_ENV usando jest.spyOn
       const envSpy = jest.spyOn(process.env, "NODE_ENV", "get");
       envSpy.mockReturnValue("development");
-      
+
       // Recargar el módulo para que lea el nuevo valor
       jest.resetModules();
       const { createAuthCookie: createAuthCookieDev } = require("../auth-cookies");
-      
+
       const cookie = createAuthCookieDev("token");
 
       expect(cookie).not.toContain("Secure");
-      
+
       // Restaurar
       envSpy.mockReturnValue(originalEnv || "test");
       envSpy.mockRestore();
