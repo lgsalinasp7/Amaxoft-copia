@@ -139,6 +139,11 @@ temp/
 /coverage
 /.nyc_output
 
+# Playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/
+
 # Build outputs
 /build
 /dist
