@@ -10,30 +10,30 @@ on:
     branches: [main]
     # Solo ejecutar cuando cambien archivos relevantes
     paths:
-      - 'src/**'
-      - 'public/**'
-      - 'prisma/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'tsconfig.json'
-      - 'next.config.ts'
-      - '.eslintrc*'
-      - '.prettierrc*'
-      - '.github/workflows/**'
+      - "src/**"
+      - "public/**"
+      - "prisma/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - "next.config.ts"
+      - ".eslintrc*"
+      - ".prettierrc*"
+      - ".github/workflows/**"
   pull_request:
     branches: [main]
     # Solo ejecutar cuando cambien archivos relevantes
     paths:
-      - 'src/**'
-      - 'public/**'
-      - 'prisma/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'tsconfig.json'
-      - 'next.config.ts'
-      - '.eslintrc*'
-      - '.prettierrc*'
-      - '.github/workflows/**'
+      - "src/**"
+      - "public/**"
+      - "prisma/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - "next.config.ts"
+      - ".eslintrc*"
+      - ".prettierrc*"
+      - ".github/workflows/**"
 
 env:
   NODE_VERSION: "18.x"
@@ -207,7 +207,7 @@ jobs:
     name: 📢 Notificaciones
     runs-on: ubuntu-latest
     needs: [lint-and-validate, build-and-test]
-    if: always() && false  # Deshabilitado para ahorrar minutos - cambiar a true si necesitas notificaciones
+    if: always() && false # Deshabilitado para ahorrar minutos - cambiar a true si necesitas notificaciones
 
     steps:
       - name: 📢 Notificación de éxito
