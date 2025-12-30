@@ -46,7 +46,18 @@ import { QuotationStatus } from "@prisma/client";
 import { handleApiError } from "@/lib/error-handler";
 
 jest.mock("@/lib/middleware-modules/auth", () => ({
-  withAuth: jest.fn(),
+  withAuth: jest.fn(async (request, options) => {
+    // Por defecto, autenticación exitosa
+    return {
+      success: true,
+      context: {
+        user: {
+          id: "user-1",
+          role: "USST",
+        },
+      },
+    };
+  }),
 }));
 
 jest.mock("@/lib/middleware-modules/rate-limit", () => ({
@@ -106,12 +117,18 @@ jest.mock("@/lib/error-handler", () => ({
 
 jest.mock("@/lib/middleware-modules/validation", () => {
   const { NextResponse } = require("next/server");
+  const { QuotationStatus } = require("@prisma/client");
   return {
     validateQuery: jest.fn(async (request, schema) => {
       const url = new URL(request.url);
       const queryParams: any = {};
       url.searchParams.forEach((value, key) => {
-        queryParams[key] = value;
+        // Convertir status string a enum si existe
+        if (key === "status" && value) {
+          queryParams[key] = QuotationStatus[value as keyof typeof QuotationStatus] || value;
+        } else {
+          queryParams[key] = value;
+        }
       });
       try {
         const parsed = schema.parse(queryParams);
@@ -209,10 +226,13 @@ describe("/api/quotations", () => {
 
       (quotationService.getQuotations as jest.Mock).mockResolvedValue(mockQuotations);
 
-      const request = new NextRequest("http://localhost/api/quotations?status=PENDING&page=1&limit=10", {
-        method: "GET",
-        headers: {},
-      }) as any;
+      const request = new NextRequest(
+        "http://localhost/api/quotations?status=PENDING&page=1&limit=10",
+        {
+          method: "GET",
+          headers: {},
+        }
+      ) as any;
 
       const response = await GET(request);
       const body = await response.json();
@@ -266,9 +286,17 @@ describe("/api/quotations", () => {
     });
 
     it("debe rechazar si no esta autenticado", async () => {
+      const { NextResponse } = require("next/server");
       (withAuth as jest.Mock).mockResolvedValue({
         success: false,
         error: "No autorizado",
+        response: NextResponse.json(
+          {
+            success: false,
+            error: "No autorizado",
+          },
+          { status: 401 }
+        ),
       });
 
       const request = new NextRequest("http://localhost/api/quotations", {
@@ -279,7 +307,7 @@ describe("/api/quotations", () => {
       const response = await GET(request);
 
       expect(response.status).toBe(401);
-      expect(prisma.quotation.findMany).not.toHaveBeenCalled();
+      expect(quotationService.getQuotations).not.toHaveBeenCalled();
     });
 
     it("debe manejar errores de base de datos", async () => {
@@ -472,9 +500,17 @@ describe("/api/quotations", () => {
     });
 
     it("debe rechazar si no esta autenticado", async () => {
+      const { NextResponse } = require("next/server");
       (withAuth as jest.Mock).mockResolvedValue({
         success: false,
         error: "No autorizado",
+        response: NextResponse.json(
+          {
+            success: false,
+            error: "No autorizado",
+          },
+          { status: 401 }
+        ),
       });
 
       const request = new NextRequest("http://localhost/api/quotations", {
@@ -531,4 +567,3 @@ describe("/api/quotations", () => {
     });
   });
 });
-

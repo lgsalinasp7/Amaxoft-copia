@@ -296,7 +296,10 @@ describe("/api/auth/login", () => {
     const { NextResponse } = require("next/server");
     (withRateLimit as jest.Mock).mockResolvedValue({
       success: false,
-      response: NextResponse.json({ success: false, error: "Rate limit exceeded" }, { status: 429 }),
+      response: NextResponse.json(
+        { success: false, error: "Rate limit exceeded" },
+        { status: 429 }
+      ),
     });
 
     const request = new NextRequest("http://localhost/api/auth/login", {
@@ -402,4 +405,3 @@ describe("/api/auth/login", () => {
     });
   });
 });
-

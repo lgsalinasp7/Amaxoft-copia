@@ -629,7 +629,8 @@ describe("NotificationService", () => {
         userId: "user-1",
         type: NotificationType.PAYMENT_RECEIVED,
         title: "Pago Confirmado",
-        message: "Su pago ha sido confirmado. El proyecto será iniciado próximamente. ID: payment-1",
+        message:
+          "Su pago ha sido confirmado. El proyecto será iniciado próximamente. ID: payment-1",
         channel: NotificationChannel.EMAIL,
         sent: false,
       };
@@ -662,7 +663,8 @@ describe("NotificationService", () => {
         userId: "user-1",
         type: NotificationType.PROJECT_STARTED,
         title: "Proyecto Iniciado",
-        message: "Su proyecto ha sido iniciado. Puede seguir el progreso desde su panel. ID: project-1",
+        message:
+          "Su proyecto ha sido iniciado. Puede seguir el progreso desde su panel. ID: project-1",
         channel: NotificationChannel.EMAIL,
         sent: false,
       };
@@ -695,7 +697,8 @@ describe("NotificationService", () => {
         userId: "user-1",
         type: NotificationType.GENERAL,
         title: "Membresía Próxima a Vencer",
-        message: "Su membresía vence en 7 días. Renueve para continuar disfrutando de nuestros servicios.",
+        message:
+          "Su membresía vence en 7 días. Renueve para continuar disfrutando de nuestros servicios.",
         channel: NotificationChannel.EMAIL,
         sent: false,
       };
@@ -815,4 +818,3 @@ describe("NotificationService", () => {
     });
   });
 });
-

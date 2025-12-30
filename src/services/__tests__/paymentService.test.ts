@@ -497,9 +497,9 @@ describe("PaymentService", () => {
         fileUrl: "https://example.com/proof.pdf",
       };
 
-      await expect(
-        service.uploadPaymentProof("payment-1", fileData, "user-1")
-      ).rejects.toThrow("El pago ya fue completado");
+      await expect(service.uploadPaymentProof("payment-1", fileData, "user-1")).rejects.toThrow(
+        "El pago ya fue completado"
+      );
     });
   });
 
@@ -595,9 +595,9 @@ describe("PaymentService", () => {
     it("debe lanzar error si comprobante no existe", async () => {
       (prisma.paymentProof.findUnique as jest.Mock).mockResolvedValue(null);
 
-      await expect(
-        service.verifyPaymentProof("proof-nonexistent", "user-1", true)
-      ).rejects.toThrow("Comprobante no encontrado");
+      await expect(service.verifyPaymentProof("proof-nonexistent", "user-1", true)).rejects.toThrow(
+        "Comprobante no encontrado"
+      );
     });
   });
 
@@ -757,9 +757,7 @@ describe("PaymentService", () => {
 
   describe("getBanks", () => {
     it("debe obtener bancos para PSE", async () => {
-      const mockBanks = [
-        { id: "banco-1", name: "Banco de Prueba" },
-      ];
+      const mockBanks = [{ id: "banco-1", name: "Banco de Prueba" }];
 
       (mercadoPagoMock.getBanks as jest.Mock).mockResolvedValue(mockBanks);
 
@@ -794,4 +792,3 @@ describe("PaymentService", () => {
     });
   });
 });
-
