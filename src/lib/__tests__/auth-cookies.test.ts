@@ -63,11 +63,11 @@ describe("auth-cookies", () => {
       const originalEnv = process.env.NODE_ENV;
       delete (process.env as any).NODE_ENV;
       process.env.NODE_ENV = "production";
-      
+
       const cookie = createAuthCookie("token");
 
       expect(cookie).toContain("Secure");
-      
+
       // Restaurar
       if (originalEnv) {
         process.env.NODE_ENV = originalEnv;
