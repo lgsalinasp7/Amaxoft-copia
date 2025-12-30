@@ -48,7 +48,7 @@ describe("user-transformers", () => {
 
   describe("transformUserToAuthUser", () => {
     it("debe transformar usuario basico correctamente", () => {
-      const result = transformUserToAuthUser(mockPrismaUser);
+      const result = transformUserToAuthUser(mockPrismaUser as any);
 
       expect(result.id).toBe(mockPrismaUser.id);
       expect(result.email).toBe(mockPrismaUser.email);
@@ -58,7 +58,7 @@ describe("user-transformers", () => {
     });
 
     it("debe incluir estado de compra", () => {
-      const result = transformUserToAuthUser(mockPrismaUser);
+      const result = transformUserToAuthUser(mockPrismaUser as any);
 
       expect(result.hasCompletedPurchase).toBe(true);
       expect(result.purchaseDate).toEqual(mockPrismaUser.purchaseDate);
@@ -66,7 +66,7 @@ describe("user-transformers", () => {
     });
 
     it("debe manejar profilePhoto y image", () => {
-      const result = transformUserToAuthUser(mockPrismaUser);
+      const result = transformUserToAuthUser(mockPrismaUser as any);
 
       expect(result.profilePhoto).toBe(mockPrismaUser.profilePhoto);
     });
@@ -78,7 +78,7 @@ describe("user-transformers", () => {
         image: "https://example.com/image.jpg",
       };
 
-      const result = transformUserToAuthUser(userWithImage);
+      const result = transformUserToAuthUser(userWithImage as any);
 
       expect(result.profilePhoto).toBe("https://example.com/image.jpg");
       expect(result.image).toBe("https://example.com/image.jpg");
@@ -94,7 +94,7 @@ describe("user-transformers", () => {
         image: null,
       };
 
-      const result = transformUserToAuthUser(userWithNulls);
+      const result = transformUserToAuthUser(userWithNulls as any);
 
       expect(result.name).toBeUndefined();
       expect(result.purchaseDate).toBeUndefined();
@@ -103,7 +103,7 @@ describe("user-transformers", () => {
     });
 
     it("debe establecer profile como undefined", () => {
-      const result = transformUserToAuthUser(mockPrismaUser);
+      const result = transformUserToAuthUser(mockPrismaUser as any);
       expect(result.profile).toBeUndefined();
     });
 
@@ -113,7 +113,7 @@ describe("user-transformers", () => {
         hasCompletedPurchase: false,
       };
 
-      const result = transformUserToAuthUser(userNotPurchased);
+      const result = transformUserToAuthUser(userNotPurchased as any);
       expect(result.hasCompletedPurchase).toBe(false);
     });
   });
@@ -187,7 +187,7 @@ describe("user-transformers", () => {
 
   describe("createTokenPayload", () => {
     it("debe crear payload con todos los campos", () => {
-      const result = createTokenPayload(mockPrismaUser);
+      const result = createTokenPayload(mockPrismaUser as any);
 
       expect(result.userId).toBe(mockPrismaUser.id);
       expect(result.email).toBe(mockPrismaUser.email);
@@ -209,7 +209,7 @@ describe("user-transformers", () => {
         membershipId: null,
       };
 
-      const result = createTokenPayload(userWithNulls);
+      const result = createTokenPayload(userWithNulls as any);
 
       expect(result.currentMembershipId).toBeNull();
       expect(result.companyName).toBeNull();
@@ -218,13 +218,13 @@ describe("user-transformers", () => {
     });
 
     it("debe manejar diferentes roles", () => {
-      const adminUser = { ...mockPrismaUser, role: UserRole.ADMN };
-      const advisorUser = { ...mockPrismaUser, role: UserRole.ASSR };
-      const superUser = { ...mockPrismaUser, role: UserRole.SADM };
+      const adminUser = { ...mockPrismaUser, role: UserRole.ADM1 };
+      const advisorUser = { ...mockPrismaUser, role: UserRole.ASIN };
+      const superUser = { ...mockPrismaUser, role: UserRole.CEOM };
 
-      expect(createTokenPayload(adminUser).role).toBe(UserRole.ADMN);
-      expect(createTokenPayload(advisorUser).role).toBe(UserRole.ASSR);
-      expect(createTokenPayload(superUser).role).toBe(UserRole.SADM);
+      expect(createTokenPayload(adminUser as any).role).toBe(UserRole.ADM1);
+      expect(createTokenPayload(advisorUser as any).role).toBe(UserRole.ASIN);
+      expect(createTokenPayload(superUser as any).role).toBe(UserRole.CEOM);
     });
   });
 

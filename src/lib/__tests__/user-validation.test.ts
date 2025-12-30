@@ -4,7 +4,7 @@
  */
 
 import { validateUserRegistrationData, validateUserRegistrationResponse } from "../user-validation";
-import { UserType } from "@prisma/client";
+import { UserType } from "@/types/auth";
 import { RegisterCredentials } from "@/types/auth";
 
 jest.mock("next/server", () => ({
@@ -23,8 +23,7 @@ describe("user-validation", () => {
         const data: RegisterCredentials = {
           email: "test@example.com",
           password: "Test1234",
-          firstName: "Juan",
-          lastName: "Garcia",
+          confirmPassword: "Test1234",
           phone: "3001234567",
           userType: UserType.NATURAL,
           fullName: "Juan Garcia",
@@ -41,8 +40,8 @@ describe("user-validation", () => {
         const data: RegisterCredentials = {
           email: "test@example.com",
           password: "Test1234",
-          firstName: "Juan",
-          lastName: "Garcia",
+          fullName: "Juan Garcia",
+          confirmPassword: "Test1234",
           phone: "3001234567",
           userType: UserType.NATURAL,
           documentNumber: "1234567890",
@@ -60,8 +59,7 @@ describe("user-validation", () => {
         const data: RegisterCredentials = {
           email: "test@example.com",
           password: "Test1234",
-          firstName: "Juan",
-          lastName: "Garcia",
+          confirmPassword: "Test1234",
           phone: "3001234567",
           userType: UserType.NATURAL,
           fullName: "Juan Garcia",
@@ -81,8 +79,8 @@ describe("user-validation", () => {
         const data: RegisterCredentials = {
           email: "test@example.com",
           password: "Test1234",
-          firstName: "Juan",
-          lastName: "Garcia",
+          fullName: "Juan Garcia",
+          confirmPassword: "Test1234",
           phone: "3001234567",
           userType: UserType.JURIDICA,
           companyName: "Empresa Test S.A.S.",
@@ -100,8 +98,8 @@ describe("user-validation", () => {
         const data: RegisterCredentials = {
           email: "test@example.com",
           password: "Test1234",
-          firstName: "Juan",
-          lastName: "Garcia",
+          fullName: "Juan Garcia",
+          confirmPassword: "Test1234",
           phone: "3001234567",
           userType: UserType.JURIDICA,
           nit: "900123456-7",
@@ -120,8 +118,8 @@ describe("user-validation", () => {
         const data: RegisterCredentials = {
           email: "test@example.com",
           password: "Test1234",
-          firstName: "Juan",
-          lastName: "Garcia",
+          fullName: "Juan Garcia",
+          confirmPassword: "Test1234",
           phone: "3001234567",
           userType: UserType.JURIDICA,
           companyName: "Empresa Test S.A.S.",
@@ -140,8 +138,8 @@ describe("user-validation", () => {
         const data: RegisterCredentials = {
           email: "test@example.com",
           password: "Test1234",
-          firstName: "Juan",
-          lastName: "Garcia",
+          fullName: "Juan Garcia",
+          confirmPassword: "Test1234",
           phone: "3001234567",
           userType: UserType.JURIDICA,
           companyName: "Empresa Test S.A.S.",
@@ -163,8 +161,7 @@ describe("user-validation", () => {
       const data: RegisterCredentials = {
         email: "test@example.com",
         password: "Test1234",
-        firstName: "Juan",
-        lastName: "Garcia",
+        confirmPassword: "Test1234",
         phone: "3001234567",
         userType: UserType.NATURAL,
         fullName: "Juan Garcia",
@@ -181,8 +178,8 @@ describe("user-validation", () => {
       const data: RegisterCredentials = {
         email: "test@example.com",
         password: "Test1234",
-        firstName: "Juan",
-        lastName: "Garcia",
+        fullName: "Juan Garcia",
+        confirmPassword: "Test1234",
         phone: "3001234567",
         userType: UserType.NATURAL,
         acceptDataPolicy: true,

@@ -120,17 +120,23 @@ jest.mock("@/lib/middleware-modules/validation", () => {
   const { QuotationStatus } = require("@prisma/client");
   return {
     validateQuery: jest.fn(async (request, schema) => {
-      const url = new URL(request.url);
-      const queryParams: any = {};
-      url.searchParams.forEach((value, key) => {
-        // Convertir status string a enum si existe
-        if (key === "status" && value) {
-          queryParams[key] = QuotationStatus[value as keyof typeof QuotationStatus] || value;
-        } else {
-          queryParams[key] = value;
-        }
-      });
       try {
+        const url = new URL(request.url);
+        const queryParams: Record<string, any> = {};
+        url.searchParams.forEach((value, key) => {
+          // Convertir valores según el tipo esperado
+          if (key === "status" && value) {
+            // Convertir string a enum - el schema usa z.nativeEnum que espera el valor del enum
+            // Los valores del enum son: PENDING, APPROVED, REJECTED, EXPIRED, etc.
+            queryParams[key] = value as QuotationStatus;
+          } else if (key === "page" || key === "limit") {
+            queryParams[key] = value; // El schema hace el transform de string a number
+          } else if (key === "dateFrom" || key === "dateTo") {
+            queryParams[key] = value; // El schema hace el transform de string a Date
+          } else {
+            queryParams[key] = value;
+          }
+        });
         const parsed = schema.parse(queryParams);
         return {
           success: true,
@@ -143,7 +149,7 @@ jest.mock("@/lib/middleware-modules/validation", () => {
             {
               success: false,
               error: "Datos inválidos",
-              details: error.issues,
+              details: error.issues || error.message,
             },
             { status: 400 }
           ),
@@ -151,8 +157,8 @@ jest.mock("@/lib/middleware-modules/validation", () => {
       }
     }),
     validateBody: jest.fn(async (request, schema) => {
-      const body = await request.json();
       try {
+        const body = await request.json();
         const parsed = schema.parse(body);
         return {
           success: true,
@@ -165,7 +171,7 @@ jest.mock("@/lib/middleware-modules/validation", () => {
             {
               success: false,
               error: "Datos inválidos",
-              details: error.issues,
+              details: error.issues || error.message,
             },
             { status: 400 }
           ),
@@ -176,7 +182,7 @@ jest.mock("@/lib/middleware-modules/validation", () => {
 });
 
 jest.mock("@/lib/middleware-modules/audit", () => ({
-  logDataChange: jest.fn(),
+  logDataChange: jest.fn().mockResolvedValue(undefined),
 }));
 
 jest.mock("@/lib/logger", () => ({
@@ -212,7 +218,7 @@ describe("/api/quotations", () => {
           {
             id: "quotation-1",
             consecutiveNumber: "COT-000001",
-            status: QuotationStatus.PENDING,
+            status: QuotationStatus.PENDING_AUTHORIZATION,
             clientName: "Test Client",
             clientEmail: "test@example.com",
             total: 100000,
@@ -225,9 +231,10 @@ describe("/api/quotations", () => {
       };
 
       (quotationService.getQuotations as jest.Mock).mockResolvedValue(mockQuotations);
+      (prisma.advisor.findFirst as jest.Mock).mockResolvedValue(null); // No es asesor
 
       const request = new NextRequest(
-        "http://localhost/api/quotations?status=PENDING&page=1&limit=10",
+        "http://localhost/api/quotations?status=PENDING_AUTHORIZATION&page=1&limit=10",
         {
           method: "GET",
           headers: {},
@@ -248,6 +255,7 @@ describe("/api/quotations", () => {
         quotations: [],
         total: 0,
       });
+      (prisma.advisor.findFirst as jest.Mock).mockResolvedValue(null); // No es asesor
 
       const request = new NextRequest("http://localhost/api/quotations?userId=user-1", {
         method: "GET",
@@ -269,20 +277,20 @@ describe("/api/quotations", () => {
         quotations: [],
         total: 0,
       });
+      (prisma.advisor.findFirst as jest.Mock).mockResolvedValue(null); // No es asesor
 
-      const request = new NextRequest("http://localhost/api/quotations?status=APPROVED", {
+      const request = new NextRequest("http://localhost/api/quotations?status=AUTHORIZED", {
         method: "GET",
         headers: {},
       }) as any;
 
       await GET(request);
 
-      expect(quotationService.getQuotations).toHaveBeenCalledWith(
-        expect.objectContaining({
-          status: QuotationStatus.APPROVED,
-        }),
-        expect.any(Object)
-      );
+      expect(quotationService.getQuotations).toHaveBeenCalled();
+      // Verificar que se llamó con los filtros correctos
+      const callArgs = (quotationService.getQuotations as jest.Mock).mock.calls[0];
+      expect(callArgs[0]).toHaveProperty("status");
+      expect(callArgs[0].status).toBe(QuotationStatus.AUTHORIZED);
     });
 
     it("debe rechazar si no esta autenticado", async () => {
@@ -330,26 +338,17 @@ describe("/api/quotations", () => {
       const mockQuotation = {
         id: "quotation-1",
         consecutiveNumber: "COT-000001",
-        status: QuotationStatus.PENDING,
+        status: QuotationStatus.PENDING_AUTHORIZATION,
         userId: "user-1",
         membershipId: "membership-1",
         contractPlanId: "plan-1",
         total: 100000,
+        finalTotal: 912000,
+        clientName: "Test Client",
+        clientEmail: "test@example.com",
       };
 
-      (quotationService.generateConsecutiveNumber as jest.Mock).mockResolvedValue("COT-000001");
-      (quotationService.calculatePricing as jest.Mock).mockResolvedValue({
-        membershipPrice: 960000,
-        membershipDiscount: 48000,
-        contractDiscount: 0,
-        subtotalProducts: 0,
-        subtotalServices: 0,
-        subtotal: 960000,
-        taxes: 182400,
-        finalTotal: 912000,
-        grandTotal: 1094400,
-      });
-      (prisma.quotation.create as jest.Mock).mockResolvedValue(mockQuotation);
+      (quotationService.createQuotation as jest.Mock).mockResolvedValue(mockQuotation);
 
       const request = new NextRequest("http://localhost/api/quotations", {
         method: "POST",
@@ -379,26 +378,17 @@ describe("/api/quotations", () => {
       const mockQuotation = {
         id: "quotation-1",
         consecutiveNumber: "COT-000001",
-        status: QuotationStatus.PENDING,
+        status: QuotationStatus.PENDING_AUTHORIZATION,
         userId: "user-1",
         membershipId: null,
         contractPlanId: null,
         total: 100000,
+        finalTotal: 100000,
+        clientName: "Test Client",
+        clientEmail: "test@example.com",
       };
 
-      (quotationService.generateConsecutiveNumber as jest.Mock).mockResolvedValue("COT-000001");
-      (quotationService.calculatePricing as jest.Mock).mockResolvedValue({
-        membershipPrice: 0,
-        membershipDiscount: 0,
-        contractDiscount: 0,
-        subtotalProducts: 100000,
-        subtotalServices: 0,
-        subtotal: 100000,
-        taxes: 19000,
-        finalTotal: 100000,
-        grandTotal: 119000,
-      });
-      (prisma.quotation.create as jest.Mock).mockResolvedValue(mockQuotation);
+      (quotationService.createQuotation as jest.Mock).mockResolvedValue(mockQuotation);
 
       const request = new NextRequest("http://localhost/api/quotations", {
         method: "POST",
@@ -441,6 +431,7 @@ describe("/api/quotations", () => {
       const request = new NextRequest("http://localhost/api/quotations", {
         method: "POST",
         body: JSON.stringify({
+          // Falta userId
           products: [
             {
               productId: "product-1",
@@ -456,9 +447,11 @@ describe("/api/quotations", () => {
       }) as any;
 
       const response = await POST(request);
+      const body = await response.json();
 
       expect(response.status).toBe(400);
-      expect(handleApiError).toHaveBeenCalled();
+      expect(body.success).toBe(false);
+      expect(quotationService.createQuotation).not.toHaveBeenCalled();
     });
 
     it("debe rechazar si hay membresia pero falta contractPlanId", async () => {

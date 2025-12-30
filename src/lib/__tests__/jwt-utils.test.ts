@@ -91,7 +91,7 @@ describe("jwt-utils", () => {
       const minimalPayload: AuthTokenPayload = {
         userId: "user-456",
         email: "minimal@test.com",
-        role: UserRole.ADMN,
+        role: UserRole.ADM1,
         customId: "ADMN-001",
         currentMembershipId: null,
         companyName: null,
@@ -380,7 +380,7 @@ describe("jwt-utils", () => {
 
   describe("Roles de usuario", () => {
     it("debe soportar todos los roles definidos", () => {
-      const roles = [UserRole.USST, UserRole.ADMN, UserRole.ASSR, UserRole.SADM];
+      const roles = [UserRole.USST, UserRole.ADM1, UserRole.ASIN, UserRole.CEOM];
 
       roles.forEach((role) => {
         const payload = { ...mockPayload, role };

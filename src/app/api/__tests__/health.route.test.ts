@@ -54,9 +54,21 @@ import fs from "fs";
 describe("/api/health", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // Reset env vars
-    delete process.env.VERCEL;
-    delete process.env.NODE_ENV;
+    // Reset env vars usando Object.defineProperty para evitar errores de read-only
+    if ("VERCEL" in process.env) {
+      Object.defineProperty(process.env, "VERCEL", {
+        value: undefined,
+        writable: true,
+        configurable: true,
+      });
+    }
+    if ("NODE_ENV" in process.env) {
+      Object.defineProperty(process.env, "NODE_ENV", {
+        value: undefined,
+        writable: true,
+        configurable: true,
+      });
+    }
   });
 
   it("debe retornar estado saludable cuando todos los servicios funcionan", async () => {

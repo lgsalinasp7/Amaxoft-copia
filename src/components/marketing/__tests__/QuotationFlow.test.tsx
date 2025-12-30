@@ -10,7 +10,7 @@
 import { renderHook, act } from "@testing-library/react";
 import { useQuotationStore } from "@/stores/quotation-store";
 import { MembershipPlan, ContractPlan, Product } from "@/types/membership";
-import { ServiceItem } from "@/types/services";
+import { ServiceItem } from "@/types/membership";
 
 // Mock del store
 jest.mock("@/stores/quotation-store", () => {
@@ -120,7 +120,7 @@ const mockServicio1: ServiceItem = {
   name: "Capacitacion",
   description: "Capacitacion de personal",
   price: 200000,
-  category: "capacitacion",
+  pricingType: "FIXED",
   quantity: 1,
 };
 
@@ -129,7 +129,7 @@ const mockServicio2: ServiceItem = {
   name: "Implementacion",
   description: "Implementacion del sistema",
   price: 350000,
-  category: "implementacion",
+  pricingType: "FIXED",
   quantity: 2,
 };
 

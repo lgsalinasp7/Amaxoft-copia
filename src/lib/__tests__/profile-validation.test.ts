@@ -26,9 +26,9 @@ describe("profile-validation", () => {
         country: "Colombia",
         firstName: "Juan",
         lastName: "Garcia",
-        documentType: DocumentType.CEDULA,
+        documentType: DocumentType.CEDULA_CIUDADANIA,
         documentNumber: "1234567890",
-        taxRegime: TaxRegime.REGIMEN_SIMPLIFICADO,
+        taxRegime: TaxRegime.SIMPLIFICADO,
       };
 
       const result = validateNaturalPersonProfile(profile);
@@ -44,7 +44,9 @@ describe("profile-validation", () => {
       const profile: ProfileData = {
         userType: UserType.NATURAL,
         email: "test@example.com",
-        // Faltan campos obligatorios
+        phone: "3001234567",
+        address: "Calle 123",
+        // Faltan otros campos obligatorios
       };
 
       const result = validateNaturalPersonProfile(profile);
@@ -62,9 +64,9 @@ describe("profile-validation", () => {
         department: "Cundinamarca",
         country: "Colombia",
         fullName: "Juan Garcia",
-        documentType: DocumentType.CEDULA,
+        documentType: DocumentType.CEDULA_CIUDADANIA,
         documentNumber: "1234567890",
-        taxRegime: TaxRegime.REGIMEN_SIMPLIFICADO,
+        taxRegime: TaxRegime.SIMPLIFICADO,
       };
 
       const result = validateNaturalPersonProfile(profile);
@@ -87,9 +89,9 @@ describe("profile-validation", () => {
         country: "Colombia",
         firstName: "Juan",
         lastName: "Garcia",
-        documentType: DocumentType.CEDULA,
+        documentType: DocumentType.CEDULA_CIUDADANIA,
         documentNumber: "1234567890",
-        taxRegime: TaxRegime.REGIMEN_SIMPLIFICADO,
+        taxRegime: TaxRegime.SIMPLIFICADO,
       };
 
       const result = validateNaturalPersonProfile(profile);
@@ -107,9 +109,9 @@ describe("profile-validation", () => {
         countryId: "country-1",
         firstName: "Juan",
         lastName: "Garcia",
-        documentType: DocumentType.CEDULA,
+        documentType: DocumentType.CEDULA_CIUDADANIA,
         documentNumber: "1234567890",
-        taxRegime: TaxRegime.REGIMEN_SIMPLIFICADO,
+        taxRegime: TaxRegime.SIMPLIFICADO,
       };
 
       const result = validateNaturalPersonProfile(profile);
@@ -133,7 +135,7 @@ describe("profile-validation", () => {
         country: "Colombia",
         companyName: "Empresa Test S.A.S.",
         nit: "900123456",
-        companyTaxRegime: CompanyTaxRegime.REGIMEN_COMUN,
+        companyTaxRegime: CompanyTaxRegime.RESPONSABLE_IVA,
         legalRepresentativeName: "Juan Garcia",
         legalRepresentativeDocument: "1234567890",
       };
@@ -150,7 +152,9 @@ describe("profile-validation", () => {
       const profile: ProfileData = {
         userType: UserType.JURIDICA,
         email: "test@example.com",
-        // Faltan campos obligatorios
+        phone: "3001234567",
+        address: "Calle 123",
+        // Faltan otros campos obligatorios
       };
 
       const result = validateJuridicalPersonProfile(profile);
@@ -225,9 +229,9 @@ describe("profile-validation", () => {
         firstName: "Juan",
         lastName: "Garcia",
         fullName: "Juan Garcia",
-        documentType: DocumentType.CEDULA,
+        documentType: DocumentType.CEDULA_CIUDADANIA,
         documentNumber: "1234567890",
-        taxRegime: TaxRegime.REGIMEN_SIMPLIFICADO,
+        taxRegime: TaxRegime.SIMPLIFICADO,
         rutNumber: "123",
         ciiuCodes: "1234",
         obligationCodes: "5678",

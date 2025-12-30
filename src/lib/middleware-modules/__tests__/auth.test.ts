@@ -84,6 +84,7 @@ describe("AuthMiddleware", () => {
       (jwt.verify as jest.Mock).mockReturnValue(mockToken);
 
       const request = new NextRequest("http://localhost/api/test", {
+        // @ts-expect-error - cookies no está en RequestInit pero es válido para NextRequest
         cookies: {
           accessToken: "valid-token",
         },

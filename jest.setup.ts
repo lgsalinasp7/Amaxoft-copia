@@ -3,8 +3,8 @@ import React from "react";
 import { TextEncoder, TextDecoder } from "util";
 
 // Polyfills for Node.js environment
-global.TextEncoder = TextEncoder;
-global.TextDecoder = TextDecoder as typeof global.TextDecoder;
+global.TextEncoder = TextEncoder as any;
+global.TextDecoder = TextDecoder as any;
 
 // Mock Next.js router (pages router)
 jest.mock("next/router", () => ({

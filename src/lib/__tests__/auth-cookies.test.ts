@@ -23,8 +23,28 @@ jest.mock("next/server", () => ({
 }));
 
 describe("auth-cookies", () => {
+  const originalEnv = process.env.NODE_ENV;
+
   beforeEach(() => {
-    delete process.env.NODE_ENV;
+    // Resetear NODE_ENV antes de cada test
+    if (originalEnv) {
+      Object.defineProperty(process.env, "NODE_ENV", {
+        value: originalEnv,
+        writable: true,
+        configurable: true,
+      });
+    }
+  });
+
+  afterAll(() => {
+    // Restaurar el valor original
+    if (originalEnv) {
+      Object.defineProperty(process.env, "NODE_ENV", {
+        value: originalEnv,
+        writable: true,
+        configurable: true,
+      });
+    }
   });
 
   describe("createAuthCookie", () => {
@@ -39,14 +59,22 @@ describe("auth-cookies", () => {
     });
 
     it("debe incluir Secure en produccion", () => {
-      process.env.NODE_ENV = "production";
+      Object.defineProperty(process.env, "NODE_ENV", {
+        value: "production",
+        writable: true,
+        configurable: true,
+      });
       const cookie = createAuthCookie("token");
 
       expect(cookie).toContain("Secure");
     });
 
     it("no debe incluir Secure en desarrollo", () => {
-      process.env.NODE_ENV = "development";
+      Object.defineProperty(process.env, "NODE_ENV", {
+        value: "development",
+        writable: true,
+        configurable: true,
+      });
       const cookie = createAuthCookie("token");
 
       expect(cookie).not.toContain("Secure");

@@ -183,8 +183,7 @@ describe("AuthService", () => {
     const registerData = {
       email: "new@example.com",
       password: "Test1234",
-      firstName: "Test",
-      lastName: "User",
+      confirmPassword: "Test1234",
       phone: "3001234567",
       acceptDataPolicy: true,
       acceptTerms: true,

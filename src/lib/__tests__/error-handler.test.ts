@@ -21,22 +21,28 @@ jest.mock("@prisma/client", () => ({
     PrismaClientKnownRequestError: class extends Error {
       code: string;
       meta?: object;
-      constructor(message: string, opts: { code: string; meta?: object }) {
+      clientVersion: string;
+      constructor(message: string, opts: { code: string; meta?: object; clientVersion?: string }) {
         super(message);
         this.code = opts.code;
         this.meta = opts.meta;
+        this.clientVersion = opts.clientVersion || "5.0.0";
         this.name = "PrismaClientKnownRequestError";
       }
     },
     PrismaClientUnknownRequestError: class extends Error {
-      constructor(message: string) {
+      clientVersion: string;
+      constructor(message: string, opts?: { clientVersion?: string }) {
         super(message);
+        this.clientVersion = opts?.clientVersion || "5.0.0";
         this.name = "PrismaClientUnknownRequestError";
       }
     },
     PrismaClientValidationError: class extends Error {
-      constructor(message: string) {
+      clientVersion: string;
+      constructor(message: string, opts?: { clientVersion?: string }) {
         super(message);
+        this.clientVersion = opts?.clientVersion || "5.0.0";
         this.name = "PrismaClientValidationError";
       }
     },
@@ -195,6 +201,7 @@ describe("error-handler", () => {
         const error = new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
           code: "P2002",
           meta: { target: ["email"] },
+          clientVersion: "5.0.0",
         });
 
         const response = handleApiError(error);
@@ -209,6 +216,7 @@ describe("error-handler", () => {
         const error = new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
           code: "P2002",
           meta: { target: ["sku"] },
+          clientVersion: "5.0.0",
         });
 
         const response = handleApiError(error);
@@ -222,6 +230,7 @@ describe("error-handler", () => {
         const error = new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
           code: "P2002",
           meta: { target: ["customField"] },
+          clientVersion: "5.0.0",
         });
 
         const response = handleApiError(error);
@@ -234,6 +243,7 @@ describe("error-handler", () => {
       it("debe manejar P2025 (record not found)", async () => {
         const error = new Prisma.PrismaClientKnownRequestError("Record not found", {
           code: "P2025",
+          clientVersion: "5.0.0",
         });
 
         const response = handleApiError(error);
@@ -246,6 +256,7 @@ describe("error-handler", () => {
       it("debe manejar P2003 (foreign key constraint)", async () => {
         const error = new Prisma.PrismaClientKnownRequestError("Foreign key constraint failed", {
           code: "P2003",
+          clientVersion: "5.0.0",
         });
 
         const response = handleApiError(error);
@@ -256,7 +267,7 @@ describe("error-handler", () => {
       });
 
       it("debe manejar PrismaClientUnknownRequestError", async () => {
-        const error = new Prisma.PrismaClientUnknownRequestError("Unknown error");
+        const error = new Prisma.PrismaClientUnknownRequestError("Unknown error", { clientVersion: "5.0.0" });
 
         const response = handleApiError(error);
         const body = (await response.json()) as ApiErrorResponse;
@@ -266,7 +277,7 @@ describe("error-handler", () => {
       });
 
       it("debe manejar PrismaClientValidationError", async () => {
-        const error = new Prisma.PrismaClientValidationError("Validation error");
+        const error = new Prisma.PrismaClientValidationError("Validation error", { clientVersion: "5.0.0" });
 
         const response = handleApiError(error);
         const body = (await response.json()) as ApiErrorResponse;

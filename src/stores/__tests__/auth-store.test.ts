@@ -26,16 +26,11 @@ const mockUser: AuthUser = {
   name: "Test User",
   role: "USST",
   customId: "USST-001",
-  firstName: "Test",
-  lastName: "User",
   hasCompletedPurchase: true,
-  profilePhoto: null,
-  image: null,
-  currentMembershipId: null,
-  companyName: null,
-  purchaseDate: null,
-  membershipId: null,
-  phone: "3001234567",
+  profilePhoto: undefined,
+  image: undefined,
+  purchaseDate: undefined,
+  membershipId: undefined,
 };
 
 describe("auth-store", () => {
@@ -224,8 +219,7 @@ describe("auth-store", () => {
         registerResult = await result.current.register({
           email: "new@example.com",
           password: "Test1234",
-          firstName: "Test",
-          lastName: "User",
+          confirmPassword: "Test1234",
           phone: "3001234567",
           acceptDataPolicy: true,
           acceptTerms: true,
@@ -251,8 +245,7 @@ describe("auth-store", () => {
         registerResult = await result.current.register({
           email: "existing@example.com",
           password: "Test1234",
-          firstName: "Test",
-          lastName: "User",
+          confirmPassword: "Test1234",
           phone: "3001234567",
           acceptDataPolicy: true,
           acceptTerms: true,
@@ -276,8 +269,7 @@ describe("auth-store", () => {
         registerResult = await result.current.register({
           email: "test@example.com",
           password: "Test1234",
-          firstName: "Test",
-          lastName: "User",
+          confirmPassword: "Test1234",
           phone: "3001234567",
           acceptDataPolicy: true,
           acceptTerms: true,

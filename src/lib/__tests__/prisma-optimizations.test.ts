@@ -129,12 +129,16 @@ describe("prisma-optimizations", () => {
     });
 
     it("debe trimear espacios en blanco", () => {
-      const result = buildSearchCondition("  test  ", ["name"]);
+      const result = buildSearchCondition("  test  ", ["name"]) as {
+        OR: Array<{ name: { contains: string } }>;
+      };
       expect(result?.OR[0].name.contains).toBe("test");
     });
 
     it("debe manejar multiples campos", () => {
-      const result = buildSearchCondition("query", ["field1", "field2", "field3"]);
+      const result = buildSearchCondition("query", ["field1", "field2", "field3"]) as {
+        OR: unknown[];
+      };
       expect(result?.OR).toHaveLength(3);
     });
   });

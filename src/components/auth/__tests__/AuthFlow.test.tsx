@@ -11,6 +11,7 @@ import { renderHook, act } from "@testing-library/react";
 import { useAuthStore } from "@/stores/auth-store";
 import { AuthService } from "@/lib/auth";
 import { UserRole } from "@prisma/client";
+import { UserType, DocumentType } from "@/types/auth";
 
 // Mock del AuthService
 jest.mock("@/lib/auth", () => ({
@@ -181,7 +182,7 @@ describe("Flujo de Autenticacion", () => {
     });
 
     it("administrador debe tener rol ADMN", async () => {
-      const mockUser = createMockUser({ role: UserRole.ADMN });
+      const mockUser = createMockUser({ role: UserRole.ADM1 });
 
       (AuthService.login as jest.Mock).mockResolvedValue({
         user: mockUser,
@@ -197,11 +198,11 @@ describe("Flujo de Autenticacion", () => {
         });
       });
 
-      expect(result.current.user?.role).toBe(UserRole.ADMN);
+      expect(result.current.user?.role).toBe(UserRole.ADM1);
     });
 
     it("asesor debe tener rol ASSR", async () => {
-      const mockUser = createMockUser({ role: UserRole.ASSR });
+      const mockUser = createMockUser({ role: UserRole.ASIN });
 
       (AuthService.login as jest.Mock).mockResolvedValue({
         user: mockUser,
@@ -217,7 +218,7 @@ describe("Flujo de Autenticacion", () => {
         });
       });
 
-      expect(result.current.user?.role).toBe(UserRole.ASSR);
+      expect(result.current.user?.role).toBe(UserRole.ASIN);
     });
   });
 
@@ -281,9 +282,9 @@ describe("Flujo de Autenticacion", () => {
           email: "nuevo@example.com",
           password: "password123",
           confirmPassword: "password123",
-          userType: "NATURAL" as const,
+          userType: UserType.NATURAL,
           fullName: "Nuevo Usuario",
-          documentType: "CC" as unknown as number,
+          documentType: "CEDULA_CIUDADANIA" as DocumentType,
           documentNumber: "123456789",
           acceptDataPolicy: true,
           acceptTerms: true,
@@ -312,9 +313,9 @@ describe("Flujo de Autenticacion", () => {
           email: "existente@example.com",
           password: "password123",
           confirmPassword: "password123",
-          userType: "NATURAL" as const,
+          userType: UserType.NATURAL,
           fullName: "Usuario",
-          documentType: "CC" as unknown as number,
+          documentType: "CEDULA_CIUDADANIA" as DocumentType,
           documentNumber: "123456789",
           acceptDataPolicy: true,
           acceptTerms: true,
