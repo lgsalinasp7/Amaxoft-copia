@@ -207,12 +207,9 @@ describe("membership", () => {
       });
 
       it("debe calcular subtotal total (productos + servicios)", () => {
-        const result = calculateQuotationPricing(
-          [mockProduct1],
-          mockMembershipBasica,
-          null,
-          [mockService1]
-        );
+        const result = calculateQuotationPricing([mockProduct1], mockMembershipBasica, null, [
+          mockService1,
+        ]);
 
         expect(result.subtotal).toBe(250000); // 150000 + 100000
       });
@@ -556,4 +553,3 @@ describe("membership", () => {
     });
   });
 });
-

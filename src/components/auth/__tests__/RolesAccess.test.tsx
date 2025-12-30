@@ -73,7 +73,9 @@ describe("Roles de Usuario", () => {
     };
 
     const canManageQuotations = (user: MockUser): boolean => {
-      return [UserRole.ASSR, UserRole.ADMN, UserRole.SADM].includes(user.role as typeof UserRole.ASSR);
+      return [UserRole.ASSR, UserRole.ADMN, UserRole.SADM].includes(
+        user.role as typeof UserRole.ASSR
+      );
     };
 
     const canAccessAdminPanel = (user: MockUser): boolean => {
@@ -352,4 +354,3 @@ describe("Jerarquia de Roles", () => {
     expect(canManageRole(UserRole.USST, UserRole.SADM)).toBe(false);
   });
 });
-

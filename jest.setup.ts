@@ -67,7 +67,6 @@ jest.mock("next/image", () => ({
     alt: string;
     [key: string]: unknown;
   }) {
-    // eslint-disable-next-line @next/next/no-img-element
     return React.createElement("img", { src, alt, ...props });
   },
 }));
@@ -317,4 +316,3 @@ afterEach(() => {
   localStorageMock.clear();
   sessionStorageMock.clear();
 });
-

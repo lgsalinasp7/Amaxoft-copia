@@ -3,7 +3,12 @@
  * Valida schemas de autenticacion y registro
  */
 
-import { quickRegistrationSchema, loginSchema, QuickRegistrationData, LoginData } from "../auth-schemas";
+import {
+  quickRegistrationSchema,
+  loginSchema,
+  QuickRegistrationData,
+  LoginData,
+} from "../auth-schemas";
 
 describe("auth-schemas", () => {
   describe("quickRegistrationSchema", () => {
@@ -153,8 +158,8 @@ describe("auth-schemas", () => {
         expect(result.success).toBe(false);
         if (!result.success) {
           // El error debe estar en confirmPassword
-          const confirmError = result.error.issues.find(
-            (issue) => issue.path.includes("confirmPassword")
+          const confirmError = result.error.issues.find((issue) =>
+            issue.path.includes("confirmPassword")
           );
           expect(confirmError).toBeDefined();
           expect(confirmError?.message).toContain("no coinciden");
@@ -168,8 +173,8 @@ describe("auth-schemas", () => {
         });
         expect(result.success).toBe(false);
         if (!result.success) {
-          const confirmError = result.error.issues.find(
-            (issue) => issue.path.includes("confirmPassword")
+          const confirmError = result.error.issues.find((issue) =>
+            issue.path.includes("confirmPassword")
           );
           expect(confirmError?.message).toContain("confirmar");
         }
@@ -322,4 +327,3 @@ describe("auth-schemas", () => {
     });
   });
 });
-

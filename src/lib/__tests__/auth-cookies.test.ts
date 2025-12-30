@@ -107,4 +107,3 @@ describe("auth-cookies", () => {
     });
   });
 });
-

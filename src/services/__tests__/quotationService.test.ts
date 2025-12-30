@@ -168,7 +168,11 @@ describe("QuotationService", () => {
         (prisma.membership.findUnique as jest.Mock).mockResolvedValue(null);
 
         await expect(
-          service.calculatePricing([{ productId: "prod-1", quantity: 1, unitPrice: 100000 }], "invalid", null)
+          service.calculatePricing(
+            [{ productId: "prod-1", quantity: 1, unitPrice: 100000 }],
+            "invalid",
+            null
+          )
         ).rejects.toThrow("Membresía no encontrada");
       });
 
@@ -191,7 +195,13 @@ describe("QuotationService", () => {
 
         const products = [{ productId: "prod-1", quantity: 1, unitPrice: 100000 }];
 
-        const result = await service.calculatePricing(products, "membership-1", "plan-3", undefined, []);
+        const result = await service.calculatePricing(
+          products,
+          "membership-1",
+          "plan-3",
+          undefined,
+          []
+        );
 
         expect(prisma.contractPlan.findFirst).toHaveBeenCalledWith({
           where: {
@@ -315,4 +325,3 @@ describe("QuotationService", () => {
     });
   });
 });
-

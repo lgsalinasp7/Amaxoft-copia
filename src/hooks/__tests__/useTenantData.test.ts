@@ -83,14 +83,18 @@ describe("useTenantData", () => {
       });
 
       // Primera carga
-      const { result: result1 } = renderHook(() => useTenantData("test-tenant", { cacheMs: 60000 }));
+      const { result: result1 } = renderHook(() =>
+        useTenantData("test-tenant", { cacheMs: 60000 })
+      );
 
       await waitFor(() => {
         expect(result1.current.isLoading).toBe(false);
       });
 
       // Segunda carga - debe usar cache
-      const { result: result2 } = renderHook(() => useTenantData("test-tenant", { cacheMs: 60000 }));
+      const { result: result2 } = renderHook(() =>
+        useTenantData("test-tenant", { cacheMs: 60000 })
+      );
 
       expect(result2.current.isFromCache).toBe(true);
       expect(mockHttpService.get).toHaveBeenCalledTimes(1);
@@ -321,4 +325,3 @@ describe("clearTenantCache", () => {
     expect(mockHttpService.get.mock.calls.length).toBeGreaterThan(initialCallCount);
   });
 });
-

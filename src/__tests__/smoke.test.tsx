@@ -95,9 +95,7 @@ describe("Smoke Tests - Mocks de Dependencias", () => {
   });
 
   it("debe tener next/navigation mockeado", async () => {
-    const { useRouter, usePathname, useSearchParams } = await import(
-      "next/navigation"
-    );
+    const { useRouter, usePathname, useSearchParams } = await import("next/navigation");
 
     const router = useRouter();
     const pathname = usePathname();
@@ -139,4 +137,3 @@ describe("Smoke Tests - Mocks de Dependencias", () => {
     expect(toast.error).toHaveBeenCalledWith("Error");
   });
 });
-

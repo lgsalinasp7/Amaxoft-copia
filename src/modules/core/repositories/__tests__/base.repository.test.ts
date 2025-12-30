@@ -24,7 +24,11 @@ const mockPrisma = {
 } as unknown as PrismaClient;
 
 // Implementacion concreta para testing
-class TestRepository extends BaseRepository<{ id: string; name: string }, { name: string }, { name: string }> {
+class TestRepository extends BaseRepository<
+  { id: string; name: string },
+  { name: string },
+  { name: string }
+> {
   protected modelName = "user";
 
   constructor(prisma: PrismaClient) {
@@ -386,4 +390,3 @@ describe("BaseRepository", () => {
     });
   });
 });
-

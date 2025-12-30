@@ -97,9 +97,7 @@ describe("/api/health", () => {
   });
 
   it("debe incluir informacion del sistema", async () => {
-    (prisma.$queryRaw as jest.Mock)
-      .mockResolvedValueOnce([1])
-      .mockResolvedValueOnce([]);
+    (prisma.$queryRaw as jest.Mock).mockResolvedValueOnce([1]).mockResolvedValueOnce([]);
 
     (notificationService.getNotificationStats as jest.Mock).mockResolvedValue({});
     (fs.existsSync as jest.Mock).mockReturnValue(true);
@@ -129,4 +127,3 @@ describe("/api/health", () => {
     expect(body.success).toBe(false);
   });
 });
-

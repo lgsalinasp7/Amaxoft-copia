@@ -174,8 +174,7 @@ describe("Header Component", () => {
       buttons.forEach((button) => {
         // Verificar que botones interactivos tienen aria-label o texto visible
         const hasAccessibleName =
-          button.getAttribute("aria-label") ||
-          button.textContent?.trim().length;
+          button.getAttribute("aria-label") || button.textContent?.trim().length;
         expect(hasAccessibleName).toBeTruthy();
       });
     });
@@ -205,15 +204,8 @@ describe("Header Component - Usuario autenticado", () => {
       }),
     }));
 
-    render(
-      <Header
-        onLoginClick={jest.fn()}
-        onNavigate={jest.fn()}
-        activeSection="inicio"
-      />
-    );
+    render(<Header onLoginClick={jest.fn()} onNavigate={jest.fn()} activeSection="inicio" />);
 
     expect(screen.getByRole("banner")).toBeInTheDocument();
   });
 });
-

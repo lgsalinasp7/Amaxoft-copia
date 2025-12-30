@@ -79,9 +79,7 @@ describe("HeroSection Component", () => {
       render(<HeroSection />);
 
       expect(
-        screen.getByText(
-          /Soluciones de software empresarial que impulsan el crecimiento/i
-        )
+        screen.getByText(/Soluciones de software empresarial que impulsan el crecimiento/i)
       ).toBeInTheDocument();
     });
   });
@@ -167,4 +165,3 @@ describe("HeroStats Component", () => {
     expect(statValues).toHaveLength(4);
   });
 });
-

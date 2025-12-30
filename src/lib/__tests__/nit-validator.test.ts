@@ -322,4 +322,3 @@ describe("nit-validator", () => {
     });
   });
 });
-

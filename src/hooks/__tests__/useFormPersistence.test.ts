@@ -319,8 +319,14 @@ describe("clearAllPersistedForms", () => {
   });
 
   it("debe limpiar todos los formularios persistidos", () => {
-    localStorageMock.setItem("form_persistence_form1", JSON.stringify({ data: {}, timestamp: Date.now() }));
-    localStorageMock.setItem("form_persistence_form2", JSON.stringify({ data: {}, timestamp: Date.now() }));
+    localStorageMock.setItem(
+      "form_persistence_form1",
+      JSON.stringify({ data: {}, timestamp: Date.now() })
+    );
+    localStorageMock.setItem(
+      "form_persistence_form2",
+      JSON.stringify({ data: {}, timestamp: Date.now() })
+    );
     localStorageMock.setItem("other_key", "value");
 
     clearAllPersistedForms();

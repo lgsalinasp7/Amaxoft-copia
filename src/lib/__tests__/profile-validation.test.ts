@@ -70,7 +70,8 @@ describe("profile-validation", () => {
       const result = validateNaturalPersonProfile(profile);
       // Verificamos que fullName sea aceptado (no debe aparecer "Nombres" o "Apellidos" en missingFields)
       const nameMissing = result.missingFields.some(
-        (field) => field.toLowerCase().includes("nombre") || field.toLowerCase().includes("apellido")
+        (field) =>
+          field.toLowerCase().includes("nombre") || field.toLowerCase().includes("apellido")
       );
       expect(nameMissing).toBe(false);
     });
@@ -113,7 +114,9 @@ describe("profile-validation", () => {
 
       const result = validateNaturalPersonProfile(profile);
       // Verificamos que cityId sea aceptado (no debe aparecer "Ciudad" en missingFields)
-      const cityMissing = result.missingFields.some((field) => field.toLowerCase().includes("ciudad"));
+      const cityMissing = result.missingFields.some((field) =>
+        field.toLowerCase().includes("ciudad")
+      );
       expect(cityMissing).toBe(false);
     });
   });
@@ -244,4 +247,3 @@ describe("profile-validation", () => {
     });
   });
 });
-

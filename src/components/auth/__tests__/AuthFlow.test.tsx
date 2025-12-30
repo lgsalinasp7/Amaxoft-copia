@@ -251,9 +251,7 @@ describe("Flujo de Autenticacion", () => {
     });
 
     it("debe manejar errores de red al verificar", async () => {
-      (AuthService.getCurrentUser as jest.Mock).mockRejectedValue(
-        new Error("Network error")
-      );
+      (AuthService.getCurrentUser as jest.Mock).mockRejectedValue(new Error("Network error"));
 
       const { result } = renderHook(() => useAuthStore());
 
@@ -424,4 +422,3 @@ describe("Flujo de Autenticacion", () => {
     });
   });
 });
-

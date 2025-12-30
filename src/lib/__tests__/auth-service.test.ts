@@ -281,11 +281,7 @@ describe("AuthService", () => {
 
       const result = await AuthService.logout();
 
-      expect(httpService.post).toHaveBeenCalledWith(
-        "/api/auth/logout",
-        {},
-        { requireAuth: true }
-      );
+      expect(httpService.post).toHaveBeenCalledWith("/api/auth/logout", {}, { requireAuth: true });
       expect(result.error).toBeUndefined();
     });
 
@@ -363,4 +359,3 @@ describe("AuthService", () => {
     });
   });
 });
-

@@ -436,4 +436,3 @@ describe("Comparacion de Membresias", () => {
     expect(pricingPro.membershipDiscount).toBeGreaterThan(pricingBasica.membershipDiscount);
   });
 });
-
