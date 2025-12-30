@@ -59,32 +59,47 @@ describe("auth-cookies", () => {
     });
 
     it("debe incluir Secure en produccion", () => {
-      // Mockear process.env.NODE_ENV directamente
+      // Guardar valor original
       const originalEnv = process.env.NODE_ENV;
-      delete (process.env as any).NODE_ENV;
-      process.env.NODE_ENV = "production";
-
-      const cookie = createAuthCookie("token");
+      
+      // Mockear process.env.NODE_ENV usando jest.spyOn
+      const envSpy = jest.spyOn(process.env, "NODE_ENV", "get");
+      envSpy.mockReturnValue("production");
+      
+      // Recargar el módulo para que lea el nuevo valor
+      jest.resetModules();
+      const { createAuthCookie: createAuthCookieProd } = require("../auth-cookies");
+      
+      const cookie = createAuthCookieProd("token");
 
       expect(cookie).toContain("Secure");
-
+      
       // Restaurar
-      if (originalEnv) {
-        process.env.NODE_ENV = originalEnv;
-      } else {
-        delete (process.env as any).NODE_ENV;
-      }
+      envSpy.mockReturnValue(originalEnv || "test");
+      envSpy.mockRestore();
+      jest.resetModules();
     });
 
     it("no debe incluir Secure en desarrollo", () => {
-      Object.defineProperty(process.env, "NODE_ENV", {
-        value: "development",
-        writable: true,
-        configurable: true,
-      });
-      const cookie = createAuthCookie("token");
+      // Guardar valor original
+      const originalEnv = process.env.NODE_ENV;
+      
+      // Mockear process.env.NODE_ENV usando jest.spyOn
+      const envSpy = jest.spyOn(process.env, "NODE_ENV", "get");
+      envSpy.mockReturnValue("development");
+      
+      // Recargar el módulo para que lea el nuevo valor
+      jest.resetModules();
+      const { createAuthCookie: createAuthCookieDev } = require("../auth-cookies");
+      
+      const cookie = createAuthCookieDev("token");
 
       expect(cookie).not.toContain("Secure");
+      
+      // Restaurar
+      envSpy.mockReturnValue(originalEnv || "test");
+      envSpy.mockRestore();
+      jest.resetModules();
     });
 
     it("debe incluir Max-Age", () => {
