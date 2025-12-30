@@ -1,4 +1,25 @@
-# Validación completa antes de push
-echo "🔍 Ejecutando validación completa..."
-npm run validate:prepush
+# Validacion completa antes de push
+echo "Ejecutando validacion completa antes de push..."
+echo ""
 
+echo "[1/4] Ejecutando lint..."
+npm run lint || exit 1
+echo "Lint completado."
+echo ""
+
+echo "[2/4] Verificando tipos TypeScript..."
+npm run type-check || exit 1
+echo "Type check completado."
+echo ""
+
+echo "[3/4] Ejecutando tests con cobertura..."
+npm run test:ci || exit 1
+echo "Tests completados."
+echo ""
+
+echo "[4/4] Ejecutando build de produccion..."
+npm run build || exit 1
+echo "Build completado."
+echo ""
+
+echo "Validacion completa exitosa. Push autorizado."

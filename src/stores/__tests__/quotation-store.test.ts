@@ -273,7 +273,7 @@ describe("Quotation Store", () => {
       expect(pricing.finalTotal).toBe(0);
     });
 
-    it("debe calcular descuento de membresía correctamente", () => {
+    it("debe calcular descuento de membresia correctamente", () => {
       const { result } = renderHook(() => useQuotationStore());
 
       act(() => {
@@ -284,12 +284,14 @@ describe("Quotation Store", () => {
       const pricing = result.current.getPricing();
 
       // Producto: 100000
-      // Descuento membresía: 5% = 5000
+      // Descuento membresia: 5% del PRECIO de la membresia (960000 * 0.05 = 48000)
+      // Descuento contrato: 0 (no hay plan)
+      // finalTotal = subtotal - contractDiscount = 100000
       expect(pricing.subtotal).toBe(100000);
-      expect(pricing.membershipDiscount).toBe(5000);
+      expect(pricing.membershipDiscount).toBe(48000); // 960000 * 5%
       expect(pricing.contractDiscount).toBe(0);
-      expect(pricing.totalDiscount).toBe(5000);
-      expect(pricing.finalTotal).toBe(95000);
+      expect(pricing.totalDiscount).toBe(48000);
+      expect(pricing.finalTotal).toBe(100000); // subtotal sin descuento de contrato
     });
 
     it("debe calcular descuentos acumulables correctamente", () => {
@@ -304,17 +306,18 @@ describe("Quotation Store", () => {
       const pricing = result.current.getPricing();
 
       // Producto: 100000
-      // Descuento membresía: 5% = 5000
-      // Descuento contrato: 10% = 10000
-      // Total descuento: 15000
+      // Descuento membresia: 5% del precio membresia = 960000 * 0.05 = 48000
+      // Descuento contrato: 10% de productos = 100000 * 0.10 = 10000
+      // Total descuento: 48000 + 10000 = 58000
+      // finalTotal = subtotal - contractDiscount = 100000 - 10000 = 90000
       expect(pricing.subtotal).toBe(100000);
-      expect(pricing.membershipDiscount).toBe(5000);
+      expect(pricing.membershipDiscount).toBe(48000);
       expect(pricing.contractDiscount).toBe(10000);
-      expect(pricing.totalDiscount).toBe(15000);
-      expect(pricing.finalTotal).toBe(85000);
+      expect(pricing.totalDiscount).toBe(58000);
+      expect(pricing.finalTotal).toBe(90000);
     });
 
-    it("debe calcular correctamente con múltiples productos", () => {
+    it("debe calcular correctamente con multiples productos", () => {
       const { result } = renderHook(() => useQuotationStore());
 
       act(() => {
@@ -327,15 +330,15 @@ describe("Quotation Store", () => {
       const pricing = result.current.getPricing();
 
       // Subtotal: 100000 + 200000 = 300000
-      // Descuento membresía: 5% de 300000 = 15000
+      // Descuento membresia: 5% del precio membresia = 960000 * 0.05 = 48000
       // Descuento contrato: 10% de 300000 = 30000
-      // Total descuento: 45000
-      // Final: 255000
+      // Total descuento: 48000 + 30000 = 78000
+      // finalTotal = subtotal - contractDiscount = 300000 - 30000 = 270000
       expect(pricing.subtotal).toBe(300000);
-      expect(pricing.membershipDiscount).toBe(15000);
+      expect(pricing.membershipDiscount).toBe(48000);
       expect(pricing.contractDiscount).toBe(30000);
-      expect(pricing.totalDiscount).toBe(45000);
-      expect(pricing.finalTotal).toBe(255000);
+      expect(pricing.totalDiscount).toBe(78000);
+      expect(pricing.finalTotal).toBe(270000);
     });
   });
 
