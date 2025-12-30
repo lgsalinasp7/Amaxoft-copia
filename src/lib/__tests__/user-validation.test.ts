@@ -40,11 +40,11 @@ describe("user-validation", () => {
         const data: RegisterCredentials = {
           email: "test@example.com",
           password: "Test1234",
-          fullName: "Juan Garcia",
           confirmPassword: "Test1234",
           phone: "3001234567",
           userType: UserType.NATURAL,
           documentNumber: "1234567890",
+          // Falta fullName
           acceptDataPolicy: true,
           acceptTerms: true,
         };

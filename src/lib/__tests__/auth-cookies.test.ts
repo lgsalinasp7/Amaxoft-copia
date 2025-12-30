@@ -59,14 +59,21 @@ describe("auth-cookies", () => {
     });
 
     it("debe incluir Secure en produccion", () => {
-      Object.defineProperty(process.env, "NODE_ENV", {
-        value: "production",
-        writable: true,
-        configurable: true,
-      });
+      // Mockear process.env.NODE_ENV directamente
+      const originalEnv = process.env.NODE_ENV;
+      delete (process.env as any).NODE_ENV;
+      process.env.NODE_ENV = "production";
+      
       const cookie = createAuthCookie("token");
 
       expect(cookie).toContain("Secure");
+      
+      // Restaurar
+      if (originalEnv) {
+        process.env.NODE_ENV = originalEnv;
+      } else {
+        delete (process.env as any).NODE_ENV;
+      }
     });
 
     it("no debe incluir Secure en desarrollo", () => {

@@ -184,6 +184,16 @@ describe("/api/payments", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (withRateLimit as jest.Mock).mockResolvedValue({ success: true });
+    // Asegurar que withAuth retorne success: true por defecto
+    (withAuth as jest.Mock).mockResolvedValue({
+      success: true,
+      context: {
+        user: {
+          id: "user-1",
+          role: "USST",
+        },
+      },
+    });
   });
 
   describe("GET", () => {
