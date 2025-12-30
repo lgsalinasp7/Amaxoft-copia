@@ -43,4 +43,3 @@ export async function isAuthenticated(page: Page): Promise<boolean> {
   const avatar = page.locator('[data-testid="user-avatar"]');
   return await avatar.isVisible().catch(() => false);
 }
-

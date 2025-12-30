@@ -37,4 +37,3 @@ test.describe("Landing Page", () => {
     await expect(page.locator(SELECTORS.landingPage.hero)).toBeVisible();
   });
 });
-
