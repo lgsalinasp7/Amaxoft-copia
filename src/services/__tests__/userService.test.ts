@@ -59,7 +59,9 @@ describe("UserService", () => {
     it("debe lanzar error si secuencia no existe", async () => {
       (prisma.userIdSequence.findUnique as jest.Mock).mockResolvedValue(null);
 
-      await expect(service.generateCustomId(UserRole.USST)).rejects.toThrow("Secuencia no encontrada");
+      await expect(service.generateCustomId(UserRole.USST)).rejects.toThrow(
+        "Secuencia no encontrada"
+      );
     });
 
     it("debe mantener formato de 6 digitos", async () => {
@@ -222,4 +224,3 @@ describe("UserService", () => {
     });
   });
 });
-
