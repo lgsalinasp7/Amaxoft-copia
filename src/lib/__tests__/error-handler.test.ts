@@ -267,7 +267,9 @@ describe("error-handler", () => {
       });
 
       it("debe manejar PrismaClientUnknownRequestError", async () => {
-        const error = new Prisma.PrismaClientUnknownRequestError("Unknown error", { clientVersion: "5.0.0" });
+        const error = new Prisma.PrismaClientUnknownRequestError("Unknown error", {
+          clientVersion: "5.0.0",
+        });
 
         const response = handleApiError(error);
         const body = (await response.json()) as ApiErrorResponse;
@@ -277,7 +279,9 @@ describe("error-handler", () => {
       });
 
       it("debe manejar PrismaClientValidationError", async () => {
-        const error = new Prisma.PrismaClientValidationError("Validation error", { clientVersion: "5.0.0" });
+        const error = new Prisma.PrismaClientValidationError("Validation error", {
+          clientVersion: "5.0.0",
+        });
 
         const response = handleApiError(error);
         const body = (await response.json()) as ApiErrorResponse;
