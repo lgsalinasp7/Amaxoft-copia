@@ -8,11 +8,17 @@ const globalForPrisma = globalThis as unknown as {
 
 // Función para crear una nueva instancia de Prisma con configuración optimizada
 function createPrismaClient() {
+  // Durante el build de Next.js, DATABASE_URL puede no estar disponible
+  // Proporcionar un valor por defecto válido para evitar errores de validación
+  // Este valor no se usará realmente durante el build, solo para pasar la validación
+  const databaseUrl =
+    process.env.DATABASE_URL || "postgresql://dummy:dummy@localhost:5432/dummy?schema=public";
+
   const client = new PrismaClient({
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
     datasources: {
       db: {
-        url: process.env.DATABASE_URL,
+        url: databaseUrl,
       },
     },
   });
@@ -28,8 +34,14 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 // Asegurar conexión inicial y manejo de errores
-if (typeof window === "undefined") {
-  // Conectar al inicio solo si no está conectado
+// No conectar durante el build de Next.js (cuando DATABASE_URL no está disponible o es dummy)
+if (
+  typeof window === "undefined" &&
+  process.env.DATABASE_URL &&
+  !process.env.DATABASE_URL.includes("dummy") &&
+  process.env.NEXT_PHASE !== "phase-production-build"
+) {
+  // Conectar al inicio solo si no está conectado y tenemos DATABASE_URL válida
   if (!globalForPrisma.prismaPromise) {
     globalForPrisma.prismaPromise = prisma
       .$connect()
