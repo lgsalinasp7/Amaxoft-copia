@@ -108,7 +108,7 @@ jobs:
           vercel-token: ${{ secrets.VERCEL_TOKEN }}
           vercel-org-id: ${{ secrets.VERCEL_ORG_ID || 'team_MlVjALQunsaQSFQPmNj1rWB8' }}
           vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID || 'prj_wgqpHjTs4wwB8S33I0vVBJW2yVa2' }}
-          vercel-args: '--prod'
+          vercel-args: "--prod"
           scope: ${{ secrets.VERCEL_ORG_ID || 'team_MlVjALQunsaQSFQPmNj1rWB8' }}
 
       - name: 📢 Deployment URL
