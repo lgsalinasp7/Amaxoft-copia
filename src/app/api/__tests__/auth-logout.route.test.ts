@@ -1,6 +1,6 @@
 /**
  * Tests unitarios para /api/auth/logout
- * Valida cierre de sesión
+ * Valida cierre de sesión de usuarios
  */
 
 jest.mock("next/server", () => ({
@@ -8,7 +8,10 @@ jest.mock("next/server", () => ({
     url: typeof url === "string" ? url : url.toString(),
     method: init?.method || "GET",
     headers: {
-      get: jest.fn(() => null),
+      get: jest.fn((name) => {
+        if (name === "x-request-id") return init?.headers?.["x-request-id"] || null;
+        return null;
+      }),
     },
     json: async () => (init?.body ? JSON.parse(init.body) : {}),
   })),
@@ -19,6 +22,7 @@ jest.mock("next/server", () => ({
         json: async () => data,
         headers: new Headers(),
       };
+      (response.headers as any).set = jest.fn();
       return response;
     }),
   },
@@ -99,6 +103,7 @@ describe("/api/auth/logout", () => {
 
     expect(response.status).toBe(429);
     expect(body.success).toBe(false);
+    expect(body.error).toContain("Rate limit");
     expect(removeAuthCookie).not.toHaveBeenCalled();
   });
 
