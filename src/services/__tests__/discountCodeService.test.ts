@@ -261,7 +261,7 @@ describe("DiscountCodeService", () => {
         isActive: true,
         validFrom: new Date(Date.now() - 1000 * 60 * 60 * 24),
         validUntil: new Date(Date.now() + 1000 * 60 * 60 * 24),
-        discountType: DiscountType.FIXED,
+        discountType: DiscountType.FIXED_AMOUNT,
         discountValue: 50,
         timesUsed: 0,
         usageLimit: null,
