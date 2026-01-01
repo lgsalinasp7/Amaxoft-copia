@@ -205,6 +205,7 @@ describe("MembershipService", () => {
         id: "hist-1",
         membershipId: "mem-2",
         status: MembershipStatus.ACTIVE,
+        price: 200000,
         membership: { id: "mem-2", name: "Pro", price: 200000 },
       };
 
@@ -252,6 +253,7 @@ describe("MembershipService", () => {
         id: "hist-1",
         membershipId: "mem-1",
         status: MembershipStatus.ACTIVE,
+        price: 100000,
         membership: { id: "mem-1", name: "Básica", price: 100000 },
       };
 
@@ -286,6 +288,7 @@ describe("MembershipService", () => {
         id: "hist-1",
         membershipId: "mem-1",
         status: MembershipStatus.ACTIVE,
+        price: 100000,
         membership: { id: "mem-1", name: "Básica", price: 100000 },
       };
 
