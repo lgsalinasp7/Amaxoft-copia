@@ -17,10 +17,21 @@ describe("SecurityHeaders", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    // Restore original NODE_ENV
+    Object.defineProperty(process.env, "NODE_ENV", {
+      value: originalEnv,
+      writable: true,
+      configurable: true,
+    });
   });
 
   afterEach(() => {
-    process.env.NODE_ENV = originalEnv;
+    // Restore original NODE_ENV
+    Object.defineProperty(process.env, "NODE_ENV", {
+      value: originalEnv,
+      writable: true,
+      configurable: true,
+    });
   });
 
   describe("applySecurityHeaders", () => {
@@ -50,7 +61,11 @@ describe("SecurityHeaders", () => {
     });
 
     it("debe aplicar HSTS solo en producción", () => {
-      process.env.NODE_ENV = "production";
+      Object.defineProperty(process.env, "NODE_ENV", {
+        value: "production",
+        writable: true,
+        configurable: true,
+      });
 
       const mockResponse = {
         headers: {
@@ -67,7 +82,11 @@ describe("SecurityHeaders", () => {
     });
 
     it("no debe aplicar HSTS en desarrollo", () => {
-      process.env.NODE_ENV = "development";
+      Object.defineProperty(process.env, "NODE_ENV", {
+        value: "development",
+        writable: true,
+        configurable: true,
+      });
 
       const mockResponse = {
         headers: {

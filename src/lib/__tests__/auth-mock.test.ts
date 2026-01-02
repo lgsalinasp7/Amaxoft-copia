@@ -91,12 +91,15 @@ describe("MockAuthService", () => {
       const result = await MockAuthService.register({
         email: "nuevo@example.com",
         password: "password123",
+        confirmPassword: "password123",
         fullName: "Nuevo Usuario",
         phone: "+57 300 123 4567",
         userType: "NATURAL" as any,
         documentType: "CEDULA_CIUDADANIA" as any,
         documentNumber: "12345678",
         taxRegime: "SIMPLIFICADO" as any,
+        acceptDataPolicy: true,
+        acceptTerms: true,
       });
 
       expect(result.user).toBeTruthy();
@@ -108,12 +111,15 @@ describe("MockAuthService", () => {
       const result = await MockAuthService.register({
         email: "visitante@amaxoft.com",
         password: "password123",
+        confirmPassword: "password123",
         fullName: "Usuario Existente",
         phone: "+57 300 123 4567",
         userType: "NATURAL" as any,
         documentType: "CEDULA_CIUDADANIA" as any,
         documentNumber: "12345678",
         taxRegime: "SIMPLIFICADO" as any,
+        acceptDataPolicy: true,
+        acceptTerms: true,
       });
 
       expect(result.user).toBeNull();
