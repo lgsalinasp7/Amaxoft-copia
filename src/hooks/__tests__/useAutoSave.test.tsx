@@ -7,24 +7,22 @@ import { renderHook, act } from "@testing-library/react";
 import { useAutoSave } from "../useAutoSave";
 import { useQuotationStore } from "@/stores/quotation-store";
 
+const mockSaveCurrentMembershipData = jest.fn();
+
 jest.mock("@/stores/quotation-store", () => ({
-  useQuotationStore: jest.fn(),
+  useQuotationStore: jest.fn(() => ({
+    selectedMembership: { id: "membership-1" },
+    selectedProducts: [],
+    selectedContractPlan: null,
+    clientData: {},
+    saveCurrentMembershipData: mockSaveCurrentMembershipData,
+  })),
 }));
 
 describe("useAutoSave", () => {
-  const mockSaveCurrentMembershipData = jest.fn();
-
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
-
-    (useQuotationStore as jest.Mock).mockReturnValue({
-      selectedMembership: { id: "membership-1" },
-      selectedProducts: [],
-      selectedContractPlan: null,
-      clientData: {},
-      saveCurrentMembershipData: mockSaveCurrentMembershipData,
-    });
   });
 
   afterEach(() => {
@@ -53,7 +51,8 @@ describe("useAutoSave", () => {
   });
 
   it("no debe guardar si no hay membresía seleccionada", async () => {
-    (useQuotationStore as jest.Mock).mockReturnValue({
+    const { useQuotationStore } = require("@/stores/quotation-store");
+    (useQuotationStore as jest.Mock).mockReturnValueOnce({
       selectedMembership: null,
       selectedProducts: [],
       selectedContractPlan: null,

@@ -31,15 +31,14 @@ describe("EmailQueue", () => {
   });
 
   it("debe agregar trabajo a la cola", async () => {
-    const addPromise = emailQueue.add("welcome", {
+    await emailQueue.add("welcome", {
       user: { id: "user-1", email: "test@example.com" },
       quotation: { id: "quot-1" },
     });
 
-    await act(async () => {
-      jest.advanceTimersByTime(0);
-      await addPromise;
-    });
+    // Avanzar timers para procesar la cola
+    jest.advanceTimersByTime(0);
+    await Promise.resolve();
 
     expect(EmailService.sendWelcomeWithQuotation).toHaveBeenCalled();
   });
@@ -50,9 +49,8 @@ describe("EmailQueue", () => {
       quotation: { id: "quot-1" },
     });
 
-    await act(async () => {
-      jest.advanceTimersByTime(0);
-    });
+    jest.advanceTimersByTime(0);
+    await Promise.resolve();
 
     expect(EmailService.sendWelcomeWithQuotation).toHaveBeenCalledWith(
       { id: "user-1", email: "test@example.com" },
@@ -71,16 +69,9 @@ describe("EmailQueue", () => {
       quotation: { id: "quot-1" },
     });
 
-    await act(async () => {
-      jest.advanceTimersByTime(0);
-    });
+    jest.advanceTimersByTime(0);
+    await Promise.resolve();
 
     expect(logger.error).toHaveBeenCalled();
   });
 });
-
-// Helper para act con async
-async function act(callback: () => void) {
-  callback();
-  await Promise.resolve();
-}
