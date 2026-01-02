@@ -3,7 +3,6 @@
  * Valida aplicación de headers de seguridad
  */
 
-import { applySecurityHeaders } from "../security-headers";
 import { NextResponse } from "next/server";
 
 jest.mock("next/server", () => ({
@@ -17,6 +16,7 @@ describe("SecurityHeaders", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.resetModules();
     // Restore original NODE_ENV
     Object.defineProperty(process.env, "NODE_ENV", {
       value: originalEnv,
@@ -36,6 +36,7 @@ describe("SecurityHeaders", () => {
 
   describe("applySecurityHeaders", () => {
     it("debe aplicar headers de seguridad", () => {
+      const { applySecurityHeaders } = require("../security-headers");
       const mockResponse = {
         headers: {
           set: jest.fn(),
@@ -61,11 +62,14 @@ describe("SecurityHeaders", () => {
     });
 
     it("debe aplicar HSTS solo en producción", () => {
-      Object.defineProperty(process.env, "NODE_ENV", {
-        value: "production",
-        writable: true,
-        configurable: true,
-      });
+      // Mock process.env.NODE_ENV before re-importing
+      const originalNodeEnv = process.env.NODE_ENV;
+      delete (process.env as any).NODE_ENV;
+      process.env.NODE_ENV = "production";
+
+      // Re-import module after changing NODE_ENV
+      jest.resetModules();
+      const { applySecurityHeaders } = require("../security-headers");
 
       const mockResponse = {
         headers: {
@@ -79,14 +83,20 @@ describe("SecurityHeaders", () => {
         "Strict-Transport-Security",
         "max-age=31536000; includeSubDomains"
       );
+
+      // Restore original NODE_ENV
+      process.env.NODE_ENV = originalNodeEnv;
     });
 
     it("no debe aplicar HSTS en desarrollo", () => {
-      Object.defineProperty(process.env, "NODE_ENV", {
-        value: "development",
-        writable: true,
-        configurable: true,
-      });
+      // Mock process.env.NODE_ENV before re-importing
+      const originalNodeEnv = process.env.NODE_ENV;
+      delete (process.env as any).NODE_ENV;
+      process.env.NODE_ENV = "development";
+
+      // Re-import module after changing NODE_ENV
+      jest.resetModules();
+      const { applySecurityHeaders } = require("../security-headers");
 
       const mockResponse = {
         headers: {
@@ -100,9 +110,13 @@ describe("SecurityHeaders", () => {
         "Strict-Transport-Security",
         expect.any(String)
       );
+
+      // Restore original NODE_ENV
+      process.env.NODE_ENV = originalNodeEnv;
     });
 
     it("debe retornar la respuesta modificada", () => {
+      const { applySecurityHeaders } = require("../security-headers");
       const mockResponse = {
         headers: {
           set: jest.fn(),
