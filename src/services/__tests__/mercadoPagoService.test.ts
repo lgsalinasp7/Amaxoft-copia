@@ -31,7 +31,6 @@ describe("MercadoPagoService", () => {
     jest.clearAllMocks();
     process.env = {
       ...originalEnv,
-      NODE_ENV: "test",
       MP_TEST_ACCESS_TOKEN: "TEST_TOKEN_123",
       MP_PROD_ACCESS_TOKEN: "PROD_TOKEN_123",
     };
@@ -99,8 +98,6 @@ describe("MercadoPagoService", () => {
 
   describe("validateWebhookSignature", () => {
     it("debe validar firma de webhook exitosamente en modo test", () => {
-      process.env.NODE_ENV = "test";
-
       const result = mercadoPagoService.validateWebhookSignature(
         "ts=1234567890,v1=hash123",
         "req-123",
