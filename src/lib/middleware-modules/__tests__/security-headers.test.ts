@@ -64,8 +64,11 @@ describe("SecurityHeaders", () => {
     it("debe aplicar HSTS solo en producción", () => {
       // Mock process.env.NODE_ENV before re-importing
       const originalNodeEnv = process.env.NODE_ENV;
-      delete (process.env as any).NODE_ENV;
-      process.env.NODE_ENV = "production";
+      Object.defineProperty(process.env, "NODE_ENV", {
+        value: "production",
+        writable: true,
+        configurable: true,
+      });
 
       // Re-import module after changing NODE_ENV
       jest.resetModules();
@@ -85,14 +88,21 @@ describe("SecurityHeaders", () => {
       );
 
       // Restore original NODE_ENV
-      process.env.NODE_ENV = originalNodeEnv;
+      Object.defineProperty(process.env, "NODE_ENV", {
+        value: originalNodeEnv,
+        writable: true,
+        configurable: true,
+      });
     });
 
     it("no debe aplicar HSTS en desarrollo", () => {
       // Mock process.env.NODE_ENV before re-importing
       const originalNodeEnv = process.env.NODE_ENV;
-      delete (process.env as any).NODE_ENV;
-      process.env.NODE_ENV = "development";
+      Object.defineProperty(process.env, "NODE_ENV", {
+        value: "development",
+        writable: true,
+        configurable: true,
+      });
 
       // Re-import module after changing NODE_ENV
       jest.resetModules();
@@ -112,7 +122,11 @@ describe("SecurityHeaders", () => {
       );
 
       // Restore original NODE_ENV
-      process.env.NODE_ENV = originalNodeEnv;
+      Object.defineProperty(process.env, "NODE_ENV", {
+        value: originalNodeEnv,
+        writable: true,
+        configurable: true,
+      });
     });
 
     it("debe retornar la respuesta modificada", () => {
