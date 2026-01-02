@@ -3,6 +3,12 @@
  * Valida cola de procesamiento de emails
  */
 
+// Mock setImmediate antes de importar el módulo
+global.setImmediate = jest.fn((callback: () => void) => {
+  setTimeout(callback, 0);
+  return {} as any;
+}) as any;
+
 import { emailQueue } from "../email-queue";
 import { EmailService } from "@/services/emailService";
 
@@ -22,12 +28,6 @@ jest.mock("@/lib/logger", () => ({
 describe("EmailQueue", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.useFakeTimers();
-  });
-
-  afterEach(() => {
-    jest.runOnlyPendingTimers();
-    jest.useRealTimers();
   });
 
   it("debe agregar trabajo a la cola", async () => {
@@ -36,9 +36,8 @@ describe("EmailQueue", () => {
       quotation: { id: "quot-1" },
     });
 
-    // Avanzar timers para procesar la cola
-    jest.advanceTimersByTime(0);
-    await Promise.resolve();
+    // Esperar a que setImmediate procese la cola
+    await new Promise((resolve) => setTimeout(resolve, 10));
 
     expect(EmailService.sendWelcomeWithQuotation).toHaveBeenCalled();
   });
@@ -49,8 +48,7 @@ describe("EmailQueue", () => {
       quotation: { id: "quot-1" },
     });
 
-    jest.advanceTimersByTime(0);
-    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve, 10));
 
     expect(EmailService.sendWelcomeWithQuotation).toHaveBeenCalledWith(
       { id: "user-1", email: "test@example.com" },
@@ -69,8 +67,7 @@ describe("EmailQueue", () => {
       quotation: { id: "quot-1" },
     });
 
-    jest.advanceTimersByTime(0);
-    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve, 10));
 
     expect(logger.error).toHaveBeenCalled();
   });
