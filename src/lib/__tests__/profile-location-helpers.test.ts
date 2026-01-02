@@ -3,8 +3,6 @@
  * Valida lógica de obtención de nombres de ubicación desde relaciones
  */
 
-import { getLocationNamesFromRelations } from "../profile-location-helpers";
-
 // Mock Prisma antes de importar el módulo
 const mockPrisma = {
   city: {
@@ -18,13 +16,34 @@ const mockPrisma = {
   },
 };
 
-jest.mock("@prisma/client", () => ({
-  PrismaClient: jest.fn().mockImplementation(() => mockPrisma),
-}));
+jest.mock("@prisma/client", () => {
+  const mockPrismaInstance = {
+    city: {
+      findUnique: jest.fn(),
+    },
+    state: {
+      findUnique: jest.fn(),
+    },
+    country: {
+      findUnique: jest.fn(),
+    },
+  };
+  return {
+    PrismaClient: jest.fn().mockImplementation(() => mockPrismaInstance),
+  };
+});
+
+import { getLocationNamesFromRelations } from "../profile-location-helpers";
+import { PrismaClient } from "@prisma/client";
 
 describe("ProfileLocationHelpers", () => {
+  let mockPrismaInstance: any;
+
   beforeEach(() => {
     jest.clearAllMocks();
+    // Obtener la instancia mockeada de PrismaClient
+    const prisma = new PrismaClient();
+    mockPrismaInstance = prisma as any;
   });
 
   describe("getLocationNamesFromRelations", () => {
