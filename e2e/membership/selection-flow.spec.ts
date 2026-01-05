@@ -6,7 +6,7 @@ test.describe("Flujo de Selección de Membresía", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    
+
     // La sección de membresía está lazy-loaded, hacer scroll para activarla
     await page.evaluate(() => {
       const membershipSection = document.getElementById("membresia");
@@ -28,28 +28,38 @@ test.describe("Flujo de Selección de Membresía", () => {
   test("debe abrir modal al hacer clic en tarjeta de membresía Estándar", async ({ page }) => {
     await selectMembership(page, "Estándar");
     // Usar .first() porque puede haber múltiples modales (strict mode)
-    await expect(page.locator(SELECTORS.membershipModal.modal).first()).toBeVisible({ timeout: 10000 });
+    await expect(page.locator(SELECTORS.membershipModal.modal).first()).toBeVisible({
+      timeout: 10000,
+    });
   });
 
   test("debe abrir modal al hacer clic en tarjeta de membresía Plus", async ({ page }) => {
     await selectMembership(page, "Plus");
-    await expect(page.locator(SELECTORS.membershipModal.modal).first()).toBeVisible({ timeout: 10000 });
+    await expect(page.locator(SELECTORS.membershipModal.modal).first()).toBeVisible({
+      timeout: 10000,
+    });
   });
 
   test("debe abrir modal al hacer clic en tarjeta de membresía Pro", async ({ page }) => {
     await selectMembership(page, "Pro");
-    await expect(page.locator(SELECTORS.membershipModal.modal).first()).toBeVisible({ timeout: 10000 });
+    await expect(page.locator(SELECTORS.membershipModal.modal).first()).toBeVisible({
+      timeout: 10000,
+    });
   });
 
   test("debe cerrar el modal al hacer clic en el botón de cerrar", async ({ page }) => {
     await selectMembership(page, "Estándar");
-    await expect(page.locator(SELECTORS.membershipModal.modal).first()).toBeVisible({ timeout: 10000 });
+    await expect(page.locator(SELECTORS.membershipModal.modal).first()).toBeVisible({
+      timeout: 10000,
+    });
 
     const closeButton = page.locator(SELECTORS.membershipModal.closeButton).first();
     if (await closeButton.isVisible({ timeout: 2000 })) {
       await closeButton.click();
       await page.waitForTimeout(500);
-      await expect(page.locator(SELECTORS.membershipModal.modal).first()).not.toBeVisible({ timeout: 2000 });
+      await expect(page.locator(SELECTORS.membershipModal.modal).first()).not.toBeVisible({
+        timeout: 2000,
+      });
     }
   });
 
@@ -76,4 +86,3 @@ test.describe("Flujo de Selección de Membresía", () => {
     }
   });
 });
-

@@ -4,7 +4,7 @@ import { TEST_USERS, login } from "../helpers/auth";
 
 test.describe("Login", () => {
   test.setTimeout(120000); // Timeout de 2 minutos para cada test
-  
+
   test.beforeEach(async ({ page }) => {
     await page.goto("/login", { waitUntil: "domcontentloaded", timeout: 120000 });
   });
@@ -35,16 +35,15 @@ test.describe("Login", () => {
   test("debe mostrar error con credenciales inválidas", async ({ page }) => {
     await page.fill(SELECTORS.auth.emailInput, "invalid@test.com");
     await page.fill(SELECTORS.auth.passwordInput, "wrongpassword");
-    
+
     // Hacer click primero, luego esperar respuesta del API
     await page.click(SELECTORS.auth.submitButton);
-    
+
     // Esperar respuesta del API después del click
     try {
-      await page.waitForResponse(
-        (response) => response.url().includes("/api/auth/login"),
-        { timeout: 30000 }
-      );
+      await page.waitForResponse((response) => response.url().includes("/api/auth/login"), {
+        timeout: 30000,
+      });
     } catch (error) {
       // Si el timeout se excede, continuar
     }

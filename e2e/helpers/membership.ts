@@ -17,14 +17,22 @@ export async function navigateMembershipFlow(
     skipServices?: boolean; // Para probar que servicios son opcionales
   } = {}
 ) {
-  const { selectContract = true, selectProducts = true, selectServices = false, skipServices = false } = options;
+  const {
+    selectContract = true,
+    selectProducts = true,
+    selectServices = false,
+    skipServices = false,
+  } = options;
 
   // Tab de membresía ya está seleccionada por defecto
   await page.waitForTimeout(1000);
 
   // Navegar a tab de contrato
   if (selectContract) {
-    const contractTab = page.locator('button[role="tab"]').filter({ hasText: /contract/i }).first();
+    const contractTab = page
+      .locator('button[role="tab"]')
+      .filter({ hasText: /contract/i })
+      .first();
     if (await contractTab.isVisible({ timeout: 2000 })) {
       await contractTab.click();
       await page.waitForTimeout(500);
@@ -44,7 +52,10 @@ export async function navigateMembershipFlow(
 
   // Navegar a tab de productos
   if (selectProducts) {
-    const productsTab = page.locator('button[role="tab"]').filter({ hasText: /product/i }).first();
+    const productsTab = page
+      .locator('button[role="tab"]')
+      .filter({ hasText: /product/i })
+      .first();
     if (await productsTab.isVisible({ timeout: 2000 })) {
       await productsTab.click();
       await page.waitForTimeout(1000);
@@ -63,7 +74,10 @@ export async function navigateMembershipFlow(
 
   // Navegar a tab de servicios (opcional)
   if (selectServices && !skipServices) {
-    const servicesTab = page.locator('button[role="tab"]').filter({ hasText: /service/i }).first();
+    const servicesTab = page
+      .locator('button[role="tab"]')
+      .filter({ hasText: /service/i })
+      .first();
     if (await servicesTab.isVisible({ timeout: 2000 })) {
       await servicesTab.click();
       await page.waitForTimeout(1000);
@@ -81,7 +95,10 @@ export async function navigateMembershipFlow(
   }
 
   // Navegar a tab de cotización
-  const quotationTab = page.locator('button[role="tab"]').filter({ hasText: /quotation/i }).first();
+  const quotationTab = page
+    .locator('button[role="tab"]')
+    .filter({ hasText: /quotation/i })
+    .first();
   if (await quotationTab.isVisible({ timeout: 2000 })) {
     await quotationTab.click();
     await page.waitForTimeout(1000);
@@ -97,7 +114,7 @@ export async function verifyQuotationStatus(
   quotationIndex: number = 0
 ): Promise<boolean> {
   const quotationItem = page.locator(SELECTORS.quotations.item).nth(quotationIndex);
-  
+
   if (!(await quotationItem.isVisible({ timeout: 5000 }))) {
     return false;
   }
@@ -146,7 +163,7 @@ export async function verifyDashboardAccess(page: Page): Promise<boolean> {
   try {
     await page.goto("/dashboard");
     await page.waitForURL((url) => url.pathname.includes("/dashboard"), { timeout: 5000 });
-    
+
     const dashboardContent = page.locator(SELECTORS.dashboard.content);
     return await dashboardContent.isVisible({ timeout: 5000 });
   } catch {
@@ -161,7 +178,7 @@ export async function verifyNoDashboardAccess(page: Page): Promise<boolean> {
   try {
     await page.goto("/dashboard");
     await page.waitForURL((url) => !url.pathname.includes("/dashboard"), { timeout: 10000 });
-    
+
     const currentUrl = page.url();
     return !currentUrl.includes("/dashboard");
   } catch {

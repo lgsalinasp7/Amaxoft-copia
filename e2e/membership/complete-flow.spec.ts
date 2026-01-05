@@ -1,6 +1,11 @@
 import { test, expect } from "../helpers/fixtures";
 import { SELECTORS } from "../helpers/selectors";
-import { selectMembership, generateQuotation, fillQuickRegistration, getFirstAvailableMembership } from "../helpers/quotation";
+import {
+  selectMembership,
+  generateQuotation,
+  fillQuickRegistration,
+  getFirstAvailableMembership,
+} from "../helpers/quotation";
 import { login, TEST_USERS } from "../helpers/auth";
 import {
   navigateMembershipFlow,
@@ -12,7 +17,7 @@ import { Page } from "@playwright/test";
 
 /**
  * Pruebas E2E completas para el flujo de membresía
- * 
+ *
  * Flujo completo:
  * 1. Usuario no autenticado ve landing page
  * 2. Selecciona membresía (Estándar, Plus, Pro)
@@ -74,7 +79,7 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
 
       // Esperar a que las tarjetas se carguen (pueden tener diferentes nombres según el seed)
       // Buscar cualquier tarjeta con data-membership-name
-      const membershipCards = page.locator('[data-membership-name]');
+      const membershipCards = page.locator("[data-membership-name]");
       await membershipCards.first().waitFor({ state: "visible", timeout: 15000 });
 
       // Verificar que hay al menos una tarjeta de membresía visible
@@ -93,13 +98,13 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
 
       // Obtener la primera membresía disponible usando el helper
       const membershipName = await getFirstAvailableMembership(page);
-      
+
       expect(membershipName).toBeTruthy();
-      
+
       if (membershipName) {
         // Seleccionar la membresía (el helper ahora es más flexible)
         await selectMembership(page, membershipName);
-        
+
         await expect(page.locator(SELECTORS.membershipModal.modal).first()).toBeVisible({
           timeout: 10000,
         });
@@ -132,7 +137,10 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
         await page.waitForTimeout(1000);
 
         // Navegar a la tab de contrato
-        const contractTab = page.locator('button[role="tab"]').filter({ hasText: /contract/i }).first();
+        const contractTab = page
+          .locator('button[role="tab"]')
+          .filter({ hasText: /contract/i })
+          .first();
         if (await contractTab.isVisible({ timeout: 2000 })) {
           await contractTab.click();
           await page.waitForTimeout(500);
@@ -151,7 +159,10 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
         await page.waitForTimeout(1000);
 
         // Navegar a la tab de contrato
-        const contractTab = page.locator('button[role="tab"]').filter({ hasText: /contract/i }).first();
+        const contractTab = page
+          .locator('button[role="tab"]')
+          .filter({ hasText: /contract/i })
+          .first();
         if (await contractTab.isVisible({ timeout: 2000 })) {
           await contractTab.click();
           await page.waitForTimeout(1000);
@@ -186,7 +197,10 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       await page.waitForTimeout(1000);
 
       // Navegar a la tab de productos
-      const productsTab = page.locator('button[role="tab"]').filter({ hasText: /product/i }).first();
+      const productsTab = page
+        .locator('button[role="tab"]')
+        .filter({ hasText: /product/i })
+        .first();
       if (await productsTab.isVisible({ timeout: 2000 })) {
         await productsTab.click();
         await page.waitForTimeout(500);
@@ -207,7 +221,10 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       await page.waitForTimeout(1000);
 
       // Navegar a la tab de productos
-      const productsTab = page.locator('button[role="tab"]').filter({ hasText: /product/i }).first();
+      const productsTab = page
+        .locator('button[role="tab"]')
+        .filter({ hasText: /product/i })
+        .first();
       if (await productsTab.isVisible({ timeout: 2000 })) {
         await productsTab.click();
         await page.waitForTimeout(1000);
@@ -239,7 +256,10 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       await page.waitForTimeout(1000);
 
       // Navegar a la tab de servicios
-      const servicesTab = page.locator('button[role="tab"]').filter({ hasText: /service/i }).first();
+      const servicesTab = page
+        .locator('button[role="tab"]')
+        .filter({ hasText: /service/i })
+        .first();
       if (await servicesTab.isVisible({ timeout: 2000 })) {
         await servicesTab.click();
         await page.waitForTimeout(500);
@@ -264,7 +284,10 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       // Navegar por las tabs necesarias: contract -> products -> services
       const tabs = ["contract", "products", "services"];
       for (const tabName of tabs) {
-        const tab = page.locator('button[role="tab"]').filter({ hasText: new RegExp(tabName, "i") }).first();
+        const tab = page
+          .locator('button[role="tab"]')
+          .filter({ hasText: new RegExp(tabName, "i") })
+          .first();
         if (await tab.isVisible({ timeout: 2000 })) {
           await tab.click();
           await page.waitForTimeout(500);
@@ -272,7 +295,9 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       }
 
       // Verificar que el botón de continuar está habilitado (servicios son opcionales)
-      const continueButton = page.locator('button:has-text("Siguiente"), button:has-text("Continuar")').first();
+      const continueButton = page
+        .locator('button:has-text("Siguiente"), button:has-text("Continuar")')
+        .first();
       if (await continueButton.isVisible({ timeout: 3000 })) {
         const isDisabled = await continueButton.isDisabled();
         // Con membresía, el botón debería estar habilitado incluso sin servicios
@@ -299,7 +324,10 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       // Navegar por las tabs: contract -> products -> quotation
       const tabs = ["contract", "products", "quotation"];
       for (const tabName of tabs) {
-        const tab = page.locator('button[role="tab"]').filter({ hasText: new RegExp(tabName, "i") }).first();
+        const tab = page
+          .locator('button[role="tab"]')
+          .filter({ hasText: new RegExp(tabName, "i") })
+          .first();
         if (await tab.isVisible({ timeout: 2000 })) {
           await tab.click();
           await page.waitForTimeout(500);
@@ -307,7 +335,10 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       }
 
       // Verificar que estamos en la tab de cotización
-      const quotationTab = page.locator('button[role="tab"]').filter({ hasText: /quotation/i }).first();
+      const quotationTab = page
+        .locator('button[role="tab"]')
+        .filter({ hasText: /quotation/i })
+        .first();
       await expect(quotationTab).toHaveAttribute("aria-selected", "true", { timeout: 2000 });
     });
 
@@ -326,7 +357,10 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       await page.waitForTimeout(1000);
 
       // Navegar a quotation tab
-      const quotationTab = page.locator('button[role="tab"]').filter({ hasText: /quotation/i }).first();
+      const quotationTab = page
+        .locator('button[role="tab"]')
+        .filter({ hasText: /quotation/i })
+        .first();
       if (await quotationTab.isVisible({ timeout: 2000 })) {
         await quotationTab.click();
         await page.waitForTimeout(1000);
@@ -349,7 +383,10 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       await page.waitForTimeout(1000);
 
       // Navegar a quotation tab
-      const quotationTab = page.locator('button[role="tab"]').filter({ hasText: /quotation/i }).first();
+      const quotationTab = page
+        .locator('button[role="tab"]')
+        .filter({ hasText: /quotation/i })
+        .first();
       if (await quotationTab.isVisible({ timeout: 2000 })) {
         await quotationTab.click();
         await page.waitForTimeout(1000);
@@ -378,7 +415,10 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       await page.waitForTimeout(1000);
 
       // Navegar a quotation tab
-      const quotationTab = page.locator('button[role="tab"]').filter({ hasText: /quotation/i }).first();
+      const quotationTab = page
+        .locator('button[role="tab"]')
+        .filter({ hasText: /quotation/i })
+        .first();
       if (await quotationTab.isVisible({ timeout: 2000 })) {
         await quotationTab.click();
         await page.waitForTimeout(1000);
@@ -390,7 +430,7 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
         await page.waitForTimeout(2000);
 
         // Verificar que aparece el formulario de registro
-        const registrationForm = page.locator('form').first();
+        const registrationForm = page.locator("form").first();
         await expect(registrationForm).toBeVisible({ timeout: 5000 });
       }
     });
@@ -408,7 +448,10 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       await page.waitForTimeout(1000);
 
       // Navegar a quotation tab y generar
-      const quotationTab = page.locator('button[role="tab"]').filter({ hasText: /quotation/i }).first();
+      const quotationTab = page
+        .locator('button[role="tab"]')
+        .filter({ hasText: /quotation/i })
+        .first();
       if (await quotationTab.isVisible({ timeout: 2000 })) {
         await quotationTab.click();
         await page.waitForTimeout(1000);
@@ -449,7 +492,10 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       await page.waitForTimeout(1000);
 
       // Navegar a quotation tab
-      const quotationTab = page.locator('button[role="tab"]').filter({ hasText: /quotation/i }).first();
+      const quotationTab = page
+        .locator('button[role="tab"]')
+        .filter({ hasText: /quotation/i })
+        .first();
       if (await quotationTab.isVisible({ timeout: 2000 })) {
         await quotationTab.click();
         await page.waitForTimeout(1000);
@@ -493,14 +539,20 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       const quotationsSection = authenticatedPage.locator("text=/cotizaci[oó]n/i");
       const quotationsList = authenticatedPage.locator(SELECTORS.quotations.list);
       const quotationItem = authenticatedPage.locator(SELECTORS.quotations.item);
-      
+
       // Intentar encontrar cualquiera de estos elementos
       const found = await Promise.race([
-        quotationsSection.first().waitFor({ state: "visible", timeout: 5000 }).then(() => true),
+        quotationsSection
+          .first()
+          .waitFor({ state: "visible", timeout: 5000 })
+          .then(() => true),
         quotationsList.waitFor({ state: "visible", timeout: 5000 }).then(() => true),
-        quotationItem.first().waitFor({ state: "visible", timeout: 5000 }).then(() => true),
+        quotationItem
+          .first()
+          .waitFor({ state: "visible", timeout: 5000 })
+          .then(() => true),
       ]).catch(() => false);
-      
+
       expect(found).toBe(true);
     });
 
@@ -530,7 +582,9 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       await authenticatedPage.goto("/");
       await authenticatedPage.waitForLoadState("networkidle");
 
-      const authorizeButton = authenticatedPage.locator(SELECTORS.quotations.authorizeButton).first();
+      const authorizeButton = authenticatedPage
+        .locator(SELECTORS.quotations.authorizeButton)
+        .first();
 
       if (await authorizeButton.isVisible({ timeout: 5000 })) {
         await expect(authorizeButton).toBeVisible();
@@ -541,7 +595,9 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       await authenticatedPage.goto("/");
       await authenticatedPage.waitForLoadState("networkidle");
 
-      const authorizeButton = authenticatedPage.locator(SELECTORS.quotations.authorizeButton).first();
+      const authorizeButton = authenticatedPage
+        .locator(SELECTORS.quotations.authorizeButton)
+        .first();
 
       if (await authorizeButton.isVisible({ timeout: 5000 })) {
         await authorizeButton.click();
@@ -556,7 +612,9 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       await authenticatedPage.goto("/");
       await authenticatedPage.waitForLoadState("networkidle");
 
-      const authorizeButton = authenticatedPage.locator(SELECTORS.quotations.authorizeButton).first();
+      const authorizeButton = authenticatedPage
+        .locator(SELECTORS.quotations.authorizeButton)
+        .first();
 
       if (await authorizeButton.isVisible({ timeout: 5000 })) {
         await authorizeButton.click();
@@ -582,7 +640,9 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       await authenticatedPage.goto("/");
       await authenticatedPage.waitForLoadState("networkidle");
 
-      const authorizeButton = authenticatedPage.locator(SELECTORS.quotations.authorizeButton).first();
+      const authorizeButton = authenticatedPage
+        .locator(SELECTORS.quotations.authorizeButton)
+        .first();
 
       if (await authorizeButton.isVisible({ timeout: 5000 })) {
         await authorizeButton.click();
@@ -666,10 +726,9 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       await page.goto("/dashboard");
 
       // El middleware debería redirigir a / porque el usuario no tiene compra completada
-      await page.waitForURL(
-        (url) => url.pathname === "/" || url.pathname.includes("/login"),
-        { timeout: 10000 }
-      );
+      await page.waitForURL((url) => url.pathname === "/" || url.pathname.includes("/login"), {
+        timeout: 10000,
+      });
 
       const currentUrl = page.url();
       expect(currentUrl).not.toContain("/dashboard");
@@ -692,9 +751,7 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
   });
 
   test.describe("Flujo Completo End-to-End", () => {
-    test("debe completar flujo completo: selección -> registro -> cotización", async ({
-      page,
-    }) => {
+    test("debe completar flujo completo: selección -> registro -> cotización", async ({ page }) => {
       const testEmail = `test-complete-${Date.now()}@e2e.test`;
       const testPassword = "Test123456!";
 
@@ -849,22 +906,22 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
         }
       });
       await page.waitForTimeout(2000);
-      await page.waitForSelector('[data-membership-name]', { timeout: 15000 });
+      await page.waitForSelector("[data-membership-name]", { timeout: 15000 });
 
-      const membershipCards = page.locator('[data-membership-name]');
+      const membershipCards = page.locator("[data-membership-name]");
       const cardCount = await membershipCards.count();
-      
+
       // Probar con hasta 3 membresías disponibles
       const maxToTest = Math.min(cardCount, 3);
-      
+
       for (let i = 0; i < maxToTest; i++) {
         const card = membershipCards.nth(i);
         const membershipName = await card.getAttribute("data-membership-name");
-        
+
         if (membershipName) {
           await page.goto("/");
           await page.waitForLoadState("networkidle");
-          
+
           await selectMembership(page, membershipName);
           await expect(page.locator(SELECTORS.membershipModal.modal).first()).toBeVisible({
             timeout: 10000,
@@ -886,20 +943,22 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
   });
 
   test.describe("Validaciones de Estados y Transiciones", () => {
-    test("debe verificar estados de cotización después de creación", async ({ authenticatedPage }) => {
+    test("debe verificar estados de cotización después de creación", async ({
+      authenticatedPage,
+    }) => {
       await authenticatedPage.goto("/");
       await authenticatedPage.waitForLoadState("networkidle");
 
       // Buscar cotizaciones existentes
       const quotationItem = authenticatedPage.locator(SELECTORS.quotations.item).first();
-      
+
       if (await quotationItem.isVisible({ timeout: 5000 })) {
         // Verificar que tiene un estado
         const statusBadge = quotationItem.locator(SELECTORS.quotations.statusBadge);
         if (await statusBadge.isVisible({ timeout: 2000 })) {
           const statusText = await statusBadge.textContent();
           expect(statusText).toBeTruthy();
-          
+
           // El estado inicial debería ser OPEN o PENDING_AUTHORIZATION
           const validInitialStatuses = ["open", "abierta", "pending", "pendiente"];
           const hasValidStatus = validInitialStatuses.some((status) =>
@@ -927,7 +986,7 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
       await page.waitForTimeout(1000);
 
       await page.goto("/dashboard");
-      
+
       // Esperar redirección
       await page.waitForURL((url) => !url.pathname.includes("/dashboard"), { timeout: 10000 });
 
@@ -941,4 +1000,3 @@ test.describe("Flujo Completo de Membresía - Paso a Paso", () => {
     });
   });
 });
-

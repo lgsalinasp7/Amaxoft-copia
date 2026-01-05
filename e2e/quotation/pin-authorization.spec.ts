@@ -22,7 +22,7 @@ test.describe("Flujo de Autorización de Cotización con PIN", () => {
     await authenticatedPage.waitForLoadState("networkidle");
 
     const authorizeButton = authenticatedPage.locator(SELECTORS.quotations.authorizeButton).first();
-    
+
     if (await authorizeButton.isVisible({ timeout: 5000 })) {
       await expect(authorizeButton).toBeVisible();
     }
@@ -35,7 +35,7 @@ test.describe("Flujo de Autorización de Cotización con PIN", () => {
     await authenticatedPage.waitForLoadState("networkidle");
 
     const authorizeButton = authenticatedPage.locator(SELECTORS.quotations.authorizeButton).first();
-    
+
     if (await authorizeButton.isVisible({ timeout: 5000 })) {
       await authorizeButton.click();
       await authenticatedPage.waitForTimeout(1000);
@@ -50,7 +50,7 @@ test.describe("Flujo de Autorización de Cotización con PIN", () => {
     await authenticatedPage.waitForLoadState("networkidle");
 
     const authorizeButton = authenticatedPage.locator(SELECTORS.quotations.authorizeButton).first();
-    
+
     if (await authorizeButton.isVisible({ timeout: 5000 })) {
       await authorizeButton.click();
       await authenticatedPage.waitForTimeout(1000);
@@ -62,7 +62,7 @@ test.describe("Flujo de Autorización de Cotización con PIN", () => {
 
         const errorMessage = authenticatedPage.locator(SELECTORS.pinModal.errorMessage);
         const hasError = await errorMessage.isVisible({ timeout: 2000 }).catch(() => false);
-        
+
         if (hasError) {
           await expect(errorMessage).toBeVisible();
         }
@@ -75,7 +75,7 @@ test.describe("Flujo de Autorización de Cotización con PIN", () => {
     await authenticatedPage.waitForLoadState("networkidle");
 
     const authorizeButton = authenticatedPage.locator(SELECTORS.quotations.authorizeButton).first();
-    
+
     if (await authorizeButton.isVisible({ timeout: 5000 })) {
       await authorizeButton.click();
       await authenticatedPage.waitForTimeout(1000);
@@ -89,14 +89,14 @@ test.describe("Flujo de Autorización de Cotización con PIN", () => {
           .locator(SELECTORS.pinModal.validateButton)
           .or(authenticatedPage.locator('button:has-text("Validar")'))
           .first();
-        
+
         if (await validateButton.isVisible({ timeout: 2000 })) {
           await validateButton.click();
           await authenticatedPage.waitForTimeout(2000);
 
           const errorMessage = authenticatedPage.locator(SELECTORS.pinModal.errorMessage);
           const hasError = await errorMessage.isVisible({ timeout: 3000 }).catch(() => false);
-          
+
           if (hasError) {
             await expect(errorMessage).toBeVisible();
           }
@@ -110,7 +110,7 @@ test.describe("Flujo de Autorización de Cotización con PIN", () => {
     await authenticatedPage.waitForLoadState("networkidle");
 
     const authorizeButton = authenticatedPage.locator(SELECTORS.quotations.authorizeButton).first();
-    
+
     if (await authorizeButton.isVisible({ timeout: 5000 })) {
       await authorizeButton.click();
       await authenticatedPage.waitForTimeout(1000);
@@ -127,4 +127,3 @@ test.describe("Flujo de Autorización de Cotización con PIN", () => {
     }
   });
 });
-

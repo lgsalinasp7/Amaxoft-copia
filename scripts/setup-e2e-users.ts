@@ -62,7 +62,9 @@ async function main() {
       });
 
       if (existingUser) {
-        console.log(`⚠️  Usuario ya existe: ${userData.email} - Se omite para no modificar datos existentes`);
+        console.log(
+          `⚠️  Usuario ya existe: ${userData.email} - Se omite para no modificar datos existentes`
+        );
         continue;
       }
 

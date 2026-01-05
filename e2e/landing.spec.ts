@@ -26,14 +26,11 @@ test.describe("Landing Page", () => {
   test("debe navegar a login al hacer clic en el botón", async ({ page }) => {
     const loginButton = page.locator(SELECTORS.landingPage.loginButton);
     await expect(loginButton).toBeVisible({ timeout: 5000 });
-    
+
     // El botón usa router.push() que es navegación client-side
     // Esperar la navegación después del click
-    await Promise.all([
-      page.waitForURL(/\/login/, { timeout: 10000 }),
-      loginButton.click(),
-    ]);
-    
+    await Promise.all([page.waitForURL(/\/login/, { timeout: 10000 }), loginButton.click()]);
+
     await expect(page).toHaveURL(/\/login/);
   });
 
@@ -43,7 +40,7 @@ test.describe("Landing Page", () => {
       window.scrollTo(0, document.body.scrollHeight / 2);
     });
     await page.waitForTimeout(1000);
-    
+
     const membershipSection = page.locator(SELECTORS.landingPage.membershipSection);
     await expect(membershipSection).toBeVisible({ timeout: 10000 });
   });

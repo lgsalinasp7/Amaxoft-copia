@@ -1,6 +1,10 @@
 import { test, expect } from "../helpers/fixtures";
 import { SELECTORS } from "../helpers/selectors";
-import { selectMembership, fillQuickRegistration, getFirstAvailableMembership } from "../helpers/quotation";
+import {
+  selectMembership,
+  fillQuickRegistration,
+  getFirstAvailableMembership,
+} from "../helpers/quotation";
 import { login, TEST_USERS } from "../helpers/auth";
 import { navigateMembershipFlow, verifyNoDashboardAccess } from "../helpers/membership";
 

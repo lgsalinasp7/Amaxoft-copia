@@ -22,10 +22,9 @@ test.describe("Dashboard", () => {
   test("debe redirigir a login o landing si no está autenticado", async ({ page }) => {
     await page.goto("/dashboard");
     // El middleware puede redirigir a /login o a / dependiendo de la configuración
-    await page.waitForURL(
-      (url) => url.pathname.includes("/login") || url.pathname === "/",
-      { timeout: 10000 }
-    );
+    await page.waitForURL((url) => url.pathname.includes("/login") || url.pathname === "/", {
+      timeout: 10000,
+    });
     const currentUrl = page.url();
     expect(currentUrl).toMatch(/\/(login|$)/);
   });

@@ -90,7 +90,7 @@ export const SELECTORS = {
     modal: '[data-testid="payment-modal"]',
     mercadoPagoIframe: 'iframe[src*="mercadopago"], iframe[src*="mercadolibre"]',
     closeButton: 'button[aria-label="Close"]',
-    successMessage: 'text=Pago exitoso, text=Pago recibido',
+    successMessage: "text=Pago exitoso, text=Pago recibido",
     errorMessage: '[role="alert"]',
   },
 } as const;
