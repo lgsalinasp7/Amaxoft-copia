@@ -205,7 +205,7 @@ export default function LoginPage() {
             <Card className="border-[3px] border-slate-300 rounded-2xl shadow-2xl bg-white/90 backdrop-blur-md hover:border-amaxoft-blue/70 transition-all duration-300 group">
               <CardContent className="pt-6">
                 <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+                  <form onSubmit={form.handleSubmit(onSubmit)} method="post" className="space-y-5">
                     {/* Error general del formulario */}
                     {form.formState.errors.root && (
                       <motion.div

@@ -85,17 +85,17 @@ async function main() {
   for (const userData of testUsers) {
     const { profile, ...userInfo } = userData;
 
-    // Crear usuario
+    // Crear usuario (sin modificar si ya existe)
     const user = await prisma.user.upsert({
       where: { email: userData.email },
-      update: {},
+      update: {}, // No actualizar usuarios existentes
       create: userInfo,
     });
 
-    // Crear perfil
+    // Crear perfil (sin modificar si ya existe)
     await prisma.profile.upsert({
       where: { userId: user.id },
-      update: {},
+      update: {}, // No actualizar perfiles existentes
       create: {
         userId: user.id,
         ...profile,

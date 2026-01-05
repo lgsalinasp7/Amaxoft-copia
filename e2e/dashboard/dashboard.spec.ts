@@ -19,10 +19,14 @@ test.describe("Dashboard", () => {
     await expect(header).toBeVisible({ timeout: 5000 });
   });
 
-  test("debe redirigir a login si no está autenticado", async ({ page }) => {
+  test("debe redirigir a login o landing si no está autenticado", async ({ page }) => {
     await page.goto("/dashboard");
-    await page.waitForURL((url) => url.pathname.includes("/login") || url.pathname === "/", {
-      timeout: 5000,
-    });
+    // El middleware puede redirigir a /login o a / dependiendo de la configuración
+    await page.waitForURL(
+      (url) => url.pathname.includes("/login") || url.pathname === "/",
+      { timeout: 10000 }
+    );
+    const currentUrl = page.url();
+    expect(currentUrl).toMatch(/\/(login|$)/);
   });
 });

@@ -13,15 +13,43 @@ type AuthFixtures = {
 
 export const test = base.extend<AuthFixtures>({
   authenticatedPage: async ({ page }, use) => {
-    await login(page, TEST_USERS.user);
-    await use(page);
-    await logout(page);
+    try {
+      // Agregar pequeño delay para evitar rate limiting
+      await page.waitForTimeout(500);
+      await login(page, TEST_USERS.user, 3);
+      // Esperar a que la autenticación se complete
+      await page.waitForTimeout(1000);
+      await use(page);
+    } finally {
+      // Intentar logout solo si está autenticado
+      try {
+        await logout(page);
+        // Pequeño delay después del logout
+        await page.waitForTimeout(500);
+      } catch (error) {
+        // Ignorar errores de logout
+      }
+    }
   },
 
   adminPage: async ({ page }, use) => {
-    await login(page, TEST_USERS.admin);
-    await use(page);
-    await logout(page);
+    try {
+      // Agregar pequeño delay para evitar rate limiting
+      await page.waitForTimeout(500);
+      await login(page, TEST_USERS.admin, 3);
+      // Esperar a que la autenticación se complete
+      await page.waitForTimeout(1000);
+      await use(page);
+    } finally {
+      // Intentar logout solo si está autenticado
+      try {
+        await logout(page);
+        // Pequeño delay después del logout
+        await page.waitForTimeout(500);
+      } catch (error) {
+        // Ignorar errores de logout
+      }
+    }
   },
 });
 

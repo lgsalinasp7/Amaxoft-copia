@@ -36,6 +36,7 @@
     "db:seed:locations": "tsx src/scripts/seed-locations.ts",
     "db:seed:ciiu": "tsx src/scripts/seed-ciiu.ts",
     "db:seed:tax-obligations": "tsx src/scripts/seed-tax-obligations.ts",
+    "e2e:setup-users": "tsx scripts/setup-e2e-users.ts",
     "db:change-password": "tsx scripts/change-user-password.ts",
     "db:reset-admin": "tsx scripts/reset-admin-password.ts",
     "db:fix-users": "tsx scripts/fix-user-tokens.ts",

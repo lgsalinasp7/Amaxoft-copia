@@ -141,6 +141,7 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
           whileTap={{ scale: 0.95 }}
           onClick={onLoginClick}
           className="px-4 py-2 text-sm font-bold text-white bg-amaxoft-blue rounded-lg hover:bg-amaxoft-blue-dark transition-all duration-300 shadow-md hover:shadow-lg"
+          data-testid="login-button"
         >
           {t("userAvatar.login")}
         </motion.button>
@@ -194,6 +195,7 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
           setIsDropdownOpen(!isDropdownOpen);
         }}
         className="flex items-center space-x-2 px-3 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-amaxoft-blue/50 hover:shadow-lg transition-all duration-300 group shadow-sm max-w-[280px]"
+        data-testid="user-avatar"
       >
         {/* Avatar Circle - Minimalista y atractivo */}
         <div
