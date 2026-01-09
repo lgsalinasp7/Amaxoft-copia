@@ -88,13 +88,13 @@ export function TenantLayoutClient({ tenant, children }: TenantLayoutClientProps
       </AnimatePresence>
 
       {/* Contenido principal */}
-      <main className="flex-1 flex flex-col overflow-y-auto">
+      <main className="flex-1 flex flex-col overflow-y-auto bg-gray-50">
         {/* Header */}
         <TenantHeader tenant={tenant} />
 
-        {/* Contenido de la pagina */}
-        <div className="flex-1 w-full max-w-7xl mx-auto">
-          <div className="py-4 md:py-6 px-4 md:px-6">{children}</div>
+        {/* Contenido de la página con mejor espaciado */}
+        <div className="flex-1 w-full">
+          <div className="max-w-7xl mx-auto py-6 md:py-8 px-4 md:px-6 lg:px-8">{children}</div>
         </div>
       </main>
     </div>

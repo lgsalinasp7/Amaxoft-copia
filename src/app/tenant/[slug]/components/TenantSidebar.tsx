@@ -13,6 +13,7 @@ import {
   ChevronLeft,
   BarChart3,
   X,
+  FolderKanban,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,11 @@ const menuItems = [
     label: "Dashboard",
     href: "",
     icon: LayoutDashboard,
+  },
+  {
+    label: "Proyectos",
+    href: "/proyectos",
+    icon: FolderKanban,
   },
   {
     label: "Ordenes de Trabajo",
