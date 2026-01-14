@@ -37,6 +37,8 @@ interface Proyecto {
   nombre: string;
   descripcion?: string;
   metodoGestion: MetodoGestion;
+  estado?: string;
+  porcentajeAvance?: number;
   fechaInicio?: string;
   fechaFinEstimada?: string;
   prioridad?: string;
@@ -198,7 +200,9 @@ export function ProyectoFormModal({
               <ClipboardList className="h-6 w-6 text-emerald-600" />
             </div>
             <CardTitle className="text-base">Modo Sencillo</CardTitle>
-            <CardDescription className="text-xs">Para equipos pequeños o principiantes</CardDescription>
+            <CardDescription className="text-xs">
+              Para equipos pequeños o principiantes
+            </CardDescription>
           </CardHeader>
           <CardContent className="pt-0">
             <ul className="space-y-1 text-xs text-muted-foreground">
@@ -231,7 +235,9 @@ export function ProyectoFormModal({
               <Layers className="h-6 w-6 text-purple-600" />
             </div>
             <CardTitle className="text-base">Modo Scrum</CardTitle>
-            <CardDescription className="text-xs">Para metodologías ágiles avanzadas</CardDescription>
+            <CardDescription className="text-xs">
+              Para metodologías ágiles avanzadas
+            </CardDescription>
           </CardHeader>
           <CardContent className="pt-0">
             <ul className="space-y-1 text-xs text-muted-foreground">
@@ -331,7 +337,10 @@ export function ProyectoFormModal({
 
         <div className="space-y-2">
           <Label htmlFor="prioridad">Prioridad</Label>
-          <Select value={formData.prioridad} onValueChange={(v) => handleSelectChange("prioridad", v)}>
+          <Select
+            value={formData.prioridad}
+            onValueChange={(v) => handleSelectChange("prioridad", v)}
+          >
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>

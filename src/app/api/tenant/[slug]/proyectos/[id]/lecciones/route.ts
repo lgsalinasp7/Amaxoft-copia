@@ -67,8 +67,7 @@ export async function GET(
           "Durante el Sprint 2, el cliente solicitó cambios importantes que no habían sido contemplados inicialmente.",
         accionTomada:
           "Se implementaron reuniones semanales de alineación con todos los stakeholders.",
-        resultado:
-          "Los cambios de alcance disminuyeron un 60% en los sprints siguientes.",
+        resultado: "Los cambios de alcance disminuyeron un 60% en los sprints siguientes.",
         recomendacion:
           "Establecer canales de comunicación claros y reuniones periódicas desde el inicio del proyecto.",
         etiquetas: ["comunicación", "stakeholders", "alcance"],
@@ -79,11 +78,13 @@ export async function GET(
       {
         id: "leccion-2",
         titulo: "Estimaciones más precisas con Planning Poker",
-        descripcion: "El uso de Planning Poker mejoró significativamente la precisión de las estimaciones.",
+        descripcion:
+          "El uso de Planning Poker mejoró significativamente la precisión de las estimaciones.",
         tipo: "BUENA_PRACTICA",
         area: "PLANIFICACION",
         impacto: "MEDIO",
-        situacion: "Las estimaciones iniciales tenían una desviación del 40% respecto al tiempo real.",
+        situacion:
+          "Las estimaciones iniciales tenían una desviación del 40% respecto al tiempo real.",
         accionTomada:
           "Se implementó Planning Poker con todo el equipo de desarrollo en cada Sprint Planning.",
         resultado: "La desviación de estimaciones se redujo al 15%.",
@@ -106,8 +107,7 @@ export async function GET(
           "La API del sistema ERP no estaba documentada adecuadamente y tenía comportamientos inconsistentes.",
         accionTomada:
           "Se asignó un desarrollador dedicado a investigar la API y crear documentación.",
-        resultado:
-          "Se logró la integración, pero con 2 semanas de retraso.",
+        resultado: "Se logró la integración, pero con 2 semanas de retraso.",
         recomendacion:
           "Realizar un spike técnico antes de comprometerse con integraciones de sistemas legados.",
         etiquetas: ["integración", "ERP", "riesgo-técnico"],

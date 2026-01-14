@@ -21,7 +21,9 @@ const updateProyectoSchema = z.object({
   presupuestoEstimado: z.number().optional(),
   costoReal: z.number().optional(),
   porcentajeAvance: z.number().min(0).max(100).optional(),
-  estado: z.enum(["PLANIFICACION", "EN_PROGRESO", "EN_PAUSA", "COMPLETADO", "CANCELADO"]).optional(),
+  estado: z
+    .enum(["PLANIFICACION", "EN_PROGRESO", "EN_PAUSA", "COMPLETADO", "CANCELADO"])
+    .optional(),
   prioridad: z.enum(["BAJA", "MEDIA", "ALTA", "URGENTE"]).optional(),
   clienteNombre: z.string().optional(),
   clienteEmail: z.string().email().optional(),

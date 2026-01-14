@@ -226,7 +226,10 @@ export class EquipoRepository {
   /**
    * Buscar miembro por usuario y equipo
    */
-  async findMiembroByUsuarioYEquipo(usuarioId: string, equipoId: string): Promise<MiembroEquipo | null> {
+  async findMiembroByUsuarioYEquipo(
+    usuarioId: string,
+    equipoId: string
+  ): Promise<MiembroEquipo | null> {
     return this.prisma.miembroEquipo.findUnique({
       where: {
         equipoId_usuarioId: {
@@ -317,9 +320,16 @@ export class EquipoRepository {
     );
 
     const totalMiembros = capacidadEquipos.reduce((sum, eq) => sum + eq.miembrosActivos, 0);
-    const capacidadTotalHorasSemana = capacidadEquipos.reduce((sum, eq) => sum + eq.capacidadHorasSemana, 0);
-    const tieneProductOwner = capacidadEquipos.some((eq) => eq.rolesScrumDistribucion.PRODUCT_OWNER > 0);
-    const tieneScrumMaster = capacidadEquipos.some((eq) => eq.rolesScrumDistribucion.SCRUM_MASTER > 0);
+    const capacidadTotalHorasSemana = capacidadEquipos.reduce(
+      (sum, eq) => sum + eq.capacidadHorasSemana,
+      0
+    );
+    const tieneProductOwner = capacidadEquipos.some(
+      (eq) => eq.rolesScrumDistribucion.PRODUCT_OWNER > 0
+    );
+    const tieneScrumMaster = capacidadEquipos.some(
+      (eq) => eq.rolesScrumDistribucion.SCRUM_MASTER > 0
+    );
 
     return {
       proyectoId,
@@ -360,10 +370,12 @@ export class EquipoRepository {
     const usuarioMap = new Map(usuarios.map((u: any) => [u.id, u]));
 
     return miembros.reduce((total: number, miembro: any) => {
-      const usuario = usuarioMap.get(miembro.usuarioId) as { horasSemanales?: number; horasDisponiblesSemana?: number } | undefined;
+      const usuario = usuarioMap.get(miembro.usuarioId) as
+        | { horasSemanales?: number; horasDisponiblesSemana?: number }
+        | undefined;
       if (!usuario) return total;
 
-      const horasBase = (usuario.horasDisponiblesSemana ?? usuario.horasSemanales ?? 40);
+      const horasBase = usuario.horasDisponiblesSemana ?? usuario.horasSemanales ?? 40;
       const horasDisponibles = (horasBase * miembro.dedicacion) / 100;
 
       return total + horasDisponibles;

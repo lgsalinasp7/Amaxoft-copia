@@ -104,7 +104,10 @@ export async function GET(
     const tendencia = {
       spiTendencia: spi > (historico[historico.length - 2]?.spi || 0) ? "MEJORANDO" : "EMPEORANDO",
       cpiTendencia: cpi > (historico[historico.length - 2]?.cpi || 0) ? "MEJORANDO" : "EMPEORANDO",
-      proyeccionFechaFin: spi !== 0 ? calcularFechaProyectada(proyecto.fechaInicio, proyecto.fechaFinEstimada, spi) : proyecto.fechaFinEstimada,
+      proyeccionFechaFin:
+        spi !== 0
+          ? calcularFechaProyectada(proyecto.fechaInicio, proyecto.fechaFinEstimada, spi)
+          : proyecto.fechaFinEstimada,
       proyeccionCostoFinal: eac,
     };
 
@@ -183,10 +186,7 @@ export async function POST(
       createdAt: new Date().toISOString(),
     };
 
-    logger.info(
-      { evmId: nuevoRegistro.id, proyectoId, slug },
-      "Registro EVM creado exitosamente"
-    );
+    logger.info({ evmId: nuevoRegistro.id, proyectoId, slug }, "Registro EVM creado exitosamente");
 
     return NextResponse.json(
       {
@@ -213,7 +213,11 @@ export async function POST(
 }
 
 // Función auxiliar para calcular fecha proyectada
-function calcularFechaProyectada(fechaInicio: string, fechaFinEstimada: string, spi: number): string {
+function calcularFechaProyectada(
+  fechaInicio: string,
+  fechaFinEstimada: string,
+  spi: number
+): string {
   const inicio = new Date(fechaInicio);
   const finEstimado = new Date(fechaFinEstimada);
   const duracionOriginal = finEstimado.getTime() - inicio.getTime();

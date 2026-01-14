@@ -148,7 +148,16 @@ export class ProyectoRepository {
    * Listar proyectos con filtros y paginación
    */
   async findMany(filters: ProyectoFilters = {}): Promise<PaginatedResult<Proyecto>> {
-    const { metodoGestion, estado, prioridad, search, fechaDesde, fechaHasta, page = 1, limit = 10 } = filters;
+    const {
+      metodoGestion,
+      estado,
+      prioridad,
+      search,
+      fechaDesde,
+      fechaHasta,
+      page = 1,
+      limit = 10,
+    } = filters;
 
     const where: any = {};
 

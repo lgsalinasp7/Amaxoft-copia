@@ -98,9 +98,7 @@ function MetricaCard({
       >
         {valor}
       </p>
-      {descripcion && (
-        <p className="text-xs text-muted-foreground mt-1">{descripcion}</p>
-      )}
+      {descripcion && <p className="text-xs text-muted-foreground mt-1">{descripcion}</p>}
     </div>
   );
 }
@@ -225,12 +223,7 @@ export function EVMChart({ data }: EVMChartProps) {
           <CardContent className="space-y-3">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Costo Final Estimado (EAC)</span>
-              <span
-                className={cn(
-                  "font-medium",
-                  actual.eac > proyecto.bac && "text-red-600"
-                )}
-              >
+              <span className={cn("font-medium", actual.eac > proyecto.bac && "text-red-600")}>
                 {formatCurrency(actual.eac)}
               </span>
             </div>

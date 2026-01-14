@@ -70,7 +70,8 @@ export class ProyectoScrumService {
       proyectoId: proyecto.id,
       numero: 0,
       nombre: "Sprint 0 - Configuración",
-      objetivo: "Configurar el proyecto, definir roles, crear artefactos iniciales y alinear al equipo.",
+      objetivo:
+        "Configurar el proyecto, definir roles, crear artefactos iniciales y alinear al equipo.",
       esSprint0: true,
       duracionSemanas: 1,
       fechaInicio,
@@ -106,7 +107,9 @@ export class ProyectoScrumService {
 
     // Calcular días restantes
     const fechaFin = proyecto.fechaFinEstimada ? new Date(proyecto.fechaFinEstimada) : null;
-    const diasRestantes = fechaFin ? Math.max(0, Math.ceil((fechaFin.getTime() - Date.now()) / (1000 * 60 * 60 * 24))) : 0;
+    const diasRestantes = fechaFin
+      ? Math.max(0, Math.ceil((fechaFin.getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+      : 0;
 
     // Obtener actividad reciente
     const actividadReciente = await this.getActividadReciente(proyectoId);
@@ -165,7 +168,9 @@ export class ProyectoScrumService {
       })),
     ];
 
-    return actividades.sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime()).slice(0, 5);
+    return actividades
+      .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
+      .slice(0, 5);
   }
 
   /**
@@ -436,7 +441,9 @@ export class ProyectoScrumService {
     if (backlogMetricas.totalItems === 0) {
       problemas.push("El Product Backlog está vacío");
     } else if (backlogMetricas.itemsPorEstado.LISTO === 0) {
-      recomendaciones.push("No hay items refinados en el backlog. Considere hacer una sesión de refinamiento.");
+      recomendaciones.push(
+        "No hay items refinados en el backlog. Considere hacer una sesión de refinamiento."
+      );
     }
 
     return {

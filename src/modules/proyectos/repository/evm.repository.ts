@@ -2,7 +2,13 @@
  * Repository para Valor Ganado (EVM)
  */
 
-import type { ValorGanado, CreateValorGanadoDTO, UpdateValorGanadoDTO, EVMCalculado, EVMChartDataPoint } from "../types";
+import type {
+  ValorGanado,
+  CreateValorGanadoDTO,
+  UpdateValorGanadoDTO,
+  EVMCalculado,
+  EVMChartDataPoint,
+} from "../types";
 
 type TenantPrismaClient = any;
 
@@ -308,16 +314,24 @@ export class EVMRepository {
     const recomendaciones: string[] = [];
 
     if (spi < 0.9) {
-      recomendaciones.push("El proyecto está significativamente atrasado. Considerar agregar recursos o reducir alcance.");
+      recomendaciones.push(
+        "El proyecto está significativamente atrasado. Considerar agregar recursos o reducir alcance."
+      );
     }
     if (cpi < 0.9) {
-      recomendaciones.push("Los costos están por encima del presupuesto. Revisar eficiencia y gastos.");
+      recomendaciones.push(
+        "Los costos están por encima del presupuesto. Revisar eficiencia y gastos."
+      );
     }
     if (spi < 0.8 && cpi < 0.8) {
-      recomendaciones.push("ALERTA CRÍTICA: Proyecto en riesgo serio. Requiere intervención inmediata.");
+      recomendaciones.push(
+        "ALERTA CRÍTICA: Proyecto en riesgo serio. Requiere intervención inmediata."
+      );
     }
     if (spi > 1.1 && cpi > 1.1) {
-      recomendaciones.push("Excelente desempeño. Documentar mejores prácticas para futuros proyectos.");
+      recomendaciones.push(
+        "Excelente desempeño. Documentar mejores prácticas para futuros proyectos."
+      );
     }
 
     return { cronograma, costo, salud, recomendaciones };
@@ -351,7 +365,9 @@ export class EVMRepository {
   /**
    * Obtener datos para gráfico SPI/CPI
    */
-  async getSPICPIChartData(proyectoId: string): Promise<{ fecha: Date; spi: number; cpi: number }[]> {
+  async getSPICPIChartData(
+    proyectoId: string
+  ): Promise<{ fecha: Date; spi: number; cpi: number }[]> {
     const registros = await this.findByProyecto(proyectoId);
 
     return registros.map((r: ValorGanado) => ({

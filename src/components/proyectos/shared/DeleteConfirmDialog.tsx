@@ -44,8 +44,7 @@ export function DeleteConfirmDialog({
           <AlertDialogDescription>
             {itemName ? (
               <>
-                ¿Estás seguro de que deseas eliminar <strong>{itemName}</strong>?{" "}
-                {description}
+                ¿Estás seguro de que deseas eliminar <strong>{itemName}</strong>? {description}
               </>
             ) : (
               description

@@ -136,12 +136,7 @@ export function TareaSimpleCard({
                 </div>
               )}
               {tarea.fechaFinEstimada && (
-                <div
-                  className={cn(
-                    "flex items-center gap-1",
-                    isOverdue() && "text-red-600"
-                  )}
-                >
+                <div className={cn("flex items-center gap-1", isOverdue() && "text-red-600")}>
                   <Calendar className="h-3.5 w-3.5" />
                   <span>{formatDate(tarea.fechaFinEstimada)}</span>
                   {isOverdue() && <span className="text-xs">(atrasada)</span>}

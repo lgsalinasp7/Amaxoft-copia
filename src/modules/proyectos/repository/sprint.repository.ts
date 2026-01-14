@@ -255,7 +255,8 @@ export class SprintRepository {
       horasTrabajadas += Number(item.horasTrabajadas || 0);
     });
 
-    const porcentajeCompletado = totalItems > 0 ? Math.round((itemsCompletados / totalItems) * 100) : 0;
+    const porcentajeCompletado =
+      totalItems > 0 ? Math.round((itemsCompletados / totalItems) * 100) : 0;
 
     return {
       totalItems,
@@ -287,7 +288,9 @@ export class SprintRepository {
 
     const fechaInicio = new Date(sprint.fechaInicio);
     const fechaFin = new Date(sprint.fechaFin);
-    const totalDias = Math.ceil((fechaFin.getTime() - fechaInicio.getTime()) / (1000 * 60 * 60 * 24));
+    const totalDias = Math.ceil(
+      (fechaFin.getTime() - fechaInicio.getTime()) / (1000 * 60 * 60 * 24)
+    );
 
     // Calcular story points totales
     const storyPointsTotal = sprint.backlogItems.reduce((sum: number, item: any) => {

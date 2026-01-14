@@ -25,9 +25,9 @@ interface Proyecto {
   nombre: string;
   descripcion?: string;
   metodoGestion: "SENCILLO" | "SCRUM";
-  estado: string;
-  prioridad: string;
-  porcentajeAvance: number;
+  estado?: string;
+  prioridad?: string;
+  porcentajeAvance?: number;
   fechaInicio?: string;
   fechaFinEstimada?: string;
   clienteNombre?: string;
@@ -65,11 +65,9 @@ export function ProyectoList({
       p.codigo.toLowerCase().includes(search.toLowerCase()) ||
       p.clienteNombre?.toLowerCase().includes(search.toLowerCase());
 
-    const matchesMetodo =
-      metodoFilter === "todos" || p.metodoGestion === metodoFilter;
+    const matchesMetodo = metodoFilter === "todos" || p.metodoGestion === metodoFilter;
 
-    const matchesEstado =
-      estadoFilter === "todos" || p.estado === estadoFilter;
+    const matchesEstado = estadoFilter === "todos" || p.estado === estadoFilter;
 
     return matchesSearch && matchesMetodo && matchesEstado;
   });

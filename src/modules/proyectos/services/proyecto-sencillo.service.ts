@@ -69,7 +69,8 @@ export class ProyectoSencilloService {
         nombre: proyecto.nombre,
         descripcion: proyecto.descripcion,
         fechaInicio: proyecto.fechaInicio || new Date(),
-        fechaFinEstimada: proyecto.fechaFinEstimada || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        fechaFinEstimada:
+          proyecto.fechaFinEstimada || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
         presupuestoEstimado: proyecto.presupuestoEstimado,
         estado: "PENDIENTE",
         prioridad: proyecto.prioridad,
@@ -131,12 +132,20 @@ export class ProyectoSencilloService {
     const tareasTotal = actividades.length;
     const tareasCompletadas = actividades.filter((a: any) => a.estado === "COMPLETADA").length;
 
-    const horasEstimadas = actividades.reduce((sum: number, a: any) => sum + (Number(a.horasEstimadas) || 0), 0);
-    const horasRegistradas = actividades.reduce((sum: number, a: any) => sum + (Number(a.horasReales) || 0), 0);
+    const horasEstimadas = actividades.reduce(
+      (sum: number, a: any) => sum + (Number(a.horasEstimadas) || 0),
+      0
+    );
+    const horasRegistradas = actividades.reduce(
+      (sum: number, a: any) => sum + (Number(a.horasReales) || 0),
+      0
+    );
 
     // Calcular días restantes
     const fechaFin = proyecto.fechaFinEstimada ? new Date(proyecto.fechaFinEstimada) : null;
-    const diasRestantes = fechaFin ? Math.max(0, Math.ceil((fechaFin.getTime() - Date.now()) / (1000 * 60 * 60 * 24))) : 0;
+    const diasRestantes = fechaFin
+      ? Math.max(0, Math.ceil((fechaFin.getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+      : 0;
 
     // Actividad reciente (últimas tareas actualizadas)
     const actividadReciente: ActividadReciente[] = actividades
@@ -152,7 +161,10 @@ export class ProyectoSencilloService {
     // Próximas actividades (tareas pendientes más próximas)
     const proximasActividades: ProximaActividad[] = actividades
       .filter((a: any) => a.estado !== "COMPLETADA" && a.fechaFinEstimada)
-      .sort((a: any, b: any) => new Date(a.fechaFinEstimada).getTime() - new Date(b.fechaFinEstimada).getTime())
+      .sort(
+        (a: any, b: any) =>
+          new Date(a.fechaFinEstimada).getTime() - new Date(b.fechaFinEstimada).getTime()
+      )
       .slice(0, 5)
       .map((a: any) => ({
         id: a.id,
@@ -400,14 +412,22 @@ export class ProyectoSencilloService {
     sugerencias.push("Establecer cronograma inicial");
 
     // Sugerencias por tipo de proyecto
-    if (nombreLower.includes("web") || nombreLower.includes("sitio") || nombreLower.includes("página")) {
+    if (
+      nombreLower.includes("web") ||
+      nombreLower.includes("sitio") ||
+      nombreLower.includes("página")
+    ) {
       sugerencias.push("Diseñar mockups de interfaz");
       sugerencias.push("Desarrollar frontend");
       sugerencias.push("Configurar hosting");
       sugerencias.push("Pruebas de funcionamiento");
     }
 
-    if (nombreLower.includes("app") || nombreLower.includes("aplicación") || nombreLower.includes("móvil")) {
+    if (
+      nombreLower.includes("app") ||
+      nombreLower.includes("aplicación") ||
+      nombreLower.includes("móvil")
+    ) {
       sugerencias.push("Definir requisitos funcionales");
       sugerencias.push("Diseñar experiencia de usuario");
       sugerencias.push("Desarrollo de funcionalidades");

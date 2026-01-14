@@ -63,13 +63,7 @@ const tipoIcons: Record<string, { color: string; label: string }> = {
   TECHNICAL_DEBT: { color: "bg-orange-100 text-orange-800", label: "Deuda" },
 };
 
-function SprintItemCard({
-  item,
-  onView,
-}: {
-  item: SprintItem;
-  onView?: () => void;
-}) {
+function SprintItemCard({ item, onView }: { item: SprintItem; onView?: () => void }) {
   const tipoConfig = tipoIcons[item.tipo] || tipoIcons.TASK;
 
   return (
@@ -140,7 +134,9 @@ export function SprintBoard({ sprint, items, onMoveItem, onViewItem }: SprintBoa
   const itemsPorColumna = columnas.reduce(
     (acc, col) => {
       acc[col.id] = items.filter((item) =>
-        item.estado === "BLOCKED" ? item.estado === col.id || col.id === "TODO" : item.estado === col.id
+        item.estado === "BLOCKED"
+          ? item.estado === col.id || col.id === "TODO"
+          : item.estado === col.id
       );
       return acc;
     },
@@ -174,12 +170,7 @@ export function SprintBoard({ sprint, items, onMoveItem, onViewItem }: SprintBoa
         <div className="flex items-center gap-4 text-sm">
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-muted-foreground" />
-            <span
-              className={cn(
-                "font-medium",
-                sprint.diasRestantes <= 3 && "text-red-600"
-              )}
-            >
+            <span className={cn("font-medium", sprint.diasRestantes <= 3 && "text-red-600")}>
               {sprint.diasRestantes} días restantes
             </span>
           </div>
@@ -194,10 +185,7 @@ export function SprintBoard({ sprint, items, onMoveItem, onViewItem }: SprintBoa
         {columnas.map((columna) => (
           <div
             key={columna.id}
-            className={cn(
-              "bg-muted/30 rounded-lg p-3 border-t-4",
-              columna.color
-            )}
+            className={cn("bg-muted/30 rounded-lg p-3 border-t-4", columna.color)}
           >
             {/* Header de columna */}
             <div className="flex items-center justify-between mb-3">
@@ -207,25 +195,17 @@ export function SprintBoard({ sprint, items, onMoveItem, onViewItem }: SprintBoa
                   {itemsPorColumna[columna.id].length}
                 </Badge>
               </div>
-              <span className="text-xs text-muted-foreground">
-                {spPorColumna[columna.id]} SP
-              </span>
+              <span className="text-xs text-muted-foreground">{spPorColumna[columna.id]} SP</span>
             </div>
 
             {/* Items */}
             <div className="space-y-2 min-h-[200px]">
               {itemsPorColumna[columna.id].map((item) => (
-                <SprintItemCard
-                  key={item.id}
-                  item={item}
-                  onView={() => onViewItem?.(item.id)}
-                />
+                <SprintItemCard key={item.id} item={item} onView={() => onViewItem?.(item.id)} />
               ))}
 
               {itemsPorColumna[columna.id].length === 0 && (
-                <div className="text-center py-8 text-sm text-muted-foreground">
-                  Sin items
-                </div>
+                <div className="text-center py-8 text-sm text-muted-foreground">Sin items</div>
               )}
             </div>
           </div>

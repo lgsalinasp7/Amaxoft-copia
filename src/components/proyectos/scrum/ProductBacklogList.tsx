@@ -17,14 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  GripVertical,
-  Plus,
-  Search,
-  Filter,
-  ChevronDown,
-  ChevronRight,
-} from "lucide-react";
+import { GripVertical, Plus, Search, Filter, ChevronDown, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface BacklogItem {
@@ -74,13 +67,7 @@ const estadoColors: Record<string, string> = {
   CANCELADO: "border-red-400",
 };
 
-function BacklogItemRow({
-  item,
-  onEdit,
-}: {
-  item: BacklogItem;
-  onEdit?: () => void;
-}) {
+function BacklogItemRow({ item, onEdit }: { item: BacklogItem; onEdit?: () => void }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -117,9 +104,7 @@ function BacklogItemRow({
 
             {/* Descripción expandible */}
             {item.descripcion && expanded && (
-              <p className="text-sm text-muted-foreground mt-2">
-                {item.descripcion}
-              </p>
+              <p className="text-sm text-muted-foreground mt-2">{item.descripcion}</p>
             )}
 
             {/* Etiquetas */}
@@ -177,8 +162,7 @@ export function ProductBacklogList({
   const filteredItems = items
     .filter((item) => {
       const matchesSearch =
-        search === "" ||
-        item.titulo.toLowerCase().includes(search.toLowerCase());
+        search === "" || item.titulo.toLowerCase().includes(search.toLowerCase());
       const matchesTipo = tipoFilter === "todos" || item.tipo === tipoFilter;
       const matchesEstado = estadoFilter === "todos" || item.estado === estadoFilter;
       return matchesSearch && matchesTipo && matchesEstado;
@@ -257,11 +241,7 @@ export function ProductBacklogList({
           </Card>
         ) : (
           filteredItems.map((item) => (
-            <BacklogItemRow
-              key={item.id}
-              item={item}
-              onEdit={() => onEditItem?.(item.id)}
-            />
+            <BacklogItemRow key={item.id} item={item} onEdit={() => onEditItem?.(item.id)} />
           ))
         )}
       </div>

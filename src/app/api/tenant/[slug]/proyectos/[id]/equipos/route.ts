@@ -134,9 +134,7 @@ export async function GET(
       capacidadHorasSemana: equipos.reduce(
         (sum, e) =>
           sum +
-          e.miembros
-            .filter((m) => m.activo)
-            .reduce((s, m) => s + (40 * m.dedicacion) / 100, 0),
+          e.miembros.filter((m) => m.activo).reduce((s, m) => s + (40 * m.dedicacion) / 100, 0),
         0
       ),
       tieneProductOwner: equipos.some((e) =>
@@ -146,8 +144,7 @@ export async function GET(
         e.miembros.some((m) => m.rolScrum === "SCRUM_MASTER" && m.activo)
       ),
       desarrolladores: equipos.reduce(
-        (sum, e) =>
-          sum + e.miembros.filter((m) => m.rolScrum === "DEVELOPER" && m.activo).length,
+        (sum, e) => sum + e.miembros.filter((m) => m.rolScrum === "DEVELOPER" && m.activo).length,
         0
       ),
     };
@@ -191,10 +188,7 @@ export async function POST(
       createdAt: new Date().toISOString(),
     };
 
-    logger.info(
-      { equipoId: nuevoEquipo.id, proyectoId, slug },
-      "Equipo creado exitosamente"
-    );
+    logger.info({ equipoId: nuevoEquipo.id, proyectoId, slug }, "Equipo creado exitosamente");
 
     return NextResponse.json(
       {

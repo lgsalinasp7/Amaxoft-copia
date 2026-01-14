@@ -3,11 +3,14 @@
  *
  * GET - Obtiene todos los datos del dashboard del proyecto
  *       Adapta la respuesta según el modo de gestión (Sencillo/Scrum)
+ *
+ * Usa la base de datos de Neon del tenant (tenant-schema.prisma)
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { logger } from "@/lib/logger";
 import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
+import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
 
 // GET - Obtener datos del dashboard
 export async function GET(
@@ -22,36 +25,66 @@ export async function GET(
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
     }
 
-    // TODO: Conectar a la BD del tenant y obtener datos reales
-    // Simular un proyecto modo SCRUM para el ejemplo
-    const metodoGestion = "SCRUM"; // Se obtendría del proyecto real
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
 
-    // Datos base del proyecto
+    // Conectar a la BD del tenant
+    const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
+
+    // Buscar el proyecto en la BD
+    const proyectoDb = await (tenantPrisma as any).proyecto.findUnique({
+      where: { id: proyectoId },
+    });
+
+    if (!proyectoDb) {
+      return NextResponse.json({ error: "Proyecto no encontrado" }, { status: 404 });
+    }
+
+    // Formatear proyecto
     const proyecto = {
-      id: proyectoId,
-      codigo: "PRY-000002",
-      nombre: "App Móvil Ventas",
-      descripcion: "Desarrollo de aplicación móvil para fuerza de ventas",
-      metodoGestion,
-      estado: "EN_PROGRESO",
-      prioridad: "ALTA",
-      fechaInicio: "2025-01-15",
-      fechaFinEstimada: "2025-06-30",
-      porcentajeAvance: 35,
-      presupuestoEstimado: 100000,
-      costoReal: 35000,
-      clienteNombre: "Distribuidora XYZ",
+      id: proyectoDb.id,
+      codigo: proyectoDb.codigo,
+      nombre: proyectoDb.nombre,
+      descripcion: proyectoDb.descripcion,
+      metodoGestion: proyectoDb.metodoGestion,
+      estado: proyectoDb.estado,
+      prioridad: proyectoDb.prioridad,
+      fechaInicio: proyectoDb.fechaInicio?.toISOString().split("T")[0],
+      fechaFinEstimada: proyectoDb.fechaFinEstimada?.toISOString().split("T")[0],
+      porcentajeAvance: proyectoDb.porcentajeAvance || 0,
+      presupuestoEstimado: proyectoDb.presupuestoEstimado || 0,
+      costoReal: proyectoDb.costoReal || 0,
+      clienteNombre: proyectoDb.clienteNombre,
     };
 
-    // Estadísticas generales
+    const metodoGestion = proyecto.metodoGestion;
+
+    // Calcular días restantes
+    let diasRestantes = 0;
+    if (proyecto.fechaFinEstimada) {
+      const fechaFin = new Date(proyecto.fechaFinEstimada);
+      const hoy = new Date();
+      diasRestantes = Math.max(
+        0,
+        Math.ceil((fechaFin.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24))
+      );
+    }
+
+    // Estadísticas generales (iniciales para proyecto nuevo)
     const estadisticas = {
-      tareasCompletadas: 15,
-      tareasTotal: 42,
-      horasRegistradas: 320,
-      horasEstimadas: 840,
-      presupuestoUsado: 35000,
-      diasRestantes: 165,
-      porcentajeCompletado: Math.round((15 / 42) * 100),
+      tareasCompletadas: 0,
+      tareasTotal: 0,
+      horasRegistradas: 0,
+      horasEstimadas: proyecto.presupuestoEstimado
+        ? Math.round(proyecto.presupuestoEstimado / 50)
+        : 0, // Estimación basada en presupuesto
+      presupuestoUsado: proyecto.costoReal || 0,
+      diasRestantes,
+      porcentajeCompletado: proyecto.porcentajeAvance || 0,
     };
 
     // Datos específicos según modo
@@ -171,7 +204,19 @@ export async function GET(
     ];
 
     // Alertas y recomendaciones
-    const alertas = [];
+    const alertas: { tipo: string; mensaje: string }[] = [];
+
+    // Si es un proyecto nuevo sin tareas
+    if (estadisticas.tareasTotal === 0) {
+      alertas.push({
+        tipo: "info",
+        mensaje:
+          metodoGestion === "SCRUM"
+            ? "Proyecto recién creado. Comienza agregando items al Product Backlog."
+            : "Proyecto recién creado. Comienza agregando tareas desde la pestaña 'Tareas'.",
+      });
+    }
+
     if (metodoGestion === "SCRUM") {
       // Verificar si el sprint va atrasado
       const sprintPorcentaje = datosEspecificos.sprintActual?.metricas?.porcentajeCompletado || 0;
@@ -184,7 +229,11 @@ export async function GET(
     }
 
     // Si el proyecto va atrasado en general
-    if (proyecto.porcentajeAvance < 30 && estadisticas.diasRestantes < 150) {
+    if (
+      (proyecto.porcentajeAvance || 0) < 30 &&
+      estadisticas.diasRestantes < 150 &&
+      estadisticas.diasRestantes > 0
+    ) {
       alertas.push({
         tipo: "advertencia",
         mensaje: "El proyecto muestra bajo avance. Revise el cronograma.",

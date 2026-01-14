@@ -96,9 +96,13 @@ export function ProgresoVisual({
 
           <div className="text-center p-3 bg-muted rounded-lg">
             <div className="flex justify-center mb-2">
-              <AlertTriangle className={`h-8 w-8 ${atrasadas > 0 ? "text-red-500" : "text-slate-300"}`} />
+              <AlertTriangle
+                className={`h-8 w-8 ${atrasadas > 0 ? "text-red-500" : "text-slate-300"}`}
+              />
             </div>
-            <p className={`text-2xl font-bold ${atrasadas > 0 ? "text-red-600" : "text-slate-400"}`}>
+            <p
+              className={`text-2xl font-bold ${atrasadas > 0 ? "text-red-600" : "text-slate-400"}`}
+            >
               {atrasadas}
             </p>
             <p className="text-xs text-muted-foreground">Atrasadas</p>
@@ -149,7 +153,11 @@ export function ProgresoVisual({
                   : "text-primary"
             }`}
           >
-            {diasRestantes > 0 ? diasRestantes : diasRestantes === 0 ? "¡Hoy!" : `${Math.abs(diasRestantes)} días tarde`}
+            {diasRestantes > 0
+              ? diasRestantes
+              : diasRestantes === 0
+                ? "¡Hoy!"
+                : `${Math.abs(diasRestantes)} días tarde`}
           </span>
         </div>
       </CardContent>

@@ -3,12 +3,15 @@
  *
  * GET  - Lista todos los proyectos del tenant
  * POST - Crea un nuevo proyecto (Sencillo o Scrum)
+ *
+ * Usa la base de datos de Neon del tenant (tenant-schema.prisma)
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
 import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
+import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
 
 // Helper para transformar strings vacíos a undefined
 const emptyStringToUndefined = (val: string | undefined) =>
@@ -39,7 +42,9 @@ const createProyectoSchema = z.object({
 // Schema de filtros
 const filtersSchema = z.object({
   metodoGestion: z.enum(["SENCILLO", "SCRUM"]).optional(),
-  estado: z.enum(["PLANIFICACION", "EN_PROGRESO", "EN_PAUSA", "COMPLETADO", "CANCELADO"]).optional(),
+  estado: z
+    .enum(["PLANIFICACION", "EN_PROGRESO", "EN_PAUSA", "COMPLETADO", "CANCELADO"])
+    .optional(),
   prioridad: z.enum(["BAJA", "MEDIA", "ALTA", "URGENTE"]).optional(),
   search: z.string().optional(),
   page: z.coerce.number().min(1).default(1),
@@ -47,13 +52,23 @@ const filtersSchema = z.object({
 });
 
 // GET - Lista proyectos
-export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ slug: string }> }
+) {
   try {
     const { slug } = await params;
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
+    }
+
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
     }
 
     // Obtener filtros de query params
@@ -67,67 +82,70 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       limit: searchParams.get("limit") || 10,
     });
 
-    // TODO: Conectar a la BD del tenant usando connectionUrl
-    // Por ahora, retornamos datos de ejemplo
-    const proyectos = [
-      {
-        id: "prj-1",
-        codigo: "PRY-000001",
-        nombre: "Sistema de Inventarios",
-        descripcion: "Implementación del nuevo sistema de inventarios",
-        metodoGestion: "SENCILLO",
-        estado: "EN_PROGRESO",
-        prioridad: "ALTA",
-        fechaInicio: "2024-12-01",
-        fechaFinEstimada: "2025-02-28",
-        porcentajeAvance: 45,
-        clienteNombre: "Empresa ABC",
-        createdAt: "2024-12-01T10:00:00Z",
-      },
-      {
-        id: "prj-2",
-        codigo: "PRY-000002",
-        nombre: "App Móvil Ventas",
-        descripcion: "Desarrollo de aplicación móvil para fuerza de ventas",
-        metodoGestion: "SCRUM",
-        estado: "PLANIFICACION",
-        prioridad: "MEDIA",
-        fechaInicio: "2025-01-15",
-        fechaFinEstimada: "2025-06-30",
-        porcentajeAvance: 0,
-        clienteNombre: "Distribuidora XYZ",
-        sprintsTotal: 8,
-        sprintActual: 0,
-        createdAt: "2024-12-15T14:30:00Z",
-      },
-    ];
+    // Conectar a la BD del tenant
+    const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
 
-    // Filtrar por metodoGestion si se especifica
-    let filteredProyectos = proyectos;
+    // Construir filtros para Prisma
+    const where: any = {};
     if (filters.metodoGestion) {
-      filteredProyectos = filteredProyectos.filter((p) => p.metodoGestion === filters.metodoGestion);
+      where.metodoGestion = filters.metodoGestion;
     }
     if (filters.estado) {
-      filteredProyectos = filteredProyectos.filter((p) => p.estado === filters.estado);
+      where.estado = filters.estado;
+    }
+    if (filters.prioridad) {
+      where.prioridad = filters.prioridad;
     }
     if (filters.search) {
-      const searchLower = filters.search.toLowerCase();
-      filteredProyectos = filteredProyectos.filter(
-        (p) =>
-          p.nombre.toLowerCase().includes(searchLower) ||
-          p.descripcion?.toLowerCase().includes(searchLower) ||
-          p.codigo.toLowerCase().includes(searchLower)
-      );
+      where.OR = [
+        { nombre: { contains: filters.search, mode: "insensitive" } },
+        { descripcion: { contains: filters.search, mode: "insensitive" } },
+        { codigo: { contains: filters.search, mode: "insensitive" } },
+      ];
     }
+
+    // Consultar proyectos de la BD del tenant
+    const [proyectos, total] = await Promise.all([
+      (tenantPrisma as any).proyecto.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (filters.page - 1) * filters.limit,
+        take: filters.limit,
+        include: {
+          _count: {
+            select: { sprints: true },
+          },
+        },
+      }),
+      (tenantPrisma as any).proyecto.count({ where }),
+    ]);
+
+    // Formatear respuesta
+    const formattedProyectos = proyectos.map((p: any) => ({
+      id: p.id,
+      codigo: p.codigo,
+      nombre: p.nombre,
+      descripcion: p.descripcion,
+      metodoGestion: p.metodoGestion,
+      estado: p.estado,
+      prioridad: p.prioridad,
+      fechaInicio: p.fechaInicio?.toISOString().split("T")[0],
+      fechaFinEstimada: p.fechaFinEstimada?.toISOString().split("T")[0],
+      porcentajeAvance: p.porcentajeAvance || 0,
+      clienteNombre: p.clienteNombre,
+      sprintsTotal: p._count?.sprints || 0,
+      sprintActual: 0, // TODO: calcular sprint activo
+      createdAt: p.createdAt?.toISOString(),
+    }));
 
     return NextResponse.json({
       success: true,
-      data: filteredProyectos,
+      data: formattedProyectos,
       pagination: {
-        total: filteredProyectos.length,
+        total,
         page: filters.page,
         pageSize: filters.limit,
-        totalPages: Math.ceil(filteredProyectos.length / filters.limit),
+        totalPages: Math.ceil(total / filters.limit),
       },
     });
   } catch (error) {
@@ -147,7 +165,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 }
 
 // POST - Crear proyecto
-export async function POST(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ slug: string }> }
+) {
   try {
     const { slug } = await params;
     const tenant = await tenantRepository.findActiveBySlug(slug);
@@ -156,35 +177,83 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
     }
 
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
+
     const body = await request.json();
     const validatedData = createProyectoSchema.parse(body);
 
-    // TODO: Conectar a la BD del tenant y crear el proyecto
-    // TODO: Si es modo SENCILLO, crear OrdenTrabajo asociada
-    // TODO: Si es modo SCRUM, crear equipo inicial y Sprint 0
+    // Conectar a la BD del tenant
+    const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
 
-    const nuevoProyecto = {
-      id: `prj-${Date.now()}`,
-      codigo: `PRY-${Date.now().toString().slice(-6).padStart(6, "0")}`,
-      ...validatedData,
-      estado: "PLANIFICACION",
-      porcentajeAvance: 0,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
+    // Generar código único
+    const lastProyecto = await (tenantPrisma as any).proyecto.findFirst({
+      orderBy: { createdAt: "desc" },
+      select: { codigo: true },
+    });
 
-    // Si es Scrum, agregar info de sprint inicial
+    let nextNumber = 1;
+    if (lastProyecto?.codigo) {
+      const match = lastProyecto.codigo.match(/PRY-(\d+)/);
+      if (match) {
+        nextNumber = parseInt(match[1]) + 1;
+      }
+    }
+    const codigo = `PRY-${nextNumber.toString().padStart(6, "0")}`;
+
+    // Crear proyecto en la BD
+    const nuevoProyecto = await (tenantPrisma as any).proyecto.create({
+      data: {
+        codigo,
+        nombre: validatedData.nombre,
+        descripcion: validatedData.descripcion,
+        metodoGestion: validatedData.metodoGestion,
+        estado: "PLANIFICACION",
+        prioridad: validatedData.prioridad || "MEDIA",
+        fechaInicio: validatedData.fechaInicio ? new Date(validatedData.fechaInicio) : new Date(),
+        fechaFinEstimada: validatedData.fechaFinEstimada
+          ? new Date(validatedData.fechaFinEstimada)
+          : null,
+        presupuestoEstimado: validatedData.presupuestoEstimado,
+        clienteNombre: validatedData.clienteNombre,
+        clienteEmail: validatedData.clienteEmail,
+        clienteTelefono: validatedData.clienteTelefono,
+        objetivoProyecto: validatedData.objetivoProyecto,
+        visionProducto: validatedData.visionProducto,
+        porcentajeAvance: 0,
+      },
+    });
+
+    // Si es Scrum, crear equipo inicial y Sprint 0
     if (validatedData.metodoGestion === "SCRUM") {
-      Object.assign(nuevoProyecto, {
-        equipos: [{ id: "eq-1", nombre: "Equipo de Desarrollo", miembrosCount: 0 }],
-        sprints: [
-          {
-            id: "spr-1",
-            numero: 0,
-            nombre: "Sprint 0 - Configuración",
-            estado: "PLANIFICADO",
-          },
-        ],
+      // Crear equipo de desarrollo
+      await (tenantPrisma as any).equipoProyecto.create({
+        data: {
+          proyectoId: nuevoProyecto.id,
+          nombre: "Equipo de Desarrollo",
+          tipoEquipo: "DESARROLLO",
+          descripcion: "Equipo principal del proyecto",
+        },
+      });
+
+      // Crear Sprint 0
+      await (tenantPrisma as any).sprint.create({
+        data: {
+          proyectoId: nuevoProyecto.id,
+          numero: 0,
+          nombre: "Sprint 0 - Configuración",
+          objetivo:
+            "Configurar el proyecto, definir roles, crear artefactos iniciales y alinear al equipo.",
+          esSprint0: true,
+          duracionSemanas: 1,
+          fechaInicio: new Date(),
+          fechaFin: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          estado: "PLANIFICADO",
+        },
       });
     }
 
@@ -193,7 +262,20 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json(
       {
         success: true,
-        data: nuevoProyecto,
+        data: {
+          id: nuevoProyecto.id,
+          codigo: nuevoProyecto.codigo,
+          nombre: nuevoProyecto.nombre,
+          descripcion: nuevoProyecto.descripcion,
+          metodoGestion: nuevoProyecto.metodoGestion,
+          estado: nuevoProyecto.estado,
+          prioridad: nuevoProyecto.prioridad,
+          fechaInicio: nuevoProyecto.fechaInicio?.toISOString().split("T")[0],
+          fechaFinEstimada: nuevoProyecto.fechaFinEstimada?.toISOString().split("T")[0],
+          porcentajeAvance: nuevoProyecto.porcentajeAvance,
+          clienteNombre: nuevoProyecto.clienteNombre,
+          createdAt: nuevoProyecto.createdAt?.toISOString(),
+        },
         message:
           validatedData.metodoGestion === "SCRUM"
             ? "Proyecto Scrum creado exitosamente. Se ha creado el equipo inicial y Sprint 0."

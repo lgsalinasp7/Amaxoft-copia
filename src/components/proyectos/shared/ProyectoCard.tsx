@@ -8,14 +8,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import {
-  CalendarDays,
-  Clock,
-  Users,
-  Layers,
-  TrendingUp,
-  MoreVertical,
-} from "lucide-react";
+import { CalendarDays, Clock, Users, Layers, TrendingUp, MoreVertical } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,9 +24,9 @@ interface ProyectoCardProps {
     nombre: string;
     descripcion?: string;
     metodoGestion: "SENCILLO" | "SCRUM";
-    estado: string;
-    prioridad: string;
-    porcentajeAvance: number;
+    estado?: string;
+    prioridad?: string;
+    porcentajeAvance?: number;
     fechaInicio?: string;
     fechaFinEstimada?: string;
     clienteNombre?: string;
@@ -113,12 +106,20 @@ export function ProyectoCard({ proyecto, onSelect, onEdit, onDelete }: ProyectoC
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onEdit?.(proyecto.id); }}>
+              <DropdownMenuItem
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onEdit?.(proyecto.id);
+                }}
+              >
                 Editar
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="text-red-600"
-                onClick={(e) => { e.stopPropagation(); onDelete?.(proyecto.id); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete?.(proyecto.id);
+                }}
               >
                 Eliminar
               </DropdownMenuItem>
@@ -129,18 +130,19 @@ export function ProyectoCard({ proyecto, onSelect, onEdit, onDelete }: ProyectoC
       <CardContent className="space-y-4">
         {/* Descripción */}
         {proyecto.descripcion && (
-          <p className="text-sm text-muted-foreground line-clamp-2">
-            {proyecto.descripcion}
-          </p>
+          <p className="text-sm text-muted-foreground line-clamp-2">{proyecto.descripcion}</p>
         )}
 
         {/* Estado y Prioridad */}
         <div className="flex gap-2">
-          <Badge className={estadoColors[proyecto.estado] || "bg-gray-100"}>
-            {proyecto.estado.replace("_", " ")}
+          <Badge className={estadoColors[proyecto.estado || "PLANIFICACION"] || "bg-gray-100"}>
+            {(proyecto.estado || "PLANIFICACION").replace("_", " ")}
           </Badge>
-          <Badge variant="outline" className={prioridadColors[proyecto.prioridad]}>
-            {proyecto.prioridad}
+          <Badge
+            variant="outline"
+            className={prioridadColors[proyecto.prioridad || "MEDIA"]}
+          >
+            {proyecto.prioridad || "MEDIA"}
           </Badge>
         </div>
 
@@ -148,9 +150,9 @@ export function ProyectoCard({ proyecto, onSelect, onEdit, onDelete }: ProyectoC
         <div className="space-y-1">
           <div className="flex justify-between text-sm">
             <span className="text-muted-foreground">Progreso</span>
-            <span className="font-medium">{proyecto.porcentajeAvance}%</span>
+            <span className="font-medium">{proyecto.porcentajeAvance || 0}%</span>
           </div>
-          <Progress value={proyecto.porcentajeAvance} className="h-2" />
+          <Progress value={proyecto.porcentajeAvance || 0} className="h-2" />
         </div>
 
         {/* Info adicional */}
@@ -163,7 +165,9 @@ export function ProyectoCard({ proyecto, onSelect, onEdit, onDelete }: ProyectoC
             <Clock className="h-4 w-4" />
             {diasRestantes !== null ? (
               <span className={diasRestantes < 0 ? "text-red-600" : ""}>
-                {diasRestantes < 0 ? `${Math.abs(diasRestantes)}d atrasado` : `${diasRestantes}d restantes`}
+                {diasRestantes < 0
+                  ? `${Math.abs(diasRestantes)}d atrasado`
+                  : `${diasRestantes}d restantes`}
               </span>
             ) : (
               <span>Sin fecha</span>
@@ -172,7 +176,9 @@ export function ProyectoCard({ proyecto, onSelect, onEdit, onDelete }: ProyectoC
           {proyecto.metodoGestion === "SCRUM" && proyecto.sprintsTotal !== undefined && (
             <div className="flex items-center gap-2 text-muted-foreground col-span-2">
               <Layers className="h-4 w-4" />
-              <span>Sprint {proyecto.sprintActual || 0} de {proyecto.sprintsTotal}</span>
+              <span>
+                Sprint {proyecto.sprintActual || 0} de {proyecto.sprintsTotal}
+              </span>
             </div>
           )}
         </div>

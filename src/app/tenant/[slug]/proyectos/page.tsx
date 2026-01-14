@@ -17,12 +17,16 @@ interface Proyecto {
   nombre: string;
   descripcion?: string;
   metodoGestion: "SENCILLO" | "SCRUM";
-  estado: string;
-  prioridad: string;
-  porcentajeAvance: number;
+  estado?: string;
+  prioridad?: string;
+  porcentajeAvance?: number;
   fechaInicio?: string;
   fechaFinEstimada?: string;
   clienteNombre?: string;
+  clienteEmail?: string;
+  clienteTelefono?: string;
+  objetivoProyecto?: string;
+  visionProducto?: string;
   sprintsTotal?: number;
   sprintActual?: number;
 }

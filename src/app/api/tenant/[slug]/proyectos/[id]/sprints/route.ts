@@ -41,7 +41,8 @@ export async function GET(
         id: "sprint-0",
         numero: 0,
         nombre: "Sprint 0 - Configuración",
-        objetivo: "Configurar el proyecto, definir roles, crear artefactos iniciales y alinear al equipo.",
+        objetivo:
+          "Configurar el proyecto, definir roles, crear artefactos iniciales y alinear al equipo.",
         esSprint0: true,
         duracionSemanas: 1,
         fechaInicio: "2025-01-15",
@@ -155,10 +156,7 @@ export async function POST(
       createdAt: new Date().toISOString(),
     };
 
-    logger.info(
-      { sprintId: nuevoSprint.id, proyectoId, slug },
-      "Sprint creado exitosamente"
-    );
+    logger.info({ sprintId: nuevoSprint.id, proyectoId, slug }, "Sprint creado exitosamente");
 
     return NextResponse.json(
       {
