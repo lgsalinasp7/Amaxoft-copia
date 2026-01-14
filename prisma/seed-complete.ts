@@ -34,6 +34,8 @@ async function main() {
   await prisma.projectMilestone.deleteMany();
   await prisma.project.deleteMany();
   await prisma.contract.deleteMany();
+  await prisma.tenant.deleteMany(); // Limpiar tenants antes de quotations y users
+  await prisma.quotationTask.deleteMany(); // Limpiar tasks de cotización
   await prisma.quotationStatusHistory.deleteMany();
   await prisma.quotationServiceItem.deleteMany(); // Nueva tabla
   await prisma.quotationItem.deleteMany();

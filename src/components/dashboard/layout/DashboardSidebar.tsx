@@ -10,7 +10,6 @@ import {
   Package,
   Briefcase,
   FileText,
-  FolderOpen,
   Building2,
   Image as ImageIcon,
   Settings,
@@ -63,12 +62,6 @@ const sidebarItems: SidebarItem[] = [
     href: "/dashboard/payments",
     icon: CreditCard,
     roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
-  },
-  {
-    name: "Proyectos",
-    href: "/dashboard/projects",
-    icon: FolderOpen,
-    roles: ["USST", "USPR", "USPL", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
   },
   {
     name: "Productos",
