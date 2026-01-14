@@ -478,9 +478,7 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
                       </label>
                       <select
                         value={formData.membershipId}
-                        onChange={(e) =>
-                          setFormData({ ...formData, membershipId: e.target.value })
-                        }
+                        onChange={(e) => setFormData({ ...formData, membershipId: e.target.value })}
                         className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#166099] focus:border-transparent"
                         disabled={isLoadingMemberships}
                       >
