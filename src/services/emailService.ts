@@ -1091,4 +1091,208 @@ export class EmailService {
       return false;
     }
   }
+
+  /**
+   * Enviar email con credenciales de acceso para usuarios creados por administrador
+   */
+  static async sendUserCredentials(
+    user: { name: string; email: string; customId: string },
+    tempPassword: string,
+    options: {
+      role: string;
+      hasDashboardAccess: boolean;
+      createdByAdmin: string;
+    }
+  ): Promise<boolean> {
+    if (!resend) {
+      logger.error({}, "Resend not configured. Verify RESEND_API_KEY in environment variables");
+      return false;
+    }
+
+    try {
+      const baseUrl = process.env.NEXTAUTH_URL || "https://amaxoft.com";
+      const loginUrl = `${baseUrl}/login`;
+      const logoBase64 = getLogoBase64();
+
+      // Mapear roles a nombres legibles
+      const roleNames: Record<string, string> = {
+        USST: "Cliente Estándar",
+        USPR: "Cliente Pro",
+        USPL: "Cliente Plus",
+        USSS: "Cliente Servicios",
+        ASIN: "Asesor Interno",
+        ASEX: "Asesor Externo",
+        ADM1: "Administrador",
+        ADM2: "Administrador Senior",
+        CEO1: "Director",
+        CEO2: "Director",
+        CEO3: "Director",
+        CEOM: "Director General",
+      };
+
+      const roleName = roleNames[options.role] || options.role;
+
+      const html = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>Tus credenciales de acceso - Amaxoft</title>
+        </head>
+        <body style="font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; background-color: #f5f7fa;">
+          <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f5f7fa; padding: 40px 20px;">
+            <tr>
+              <td align="center">
+                <table width="600" cellpadding="0" cellspacing="0" style="background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+
+                  <!-- Header con logo -->
+                  <tr>
+                    <td style="background: linear-gradient(135deg, #166099 0%, #3698d0 100%); padding: 30px; text-align: center;">
+                      <img src="${logoBase64}" alt="Amaxoft" style="height: 45px; margin-bottom: 15px;" />
+                      <h1 style="color: white; margin: 0; font-size: 24px; font-weight: 600;">¡Bienvenido a Amaxoft!</h1>
+                      <p style="color: rgba(255,255,255,0.9); margin: 8px 0 0 0; font-size: 14px;">Tu cuenta ha sido creada exitosamente</p>
+                    </td>
+                  </tr>
+
+                  <!-- Contenido principal -->
+                  <tr>
+                    <td style="padding: 40px 30px;">
+                      <h2 style="color: #1a1a1a; margin: 0 0 20px 0; font-size: 20px;">Hola ${user.name},</h2>
+
+                      <p style="color: #4a4a4a; margin: 0 0 25px 0; font-size: 15px;">
+                        Un administrador de Amaxoft ha creado una cuenta para ti. A continuación encontrarás tus credenciales de acceso al sistema.
+                      </p>
+
+                      <!-- Caja de credenciales -->
+                      <div style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); border-radius: 12px; padding: 25px; margin: 25px 0; border: 1px solid #e2e8f0;">
+                        <h3 style="color: #166099; margin: 0 0 20px 0; font-size: 16px; font-weight: 600;">
+                          🔐 Tus Credenciales de Acceso
+                        </h3>
+
+                        <table width="100%" cellpadding="0" cellspacing="0">
+                          <tr>
+                            <td style="padding: 10px 0; border-bottom: 1px solid #e2e8f0;">
+                              <span style="color: #64748b; font-size: 13px;">ID de Usuario:</span><br>
+                              <span style="color: #1a1a1a; font-size: 15px; font-weight: 600;">${user.customId}</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style="padding: 10px 0; border-bottom: 1px solid #e2e8f0;">
+                              <span style="color: #64748b; font-size: 13px;">Email:</span><br>
+                              <span style="color: #1a1a1a; font-size: 15px; font-weight: 600;">${user.email}</span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style="padding: 10px 0; border-bottom: 1px solid #e2e8f0;">
+                              <span style="color: #64748b; font-size: 13px;">Contraseña temporal:</span><br>
+                              <code style="background: #fff; padding: 8px 16px; border-radius: 6px; font-size: 18px; font-weight: bold; color: #166099; letter-spacing: 1px; display: inline-block; margin-top: 5px; border: 2px dashed #166099;">${tempPassword}</code>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style="padding: 10px 0;">
+                              <span style="color: #64748b; font-size: 13px;">Rol asignado:</span><br>
+                              <span style="background: #166099; color: white; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 500; display: inline-block; margin-top: 5px;">${roleName}</span>
+                            </td>
+                          </tr>
+                        </table>
+                      </div>
+
+                      <!-- Alerta de seguridad -->
+                      <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; border-radius: 0 8px 8px 0; margin: 25px 0;">
+                        <p style="margin: 0; color: #92400e; font-size: 14px;">
+                          <strong>⚠️ Importante:</strong> Por seguridad, te recomendamos cambiar tu contraseña después de iniciar sesión por primera vez.
+                        </p>
+                      </div>
+
+                      <!-- Botón de acceso -->
+                      <div style="text-align: center; margin: 30px 0;">
+                        <a href="${loginUrl}"
+                           style="background: linear-gradient(135deg, #166099 0%, #3698d0 100%);
+                                  color: white;
+                                  padding: 16px 40px;
+                                  text-decoration: none;
+                                  border-radius: 8px;
+                                  font-weight: 600;
+                                  font-size: 16px;
+                                  display: inline-block;
+                                  box-shadow: 0 4px 6px rgba(22, 96, 153, 0.3);">
+                          Iniciar Sesión
+                        </a>
+                      </div>
+
+                      ${
+                        options.hasDashboardAccess
+                          ? `
+                      <!-- Acceso al dashboard -->
+                      <div style="background: #ecfdf5; border: 1px solid #a7f3d0; padding: 15px; border-radius: 8px; margin: 25px 0;">
+                        <p style="margin: 0; color: #065f46; font-size: 14px;">
+                          <strong>✅ Acceso al Dashboard:</strong> Tu cuenta tiene acceso completo al dashboard de Amaxoft.
+                        </p>
+                      </div>
+                      `
+                          : ""
+                      }
+
+                      <!-- Información adicional -->
+                      <div style="margin-top: 30px; padding-top: 25px; border-top: 1px solid #e2e8f0;">
+                        <h4 style="color: #1a1a1a; margin: 0 0 15px 0; font-size: 15px;">Próximos pasos:</h4>
+                        <ol style="color: #4a4a4a; font-size: 14px; margin: 0; padding-left: 20px;">
+                          <li style="margin-bottom: 8px;">Ingresa a <a href="${loginUrl}" style="color: #166099;">${loginUrl}</a></li>
+                          <li style="margin-bottom: 8px;">Usa tu email y contraseña temporal para iniciar sesión</li>
+                          <li style="margin-bottom: 8px;">Cambia tu contraseña por una segura y personal</li>
+                          <li>Explora todas las funcionalidades disponibles</li>
+                        </ol>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Footer -->
+                  <tr>
+                    <td style="background: #f8fafc; padding: 25px 30px; text-align: center; border-top: 1px solid #e2e8f0;">
+                      <p style="margin: 0 0 10px 0; color: #64748b; font-size: 13px;">
+                        ¿Necesitas ayuda? Contacta a nuestro equipo de soporte
+                      </p>
+                      <p style="margin: 0 0 15px 0;">
+                        <a href="mailto:soporte@amaxoft.com" style="color: #166099; text-decoration: none; font-size: 14px;">soporte@amaxoft.com</a>
+                      </p>
+                      <p style="margin: 0; color: #94a3b8; font-size: 12px;">
+                        © ${new Date().getFullYear()} Amaxoft IT Solutions. Todos los derechos reservados.<br>
+                        Este email fue enviado a ${user.email}
+                      </p>
+                    </td>
+                  </tr>
+
+                </table>
+              </td>
+            </tr>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const result = await resend.emails.send({
+        from: `${this.FROM_NAME} <${this.FROM_EMAIL}>`,
+        to: user.email,
+        subject: "Tus credenciales de acceso - Amaxoft",
+        html: html,
+      });
+
+      logger.info(
+        { email: user.email, customId: user.customId, role: options.role },
+        "User credentials email sent"
+      );
+      return true;
+    } catch (error) {
+      logger.error(
+        {
+          email: user.email,
+          customId: user.customId,
+          error: error instanceof Error ? error.message : String(error),
+        },
+        "Error sending user credentials email"
+      );
+      return false;
+    }
+  }
 }

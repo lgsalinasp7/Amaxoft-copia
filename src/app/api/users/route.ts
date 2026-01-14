@@ -6,6 +6,9 @@ import { validateQuery } from "@/lib/middleware-modules/validation";
 import { logDataChange } from "@/lib/middleware-modules/audit";
 import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
 import { userService } from "@/services/userService";
+import { membershipService } from "@/services/membershipService";
+import { emailQueue } from "@/lib/email-queue";
+import { prisma } from "@/lib/prisma";
 import { UserRole } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
@@ -31,6 +34,7 @@ const getUsersQuerySchema = z.object({
 });
 
 const createUserSchema = z.object({
+  // Campos existentes
   email: z.string().email(),
   name: z.string().min(1),
   role: z.nativeEnum(UserRole),
@@ -53,6 +57,10 @@ const createUserSchema = z.object({
   department: z.string().min(1),
   profilePhoto: z.string().url().optional(),
   password: z.string().min(6).optional(), // Opcional: si no se envía, se genera automáticamente
+  // Campos nuevos (todos opcionales para retrocompatibilidad)
+  membershipId: z.string().optional(), // ID de membresía a asignar (solo para clientes)
+  grantDashboardAccess: z.boolean().default(false), // Permitir acceso inmediato al dashboard
+  sendCredentialsEmail: z.boolean().default(true), // Enviar email con credenciales
 });
 
 // Función para generar contraseña aleatoria segura
@@ -382,6 +390,57 @@ export async function POST(request: NextRequest) {
       role: user.role,
       customId: user.customId,
     });
+
+    // ========== NUEVAS FUNCIONALIDADES ==========
+
+    // 1. Si se especifica una membresía, asignarla al usuario
+    if (validatedData.membershipId) {
+      try {
+        await membershipService.acquireMembership({
+          userId: user.id,
+          membershipId: validatedData.membershipId,
+          authorizedBy: authResult.context!.user.id,
+          changeReason: "Membresía asignada por administrador al crear usuario",
+        });
+      } catch (membershipError) {
+        console.error("Error al asignar membresía:", membershipError);
+        // No falla la creación del usuario, solo loguea el error
+      }
+    }
+
+    // 2. Si se otorga acceso al dashboard, actualizar hasCompletedPurchase
+    if (validatedData.grantDashboardAccess) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          hasCompletedPurchase: true,
+          purchaseDate: new Date(),
+        },
+      });
+    }
+
+    // 3. Enviar email de credenciales si está habilitado y hay contraseña
+    if (validatedData.sendCredentialsEmail && plainPassword) {
+      try {
+        emailQueue.add("credentials", {
+          user: {
+            id: user.id,
+            name: user.name || validatedData.name,
+            email: user.email,
+            customId: user.customId,
+          },
+          tempPassword: plainPassword,
+          role: user.role,
+          hasDashboardAccess: validatedData.grantDashboardAccess,
+          createdByAdmin: authResult.context!.user.email || "Administrador",
+        });
+      } catch (emailError) {
+        console.error("Error al encolar email de credenciales:", emailError);
+        // No falla la creación del usuario, solo loguea el error
+      }
+    }
+
+    // ========== FIN NUEVAS FUNCIONALIDADES ==========
 
     return NextResponse.json(
       {

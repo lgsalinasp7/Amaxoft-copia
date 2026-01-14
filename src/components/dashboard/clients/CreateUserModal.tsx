@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { X, UserPlus, Loader2 } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { X, UserPlus, Loader2, Users, Briefcase } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { UserRole } from "@/types/auth-extended";
 import { toast } from "sonner";
@@ -12,6 +12,22 @@ interface CreateUserModalProps {
   onSuccess: () => void;
 }
 
+interface Membership {
+  id: string;
+  name: string;
+  price: number;
+  period: string;
+}
+
+// Roles de clientes
+const CLIENT_ROLES: { value: UserRole; label: string }[] = [
+  { value: "USST", label: "Cliente Estándar" },
+  { value: "USPR", label: "Cliente Pro" },
+  { value: "USPL", label: "Cliente Plus" },
+  { value: "USSS", label: "Cliente Servicios" },
+];
+
+// Roles de equipo interno
 const TEAM_ROLES: { value: UserRole; label: string }[] = [
   { value: "ASIN", label: "Asesor Interno" },
   { value: "ASEX", label: "Asesor Externo" },
@@ -24,6 +40,10 @@ const TEAM_ROLES: { value: UserRole; label: string }[] = [
 ];
 
 export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUserModalProps) {
+  // Estado para categoría de usuario
+  const [userCategory, setUserCategory] = useState<"client" | "team">("team");
+
+  // Estado del formulario
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -32,7 +52,18 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
     password: "",
     generatePassword: true,
     isActive: true,
+    // Campos nuevos para clientes
+    userType: "NATURAL" as "NATURAL" | "JURIDICA",
+    membershipId: "",
+    grantDashboardAccess: true,
+    // Campos de dirección
+    address: "Por definir",
+    city: "Por definir",
+    department: "Por definir",
   });
+
+  const [memberships, setMemberships] = useState<Membership[]>([]);
+  const [isLoadingMemberships, setIsLoadingMemberships] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdUser, setCreatedUser] = useState<{
@@ -43,6 +74,49 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
   } | null>(null);
   const [copied, setCopied] = useState(false);
 
+  // Cargar membresías cuando se abre el modal
+  useEffect(() => {
+    if (isOpen && userCategory === "client") {
+      loadMemberships();
+    }
+  }, [isOpen, userCategory]);
+
+  const loadMemberships = async () => {
+    setIsLoadingMemberships(true);
+    try {
+      const response = await fetch("/api/memberships");
+      if (response.ok) {
+        const data = await response.json();
+        setMemberships(data.data || []);
+      }
+    } catch (err) {
+      console.error("Error loading memberships:", err);
+    } finally {
+      setIsLoadingMemberships(false);
+    }
+  };
+
+  // Obtener roles según categoría
+  const availableRoles = userCategory === "client" ? CLIENT_ROLES : TEAM_ROLES;
+
+  // Cuando cambia la categoría, actualizar el rol por defecto
+  useEffect(() => {
+    if (userCategory === "client") {
+      setFormData((prev) => ({
+        ...prev,
+        role: "USST",
+        grantDashboardAccess: false, // Por defecto false para clientes
+      }));
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        role: "ASIN",
+        membershipId: "", // Limpiar membresía para equipo
+        grantDashboardAccess: true, // Por defecto true para equipo
+      }));
+    }
+  }, [userCategory]);
+
   const copyToClipboard = async (text: string) => {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -50,7 +124,6 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       } else {
-        // Fallback para navegadores que no soportan clipboard API
         const textArea = document.createElement("textarea");
         textArea.value = text;
         textArea.style.position = "fixed";
@@ -80,14 +153,20 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
         email: formData.email,
         name: formData.name,
         role: formData.role,
-        userType: "NATURAL" as const,
+        userType: formData.userType,
         phone: formData.phone,
-        address: "Por definir",
-        city: "Por definir",
-        department: "Por definir",
+        address: formData.address,
+        city: formData.city,
+        department: formData.department,
         fullName: formData.name,
         documentType: "CEDULA_CIUDADANIA" as const,
         taxRegime: "COMUN" as const,
+        // Campos nuevos
+        ...(userCategory === "client" && formData.membershipId
+          ? { membershipId: formData.membershipId }
+          : {}),
+        grantDashboardAccess: formData.grantDashboardAccess,
+        sendCredentialsEmail: true, // Siempre enviar email
         ...(formData.generatePassword ? {} : { password: formData.password }),
       };
 
@@ -134,7 +213,14 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
       password: "",
       generatePassword: true,
       isActive: true,
+      userType: "NATURAL",
+      membershipId: "",
+      grantDashboardAccess: true,
+      address: "Por definir",
+      city: "Por definir",
+      department: "Por definir",
     });
+    setUserCategory("team");
     setError(null);
     setCreatedUser(null);
     setCopied(false);
@@ -177,7 +263,11 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-white">Crear Usuario</h2>
-                  <p className="text-sm text-white/80">Agregar nuevo miembro al equipo</p>
+                  <p className="text-sm text-white/80">
+                    {userCategory === "client"
+                      ? "Agregar nuevo cliente al sistema"
+                      : "Agregar nuevo miembro al equipo"}
+                  </p>
                 </div>
               </div>
               <button
@@ -209,8 +299,8 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
                       Usuario creado exitosamente
                     </h3>
                     <p className="text-sm text-green-700 mb-4">
-                      Se ha generado una contraseña temporal. Compártela de forma segura con el
-                      usuario.
+                      Se ha generado una contraseña temporal y se ha enviado un email al usuario con
+                      sus credenciales de acceso.
                     </p>
                   </div>
                 </div>
@@ -249,7 +339,8 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
                       </code>
                     </div>
                     <p className="text-xs text-gray-500 mt-2">
-                      ⚠️ Esta contraseña solo se mostrará una vez. Guárdala de forma segura.
+                      ⚠️ Esta contraseña solo se mostrará una vez. El usuario también la recibirá
+                      por email.
                     </p>
                   </div>
                 </div>
@@ -258,6 +349,39 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
 
             {!createdUser && (
               <form onSubmit={handleSubmit} className="space-y-4">
+                {/* Selector de categoría */}
+                <div className="mb-6">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Tipo de Usuario
+                  </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setUserCategory("team")}
+                      className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 transition-all ${
+                        userCategory === "team"
+                          ? "border-[#166099] bg-blue-50 text-[#166099]"
+                          : "border-gray-200 text-gray-600 hover:border-gray-300"
+                      }`}
+                    >
+                      <Briefcase className="w-5 h-5" />
+                      <span className="font-medium">Usuario Interno</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setUserCategory("client")}
+                      className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 transition-all ${
+                        userCategory === "client"
+                          ? "border-[#166099] bg-blue-50 text-[#166099]"
+                          : "border-gray-200 text-gray-600 hover:border-gray-300"
+                      }`}
+                    >
+                      <Users className="w-5 h-5" />
+                      <span className="font-medium">Cliente</span>
+                    </button>
+                  </div>
+                </div>
+
                 {/* Nombre */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -284,7 +408,9 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#166099] focus:border-transparent"
-                    placeholder="usuario@amaxoft.com"
+                    placeholder={
+                      userCategory === "team" ? "usuario@amaxoft.com" : "cliente@empresa.com"
+                    }
                   />
                 </div>
 
@@ -314,12 +440,88 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
                     onChange={(e) => setFormData({ ...formData, role: e.target.value as UserRole })}
                     className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#166099] focus:border-transparent"
                   >
-                    {TEAM_ROLES.map((role) => (
+                    {availableRoles.map((role) => (
                       <option key={role.value} value={role.value}>
                         {role.label}
                       </option>
                     ))}
                   </select>
+                </div>
+
+                {/* Campos adicionales solo para clientes */}
+                {userCategory === "client" && (
+                  <>
+                    {/* Tipo de persona */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Tipo de Persona
+                      </label>
+                      <select
+                        value={formData.userType}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            userType: e.target.value as "NATURAL" | "JURIDICA",
+                          })
+                        }
+                        className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#166099] focus:border-transparent"
+                      >
+                        <option value="NATURAL">Persona Natural</option>
+                        <option value="JURIDICA">Persona Jurídica</option>
+                      </select>
+                    </div>
+
+                    {/* Membresía */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Membresía (Opcional)
+                      </label>
+                      <select
+                        value={formData.membershipId}
+                        onChange={(e) =>
+                          setFormData({ ...formData, membershipId: e.target.value })
+                        }
+                        className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#166099] focus:border-transparent"
+                        disabled={isLoadingMemberships}
+                      >
+                        <option value="">Sin membresía</option>
+                        {memberships.map((membership) => (
+                          <option key={membership.id} value={membership.id}>
+                            {membership.name} - ${membership.price.toLocaleString("es-CO")}{" "}
+                            {membership.period}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="text-xs text-gray-500 mt-1">
+                        Si asigna una membresía, el usuario tendrá acceso a los beneficios
+                        inmediatamente.
+                      </p>
+                    </div>
+                  </>
+                )}
+
+                {/* Acceso al Dashboard */}
+                <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                  <label className="flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      checked={formData.grantDashboardAccess}
+                      onChange={(e) =>
+                        setFormData({ ...formData, grantDashboardAccess: e.target.checked })
+                      }
+                      className="w-5 h-5 text-[#166099] border-gray-300 rounded focus:ring-[#166099] mt-0.5"
+                    />
+                    <div>
+                      <span className="text-sm font-medium text-gray-900">
+                        Permitir acceso al Dashboard
+                      </span>
+                      <p className="text-xs text-gray-500 mt-1">
+                        {userCategory === "client"
+                          ? "Si está activado, el cliente podrá acceder al dashboard sin necesidad de completar una compra."
+                          : "Los usuarios internos generalmente necesitan acceso al dashboard para trabajar."}
+                      </p>
+                    </div>
+                  </label>
                 </div>
 
                 {/* Contraseña */}
@@ -354,8 +556,7 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
                   )}
                   {formData.generatePassword && (
                     <p className="text-xs text-gray-500 mt-1">
-                      Se generará una contraseña temporal que el usuario deberá cambiar en el primer
-                      inicio de sesión.
+                      Se generará una contraseña segura y se enviará por email al usuario.
                     </p>
                   )}
                 </div>

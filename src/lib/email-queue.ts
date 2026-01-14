@@ -7,7 +7,7 @@
 import { EmailService } from "@/services/emailService";
 import { logger } from "@/lib/logger";
 
-type EmailJobType = "welcome" | "quotation" | "notification";
+type EmailJobType = "welcome" | "quotation" | "notification" | "credentials";
 
 interface EmailJob {
   type: EmailJobType;
@@ -83,6 +83,17 @@ class EmailQueue {
       case "notification":
         // Implementar otros tipos de emails según necesidad
         logger.warn({ job }, "Email type not implemented");
+        break;
+
+      case "credentials":
+        // Email de credenciales para usuarios creados por administrador
+        if (job.data.user && job.data.tempPassword) {
+          await EmailService.sendUserCredentials(job.data.user, job.data.tempPassword, {
+            role: job.data.role || "USST",
+            hasDashboardAccess: job.data.hasDashboardAccess || false,
+            createdByAdmin: job.data.createdByAdmin || "Administrador",
+          });
+        }
         break;
 
       default:

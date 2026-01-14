@@ -222,8 +222,8 @@ export default function ClientsPage({ userRole, userId }: ClientsPageProps) {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Clientes y Equipo</h1>
-          <p className="text-gray-500 text-sm mt-0.5">Gestiona clientes y miembros del equipo</p>
+          <h1 className="text-xl font-bold text-gray-900">Clientes y Usuarios</h1>
+          <p className="text-gray-500 text-sm mt-0.5">Gestiona clientes y usuarios del sistema</p>
         </div>
         {canCreateUser && activeTab === "team" && (
           <button
@@ -299,7 +299,7 @@ export default function ClientsPage({ userRole, userId }: ClientsPageProps) {
                 : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
             }`}
           >
-            Equipo
+            Usuarios
           </button>
         </div>
       </div>
