@@ -52,10 +52,7 @@ const filtersSchema = z.object({
 });
 
 // GET - Lista proyectos
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ slug: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
     const tenant = await tenantRepository.findActiveBySlug(slug);

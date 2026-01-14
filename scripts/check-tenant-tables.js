@@ -42,8 +42,8 @@ async function main() {
     });
 
     // Verificar si existe la tabla Proyecto
-    const hasProyecto = tables.some(t => t.table_name === 'Proyecto');
-    console.log(`\n✅ Tabla Proyecto existe: ${hasProyecto ? 'SÍ' : 'NO'}`);
+    const hasProyecto = tables.some((t) => t.table_name === "Proyecto");
+    console.log(`\n✅ Tabla Proyecto existe: ${hasProyecto ? "SÍ" : "NO"}`);
 
     // Contar proyectos
     if (hasProyecto) {

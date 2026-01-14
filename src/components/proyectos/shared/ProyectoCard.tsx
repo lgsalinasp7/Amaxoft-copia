@@ -138,10 +138,7 @@ export function ProyectoCard({ proyecto, onSelect, onEdit, onDelete }: ProyectoC
           <Badge className={estadoColors[proyecto.estado || "PLANIFICACION"] || "bg-gray-100"}>
             {(proyecto.estado || "PLANIFICACION").replace("_", " ")}
           </Badge>
-          <Badge
-            variant="outline"
-            className={prioridadColors[proyecto.prioridad || "MEDIA"]}
-          >
+          <Badge variant="outline" className={prioridadColors[proyecto.prioridad || "MEDIA"]}>
             {proyecto.prioridad || "MEDIA"}
           </Badge>
         </div>

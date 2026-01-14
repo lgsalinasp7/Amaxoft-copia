@@ -32,7 +32,9 @@ async function main() {
     });
 
     console.log("\n✅ Migración completada!");
-    console.log("Las tablas de Proyecto, Sprint, EquipoProyecto, etc. ahora existen en la BD del tenant.");
+    console.log(
+      "Las tablas de Proyecto, Sprint, EquipoProyecto, etc. ahora existen en la BD del tenant."
+    );
   } catch (error) {
     console.error("❌ Error:", error.message);
   } finally {
