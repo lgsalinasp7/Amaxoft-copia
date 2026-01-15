@@ -112,3 +112,108 @@ mkdir public/images
 ### Error: "No se encontraron imágenes"
 
 Asegúrate de tener archivos `.jpg`, `.jpeg` o `.png` en `public/images/`
+
+---
+
+## 🗃️ Database Seed - Flujo Completo
+
+El seed de la base de datos incluye datos esenciales para el funcionamiento del sistema.
+
+### Comando principal
+
+```bash
+npm run db:seed
+```
+
+Este comando ejecuta `prisma/seed.ts` que incluye:
+
+1. **Ubicaciones** (países, departamentos, ciudades) - Requerido para el modal de completar perfil
+2. **Usuarios de prueba** (visitante, usuario, asesor, admin)
+3. **Membresías** (Estándar, Pro, Plus)
+4. **Planes de contrato** (3, 6, 12, 24 meses)
+
+### Seeds individuales
+
+Si necesitas ejecutar solo una parte del seed:
+
+```bash
+# Solo ubicaciones (países, estados, ciudades)
+npm run db:seed:locations
+
+# Solo códigos CIIU (clasificación industrial)
+npm run db:seed:ciiu
+
+# Solo obligaciones tributarias
+npm run db:seed:tax-obligations
+```
+
+### Verificación post-seed
+
+Después de ejecutar el seed, verifica que los datos se cargaron correctamente:
+
+```bash
+# Verificar en Prisma Studio
+npm run db:studio
+```
+
+O consulta la API de ubicaciones:
+
+```bash
+# En tu navegador o con curl
+curl http://localhost:3000/api/locations/countries
+```
+
+Deberías ver una respuesta con `success: true` y un array de países.
+
+### Problemas comunes
+
+#### Modal de completar perfil no carga países/ciudades
+
+**Síntoma**: Los selects de ubicación aparecen vacíos o muestran "Datos de ubicación no disponibles".
+
+**Causa**: La tabla de países está vacía (falta seed).
+
+**Solución**:
+```bash
+npm run db:seed
+# o específicamente:
+npm run db:seed:locations
+```
+
+#### Error "No se encontró archivo de ubicaciones"
+
+**Causa**: El archivo `src/data/locations/locations-data.json` no existe.
+
+**Solución**: Verificar que el archivo existe en el repositorio. Si falta, puede ser un problema de git.
+
+### Datos incluidos en el seed de ubicaciones
+
+El archivo `src/data/locations/locations-data.json` contiene:
+
+- **Colombia**: Todos los departamentos y principales ciudades
+- Otros países pueden agregarse al archivo JSON siguiendo el mismo formato
+
+### Orden de ejecución
+
+El seed principal ejecuta los datos en este orden:
+
+1. Ubicaciones (requerido para perfiles)
+2. Usuarios de prueba
+3. Membresías
+4. Planes de contrato
+
+### Resumen al finalizar
+
+El seed muestra un resumen al finalizar:
+
+```
+📊 Resumen del seed:
+   Ubicaciones: X países, Y estados, Z ciudades
+   Usuarios: N
+   Membresías: M
+   Planes de contrato: P
+
+🎉 Seed completado exitosamente!
+```
+
+Si las ubicaciones muestran 0, verifica que el archivo JSON existe y el seed se ejecutó sin errores.

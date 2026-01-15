@@ -34,6 +34,13 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60,
     loader: "default",
     qualities: [75, 80, 85, 90, 95, 100], // Configurar calidades para Next.js 16
+    // Permitir imágenes de Vercel Blob Storage
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "**.public.blob.vercel-storage.com",
+      },
+    ],
   },
   // Asegurar que los archivos estáticos se sirvan correctamente
   trailingSlash: false,

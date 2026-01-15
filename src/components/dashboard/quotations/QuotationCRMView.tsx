@@ -27,6 +27,7 @@ interface Quotation {
   consecutiveNumber: string;
   clientName: string;
   clientEmail: string;
+  clientCode: string | null;
   membership: string | null;
   plan: string | null;
   services: string[];
@@ -80,10 +81,12 @@ export default function QuotationCRMView({
   const itemsPerPage = 6;
 
   const filteredQuotations = quotations.filter((q) => {
+    const searchLower = searchTerm.toLowerCase();
     const matchesSearch =
-      q.consecutiveNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      q.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      q.clientEmail.toLowerCase().includes(searchTerm.toLowerCase());
+      q.consecutiveNumber.toLowerCase().includes(searchLower) ||
+      q.clientName.toLowerCase().includes(searchLower) ||
+      q.clientEmail.toLowerCase().includes(searchLower) ||
+      (q.clientCode && q.clientCode.toLowerCase().includes(searchLower));
     const matchesStatus = statusFilter === "ALL" || q.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -212,6 +215,12 @@ export default function QuotationCRMView({
                       <User className="w-4 h-4" />
                       <span>{quotation.clientEmail}</span>
                     </div>
+                    {quotation.clientCode && (
+                      <div className="flex items-center gap-2 text-sm text-[#166099] font-medium">
+                        <User className="w-4 h-4" />
+                        <span>Código: {quotation.clientCode}</span>
+                      </div>
+                    )}
                     {quotation.advisorName && (
                       <div className="flex items-center gap-2 text-sm text-gray-600">
                         <User className="w-4 h-4" />
@@ -285,31 +294,67 @@ export default function QuotationCRMView({
         )}
       </div>
 
-      {/* Paginación */}
-      {!isLoading && filteredQuotations.length > 0 && totalPages > 1 && (
-        <div className="px-4 py-3 bg-gray-50 border-t border-gray-200 rounded-lg flex items-center justify-between">
-          <p className="text-sm text-gray-600">
-            Mostrando {startIndex + 1} a {Math.min(endIndex, filteredQuotations.length)} de{" "}
-            {filteredQuotations.length} cotizaciones
-          </p>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              disabled={currentPage === 1}
-              className="p-2 rounded-lg border border-gray-200 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="px-4 py-1 text-sm font-medium text-gray-700">
-              Página {currentPage} de {totalPages}
+      {/* Paginación e información */}
+      {!isLoading && filteredQuotations.length > 0 && (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+          {/* Controles de paginación - solo si hay más de una página */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-2 mb-3">
+              {/* Botón Anterior */}
+              <button
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors border border-gray-200 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                Anterior
+              </button>
+
+              {/* Números de página */}
+              <div className="flex gap-1">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                  <button
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
+                      currentPage === page
+                        ? "bg-[#166099] text-white shadow-md"
+                        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ))}
+              </div>
+
+              {/* Botón Siguiente */}
+              <button
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors border border-gray-200 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Siguiente
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {/* Información de página - siempre visible */}
+          <div className="text-center">
+            <span className="text-xs text-gray-500">
+              {totalPages > 1 ? (
+                <>
+                  Página {currentPage} de {totalPages} - Mostrando {startIndex + 1} a{" "}
+                  {Math.min(endIndex, filteredQuotations.length)} de {filteredQuotations.length}{" "}
+                  cotizaciones
+                </>
+              ) : (
+                <>
+                  Mostrando {filteredQuotations.length} cotización
+                  {filteredQuotations.length !== 1 ? "es" : ""}
+                </>
+              )}
             </span>
-            <button
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 rounded-lg border border-gray-200 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
           </div>
         </div>
       )}

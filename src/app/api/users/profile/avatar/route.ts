@@ -4,15 +4,38 @@ import { handleApiError } from "@/lib/error-handler";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 
-const uploadAvatarSchema = z.object({
+export const runtime = "nodejs";
+
+const validImageTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"] as const;
+
+const uploadAvatarMetaSchema = z.object({
   fileName: z.string().min(1),
   contentType: z.string().min(1),
-  fileSize: z
-    .number()
-    .int()
-    .positive()
-    .max(10 * 1024 * 1024), // Máximo 10MB
+  fileSize: z.number().int().positive(),
 });
+
+export async function GET(request: NextRequest) {
+  try {
+    // Autenticación (solo usuarios logueados deberían consultar esto desde el modal)
+    const authResult = await withAuth(request);
+    if (!authResult.success) {
+      return authResult.response!;
+    }
+
+    const usesVercelBlob = !!process.env.BLOB_READ_WRITE_TOKEN;
+    const maxSizeBytes = usesVercelBlob ? 10 * 1024 * 1024 : 300 * 1024;
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        maxSizeBytes,
+        usesVercelBlob,
+      },
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
 
 /**
  * @swagger
@@ -57,29 +80,34 @@ export async function POST(request: NextRequest) {
     }
 
     const user = authResult.context!.user;
-    const body = await request.json();
+    const formData = await request.formData();
+    const file = formData.get("file") as File | null;
 
-    // Validar datos
-    const validation = uploadAvatarSchema.safeParse({
-      fileName: body.fileName,
-      contentType: body.contentType,
-      fileSize: body.fileSize,
+    if (!file) {
+      return NextResponse.json(
+        { success: false, error: "No se proporcionó ningún archivo" },
+        { status: 400 }
+      );
+    }
+
+    const metaValidation = uploadAvatarMetaSchema.safeParse({
+      fileName: file.name,
+      contentType: file.type,
+      fileSize: file.size,
     });
 
-    if (!validation.success) {
+    if (!metaValidation.success) {
       return NextResponse.json(
         {
           success: false,
           error: "Datos inválidos",
-          details: validation.error.issues,
+          details: metaValidation.error.issues,
         },
         { status: 400 }
       );
     }
 
-    // Validar tipo de archivo
-    const validTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
-    if (!validTypes.includes(body.contentType)) {
+    if (!validImageTypes.includes(file.type as (typeof validImageTypes)[number])) {
       return NextResponse.json(
         {
           success: false,
@@ -89,21 +117,46 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Si ya se subió el archivo (fileUrl viene del cliente), usar esa URL
-    // Si no, necesitamos recibir el archivo como FormData
-    let avatarUrl: string;
-
-    if (body.fileUrl) {
-      // El archivo ya fue subido por el cliente usando @vercel/blob
-      avatarUrl = body.fileUrl;
-    } else {
+    // Validar tamaño:
+    // - Con Vercel Blob configurado: hasta 10MB
+    // - Sin token: limitamos agresivo para evitar inflar la DB con Base64
+    const maxSize = process.env.BLOB_READ_WRITE_TOKEN ? 10 * 1024 * 1024 : 300 * 1024; // 300KB
+    if (file.size > maxSize) {
       return NextResponse.json(
         {
           success: false,
-          error: "URL del archivo es requerida",
+          error: `El archivo no puede ser mayor a ${Math.round(maxSize / 1024)}KB`,
         },
         { status: 400 }
       );
+    }
+
+    let avatarUrl: string;
+
+    // Intentar usar Vercel Blob si está configurado; si no, fallback a Base64
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      try {
+        const { put } = await import("@vercel/blob");
+        const safeName = file.name.replace(/[^\w.\-]+/g, "_");
+        const timestamp = Date.now();
+        const fileName = `users/${user.id}/avatars/${timestamp}-${safeName}`;
+
+        const blob = await put(fileName, file, {
+          access: "public",
+          contentType: file.type,
+        });
+
+        avatarUrl = blob.url;
+      } catch {
+        // Fallback a Base64 (p.ej. blob no disponible en entorno actual)
+        const buffer = await file.arrayBuffer();
+        const base64 = Buffer.from(buffer).toString("base64");
+        avatarUrl = `data:${file.type};base64,${base64}`;
+      }
+    } else {
+      const buffer = await file.arrayBuffer();
+      const base64 = Buffer.from(buffer).toString("base64");
+      avatarUrl = `data:${file.type};base64,${base64}`;
     }
 
     // Actualizar avatar en la base de datos

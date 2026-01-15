@@ -44,6 +44,13 @@ const nextConfig = {
     minimumCacheTTL: 60,
     loader: "default",
     qualities: [75, 80, 85, 90, 95, 100],
+    // Permitir imágenes de Vercel Blob Storage
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "**.public.blob.vercel-storage.com",
+      },
+    ],
   },
   trailingSlash: false,
   assetPrefix: "",

@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { User, Upload, X, Loader2, Check } from "lucide-react";
 import Image from "next/image";
 import { useAuthStore } from "@/stores/auth-store";
-import { put } from "@vercel/blob";
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -21,6 +20,7 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [maxAvatarSizeBytes, setMaxAvatarSizeBytes] = useState<number>(300 * 1024);
 
   // Cerrar con ESC
   const handleKeyDown = useCallback(
@@ -54,6 +54,32 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
     }
   }, [isOpen]);
 
+  // Traer límite actual del backend (300KB sin Blob token, 10MB con Blob)
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let cancelled = false;
+    const loadLimits = async () => {
+      try {
+        const response = await fetch("/api/users/profile/avatar", {
+          method: "GET",
+          credentials: "include",
+        });
+        const data = await response.json();
+        if (!cancelled && response.ok && data?.success && typeof data?.data?.maxSizeBytes === "number") {
+          setMaxAvatarSizeBytes(data.data.maxSizeBytes);
+        }
+      } catch {
+        // Si falla, usamos el default (300KB) para prevenir errores
+      }
+    };
+
+    loadLimits();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
+
   // Obtener teléfono del perfil si existe
   const userPhone = user?.profile?.phone || "No disponible";
 
@@ -76,9 +102,13 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validar tamaño (máximo 10MB)
-    if (file.size > 10 * 1024 * 1024) {
-      setError("El archivo no puede ser mayor a 10MB");
+    // Validar tamaño (según límite real del backend)
+    if (file.size > maxAvatarSizeBytes) {
+      const maxKb = Math.round(maxAvatarSizeBytes / 1024);
+      setError(`El archivo no puede ser mayor a ${maxKb}KB`);
+      setSelectedFile(null);
+      setPreviewUrl(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
@@ -109,26 +139,19 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
     setSuccess(false);
 
     try {
-      // Subir archivo a Vercel Blob
-      const timestamp = Date.now();
-      const fileName = `users/${user.id}/avatars/${timestamp}-${selectedFile.name}`;
-      const blob = await put(fileName, selectedFile, {
-        access: "public",
-        contentType: selectedFile.type,
-      });
+      // Re-validación rápida por seguridad antes de subir
+      if (selectedFile.size > maxAvatarSizeBytes) {
+        const maxKb = Math.round(maxAvatarSizeBytes / 1024);
+        throw new Error(`El archivo no puede ser mayor a ${maxKb}KB`);
+      }
 
-      // Actualizar avatar en el servidor
+      // Subir y actualizar avatar en el servidor (el backend decide si usa Vercel Blob o Base64)
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+
       const response = await fetch("/api/users/profile/avatar", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          fileName: selectedFile.name,
-          contentType: selectedFile.type,
-          fileSize: selectedFile.size,
-          fileUrl: blob.url,
-        }),
+        body: formData,
       });
 
       const data = await response.json();
@@ -324,7 +347,7 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                           className="hidden"
                         />
                         <p className="text-xs text-slate-500 mt-2">
-                          Formatos permitidos: JPG, PNG, WEBP (máx. 10MB)
+                          Formatos permitidos: JPG, PNG, WEBP (máx. {Math.round(maxAvatarSizeBytes / 1024)}KB)
                         </p>
                       </div>
                     </div>

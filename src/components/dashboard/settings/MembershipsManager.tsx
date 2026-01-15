@@ -2,7 +2,17 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
-import { Plus, Edit, Trash2, Eye, Search, Loader2, CheckCircle } from "lucide-react";
+import {
+  Plus,
+  Edit,
+  Trash2,
+  Eye,
+  Search,
+  Loader2,
+  CheckCircle,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -50,6 +60,8 @@ export default function MembershipsManager() {
     open: false,
     id: null,
   });
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
 
   const loadMemberships = useCallback(async () => {
     setIsLoading(true);
@@ -129,12 +141,28 @@ export default function MembershipsManager() {
         method: "DELETE",
       });
 
-      if (response.ok) {
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        // Importar toast si no está importado
+        const { toast } = await import("sonner");
+        toast.success("Membresía desactivada", {
+          description: "La membresía ha sido marcada como inactiva.",
+        });
         await loadMemberships();
         setDeleteConfirm({ open: false, id: null });
+      } else {
+        const { toast } = await import("sonner");
+        toast.error("Error al eliminar", {
+          description: data.error || "No se pudo eliminar la membresía",
+        });
       }
     } catch (error) {
       console.error("Error deleting membership:", error);
+      const { toast } = await import("sonner");
+      toast.error("Error al eliminar", {
+        description: "Ocurrió un error de conexión",
+      });
     }
   };
 
@@ -147,6 +175,17 @@ export default function MembershipsManager() {
   const filteredMemberships = memberships.filter((membership) =>
     membership.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  // Paginación
+  const totalPages = Math.ceil(filteredMemberships.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedMemberships = filteredMemberships.slice(startIndex, endIndex);
+
+  // Resetear página al cambiar búsqueda
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
 
   return (
     <div className="space-y-6">
@@ -189,203 +228,272 @@ export default function MembershipsManager() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
-              {filteredMemberships.map((membership) => {
-                // Determinar imagen por defecto basada en el nombre de la membresía (igual que landing page)
-                const getDefaultImage = () => {
-                  const nameLower = membership.name.toLowerCase();
-                  if (nameLower.includes("básico") || nameLower.includes("basico")) {
-                    return "/optimized/membBasico_md.webp";
-                  }
-                  if (nameLower.includes("pro")) {
-                    return "/optimized/membPro_md.webp";
-                  }
-                  if (nameLower.includes("plus")) {
-                    return "/optimized/membPlus_md.webp";
-                  }
-                  return "/optimized/membBasico_md.webp"; // Default
-                };
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+                {paginatedMemberships.map((membership) => {
+                  // Determinar imagen por defecto basada en el nombre de la membresía (igual que landing page)
+                  const getDefaultImage = () => {
+                    const nameLower = membership.name.toLowerCase();
+                    if (nameLower.includes("básico") || nameLower.includes("basico")) {
+                      return "/optimized/membBasico_md.webp";
+                    }
+                    if (nameLower.includes("pro")) {
+                      return "/optimized/membPro_md.webp";
+                    }
+                    if (nameLower.includes("plus")) {
+                      return "/optimized/membPlus_md.webp";
+                    }
+                    return "/optimized/membBasico_md.webp"; // Default
+                  };
 
-                // Usar imagen específica o imagen por defecto (igual que landing page)
-                const displayImage = membership.imageThumbnail || getDefaultImage();
+                  // Usar imagen específica o imagen por defecto (igual que landing page)
+                  const displayImage = membership.imageThumbnail || getDefaultImage();
 
-                // Determinar color de texto basado en el nombre (igual que landing page)
-                const getTextColor = () => {
-                  const nameLower = membership.name.toLowerCase();
-                  if (nameLower.includes("pro") || membership.popular) {
-                    return "text-red-600";
-                  }
-                  if (nameLower.includes("plus")) {
-                    return "text-sky-500";
-                  }
-                  return "text-amaxoft-blue";
-                };
+                  // Determinar color de texto basado en el nombre (igual que landing page)
+                  const getTextColor = () => {
+                    const nameLower = membership.name.toLowerCase();
+                    if (nameLower.includes("pro") || membership.popular) {
+                      return "text-red-600";
+                    }
+                    if (nameLower.includes("plus")) {
+                      return "text-sky-500";
+                    }
+                    return "text-amaxoft-blue";
+                  };
 
-                const textColor = getTextColor();
+                  const textColor = getTextColor();
 
-                return (
-                  <div key={membership.id} className="relative group">
-                    {/* Borde especial - Igual que landing page */}
-                    <div
-                      className={`absolute inset-0 border-[3px] ${membership.popular ? "border-red-600" : "border-slate-300"} rounded-2xl z-[1]`}
-                    ></div>
+                  return (
+                    <div key={membership.id} className="relative group">
+                      {/* Borde especial - Igual que landing page */}
+                      <div
+                        className={`absolute inset-0 border-[3px] ${membership.popular ? "border-red-600" : "border-slate-300"} rounded-2xl z-[1]`}
+                      ></div>
 
-                    {/* Badge "Más Popular" - Igual que landing page */}
-                    {membership.popular && (
-                      <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 z-[2]">
-                        <span className="bg-amaxoft-red text-white px-4 py-1.5 rounded-full text-xs font-semibold shadow-lg">
-                          Más Popular
-                        </span>
-                      </div>
-                    )}
+                      {/* Badge "Más Popular" - Igual que landing page */}
+                      {membership.popular && (
+                        <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 z-[2]">
+                          <span className="bg-amaxoft-red text-white px-4 py-1.5 rounded-full text-xs font-semibold shadow-lg">
+                            Más Popular
+                          </span>
+                        </div>
+                      )}
 
-                    {/* Tarjeta principal - Estructura idéntica a landing page */}
-                    <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 pt-[75px] sm:pt-[90px] md:pt-[100px] lg:pt-[105px] pb-4 px-4 sm:px-6 md:px-8 lg:px-12 flex flex-col min-h-[400px] sm:min-h-[420px] md:min-h-[440px] lg:min-h-[460px] relative z-[1] border-[3px] border-slate-300">
-                      {/* Imagen grande posicionada arriba - Igual que landing page */}
-                      {displayImage && (
-                        <div className="absolute top-[-35px] left-1/2 transform -translate-x-1/2 z-[2]">
-                          <div
-                            className="border-2 shadow-lg transition-shadow duration-300 relative rounded overflow-hidden"
-                            style={{ borderColor: membership.color }}
-                          >
-                            <div className="relative h-24 w-48 sm:h-28 sm:w-56 overflow-hidden">
-                              <Image
-                                src={displayImage}
-                                alt={membership.name}
-                                fill
-                                sizes="(max-width: 640px) 192px, 224px"
-                                className="object-cover"
-                                onError={(e) => {
-                                  console.error("Error loading image:", displayImage);
-                                  e.currentTarget.style.display = "none";
-                                }}
-                              />
+                      {/* Tarjeta principal - Estructura idéntica a landing page */}
+                      <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 pt-[75px] sm:pt-[90px] md:pt-[100px] lg:pt-[105px] pb-4 px-4 sm:px-6 md:px-8 lg:px-12 flex flex-col min-h-[400px] sm:min-h-[420px] md:min-h-[440px] lg:min-h-[460px] relative z-[1] border-[3px] border-slate-300">
+                        {/* Imagen grande posicionada arriba - Igual que landing page */}
+                        {displayImage && (
+                          <div className="absolute top-[-35px] left-1/2 transform -translate-x-1/2 z-[2]">
+                            <div
+                              className="border-2 shadow-lg transition-shadow duration-300 relative rounded overflow-hidden"
+                              style={{ borderColor: membership.color }}
+                            >
+                              <div className="relative h-24 w-48 sm:h-28 sm:w-56 overflow-hidden">
+                                <Image
+                                  src={displayImage}
+                                  alt={membership.name}
+                                  fill
+                                  sizes="(max-width: 640px) 192px, 224px"
+                                  className="object-cover"
+                                  onError={(e) => {
+                                    console.error("Error loading image:", displayImage);
+                                    e.currentTarget.style.display = "none";
+                                  }}
+                                />
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        )}
 
-                      {/* Badge Inactiva si es necesario */}
-                      {!membership.isActive && (
-                        <div className="absolute top-4 right-4 z-[2]">
-                          <Badge variant="outline" className="bg-gray-100">
-                            Inactiva
-                          </Badge>
-                        </div>
-                      )}
+                        {/* Badge Inactiva si es necesario */}
+                        {!membership.isActive && (
+                          <div className="absolute top-4 right-4 z-[2]">
+                            <Badge variant="outline" className="bg-gray-100">
+                              Inactiva
+                            </Badge>
+                          </div>
+                        )}
 
-                      {/* Logo específico de la membresía - Igual que landing page */}
-                      <div className="flex items-center justify-center mb-1 -mt-2 sm:-mt-3 md:-mt-4">
-                        <div className="rounded-2xl flex items-center justify-center shadow-lg w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 bg-white/90">
-                          {membership.name === "PRO" || membership.name.includes("PRO") ? (
-                            <Image
-                              src="/optimized/estrella_sm.webp"
-                              alt="Icono Pro"
-                              width={56}
-                              height={56}
-                              className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 object-contain"
-                              style={{ width: "auto", height: "auto" }}
-                            />
-                          ) : membership.name === "PLUS" || membership.name.includes("PLUS") ? (
-                            <Image
-                              src="/optimized/diamondPlus_sm.webp"
-                              alt="Icono Plus"
-                              width={56}
-                              height={56}
-                              className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 object-contain"
-                              style={{
-                                width: "auto",
-                                height: "auto",
-                                filter:
-                                  "brightness(0) saturate(100%) invert(52%) sepia(98%) saturate(3180%) hue-rotate(197deg) brightness(98%) contrast(93%)",
+                        {/* Logo específico de la membresía - Igual que landing page */}
+                        <div className="flex items-center justify-center mb-1 -mt-2 sm:-mt-3 md:-mt-4">
+                          <div className="rounded-2xl flex items-center justify-center shadow-lg w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 bg-white/90">
+                            {membership.name === "PRO" || membership.name.includes("PRO") ? (
+                              <Image
+                                src="/optimized/estrella_sm.webp"
+                                alt="Icono Pro"
+                                width={56}
+                                height={56}
+                                className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 object-contain"
+                                style={{ width: "auto", height: "auto" }}
+                              />
+                            ) : membership.name === "PLUS" || membership.name.includes("PLUS") ? (
+                              <Image
+                                src="/optimized/diamondPlus_sm.webp"
+                                alt="Icono Plus"
+                                width={56}
+                                height={56}
+                                className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 object-contain"
+                                style={{
+                                  width: "auto",
+                                  height: "auto",
+                                  filter:
+                                    "brightness(0) saturate(100%) invert(52%) sepia(98%) saturate(3180%) hue-rotate(197deg) brightness(98%) contrast(93%)",
+                                }}
+                              />
+                            ) : (
+                              <CheckCircle
+                                className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8"
+                                style={{ color: membership.color }}
+                              />
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Título - Igual que landing page */}
+                        <h3 className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-slate-800 text-center mb-1 uppercase tracking-wide break-words">
+                          {membership.name}
+                        </h3>
+
+                        {/* Precio - Igual que landing page con color según plan */}
+                        <div className="text-center mb-3 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+                          <span
+                            className={`text-xl sm:text-2xl font-bold ${textColor} break-words`}
+                          >
+                            {new Intl.NumberFormat("es-CO", {
+                              style: "currency",
+                              currency: "COP",
+                              minimumFractionDigits: 0,
+                            }).format(
+                              typeof membership.price === "string"
+                                ? parseFloat(membership.price)
+                                : membership.price
+                            )}
+                          </span>
+                          <span className="text-slate-600 text-xs sm:text-sm">
+                            {membership.period}
+                          </span>
+                        </div>
+
+                        {/* Características - Igual que landing page con CheckCircle icons */}
+                        <ul className="space-y-1.5 mb-0 flex-grow overflow-hidden">
+                          {membership.features.map((feature, index) => (
+                            <li
+                              key={index}
+                              className="flex items-start text-slate-700 text-xs sm:text-sm"
+                            >
+                              <CheckCircle
+                                className={`w-3 h-3 sm:w-4 sm:h-4 ${textColor} mr-2 mt-0.5 flex-shrink-0`}
+                              />
+                              <span className="break-words hyphens-auto">{feature}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        {/* Botones de acción - Mantener funcionalidad del dashboard */}
+                        <div className="mt-auto pt-4 border-t border-slate-200">
+                          <div className="flex gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setSelectedMembership(membership);
+                                setIsPreviewOpen(true);
                               }}
-                            />
-                          ) : (
-                            <CheckCircle
-                              className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8"
-                              style={{ color: membership.color }}
-                            />
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Título - Igual que landing page */}
-                      <h3 className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-slate-800 text-center mb-1 uppercase tracking-wide break-words">
-                        {membership.name}
-                      </h3>
-
-                      {/* Precio - Igual que landing page con color según plan */}
-                      <div className="text-center mb-3 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
-                        <span className={`text-xl sm:text-2xl font-bold ${textColor} break-words`}>
-                          {new Intl.NumberFormat("es-CO", {
-                            style: "currency",
-                            currency: "COP",
-                            minimumFractionDigits: 0,
-                          }).format(
-                            typeof membership.price === "string"
-                              ? parseFloat(membership.price)
-                              : membership.price
-                          )}
-                        </span>
-                        <span className="text-slate-600 text-xs sm:text-sm">
-                          {membership.period}
-                        </span>
-                      </div>
-
-                      {/* Características - Igual que landing page con CheckCircle icons */}
-                      <ul className="space-y-1.5 mb-0 flex-grow overflow-hidden">
-                        {membership.features.map((feature, index) => (
-                          <li
-                            key={index}
-                            className="flex items-start text-slate-700 text-xs sm:text-sm"
-                          >
-                            <CheckCircle
-                              className={`w-3 h-3 sm:w-4 sm:h-4 ${textColor} mr-2 mt-0.5 flex-shrink-0`}
-                            />
-                            <span className="break-words hyphens-auto">{feature}</span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      {/* Botones de acción - Mantener funcionalidad del dashboard */}
-                      <div className="mt-auto pt-4 border-t border-slate-200">
-                        <div className="flex gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              setSelectedMembership(membership);
-                              setIsPreviewOpen(true);
-                            }}
-                            className="flex-1"
-                          >
-                            <Eye className="w-4 h-4 mr-1" />
-                            Vista Previa
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleEdit(membership)}
-                            className="flex-1"
-                          >
-                            <Edit className="w-4 h-4 mr-1" />
-                            Editar
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setDeleteConfirm({ open: true, id: membership.id })}
-                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                              className="flex-1"
+                            >
+                              <Eye className="w-4 h-4 mr-1" />
+                              Vista Previa
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleEdit(membership)}
+                              className="flex-1"
+                            >
+                              <Edit className="w-4 h-4 mr-1" />
+                              Editar
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setDeleteConfirm({ open: true, id: membership.id })}
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
                         </div>
                       </div>
                     </div>
+                  );
+                })}
+              </div>
+
+              {/* Paginación e información */}
+              {filteredMemberships.length > 0 && (
+                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mt-6">
+                  {/* Controles de paginación - solo si hay más de una página */}
+                  {totalPages > 1 && (
+                    <div className="flex items-center justify-center gap-2 mb-3">
+                      {/* Botón Anterior */}
+                      <button
+                        onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                        disabled={currentPage === 1}
+                        className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors border border-gray-200 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                        Anterior
+                      </button>
+
+                      {/* Números de página */}
+                      <div className="flex gap-1">
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                          <button
+                            key={page}
+                            onClick={() => setCurrentPage(page)}
+                            className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
+                              currentPage === page
+                                ? "bg-[#166099] text-white shadow-md"
+                                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                            }`}
+                          >
+                            {page}
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* Botón Siguiente */}
+                      <button
+                        onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                        disabled={currentPage === totalPages}
+                        className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors border border-gray-200 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        Siguiente
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Información de página - siempre visible */}
+                  <div className="text-center">
+                    <span className="text-xs text-gray-500">
+                      {totalPages > 1 ? (
+                        <>
+                          Página {currentPage} de {totalPages} - Mostrando {startIndex + 1} a{" "}
+                          {Math.min(endIndex, filteredMemberships.length)} de{" "}
+                          {filteredMemberships.length} membresías
+                        </>
+                      ) : (
+                        <>
+                          Mostrando {filteredMemberships.length} membresía
+                          {filteredMemberships.length !== 1 ? "s" : ""}
+                        </>
+                      )}
+                    </span>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              )}
+            </>
           )}
         </CardContent>
       </Card>

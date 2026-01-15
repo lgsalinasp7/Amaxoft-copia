@@ -1,11 +1,138 @@
 import { PrismaClient, UserRole, UserType, DocumentType, TaxRegime } from "@prisma/client";
+import * as fs from "fs";
+import * as path from "path";
 
 const prisma = new PrismaClient();
+
+// ============================================
+// SEED DE UBICACIONES (Países, Estados, Ciudades)
+// ============================================
+
+interface LocationData {
+  countries: Array<{
+    code: string;
+    name: string;
+    nameEs: string;
+    states: Array<{
+      code: string;
+      name: string;
+      nameEs: string;
+      cities: string[];
+    }>;
+  }>;
+}
+
+/**
+ * Poblar la base de datos con datos de ubicación
+ * Idempotente: puede ejecutarse múltiples veces sin duplicar datos
+ */
+async function seedLocations() {
+  console.log("\n🌍 Iniciando seed de ubicaciones...");
+
+  // Cargar datos desde JSON (ruta relativa desde prisma/)
+  const locationsDataPath = path.join(process.cwd(), "src/data/locations/locations-data.json");
+
+  // Verificar si el archivo existe
+  if (!fs.existsSync(locationsDataPath)) {
+    console.warn("⚠️  Archivo de ubicaciones no encontrado:", locationsDataPath);
+    console.warn(
+      "   Saltando seed de ubicaciones. Ejecute 'npm run db:seed:locations' manualmente."
+    );
+    return;
+  }
+
+  const locationsData = JSON.parse(fs.readFileSync(locationsDataPath, "utf-8"));
+  const data = locationsData as LocationData;
+
+  // Procesar cada país
+  for (const countryData of data.countries) {
+    // Crear o actualizar país
+    const country = await prisma.country.upsert({
+      where: { code: countryData.code },
+      update: {
+        name: countryData.name,
+        nameEs: countryData.nameEs,
+        isActive: true,
+      },
+      create: {
+        code: countryData.code,
+        name: countryData.name,
+        nameEs: countryData.nameEs,
+        isActive: true,
+      },
+    });
+
+    // Procesar estados/departamentos del país
+    for (const stateData of countryData.states) {
+      // Crear o actualizar estado
+      const state = await prisma.state.upsert({
+        where: {
+          countryId_code: {
+            countryId: country.id,
+            code: stateData.code,
+          },
+        },
+        update: {
+          name: stateData.name,
+          nameEs: stateData.nameEs,
+          isActive: true,
+        },
+        create: {
+          code: stateData.code,
+          name: stateData.name,
+          nameEs: stateData.nameEs,
+          countryId: country.id,
+          isActive: true,
+        },
+      });
+
+      // Procesar ciudades del estado
+      for (const cityName of stateData.cities) {
+        await prisma.city.upsert({
+          where: {
+            stateId_name: {
+              stateId: state.id,
+              name: cityName,
+            },
+          },
+          update: {
+            nameEs: cityName,
+            isActive: true,
+          },
+          create: {
+            name: cityName,
+            nameEs: cityName,
+            stateId: state.id,
+            isActive: true,
+          },
+        });
+      }
+    }
+  }
+
+  // Mostrar estadísticas
+  const countryCount = await prisma.country.count({ where: { isActive: true } });
+  const stateCount = await prisma.state.count({ where: { isActive: true } });
+  const cityCount = await prisma.city.count({ where: { isActive: true } });
+
+  console.log(
+    `✅ Ubicaciones: ${countryCount} países, ${stateCount} estados, ${cityCount} ciudades`
+  );
+}
+
+// ============================================
+// SEED PRINCIPAL
+// ============================================
 
 async function main() {
   console.log("🌱 Iniciando seed de la base de datos...");
 
+  // 1. Seed de ubicaciones (países, estados, ciudades)
+  // Se ejecuta primero porque otros datos pueden depender de estas tablas
+  await seedLocations();
+
   // Crear usuarios de prueba
+  // Nota: cityLegacy y departmentLegacy son los campos legacy para compatibilidad
   const testUsers = [
     {
       email: "visitante@amaxoft.com",
@@ -17,8 +144,8 @@ async function main() {
         email: "visitante@amaxoft.com",
         phone: "+57 300 123 4567",
         address: "Calle 123 #45-67",
-        city: "Bogotá",
-        department: "Cundinamarca",
+        cityLegacy: "Bogotá",
+        departmentLegacy: "Cundinamarca",
         fullName: "Juan Pérez",
         documentType: DocumentType.CEDULA_CIUDADANIA,
         documentNumber: "12345678",
@@ -35,8 +162,8 @@ async function main() {
         email: "usuario@amaxoft.com",
         phone: "+57 300 234 5678",
         address: "Carrera 45 #78-90",
-        city: "Medellín",
-        department: "Antioquia",
+        cityLegacy: "Medellín",
+        departmentLegacy: "Antioquia",
         fullName: "María González",
         documentType: DocumentType.CEDULA_CIUDADANIA,
         documentNumber: "87654321",
@@ -53,8 +180,8 @@ async function main() {
         email: "asesor@amaxoft.com",
         phone: "+57 300 345 6789",
         address: "Avenida 80 #12-34",
-        city: "Cali",
-        department: "Valle del Cauca",
+        cityLegacy: "Cali",
+        departmentLegacy: "Valle del Cauca",
         fullName: "Carlos Rodríguez",
         documentType: DocumentType.CEDULA_CIUDADANIA,
         documentNumber: "11223344",
@@ -71,8 +198,8 @@ async function main() {
         email: "admin@amaxoft.com",
         phone: "+57 300 456 7890",
         address: "Calle 100 #15-30",
-        city: "Bogotá",
-        department: "Cundinamarca",
+        cityLegacy: "Bogotá",
+        departmentLegacy: "Cundinamarca",
         companyName: "Empresa Administradora S.A.S",
         nit: "900123456-7",
         companyTaxRegime: "RESPONSABLE_IVA" as any,
@@ -105,10 +232,10 @@ async function main() {
     console.log(`✅ Usuario creado: ${user.email} (${user.role})`);
   }
 
-  // Crear membresías
+  // Crear membresías (nombres deben coincidir con los existentes en BD)
   const memberships = [
     {
-      name: "Estándar",
+      name: "BÁSICA",
       price: 600000,
       period: "COP",
       discount: 0,
@@ -118,7 +245,7 @@ async function main() {
       popular: false,
     },
     {
-      name: "Pro",
+      name: "PRO",
       price: 960000,
       period: "COP",
       discount: 5,
@@ -133,7 +260,7 @@ async function main() {
       popular: true,
     },
     {
-      name: "Plus",
+      name: "PLUS",
       price: 1200000,
       period: "COP",
       discount: 10,
@@ -159,28 +286,28 @@ async function main() {
     console.log(`✅ Membresía creada: ${membership.name}`);
   }
 
-  // Crear planes de contrato
+  // Crear planes de contrato (nombres deben coincidir con los existentes en BD)
   const contractPlans = [
     {
-      name: "3 meses",
+      name: "Plan 3 Meses",
       duration: 3,
       discount: 0,
       description: "Plan de corto plazo ideal para proyectos piloto",
     },
     {
-      name: "6 meses",
+      name: "Plan 6 Meses",
       duration: 6,
       discount: 3,
       description: "Plan intermedio con descuento del 3%",
     },
     {
-      name: "12 meses",
+      name: "Plan 12 Meses",
       duration: 12,
       discount: 5,
       description: "Plan anual con descuento del 5%",
     },
     {
-      name: "24 meses",
+      name: "Plan 24 Meses",
       duration: 24,
       discount: 10,
       description: "Plan de largo plazo con descuento del 10%",
@@ -196,7 +323,32 @@ async function main() {
     console.log(`✅ Plan de contrato creado: ${plan.name}`);
   }
 
-  console.log("🎉 Seed completado exitosamente!");
+  // ============================================
+  // RESUMEN FINAL
+  // ============================================
+  console.log("\n📊 Resumen del seed:");
+
+  const countryCount = await prisma.country.count({ where: { isActive: true } });
+  const stateCount = await prisma.state.count({ where: { isActive: true } });
+  const cityCount = await prisma.city.count({ where: { isActive: true } });
+  const userCount = await prisma.user.count();
+  const membershipCount = await prisma.membership.count();
+  const contractPlanCount = await prisma.contractPlan.count();
+
+  console.log(
+    `   Ubicaciones: ${countryCount} países, ${stateCount} estados, ${cityCount} ciudades`
+  );
+  console.log(`   Usuarios: ${userCount}`);
+  console.log(`   Membresías: ${membershipCount}`);
+  console.log(`   Planes de contrato: ${contractPlanCount}`);
+
+  if (countryCount === 0) {
+    console.warn("\n⚠️  ADVERTENCIA: No hay ubicaciones en la base de datos.");
+    console.warn("   El modal de completar perfil NO funcionará correctamente.");
+    console.warn("   Ejecute: npm run db:seed:locations");
+  }
+
+  console.log("\n🎉 Seed completado exitosamente!");
 }
 
 main()

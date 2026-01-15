@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { Plus, Edit, Trash2, Search, Loader2 } from "lucide-react";
+import { Plus, Edit, Trash2, Search, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,6 +49,8 @@ export default function ProductsManager() {
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
 
   const loadProducts = useCallback(async () => {
     setIsLoading(true);
@@ -117,6 +119,17 @@ export default function ProductsManager() {
       product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       product.sku.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  // Paginación
+  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
+
+  // Resetear página al cambiar búsqueda
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
 
   // Función para obtener imagen por defecto basada en nombres reales de productos
   const getDefaultImage = (productName: string) => {
@@ -222,105 +235,172 @@ export default function ProductsManager() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-6">
-              {filteredProducts.map((product) => {
-                const features = product.cardFeatures ? JSON.parse(product.cardFeatures) : [];
-                // Asegurar que siempre tengamos una imagen válida
-                const imageThumbnail = product.imageThumbnail?.trim() || "";
-                const displayImage = imageThumbnail || getDefaultImage(product.name);
-                const textColor = getTextColor(product);
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-6">
+                {paginatedProducts.map((product) => {
+                  const features = product.cardFeatures ? JSON.parse(product.cardFeatures) : [];
+                  // Asegurar que siempre tengamos una imagen válida
+                  const imageThumbnail = product.imageThumbnail?.trim() || "";
+                  const displayImage = imageThumbnail || getDefaultImage(product.name);
+                  const textColor = getTextColor(product);
 
-                return (
-                  <div key={product.id} className="relative group">
-                    {/* Tarjeta principal - z-[1] */}
-                    <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-3 border-[3px] border-slate-300 hover:border-amaxoft-blue/80 flex flex-col h-full relative z-[1]">
-                      {/* Badge Inactivo - z-[2] */}
-                      {!product.isActive && (
-                        <div className="absolute top-3 right-3 z-[2]">
-                          <Badge variant="outline" className="bg-gray-100">
-                            Inactivo
-                          </Badge>
-                        </div>
-                      )}
-
-                      {/* Imagen del producto - Centrada como en landing page */}
-                      <div className="flex justify-center mb-3">
-                        <div className="relative w-40 h-40 rounded-xl overflow-hidden shadow-lg group-hover:scale-105 transition-transform duration-300">
-                          <OptimizedImage
-                            src={displayImage}
-                            alt={product.name}
-                            fill
-                            className="object-cover"
-                            sizes="(max-width: 768px) 160px, 160px"
-                            quality={90}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Contenido del producto */}
-                      <div className="text-center flex-1 flex flex-col">
-                        <h3
-                          className={`text-base font-bold mb-1 group-hover:${textColor} transition-colors`}
-                        >
-                          {product.name}
-                        </h3>
-                        <p className="text-slate-600 mb-2 leading-relaxed text-xs line-clamp-2">
-                          {product.description}
-                        </p>
-
-                        {/* Precio */}
-                        {product.basePrice && (
-                          <div className="flex items-center justify-center space-x-2 mb-3">
-                            <span className={`text-xl font-bold ${textColor}`}>
-                              ${formatPrice(product.basePrice)}
-                            </span>
-                            <span className="text-slate-600 text-xs">COP/mes</span>
+                  return (
+                    <div key={product.id} className="relative group">
+                      {/* Tarjeta principal - z-[1] */}
+                      <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-3 border-[3px] border-slate-300 hover:border-amaxoft-blue/80 flex flex-col h-full relative z-[1]">
+                        {/* Badge Inactivo - z-[2] */}
+                        {!product.isActive && (
+                          <div className="absolute top-3 right-3 z-[2]">
+                            <Badge variant="outline" className="bg-gray-100">
+                              Inactivo
+                            </Badge>
                           </div>
                         )}
 
-                        {/* Características principales */}
-                        {features.length > 0 && (
-                          <div className="space-y-1 mb-3">
-                            {features.slice(0, 3).map((feature: string, featureIndex: number) => (
-                              <div
-                                key={featureIndex}
-                                className="flex items-center space-x-2 text-xs text-slate-600"
-                              >
+                        {/* Imagen del producto - Centrada como en landing page */}
+                        <div className="flex justify-center mb-3">
+                          <div className="relative w-40 h-40 rounded-xl overflow-hidden shadow-lg group-hover:scale-105 transition-transform duration-300">
+                            <OptimizedImage
+                              src={displayImage}
+                              alt={product.name}
+                              fill
+                              className="object-cover"
+                              sizes="(max-width: 768px) 160px, 160px"
+                              quality={90}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Contenido del producto */}
+                        <div className="text-center flex-1 flex flex-col">
+                          <h3
+                            className={`text-base font-bold mb-1 group-hover:${textColor} transition-colors`}
+                          >
+                            {product.name}
+                          </h3>
+                          <p className="text-slate-600 mb-2 leading-relaxed text-xs line-clamp-2">
+                            {product.description}
+                          </p>
+
+                          {/* Precio */}
+                          {product.basePrice && (
+                            <div className="flex items-center justify-center space-x-2 mb-3">
+                              <span className={`text-xl font-bold ${textColor}`}>
+                                ${formatPrice(product.basePrice)}
+                              </span>
+                              <span className="text-slate-600 text-xs">COP/mes</span>
+                            </div>
+                          )}
+
+                          {/* Características principales */}
+                          {features.length > 0 && (
+                            <div className="space-y-1 mb-3">
+                              {features.slice(0, 3).map((feature: string, featureIndex: number) => (
                                 <div
-                                  className={`w-1 h-1 rounded-full ${textColor.includes("amaxoft-blue") ? "bg-amaxoft-blue" : "bg-amaxoft-red"} flex-shrink-0`}
-                                ></div>
-                                <span className="text-left">{feature}</span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
+                                  key={featureIndex}
+                                  className="flex items-center space-x-2 text-xs text-slate-600"
+                                >
+                                  <div
+                                    className={`w-1 h-1 rounded-full ${textColor.includes("amaxoft-blue") ? "bg-amaxoft-blue" : "bg-amaxoft-red"} flex-shrink-0`}
+                                  ></div>
+                                  <span className="text-left">{feature}</span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
 
-                        {/* Botones de acción */}
-                        <div className="flex gap-2 mt-auto pt-3">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleEdit(product)}
-                            className="flex-1"
-                          >
-                            <Edit className="w-4 h-4 mr-1" />
-                            Editar
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setDeleteConfirm({ open: true, id: product.id })}
-                            className="text-red-600 hover:text-red-700"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                          {/* Botones de acción */}
+                          <div className="flex gap-2 mt-auto pt-3">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleEdit(product)}
+                              className="flex-1"
+                            >
+                              <Edit className="w-4 h-4 mr-1" />
+                              Editar
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setDeleteConfirm({ open: true, id: product.id })}
+                              className="text-red-600 hover:text-red-700"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
                         </div>
                       </div>
                     </div>
+                  );
+                })}
+              </div>
+
+              {/* Paginación e información */}
+              {filteredProducts.length > 0 && (
+                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mt-6">
+                  {/* Controles de paginación - solo si hay más de una página */}
+                  {totalPages > 1 && (
+                    <div className="flex items-center justify-center gap-2 mb-3">
+                      {/* Botón Anterior */}
+                      <button
+                        onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                        disabled={currentPage === 1}
+                        className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors border border-gray-200 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                        Anterior
+                      </button>
+
+                      {/* Números de página */}
+                      <div className="flex gap-1">
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                          <button
+                            key={page}
+                            onClick={() => setCurrentPage(page)}
+                            className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
+                              currentPage === page
+                                ? "bg-[#166099] text-white shadow-md"
+                                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                            }`}
+                          >
+                            {page}
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* Botón Siguiente */}
+                      <button
+                        onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                        disabled={currentPage === totalPages}
+                        className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors border border-gray-200 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        Siguiente
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Información de página - siempre visible */}
+                  <div className="text-center">
+                    <span className="text-xs text-gray-500">
+                      {totalPages > 1 ? (
+                        <>
+                          Página {currentPage} de {totalPages} - Mostrando {startIndex + 1} a{" "}
+                          {Math.min(endIndex, filteredProducts.length)} de {filteredProducts.length}{" "}
+                          productos
+                        </>
+                      ) : (
+                        <>
+                          Mostrando {filteredProducts.length} producto
+                          {filteredProducts.length !== 1 ? "s" : ""}
+                        </>
+                      )}
+                    </span>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              )}
+            </>
           )}
         </CardContent>
       </Card>

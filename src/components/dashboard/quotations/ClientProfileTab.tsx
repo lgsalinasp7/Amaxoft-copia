@@ -69,6 +69,7 @@ export default function ClientProfileTab({
     fileName: string;
     documentType: string;
   } | null>(null);
+  const [userCode, setUserCode] = useState<string | null>(null);
 
   const loadProfileData = useCallback(async () => {
     if (!userId) {
@@ -88,6 +89,11 @@ export default function ClientProfileTab({
 
       const data = await response.json();
       const userData = data.data || data;
+
+      // Guardar el código del usuario
+      if (userData.customId) {
+        setUserCode(userData.customId);
+      }
 
       if (userData.profile) {
         setProfile({
@@ -298,6 +304,10 @@ export default function ClientProfileTab({
                   <div>
                     <span className="text-gray-500">Teléfono:</span>
                     <p className="font-medium">{profile.phone || "N/A"}</p>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Código:</span>
+                    <p className="font-medium text-[#166099]">{userCode || "N/A"}</p>
                   </div>
                   <div className="col-span-2 md:col-span-1">
                     <span className="text-gray-500">Dirección:</span>

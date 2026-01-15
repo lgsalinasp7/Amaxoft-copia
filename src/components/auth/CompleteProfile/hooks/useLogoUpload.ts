@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { UseFormReturn } from "react-hook-form";
-import { put } from "@vercel/blob";
 import { useErrorHandler } from "@/hooks/useErrorHandler";
 
 export function useLogoUpload(form: UseFormReturn<any>) {
@@ -24,22 +23,30 @@ export function useLogoUpload(form: UseFormReturn<any>) {
     setPhotoLogoUploading(true);
 
     try {
-      // Subir archivo a Vercel Blob
-      const timestamp = Date.now();
-      const fileName = `users/logos/${timestamp}-${file.name}`;
-      const blob = await put(fileName, file, {
-        access: "public",
-        contentType: file.type,
+      // Subir en servidor (usa Vercel Blob si está configurado, sino Base64)
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("documentType", "logo");
+
+      const response = await fetch("/api/upload/document", {
+        method: "POST",
+        body: formData,
       });
 
-      form.setValue("photoLogo", blob.url);
-      setPhotoLogoUploading(false);
+      const data = await response.json();
+
+      if (!response.ok || !data?.success) {
+        throw new Error(data?.error || "Error al subir logo");
+      }
+
+      form.setValue("photoLogo", data.data.url);
     } catch (error) {
       setPhotoLogoFile(null);
-      setPhotoLogoUploading(false);
       showError(error as Error, {
         customTitle: "Error al subir logo",
       });
+    } finally {
+      setPhotoLogoUploading(false);
     }
   };
 

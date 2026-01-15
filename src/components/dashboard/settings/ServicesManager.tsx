@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { Plus, Edit, Trash2, Search, Loader2 } from "lucide-react";
+import { Plus, Edit, Trash2, Search, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,8 @@ export default function ServicesManager() {
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [categoryPages, setCategoryPages] = useState<Record<string, number>>({});
+  const itemsPerPage = 6;
 
   const loadServices = useCallback(async () => {
     setIsLoading(true);
@@ -137,6 +139,17 @@ export default function ServicesManager() {
     service.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  // Resetear páginas al cambiar búsqueda
+  useEffect(() => {
+    setCategoryPages({});
+  }, [searchTerm]);
+
+  // Helper para obtener la página actual de una categoría
+  const getCategoryPage = (categoryId: string) => categoryPages[categoryId] || 1;
+  const setCategoryPage = (categoryId: string, page: number) => {
+    setCategoryPages((prev) => ({ ...prev, [categoryId]: page }));
+  };
+
   // Función para obtener imagen por defecto basada en el nombre de la categoría
   const getFallbackImage = (categoryName: string): string => {
     const nameLower = categoryName.toLowerCase();
@@ -203,6 +216,13 @@ export default function ServicesManager() {
                 const displayImage = category.image || getFallbackImage(category.name);
                 const categoryColor = category.color || "#166099";
 
+                // Paginación por categoría
+                const currentCatPage = getCategoryPage(category.id);
+                const totalCatPages = Math.ceil(categoryServices.length / itemsPerPage);
+                const startIdx = (currentCatPage - 1) * itemsPerPage;
+                const endIdx = startIdx + itemsPerPage;
+                const paginatedCatServices = categoryServices.slice(startIdx, endIdx);
+
                 return (
                   <div key={category.id} className="border rounded-lg p-4 relative z-[1]">
                     <h3 className="text-lg font-semibold mb-4">{category.name}</h3>
@@ -212,7 +232,7 @@ export default function ServicesManager() {
                           No hay servicios en esta categoría
                         </div>
                       ) : (
-                        categoryServices.map((service) => (
+                        paginatedCatServices.map((service) => (
                           <div key={service.id} className="relative group">
                             {/* Tarjeta principal - z-[1] */}
                             <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-4 border-[3px] border-slate-300 hover:border-amaxoft-blue/80 flex flex-col h-full relative z-[1]">
@@ -263,6 +283,79 @@ export default function ServicesManager() {
                         ))
                       )}
                     </div>
+
+                    {/* Paginación e información por categoría */}
+                    {categoryServices.length > 0 && (
+                      <div className="bg-gray-50 rounded-lg p-3 mt-4">
+                        {/* Controles de paginación - solo si hay más de una página */}
+                        {totalCatPages > 1 && (
+                          <div className="flex items-center justify-center gap-2 mb-2">
+                            {/* Botón Anterior */}
+                            <button
+                              onClick={() =>
+                                setCategoryPage(category.id, Math.max(1, currentCatPage - 1))
+                              }
+                              disabled={currentCatPage === 1}
+                              className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium transition-colors border border-gray-200 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              <ChevronLeft className="w-3 h-3" />
+                              Ant
+                            </button>
+
+                            {/* Números de página */}
+                            <div className="flex gap-1">
+                              {Array.from({ length: totalCatPages }, (_, i) => i + 1).map(
+                                (page) => (
+                                  <button
+                                    key={page}
+                                    onClick={() => setCategoryPage(category.id, page)}
+                                    className={`w-7 h-7 rounded-lg text-xs font-medium transition-colors ${
+                                      currentCatPage === page
+                                        ? "bg-[#166099] text-white shadow-md"
+                                        : "bg-white text-gray-600 hover:bg-gray-200 border border-gray-200"
+                                    }`}
+                                  >
+                                    {page}
+                                  </button>
+                                )
+                              )}
+                            </div>
+
+                            {/* Botón Siguiente */}
+                            <button
+                              onClick={() =>
+                                setCategoryPage(
+                                  category.id,
+                                  Math.min(totalCatPages, currentCatPage + 1)
+                                )
+                              }
+                              disabled={currentCatPage === totalCatPages}
+                              className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium transition-colors border border-gray-200 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              Sig
+                              <ChevronRight className="w-3 h-3" />
+                            </button>
+                          </div>
+                        )}
+
+                        {/* Información - siempre visible */}
+                        <div className="text-center">
+                          <span className="text-xs text-gray-500">
+                            {totalCatPages > 1 ? (
+                              <>
+                                {startIdx + 1}-{Math.min(endIdx, categoryServices.length)} de{" "}
+                                {categoryServices.length} servicios
+                              </>
+                            ) : (
+                              <>
+                                Mostrando {categoryServices.length} servicio
+                                {categoryServices.length !== 1 ? "s" : ""}
+                              </>
+                            )}
+                          </span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}

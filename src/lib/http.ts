@@ -33,6 +33,33 @@ class HttpService {
     const url = `${this.baseURL}${endpoint}`;
     const method = fetchOptions.method || "GET";
 
+    // #region agent log (debug-session)
+    fetch("http://127.0.0.1:7242/ingest/27ec3928-aff3-4645-a1a6-ea6c2289c6f8", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sessionId: "debug-session",
+        runId: "post-fix",
+        hypothesisId: "H1",
+        location: "src/lib/http.ts:request:before-fetch",
+        message: "HttpService.request start",
+        data: {
+          endpoint,
+          baseURL: this.baseURL || "",
+          resolvedUrl: url,
+          method,
+          requireAuth,
+          isBrowser: typeof window !== "undefined",
+          hasAuthorizationHeader:
+            typeof fetchOptions.headers === "object" &&
+            fetchOptions.headers !== null &&
+            "authorization" in (fetchOptions.headers as any),
+        },
+        timestamp: Date.now(),
+      }),
+    }).catch(() => {});
+    // #endregion
+
     // Solo loguear en desarrollo
     if (process.env.NODE_ENV === "development") {
       logger.debug(
@@ -59,6 +86,28 @@ class HttpService {
         headers,
         credentials: "include", // Incluir cookies automáticamente (incluyendo HttpOnly)
       });
+
+      // #region agent log (debug-session)
+      fetch("http://127.0.0.1:7242/ingest/27ec3928-aff3-4645-a1a6-ea6c2289c6f8", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId: "debug-session",
+        runId: "post-fix",
+          hypothesisId: "H1",
+          location: "src/lib/http.ts:request:after-fetch",
+          message: "HttpService.request response received",
+          data: {
+            resolvedUrl: url,
+            status: response.status,
+            ok: response.ok,
+            responseUrl: response.url,
+            requestId: response.headers.get("x-request-id") || null,
+          },
+          timestamp: Date.now(),
+        }),
+      }).catch(() => {});
+      // #endregion
 
       // Si la respuesta es 401, manejar ANTES de parsear JSON
       // Esto evita ciclos infinitos en páginas públicas como la landing
@@ -232,6 +281,26 @@ class HttpService {
             "HTTP request error"
           );
         }
+
+        // #region agent log (debug-session)
+        fetch("http://127.0.0.1:7242/ingest/27ec3928-aff3-4645-a1a6-ea6c2289c6f8", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sessionId: "debug-session",
+            runId: "post-fix",
+            hypothesisId: "H1",
+            location: "src/lib/http.ts:request:formatted-error",
+            message: "HttpService.request throwing formatted error",
+            data: {
+              resolvedUrl: url,
+              statusCode: formattedError.statusCode,
+              errorCode: formattedError.errorCode,
+            },
+            timestamp: Date.now(),
+          }),
+        }).catch(() => {});
+        // #endregion
         throw formattedError;
       }
 

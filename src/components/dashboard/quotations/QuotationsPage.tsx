@@ -60,6 +60,7 @@ interface Quotation {
   consecutiveNumber: string;
   clientName: string;
   clientEmail: string;
+  clientCode: string | null;
   membership: string | null;
   plan: string | null;
   services: string[];
@@ -196,6 +197,7 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
             consecutiveNumber: q.consecutiveNumber || "COT-000000",
             clientName: q.clientName || q.user?.name || "Sin nombre",
             clientEmail: q.clientEmail || q.user?.email || "Sin email",
+            clientCode: q.user?.customId || null,
             membership: q.membership?.name || null,
             plan: q.contractPlan?.name || null,
             services: q.quotationServiceItems?.map((s: any) => s.service?.name) || [],
@@ -232,7 +234,8 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
     return (
       q.consecutiveNumber.toLowerCase().includes(searchLower) ||
       q.clientName.toLowerCase().includes(searchLower) ||
-      q.clientEmail.toLowerCase().includes(searchLower)
+      q.clientEmail.toLowerCase().includes(searchLower) ||
+      (q.clientCode && q.clientCode.toLowerCase().includes(searchLower))
     );
   });
 
@@ -929,6 +932,11 @@ export default function QuotationsPage({ userRole, userId }: QuotationsPageProps
                                 {quotation.clientName}
                               </p>
                               <p className="text-xs text-gray-500">{quotation.clientEmail}</p>
+                              {quotation.clientCode && (
+                                <p className="text-xs text-[#166099] font-medium">
+                                  Código: {quotation.clientCode}
+                                </p>
+                              )}
                             </div>
                           </td>
                           <td className="px-4 py-2">
