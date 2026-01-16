@@ -14,7 +14,10 @@ import {
   CreditCard,
   AlertCircle,
 } from "lucide-react";
-import { useDashboardNotifications, DashboardNotification } from "@/hooks/useDashboardNotifications";
+import {
+  useDashboardNotifications,
+  DashboardNotification,
+} from "@/hooks/useDashboardNotifications";
 import { useAuthStore } from "@/stores/auth-store";
 import { UserRole } from "@/types/auth-extended";
 import { cn } from "@/lib/utils";

@@ -38,7 +38,12 @@ const getRoleName = (role: UserRole): string => {
   return roleNames[role] || "Usuario";
 };
 
-export default function AmaxoftDashboard({ role, userName, userAvatar, userCode }: AmaxoftDashboardProps) {
+export default function AmaxoftDashboard({
+  role,
+  userName,
+  userAvatar,
+  userCode,
+}: AmaxoftDashboardProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const dashboardRole = mapUserRoleToDashboardRole(role);
   const roleName = getRoleName(role);

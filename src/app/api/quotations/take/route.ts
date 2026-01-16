@@ -342,9 +342,15 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      logger.info({ quotationId, notified: adminUsers.length }, "Quotation assignment notifications sent");
+      logger.info(
+        { quotationId, notified: adminUsers.length },
+        "Quotation assignment notifications sent"
+      );
     } catch (notificationError) {
-      logger.error({ error: notificationError }, "Error sending quotation assignment notifications");
+      logger.error(
+        { error: notificationError },
+        "Error sending quotation assignment notifications"
+      );
     }
 
     return NextResponse.json({
