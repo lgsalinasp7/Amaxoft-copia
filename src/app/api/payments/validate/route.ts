@@ -9,6 +9,8 @@ import {
   trackTenantCreated,
   trackDashboardAccessGranted,
 } from "@/lib/conversion-tracking";
+import { notificationService } from "@/services/notificationService";
+import { NotificationType, NotificationChannel } from "@prisma/client";
 
 /**
  * @swagger
@@ -268,12 +270,54 @@ export async function POST(request: NextRequest) {
       quotationId,
     });
 
-    // TODO: Enviar email de confirmacion al cliente
-    // Por ahora solo logueamos (se implementara cuando se resuelva el problema del dominio de Resend)
-    logger.info(
-      { clientEmail: quotation.clientEmail },
-      "Email de confirmacion pendiente de implementacion"
-    );
+    // Enviar notificaciones
+    try {
+      // 1. Notificar al cliente que su pago fue validado
+      await notificationService.createNotification({
+        userId: quotation.userId!,
+        type: NotificationType.PAYMENT_RECEIVED,
+        title: "¡Pago Confirmado!",
+        message: `Tu pago para la cotización ${quotation.consecutiveNumber} ha sido validado. Ya tienes acceso completo al dashboard.`,
+        channel: NotificationChannel.IN_APP,
+        metadata: { quotationId, quotationNumber: quotation.consecutiveNumber },
+      });
+
+      // 2. Notificar a admins y CEOs sobre el pago validado
+      const adminUsers = await prisma.user.findMany({
+        where: {
+          role: { in: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"] },
+          isActive: true,
+        },
+        select: { id: true },
+      });
+
+      for (const admin of adminUsers) {
+        if (admin.id !== validator.id) {
+          // No notificar al validador mismo
+          await notificationService.createNotification({
+            userId: admin.id,
+            type: NotificationType.PAYMENT_RECEIVED,
+            title: "Pago Validado",
+            message: `Pago validado para ${quotation.clientName} (${quotation.consecutiveNumber}) por ${validator.email}`,
+            channel: NotificationChannel.IN_APP,
+            metadata: {
+              quotationId,
+              quotationNumber: quotation.consecutiveNumber,
+              validatorId: validator.id,
+              amount: quotation.grandTotal?.toNumber() || 0,
+            },
+          });
+        }
+      }
+
+      logger.info(
+        { quotationId, adminNotified: adminUsers.length },
+        "Payment validation notifications sent"
+      );
+    } catch (notificationError) {
+      // No fallar el proceso principal si las notificaciones fallan
+      logger.error({ error: notificationError }, "Error sending payment validation notifications");
+    }
 
     return NextResponse.json({
       success: true,

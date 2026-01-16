@@ -128,9 +128,11 @@ npm run db:seed
 Este comando ejecuta `prisma/seed.ts` que incluye:
 
 1. **Ubicaciones** (países, departamentos, ciudades) - Requerido para el modal de completar perfil
-2. **Usuarios de prueba** (visitante, usuario, asesor, admin)
-3. **Membresías** (Estándar, Pro, Plus)
-4. **Planes de contrato** (3, 6, 12, 24 meses)
+2. **CIIU** (Clasificación Industrial Internacional Uniforme) - Área de desarrollo empresarial
+3. **Obligaciones Tributarias** (Responsabilidades, Calidades y Atributos)
+4. **Usuarios de prueba** (visitante, usuario, asesor, admin)
+5. **Membresías** (Básica, Pro, Plus)
+6. **Planes de contrato** (3, 6, 12, 24 meses)
 
 ### Seeds individuales
 
@@ -174,10 +176,39 @@ Deberías ver una respuesta con `success: true` y un array de países.
 **Causa**: La tabla de países está vacía (falta seed).
 
 **Solución**:
+
 ```bash
 npm run db:seed
 # o específicamente:
 npm run db:seed:locations
+```
+
+#### Campo "Área de Desarrollo Empresarial" vacío
+
+**Síntoma**: El dropdown de secciones CIIU no muestra opciones.
+
+**Causa**: Las tablas `ciiu_sections` y `ciiu_codes` están vacías.
+
+**Solución**:
+
+```bash
+npm run db:seed
+# o específicamente:
+npm run db:seed:ciiu
+```
+
+#### Campo "Responsabilidades, Calidades y Atributos" vacío
+
+**Síntoma**: El selector de obligaciones tributarias no muestra opciones.
+
+**Causa**: La tabla `tax_obligations` está vacía.
+
+**Solución**:
+
+```bash
+npm run db:seed
+# o específicamente:
+npm run db:seed:tax-obligations
 ```
 
 #### Error "No se encontró archivo de ubicaciones"
@@ -186,21 +217,24 @@ npm run db:seed:locations
 
 **Solución**: Verificar que el archivo existe en el repositorio. Si falta, puede ser un problema de git.
 
-### Datos incluidos en el seed de ubicaciones
+### Archivos de datos
 
-El archivo `src/data/locations/locations-data.json` contiene:
-
-- **Colombia**: Todos los departamentos y principales ciudades
-- Otros países pueden agregarse al archivo JSON siguiendo el mismo formato
+| Archivo                                              | Contenido                        |
+| ---------------------------------------------------- | -------------------------------- |
+| `src/data/locations/locations-data.json`             | Países, departamentos y ciudades |
+| `src/data/ciiu/ciiu-data.json`                       | Secciones y códigos CIIU         |
+| `src/data/tax-obligations/tax-obligations-data.json` | Obligaciones tributarias         |
 
 ### Orden de ejecución
 
 El seed principal ejecuta los datos en este orden:
 
-1. Ubicaciones (requerido para perfiles)
-2. Usuarios de prueba
-3. Membresías
-4. Planes de contrato
+1. **Ubicaciones** (requerido para perfiles)
+2. **CIIU** (requerido para formulario de perfil)
+3. **Obligaciones Tributarias** (requerido para formulario de perfil)
+4. Usuarios de prueba
+5. Membresías
+6. Planes de contrato
 
 ### Resumen al finalizar
 
@@ -209,6 +243,8 @@ El seed muestra un resumen al finalizar:
 ```
 📊 Resumen del seed:
    Ubicaciones: X países, Y estados, Z ciudades
+   CIIU: X secciones, Y códigos
+   Obligaciones tributarias: Z
    Usuarios: N
    Membresías: M
    Planes de contrato: P
@@ -216,4 +252,4 @@ El seed muestra un resumen al finalizar:
 🎉 Seed completado exitosamente!
 ```
 
-Si las ubicaciones muestran 0, verifica que el archivo JSON existe y el seed se ejecutó sin errores.
+Si algún campo muestra 0, verifica que el archivo JSON correspondiente existe y el seed se ejecutó sin errores.

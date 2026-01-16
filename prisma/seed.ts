@@ -121,6 +121,154 @@ async function seedLocations() {
 }
 
 // ============================================
+// SEED DE CIIU (Clasificación Industrial Internacional Uniforme)
+// ============================================
+
+interface CiiuData {
+  sections: Array<{
+    code: string;
+    name: string;
+    nameEs: string;
+    codes: Array<{
+      code: string;
+      name: string;
+      nameEs: string;
+    }>;
+  }>;
+}
+
+/**
+ * Poblar la base de datos con datos CIIU
+ * Idempotente: puede ejecutarse múltiples veces sin duplicar datos
+ */
+async function seedCiiu() {
+  console.log("\n🏭 Iniciando seed de datos CIIU...");
+
+  const ciiuDataPath = path.join(process.cwd(), "src/data/ciiu/ciiu-data.json");
+
+  // Verificar si el archivo existe
+  if (!fs.existsSync(ciiuDataPath)) {
+    console.warn("⚠️  Archivo de CIIU no encontrado:", ciiuDataPath);
+    console.warn("   Saltando seed de CIIU. Ejecute 'npm run db:seed:ciiu' manualmente.");
+    return;
+  }
+
+  const ciiuData = JSON.parse(fs.readFileSync(ciiuDataPath, "utf-8"));
+  const data = ciiuData as CiiuData;
+
+  let sectionsProcessed = 0;
+  let codesProcessed = 0;
+
+  for (const sectionData of data.sections) {
+    // Crear o actualizar sección CIIU
+    const section = await prisma.ciiuSection.upsert({
+      where: { code: sectionData.code },
+      update: {
+        name: sectionData.name,
+        nameEs: sectionData.nameEs,
+        isActive: true,
+      },
+      create: {
+        code: sectionData.code,
+        name: sectionData.name,
+        nameEs: sectionData.nameEs,
+        isActive: true,
+      },
+    });
+    sectionsProcessed++;
+
+    // Procesar códigos CIIU de esta sección
+    for (const codeData of sectionData.codes) {
+      await prisma.ciiuCode.upsert({
+        where: {
+          sectionId_code: {
+            sectionId: section.id,
+            code: codeData.code,
+          },
+        },
+        update: {
+          name: codeData.name,
+          nameEs: codeData.nameEs,
+          isActive: true,
+        },
+        create: {
+          code: codeData.code,
+          name: codeData.name,
+          nameEs: codeData.nameEs,
+          sectionId: section.id,
+          isActive: true,
+        },
+      });
+      codesProcessed++;
+    }
+  }
+
+  console.log(`✅ CIIU: ${sectionsProcessed} secciones, ${codesProcessed} códigos`);
+}
+
+// ============================================
+// SEED DE OBLIGACIONES TRIBUTARIAS
+// ============================================
+
+interface TaxObligationsData {
+  obligations: Array<{
+    code: string;
+    name: string;
+    nameEs: string;
+    description?: string;
+  }>;
+}
+
+/**
+ * Poblar la base de datos con obligaciones tributarias
+ * Idempotente: puede ejecutarse múltiples veces sin duplicar datos
+ */
+async function seedTaxObligations() {
+  console.log("\n📋 Iniciando seed de obligaciones tributarias...");
+
+  const taxObligationsDataPath = path.join(
+    process.cwd(),
+    "src/data/tax-obligations/tax-obligations-data.json"
+  );
+
+  // Verificar si el archivo existe
+  if (!fs.existsSync(taxObligationsDataPath)) {
+    console.warn("⚠️  Archivo de obligaciones tributarias no encontrado:", taxObligationsDataPath);
+    console.warn(
+      "   Saltando seed de obligaciones. Ejecute 'npm run db:seed:tax-obligations' manualmente."
+    );
+    return;
+  }
+
+  const taxObligationsData = JSON.parse(fs.readFileSync(taxObligationsDataPath, "utf-8"));
+  const data = taxObligationsData as TaxObligationsData;
+
+  let obligationsProcessed = 0;
+
+  for (const obligationData of data.obligations) {
+    await prisma.taxObligation.upsert({
+      where: { code: obligationData.code },
+      update: {
+        name: obligationData.name,
+        nameEs: obligationData.nameEs,
+        description: obligationData.description || null,
+        isActive: true,
+      },
+      create: {
+        code: obligationData.code,
+        name: obligationData.name,
+        nameEs: obligationData.nameEs,
+        description: obligationData.description || null,
+        isActive: true,
+      },
+    });
+    obligationsProcessed++;
+  }
+
+  console.log(`✅ Obligaciones tributarias: ${obligationsProcessed} registros`);
+}
+
+// ============================================
 // SEED PRINCIPAL
 // ============================================
 
@@ -130,6 +278,14 @@ async function main() {
   // 1. Seed de ubicaciones (países, estados, ciudades)
   // Se ejecuta primero porque otros datos pueden depender de estas tablas
   await seedLocations();
+
+  // 2. Seed de CIIU (Clasificación Industrial Internacional Uniforme)
+  // Necesario para el formulario de completar perfil
+  await seedCiiu();
+
+  // 3. Seed de obligaciones tributarias (Responsabilidades, Calidades y Atributos)
+  // Necesario para el formulario de completar perfil
+  await seedTaxObligations();
 
   // Crear usuarios de prueba
   // Nota: cityLegacy y departmentLegacy son los campos legacy para compatibilidad
@@ -331,6 +487,9 @@ async function main() {
   const countryCount = await prisma.country.count({ where: { isActive: true } });
   const stateCount = await prisma.state.count({ where: { isActive: true } });
   const cityCount = await prisma.city.count({ where: { isActive: true } });
+  const ciiuSectionCount = await prisma.ciiuSection.count({ where: { isActive: true } });
+  const ciiuCodeCount = await prisma.ciiuCode.count({ where: { isActive: true } });
+  const taxObligationCount = await prisma.taxObligation.count({ where: { isActive: true } });
   const userCount = await prisma.user.count();
   const membershipCount = await prisma.membership.count();
   const contractPlanCount = await prisma.contractPlan.count();
@@ -338,14 +497,29 @@ async function main() {
   console.log(
     `   Ubicaciones: ${countryCount} países, ${stateCount} estados, ${cityCount} ciudades`
   );
+  console.log(`   CIIU: ${ciiuSectionCount} secciones, ${ciiuCodeCount} códigos`);
+  console.log(`   Obligaciones tributarias: ${taxObligationCount}`);
   console.log(`   Usuarios: ${userCount}`);
   console.log(`   Membresías: ${membershipCount}`);
   console.log(`   Planes de contrato: ${contractPlanCount}`);
 
+  // Advertencias si faltan datos críticos
   if (countryCount === 0) {
     console.warn("\n⚠️  ADVERTENCIA: No hay ubicaciones en la base de datos.");
     console.warn("   El modal de completar perfil NO funcionará correctamente.");
-    console.warn("   Ejecute: npm run db:seed:locations");
+    console.warn("   Verifique que existe: src/data/locations/locations-data.json");
+  }
+
+  if (ciiuSectionCount === 0 || ciiuCodeCount === 0) {
+    console.warn("\n⚠️  ADVERTENCIA: No hay datos CIIU en la base de datos.");
+    console.warn("   El campo 'Área de Desarrollo Empresarial' NO funcionará.");
+    console.warn("   Verifique que existe: src/data/ciiu/ciiu-data.json");
+  }
+
+  if (taxObligationCount === 0) {
+    console.warn("\n⚠️  ADVERTENCIA: No hay obligaciones tributarias en la base de datos.");
+    console.warn("   El campo 'Responsabilidades, Calidades y Atributos' NO funcionará.");
+    console.warn("   Verifique que existe: src/data/tax-obligations/tax-obligations-data.json");
   }
 
   console.log("\n🎉 Seed completado exitosamente!");

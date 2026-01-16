@@ -17,6 +17,7 @@ export interface AmaxoftDashboardProps {
   role: UserRole;
   userName: string;
   userAvatar?: string;
+  userCode?: string;
 }
 
 const getRoleName = (role: UserRole): string => {
@@ -37,7 +38,7 @@ const getRoleName = (role: UserRole): string => {
   return roleNames[role] || "Usuario";
 };
 
-export default function AmaxoftDashboard({ role, userName, userAvatar }: AmaxoftDashboardProps) {
+export default function AmaxoftDashboard({ role, userName, userAvatar, userCode }: AmaxoftDashboardProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const dashboardRole = mapUserRoleToDashboardRole(role);
   const roleName = getRoleName(role);
@@ -136,7 +137,12 @@ export default function AmaxoftDashboard({ role, userName, userAvatar }: Amaxoft
       {/* Contenido principal */}
       <main className="flex-1 flex flex-col overflow-y-auto">
         {/* Header */}
-        <DashboardHeader roleName={roleName} />
+        <DashboardHeader
+          roleName={roleName}
+          userName={userName}
+          userRole={role}
+          userCode={userCode}
+        />
 
         {/* Content */}
         <div className="flex-1 p-4 md:p-6 lg:p-8">

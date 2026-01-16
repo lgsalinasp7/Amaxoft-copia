@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import Image from "next/image";
 import { TenantSidebar } from "./TenantSidebar";
 import { TenantHeader } from "./TenantHeader";
+import Image from "next/image";
 
 interface TenantLayoutClientProps {
   tenant: {
@@ -14,37 +14,54 @@ interface TenantLayoutClientProps {
     slug: string;
     logoUrl: string | null;
   };
+  productName?: string; // Nombre del producto (ej: "Gestión Empresarial ADM")
   children: React.ReactNode;
 }
 
-export function TenantLayoutClient({ tenant, children }: TenantLayoutClientProps) {
+export function TenantLayoutClient({
+  tenant,
+  productName = "Gestión Empresarial ADM",
+  children,
+}: TenantLayoutClientProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
   };
 
+  // Separar el nombre del producto para estilizado
+  const productWords = productName.split(" ");
+  const productLastWord = productWords.pop() || "";
+  const productFirstWords = productWords.join(" ");
+
   return (
-    <div className="flex flex-col lg:flex-row h-screen w-full overflow-hidden bg-gray-50">
-      {/* Header movil con hamburguesa a la DERECHA - Solo visible en mobile/tablet */}
+    <div className="flex flex-col h-screen w-full overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100 font-sans">
+      {/* ========== MOBILE HEADER (Solo visible en mobile/tablet) ========== */}
       <div className="lg:hidden flex items-center justify-between bg-white border-b border-gray-200 px-4 py-3 z-50 shadow-sm">
-        {/* Logo o nombre del tenant */}
-        {tenant.logoUrl ? (
-          <img src={tenant.logoUrl} alt={tenant.name} className="h-9 w-auto object-contain" />
-        ) : (
-          <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-blue-600 font-semibold">
-              {tenant.name.charAt(0)}
-            </div>
-            <span className="font-semibold text-gray-900 truncate max-w-[150px]">
-              {tenant.name}
+        {/* Logo Amaxoft + Nombre del Producto en mobile */}
+        <div className="flex items-center gap-2">
+          <Image
+            src="/amasoftLogoRec.svg"
+            alt="Amaxoft"
+            width={70}
+            height={22}
+            className="h-5 w-auto object-contain opacity-60"
+            priority
+          />
+          <div className="h-4 w-px bg-gray-300" />
+          <div className="flex flex-col leading-none">
+            <span className="text-[10px] text-[#166099] font-semibold uppercase tracking-wide">
+              {productFirstWords}
             </span>
+            <span className="text-sm font-bold text-gray-900">{productLastWord}</span>
           </div>
-        )}
+        </div>
+
+        {/* Hamburger button */}
         <button
           onClick={toggleMobileMenu}
           className="p-2.5 rounded-lg hover:bg-gray-100 transition-colors"
-          aria-label={isMobileMenuOpen ? "Cerrar menu" : "Abrir menu"}
+          aria-label={isMobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
         >
           {isMobileMenuOpen ? (
             <X className="w-6 h-6 text-gray-700" />
@@ -54,12 +71,12 @@ export function TenantLayoutClient({ tenant, children }: TenantLayoutClientProps
         </button>
       </div>
 
-      {/* Sidebar Desktop - Oculto en mobile, siempre visible en desktop */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:flex-shrink-0">
-        <TenantSidebar tenant={tenant} variant="desktop" />
-      </aside>
+      {/* ========== DESKTOP: Header Unificado (Solo visible en desktop) ========== */}
+      <div className="hidden lg:block">
+        <TenantHeader tenant={tenant} productName={productName} />
+      </div>
 
-      {/* Sidebar Movil como Overlay con animacion */}
+      {/* ========== MOBILE: Sidebar Overlay ========== */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <>
@@ -81,22 +98,37 @@ export function TenantLayoutClient({ tenant, children }: TenantLayoutClientProps
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
               className="fixed top-0 left-0 h-full w-72 bg-white z-50 flex flex-col shadow-2xl lg:hidden"
             >
-              <TenantSidebar tenant={tenant} variant="mobile" onClose={toggleMobileMenu} />
+              <TenantSidebar
+                tenant={tenant}
+                productName={productName}
+                variant="mobile"
+                onClose={toggleMobileMenu}
+              />
             </motion.aside>
           </>
         )}
       </AnimatePresence>
 
-      {/* Contenido principal */}
-      <main className="flex-1 flex flex-col overflow-y-auto bg-gray-50">
-        {/* Header */}
-        <TenantHeader tenant={tenant} />
+      {/* ========== MAIN CONTENT AREA ========== */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Desktop Sidebar */}
+        <aside className="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 lg:flex-shrink-0 border-r border-gray-200 bg-white">
+          <TenantSidebar tenant={tenant} productName={productName} variant="desktop" />
+        </aside>
 
-        {/* Contenido de la página con mejor espaciado */}
-        <div className="flex-1 w-full">
-          <div className="max-w-7xl mx-auto py-6 md:py-8 px-4 md:px-6 lg:px-8">{children}</div>
-        </div>
-      </main>
+        {/* Contenido principal */}
+        <main className="flex-1 flex flex-col overflow-y-auto">
+          {/* Mobile Header (título + acciones) - Solo visible en mobile */}
+          <div className="lg:hidden">
+            <TenantHeader tenant={tenant} productName={productName} />
+          </div>
+
+          {/* Content */}
+          <div className="flex-1 w-full max-w-7xl mx-auto">
+            <div className="py-4 md:py-6 px-4 md:px-6 lg:px-8">{children}</div>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

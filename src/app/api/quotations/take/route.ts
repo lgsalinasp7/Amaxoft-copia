@@ -4,7 +4,13 @@ import { handleApiError } from "@/lib/error-handler";
 import { logger } from "@/lib/logger";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { AdvisorQuotationStatus, QuotationStatus } from "@prisma/client";
+import {
+  AdvisorQuotationStatus,
+  QuotationStatus,
+  NotificationType,
+  NotificationChannel,
+} from "@prisma/client";
+import { notificationService } from "@/services/notificationService";
 
 const takeQuotationSchema = z.object({
   quotationId: z.string().min(1, "ID de cotización requerido"),
@@ -304,6 +310,42 @@ export async function POST(request: NextRequest) {
       },
       "Quotation taken by advisor"
     );
+
+    // Enviar notificaciones a admins y CEOs
+    try {
+      const adminUsers = await prisma.user.findMany({
+        where: {
+          role: { in: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"] },
+          isActive: true,
+        },
+        select: { id: true },
+      });
+
+      const advisorName = advisor.user?.name || (user as any).name || user.email;
+
+      for (const admin of adminUsers) {
+        if (admin.id !== user.id) {
+          // No notificar al asesor mismo
+          await notificationService.createNotification({
+            userId: admin.id,
+            type: NotificationType.QUOTATION_CREATED,
+            title: "Cotización Asignada",
+            message: `${advisorName} tomó la cotización ${quotation.consecutiveNumber} de ${quotation.clientName}`,
+            channel: NotificationChannel.IN_APP,
+            metadata: {
+              quotationId,
+              quotationNumber: quotation.consecutiveNumber,
+              advisorId: advisor.id,
+              advisorName,
+            },
+          });
+        }
+      }
+
+      logger.info({ quotationId, notified: adminUsers.length }, "Quotation assignment notifications sent");
+    } catch (notificationError) {
+      logger.error({ error: notificationError }, "Error sending quotation assignment notifications");
+    }
 
     return NextResponse.json({
       success: true,

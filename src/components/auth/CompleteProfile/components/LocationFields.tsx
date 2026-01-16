@@ -50,8 +50,8 @@ export function LocationFields({
                 Datos de ubicación no disponibles
               </p>
               <p className="text-sm text-amber-700 mt-1">
-                No se pudieron cargar los países, departamentos y ciudades.
-                Por favor, contacte al administrador del sistema o intente más tarde.
+                No se pudieron cargar los países, departamentos y ciudades. Por favor, contacte al
+                administrador del sistema o intente más tarde.
               </p>
             </div>
           </div>

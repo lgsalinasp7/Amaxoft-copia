@@ -66,7 +66,12 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
           credentials: "include",
         });
         const data = await response.json();
-        if (!cancelled && response.ok && data?.success && typeof data?.data?.maxSizeBytes === "number") {
+        if (
+          !cancelled &&
+          response.ok &&
+          data?.success &&
+          typeof data?.data?.maxSizeBytes === "number"
+        ) {
           setMaxAvatarSizeBytes(data.data.maxSizeBytes);
         }
       } catch {
@@ -347,7 +352,8 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                           className="hidden"
                         />
                         <p className="text-xs text-slate-500 mt-2">
-                          Formatos permitidos: JPG, PNG, WEBP (máx. {Math.round(maxAvatarSizeBytes / 1024)}KB)
+                          Formatos permitidos: JPG, PNG, WEBP (máx.{" "}
+                          {Math.round(maxAvatarSizeBytes / 1024)}KB)
                         </p>
                       </div>
                     </div>

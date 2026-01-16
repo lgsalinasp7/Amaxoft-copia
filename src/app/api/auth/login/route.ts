@@ -127,9 +127,14 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    if (!user || !user.isActive) {
-      requestLogger.warn({ email }, "User not found or inactive");
-      throw createError.unauthorized("Credenciales inválidas", ErrorCode.INVALID_CREDENTIALS);
+    if (!user) {
+      requestLogger.warn({ email }, "User not found");
+      throw createError.unauthorized("Correo no registrado", ErrorCode.INVALID_CREDENTIALS);
+    }
+
+    if (!user.isActive) {
+      requestLogger.warn({ email }, "User inactive");
+      throw createError.unauthorized("Cuenta inactiva", ErrorCode.INVALID_CREDENTIALS);
     }
 
     requestLogger.debug({ userId: user.id, email: user.email }, "User found");
@@ -140,7 +145,7 @@ export async function POST(request: NextRequest) {
       const isValidPassword = password === "password123";
       if (!isValidPassword) {
         requestLogger.warn({ userId: user.id, email: user.email }, "Invalid password (no hash)");
-        throw createError.unauthorized("Credenciales inválidas", ErrorCode.INVALID_CREDENTIALS);
+        throw createError.unauthorized("Contraseña incorrecta", ErrorCode.INVALID_CREDENTIALS);
       }
     } else {
       // Verificar con bcrypt
@@ -148,7 +153,7 @@ export async function POST(request: NextRequest) {
 
       if (!isValidPassword) {
         requestLogger.warn({ userId: user.id, email: user.email }, "Invalid password");
-        throw createError.unauthorized("Credenciales inválidas", ErrorCode.INVALID_CREDENTIALS);
+        throw createError.unauthorized("Contraseña incorrecta", ErrorCode.INVALID_CREDENTIALS);
       }
     }
 

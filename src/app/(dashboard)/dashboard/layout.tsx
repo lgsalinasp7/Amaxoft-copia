@@ -55,8 +55,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const roleName = getRoleName(userRole);
 
   return (
-    <div className="flex flex-col lg:flex-row h-screen w-full overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100 font-sans">
-      {/* Header movil con hamburguesa a la DERECHA - Solo visible en mobile/tablet */}
+    <div className="flex flex-col h-screen w-full overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100 font-sans">
+      {/* ========== MOBILE HEADER (Solo visible en mobile/tablet) ========== */}
       <div className="lg:hidden flex items-center justify-between bg-white border-b border-gray-200 px-4 py-3 z-50 shadow-sm">
         <Image
           src="/amasoftLogoRec.svg"
@@ -79,17 +79,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </button>
       </div>
 
-      {/* Sidebar Desktop - Oculto en mobile, siempre visible en desktop */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 lg:flex-shrink-0">
-        <DashboardSidebar
-          userRole={userRole}
+      {/* ========== DESKTOP: Header Unificado (Solo visible en desktop) ========== */}
+      <div className="hidden lg:block">
+        <DashboardHeader
+          roleName={roleName}
           userName={userName}
-          userAvatar={user.profilePhoto || user.image || undefined}
-          variant="desktop"
+          userRole={userRole}
+          userCode={user.customId}
         />
-      </aside>
+      </div>
 
-      {/* Sidebar Movil como Overlay con animacion */}
+      {/* ========== MOBILE: Sidebar Overlay ========== */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <>
@@ -123,16 +123,36 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         )}
       </AnimatePresence>
 
-      {/* Contenido principal */}
-      <main className="flex-1 flex flex-col overflow-y-auto">
-        {/* Header */}
-        <DashboardHeader roleName={roleName} />
+      {/* ========== MAIN CONTENT AREA ========== */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Desktop Sidebar */}
+        <aside className="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 lg:flex-shrink-0 border-r border-gray-200 bg-white">
+          <DashboardSidebar
+            userRole={userRole}
+            userName={userName}
+            userAvatar={user.profilePhoto || user.image || undefined}
+            variant="desktop"
+          />
+        </aside>
 
-        {/* Content */}
-        <div className="flex-1 w-full max-w-7xl mx-auto">
-          <div className="py-4 md:py-6 px-4 md:px-6 lg:px-8">{children}</div>
-        </div>
-      </main>
+        {/* Contenido principal */}
+        <main className="flex-1 flex flex-col overflow-y-auto">
+          {/* Mobile Header (título + acciones) - Solo visible en mobile */}
+          <div className="lg:hidden">
+            <DashboardHeader
+              roleName={roleName}
+              userName={userName}
+              userRole={userRole}
+              userCode={user.customId}
+            />
+          </div>
+
+          {/* Content */}
+          <div className="flex-1 w-full max-w-7xl mx-auto">
+            <div className="py-4 md:py-6 px-4 md:px-6 lg:px-8">{children}</div>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

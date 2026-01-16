@@ -4,6 +4,8 @@ import { logger } from "@/lib/logger";
 import { handleApiError } from "@/lib/error-handler";
 import { prisma } from "@/lib/prisma";
 import { trackPaymentCompleted } from "@/lib/conversion-tracking";
+import { notificationService } from "@/services/notificationService";
+import { NotificationType, NotificationChannel } from "@prisma/client";
 
 /**
  * @swagger
@@ -136,6 +138,69 @@ export async function POST(request: NextRequest) {
       { userId: user.id, email: user.email, quotationId, paymentId },
       "Payment registered successfully - pending validation by advisor"
     );
+
+    // Enviar notificaciones a asesores y admins sobre pago pendiente de validación
+    try {
+      // Buscar el asesor asignado a esta cotización
+      const advisorAssignment = await prisma.advisorQuotation.findFirst({
+        where: { quotationId },
+        include: {
+          advisor: {
+            include: {
+              user: { select: { id: true, name: true } },
+            },
+          },
+        },
+      });
+
+      // Notificar al asesor asignado
+      if (advisorAssignment?.advisor?.user?.id) {
+        await notificationService.createNotification({
+          userId: advisorAssignment.advisor.user.id,
+          type: NotificationType.PAYMENT_RECEIVED,
+          title: "¡Pago Pendiente de Validación!",
+          message: `El cliente ${quotation.clientName} ha realizado el pago para ${quotation.consecutiveNumber}. Requiere tu validación.`,
+          channel: NotificationChannel.IN_APP,
+          metadata: {
+            quotationId,
+            quotationNumber: quotation.consecutiveNumber,
+            amount: quotation.grandTotal?.toNumber() || 0,
+          },
+        });
+      }
+
+      // Notificar a admins y CEOs
+      const adminUsers = await prisma.user.findMany({
+        where: {
+          role: { in: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"] },
+          isActive: true,
+        },
+        select: { id: true },
+      });
+
+      for (const admin of adminUsers) {
+        await notificationService.createNotification({
+          userId: admin.id,
+          type: NotificationType.PAYMENT_RECEIVED,
+          title: "Pago Pendiente de Validación",
+          message: `Nuevo pago recibido de ${quotation.clientName} (${quotation.consecutiveNumber}) - Pendiente de validación`,
+          channel: NotificationChannel.IN_APP,
+          metadata: {
+            quotationId,
+            quotationNumber: quotation.consecutiveNumber,
+            clientName: quotation.clientName,
+            amount: quotation.grandTotal?.toNumber() || 0,
+          },
+        });
+      }
+
+      logger.info(
+        { quotationId, advisorNotified: !!advisorAssignment, adminsNotified: adminUsers.length },
+        "Payment received notifications sent"
+      );
+    } catch (notificationError) {
+      logger.error({ error: notificationError }, "Error sending payment received notifications");
+    }
 
     return NextResponse.json({
       success: true,

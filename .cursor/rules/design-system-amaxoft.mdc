@@ -1,0 +1,381 @@
+# Sistema de Diseño Amaxoft - Regla Obligatoria
+
+## IMPORTANTE: Esta regla es OBLIGATORIA para todos los dashboards y productos
+
+Todo nuevo dashboard, tenant, o producto derivado de Amaxoft DEBE seguir este sistema de diseño para mantener consistencia de marca.
+
+---
+
+## 🏗️ Arquitectura de Layout: Header Unificado
+
+### Principio Clave: UN SOLO HEADER
+
+La arquitectura correcta usa **UN HEADER UNIFICADO** que contiene el logo, título y acciones en una sola franja horizontal. Esto garantiza:
+
+- Alineación perfecta automática
+- Mantenimiento simplificado (1 componente)
+- Diseño responsive fluido
+- Estándar de industria (Linear, Notion, Figma)
+
+### Estructura Desktop (lg+)
+
+```
+┌────────────────────────────────────────────────────────────────────┐
+│  [LOGO]          │  Dashboard Admin     │    🔔    │   [User]     │  ← HEADER UNIFICADO
+├──────────────────┼─────────────────────────────────────────────────┤
+│                  │                                                 │
+│     Sidebar      │              Contenido Principal                │
+│   (navegación)   │                                                 │
+│                  │                                                 │
+└──────────────────┴─────────────────────────────────────────────────┘
+```
+
+### Estructura Mobile (<lg)
+
+```
+┌────────────────────────────────┐
+│  [LOGO]             [≡ MENU]   │  ← MOBILE HEADER (logo + hamburguesa)
+├────────────────────────────────┤
+│  Dashboard Admin   🔔  [User]  │  ← HEADER ACCIONES (título + notif + user)
+├────────────────────────────────┤
+│                                │
+│      Contenido Principal       │
+│                                │
+└────────────────────────────────┘
+```
+
+### Implementación TSX
+
+```tsx
+// Estructura obligatoria del layout
+<div className="flex flex-col h-screen w-full overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100 font-sans">
+  {/* ========== MOBILE HEADER (Solo visible en mobile/tablet) ========== */}
+  <div className="lg:hidden flex items-center justify-between bg-white border-b border-gray-200 px-4 py-3 z-50 shadow-sm">
+    <Logo />
+    <HamburgerButton />
+  </div>
+
+  {/* ========== DESKTOP: Header Unificado (Solo visible en desktop) ========== */}
+  <div className="hidden lg:block">
+    <DashboardHeader /> {/* Incluye: logo + título + notificaciones + usuario */}
+  </div>
+
+  {/* ========== MOBILE: Sidebar Overlay (cuando está abierto) ========== */}
+  <AnimatePresence>
+    {isMobileMenuOpen && (
+      <>
+        <Backdrop />
+        <MobileSidebar />
+      </>
+    )}
+  </AnimatePresence>
+
+  {/* ========== MAIN CONTENT AREA ========== */}
+  <div className="flex flex-1 overflow-hidden">
+    {/* Desktop Sidebar - Solo navegación */}
+    <aside className="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 border-r border-gray-200 bg-white">
+      <DashboardSidebar variant="desktop" /> {/* SIN logo - el logo está en el header */}
+    </aside>
+
+    {/* Contenido principal */}
+    <main className="flex-1 flex flex-col overflow-y-auto">
+      {/* Mobile Header (título + acciones) */}
+      <div className="lg:hidden">
+        <DashboardHeader />
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 w-full max-w-7xl mx-auto">
+        <div className="py-4 md:py-6 px-4 md:px-6 lg:px-8">{children}</div>
+      </div>
+    </main>
+  </div>
+</div>
+```
+
+---
+
+## 🎨 Colores de Marca
+
+### Colores Primarios
+
+```css
+--amaxoft-blue: #166099;
+--amaxoft-blue-light: #3698d0;
+--amaxoft-red: #cc131c;
+```
+
+### Gradientes
+
+```css
+/* Gradiente principal para botones y elementos destacados */
+background: linear-gradient(to right, #166099, #3698d0);
+
+/* Gradiente para avatares y elementos de marca */
+background: linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%);
+
+/* Gradiente de fondo para dashboard */
+background: linear-gradient(to bottom right, rgb(249, 250, 251), rgb(243, 244, 246));
+/* Tailwind: bg-gradient-to-br from-gray-50 to-gray-100 */
+```
+
+### Colores de Estado
+
+```css
+--success: #22c55e; /* green-500 */
+--warning: #f59e0b; /* amber-500 */
+--error: #ef4444; /* red-500 */
+--info: #3b82f6; /* blue-500 */
+```
+
+---
+
+## 📐 Componentes de Layout
+
+### Header Unificado (DashboardHeader)
+
+El header DEBE incluir en una sola franja:
+
+1. **Logo** (izquierda, solo desktop)
+   - Amaxoft: `/amasoftLogoRec.svg` (140x45px)
+   - Tenants: Logo del tenant o fallback con inicial
+
+2. **Título + Descripción** (centro)
+   - "Dashboard {RoleName}"
+   - Descripción breve (oculta en mobile)
+
+3. **Acciones** (derecha)
+   - Campana de notificaciones con contador
+   - Menú de usuario con avatar, nombre, rol y dropdown
+
+**NO incluir en el header:**
+
+- Filtros de fecha (mejor en el contenido específico)
+- Botones de exportar (mejor contextual en cada sección)
+- Breadcrumbs extensos (simplificar en mobile)
+
+```tsx
+// Estructura del header unificado
+<header className="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm w-full">
+  <div className="w-full">
+    <div className="px-4 md:px-6 lg:px-8 py-3 md:py-4">
+      <div className="flex items-center justify-between gap-4">
+        {/* Logo - Con borde derecho para separación visual del sidebar */}
+        <div className="hidden lg:flex items-center flex-shrink-0 w-56 xl:w-64 border-r border-gray-200 pr-6">
+          <Image src="/amasoftLogoRec.svg" alt="Amaxoft" width={140} height={45} />
+        </div>
+
+        {/* Título y descripción - Con padding izquierdo para separación */}
+        <div className="min-w-0 flex-1 lg:pl-4">
+          <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 truncate">
+            Dashboard {roleName}
+          </h1>
+          <p className="text-xs sm:text-sm text-gray-500 hidden sm:block">
+            Vista general de tu actividad
+          </p>
+        </div>
+
+        {/* Notificaciones + Usuario */}
+        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <NotificationBell />
+          <UserMenu />
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+```
+
+### Sidebar (DashboardSidebar)
+
+El sidebar:
+
+- **Desktop**: Solo navegación, SIN logo (el logo está en el header unificado)
+- **Mobile**: Con logo del tenant y botón cerrar
+
+```tsx
+// Sidebar Desktop (sin logo)
+<div className="flex flex-col h-full bg-white border-r border-gray-200">
+  {/* Mobile: Logo + botón cerrar */}
+  {isMobile && (
+    <div className="flex items-center justify-between border-b border-gray-200 p-4">
+      <Logo />
+      <CloseButton />
+    </div>
+  )}
+
+  {/* Navegación */}
+  <nav className={cn("flex-1 overflow-y-auto p-3", !isMobile && "pt-4")}>
+    {/* Items de navegación */}
+  </nav>
+
+  {/* Footer con versión */}
+  <div className="p-3 border-t border-gray-200">
+    <p className="text-xs text-gray-400 text-center">Amaxoft v1.0</p>
+  </div>
+</div>
+```
+
+---
+
+## 🔔 Sistema de Notificaciones
+
+### Campana con Contador
+
+```tsx
+<button className="relative p-2 sm:p-2.5 rounded-xl border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50">
+  <Bell className="h-5 w-5 text-gray-600" />
+  {unreadCount > 0 && (
+    <span className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center text-xs font-bold text-white bg-red-500 rounded-full shadow-sm">
+      {unreadCount > 9 ? "9+" : unreadCount}
+    </span>
+  )}
+</button>
+```
+
+### Dropdown de Notificaciones
+
+- Header con icono, título y contador de nuevas
+- Lista con iconos por tipo (FileText, CreditCard, AlertCircle)
+- Indicador visual de no leídas (punto azul)
+- Animación con Framer Motion
+
+---
+
+## 👤 Menú de Usuario
+
+### Botón de Usuario
+
+```tsx
+<button className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl border-2 border-gray-200 hover:border-[#166099]/30 hover:shadow-md">
+  {/* Avatar con gradiente de marca */}
+  <div
+    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-md"
+    style={{ background: "linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)" }}
+  >
+    {initials}
+  </div>
+
+  {/* Info - oculta en mobile */}
+  <div className="hidden sm:flex flex-col items-start min-w-0 max-w-[120px]">
+    <span className="text-sm font-semibold text-gray-900 truncate">{name}</span>
+    <span className="text-xs text-[#166099] truncate">{codeOrRole}</span>
+  </div>
+
+  <ChevronDown className="h-4 w-4 text-gray-400 hidden sm:block" />
+</button>
+```
+
+### Dropdown de Usuario
+
+- Header con avatar grande, nombre, rol y código
+- Items: "Mi Perfil", "Configuración" (si aplica)
+- Botón "Cerrar sesión" en rojo
+
+---
+
+## 📱 Responsive Design
+
+### Breakpoints
+
+- **sm**: 640px
+- **md**: 768px
+- **lg**: 1024px (sidebar visible)
+- **xl**: 1280px
+
+### Patrones Responsivos
+
+```tsx
+// Logo: Solo en desktop (header unificado)
+<div className="hidden lg:flex">
+
+// Sidebar: Oculto en mobile
+<aside className="hidden lg:flex lg:flex-col lg:w-64 xl:w-72">
+
+// Mobile Header: Solo visible en mobile
+<div className="lg:hidden">
+
+// Info de usuario: Oculta en mobile, visible en sm+
+<div className="hidden sm:flex">
+
+// Texto adaptativo
+<h1 className="text-lg sm:text-xl md:text-2xl">
+```
+
+---
+
+## 🎬 Animaciones
+
+### Framer Motion
+
+```tsx
+// Dropdowns
+initial={{ opacity: 0, y: -10, scale: 0.95 }}
+animate={{ opacity: 1, y: 0, scale: 1 }}
+exit={{ opacity: 0, y: -10, scale: 0.95 }}
+transition={{ duration: 0.2 }}
+
+// Sidebar mobile
+initial={{ x: '-100%' }}
+animate={{ x: 0 }}
+exit={{ x: '-100%' }}
+transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+```
+
+---
+
+## 🏢 Tenants
+
+Para dashboards de tenants:
+
+1. El **logo del tenant** va en el header unificado (desktop)
+2. Si no hay logo, mostrar inicial con gradiente + nombre del tenant
+3. Sidebar mobile muestra logo del tenant
+4. Breadcrumbs en el header (después del logo)
+
+---
+
+## 📁 Archivos de Referencia
+
+### Amaxoft Dashboard
+
+- [`src/components/dashboard/layout/DashboardHeader.tsx`](src/components/dashboard/layout/DashboardHeader.tsx) - Header unificado
+- [`src/components/dashboard/layout/DashboardSidebar.tsx`](src/components/dashboard/layout/DashboardSidebar.tsx) - Sidebar solo navegación
+- [`src/app/(dashboard)/dashboard/layout.tsx`](<src/app/(dashboard)/dashboard/layout.tsx>) - Layout con header unificado
+
+### Tenant Dashboard
+
+- [`src/app/tenant/[slug]/components/TenantHeader.tsx`](src/app/tenant/[slug]/components/TenantHeader.tsx) - Header con logo tenant
+- [`src/app/tenant/[slug]/components/TenantSidebar.tsx`](src/app/tenant/[slug]/components/TenantSidebar.tsx) - Sidebar
+- [`src/app/tenant/[slug]/components/TenantLayoutClient.tsx`](src/app/tenant/[slug]/components/TenantLayoutClient.tsx) - Layout
+
+### Hooks
+
+- [`src/hooks/useDashboardNotifications.ts`](src/hooks/useDashboardNotifications.ts) - Sistema de notificaciones
+
+---
+
+## ✅ Checklist de Validación
+
+Antes de aprobar cualquier nuevo dashboard o producto:
+
+- [ ] **Header unificado** con logo + título + acciones
+- [ ] **Logo en desktop** integrado en el header (no en sidebar)
+- [ ] **Sidebar solo navegación** (sin logo en desktop)
+- [ ] Usa los **colores de marca** correctos
+- [ ] **Notificaciones** con campana y contador
+- [ ] **Usuario** muestra avatar + nombre + rol/código
+- [ ] **Gradientes** aplicados correctamente (avatares, botones activos)
+- [ ] **Responsive** funciona en mobile y desktop
+- [ ] **Animaciones** suaves con Framer Motion
+- [ ] **Logo del tenant** visible en tenants
+
+---
+
+## ❌ Anti-Patrones (NO HACER)
+
+1. **NO** poner el logo en el sidebar desktop
+2. **NO** crear dos headers separados que requieran sincronización de altura
+3. **NO** incluir filtros de fecha o exportar en el header global
+4. **NO** mostrar info de usuario en el sidebar
+5. **NO** usar colores fuera de la paleta de marca

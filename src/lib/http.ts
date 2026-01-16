@@ -93,7 +93,7 @@ class HttpService {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           sessionId: "debug-session",
-        runId: "post-fix",
+          runId: "post-fix",
           hypothesisId: "H1",
           location: "src/lib/http.ts:request:after-fetch",
           message: "HttpService.request response received",

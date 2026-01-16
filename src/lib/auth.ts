@@ -50,6 +50,35 @@ function handleAuthError(error: any, context: string): null {
   return null;
 }
 
+function extractAuthErrorMessage(error: unknown, fallback: string = "Error desconocido"): string {
+  if (error && typeof error === "object") {
+    if ("error" in error && typeof (error as any).error === "string") {
+      return (error as any).error;
+    }
+    if (error instanceof Error) {
+      return error.message;
+    }
+    if ("message" in error && typeof (error as any).message === "string") {
+      return (error as any).message;
+    }
+    try {
+      return JSON.stringify(error);
+    } catch {
+      return String(error);
+    }
+  }
+
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  if (typeof error === "string") {
+    return error;
+  }
+
+  return fallback;
+}
+
 export class AuthService {
   // Obtener usuario actual
   static async getCurrentUser(): Promise<AuthUser | null> {
@@ -143,7 +172,7 @@ export class AuthService {
       return {
         user: null as any,
         session: null,
-        error: error instanceof Error ? error.message : "Error desconocido",
+        error: extractAuthErrorMessage(error),
       };
     }
   }

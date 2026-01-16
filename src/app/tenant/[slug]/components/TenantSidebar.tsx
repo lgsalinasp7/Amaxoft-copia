@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Image from "next/image";
 import {
   ClipboardList,
   LayoutDashboard,
@@ -10,13 +11,13 @@ import {
   Package,
   FileText,
   Settings,
-  ChevronLeft,
-  BarChart3,
+  ChevronDown,
   X,
   FolderKanban,
+  BarChart3,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface TenantSidebarProps {
   tenant: {
@@ -24,11 +25,19 @@ interface TenantSidebarProps {
     name: string;
     logoUrl: string | null;
   };
+  productName?: string; // Nombre del producto (ej: "Gestión Empresarial ADM")
   variant?: "desktop" | "mobile";
   onClose?: () => void;
 }
 
-const menuItems = [
+interface MenuItem {
+  label: string;
+  href: string;
+  icon: React.ElementType;
+  subItems?: MenuItem[];
+}
+
+const menuItems: MenuItem[] = [
   {
     label: "Dashboard",
     href: "",
@@ -40,7 +49,7 @@ const menuItems = [
     icon: FolderKanban,
   },
   {
-    label: "Ordenes de Trabajo",
+    label: "Órdenes de Trabajo",
     href: "/ordenes",
     icon: ClipboardList,
   },
@@ -50,130 +59,208 @@ const menuItems = [
     icon: BarChart3,
   },
   {
-    label: "Recursos Humanos",
-    href: "/configuracion/usuarios",
+    label: "Usuarios",
+    href: "/usuarios",
     icon: Users,
   },
   {
     label: "Materiales",
-    href: "/configuracion/materiales",
+    href: "/materiales",
     icon: Package,
   },
   {
-    label: "Plantillas",
-    href: "/configuracion/plantillas",
-    icon: FileText,
-  },
-  {
-    label: "Configuracion",
+    label: "Configuración",
     href: "/configuracion",
     icon: Settings,
+    subItems: [
+      {
+        label: "General",
+        href: "/configuracion/general",
+        icon: Settings,
+      },
+      {
+        label: "Plantillas",
+        href: "/configuracion/plantillas",
+        icon: FileText,
+      },
+    ],
   },
 ];
 
-export function TenantSidebar({ tenant, variant = "desktop", onClose }: TenantSidebarProps) {
+export function TenantSidebar({
+  tenant,
+  productName = "Gestión Empresarial ADM",
+  variant = "desktop",
+  onClose,
+}: TenantSidebarProps) {
   const pathname = usePathname();
-  const [isCollapsed, setIsCollapsed] = useState(false);
-
-  const basePath = `/tenant/${tenant.slug}`;
-  const isMobile = variant === "mobile";
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
 
   const isActive = (href: string) => {
-    if (!pathname) return false;
-    const fullPath = `${basePath}${href}`;
+    const fullHref = `/tenant/${tenant.slug}${href}`;
     if (href === "") {
-      return pathname === basePath || pathname === `${basePath}/`;
+      return pathname === `/tenant/${tenant.slug}`;
     }
-    return pathname.startsWith(fullPath);
+    return pathname?.startsWith(fullHref);
+  };
+
+  const toggleSubmenu = (label: string) => {
+    setExpandedItems((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(label)) {
+        newSet.delete(label);
+      } else {
+        newSet.add(label);
+      }
+      return newSet;
+    });
   };
 
   const handleNavigation = () => {
-    if (isMobile) {
-      onClose?.();
+    if (variant === "mobile" && onClose) {
+      onClose();
     }
   };
 
+  const isMobile = variant === "mobile";
+
   return (
     <div className="flex flex-col h-full bg-white border-r border-gray-200">
-      {/* Header del sidebar */}
-      <div className="flex h-16 items-center justify-between border-b px-4">
-        {(!isCollapsed || isMobile) && (
-          <div className="flex items-center gap-2 flex-1 min-w-0">
+      {/* ============ HEADER DEL SIDEBAR: Info del Cliente ============ */}
+      <div className="border-b border-gray-200 p-4">
+        {/* Fila: Cliente + Botón cerrar (mobile) */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 flex-1 min-w-0">
             {tenant.logoUrl ? (
-              <img
+              <Image
                 src={tenant.logoUrl}
                 alt={tenant.name}
-                className="h-8 w-8 rounded-full object-cover flex-shrink-0"
+                width={40}
+                height={40}
+                className="object-contain h-10 w-10 rounded-lg flex-shrink-0"
               />
             ) : (
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-600 font-semibold flex-shrink-0">
-                {tenant.name.charAt(0)}
+              <div
+                className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg text-white font-bold text-base shadow-md"
+                style={{
+                  background: "linear-gradient(135deg, #166099 0%, #3698d0 100%)",
+                }}
+              >
+                {tenant.name.charAt(0).toUpperCase()}
               </div>
             )}
-            <span className="font-semibold text-gray-900 truncate">{tenant.name}</span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] text-gray-400 uppercase tracking-wide">Cliente</p>
+              <p className="text-sm font-semibold text-gray-900 truncate">{tenant.name}</p>
+            </div>
           </div>
-        )}
-        {/* Boton colapsar - Solo desktop */}
-        {!isMobile && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="flex-shrink-0"
-          >
-            <ChevronLeft
-              className={cn("h-4 w-4 transition-transform", isCollapsed && "rotate-180")}
-            />
-          </Button>
-        )}
-        {/* Boton cerrar - Solo mobile */}
-        {isMobile && (
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors flex-shrink-0"
-            aria-label="Cerrar menu"
-          >
-            <X className="h-5 w-5 text-gray-500" />
-          </button>
-        )}
+          {isMobile && (
+            <button
+              onClick={onClose}
+              className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors flex-shrink-0"
+              aria-label="Cerrar menu"
+            >
+              <X className="h-5 w-5 text-gray-500" />
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Menu de navegacion */}
+      {/* Navigation */}
       <nav className="flex-1 overflow-y-auto p-3">
-        <ul className="space-y-1">
+        <div className="space-y-1">
           {menuItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
+            const hasSubItems = item.subItems && item.subItems.length > 0;
+            const isExpanded = expandedItems.has(item.label);
 
             return (
-              <li key={item.href}>
-                <Link
-                  href={`${basePath}${item.href}`}
-                  onClick={handleNavigation}
-                  className={cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
-                    active
-                      ? "bg-blue-50 text-blue-700 font-medium"
-                      : "text-gray-700 hover:bg-gray-100",
-                    isCollapsed && !isMobile && "justify-center px-2"
-                  )}
-                  title={isCollapsed && !isMobile ? item.label : undefined}
-                >
-                  <Icon className="h-5 w-5 flex-shrink-0" />
-                  {(!isCollapsed || isMobile) && <span className="truncate">{item.label}</span>}
-                </Link>
-              </li>
+              <div key={item.label}>
+                {hasSubItems ? (
+                  <button
+                    onClick={() => toggleSubmenu(item.label)}
+                    className={cn(
+                      "w-full text-left rounded-lg flex items-center font-medium",
+                      "transition-all duration-200 px-3 py-2.5 gap-3 text-sm",
+                      active
+                        ? "bg-gradient-to-r from-[#166099] to-[#3698d0] text-white shadow-sm"
+                        : "text-gray-700 hover:bg-gray-100"
+                    )}
+                  >
+                    <Icon className="h-5 w-5 flex-shrink-0" />
+                    <span className="flex-1 truncate">{item.label}</span>
+                    <ChevronDown
+                      className={cn(
+                        "h-4 w-4 transition-transform duration-200",
+                        isExpanded && "rotate-180"
+                      )}
+                    />
+                  </button>
+                ) : (
+                  <Link
+                    href={`/tenant/${tenant.slug}${item.href}`}
+                    onClick={handleNavigation}
+                    className={cn(
+                      "w-full text-left rounded-lg flex items-center font-medium",
+                      "transition-all duration-200 px-3 py-2.5 gap-3 text-sm",
+                      active
+                        ? "bg-gradient-to-r from-[#166099] to-[#3698d0] text-white shadow-sm"
+                        : "text-gray-700 hover:bg-gray-100"
+                    )}
+                  >
+                    <Icon className="h-5 w-5 flex-shrink-0" />
+                    <span className="flex-1 truncate">{item.label}</span>
+                  </Link>
+                )}
+
+                {hasSubItems && isExpanded && (
+                  <AnimatePresence>
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="ml-4 mt-1 space-y-1 border-l-2 border-gray-200 pl-3"
+                    >
+                      {item.subItems!.map((subItem) => {
+                        const SubIcon = subItem.icon;
+                        const subActive = isActive(subItem.href);
+
+                        return (
+                          <Link
+                            key={subItem.label}
+                            href={`/tenant/${tenant.slug}${subItem.href}`}
+                            onClick={handleNavigation}
+                            className={cn(
+                              "w-full text-left rounded-lg flex items-center font-medium",
+                              "transition-all duration-200 px-3 py-2 gap-2.5 text-sm",
+                              subActive
+                                ? "bg-gradient-to-r from-[#166099] to-[#3698d0] text-white shadow-sm"
+                                : "text-gray-600 hover:bg-gray-100"
+                            )}
+                          >
+                            <SubIcon className="h-4 w-4 flex-shrink-0" />
+                            <span className="truncate">{subItem.label}</span>
+                          </Link>
+                        );
+                      })}
+                    </motion.div>
+                  </AnimatePresence>
+                )}
+              </div>
             );
           })}
-        </ul>
+        </div>
       </nav>
 
-      {/* Footer del sidebar */}
-      {(!isCollapsed || isMobile) && (
-        <div className="border-t p-4">
-          <p className="text-xs text-gray-500">Ordenes de Trabajo v1.0</p>
+      {/* Footer - versión del producto */}
+      <div className="p-3 border-t border-gray-200 bg-gray-50/50">
+        <div className="text-center">
+          <p className="text-[10px] text-gray-400 uppercase tracking-wider">Powered by</p>
+          <p className="text-xs text-gray-500 font-medium">Amaxoft</p>
         </div>
-      )}
+      </div>
     </div>
   );
 }
