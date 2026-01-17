@@ -55,6 +55,9 @@ jest.mock("@/lib/prisma", () => ({
     quotationStatusHistory: {
       create: jest.fn(),
     },
+    user: {
+      findMany: jest.fn(),
+    },
   },
 }));
 
@@ -76,12 +79,15 @@ jest.mock("@/lib/error-handler", () => ({
 jest.mock("@/lib/logger", () => ({
   logger: {
     info: jest.fn(),
+    warn: jest.fn(),
+    error: jest.fn(),
   },
 }));
 
 describe("/api/quotations/take", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    (prisma.user.findMany as jest.Mock).mockResolvedValue([]);
   });
 
   it("debe tomar cotización exitosamente como asesor", async () => {

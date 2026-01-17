@@ -21,6 +21,11 @@ import {
   AlertCircle,
   Shield,
   RefreshCw,
+  ShoppingCart,
+  Package,
+  Wrench,
+  CreditCard,
+  Calendar,
 } from "lucide-react";
 import { DocumentViewer } from "@/components/ui/DocumentViewer";
 import ActivePINCard from "./ActivePINCard";
@@ -50,6 +55,52 @@ interface ClientProfileTabProps {
   onProfileValidated?: () => void;
 }
 
+// Interfaces para los productos y servicios de la cotización
+interface QuotationProduct {
+  id: string;
+  quantity: number;
+  unitPrice: number;
+  subtotal: number;
+  product: {
+    id: string;
+    name: string;
+    basePrice: number;
+  };
+}
+
+interface QuotationService {
+  id: string;
+  quantity: number;
+  unitPrice: number;
+  subtotal: number;
+  service: {
+    id: string;
+    name: string;
+    price: number;
+    pricingType: string;
+  };
+}
+
+interface QuotationData {
+  id: string;
+  status: string;
+  totalAmount: number;
+  createdAt: string;
+  membership: {
+    id: string;
+    name: string;
+    price: number;
+  } | null;
+  contractPlan: {
+    id: string;
+    name: string;
+    duration: number;
+    discount: number;
+  } | null;
+  quotationItems: QuotationProduct[];
+  quotationServiceItems: QuotationService[];
+}
+
 export default function ClientProfileTab({
   quotationId,
   userId,
@@ -70,15 +121,29 @@ export default function ClientProfileTab({
     documentType: string;
   } | null>(null);
   const [userCode, setUserCode] = useState<string | null>(null);
+  const [quotationData, setQuotationData] = useState<QuotationData | null>(null);
 
   const loadProfileData = useCallback(async () => {
-    if (!userId) {
-      setLoading(false);
-      return;
-    }
-
     setLoading(true);
     try {
+      // Cargar datos de la cotización (productos/servicios)
+      const quotationResponse = await fetch(`/api/quotations/${quotationId}`, {
+        credentials: "include",
+      });
+
+      if (quotationResponse.ok) {
+        const quotationResult = await quotationResponse.json();
+        if (quotationResult.data) {
+          setQuotationData(quotationResult.data);
+        }
+      }
+
+      // Solo cargar perfil si hay userId
+      if (!userId) {
+        setLoading(false);
+        return;
+      }
+
       const response = await fetch(`/api/users/${userId}`, {
         credentials: "include",
       });
@@ -126,7 +191,7 @@ export default function ClientProfileTab({
     } finally {
       setLoading(false);
     }
-  }, [userId, showError]);
+  }, [userId, quotationId, showError]);
 
   useEffect(() => {
     loadProfileData();
@@ -412,6 +477,156 @@ export default function ClientProfileTab({
               )}
             </CardContent>
           </Card>
+
+          {/* Sección de Productos/Servicios Adquiridos */}
+          {quotationData && (
+            <Card className="mt-4">
+              <CardHeader className="pb-2">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <ShoppingCart className="w-5 h-5 text-[#166099]" />
+                  Productos y Servicios Adquiridos
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {/* Membresía */}
+                {quotationData.membership && (
+                  <div className="bg-gradient-to-r from-[#166099]/10 to-[#3698d0]/10 rounded-lg p-4 border border-[#166099]/20">
+                    <div className="flex items-center gap-2 mb-2">
+                      <CreditCard className="w-5 h-5 text-[#166099]" />
+                      <h4 className="font-semibold text-gray-900">Membresía</h4>
+                    </div>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+                      <div>
+                        <span className="text-gray-500">Plan:</span>
+                        <p className="font-medium text-[#166099]">{quotationData.membership.name}</p>
+                      </div>
+                      <div>
+                        <span className="text-gray-500">Precio Base:</span>
+                        <p className="font-medium">
+                          ${quotationData.membership.price.toLocaleString("es-CO")}
+                        </p>
+                      </div>
+                      {quotationData.contractPlan && (
+                        <>
+                          <div>
+                            <span className="text-gray-500">Contrato:</span>
+                            <p className="font-medium">{quotationData.contractPlan.name}</p>
+                          </div>
+                          <div>
+                            <span className="text-gray-500">Duración:</span>
+                            <p className="font-medium flex items-center gap-1">
+                              <Calendar className="w-4 h-4" />
+                              {quotationData.contractPlan.duration} meses
+                            </p>
+                          </div>
+                          {quotationData.contractPlan.discount > 0 && (
+                            <div>
+                              <span className="text-gray-500">Descuento:</span>
+                              <p className="font-medium text-green-600">
+                                {quotationData.contractPlan.discount}%
+                              </p>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Productos */}
+                {quotationData.quotationItems && quotationData.quotationItems.length > 0 && (
+                  <div>
+                    <div className="flex items-center gap-2 mb-3">
+                      <Package className="w-5 h-5 text-blue-600" />
+                      <h4 className="font-medium text-gray-700">Productos ({quotationData.quotationItems.length})</h4>
+                    </div>
+                    <div className="space-y-2">
+                      {quotationData.quotationItems.map((item) => (
+                        <div
+                          key={item.id}
+                          className="flex items-center justify-between p-3 rounded-lg border bg-gray-50 hover:bg-gray-100 transition-colors"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="bg-blue-100 p-2 rounded-lg">
+                              <Package className="w-4 h-4 text-blue-600" />
+                            </div>
+                            <div>
+                              <p className="font-medium text-gray-900">{item.product.name}</p>
+                              <p className="text-xs text-gray-500">
+                                Cantidad: {item.quantity} × ${item.unitPrice.toLocaleString("es-CO")}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-semibold text-gray-900">
+                              ${item.subtotal.toLocaleString("es-CO")}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Servicios */}
+                {quotationData.quotationServiceItems && quotationData.quotationServiceItems.length > 0 && (
+                  <div>
+                    <div className="flex items-center gap-2 mb-3">
+                      <Wrench className="w-5 h-5 text-purple-600" />
+                      <h4 className="font-medium text-gray-700">Servicios ({quotationData.quotationServiceItems.length})</h4>
+                    </div>
+                    <div className="space-y-2">
+                      {quotationData.quotationServiceItems.map((item) => (
+                        <div
+                          key={item.id}
+                          className="flex items-center justify-between p-3 rounded-lg border bg-gray-50 hover:bg-gray-100 transition-colors"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="bg-purple-100 p-2 rounded-lg">
+                              <Wrench className="w-4 h-4 text-purple-600" />
+                            </div>
+                            <div>
+                              <p className="font-medium text-gray-900">{item.service.name}</p>
+                              <p className="text-xs text-gray-500">
+                                Cantidad: {item.quantity} × ${item.unitPrice.toLocaleString("es-CO")}
+                                {item.service.pricingType === "MONTHLY" && " /mes"}
+                                {item.service.pricingType === "HOURLY" && " /hora"}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-semibold text-gray-900">
+                              ${item.subtotal.toLocaleString("es-CO")}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Total */}
+                <div className="border-t pt-4 mt-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-lg font-semibold text-gray-700">Total de la Cotización:</span>
+                    <span className="text-xl font-bold text-[#166099]">
+                      ${quotationData.totalAmount.toLocaleString("es-CO")}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Sin productos ni servicios */}
+                {!quotationData.membership &&
+                  (!quotationData.quotationItems || quotationData.quotationItems.length === 0) &&
+                  (!quotationData.quotationServiceItems || quotationData.quotationServiceItems.length === 0) && (
+                    <div className="text-center py-8 text-gray-500">
+                      <ShoppingCart className="w-12 h-12 mx-auto mb-2 text-gray-400" />
+                      <p>No hay productos o servicios registrados en esta cotización</p>
+                    </div>
+                  )}
+              </CardContent>
+            </Card>
+          )}
         </TabsContent>
 
         {/* Pestaña de Documentos */}

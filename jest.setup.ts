@@ -61,10 +61,12 @@ jest.mock("next/image", () => ({
   default: function MockImage({
     src,
     alt,
+    priority,
     ...props
   }: {
     src: string;
     alt: string;
+    priority?: boolean;
     [key: string]: unknown;
   }) {
     return React.createElement("img", { src, alt, ...props });

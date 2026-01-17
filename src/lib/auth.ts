@@ -73,6 +73,10 @@ function extractAuthErrorMessage(error: unknown, fallback: string = "Error desco
   }
 
   if (typeof error === "string") {
+    // Normalizar errores desconocidos
+    if (error.trim().toLowerCase() === "unknown error") {
+      return fallback;
+    }
     return error;
   }
 

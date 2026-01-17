@@ -46,6 +46,12 @@ jest.mock("@/lib/prisma", () => ({
       findUnique: jest.fn(),
       update: jest.fn(),
     },
+    advisorQuotation: {
+      findFirst: jest.fn(),
+    },
+    user: {
+      findMany: jest.fn(),
+    },
   },
 }));
 
@@ -72,6 +78,14 @@ jest.mock("@/lib/logger", () => ({
   logger: {
     info: jest.fn(),
     debug: jest.fn(),
+    warn: jest.fn(),
+    error: jest.fn(),
+  },
+}));
+
+jest.mock("@/services/notificationService", () => ({
+  notificationService: {
+    createNotification: jest.fn(),
   },
 }));
 
@@ -88,6 +102,8 @@ describe("/api/payments/complete", () => {
         },
       },
     });
+    (prisma.advisorQuotation.findFirst as jest.Mock).mockResolvedValue(null);
+    (prisma.user.findMany as jest.Mock).mockResolvedValue([]);
   });
 
   it("debe registrar pago completado exitosamente", async () => {

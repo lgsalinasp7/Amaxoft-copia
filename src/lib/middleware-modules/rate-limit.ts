@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ErrorCode } from "@/lib/errors";
 
 interface RateLimitConfig {
   windowMs: number; // Ventana de tiempo en milisegundos
@@ -100,6 +101,7 @@ export class RateLimitMiddleware {
           config.message || "Too many requests",
           config.windowMs,
           0,
+          config.maxRequests,
           entry.blockUntil
         ),
       };
@@ -122,6 +124,7 @@ export class RateLimitMiddleware {
           config.message || "Too many requests",
           config.windowMs,
           0,
+          config.maxRequests,
           entry.blockUntil
         ),
       };
@@ -171,22 +174,31 @@ export class RateLimitMiddleware {
     message: string,
     windowMs: number,
     remaining: number,
+    limit: number,
     resetTime?: number
   ): NextResponse {
+    const retryAfterSeconds = resetTime
+      ? Math.ceil((resetTime - Date.now()) / 1000)
+      : Math.ceil(windowMs / 1000);
     const response = NextResponse.json(
       {
         success: false,
         error: message,
-        code: "RATE_LIMIT_EXCEEDED",
-        retryAfter: resetTime
-          ? Math.ceil((resetTime - Date.now()) / 1000)
-          : Math.ceil(windowMs / 1000),
+        errorCode: ErrorCode.RATE_LIMIT_EXCEEDED,
+        statusCode: 429,
+        retryAfter: retryAfterSeconds,
+        details: {
+          retryAfter: retryAfterSeconds,
+          remaining,
+          resetTime,
+          limit,
+        },
       },
       { status: 429 }
     );
 
     // Agregar headers estándar de rate limiting
-    response.headers.set("X-RateLimit-Limit", "1000"); // Límite por defecto
+    response.headers.set("X-RateLimit-Limit", limit.toString());
     response.headers.set("X-RateLimit-Remaining", remaining.toString());
     response.headers.set(
       "X-RateLimit-Reset",

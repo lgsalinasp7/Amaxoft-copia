@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
+import {
+  withDevFriendlyRateLimit,
+  RateLimitMiddleware,
+} from "@/lib/middleware-modules/rate-limit";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { handleApiError } from "@/lib/error-handler";
@@ -107,8 +110,12 @@ export async function POST(request: NextRequest) {
   try {
     requestLogger.info({}, "Login process started");
 
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.AUTH);
+    // Rate limiting (aislado por endpoint y más permisivo en desarrollo)
+    const rateLimitResult = await withDevFriendlyRateLimit(
+      request,
+      RateLimitMiddleware.CONFIGS.AUTH,
+      "endpoint:auth-login"
+    );
     if (!rateLimitResult.success) {
       requestLogger.warn({}, "Rate limit exceeded");
       return rateLimitResult.response!;

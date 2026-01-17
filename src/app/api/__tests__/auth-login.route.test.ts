@@ -32,7 +32,7 @@ jest.mock("next/server", () => ({
 import { POST } from "../auth/login/route";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { withRateLimit } from "@/lib/middleware-modules/rate-limit";
+import { withDevFriendlyRateLimit } from "@/lib/middleware-modules/rate-limit";
 import { generateAuthToken } from "@/lib/jwt-utils";
 import { setAuthCookie } from "@/lib/auth-cookies";
 import { createLoginAuditLog } from "@/lib/audit-helpers";
@@ -50,7 +50,7 @@ jest.mock("@/lib/prisma", () => ({
 }));
 
 jest.mock("@/lib/middleware-modules/rate-limit", () => ({
-  withRateLimit: jest.fn(),
+  withDevFriendlyRateLimit: jest.fn(),
   RateLimitMiddleware: {
     CONFIGS: {
       AUTH: {},
@@ -120,7 +120,7 @@ jest.mock("bcryptjs", () => ({
 describe("/api/auth/login", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (withRateLimit as jest.Mock).mockResolvedValue({ success: true });
+    (withDevFriendlyRateLimit as jest.Mock).mockResolvedValue({ success: true });
   });
 
   it("debe autenticar usuario con credenciales validas", async () => {
@@ -186,7 +186,7 @@ describe("/api/auth/login", () => {
 
     expect(response.status).toBe(401);
     expect(body.success).toBe(false);
-    expect(body.error).toContain("Credenciales inválidas");
+    expect(body.error).toContain("Correo no registrado");
   });
 
   it("debe rechazar login con password incorrecta", async () => {
@@ -218,7 +218,7 @@ describe("/api/auth/login", () => {
 
     expect(response.status).toBe(401);
     expect(body.success).toBe(false);
-    expect(body.error).toContain("Credenciales inválidas");
+    expect(body.error).toContain("Contraseña incorrecta");
   });
 
   it("debe rechazar login con usuario inactivo", async () => {
@@ -249,7 +249,7 @@ describe("/api/auth/login", () => {
 
     expect(response.status).toBe(401);
     expect(body.success).toBe(false);
-    expect(body.error).toContain("Credenciales inválidas");
+    expect(body.error).toContain("Cuenta inactiva");
   });
 
   it("debe manejar usuario sin password (migracion)", async () => {
@@ -294,7 +294,7 @@ describe("/api/auth/login", () => {
 
   it("debe rechazar rate limit excedido", async () => {
     const { NextResponse } = require("next/server");
-    (withRateLimit as jest.Mock).mockResolvedValue({
+    (withDevFriendlyRateLimit as jest.Mock).mockResolvedValue({
       success: false,
       response: NextResponse.json(
         { success: false, error: "Rate limit exceeded" },

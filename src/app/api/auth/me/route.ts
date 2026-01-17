@@ -81,23 +81,25 @@ import { USER_BASIC_SELECT, createUserResponse } from "@/lib/user-transformers";
 export async function GET(request: NextRequest) {
   try {
     // #region agent log (debug-session)
-    fetch("http://127.0.0.1:7242/ingest/27ec3928-aff3-4645-a1a6-ea6c2289c6f8", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        sessionId: "debug-session",
-        runId: "post-fix",
-        hypothesisId: "H2",
-        location: "src/app/api/auth/me/route.ts:GET:entry",
-        message: "Entered /api/auth/me",
-        data: {
-          pathname: new URL(request.url).pathname,
-          hasAccessTokenCookie: !!request.cookies.get("accessToken")?.value,
-          hasAuthorizationHeader: !!request.headers.get("authorization"),
-        },
-        timestamp: Date.now(),
-      }),
-    }).catch(() => {});
+    if (process.env.NODE_ENV === "development") {
+      fetch("http://127.0.0.1:7242/ingest/27ec3928-aff3-4645-a1a6-ea6c2289c6f8", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId: "debug-session",
+          runId: "post-fix",
+          hypothesisId: "H2",
+          location: "src/app/api/auth/me/route.ts:GET:entry",
+          message: "Entered /api/auth/me",
+          data: {
+            pathname: new URL(request.url).pathname,
+            hasAccessTokenCookie: !!request.cookies?.get?.("accessToken")?.value,
+            hasAuthorizationHeader: !!request.headers?.get?.("authorization"),
+          },
+          timestamp: Date.now(),
+        }),
+      }).catch(() => {});
+    }
     // #endregion
 
     // Rate limiting
@@ -117,22 +119,24 @@ export async function GET(request: NextRequest) {
     const authUser = authResult.context!.user;
 
     // #region agent log (debug-session)
-    fetch("http://127.0.0.1:7242/ingest/27ec3928-aff3-4645-a1a6-ea6c2289c6f8", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        sessionId: "debug-session",
-        runId: "post-fix",
-        hypothesisId: "H3",
-        location: "src/app/api/auth/me/route.ts:GET:after-withAuth",
-        message: "withAuth succeeded in /api/auth/me",
-        data: {
-          userIdPrefix: authUser?.id ? String(authUser.id).slice(0, 6) : null,
-          role: authUser?.role || null,
-        },
-        timestamp: Date.now(),
-      }),
-    }).catch(() => {});
+    if (process.env.NODE_ENV === "development") {
+      fetch("http://127.0.0.1:7242/ingest/27ec3928-aff3-4645-a1a6-ea6c2289c6f8", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId: "debug-session",
+          runId: "post-fix",
+          hypothesisId: "H3",
+          location: "src/app/api/auth/me/route.ts:GET:after-withAuth",
+          message: "withAuth succeeded in /api/auth/me",
+          data: {
+            userIdPrefix: authUser?.id ? String(authUser.id).slice(0, 6) : null,
+            role: authUser?.role || null,
+          },
+          timestamp: Date.now(),
+        }),
+      }).catch(() => {});
+    }
     // #endregion
 
     // Obtener datos completos del usuario desde la base de datos incluyendo profile
@@ -152,21 +156,23 @@ export async function GET(request: NextRequest) {
 
     if (!dbUser) {
       // #region agent log (debug-session)
-      fetch("http://127.0.0.1:7242/ingest/27ec3928-aff3-4645-a1a6-ea6c2289c6f8", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          sessionId: "debug-session",
-          runId: "post-fix",
-          hypothesisId: "H5",
-          location: "src/app/api/auth/me/route.ts:GET:user-not-found",
-          message: "User not found in DB for JWT userId",
-          data: {
-            userIdPrefix: authUser?.id ? String(authUser.id).slice(0, 6) : null,
-          },
-          timestamp: Date.now(),
-        }),
-      }).catch(() => {});
+      if (process.env.NODE_ENV === "development") {
+        fetch("http://127.0.0.1:7242/ingest/27ec3928-aff3-4645-a1a6-ea6c2289c6f8", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sessionId: "debug-session",
+            runId: "post-fix",
+            hypothesisId: "H5",
+            location: "src/app/api/auth/me/route.ts:GET:user-not-found",
+            message: "User not found in DB for JWT userId",
+            data: {
+              userIdPrefix: authUser?.id ? String(authUser.id).slice(0, 6) : null,
+            },
+            timestamp: Date.now(),
+          }),
+        }).catch(() => {});
+      }
       // #endregion
       return NextResponse.json({ success: false, error: "Usuario no encontrado" }, { status: 404 });
     }
@@ -190,23 +196,25 @@ export async function GET(request: NextRequest) {
 
     // Agregar información del perfil de forma segura
     // #region agent log (debug-session)
-    fetch("http://127.0.0.1:7242/ingest/27ec3928-aff3-4645-a1a6-ea6c2289c6f8", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        sessionId: "debug-session",
-        runId: "post-fix",
-        hypothesisId: "H3",
-        location: "src/app/api/auth/me/route.ts:GET:success",
-        message: "/api/auth/me returning success",
-        data: {
-          userIdPrefix: dbUser?.id ? String(dbUser.id).slice(0, 6) : null,
-          role: dbUser?.role || null,
-          hasCompletedPurchase: !!dbUser?.hasCompletedPurchase,
-        },
-        timestamp: Date.now(),
-      }),
-    }).catch(() => {});
+    if (process.env.NODE_ENV === "development") {
+      fetch("http://127.0.0.1:7242/ingest/27ec3928-aff3-4645-a1a6-ea6c2289c6f8", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId: "debug-session",
+          runId: "post-fix",
+          hypothesisId: "H3",
+          location: "src/app/api/auth/me/route.ts:GET:success",
+          message: "/api/auth/me returning success",
+          data: {
+            userIdPrefix: dbUser?.id ? String(dbUser.id).slice(0, 6) : null,
+            role: dbUser?.role || null,
+            hasCompletedPurchase: !!dbUser?.hasCompletedPurchase,
+          },
+          timestamp: Date.now(),
+        }),
+      }).catch(() => {});
+    }
     // #endregion
     return NextResponse.json({
       success: true,
