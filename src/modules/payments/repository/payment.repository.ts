@@ -4,7 +4,13 @@
  * Centraliza todas las operaciones de acceso a datos de pagos.
  */
 
-import type { PrismaClient, Payment, PaymentStatus, PaymentProvider, PaymentMethod } from "@prisma/client";
+import type {
+  PrismaClient,
+  Payment,
+  PaymentStatus,
+  PaymentProvider,
+  PaymentMethod,
+} from "@prisma/client";
 import { BaseRepository } from "@/modules/core/repositories/base.repository";
 import type { PaymentFilters, PaymentWithRelations, PaymentListResponse } from "../types";
 

@@ -3,7 +3,7 @@
  *
  * Este layout se aplica a todas las paginas del tenant.
  * Incluye sidebar y header especificos del tenant.
- * 
+ *
  * Soporta múltiples tipos de aplicación (appType) para mostrar
  * diferentes dashboards según el producto adquirido.
  */
@@ -39,7 +39,7 @@ export default async function TenantLayout({ children, params }: TenantLayoutPro
       plan: true,
       connectionUrl: true,
       logoUrl: true,
-      appType: true,  // Incluir el tipo de aplicación
+      appType: true, // Incluir el tipo de aplicación
       productId: true,
     },
   });
@@ -86,11 +86,7 @@ export default async function TenantLayout({ children, params }: TenantLayoutPro
 
   return (
     <TenantProvider tenantId={tenant.id} tenantSlug={tenant.slug} tenantName={tenant.name}>
-      <TenantLayoutClient 
-        tenant={tenant} 
-        productName={productName}
-        appType={appType}
-      >
+      <TenantLayoutClient tenant={tenant} productName={productName} appType={appType}>
         {children}
       </TenantLayoutClient>
     </TenantProvider>

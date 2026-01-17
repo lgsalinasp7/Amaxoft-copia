@@ -77,7 +77,8 @@ export const gestionAdmConfig: ProductConfig = {
       {
         id: "ordenes-pendientes",
         title: "Órdenes Pendientes",
-        component: () => import("@/modules/ordenes-trabajo/components/widgets/OrdenesPendientesWidget"),
+        component: () =>
+          import("@/modules/ordenes-trabajo/components/widgets/OrdenesPendientesWidget"),
         size: "medium",
       },
       {
@@ -126,7 +127,19 @@ export const gestionAdmConfig: ProductConfig = {
   ],
 
   permissions: {
-    allowedRoles: ["USST", "USPR", "USPL", "ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+    allowedRoles: [
+      "USST",
+      "USPR",
+      "USPL",
+      "ASIN",
+      "ASEX",
+      "ADM1",
+      "ADM2",
+      "CEO1",
+      "CEO2",
+      "CEO3",
+      "CEOM",
+    ],
     customPermissions: {
       "ordenes.create": {
         name: "Crear Órdenes",

@@ -93,11 +93,14 @@ export async function POST(request: NextRequest) {
     const tenantService = getTenantService();
     const tenant = await tenantService.create(data);
 
-    return NextResponse.json({
-      success: true,
-      message: "Tenant creado exitosamente",
-      data: tenant,
-    }, { status: 201 });
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Tenant creado exitosamente",
+        data: tenant,
+      },
+      { status: 201 }
+    );
   } catch (error) {
     return handleApiError(error);
   }

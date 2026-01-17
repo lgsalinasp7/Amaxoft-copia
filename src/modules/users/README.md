@@ -25,10 +25,7 @@ users/
 
 ```typescript
 // Tipos
-import type { 
-  CreateUserDTO, 
-  UserWithRelations 
-} from "@/modules/users";
+import type { CreateUserDTO, UserWithRelations } from "@/modules/users";
 
 // Servicios
 import { userService } from "@/modules/users";
@@ -83,19 +80,19 @@ await userService.approveMembershipChange(historyId, approvedBy);
 
 ## Roles de Usuario
 
-| Rol | Descripción |
-|-----|-------------|
-| USST | Usuario Estándar |
-| USPR | Usuario Premium |
-| USPL | Usuario Platinum |
-| ASIN | Asesor Interno |
-| ASEX | Asesor Externo |
+| Rol  | Descripción           |
+| ---- | --------------------- |
+| USST | Usuario Estándar      |
+| USPR | Usuario Premium       |
+| USPL | Usuario Platinum      |
+| ASIN | Asesor Interno        |
+| ASEX | Asesor Externo        |
 | ADM1 | Administrador Nivel 1 |
 | ADM2 | Administrador Nivel 2 |
-| CEO1 | CEO Nivel 1 |
-| CEO2 | CEO Nivel 2 |
-| CEO3 | CEO Nivel 3 |
-| CEOM | CEO Master |
+| CEO1 | CEO Nivel 1           |
+| CEO2 | CEO Nivel 2           |
+| CEO3 | CEO Nivel 3           |
+| CEOM | CEO Master            |
 
 ## Tipos de Usuario
 

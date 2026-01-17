@@ -13,7 +13,7 @@ interface CreateBranchParams {
   tenantId: string;
   tenantSlug: string;
   tenantName: string;
-  appType?: string;  // Tipo de app para seleccionar el schema correcto
+  appType?: string; // Tipo de app para seleccionar el schema correcto
   schemaPath?: string; // Ruta al schema personalizado
 }
 
@@ -120,8 +120,8 @@ export class NeonBranchService {
     // Mapeo de appType a schema
     const schemaMap: Record<string, string> = {
       "gestion-adm": "prisma/tenant-schemas/gestion-adm.prisma",
-      "reservas": "prisma/tenant-schemas/reservas.prisma",
-      "pos": "prisma/tenant-schemas/pos.prisma",
+      reservas: "prisma/tenant-schemas/reservas.prisma",
+      pos: "prisma/tenant-schemas/pos.prisma",
     };
 
     return schemaMap[appType] || "prisma/tenant-schema.prisma";
@@ -134,15 +134,15 @@ export class NeonBranchService {
    * y ejecuta las migraciones correspondientes.
    */
   private async runMigrations(
-    connectionUrl: string, 
+    connectionUrl: string,
     appType: string = "gestion-adm",
     customSchemaPath?: string
   ): Promise<void> {
     const schemaPath = this.getSchemaPath(appType, customSchemaPath);
     const host = connectionUrl.split("@")[1]?.split("/")[0] || "unknown";
-    
+
     logger.info(
-      { host, appType, schemaPath }, 
+      { host, appType, schemaPath },
       "Ejecutando migraciones en branch con schema específico"
     );
 

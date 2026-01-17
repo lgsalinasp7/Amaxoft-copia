@@ -106,15 +106,19 @@ Gestión de proyectos para tenants.
 ## Capas de Arquitectura
 
 ### Types (Dominio)
+
 Define las entidades, DTOs e interfaces del dominio.
 
 ### Repository (Infraestructura)
+
 Abstrae el acceso a datos con Prisma.
 
 ### Services (Aplicación)
+
 Contiene la lógica de negocio principal.
 
 ### Use Cases (Aplicación)
+
 Orquesta operaciones complejas entre múltiples servicios.
 
 ## Importación

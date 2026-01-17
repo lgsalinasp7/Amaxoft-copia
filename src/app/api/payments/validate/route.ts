@@ -120,13 +120,15 @@ export async function POST(request: NextRequest) {
     );
 
     // Fallback: Si no hay productos con createsTenant, verificar si es producto ADM (compatibilidad)
-    const admProduct = tenantProducts.length === 0 
-      ? quotation.quotationItems.find((item) => item.product?.sku?.startsWith("ADM"))
-      : null;
+    const admProduct =
+      tenantProducts.length === 0
+        ? quotation.quotationItems.find((item) => item.product?.sku?.startsWith("ADM"))
+        : null;
 
-    const productsToCreateTenant = tenantProducts.length > 0 ? tenantProducts : (admProduct ? [admProduct] : []);
+    const productsToCreateTenant =
+      tenantProducts.length > 0 ? tenantProducts : admProduct ? [admProduct] : [];
 
-    let tenantsCreated: Array<{ slug: string; appType: string; productSku?: string }> = [];
+    const tenantsCreated: Array<{ slug: string; appType: string; productSku?: string }> = [];
 
     // Iniciar transaccion para actualizar todo
     await prisma.$transaction(async (tx) => {
@@ -174,7 +176,7 @@ export async function POST(request: NextRequest) {
 
         // Determinar el tipo de app
         const appType = product.appType || "gestion-adm";
-        
+
         // Obtener configuración del producto desde el registry
         const productConfig = getProduct(appType);
         const schemaPath = productConfig?.schemaPath || `prisma/tenant-schemas/${appType}.prisma`;
@@ -217,12 +219,12 @@ export async function POST(request: NextRequest) {
         });
 
         logger.info(
-          { 
-            quotationId, 
-            tenantSlug: finalSlug, 
+          {
+            quotationId,
+            tenantSlug: finalSlug,
             appType,
             productSku: product.sku,
-            userId: quotation.userId 
+            userId: quotation.userId,
           },
           "Tenant created for product"
         );

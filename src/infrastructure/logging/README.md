@@ -25,16 +25,17 @@ userLogger.info("Acción del usuario");
 
 ## Niveles de Log
 
-| Nivel | Uso |
-|-------|-----|
+| Nivel | Uso                                   |
+| ----- | ------------------------------------- |
 | debug | Información detallada para desarrollo |
-| info | Eventos importantes |
-| warn | Situaciones anómalas pero no críticas |
-| error | Errores que requieren atención |
+| info  | Eventos importantes                   |
+| warn  | Situaciones anómalas pero no críticas |
+| error | Errores que requieren atención        |
 
 ## Configuración
 
 Variable de entorno `LOG_LEVEL` (default: "info"):
+
 - debug
 - info
 - warn
@@ -44,5 +45,5 @@ Variable de entorno `LOG_LEVEL` (default: "info"):
 
 El logger detecta automáticamente el runtime:
 
-- **Edge Runtime**: Usa logger simplificado con console.*
+- **Edge Runtime**: Usa logger simplificado con console.\*
 - **Node.js Runtime**: Usa Pino para mejor rendimiento y formato

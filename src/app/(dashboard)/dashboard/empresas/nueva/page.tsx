@@ -21,13 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
 import { productRegistry, getEnabledProducts } from "@/registry";
@@ -132,7 +126,8 @@ export default function NuevaTenantPage() {
     try {
       // Obtener la configuración del producto seleccionado
       const productConfig = productRegistry[formData.appType];
-      const schemaPath = productConfig?.schemaPath || `prisma/tenant-schemas/${formData.appType}.prisma`;
+      const schemaPath =
+        productConfig?.schemaPath || `prisma/tenant-schemas/${formData.appType}.prisma`;
 
       const response = await fetch("/api/tenants", {
         method: "POST",
@@ -184,9 +179,7 @@ export default function NuevaTenantPage() {
         </Button>
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Nueva Empresa</h1>
-          <p className="text-gray-500 dark:text-gray-400">
-            Crear un nuevo tenant manualmente
-          </p>
+          <p className="text-gray-500 dark:text-gray-400">Crear un nuevo tenant manualmente</p>
         </div>
       </div>
 
@@ -289,11 +282,7 @@ export default function NuevaTenantPage() {
               >
                 {products.map((product) => (
                   <div key={product.id}>
-                    <RadioGroupItem
-                      value={product.id}
-                      id={product.id}
-                      className="peer sr-only"
-                    />
+                    <RadioGroupItem value={product.id} id={product.id} className="peer sr-only" />
                     <Label
                       htmlFor={product.id}
                       className="flex cursor-pointer flex-col rounded-lg border-2 border-gray-200 p-4 hover:border-gray-300 peer-data-[state=checked]:border-blue-500 peer-data-[state=checked]:bg-blue-50 dark:border-gray-700 dark:peer-data-[state=checked]:border-blue-500 dark:peer-data-[state=checked]:bg-blue-900/20"
@@ -398,10 +387,7 @@ export default function NuevaTenantPage() {
               <CardDescription>Selecciona el plan para esta empresa</CardDescription>
             </CardHeader>
             <CardContent>
-              <Select
-                value={formData.plan}
-                onValueChange={(value) => handleChange("plan", value)}
-              >
+              <Select value={formData.plan} onValueChange={(value) => handleChange("plan", value)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -447,7 +433,10 @@ export default function NuevaTenantPage() {
                       .filter((f) => f.enabled)
                       .slice(0, 5)
                       .map((feature) => (
-                        <li key={feature.id} className="text-sm text-gray-600 flex items-center gap-2">
+                        <li
+                          key={feature.id}
+                          className="text-sm text-gray-600 flex items-center gap-2"
+                        >
                           <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
                           {feature.name}
                         </li>
@@ -475,7 +464,8 @@ export default function NuevaTenantPage() {
                 )}
               </Button>
               <p className="mt-3 text-center text-xs text-gray-500">
-                La empresa se creará en estado &quot;Pendiente&quot; y deberá ser aprovisionada manualmente.
+                La empresa se creará en estado &quot;Pendiente&quot; y deberá ser aprovisionada
+                manualmente.
               </p>
             </CardContent>
           </Card>

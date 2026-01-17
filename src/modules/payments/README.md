@@ -25,10 +25,7 @@ payments/
 
 ```typescript
 // Tipos
-import type { 
-  CreatePaymentDTO, 
-  PaymentWithRelations 
-} from "@/modules/payments";
+import type { CreatePaymentDTO, PaymentWithRelations } from "@/modules/payments";
 
 // Servicios
 import { paymentService } from "@/modules/payments";
@@ -72,18 +69,18 @@ await paymentService.verifyPaymentProof(
   proofId,
   verifiedBy,
   true, // isVerified
-  null  // rejectionReason
+  null // rejectionReason
 );
 ```
 
 ## Estados de Pago
 
-| Estado | Descripción |
-|--------|-------------|
-| PENDING | Pago pendiente de procesamiento |
-| COMPLETED | Pago completado exitosamente |
-| FAILED | Pago fallido o cancelado |
-| REFUNDED | Pago reembolsado |
+| Estado    | Descripción                     |
+| --------- | ------------------------------- |
+| PENDING   | Pago pendiente de procesamiento |
+| COMPLETED | Pago completado exitosamente    |
+| FAILED    | Pago fallido o cancelado        |
+| REFUNDED  | Pago reembolsado                |
 
 ## Proveedores de Pago
 

@@ -1,8 +1,24 @@
 # Registry de Productos Multi-Tenant
 
+> **📚 Documentación Completa**: Ver `.cursor/rules/multi-tenant-products.mdc` para la guía paso a paso de creación de nuevos productos multi-tenant.
+
 ## Concepto
 
 El **Product Registry** es el catálogo central de configuración para todos los productos/apps del sistema multi-tenant. Permite agregar nuevos productos de forma declarativa sin modificar código base.
+
+## Conexión con Tenants
+
+Cuando un producto tiene `createsTenant: true` en la base de datos y se valida un pago:
+1. El sistema detecta el `appType` del producto
+2. Crea un Tenant con ese `appType`
+3. El layout de tenant (`/tenant/[slug]/layout.tsx`) carga el `appType`
+4. El sidebar muestra el menú correspondiente desde `menusByAppType`
+
+```
+Product (BD)          →    ProductConfig (Registry)    →    Dashboard
+appType: "pos"             id: "pos"                        menusByAppType["pos"]
+createsTenant: true        schemaPath: "...pos.prisma"      Menú POS
+```
 
 ## Ubicación
 
@@ -279,3 +295,31 @@ function TenantDashboard({ productId, userRole }) {
   );
 }
 ```
+
+## Configuración en Base de Datos
+
+Al crear un producto en la BD que debe generar tenants:
+
+```typescript
+// Campo obligatorios para productos que crean tenants
+await prisma.product.create({
+  data: {
+    name: "Mi Producto",
+    sku: "MP-001",
+    price: 299000,
+    // CAMPOS MULTI-TENANT:
+    appType: "mi-producto",     // DEBE coincidir con ProductConfig.id
+    createsTenant: true,        // Indica que crea tenant al comprar
+  },
+});
+```
+
+## Archivos Relacionados
+
+| Archivo | Propósito |
+|---------|-----------|
+| `src/registry/` | Configuraciones de productos |
+| `src/app/tenant/[slug]/components/TenantSidebar.tsx` | Menús en `menusByAppType` |
+| `src/app/api/payments/validate/route.ts` | Crea tenant al validar pago |
+| `prisma/tenant-schemas/` | Schemas de BD por tipo de app |
+| `.cursor/rules/multi-tenant-products.mdc` | **Guía completa paso a paso** |

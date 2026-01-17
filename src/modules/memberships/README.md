@@ -25,10 +25,7 @@ memberships/
 
 ```typescript
 // Tipos
-import type { 
-  Membership, 
-  AcquireMembershipDTO 
-} from "@/modules/memberships";
+import type { Membership, AcquireMembershipDTO } from "@/modules/memberships";
 
 // Servicios
 import { membershipService } from "@/modules/memberships";
@@ -90,11 +87,11 @@ const hasActive = await membershipService.hasActiveMembership(userId);
 
 ## Estados de Membresía
 
-| Estado | Descripción |
-|--------|-------------|
-| ACTIVE | Membresía activa |
-| EXPIRED | Membresía expirada |
-| CANCELLED | Membresía cancelada |
+| Estado         | Descripción                    |
+| -------------- | ------------------------------ |
+| ACTIVE         | Membresía activa               |
+| EXPIRED        | Membresía expirada             |
+| CANCELLED      | Membresía cancelada            |
 | PENDING_CHANGE | Cambio pendiente de aprobación |
 
 ## Reglas de Negocio

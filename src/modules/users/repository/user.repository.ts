@@ -40,11 +40,7 @@ export interface UpdateUserRepoDTO {
 // Repositorio
 // ============================================================================
 
-export class UserRepository extends BaseRepository<
-  User,
-  CreateUserRepoDTO,
-  UpdateUserRepoDTO
-> {
+export class UserRepository extends BaseRepository<User, CreateUserRepoDTO, UpdateUserRepoDTO> {
   protected modelName = "user";
 
   constructor(prisma: PrismaClient) {

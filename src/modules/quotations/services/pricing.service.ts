@@ -213,10 +213,7 @@ export class PricingService {
   /**
    * Calcula descuento por código promocional
    */
-  private async calculateCodeDiscount(
-    discountCodeId?: string,
-    subtotal?: number
-  ): Promise<number> {
+  private async calculateCodeDiscount(discountCodeId?: string, subtotal?: number): Promise<number> {
     if (!discountCodeId || !subtotal) return 0;
 
     const discountCode = await prisma.discountCode.findUnique({

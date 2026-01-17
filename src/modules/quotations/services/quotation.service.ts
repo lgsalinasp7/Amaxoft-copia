@@ -346,10 +346,7 @@ export class QuotationService {
   /**
    * Autoriza cotización
    */
-  async authorizeQuotation(
-    id: string,
-    authorizedBy: string
-  ): Promise<QuotationWithRelations> {
+  async authorizeQuotation(id: string, authorizedBy: string): Promise<QuotationWithRelations> {
     const quotation = await quotationRepository.findById(id);
 
     if (!quotation) {

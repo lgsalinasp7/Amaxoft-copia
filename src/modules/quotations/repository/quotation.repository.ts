@@ -6,7 +6,11 @@
  */
 
 import type { PrismaClient, Quotation, QuotationStatus } from "@prisma/client";
-import { BaseRepository, type FindManyOptions, type PaginatedResult } from "@/modules/core/repositories/base.repository";
+import {
+  BaseRepository,
+  type FindManyOptions,
+  type PaginatedResult,
+} from "@/modules/core/repositories/base.repository";
 import type { QuotationFilters, QuotationWithRelations } from "../types";
 
 // ============================================================================

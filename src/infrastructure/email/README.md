@@ -5,6 +5,7 @@ Sistema de emails para Amaxoft.
 ## Componentes
 
 ### Email Queue
+
 Cola asíncrona para procesamiento de emails. Usa `setImmediate` para no bloquear el thread principal.
 
 ```typescript
@@ -18,6 +19,7 @@ await emailQueue.add("welcome", {
 ```
 
 ### Email Service
+
 Servicio para envío de diferentes tipos de emails.
 
 ```typescript
@@ -35,12 +37,12 @@ await EmailService.sendUserCredentials(user, tempPassword, {
 
 ## Tipos de Email Soportados
 
-| Tipo | Descripción |
-|------|-------------|
-| welcome | Email de bienvenida con cotización |
-| quotation | Notificación de cotización |
-| notification | Notificación general |
-| credentials | Credenciales de usuario |
+| Tipo         | Descripción                        |
+| ------------ | ---------------------------------- |
+| welcome      | Email de bienvenida con cotización |
+| quotation    | Notificación de cotización         |
+| notification | Notificación general               |
+| credentials  | Credenciales de usuario            |
 
 ## Notas
 

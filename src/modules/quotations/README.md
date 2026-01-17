@@ -27,10 +27,7 @@ quotations/
 
 ```typescript
 // Tipos
-import type { 
-  CreateQuotationDTO, 
-  QuotationWithRelations 
-} from "@/modules/quotations";
+import type { CreateQuotationDTO, QuotationWithRelations } from "@/modules/quotations";
 
 // Servicios
 import { quotationService, pricingService } from "@/modules/quotations";
@@ -46,12 +43,8 @@ const quotation = await quotationService.createQuotation({
   userId: "user-id",
   membershipId: "membership-id",
   contractPlanId: "plan-id",
-  products: [
-    { productId: "prod-1", quantity: 2, unitPrice: 100 }
-  ],
-  services: [
-    { serviceId: "svc-1", quantity: 1, unitPrice: 50 }
-  ],
+  products: [{ productId: "prod-1", quantity: 2, unitPrice: 100 }],
+  services: [{ serviceId: "svc-1", quantity: 1, unitPrice: 50 }],
   clientName: "Juan Pérez",
   clientEmail: "juan@empresa.com",
   clientPhone: "+57 300 123 4567",
@@ -84,21 +77,21 @@ const pricing = await pricingService.calculatePricing(
 
 ## Estados de Cotización
 
-| Estado | Descripción |
-|--------|-------------|
-| OPEN | Cotización abierta, disponible para asignar |
-| ASSIGNED | Asignada a un asesor |
-| PENDING_AUTHORIZATION | Esperando autorización |
-| AUTHORIZED | Autorizada, lista para pago |
-| PAID | Pagada completamente |
-| DISMISSED | Rechazada |
-| EXPIRED | Vencida |
-| CLOSED | Cerrada manualmente |
+| Estado                | Descripción                                 |
+| --------------------- | ------------------------------------------- |
+| OPEN                  | Cotización abierta, disponible para asignar |
+| ASSIGNED              | Asignada a un asesor                        |
+| PENDING_AUTHORIZATION | Esperando autorización                      |
+| AUTHORIZED            | Autorizada, lista para pago                 |
+| PAID                  | Pagada completamente                        |
+| DISMISSED             | Rechazada                                   |
+| EXPIRED               | Vencida                                     |
+| CLOSED                | Cerrada manualmente                         |
 
 ## Flujo de Precios
 
 1. **Sin Membresía**: Productos + Servicios + IVA (19%)
-2. **Con Membresía**: 
+2. **Con Membresía**:
    - Descuento de membresía sobre precio de membresía
    - Descuento del plan de contrato sobre productos/servicios
    - Código promocional (si aplica)

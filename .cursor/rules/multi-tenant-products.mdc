@@ -1,0 +1,291 @@
+# Guía para Crear Nuevos Productos Multi-Tenant en Amaxoft
+
+## Descripción General
+
+El sistema Amaxoft soporta múltiples tipos de aplicaciones (productos) para tenants. Cada producto puede tener:
+- Su propio schema de base de datos
+- Su propio dashboard con menús personalizados
+- Sus propias características y permisos
+
+## Arquitectura Multi-Tenant
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    PRODUCTO EN TIENDA                        │
+│  (createsTenant: true, appType: "pos-restaurante")          │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                  COMPRA Y PAGO VALIDADO                      │
+│  (src/app/api/payments/validate/route.ts)                   │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│              TENANT CREADO AUTOMÁTICAMENTE                   │
+│  - appType: "pos-restaurante"                               │
+│  - schemaPath: "prisma/tenant-schemas/pos-restaurante.prisma"│
+│  - status: PENDING                                          │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    APROVISIONAMIENTO                         │
+│  - Crear branch en Neon DB                                  │
+│  - Aplicar schema específico                                │
+│  - status: ACTIVE                                           │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                  DASHBOARD DINÁMICO                          │
+│  - empresa.amaxoft.com -> Detecta appType                   │
+│  - Carga menú según appType                                 │
+│  - Muestra dashboard correspondiente                        │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## Paso a Paso: Crear Nuevo Producto
+
+### Paso 1: Configurar en Product Registry (5 min)
+
+Crear archivo de configuración en `src/registry/products/`:
+
+```typescript
+// src/registry/products/mi-nuevo-producto.ts
+import type { ProductConfig } from "../types";
+
+export const miNuevoProductoConfig: ProductConfig = {
+  id: "mi-nuevo-producto",  // ID único, usado como appType
+  name: "Mi Nuevo Producto",
+  description: "Descripción del producto",
+  version: "1.0.0",
+  schemaPath: "prisma/tenant-schemas/mi-nuevo-producto.prisma",
+  enabled: true,
+
+  dashboard: {
+    basePath: "/tenant/[tenantId]/dashboard",
+    menuItems: [
+      { id: "home", label: "Inicio", icon: "Home", path: "/" },
+      { id: "feature1", label: "Feature 1", icon: "Package", path: "/feature1" },
+      { id: "config", label: "Configuración", icon: "Settings", path: "/configuracion" },
+    ],
+    theme: {
+      primaryColor: "#166099",
+      secondaryColor: "#4B5563",
+    },
+  },
+
+  features: [
+    { id: "feature-1", name: "Feature 1", description: "...", enabled: true },
+    { id: "feature-2", name: "Feature 2", description: "...", enabled: false },
+  ],
+
+  permissions: {
+    allowedRoles: ["USST", "USPR", "USPL", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+    customPermissions: {
+      "feature1.create": {
+        name: "Crear en Feature 1",
+        description: "...",
+        defaultRoles: ["ADM1", "ADM2"],
+      },
+    },
+  },
+
+  metadata: {
+    category: "business",
+    targetIndustry: ["general"],
+  },
+};
+```
+
+### Paso 2: Registrar en el Index (1 min)
+
+Agregar al registry central:
+
+```typescript
+// src/registry/products/index.ts
+export { miNuevoProductoConfig } from "./mi-nuevo-producto";
+
+// src/registry/index.ts
+import { miNuevoProductoConfig } from "./products/mi-nuevo-producto";
+
+export const productRegistry: ProductRegistry = {
+  // ... productos existentes
+  "mi-nuevo-producto": miNuevoProductoConfig,
+};
+```
+
+### Paso 3: Crear Schema de Base de Datos (30+ min)
+
+Crear el schema Prisma específico para el tenant:
+
+```prisma
+// prisma/tenant-schemas/mi-nuevo-producto.prisma
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/@prisma/tenant-mi-nuevo-producto-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("TENANT_DATABASE_URL")
+}
+
+// Configuración obligatoria para todos los tenants
+model Configuracion {
+  id            String   @id @default(cuid())
+  nombreEmpresa String
+  logoUrl       String?
+  // ... campos específicos del producto
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@map("configuracion")
+}
+
+// Usuarios del tenant (obligatorio)
+model UsuarioTenant {
+  id              String    @id @default(cuid())
+  userIdPrincipal String?   @unique
+  email           String    @unique
+  nombre          String
+  password        String?
+  rol             RolTenant @default(COLABORADOR)
+  activo          Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  @@map("usuarios_tenant")
+}
+
+// ... modelos específicos del producto
+
+enum RolTenant {
+  ADMIN
+  SUPERVISOR
+  COLABORADOR
+  VISUALIZADOR
+}
+```
+
+### Paso 4: Agregar Menú en Sidebar (5 min)
+
+Actualizar el componente `TenantSidebar.tsx`:
+
+```typescript
+// src/app/tenant/[slug]/components/TenantSidebar.tsx
+
+const menusByAppType: Record<string, MenuItem[]> = {
+  // ... menús existentes
+  "mi-nuevo-producto": [
+    { label: "Inicio", href: "", icon: Home },
+    { label: "Feature 1", href: "/feature1", icon: Package },
+    { label: "Reportes", href: "/reportes", icon: BarChart3 },
+    { label: "Configuración", href: "/configuracion", icon: Settings },
+  ],
+};
+```
+
+### Paso 5: Crear Páginas del Dashboard (Variable)
+
+Crear la estructura de páginas:
+
+```
+src/app/tenant/[slug]/
+  ├── page.tsx                    # Ya existe - Dashboard principal
+  ├── feature1/
+  │   ├── page.tsx               # Lista de feature1
+  │   ├── [id]/
+  │   │   └── page.tsx           # Detalle de item
+  │   └── nuevo/
+  │       └── page.tsx           # Crear nuevo
+  ├── reportes/
+  │   └── page.tsx
+  └── configuracion/
+      └── page.tsx
+```
+
+### Paso 6: Crear Producto en Base de Datos
+
+Desde el panel admin o mediante seed, crear el producto:
+
+```typescript
+await prisma.product.create({
+  data: {
+    name: "Mi Nuevo Producto",
+    description: "Descripción completa...",
+    sku: "MNP-001",  // SKU único
+    price: 299000,
+    categoryId: "categoria-id",
+    isActive: true,
+    // CAMPOS IMPORTANTES para multi-tenant:
+    appType: "mi-nuevo-producto",      // Debe coincidir con el ID del registry
+    createsTenant: true,               // Indica que crea un tenant al comprar
+  },
+});
+```
+
+## Archivos Clave del Sistema
+
+| Archivo | Propósito |
+|---------|-----------|
+| `prisma/schema.prisma` | Modelos Product y Tenant con campos appType |
+| `src/registry/` | Configuraciones de productos |
+| `src/modules/tenants/` | Lógica de negocio de tenants |
+| `src/app/api/payments/validate/route.ts` | Crea tenant al validar pago |
+| `src/app/tenant/[slug]/layout.tsx` | Carga appType y producto |
+| `src/app/tenant/[slug]/components/TenantSidebar.tsx` | Menús dinámicos |
+| `prisma/tenant-schemas/` | Schemas de BD por tipo de app |
+
+## Productos Existentes
+
+| ID | Nombre | Schema |
+|----|--------|--------|
+| `gestion-adm` | Gestión Empresarial ADM | `gestion-adm.prisma` |
+| `reservas` | Sistema de Reservas | `reservas.prisma` |
+| `pos` | Punto de Venta | `pos.prisma` |
+
+## Flujo de Creación Automática de Tenant
+
+1. Usuario compra producto con `createsTenant: true`
+2. Al validar pago (`/api/payments/validate`):
+   - Se detecta el producto
+   - Se obtiene `appType` del producto
+   - Se crea Tenant con `appType` y `schemaPath`
+3. Admin aprovisiona el tenant (`/dashboard/empresas`)
+4. Se crea branch en Neon DB
+5. Se aplica el schema correspondiente
+6. Tenant queda ACTIVE
+7. Usuario accede a `empresa.amaxoft.com`
+8. Sistema detecta `appType` y muestra dashboard correcto
+
+## Creación Manual de Tenant
+
+Los admins pueden crear tenants manualmente desde:
+- `/dashboard/empresas/nueva`
+- Seleccionar tipo de aplicación
+- Asignar usuario propietario
+- Completar datos de empresa
+
+## Notas Importantes
+
+1. **El `appType` debe coincidir** entre:
+   - `ProductConfig.id` en el registry
+   - `Product.appType` en la BD
+   - Clave en `menusByAppType` del sidebar
+
+2. **Cada producto nuevo necesita**:
+   - Configuración en registry
+   - Schema de Prisma
+   - Menú en sidebar
+   - Páginas de dashboard (opcional, puede reutilizar existentes)
+
+3. **Los schemas de tenant** deben incluir siempre:
+   - Modelo `Configuracion`
+   - Modelo `UsuarioTenant`
+   - Enums de roles
+
+4. **Para desarrollo local**:
+   - El sistema funciona en modo simulado sin Neon API
+   - Los tenants usan la misma BD principal

@@ -81,18 +81,18 @@ export const miProductoConfig: ProductConfig = {
   description: "Descripción del producto",
   version: "1.0.0",
   enabled: true,
-  
+
   dashboard: {
     basePath: "/tenant/[tenantId]/mi-producto",
     menuItems: [
       // Items del menú
     ],
   },
-  
+
   features: [
     // Features disponibles
   ],
-  
+
   permissions: {
     allowedRoles: ["USST", "ADM1"],
     customPermissions: {
@@ -126,10 +126,10 @@ Cada producto puede tener su propia configuración de dashboard:
 ```typescript
 dashboard: {
   basePath: "/tenant/[tenantId]/dashboard",
-  
+
   // Componente de layout personalizado (lazy loaded)
   layout: () => import("@/modules/mi-producto/components/Layout"),
-  
+
   // Items del menú lateral
   menuItems: [
     {
@@ -149,7 +149,7 @@ dashboard: {
       ],
     },
   ],
-  
+
   // Widgets del home (lazy loaded)
   homeWidgets: [
     {
@@ -160,7 +160,7 @@ dashboard: {
       permissions: ["widget.view"],
     },
   ],
-  
+
   // Tema personalizado
   theme: {
     primaryColor: "#166099",
@@ -202,7 +202,7 @@ Sistema de permisos granular por producto:
 permissions: {
   // Roles que pueden acceder al producto
   allowedRoles: ["USST", "ADM1", "ADM2"],
-  
+
   // Permisos específicos
   customPermissions: {
     "recurso.create": {
@@ -221,10 +221,10 @@ permissions: {
 
 ## Productos Disponibles
 
-| ID | Nombre | Descripción |
-|----|--------|-------------|
+| ID          | Nombre                  | Descripción          |
+| ----------- | ----------------------- | -------------------- |
 | gestion-adm | Gestión Empresarial ADM | Sistema ERP completo |
-| reservas | Sistema de Reservas | Gestión de reservas |
+| reservas    | Sistema de Reservas     | Gestión de reservas  |
 
 ## Notas
 

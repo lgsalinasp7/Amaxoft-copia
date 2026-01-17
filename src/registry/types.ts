@@ -13,31 +13,31 @@ import { ComponentType } from "react";
 export interface ProductConfig {
   /** Identificador único del producto */
   id: string;
-  
+
   /** Nombre visible del producto */
   name: string;
-  
+
   /** Descripción corta */
   description: string;
-  
+
   /** Versión actual */
   version: string;
-  
+
   /** Path al schema de Prisma (si tiene schema específico) */
   schemaPath?: string;
-  
+
   /** Si está habilitado */
   enabled: boolean;
-  
+
   /** Configuración del dashboard */
   dashboard: DashboardConfig;
-  
+
   /** Características disponibles */
   features: ProductFeature[];
-  
+
   /** Configuración de permisos */
   permissions: ProductPermissions;
-  
+
   /** Metadatos adicionales */
   metadata?: Record<string, any>;
 }
@@ -49,16 +49,16 @@ export interface ProductConfig {
 export interface DashboardConfig {
   /** Ruta base del dashboard */
   basePath: string;
-  
+
   /** Componente de layout (lazy loaded) */
   layout?: () => Promise<{ default: ComponentType<any> }>;
-  
+
   /** Items del menú lateral */
   menuItems: DashboardMenuItem[];
-  
+
   /** Widgets del home */
   homeWidgets?: DashboardWidget[];
-  
+
   /** Tema/colores del producto */
   theme?: {
     primaryColor?: string;
@@ -103,7 +103,7 @@ export interface ProductFeature {
 export interface ProductPermissions {
   /** Roles que pueden acceder al producto */
   allowedRoles: string[];
-  
+
   /** Permisos específicos del producto */
   customPermissions?: {
     [permissionId: string]: {

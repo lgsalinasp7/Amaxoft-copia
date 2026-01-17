@@ -27,11 +27,7 @@ La implementación de autenticación se mantiene en `src/lib/auth*.ts` por compa
 
 ```typescript
 // Tipos
-import type { 
-  TokenPayload, 
-  LoginCredentials,
-  AuthResult 
-} from "@/modules/auth";
+import type { TokenPayload, LoginCredentials, AuthResult } from "@/modules/auth";
 
 // Funciones de auth
 import { auth, signIn, signOut } from "@/modules/auth";
@@ -54,19 +50,19 @@ La implementación principal está en:
 
 ## Roles de Usuario
 
-| Rol | Nivel | Descripción |
-|-----|-------|-------------|
-| USST | 1 | Usuario Estándar |
-| USPR | 2 | Usuario Premium |
-| USPL | 3 | Usuario Platinum |
-| ASIN | 4 | Asesor Interno |
-| ASEX | 4 | Asesor Externo |
-| ADM1 | 5 | Administrador Nivel 1 |
-| ADM2 | 6 | Administrador Nivel 2 |
-| CEO1 | 7 | CEO Nivel 1 |
-| CEO2 | 8 | CEO Nivel 2 |
-| CEO3 | 9 | CEO Nivel 3 |
-| CEOM | 10 | CEO Master |
+| Rol  | Nivel | Descripción           |
+| ---- | ----- | --------------------- |
+| USST | 1     | Usuario Estándar      |
+| USPR | 2     | Usuario Premium       |
+| USPL | 3     | Usuario Platinum      |
+| ASIN | 4     | Asesor Interno        |
+| ASEX | 4     | Asesor Externo        |
+| ADM1 | 5     | Administrador Nivel 1 |
+| ADM2 | 6     | Administrador Nivel 2 |
+| CEO1 | 7     | CEO Nivel 1           |
+| CEO2 | 8     | CEO Nivel 2           |
+| CEO3 | 9     | CEO Nivel 3           |
+| CEOM | 10    | CEO Master            |
 
 ## API Routes
 

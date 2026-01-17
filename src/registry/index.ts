@@ -33,7 +33,7 @@ import { reservasConfig } from "./products/reservas";
 
 export const productRegistry: ProductRegistry = {
   "gestion-adm": gestionAdmConfig,
-  "reservas": reservasConfig,
+  reservas: reservasConfig,
 };
 
 // ============================================================================
@@ -86,11 +86,7 @@ export function hasProductAccess(productId: string, userRole: string): boolean {
 /**
  * Verifica si un rol tiene un permiso específico en un producto
  */
-export function hasPermission(
-  productId: string,
-  permissionId: string,
-  userRole: string
-): boolean {
+export function hasPermission(productId: string, permissionId: string, userRole: string): boolean {
   const product = getProduct(productId);
   if (!product) return false;
 

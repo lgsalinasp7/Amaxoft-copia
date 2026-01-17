@@ -12,7 +12,11 @@ import type { MembershipHistoryWithRelations } from "../types";
 // Repositorio
 // ============================================================================
 
-export class MembershipRepository extends BaseRepository<Membership, Partial<Membership>, Partial<Membership>> {
+export class MembershipRepository extends BaseRepository<
+  Membership,
+  Partial<Membership>,
+  Partial<Membership>
+> {
   protected modelName = "membership";
 
   constructor(prisma: PrismaClient) {

@@ -108,7 +108,13 @@ import { UserService } from "@/modules/users/services/user.service";
 → Crear en `src/infrastructure/`
 
 ### Nuevo Producto Multi-tenant
-→ Crear configuración en `src/registry/products/`
+→ **Ver `.cursor/rules/multi-tenant-products.mdc`** para guía completa
+→ Pasos resumidos:
+  1. Config en `src/registry/products/`
+  2. Schema en `prisma/tenant-schemas/`
+  3. Menú en `TenantSidebar.tsx` → `menusByAppType`
+  4. Páginas en `src/app/tenant/[slug]/`
+  5. Producto en BD con `appType` y `createsTenant: true`
 
 ### Operación Compleja Multi-servicio
 → Crear Use Case en `src/modules/[modulo]/use-cases/`
@@ -134,6 +140,7 @@ import { UserService } from "@/modules/users/services/user.service";
 
 - `modular-architecture.mdc` - Cómo crear módulos
 - `product-registry.mdc` - Cómo agregar productos
+- `multi-tenant-products.mdc` - **Guía completa para crear nuevos productos multi-tenant**
 - `infrastructure-layer.mdc` - Cómo usar infraestructura
 - `use-cases-pattern.mdc` - Cómo crear use cases
 - `error-handling-standardization.mdc` - Manejo de errores
