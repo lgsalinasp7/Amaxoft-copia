@@ -1,7 +1,7 @@
 # Infraestructura
 
 Este directorio contiene los servicios de infraestructura del sistema,
-incluyendo conexiones a bases de datos y APIs externas.
+incluyendo conexiones a bases de datos, APIs externas y servicios de soporte.
 
 ## Estructura
 
@@ -11,8 +11,12 @@ infrastructure/
 │   ├── prisma-main.ts       # Cliente Prisma para BD principal
 │   ├── prisma-tenant.ts     # Cliente Prisma para tenants
 │   └── tenant-connection.ts # Cache de conexiones
-└── neon/
-    └── neon-api.ts          # Wrapper de API de Neon
+├── neon/
+│   └── neon-api.ts          # Wrapper de API de Neon
+├── email/
+│   └── index.ts             # Cola y servicio de emails
+└── logging/
+    └── index.ts             # Sistema de logging
 ```
 
 ## database/

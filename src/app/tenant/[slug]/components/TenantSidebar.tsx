@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
@@ -15,6 +15,14 @@ import {
   X,
   FolderKanban,
   BarChart3,
+  Calendar,
+  Grid3x3,
+  Clock,
+  Home,
+  ShoppingCart,
+  DollarSign,
+  CreditCard,
+  LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
@@ -24,8 +32,10 @@ interface TenantSidebarProps {
     slug: string;
     name: string;
     logoUrl: string | null;
+    appType?: string;
   };
-  productName?: string; // Nombre del producto (ej: "Gestión Empresarial ADM")
+  productName?: string;
+  appType?: string;
   variant?: "desktop" | "mobile";
   onClose?: () => void;
 }
@@ -33,68 +43,86 @@ interface TenantSidebarProps {
 interface MenuItem {
   label: string;
   href: string;
-  icon: React.ElementType;
+  icon: LucideIcon;
   subItems?: MenuItem[];
 }
 
-const menuItems: MenuItem[] = [
-  {
-    label: "Dashboard",
-    href: "",
-    icon: LayoutDashboard,
-  },
-  {
-    label: "Proyectos",
-    href: "/proyectos",
-    icon: FolderKanban,
-  },
-  {
-    label: "Órdenes de Trabajo",
-    href: "/ordenes",
-    icon: ClipboardList,
-  },
-  {
-    label: "Reportes",
-    href: "/reportes",
-    icon: BarChart3,
-  },
-  {
-    label: "Usuarios",
-    href: "/usuarios",
-    icon: Users,
-  },
-  {
-    label: "Materiales",
-    href: "/materiales",
-    icon: Package,
-  },
-  {
-    label: "Configuración",
-    href: "/configuracion",
-    icon: Settings,
-    subItems: [
-      {
-        label: "General",
-        href: "/configuracion/general",
-        icon: Settings,
-      },
-      {
-        label: "Plantillas",
-        href: "/configuracion/plantillas",
-        icon: FileText,
-      },
-    ],
-  },
-];
+// Mapeo de iconos por nombre (para usar desde el registry)
+const iconMap: Record<string, LucideIcon> = {
+  Home: Home,
+  LayoutDashboard: LayoutDashboard,
+  ClipboardList: ClipboardList,
+  FolderKanban: FolderKanban,
+  Users: Users,
+  Package: Package,
+  BarChart3: BarChart3,
+  Settings: Settings,
+  FileText: FileText,
+  Calendar: Calendar,
+  Grid3x3: Grid3x3,
+  Clock: Clock,
+  ShoppingCart: ShoppingCart,
+  DollarSign: DollarSign,
+  CreditCard: CreditCard,
+};
+
+// Menús por tipo de aplicación
+const menusByAppType: Record<string, MenuItem[]> = {
+  "gestion-adm": [
+    { label: "Dashboard", href: "", icon: LayoutDashboard },
+    { label: "Proyectos", href: "/proyectos", icon: FolderKanban },
+    { label: "Órdenes de Trabajo", href: "/ordenes", icon: ClipboardList },
+    { label: "Reportes", href: "/reportes", icon: BarChart3 },
+    { label: "Usuarios", href: "/usuarios", icon: Users },
+    { label: "Materiales", href: "/materiales", icon: Package },
+    {
+      label: "Configuración",
+      href: "/configuracion",
+      icon: Settings,
+      subItems: [
+        { label: "General", href: "/configuracion/general", icon: Settings },
+        { label: "Plantillas", href: "/configuracion/plantillas", icon: FileText },
+      ],
+    },
+  ],
+  reservas: [
+    { label: "Inicio", href: "", icon: Home },
+    { label: "Reservas", href: "/reservas", icon: Calendar },
+    { label: "Calendario", href: "/reservas/calendario", icon: Calendar },
+    { label: "Mesas/Espacios", href: "/mesas", icon: Grid3x3 },
+    { label: "Clientes", href: "/clientes", icon: Users },
+    { label: "Horarios", href: "/horarios", icon: Clock },
+    { label: "Reportes", href: "/reportes", icon: BarChart3 },
+    { label: "Configuración", href: "/configuracion", icon: Settings },
+  ],
+  pos: [
+    { label: "Ventas", href: "", icon: ShoppingCart },
+    { label: "Nueva Venta", href: "/venta", icon: CreditCard },
+    { label: "Productos", href: "/productos", icon: Package },
+    { label: "Categorías", href: "/categorias", icon: Grid3x3 },
+    { label: "Caja", href: "/caja", icon: DollarSign },
+    { label: "Mesas", href: "/mesas", icon: Grid3x3 },
+    { label: "Reportes", href: "/reportes", icon: BarChart3 },
+    { label: "Usuarios", href: "/usuarios", icon: Users },
+    { label: "Configuración", href: "/configuracion", icon: Settings },
+  ],
+};
 
 export function TenantSidebar({
   tenant,
   productName = "Gestión Empresarial ADM",
+  appType = "gestion-adm",
   variant = "desktop",
   onClose,
 }: TenantSidebarProps) {
   const pathname = usePathname();
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
+
+  // Obtener los items de menú según el tipo de app
+  const menuItems = useMemo(() => {
+    const effectiveAppType = tenant.appType || appType;
+    return menusByAppType[effectiveAppType] || menusByAppType["gestion-adm"];
+  }, [tenant.appType, appType]);
 
   const isActive = (href: string) => {
     const fullHref = `/tenant/${tenant.slug}${href}`;

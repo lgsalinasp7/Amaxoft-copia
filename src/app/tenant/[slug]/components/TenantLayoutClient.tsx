@@ -13,14 +13,17 @@ interface TenantLayoutClientProps {
     name: string;
     slug: string;
     logoUrl: string | null;
+    appType?: string;
   };
   productName?: string; // Nombre del producto (ej: "Gestión Empresarial ADM")
+  appType?: string; // Tipo de aplicación (ej: "gestion-adm", "reservas", "pos")
   children: React.ReactNode;
 }
 
 export function TenantLayoutClient({
   tenant,
   productName = "Gestión Empresarial ADM",
+  appType = "gestion-adm",
   children,
 }: TenantLayoutClientProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -98,12 +101,13 @@ export function TenantLayoutClient({
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
               className="fixed top-0 left-0 h-full w-72 bg-white z-50 flex flex-col shadow-2xl lg:hidden"
             >
-              <TenantSidebar
-                tenant={tenant}
-                productName={productName}
-                variant="mobile"
-                onClose={toggleMobileMenu}
-              />
+            <TenantSidebar
+              tenant={tenant}
+              productName={productName}
+              appType={appType}
+              variant="mobile"
+              onClose={toggleMobileMenu}
+            />
             </motion.aside>
           </>
         )}
@@ -113,7 +117,7 @@ export function TenantLayoutClient({
       <div className="flex flex-1 overflow-hidden">
         {/* Desktop Sidebar */}
         <aside className="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 lg:flex-shrink-0 border-r border-gray-200 bg-white">
-          <TenantSidebar tenant={tenant} productName={productName} variant="desktop" />
+          <TenantSidebar tenant={tenant} productName={productName} appType={appType} variant="desktop" />
         </aside>
 
         {/* Contenido principal */}

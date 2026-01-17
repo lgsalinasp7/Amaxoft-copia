@@ -1,0 +1,416 @@
+// ============================================
+// SCHEMA PARA BASE DE DATOS DE TENANTS - POS
+// ============================================
+//
+// Este schema define las tablas para el sistema
+// Punto de Venta (POS) para restaurantes, bares, tiendas, etc.
+//
+// Cada tenant de tipo "pos" tendrá estas tablas
+// en su branch de Neon.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/@prisma/tenant-pos-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("TENANT_DATABASE_URL")
+}
+
+// ============================================
+// CONFIGURACIÓN DEL TENANT
+// ============================================
+
+model Configuracion {
+  id                 String   @id @default(cuid())
+  
+  // Información del negocio
+  nombreNegocio      String
+  nit                String?
+  logoUrl            String?
+  direccion          String?
+  telefono           String?
+  email              String?
+  
+  // Configuración fiscal
+  regimen            String?  // "Régimen simplificado", "Responsable de IVA"
+  resolucionFactura  String?
+  prefijoFactura     String   @default("POS")
+  siguienteNumero    Int      @default(1)
+  
+  // Configuración de impuestos
+  iva                Decimal  @default(19) @db.Decimal(5, 2)
+  impoconsumo        Decimal  @default(0) @db.Decimal(5, 2)
+  
+  // Propinas
+  propinaSugerida    Decimal  @default(10) @db.Decimal(5, 2)
+  
+  // Moneda
+  moneda             String   @default("COP")
+  simboloMoneda      String   @default("$")
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@map("configuracion")
+}
+
+// ============================================
+// USUARIOS DEL TENANT
+// ============================================
+
+model UsuarioTenant {
+  id                 String   @id @default(cuid())
+  
+  userIdPrincipal    String?  @unique
+  
+  email              String   @unique
+  nombre             String
+  password           String?
+  pin                String?  // PIN de 4-6 dígitos para acceso rápido
+  
+  rol                RolTenant @default(CAJERO)
+  
+  telefono           String?
+  activo             Boolean  @default(true)
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  lastLoginAt        DateTime?
+  
+  // Relaciones
+  ventas             Venta[]
+  aperturasCaja      AperturaCaja[]
+  movimientosCaja    MovimientoCaja[]
+
+  @@index([email])
+  @@index([pin])
+  @@index([rol, activo])
+  @@map("usuarios_tenant")
+}
+
+// ============================================
+// CATEGORÍAS DE PRODUCTOS
+// ============================================
+
+model Categoria {
+  id                 String   @id @default(cuid())
+  
+  nombre             String   @unique
+  descripcion        String?
+  color              String?  // Color para mostrar en POS
+  icono              String?
+  orden              Int      @default(0)
+  activa             Boolean  @default(true)
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  productos          Producto[]
+
+  @@index([orden])
+  @@index([activa])
+  @@map("categorias")
+}
+
+// ============================================
+// PRODUCTOS
+// ============================================
+
+model Producto {
+  id                 String   @id @default(cuid())
+  
+  codigo             String   @unique
+  nombre             String
+  descripcion        String?
+  
+  categoriaId        String
+  categoria          Categoria @relation(fields: [categoriaId], references: [id])
+  
+  // Precios
+  precio             Decimal  @db.Decimal(12, 2)
+  costo              Decimal? @db.Decimal(12, 2)
+  
+  // Impuestos
+  aplicaIva          Boolean  @default(true)
+  aplicaImpoconsumo  Boolean  @default(false)
+  
+  // Inventario
+  controlaInventario Boolean  @default(false)
+  stockActual        Decimal  @default(0) @db.Decimal(12, 2)
+  stockMinimo        Decimal  @default(0) @db.Decimal(12, 2)
+  unidadMedida       String   @default("UND")
+  
+  // Imagen
+  imagenUrl          String?
+  
+  // Estado
+  activo             Boolean  @default(true)
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  // Relaciones
+  detallesVenta      DetalleVenta[]
+  modificadores      ProductoModificador[]
+
+  @@index([categoriaId, activo])
+  @@index([codigo])
+  @@index([nombre])
+  @@map("productos")
+}
+
+// ============================================
+// MODIFICADORES DE PRODUCTO
+// ============================================
+
+model Modificador {
+  id                 String   @id @default(cuid())
+  
+  nombre             String
+  descripcion        String?
+  precioAdicional    Decimal  @default(0) @db.Decimal(12, 2)
+  obligatorio        Boolean  @default(false)
+  activo             Boolean  @default(true)
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  productos          ProductoModificador[]
+
+  @@map("modificadores")
+}
+
+model ProductoModificador {
+  id                 String   @id @default(cuid())
+  
+  productoId         String
+  producto           Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  
+  modificadorId      String
+  modificador        Modificador @relation(fields: [modificadorId], references: [id], onDelete: Cascade)
+
+  @@unique([productoId, modificadorId])
+  @@map("productos_modificadores")
+}
+
+// ============================================
+// MESAS (OPCIONAL - PARA RESTAURANTES)
+// ============================================
+
+model Mesa {
+  id                 String   @id @default(cuid())
+  
+  numero             String   @unique
+  nombre             String?
+  capacidad          Int      @default(4)
+  zona               String?
+  activa             Boolean  @default(true)
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  ventas             Venta[]
+
+  @@map("mesas")
+}
+
+// ============================================
+// VENTAS
+// ============================================
+
+model Venta {
+  id                 String   @id @default(cuid())
+  
+  // Numeración
+  numero             String   @unique  // "POS-000001"
+  
+  // Tipo de venta
+  tipo               TipoVenta @default(MOSTRADOR)
+  
+  // Mesa (si aplica)
+  mesaId             String?
+  mesa               Mesa?    @relation(fields: [mesaId], references: [id])
+  
+  // Cliente (opcional)
+  clienteNombre      String?
+  clienteDocumento   String?
+  clienteTelefono    String?
+  
+  // Vendedor
+  vendedorId         String
+  vendedor           UsuarioTenant @relation(fields: [vendedorId], references: [id])
+  
+  // Totales
+  subtotal           Decimal  @db.Decimal(12, 2)
+  descuento          Decimal  @default(0) @db.Decimal(12, 2)
+  iva                Decimal  @default(0) @db.Decimal(12, 2)
+  impoconsumo        Decimal  @default(0) @db.Decimal(12, 2)
+  propina            Decimal  @default(0) @db.Decimal(12, 2)
+  total              Decimal  @db.Decimal(12, 2)
+  
+  // Pago
+  estado             EstadoVenta @default(PENDIENTE)
+  metodoPago         MetodoPago?
+  efectivoRecibido   Decimal? @db.Decimal(12, 2)
+  cambio             Decimal? @db.Decimal(12, 2)
+  
+  // Referencia de pago electrónico
+  referenciaPago     String?
+  
+  // Notas
+  notas              String?
+  
+  // Apertura de caja asociada
+  aperturaCajaId     String?
+  aperturaCaja       AperturaCaja? @relation(fields: [aperturaCajaId], references: [id])
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  // Relaciones
+  detalles           DetalleVenta[]
+
+  @@index([estado, createdAt])
+  @@index([vendedorId])
+  @@index([mesaId])
+  @@index([numero])
+  @@map("ventas")
+}
+
+// ============================================
+// DETALLE DE VENTA
+// ============================================
+
+model DetalleVenta {
+  id                 String   @id @default(cuid())
+  
+  ventaId            String
+  venta              Venta    @relation(fields: [ventaId], references: [id], onDelete: Cascade)
+  
+  productoId         String
+  producto           Producto @relation(fields: [productoId], references: [id])
+  
+  cantidad           Decimal  @db.Decimal(12, 2)
+  precioUnitario     Decimal  @db.Decimal(12, 2)
+  descuento          Decimal  @default(0) @db.Decimal(12, 2)
+  subtotal           Decimal  @db.Decimal(12, 2)
+  
+  // Modificadores aplicados (JSON)
+  modificadores      String?  @db.Text
+  
+  notas              String?
+  
+  createdAt          DateTime @default(now())
+
+  @@index([ventaId])
+  @@index([productoId])
+  @@map("detalles_venta")
+}
+
+// ============================================
+// CAJA
+// ============================================
+
+model AperturaCaja {
+  id                 String   @id @default(cuid())
+  
+  // Usuario que abrió la caja
+  usuarioId          String
+  usuario            UsuarioTenant @relation(fields: [usuarioId], references: [id])
+  
+  // Montos
+  montoInicial       Decimal  @db.Decimal(12, 2)
+  montoFinal         Decimal? @db.Decimal(12, 2)
+  
+  // Estado
+  estado             EstadoCaja @default(ABIERTA)
+  
+  // Fechas
+  fechaApertura      DateTime @default(now())
+  fechaCierre        DateTime?
+  
+  // Totales calculados al cierre
+  totalVentasEfectivo   Decimal? @db.Decimal(12, 2)
+  totalVentasTarjeta    Decimal? @db.Decimal(12, 2)
+  totalVentasOtros      Decimal? @db.Decimal(12, 2)
+  diferencia            Decimal? @db.Decimal(12, 2)
+  
+  notas              String?
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  // Relaciones
+  ventas             Venta[]
+  movimientos        MovimientoCaja[]
+
+  @@index([usuarioId, estado])
+  @@index([fechaApertura])
+  @@map("aperturas_caja")
+}
+
+model MovimientoCaja {
+  id                 String   @id @default(cuid())
+  
+  aperturaCajaId     String
+  aperturaCaja       AperturaCaja @relation(fields: [aperturaCajaId], references: [id], onDelete: Cascade)
+  
+  usuarioId          String
+  usuario            UsuarioTenant @relation(fields: [usuarioId], references: [id])
+  
+  tipo               TipoMovimientoCaja
+  monto              Decimal  @db.Decimal(12, 2)
+  motivo             String
+  
+  createdAt          DateTime @default(now())
+
+  @@index([aperturaCajaId])
+  @@map("movimientos_caja")
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+enum RolTenant {
+  ADMIN
+  GERENTE
+  CAJERO
+  MESERO
+  VISUALIZADOR
+}
+
+enum TipoVenta {
+  MOSTRADOR
+  MESA
+  DOMICILIO
+  LLEVAR
+}
+
+enum EstadoVenta {
+  PENDIENTE
+  PAGADA
+  ANULADA
+}
+
+enum MetodoPago {
+  EFECTIVO
+  TARJETA_CREDITO
+  TARJETA_DEBITO
+  TRANSFERENCIA
+  NEQUI
+  DAVIPLATA
+  MIXTO
+}
+
+enum EstadoCaja {
+  ABIERTA
+  CERRADA
+}
+
+enum TipoMovimientoCaja {
+  ENTRADA
+  SALIDA
+}

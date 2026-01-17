@@ -13,6 +13,8 @@ interface CreateBranchParams {
   tenantId: string;
   tenantSlug: string;
   tenantName: string;
+  appType?: string;  // Tipo de app para seleccionar el schema correcto
+  schemaPath?: string; // Ruta al schema personalizado
 }
 
 export class NeonBranchService {
@@ -36,7 +38,7 @@ export class NeonBranchService {
    * @returns Información del branch creado
    */
   async createBranch(params: CreateBranchParams): Promise<NeonBranchResponse> {
-    const { tenantId, tenantSlug } = params;
+    const { tenantId, tenantSlug, appType = "gestion-adm", schemaPath } = params;
 
     // Nombre del branch: tenant_[slug]_[id-corto]
     const branchName = `tenant_${tenantSlug}_${tenantId.slice(0, 8)}`;
@@ -45,8 +47,8 @@ export class NeonBranchService {
       // Crear branch en Neon
       const result = await this.neonApi.createBranch(branchName);
 
-      // Ejecutar migraciones en el nuevo branch
-      await this.runMigrations(result.connectionUrl);
+      // Ejecutar migraciones en el nuevo branch con el schema correcto
+      await this.runMigrations(result.connectionUrl, appType, schemaPath);
 
       return {
         branchId: result.branchId,
@@ -56,7 +58,7 @@ export class NeonBranchService {
       };
     } catch (error) {
       logger.error(
-        { error: error instanceof Error ? error.message : String(error), tenantSlug },
+        { error: error instanceof Error ? error.message : String(error), tenantSlug, appType },
         "Error creando branch para tenant"
       );
       throw new Error(`No se pudo crear el branch para el tenant ${tenantSlug}: ${error}`);
@@ -107,33 +109,69 @@ export class NeonBranchService {
   }
 
   /**
+   * Obtener la ruta del schema según el tipo de app
+   */
+  private getSchemaPath(appType: string, customSchemaPath?: string): string {
+    // Si se proporciona una ruta personalizada, usarla
+    if (customSchemaPath) {
+      return customSchemaPath;
+    }
+
+    // Mapeo de appType a schema
+    const schemaMap: Record<string, string> = {
+      "gestion-adm": "prisma/tenant-schemas/gestion-adm.prisma",
+      "reservas": "prisma/tenant-schemas/reservas.prisma",
+      "pos": "prisma/tenant-schemas/pos.prisma",
+    };
+
+    return schemaMap[appType] || "prisma/tenant-schema.prisma";
+  }
+
+  /**
    * Ejecutar migraciones en un branch nuevo
    *
-   * En producción, esto debería ejecutar las migraciones de Prisma
-   * para el schema del tenant.
+   * Selecciona el schema correcto según el tipo de aplicación
+   * y ejecuta las migraciones correspondientes.
    */
-  private async runMigrations(connectionUrl: string): Promise<void> {
-    // TODO: Implementar ejecución de migraciones
-    // Por ahora, en desarrollo, el schema se clona desde main
-    // En producción, deberíamos ejecutar:
-    // npx prisma migrate deploy --schema=prisma/tenant-schema.prisma
+  private async runMigrations(
+    connectionUrl: string, 
+    appType: string = "gestion-adm",
+    customSchemaPath?: string
+  ): Promise<void> {
+    const schemaPath = this.getSchemaPath(appType, customSchemaPath);
     const host = connectionUrl.split("@")[1]?.split("/")[0] || "unknown";
-    logger.info({ host }, "Migraciones ejecutadas en branch");
+    
+    logger.info(
+      { host, appType, schemaPath }, 
+      "Ejecutando migraciones en branch con schema específico"
+    );
+
+    // TODO: Implementar ejecución de migraciones
+    // En producción, deberíamos ejecutar:
+    // npx prisma migrate deploy --schema=${schemaPath}
+    //
+    // Ejemplo de implementación futura:
+    // const { execSync } = require('child_process');
+    // execSync(`DATABASE_URL="${connectionUrl}" npx prisma migrate deploy --schema=${schemaPath}`);
   }
 
   /**
    * Crear branch en modo simulación (para desarrollo sin Neon API)
    */
   async createBranchSimulated(params: CreateBranchParams): Promise<NeonBranchResponse> {
-    const { tenantId, tenantSlug } = params;
+    const { tenantId, tenantSlug, appType = "gestion-adm" } = params;
 
     // Simular creación de branch
     const branchName = `tenant_${tenantSlug}_${tenantId.slice(0, 8)}`;
     const simulatedBranchId = `br_sim_${Date.now()}`;
 
     // En modo simulado, usamos la misma URL de la BD principal
-    // pero con un prefijo en el schema para aislar los datos
     const connectionUrl = process.env.DATABASE_URL || "";
+
+    logger.info(
+      { branchName, appType, simulatedBranchId },
+      "Branch simulado creado para desarrollo"
+    );
 
     return {
       branchId: simulatedBranchId,

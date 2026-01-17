@@ -1,0 +1,171 @@
+# Capa de Infraestructura
+
+## Concepto
+
+La capa de **infraestructura** contiene servicios técnicos que NO son lógica de negocio:
+- Conexiones a bases de datos
+- APIs externas
+- Email
+- Logging
+- Cache
+
+## Ubicación
+
+```
+src/infrastructure/
+├── database/           # Conexiones Prisma
+│   ├── prisma-main.ts      # BD principal
+│   ├── prisma-tenant.ts    # BD por tenant
+│   └── tenant-connection.ts # Cache de conexiones
+├── neon/               # API de Neon Database
+│   └── neon-api.ts
+├── email/              # Sistema de emails
+│   └── index.ts
+└── logging/            # Sistema de logging
+    └── index.ts
+```
+
+## Uso de Base de Datos
+
+### BD Principal
+
+```typescript
+import { prismaMain } from "@/infrastructure/database/prisma-main";
+
+const users = await prismaMain.user.findMany();
+```
+
+### BD de Tenant
+
+```typescript
+import { getTenantPrisma } from "@/infrastructure/database/prisma-tenant";
+
+const tenantPrisma = await getTenantPrisma("mi-tenant");
+const ordenes = await tenantPrisma.ordenTrabajo.findMany();
+```
+
+### API de Neon
+
+```typescript
+import { NeonAPI } from "@/infrastructure/neon/neon-api";
+
+const neon = new NeonAPI();
+await neon.createBranch("tenant_nuevo");
+```
+
+## Uso de Email
+
+```typescript
+import { emailQueue, EmailService } from "@/infrastructure/email";
+
+// Agregar a cola (asíncrono)
+await emailQueue.add("welcome", {
+  user: userObject,
+  quotation: quotationObject,
+});
+
+// Enviar directamente
+await EmailService.sendWelcomeWithQuotation(user, quotation);
+```
+
+## Uso de Logging
+
+```typescript
+import { logger } from "@/infrastructure/logging";
+
+// Logging básico
+logger.info("Mensaje simple");
+logger.debug({ userId: "123" }, "Usuario procesado");
+logger.error({ error }, "Error al procesar");
+
+// Child logger con contexto
+const userLogger = logger.child({ userId: "123" });
+userLogger.info("Acción del usuario");
+```
+
+## Agregar Nuevo Servicio de Infraestructura
+
+### Paso 1: Crear carpeta
+
+```
+src/infrastructure/mi-servicio/
+├── index.ts       # Exports
+├── README.md      # Documentación
+└── mi-servicio.ts # Implementación
+```
+
+### Paso 2: Implementar
+
+```typescript
+// src/infrastructure/mi-servicio/mi-servicio.ts
+import { logger } from "@/infrastructure/logging";
+
+export class MiServicio {
+  async connect(): Promise<void> {
+    logger.info("Conectando a MiServicio...");
+    // Implementación
+  }
+
+  async disconnect(): Promise<void> {
+    logger.info("Desconectando de MiServicio...");
+    // Implementación
+  }
+}
+
+export const miServicio = new MiServicio();
+```
+
+### Paso 3: Exportar
+
+```typescript
+// src/infrastructure/mi-servicio/index.ts
+export { MiServicio, miServicio } from "./mi-servicio";
+```
+
+### Paso 4: Documentar
+
+```markdown
+# Mi Servicio Infrastructure
+
+Descripción del servicio.
+
+## Uso
+
+\`\`\`typescript
+import { miServicio } from "@/infrastructure/mi-servicio";
+
+await miServicio.connect();
+\`\`\`
+```
+
+## Reglas Importantes
+
+1. **NO poner lógica de negocio** en infraestructura
+2. **Usar `logger`** para todos los logs, NUNCA `console.log`
+3. **Exportar instancias singleton** cuando sea apropiado
+4. **Documentar** cada servicio con README.md
+5. **Manejar errores** y logearlos apropiadamente
+
+## Diferencia: Infrastructure vs Modules
+
+| Aspecto | Infrastructure | Modules |
+|---------|---------------|---------|
+| Contiene | Servicios técnicos | Lógica de negocio |
+| Ejemplo | Email, BD, Logs | Cotizaciones, Pagos |
+| Dependencias | Librerías externas | Puede usar infrastructure |
+| Cambios | Raro, técnico | Frecuente, negocio |
+
+## Cuándo Usar Infrastructure
+
+- ✅ Conexiones a bases de datos
+- ✅ APIs externas (Stripe, MercadoPago, etc.)
+- ✅ Servicios de email
+- ✅ Logging centralizado
+- ✅ Cache (Redis, etc.)
+- ✅ File storage (S3, etc.)
+
+## Cuándo NO Usar Infrastructure
+
+- ❌ Lógica de negocio → usa `modules/`
+- ❌ Tipos de dominio → usa `modules/[modulo]/types/`
+- ❌ Validaciones de negocio → usa `modules/[modulo]/services/`

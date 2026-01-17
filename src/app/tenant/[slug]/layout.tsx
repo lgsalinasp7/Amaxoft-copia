@@ -3,6 +3,9 @@
  *
  * Este layout se aplica a todas las paginas del tenant.
  * Incluye sidebar y header especificos del tenant.
+ * 
+ * Soporta múltiples tipos de aplicación (appType) para mostrar
+ * diferentes dashboards según el producto adquirido.
  */
 
 import { Metadata } from "next";
@@ -10,10 +13,11 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { TenantProvider } from "@/shared/components/TenantProvider";
 import { TenantLayoutClient } from "./components/TenantLayoutClient";
+import { getProduct } from "@/registry";
 
 export const metadata: Metadata = {
-  title: "Órdenes de Trabajo | Tenant Dashboard",
-  description: "Sistema de gestión de órdenes de trabajo",
+  title: "Dashboard | Amaxoft",
+  description: "Sistema de gestión empresarial",
 };
 
 interface TenantLayoutProps {
@@ -35,6 +39,8 @@ export default async function TenantLayout({ children, params }: TenantLayoutPro
       plan: true,
       connectionUrl: true,
       logoUrl: true,
+      appType: true,  // Incluir el tipo de aplicación
+      productId: true,
     },
   });
 
@@ -73,9 +79,20 @@ export default async function TenantLayout({ children, params }: TenantLayoutPro
     );
   }
 
+  // Obtener información del producto desde el registry
+  const appType = tenant.appType || "gestion-adm";
+  const productConfig = getProduct(appType);
+  const productName = productConfig?.name || "Gestión Empresarial ADM";
+
   return (
     <TenantProvider tenantId={tenant.id} tenantSlug={tenant.slug} tenantName={tenant.name}>
-      <TenantLayoutClient tenant={tenant}>{children}</TenantLayoutClient>
+      <TenantLayoutClient 
+        tenant={tenant} 
+        productName={productName}
+        appType={appType}
+      >
+        {children}
+      </TenantLayoutClient>
     </TenantProvider>
   );
 }

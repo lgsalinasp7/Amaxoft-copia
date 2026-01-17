@@ -1,0 +1,281 @@
+# Registry de Productos Multi-Tenant
+
+## Concepto
+
+El **Product Registry** es el catálogo central de configuración para todos los productos/apps del sistema multi-tenant. Permite agregar nuevos productos de forma declarativa sin modificar código base.
+
+## Ubicación
+
+```
+src/registry/
+├── index.ts           # Registry central y helpers
+├── types.ts           # Tipos de configuración
+├── README.md          # Documentación
+└── products/
+    ├── index.ts       # Exportaciones
+    ├── gestion-adm.ts # Producto: Gestión ADM
+    └── reservas.ts    # Producto: Reservas
+```
+
+## Crear un Nuevo Producto
+
+### Paso 1: Crear archivo de configuración
+
+```typescript
+// src/registry/products/mi-producto.ts
+import type { ProductConfig } from "../types";
+
+export const miProductoConfig: ProductConfig = {
+  id: "mi-producto",
+  name: "Mi Producto",
+  description: "Descripción del producto",
+  version: "1.0.0",
+  schemaPath: "prisma/tenant-schemas/mi-producto.prisma", // opcional
+  enabled: true,
+
+  dashboard: {
+    basePath: "/tenant/[tenantId]/mi-producto",
+    
+    menuItems: [
+      {
+        id: "home",
+        label: "Inicio",
+        icon: "Home",      // Nombre del icono de Lucide
+        path: "/",
+      },
+      {
+        id: "seccion",
+        label: "Mi Sección",
+        icon: "Folder",
+        path: "/seccion",
+        permissions: ["seccion.view"], // Opcional
+        children: [
+          {
+            id: "seccion-list",
+            label: "Lista",
+            path: "/seccion",
+          },
+          {
+            id: "seccion-new",
+            label: "Nuevo",
+            path: "/seccion/nuevo",
+          },
+        ],
+      },
+    ],
+
+    homeWidgets: [
+      {
+        id: "mi-widget",
+        title: "Mi Widget",
+        component: () => import("@/components/widgets/MiWidget"),
+        size: "medium", // "small" | "medium" | "large"
+        permissions: ["widget.view"],
+      },
+    ],
+
+    theme: {
+      primaryColor: "#166099",
+      secondaryColor: "#4B5563",
+      logo: "/logos/mi-producto.svg",
+    },
+  },
+
+  features: [
+    {
+      id: "feature-basica",
+      name: "Feature Básica",
+      description: "Descripción de la feature",
+      enabled: true,
+    },
+    {
+      id: "feature-avanzada",
+      name: "Feature Avanzada",
+      description: "Requiere configuración adicional",
+      enabled: false,
+      config: {
+        apiKey: "xxx",
+        maxItems: 100,
+      },
+    },
+  ],
+
+  permissions: {
+    allowedRoles: ["USST", "USPR", "ADM1", "ADM2", "CEO1"],
+    
+    customPermissions: {
+      "recurso.create": {
+        name: "Crear Recurso",
+        description: "Puede crear nuevos recursos",
+        defaultRoles: ["ADM1", "ADM2"],
+      },
+      "recurso.delete": {
+        name: "Eliminar Recurso",
+        description: "Puede eliminar recursos",
+        defaultRoles: ["ADM2", "CEO1"],
+      },
+    },
+  },
+
+  metadata: {
+    category: "erp",
+    targetIndustry: ["general", "servicios"],
+    requiredAddons: [],
+  },
+};
+```
+
+### Paso 2: Exportar en `products/index.ts`
+
+```typescript
+export { miProductoConfig } from "./mi-producto";
+```
+
+### Paso 3: Agregar al registry en `index.ts`
+
+```typescript
+import { miProductoConfig } from "./products/mi-producto";
+
+export const productRegistry: ProductRegistry = {
+  // ... otros productos
+  "mi-producto": miProductoConfig,
+};
+```
+
+## Usar el Registry
+
+### Obtener Productos
+
+```typescript
+import { 
+  productRegistry, 
+  getProduct, 
+  getEnabledProducts 
+} from "@/registry";
+
+// Todos los productos
+const todos = Object.values(productRegistry);
+
+// Solo habilitados
+const habilitados = getEnabledProducts();
+
+// Producto específico
+const producto = getProduct("mi-producto");
+```
+
+### Verificar Features
+
+```typescript
+import { isFeatureEnabled } from "@/registry";
+
+if (isFeatureEnabled("mi-producto", "feature-avanzada")) {
+  // Mostrar funcionalidad avanzada
+}
+```
+
+### Verificar Permisos
+
+```typescript
+import { hasProductAccess, hasPermission } from "@/registry";
+
+// ¿Tiene acceso al producto?
+if (hasProductAccess("mi-producto", user.role)) {
+  // Mostrar producto
+}
+
+// ¿Tiene permiso específico?
+if (hasPermission("mi-producto", "recurso.delete", user.role)) {
+  // Mostrar botón eliminar
+}
+```
+
+### Obtener Menú
+
+```typescript
+import { getMenuItems } from "@/registry";
+
+const menuItems = getMenuItems("mi-producto");
+// Usar para renderizar sidebar
+```
+
+## Estructura de Tipos
+
+### ProductConfig
+
+```typescript
+interface ProductConfig {
+  id: string;                    // Identificador único
+  name: string;                  // Nombre visible
+  description: string;           // Descripción corta
+  version: string;               // Versión actual
+  schemaPath?: string;           // Path al schema Prisma
+  enabled: boolean;              // Si está habilitado
+  dashboard: DashboardConfig;    // Configuración del dashboard
+  features: ProductFeature[];    // Features disponibles
+  permissions: ProductPermissions; // Permisos
+  metadata?: Record<string, any>; // Metadatos adicionales
+}
+```
+
+### DashboardConfig
+
+```typescript
+interface DashboardConfig {
+  basePath: string;              // Ruta base del dashboard
+  layout?: () => Promise<...>;   // Componente de layout (lazy)
+  menuItems: DashboardMenuItem[]; // Items del menú
+  homeWidgets?: DashboardWidget[]; // Widgets del home
+  theme?: {                      // Tema personalizado
+    primaryColor?: string;
+    secondaryColor?: string;
+    logo?: string;
+  };
+}
+```
+
+### ProductFeature
+
+```typescript
+interface ProductFeature {
+  id: string;                    // ID de la feature
+  name: string;                  // Nombre visible
+  description: string;           // Descripción
+  enabled: boolean;              // Si está habilitada
+  config?: Record<string, any>;  // Configuración adicional
+}
+```
+
+## Reglas Importantes
+
+1. **ID único**: Cada producto debe tener un `id` único en kebab-case
+2. **Features deshabilitadas**: Crear features como `enabled: false` para funcionalidades futuras
+3. **Permisos granulares**: Definir permisos específicos para cada acción importante
+4. **Lazy loading**: Usar imports dinámicos para componentes de widgets/layout
+5. **Iconos**: Usar nombres de iconos de Lucide React
+
+## Ejemplo de Dashboard Dinámico
+
+```typescript
+// En un componente de dashboard
+import { getProduct, getMenuItems, hasPermission } from "@/registry";
+
+function TenantDashboard({ productId, userRole }) {
+  const product = getProduct(productId);
+  const menuItems = getMenuItems(productId);
+  
+  // Filtrar menú por permisos
+  const allowedMenuItems = menuItems.filter(item => {
+    if (!item.permissions) return true;
+    return item.permissions.every(p => hasPermission(productId, p, userRole));
+  });
+
+  return (
+    <DashboardLayout
+      theme={product?.dashboard.theme}
+      menuItems={allowedMenuItems}
+    >
+      {/* Contenido */}
+    </DashboardLayout>
+  );
+}
+```

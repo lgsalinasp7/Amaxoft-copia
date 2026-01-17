@@ -11,6 +11,7 @@ import {
 } from "@/lib/conversion-tracking";
 import { notificationService } from "@/services/notificationService";
 import { NotificationType, NotificationChannel } from "@prisma/client";
+import { getProduct } from "@/registry";
 
 /**
  * @swagger
@@ -113,12 +114,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Verificar si contiene producto ADM (para crear tenant)
-    const admProduct = quotation.quotationItems.find((item) =>
-      item.product?.sku?.startsWith("ADM")
+    // Buscar productos que crean tenant (usando el nuevo campo createsTenant)
+    const tenantProducts = quotation.quotationItems.filter(
+      (item) => item.product?.createsTenant === true
     );
 
-    let tenantCreated = false;
+    // Fallback: Si no hay productos con createsTenant, verificar si es producto ADM (compatibilidad)
+    const admProduct = tenantProducts.length === 0 
+      ? quotation.quotationItems.find((item) => item.product?.sku?.startsWith("ADM"))
+      : null;
+
+    const productsToCreateTenant = tenantProducts.length > 0 ? tenantProducts : (admProduct ? [admProduct] : []);
+
+    let tenantsCreated: Array<{ slug: string; appType: string; productSku?: string }> = [];
 
     // Iniciar transaccion para actualizar todo
     await prisma.$transaction(async (tx) => {
@@ -159,10 +167,20 @@ export async function POST(request: NextRequest) {
         });
       }
 
-      // 4. Si contiene producto ADM, crear tenant
-      if (admProduct) {
+      // 4. Crear tenants para cada producto que lo requiera
+      for (const item of productsToCreateTenant) {
+        const product = item.product;
+        if (!product) continue;
+
+        // Determinar el tipo de app
+        const appType = product.appType || "gestion-adm";
+        
+        // Obtener configuración del producto desde el registry
+        const productConfig = getProduct(appType);
+        const schemaPath = productConfig?.schemaPath || `prisma/tenant-schemas/${appType}.prisma`;
+
         // Generar slug a partir del nombre del cliente
-        const slug = quotation.clientName
+        const baseSlug = quotation.clientName
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-|-$/g, "")
@@ -170,29 +188,43 @@ export async function POST(request: NextRequest) {
 
         // Verificar que el slug no exista
         const existingTenant = await tx.tenant.findUnique({
-          where: { slug },
+          where: { slug: baseSlug },
         });
 
-        const finalSlug = existingTenant ? `${slug}-${Date.now().toString(36)}` : slug;
+        const finalSlug = existingTenant ? `${baseSlug}-${Date.now().toString(36)}` : baseSlug;
 
         await tx.tenant.create({
           data: {
             name: quotation.clientName || quotation.clientCompany || "Empresa",
             slug: finalSlug,
-            branchName: `tenant_${finalSlug}_${Date.now().toString(36)}`, // Nombre unico para el branch
-            status: "PENDING", // El aprovisionamiento se hace manualmente desde /dashboard/empresas
+            branchName: `tenant_${finalSlug}_${Date.now().toString(36)}`,
+            status: "PENDING",
             plan: "PRO",
             userId: quotation.userId!,
             quotationId: quotationId,
             email: quotation.clientEmail || "",
+            // Nuevos campos para multi-producto
+            productId: product.id,
+            appType: appType,
+            schemaPath: schemaPath,
           },
         });
 
-        tenantCreated = true;
+        tenantsCreated.push({
+          slug: finalSlug,
+          appType: appType,
+          productSku: product.sku,
+        });
 
         logger.info(
-          { quotationId, tenantSlug: finalSlug, userId: quotation.userId },
-          "Tenant created for ADM product"
+          { 
+            quotationId, 
+            tenantSlug: finalSlug, 
+            appType,
+            productSku: product.sku,
+            userId: quotation.userId 
+          },
+          "Tenant created for product"
         );
       }
 
@@ -206,6 +238,8 @@ export async function POST(request: NextRequest) {
         },
       });
     });
+
+    const tenantCreated = tenantsCreated.length > 0;
 
     logger.info(
       {
@@ -248,18 +282,15 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Track: Tenant creado (si aplica)
-    if (tenantCreated && admProduct) {
+    // Track: Tenants creados (si aplica)
+    for (const tenantData of tenantsCreated) {
       trackTenantCreated({
         userId: quotation.userId!,
         userEmail: quotation.clientEmail,
         tenantId: quotationId, // Usamos quotationId como referencia temporal
-        tenantSlug: quotation.clientName
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .substring(0, 50),
+        tenantSlug: tenantData.slug,
         quotationId,
-        productSku: admProduct.product?.sku,
+        productSku: tenantData.productSku,
       });
     }
 
@@ -322,7 +353,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       message: tenantCreated
-        ? "Pago validado exitosamente. Tenant creado para el cliente."
+        ? `Pago validado exitosamente. ${tenantsCreated.length} tenant(s) creado(s) para el cliente.`
         : "Pago validado exitosamente. El cliente ahora tiene acceso al dashboard.",
       data: {
         quotationId,
@@ -330,6 +361,7 @@ export async function POST(request: NextRequest) {
         userId: quotation.userId,
         hasCompletedPurchase: true,
         tenantCreated,
+        tenantsCreated: tenantsCreated.length > 0 ? tenantsCreated : undefined,
       },
     });
   } catch (error) {

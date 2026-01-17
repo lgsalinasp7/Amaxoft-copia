@@ -3,7 +3,7 @@
  * Valida logica critica de cotizaciones
  */
 
-import { QuotationService } from "../quotationService";
+import { QuotationService, pricingService, PricingService } from "../quotationService";
 import { prisma } from "@/lib/prisma";
 import { ValidationError } from "@/lib/errors";
 
@@ -35,9 +35,11 @@ jest.mock("@/lib/logger", () => ({
 
 describe("QuotationService", () => {
   let service: QuotationService;
+  let pricing: PricingService;
 
   beforeEach(() => {
     service = new QuotationService();
+    pricing = new PricingService();
     jest.clearAllMocks();
   });
 
@@ -82,7 +84,7 @@ describe("QuotationService", () => {
     });
   });
 
-  describe("calculatePricing", () => {
+  describe("PricingService.calculatePricing", () => {
     describe("Sin membresia", () => {
       it("debe calcular precios sin descuentos", async () => {
         const products = [
@@ -91,7 +93,7 @@ describe("QuotationService", () => {
         ];
         const services = [{ serviceId: "serv-1", quantity: 1, unitPrice: 50000 }];
 
-        const result = await service.calculatePricing(products, null, null, undefined, services);
+        const result = await pricing.calculatePricing(products, null, null, undefined, services);
 
         expect(result.membershipPrice).toBe(0);
         expect(result.membershipDiscount).toBe(0);
@@ -107,7 +109,7 @@ describe("QuotationService", () => {
       it("debe calcular solo productos sin servicios", async () => {
         const products = [{ productId: "prod-1", quantity: 1, unitPrice: 100000 }];
 
-        const result = await service.calculatePricing(products, null, null);
+        const result = await pricing.calculatePricing(products, null, null);
 
         expect(result.subtotalProducts).toBe(100000);
         expect(result.subtotalServices).toBe(0);
@@ -117,7 +119,7 @@ describe("QuotationService", () => {
       it("debe calcular solo servicios sin productos", async () => {
         const services = [{ serviceId: "serv-1", quantity: 1, unitPrice: 50000 }];
 
-        const result = await service.calculatePricing([], null, null, undefined, services);
+        const result = await pricing.calculatePricing([], null, null, undefined, services);
 
         expect(result.subtotalProducts).toBe(0);
         expect(result.subtotalServices).toBe(50000);
@@ -149,7 +151,7 @@ describe("QuotationService", () => {
       it("debe calcular precios con membresia y plan", async () => {
         const products = [{ productId: "prod-1", quantity: 1, unitPrice: 150000 }];
 
-        const result = await service.calculatePricing(
+        const result = await pricing.calculatePricing(
           products,
           "membership-1",
           "plan-1",
@@ -168,7 +170,7 @@ describe("QuotationService", () => {
         (prisma.membership.findUnique as jest.Mock).mockResolvedValue(null);
 
         await expect(
-          service.calculatePricing(
+          pricing.calculatePricing(
             [{ productId: "prod-1", quantity: 1, unitPrice: 100000 }],
             "invalid",
             null
@@ -181,7 +183,7 @@ describe("QuotationService", () => {
         (prisma.contractPlan.findFirst as jest.Mock).mockResolvedValue(null);
 
         await expect(
-          service.calculatePricing(
+          pricing.calculatePricing(
             [{ productId: "prod-1", quantity: 1, unitPrice: 100000 }],
             "membership-1",
             null
@@ -195,7 +197,7 @@ describe("QuotationService", () => {
 
         const products = [{ productId: "prod-1", quantity: 1, unitPrice: 100000 }];
 
-        const result = await service.calculatePricing(
+        const result = await pricing.calculatePricing(
           products,
           "membership-1",
           "plan-3",
@@ -247,7 +249,7 @@ describe("QuotationService", () => {
       it("debe aplicar descuento porcentual del codigo", async () => {
         const products = [{ productId: "prod-1", quantity: 1, unitPrice: 100000 }];
 
-        const result = await service.calculatePricing(
+        const result = await pricing.calculatePricing(
           products,
           "membership-1",
           "plan-1",
@@ -269,7 +271,7 @@ describe("QuotationService", () => {
 
         const products = [{ productId: "prod-1", quantity: 1, unitPrice: 100000 }];
 
-        const result = await service.calculatePricing(
+        const result = await pricing.calculatePricing(
           products,
           "membership-1",
           "plan-1",
@@ -290,7 +292,7 @@ describe("QuotationService", () => {
 
         const products = [{ productId: "prod-1", quantity: 1, unitPrice: 100000 }];
 
-        const result = await service.calculatePricing(
+        const result = await pricing.calculatePricing(
           products,
           "membership-1",
           "plan-1",
@@ -311,7 +313,7 @@ describe("QuotationService", () => {
 
         const products = [{ productId: "prod-1", quantity: 1, unitPrice: 100000 }];
 
-        const result = await service.calculatePricing(
+        const result = await pricing.calculatePricing(
           products,
           "membership-1",
           "plan-1",

@@ -1,0 +1,251 @@
+# Patrón de Use Cases
+
+## Concepto
+
+Los **Use Cases** encapsulan operaciones complejas que involucran múltiples servicios o pasos. Son la capa de orquestación entre la API y los servicios.
+
+## Cuándo Usar Use Cases
+
+✅ **Usar cuando:**
+- La operación involucra múltiples servicios
+- Hay validaciones complejas de entrada
+- Se requiere orquestación de pasos
+- El flujo tiene lógica de negocio significativa
+
+❌ **NO usar cuando:**
+- Es un CRUD simple
+- Solo se llama a un servicio
+- No hay lógica de orquestación
+
+## Estructura
+
+```
+src/modules/mi-modulo/
+└── use-cases/
+    ├── index.ts
+    ├── crear-algo.use-case.ts
+    └── procesar-algo.use-case.ts
+```
+
+## Plantilla de Use Case
+
+```typescript
+/**
+ * Use Case: Crear Algo
+ *
+ * Descripción de lo que hace este use case.
+ */
+
+import { logger } from "@/lib/logger";
+import { servicioA } from "../services/servicio-a.service";
+import { servicioB } from "@/modules/otro-modulo";
+
+// ============================================================================
+// Tipos de Entrada/Salida
+// ============================================================================
+
+export interface CrearAlgoInput {
+  campo1: string;
+  campo2: number;
+  campoOpcional?: string;
+}
+
+export interface CrearAlgoOutput {
+  success: boolean;
+  data?: {
+    id: string;
+    // ... datos de resultado
+  };
+  error?: string;
+}
+
+// ============================================================================
+// Use Case
+// ============================================================================
+
+export class CrearAlgoUseCase {
+  /**
+   * Ejecuta el caso de uso
+   */
+  async execute(input: CrearAlgoInput): Promise<CrearAlgoOutput> {
+    try {
+      logger.debug({ input }, "CrearAlgoUseCase: Iniciando ejecución");
+
+      // 1. Validar entrada
+      const validationError = this.validateInput(input);
+      if (validationError) {
+        return { success: false, error: validationError };
+      }
+
+      // 2. Verificar precondiciones
+      const preconditionError = await this.checkPreconditions(input);
+      if (preconditionError) {
+        return { success: false, error: preconditionError };
+      }
+
+      // 3. Ejecutar lógica principal
+      const resultado = await this.executeMainLogic(input);
+
+      // 4. Ejecutar acciones secundarias (no críticas)
+      await this.executeSecondaryActions(resultado);
+
+      // 5. Retornar éxito
+      logger.info(
+        { resultadoId: resultado.id },
+        "CrearAlgoUseCase: Ejecutado exitosamente"
+      );
+
+      return {
+        success: true,
+        data: resultado,
+      };
+    } catch (error) {
+      logger.error(
+        { error: error instanceof Error ? error.message : String(error) },
+        "CrearAlgoUseCase: Error en ejecución"
+      );
+
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : "Error desconocido",
+      };
+    }
+  }
+
+  // ==========================================================================
+  // Métodos Privados
+  // ==========================================================================
+
+  /**
+   * Valida los datos de entrada
+   */
+  private validateInput(input: CrearAlgoInput): string | null {
+    if (!input.campo1 || input.campo1.trim().length < 2) {
+      return "El campo1 es requerido y debe tener al menos 2 caracteres";
+    }
+
+    if (input.campo2 < 0) {
+      return "El campo2 no puede ser negativo";
+    }
+
+    return null;
+  }
+
+  /**
+   * Verifica precondiciones de negocio
+   */
+  private async checkPreconditions(input: CrearAlgoInput): Promise<string | null> {
+    // Ejemplo: verificar que no existe duplicado
+    const existente = await servicioA.findByNombre(input.campo1);
+    if (existente) {
+      return "Ya existe un registro con ese nombre";
+    }
+
+    return null;
+  }
+
+  /**
+   * Ejecuta la lógica principal
+   */
+  private async executeMainLogic(input: CrearAlgoInput) {
+    // Paso 1: Crear en servicio A
+    const resultadoA = await servicioA.create({
+      nombre: input.campo1,
+      valor: input.campo2,
+    });
+
+    // Paso 2: Relacionar en servicio B
+    await servicioB.relacionar(resultadoA.id, input.campoOpcional);
+
+    return resultadoA;
+  }
+
+  /**
+   * Ejecuta acciones secundarias (notificaciones, logs, etc.)
+   */
+  private async executeSecondaryActions(resultado: any): Promise<void> {
+    try {
+      // Enviar notificación (no crítico)
+      // await notificationService.send(...);
+    } catch (error) {
+      // Log pero no fallar el use case
+      logger.warn({ error }, "Error en acción secundaria");
+    }
+  }
+}
+
+// Instancia singleton
+export const crearAlgoUseCase = new CrearAlgoUseCase();
+```
+
+## Exportar en Index
+
+```typescript
+// src/modules/mi-modulo/use-cases/index.ts
+export {
+  CrearAlgoUseCase,
+  crearAlgoUseCase,
+  type CrearAlgoInput,
+  type CrearAlgoOutput,
+} from "./crear-algo.use-case";
+```
+
+## Usar desde API Route
+
+```typescript
+// src/app/api/mi-modulo/route.ts
+import { crearAlgoUseCase } from "@/modules/mi-modulo";
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    
+    const result = await crearAlgoUseCase.execute(body);
+    
+    if (!result.success) {
+      return NextResponse.json(
+        { success: false, error: result.error },
+        { status: 400 }
+      );
+    }
+    
+    return NextResponse.json(
+      { success: true, data: result.data },
+      { status: 201 }
+    );
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+```
+
+## Patrón de Respuesta
+
+Todos los use cases deben retornar:
+
+```typescript
+interface UseCaseOutput<T> {
+  success: boolean;
+  data?: T;        // Solo si success = true
+  error?: string;  // Solo si success = false
+}
+```
+
+## Reglas Importantes
+
+1. **Un use case = una operación de negocio**
+2. **Siempre retornar `{ success, data?, error? }`**
+3. **Validar entrada al inicio**
+4. **Usar try/catch global**
+5. **Loggear inicio, éxito y errores**
+6. **Separar lógica en métodos privados**
+7. **Acciones secundarias NO deben fallar el use case**
+8. **Exportar instancia singleton**
+
+## Ejemplos en el Proyecto
+
+- `CreateQuotationUseCase` - Crear cotización con cálculo de precios
+- `ValidatePaymentUseCase` - Validar pago con verificación de permisos
+- `AssignAdvisorUseCase` - Asignar asesor con validaciones
+- `ProcessPaymentUseCase` - Procesar pago con MercadoPago
+- `VerifyPaymentProofUseCase` - Verificar comprobante con permisos

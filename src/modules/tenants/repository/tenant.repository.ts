@@ -32,6 +32,9 @@ export class TenantRepository {
         userId: data.userId,
         quotationId: data.quotationId,
         orderId: data.orderId,
+        productId: data.productId,
+        appType: data.appType || "gestion-adm",
+        schemaPath: data.schemaPath,
         name: data.name,
         slug,
         email: data.email,
@@ -115,7 +118,7 @@ export class TenantRepository {
    * Listar tenants con filtros y paginación
    */
   async findMany(filters: TenantFilters): Promise<PaginatedResponse<Tenant>> {
-    const { status, plan, search, page = 1, limit = 10 } = filters;
+    const { status, plan, appType, search, page = 1, limit = 10 } = filters;
 
     const where: Record<string, unknown> = {};
 
@@ -125,6 +128,10 @@ export class TenantRepository {
 
     if (plan) {
       where.plan = plan;
+    }
+
+    if (appType) {
+      where.appType = appType;
     }
 
     if (search) {
@@ -255,6 +262,24 @@ export class TenantRepository {
 
     for (const count of counts) {
       result[count.status as TenantStatus] = count._count.id;
+    }
+
+    return result;
+  }
+
+  /**
+   * Contar tenants por tipo de aplicación
+   */
+  async countByAppType(): Promise<Record<string, number>> {
+    const counts = await prismaMain.tenant.groupBy({
+      by: ["appType"],
+      _count: { id: true },
+    });
+
+    const result: Record<string, number> = {};
+
+    for (const count of counts) {
+      result[count.appType] = count._count.id;
     }
 
     return result;

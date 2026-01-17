@@ -15,6 +15,12 @@ export type TenantPlan = "BASIC" | "PRO" | "ENTERPRISE";
 export type TenantStatus = "PENDING" | "ACTIVE" | "SUSPENDED" | "CANCELLED";
 
 /**
+ * Tipo de aplicación del tenant
+ * Determina qué dashboard y schema de BD usar
+ */
+export type AppType = "gestion-adm" | "reservas" | "pos" | string;
+
+/**
  * Modelo de Tenant
  */
 export interface Tenant extends BaseEntity {
@@ -22,6 +28,10 @@ export interface Tenant extends BaseEntity {
   userId: string;
   quotationId?: string | null;
   orderId?: string | null;
+  productId?: string | null;
+
+  // Tipo de aplicación
+  appType: AppType;
 
   // Información de la empresa
   name: string;
@@ -37,6 +47,7 @@ export interface Tenant extends BaseEntity {
   branchName: string;
   branchId?: string | null;
   connectionUrl?: string | null;
+  schemaPath?: string | null;
 
   // Plan y límites
   plan: TenantPlan;
@@ -59,6 +70,8 @@ export interface CreateTenantDTO {
   userId: string;
   quotationId?: string;
   orderId?: string;
+  productId?: string;
+  appType?: AppType;
   name: string;
   email: string;
   nit?: string;
@@ -66,6 +79,7 @@ export interface CreateTenantDTO {
   address?: string;
   city?: string;
   plan?: TenantPlan;
+  schemaPath?: string;
 }
 
 /**
@@ -121,6 +135,7 @@ export interface TenantMetrics {
 export interface TenantFilters {
   status?: TenantStatus;
   plan?: TenantPlan;
+  appType?: AppType;
   search?: string;
   page?: number;
   limit?: number;

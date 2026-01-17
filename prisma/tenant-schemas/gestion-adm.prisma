@@ -1,0 +1,1168 @@
+// ============================================
+// SCHEMA PARA BASE DE DATOS DE TENANTS
+// ============================================
+//
+// Este schema define las tablas que se crean en cada
+// branch de Neon (una BD por cada tenant).
+//
+// Los datos de los tenants están completamente aislados.
+// Cada empresa tiene su propia BD con estas tablas.
+//
+// Para usar:
+// 1. El servicio NeonBranchService crea un branch
+// 2. Se ejecutan las migraciones de este schema
+// 3. El tenant tiene su propia BD lista para usar
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/@prisma/tenant-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("TENANT_DATABASE_URL")
+}
+
+// ============================================
+// CONFIGURACIÓN DEL TENANT
+// ============================================
+
+model Configuracion {
+  id                 String   @id @default(cuid())
+  
+  // Configuración de la empresa
+  nombreEmpresa      String
+  nit                String?
+  logoUrl            String?
+  coloresPrimarios   String?  // JSON con colores del tema
+  
+  // Configuración de órdenes
+  prefijoOrdenes     String   @default("OT")
+  siguienteNumero    Int      @default(1)
+  
+  // Configuración de progreso
+  metodoPorDefecto   MetodoProgreso @default(POR_ACTIVIDADES)
+  
+  // Alertas
+  diasAlertaRetraso  Int      @default(3)
+  emailsAlerta       String[] // Emails para notificaciones
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@map("configuracion")
+}
+
+// ============================================
+// USUARIOS DEL TENANT
+// ============================================
+
+model UsuarioTenant {
+  id                 String   @id @default(cuid())
+  
+  // Referencia al usuario principal (opcional)
+  userIdPrincipal    String?  @unique
+  
+  // Información básica
+  email              String   @unique
+  nombre             String
+  password           String?  // Hash, puede ser null si usa auth principal
+  
+  // Rol dentro del tenant
+  rol                RolTenant @default(COLABORADOR)
+  
+  // Información de contacto
+  telefono           String?
+  cargo              String?
+  
+  // Estado
+  activo             Boolean  @default(true)
+  
+  // Disponibilidad
+  horasSemanales     Int      @default(40)
+  costoHora          Decimal? @db.Decimal(10, 2)
+  
+  // Campos opcionales para proyectos Scrum
+  rolScrumPreferido  RolScrum?          // Rol preferido en proyectos Scrum
+  especialidades     String[]           // ["frontend", "backend", "qa", etc.]
+  certificaciones    String[]           // ["PSM", "PSPO", etc.]
+  biografiaProfesional String? @db.Text  // Resumen profesional
+  
+  // Disponibilidad extendida
+  horasDisponiblesSemana Int?           // Horas disponibles específicas por semana
+  vacacionesDesde    DateTime?          // Fecha inicio de vacaciones
+  vacacionesHasta    DateTime?          // Fecha fin de vacaciones
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  lastLoginAt        DateTime?
+  
+  // Relaciones
+  ordenesResponsable OrdenTrabajo[]
+  actividadesAsignadas Actividad[]
+  registrosHoras     RegistroHoras[]
+
+  @@index([email])
+  @@index([rol, activo])
+  @@index([rolScrumPreferido])
+  @@map("usuarios_tenant")
+}
+
+// ============================================
+// ÓRDENES DE TRABAJO
+// ============================================
+
+model OrdenTrabajo {
+  id                 String   @id @default(cuid())
+  
+  // Numeración
+  numero             String   @unique  // "OT-000001"
+  
+  // Información básica
+  nombre             String
+  descripcion        String?
+  
+  // Fechas
+  fechaInicio        DateTime
+  fechaFinEstimada   DateTime
+  fechaFinReal       DateTime?
+  
+  // Presupuesto
+  presupuestoEstimado Decimal? @db.Decimal(12, 2)
+  costoReal          Decimal? @db.Decimal(12, 2)
+  
+  // Progreso
+  porcentajeAvance   Int      @default(0)  // 0-100
+  metodoProgreso     MetodoProgreso @default(POR_ACTIVIDADES)
+  
+  // Estado
+  estado             EstadoOrden @default(PENDIENTE)
+  prioridad          Prioridad @default(MEDIA)
+  
+  // Responsable
+  responsableId      String?
+  responsable        UsuarioTenant? @relation(fields: [responsableId], references: [id])
+  
+  // Cliente/Proyecto (texto libre)
+  clienteNombre      String?
+  proyectoNombre     String?
+  
+  // Plantilla usada para crear
+  plantillaId        String?
+  plantilla          Plantilla? @relation(fields: [plantillaId], references: [id])
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  // Relaciones
+  actividades        Actividad[]
+  asignaciones       AsignacionRecurso[]
+  actaCierre         ActaCierre?
+
+  @@index([numero])
+  @@index([estado, fechaInicio])
+  @@index([responsableId])
+  @@index([estado, prioridad])
+  @@map("ordenes_trabajo")
+}
+
+// ============================================
+// ACTIVIDADES (Tareas)
+// ============================================
+
+model Actividad {
+  id                 String   @id @default(cuid())
+  
+  // Relación con orden
+  ordenTrabajoId     String
+  ordenTrabajo       OrdenTrabajo @relation(fields: [ordenTrabajoId], references: [id], onDelete: Cascade)
+  
+  // Información
+  nombre             String
+  descripcion        String?
+  
+  // Orden y posición
+  orden              Int      @default(0)
+  
+  // Dependencias
+  dependeDeId        String?
+  dependeDe          Actividad? @relation("DependenciaActividad", fields: [dependeDeId], references: [id])
+  dependientes       Actividad[] @relation("DependenciaActividad")
+  tipoDependencia    TipoDependencia @default(NINGUNA)
+  
+  // Fechas
+  fechaInicio        DateTime?
+  fechaFinEstimada   DateTime?
+  fechaFinReal       DateTime?
+  
+  // Tiempo
+  horasEstimadas     Decimal? @db.Decimal(6, 2)
+  horasReales        Decimal? @db.Decimal(6, 2)
+  
+  // Estado y progreso
+  estado             EstadoActividad @default(PENDIENTE)
+  porcentaje         Int      @default(0)  // 0-100
+  
+  // Asignación
+  asignadoAId        String?
+  asignadoA          UsuarioTenant? @relation(fields: [asignadoAId], references: [id])
+  
+  // ============================================
+  // Campos opcionales para integración Scrum
+  // ============================================
+  
+  // Story Points (estimación relativa)
+  storyPoints        Int?
+  
+  // Prioridad en backlog (usando MoSCoW)
+  prioridadBacklog   PrioridadBacklog?
+  
+  // Tipo de tarea (para diferenciar en modo Scrum)
+  tipoTarea          TipoBacklogItem?
+  
+  // Criterios de aceptación
+  criteriosAceptacion String? @db.Text
+  
+  // Definition of Done cumplida
+  definicionDoneCumplida Boolean @default(false)
+  
+  // Etiquetas para filtrado
+  etiquetas          String[]
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  // Relaciones
+  asignaciones       AsignacionRecurso[]
+  registrosHoras     RegistroHoras[]
+
+  @@index([ordenTrabajoId, orden])
+  @@index([estado])
+  @@index([asignadoAId])
+  @@index([prioridadBacklog])
+  @@index([tipoTarea])
+  @@map("actividades")
+}
+
+// ============================================
+// RECURSOS MATERIALES
+// ============================================
+
+model RecursoMaterial {
+  id                 String   @id @default(cuid())
+  
+  // Información básica
+  nombre             String
+  descripcion        String?
+  codigo             String?  @unique
+  
+  // Inventario
+  cantidad           Decimal  @default(0) @db.Decimal(12, 2)
+  unidadMedida       String   @default("UND")
+  cantidadMinima     Decimal  @default(0) @db.Decimal(12, 2)
+  
+  // Costos
+  costoUnitario      Decimal? @db.Decimal(12, 2)
+  
+  // Categorización
+  categoria          String?
+  
+  // Estado
+  activo             Boolean  @default(true)
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  // Relaciones
+  asignaciones       AsignacionRecurso[]
+
+  @@index([codigo])
+  @@index([categoria])
+  @@index([activo])
+  @@map("recursos_materiales")
+}
+
+// ============================================
+// ASIGNACIÓN DE RECURSOS
+// ============================================
+
+model AsignacionRecurso {
+  id                 String   @id @default(cuid())
+  
+  // Relación con orden
+  ordenTrabajoId     String
+  ordenTrabajo       OrdenTrabajo @relation(fields: [ordenTrabajoId], references: [id], onDelete: Cascade)
+  
+  // Relación con actividad (opcional)
+  actividadId        String?
+  actividad          Actividad? @relation(fields: [actividadId], references: [id], onDelete: SetNull)
+  
+  // Tipo de recurso
+  tipoRecurso        TipoRecurso
+  
+  // Recurso humano (si aplica)
+  usuarioId          String?
+  
+  // Recurso material (si aplica)
+  recursoMaterialId  String?
+  recursoMaterial    RecursoMaterial? @relation(fields: [recursoMaterialId], references: [id])
+  
+  // Rol (para recursos humanos)
+  rol                RolRecurso?
+  
+  // Cantidades
+  horasAsignadas     Decimal? @db.Decimal(6, 2)
+  horasUsadas        Decimal? @db.Decimal(6, 2)
+  cantidadAsignada   Decimal? @db.Decimal(12, 2)
+  cantidadUsada      Decimal? @db.Decimal(12, 2)
+  
+  // Costos
+  costoEstimado      Decimal? @db.Decimal(12, 2)
+  costoReal          Decimal? @db.Decimal(12, 2)
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([ordenTrabajoId])
+  @@index([actividadId])
+  @@index([tipoRecurso])
+  @@map("asignaciones_recursos")
+}
+
+// ============================================
+// REGISTRO DE HORAS
+// ============================================
+
+model RegistroHoras {
+  id                 String   @id @default(cuid())
+  
+  // Relación con actividad
+  actividadId        String
+  actividad          Actividad @relation(fields: [actividadId], references: [id], onDelete: Cascade)
+  
+  // Usuario que registra
+  usuarioId          String
+  usuario            UsuarioTenant @relation(fields: [usuarioId], references: [id])
+  
+  // Tiempo
+  fecha              DateTime @db.Date
+  horaInicio         String?  // "09:00"
+  horaFin            String?  // "17:00"
+  horasTrabajadas    Decimal  @db.Decimal(6, 2)
+  
+  // Descripción
+  descripcion        String?
+  
+  // Facturación
+  facturable         Boolean  @default(true)
+  costoHora          Decimal? @db.Decimal(10, 2)
+  costoTotal         Decimal? @db.Decimal(12, 2)
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([actividadId, fecha])
+  @@index([usuarioId, fecha])
+  @@map("registros_horas")
+}
+
+// ============================================
+// PLANTILLAS
+// ============================================
+
+model Plantilla {
+  id                 String   @id @default(cuid())
+  
+  // Información básica
+  nombre             String
+  descripcion        String?
+  categoria          String?
+  
+  // Configuración de orden
+  duracionEstimadaDias Int?
+  presupuestoEstimado Decimal? @db.Decimal(12, 2)
+  metodoProgreso     MetodoProgreso @default(POR_ACTIVIDADES)
+  
+  // Plantilla de actividades (JSON)
+  // Estructura: [{ nombre, descripcion, orden, dependeDeIndex, tipoDependencia, horasEstimadas }]
+  actividadesTemplate String?  @db.Text
+  
+  // Estado
+  activo             Boolean  @default(true)
+  publica            Boolean  @default(false)  // Si otros usuarios pueden usarla
+  
+  // Autor
+  creadaPorId        String?
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  // Relaciones
+  ordenesCreadas     OrdenTrabajo[]
+
+  @@index([categoria])
+  @@index([activo, publica])
+  @@map("plantillas")
+}
+
+// ============================================
+// ACTA DE CIERRE
+// ============================================
+
+model ActaCierre {
+  id                 String   @id @default(cuid())
+  
+  // Relación con orden
+  ordenTrabajoId     String   @unique
+  ordenTrabajo       OrdenTrabajo @relation(fields: [ordenTrabajoId], references: [id], onDelete: Cascade)
+  
+  // Información del cierre
+  fechaCierre        DateTime @default(now())
+  
+  // Resumen
+  resumenEjecutivo   String?  @db.Text
+  logrosAlcanzados   String?  @db.Text
+  leccionesAprendidas String? @db.Text
+  
+  // Métricas finales
+  porcentajeFinal    Int      @default(100)
+  presupuestoFinal   Decimal? @db.Decimal(12, 2)
+  horasTotales       Decimal? @db.Decimal(8, 2)
+  
+  // Comparación
+  diferenciaPresupuesto Decimal? @db.Decimal(12, 2)  // Positivo = bajo presupuesto
+  diferenciaTiempo   Int?  // Días de diferencia
+  
+  // Firmas digitales
+  firmadoPorId       String?
+  firmadoAt          DateTime?
+  
+  // URL del PDF generado
+  pdfUrl             String?
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@map("actas_cierre")
+}
+
+// ============================================
+// PROYECTO (MODELO DUAL - SENCILLO/SCRUM)
+// ============================================
+
+model Proyecto {
+  id                 String   @id @default(cuid())
+  
+  // Método de gestión del proyecto
+  metodoGestion      MetodoGestionProyecto @default(SENCILLO)
+  
+  // Información básica
+  nombre             String
+  descripcion        String?
+  codigo             String?  @unique  // "PRY-000001"
+  
+  // Fechas
+  fechaInicio        DateTime?
+  fechaFinEstimada   DateTime?
+  fechaFinReal       DateTime?
+  
+  // Presupuesto
+  presupuestoEstimado Decimal? @db.Decimal(12, 2)
+  costoReal          Decimal? @db.Decimal(12, 2)
+  
+  // Progreso
+  porcentajeAvance   Int      @default(0)  // 0-100
+  
+  // Estado
+  estado             EstadoProyecto @default(PLANIFICACION)
+  prioridad          Prioridad @default(MEDIA)
+  
+  // Cliente (opcional)
+  clienteNombre      String?
+  clienteEmail       String?
+  clienteTelefono    String?
+  
+  // Relación con OrdenTrabajo (modo sencillo)
+  // Un proyecto puede tener múltiples órdenes de trabajo
+  ordenTrabajoId     String?  @unique
+  ordenTrabajo       OrdenTrabajoProyecto? @relation(fields: [ordenTrabajoId], references: [id])
+  
+  // Objetivo del proyecto (para Scrum)
+  objetivoProyecto   String?  @db.Text
+  visionProducto     String?  @db.Text
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  // Relaciones Scrum (solo aplican en modo SCRUM)
+  equipos            EquipoProyecto[]
+  sprints            Sprint[]
+  productBacklog     ProductBacklogItem[]
+  eventos            EventoScrum[]
+  bloqueos           Bloqueo[]
+  valoresGanados     ValorGanado[]
+  
+  // Relaciones compartidas
+  lecciones          LeccionAprendida[]
+  documentos         DocumentoProyecto[]
+
+  @@index([metodoGestion])
+  @@index([estado])
+  @@index([codigo])
+  @@index([fechaInicio])
+  @@map("proyectos")
+}
+
+// Modelo auxiliar para vincular OrdenTrabajo existente con Proyecto
+model OrdenTrabajoProyecto {
+  id                 String   @id @default(cuid())
+  ordenTrabajoId     String   @unique  // ID de la OrdenTrabajo original
+  
+  createdAt          DateTime @default(now())
+  
+  // Relación inversa
+  proyecto           Proyecto?
+
+  @@map("ordenes_trabajo_proyecto")
+}
+
+// ============================================
+// EQUIPOS DEL PROYECTO (SCRUM)
+// ============================================
+
+model EquipoProyecto {
+  id                 String   @id @default(cuid())
+  
+  // Relación con proyecto
+  proyectoId         String
+  proyecto           Proyecto @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
+  
+  // Información del equipo
+  nombre             String
+  descripcion        String?
+  tipoEquipo         TipoEquipo @default(DESARROLLO)
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  // Miembros del equipo
+  miembros           MiembroEquipo[]
+
+  @@index([proyectoId])
+  @@index([tipoEquipo])
+  @@map("equipos_proyecto")
+}
+
+model MiembroEquipo {
+  id                 String   @id @default(cuid())
+  
+  // Relación con equipo
+  equipoId           String
+  equipo             EquipoProyecto @relation(fields: [equipoId], references: [id], onDelete: Cascade)
+  
+  // Relación con usuario del tenant
+  usuarioId          String
+  
+  // Rol en el proyecto (Scrum)
+  rolScrum           RolScrum @default(DEVELOPER)
+  
+  // Información adicional
+  dedicacion         Int      @default(100)  // Porcentaje de dedicación
+  fechaIngreso       DateTime @default(now())
+  fechaSalida        DateTime?
+  activo             Boolean  @default(true)
+  
+  // Canales de comunicación
+  emailContacto      String?
+  telefonoContacto   String?
+  slackId            String?
+  teamsId            String?
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([equipoId, usuarioId])
+  @@index([equipoId])
+  @@index([usuarioId])
+  @@index([rolScrum])
+  @@map("miembros_equipo")
+}
+
+// ============================================
+// SPRINTS (SCRUM)
+// ============================================
+
+model Sprint {
+  id                 String   @id @default(cuid())
+  
+  // Relación con proyecto
+  proyectoId         String
+  proyecto           Proyecto @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
+  
+  // Información del sprint
+  numero             Int      // Sprint 0, 1, 2, etc.
+  nombre             String   // "Sprint 1" o nombre personalizado
+  objetivo           String?  @db.Text  // Sprint Goal
+  
+  // Configuración
+  esSprint0          Boolean  @default(false)  // Sprint de configuración
+  duracionSemanas    Int      @default(2)
+  
+  // Fechas
+  fechaInicio        DateTime
+  fechaFin           DateTime
+  
+  // Estado
+  estado             EstadoSprint @default(PLANIFICADO)
+  
+  // Métricas
+  velocidadPlanificada Int?   // Story points planificados
+  velocidadReal      Int?     // Story points completados
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  // Relaciones
+  backlogItems       SprintBacklogItem[]
+  eventos            EventoScrum[]
+
+  @@unique([proyectoId, numero])
+  @@index([proyectoId])
+  @@index([estado])
+  @@index([fechaInicio])
+  @@map("sprints")
+}
+
+// ============================================
+// PRODUCT BACKLOG (SCRUM)
+// ============================================
+
+model ProductBacklogItem {
+  id                 String   @id @default(cuid())
+  
+  // Relación con proyecto
+  proyectoId         String
+  proyecto           Proyecto @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
+  
+  // Información del item
+  titulo             String
+  descripcion        String?  @db.Text
+  comoUsuario        String?  // "Como [rol]..."
+  quiero             String?  // "quiero [funcionalidad]..."
+  paraque            String?  // "para que [beneficio]..."
+  
+  // Tipo de item
+  tipo               TipoBacklogItem @default(USER_STORY)
+  
+  // Priorización
+  prioridad          PrioridadBacklog @default(MEDIA)
+  orden              Int      @default(0)  // Para ordenar en el backlog
+  
+  // Estimación
+  storyPoints        Int?
+  horasEstimadas     Decimal? @db.Decimal(6, 2)
+  
+  // Estado
+  estado             EstadoBacklogItem @default(NUEVO)
+  
+  // Criterios de aceptación (JSON)
+  criteriosAceptacion String? @db.Text
+  
+  // Etiquetas
+  etiquetas          String[] // ["frontend", "urgente", etc.]
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  // Relaciones
+  sprintItems        SprintBacklogItem[]
+
+  @@index([proyectoId, orden])
+  @@index([proyectoId, estado])
+  @@index([tipo])
+  @@index([prioridad])
+  @@map("product_backlog_items")
+}
+
+// ============================================
+// SPRINT BACKLOG (SCRUM)
+// ============================================
+
+model SprintBacklogItem {
+  id                 String   @id @default(cuid())
+  
+  // Relación con sprint
+  sprintId           String
+  sprint             Sprint @relation(fields: [sprintId], references: [id], onDelete: Cascade)
+  
+  // Relación con item del product backlog
+  productBacklogItemId String
+  productBacklogItem ProductBacklogItem @relation(fields: [productBacklogItemId], references: [id], onDelete: Cascade)
+  
+  // Estado en el sprint
+  estado             EstadoSprintItem @default(TODO)
+  
+  // Asignación
+  asignadoAId        String?  // ID del usuario asignado
+  
+  // Seguimiento
+  horasEstimadas     Decimal? @db.Decimal(6, 2)
+  horasTrabajadas    Decimal? @db.Decimal(6, 2)
+  
+  // Fechas
+  fechaInicio        DateTime?
+  fechaFin           DateTime?
+  
+  // Notas del sprint
+  notas              String?  @db.Text
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([sprintId, productBacklogItemId])
+  @@index([sprintId])
+  @@index([estado])
+  @@index([asignadoAId])
+  @@map("sprint_backlog_items")
+}
+
+// ============================================
+// EVENTOS SCRUM
+// ============================================
+
+model EventoScrum {
+  id                 String   @id @default(cuid())
+  
+  // Relación con proyecto
+  proyectoId         String
+  proyecto           Proyecto @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
+  
+  // Relación con sprint (opcional, algunos eventos son a nivel proyecto)
+  sprintId           String?
+  sprint             Sprint? @relation(fields: [sprintId], references: [id], onDelete: SetNull)
+  
+  // Tipo de evento
+  tipo               TipoEventoScrum
+  
+  // Información del evento
+  titulo             String
+  descripcion        String?  @db.Text
+  
+  // Fechas
+  fechaProgramada    DateTime
+  duracionMinutos    Int      @default(60)
+  fechaRealizada     DateTime?
+  
+  // Estado
+  estado             EstadoEvento @default(PROGRAMADO)
+  
+  // Ubicación/Enlace
+  ubicacion          String?
+  enlaceReunion      String?  // URL de Google Meet, Teams, etc.
+  
+  // Notas y acuerdos
+  notas              String?  @db.Text
+  acuerdos           String?  @db.Text
+  
+  // Participantes (JSON array de IDs de usuarios)
+  participantes      String?  @db.Text
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([proyectoId])
+  @@index([sprintId])
+  @@index([tipo])
+  @@index([fechaProgramada])
+  @@map("eventos_scrum")
+}
+
+// ============================================
+// BLOQUEOS / IMPEDIMENTOS
+// ============================================
+
+model Bloqueo {
+  id                 String   @id @default(cuid())
+  
+  // Relación con proyecto
+  proyectoId         String
+  proyecto           Proyecto @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
+  
+  // Información del bloqueo
+  titulo             String
+  descripcion        String?  @db.Text
+  
+  // Categoría
+  categoria          CategoriaBloqueo @default(TECNICO)
+  impacto            ImpactoBloqueo @default(MEDIO)
+  
+  // Estado
+  estado             EstadoBloqueo @default(ABIERTO)
+  
+  // Responsable de resolver
+  asignadoAId        String?
+  
+  // Fechas
+  fechaReporte       DateTime @default(now())
+  fechaResolucion    DateTime?
+  
+  // Resolución
+  resolucion         String?  @db.Text
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([proyectoId])
+  @@index([estado])
+  @@index([categoria])
+  @@map("bloqueos")
+}
+
+// ============================================
+// VALOR GANADO (EVM)
+// ============================================
+
+model ValorGanado {
+  id                 String   @id @default(cuid())
+  
+  // Relación con proyecto
+  proyectoId         String
+  proyecto           Proyecto @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
+  
+  // Fecha del registro
+  fecha              DateTime @db.Date
+  
+  // Métricas base
+  pv                 Decimal  @db.Decimal(12, 2)  // Planned Value
+  ev                 Decimal  @db.Decimal(12, 2)  // Earned Value
+  ac                 Decimal  @db.Decimal(12, 2)  // Actual Cost
+  
+  // Varianzas calculadas
+  sv                 Decimal? @db.Decimal(12, 2)  // Schedule Variance (EV - PV)
+  cv                 Decimal? @db.Decimal(12, 2)  // Cost Variance (EV - AC)
+  
+  // Índices de desempeño
+  spi                Decimal? @db.Decimal(6, 4)   // Schedule Performance Index (EV / PV)
+  cpi                Decimal? @db.Decimal(6, 4)   // Cost Performance Index (EV / AC)
+  
+  // Proyecciones
+  eac                Decimal? @db.Decimal(12, 2)  // Estimate At Completion
+  etc                Decimal? @db.Decimal(12, 2)  // Estimate To Complete
+  vac                Decimal? @db.Decimal(12, 2)  // Variance At Completion
+  
+  // Porcentaje completado
+  porcentajeCompletado Int?
+  
+  // Notas
+  notas              String?  @db.Text
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([proyectoId, fecha])
+  @@index([proyectoId, fecha])
+  @@map("valores_ganados")
+}
+
+// ============================================
+// LECCIONES APRENDIDAS (COMPARTIDO)
+// ============================================
+
+model LeccionAprendida {
+  id                 String   @id @default(cuid())
+  
+  // Relación con proyecto
+  proyectoId         String
+  proyecto           Proyecto @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
+  
+  // Información de la lección
+  titulo             String
+  descripcion        String   @db.Text
+  
+  // Clasificación
+  tipo               TipoLeccion @default(MEJORA)
+  area               AreaLeccion @default(GENERAL)
+  impacto            ImpactoLeccion @default(MEDIO)
+  
+  // Contexto
+  situacion          String?  @db.Text  // ¿Qué pasó?
+  accionTomada       String?  @db.Text  // ¿Qué se hizo?
+  resultado          String?  @db.Text  // ¿Qué resultado se obtuvo?
+  recomendacion      String?  @db.Text  // ¿Qué se recomienda para el futuro?
+  
+  // Etiquetas para búsqueda
+  etiquetas          String[]
+  
+  // Autor
+  autorId            String?
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([proyectoId])
+  @@index([tipo])
+  @@index([area])
+  @@map("lecciones_aprendidas")
+}
+
+// ============================================
+// DOCUMENTOS DEL PROYECTO (COMPARTIDO)
+// ============================================
+
+model DocumentoProyecto {
+  id                 String   @id @default(cuid())
+  
+  // Relación con proyecto
+  proyectoId         String
+  proyecto           Proyecto @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
+  
+  // Información del documento
+  nombre             String
+  descripcion        String?
+  
+  // Archivo
+  url                String
+  tipoArchivo        String?  // "pdf", "docx", etc.
+  tamano             Int?     // Tamaño en bytes
+  
+  // Categoría
+  categoria          CategoriaDocumento @default(OTRO)
+  
+  // Versión
+  version            Int      @default(1)
+  
+  // Autor
+  subidoPorId        String?
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([proyectoId])
+  @@index([categoria])
+  @@map("documentos_proyecto")
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+// Enum para método de gestión del proyecto
+enum MetodoGestionProyecto {
+  SENCILLO   // Modo simple basado en OrdenTrabajo
+  SCRUM      // Modo Scrum completo
+}
+
+// Enum para estado del proyecto
+enum EstadoProyecto {
+  PLANIFICACION
+  EN_PROGRESO
+  EN_PAUSA
+  COMPLETADO
+  CANCELADO
+}
+
+// Enum para tipos de equipo
+enum TipoEquipo {
+  ADMINISTRATIVO
+  TECNICO
+  DESARROLLO
+  ASESORES
+  CONTRATISTAS
+}
+
+// Enum para roles Scrum
+enum RolScrum {
+  PRODUCT_OWNER
+  SCRUM_MASTER
+  DEVELOPER
+  STAKEHOLDER
+}
+
+// Enum para estado del sprint
+enum EstadoSprint {
+  PLANIFICADO
+  EN_PROGRESO
+  COMPLETADO
+  CANCELADO
+}
+
+// Enum para tipos de items del backlog
+enum TipoBacklogItem {
+  USER_STORY
+  BUG
+  TECHNICAL_DEBT
+  SPIKE
+  TASK
+  EPIC
+}
+
+// Enum para prioridad del backlog
+enum PrioridadBacklog {
+  MUST_HAVE
+  SHOULD_HAVE
+  COULD_HAVE
+  WONT_HAVE
+  ALTA
+  MEDIA
+  BAJA
+}
+
+// Enum para estado de item del backlog
+enum EstadoBacklogItem {
+  NUEVO
+  REFINADO
+  LISTO
+  EN_SPRINT
+  COMPLETADO
+  CANCELADO
+}
+
+// Enum para estado de item en sprint
+enum EstadoSprintItem {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+  BLOCKED
+}
+
+// Enum para tipos de eventos Scrum
+enum TipoEventoScrum {
+  SPRINT_PLANNING
+  DAILY_SCRUM
+  SPRINT_REVIEW
+  SPRINT_RETROSPECTIVE
+  REFINEMENT
+  REUNION_GENERAL
+}
+
+// Enum para estado de evento
+enum EstadoEvento {
+  PROGRAMADO
+  EN_CURSO
+  COMPLETADO
+  CANCELADO
+  POSPUESTO
+}
+
+// Enum para categoría de bloqueo
+enum CategoriaBloqueo {
+  TECNICO
+  RECURSOS
+  DEPENDENCIA
+  COMUNICACION
+  EXTERNO
+  OTRO
+}
+
+// Enum para impacto del bloqueo
+enum ImpactoBloqueo {
+  BAJO
+  MEDIO
+  ALTO
+  CRITICO
+}
+
+// Enum para estado del bloqueo
+enum EstadoBloqueo {
+  ABIERTO
+  EN_PROCESO
+  RESUELTO
+  ESCALADO
+}
+
+// Enum para tipo de lección aprendida
+enum TipoLeccion {
+  EXITO
+  FRACASO
+  MEJORA
+  BUENA_PRACTICA
+  RIESGO
+}
+
+// Enum para área de lección aprendida
+enum AreaLeccion {
+  GENERAL
+  PLANIFICACION
+  EJECUCION
+  COMUNICACION
+  CALIDAD
+  RIESGOS
+  RECURSOS
+  TECNOLOGIA
+}
+
+// Enum para impacto de lección
+enum ImpactoLeccion {
+  BAJO
+  MEDIO
+  ALTO
+}
+
+// Enum para categoría de documento
+enum CategoriaDocumento {
+  PLANIFICACION
+  REQUERIMIENTOS
+  DISENO
+  DESARROLLO
+  PRUEBAS
+  ENTREGABLE
+  ACTA
+  CONTRATO
+  OTRO
+}
+
+enum RolTenant {
+  ADMIN       // Administrador del tenant
+  SUPERVISOR  // Puede crear y gestionar órdenes
+  COLABORADOR // Puede ver y trabajar en órdenes asignadas
+  VISUALIZADOR // Solo puede ver
+}
+
+enum EstadoOrden {
+  PENDIENTE
+  EN_PROGRESO
+  PAUSADA
+  COMPLETADA
+  CANCELADA
+}
+
+enum Prioridad {
+  BAJA
+  MEDIA
+  ALTA
+  URGENTE
+}
+
+enum MetodoProgreso {
+  POR_ACTIVIDADES  // % basado en actividades completadas
+  POR_HORAS        // % basado en horas trabajadas vs estimadas
+  POR_ENTREGABLES  // % basado en entregables aprobados
+  MANUAL           // % ingresado manualmente
+}
+
+enum EstadoActividad {
+  PENDIENTE
+  EN_PROGRESO
+  COMPLETADA
+  BLOQUEADA
+}
+
+enum TipoDependencia {
+  NINGUNA      // Sin dependencia
+  FIN_A_INICIO // No puede iniciar hasta que la anterior termine
+  PARALELA     // Puede ejecutarse en paralelo
+}
+
+enum TipoRecurso {
+  HUMANO
+  MATERIAL
+}
+
+enum RolRecurso {
+  LIDER
+  COLABORADOR
+  REVISOR
+  APOYO
+}
+

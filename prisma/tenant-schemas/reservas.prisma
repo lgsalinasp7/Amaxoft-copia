@@ -1,0 +1,352 @@
+// ============================================
+// SCHEMA PARA BASE DE DATOS DE TENANTS - RESERVAS
+// ============================================
+//
+// Este schema define las tablas para el sistema de reservas
+// de restaurantes, hoteles, spas, etc.
+//
+// Cada tenant de tipo "reservas" tendrá estas tablas
+// en su branch de Neon.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/@prisma/tenant-reservas-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("TENANT_DATABASE_URL")
+}
+
+// ============================================
+// CONFIGURACIÓN DEL TENANT
+// ============================================
+
+model Configuracion {
+  id                 String   @id @default(cuid())
+  
+  // Información del negocio
+  nombreNegocio      String
+  tipoNegocio        TipoNegocio @default(RESTAURANTE)
+  logoUrl            String?
+  direccion          String?
+  telefono           String?
+  email              String?
+  website            String?
+  
+  // Configuración de reservas
+  tiempoSlotMinutos  Int      @default(30)  // Duración de cada slot de reserva
+  maxPersonasPorReserva Int   @default(10)
+  anticipacionMinDias Int     @default(0)   // Días mínimos de anticipación
+  anticipacionMaxDias Int     @default(30)  // Días máximos de anticipación
+  
+  // Horarios de operación (JSON)
+  horariosOperacion  String?  @db.Text
+  
+  // Configuración de confirmaciones
+  confirmarAutomatico Boolean @default(false)
+  recordatorioHorasAntes Int  @default(24)
+  
+  // Colores del tema
+  colorPrimario      String?
+  colorSecundario    String?
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@map("configuracion")
+}
+
+// ============================================
+// USUARIOS DEL TENANT
+// ============================================
+
+model UsuarioTenant {
+  id                 String   @id @default(cuid())
+  
+  // Referencia al usuario principal
+  userIdPrincipal    String?  @unique
+  
+  // Información básica
+  email              String   @unique
+  nombre             String
+  password           String?
+  
+  // Rol dentro del tenant
+  rol                RolTenant @default(COLABORADOR)
+  
+  // Contacto
+  telefono           String?
+  cargo              String?
+  
+  // Estado
+  activo             Boolean  @default(true)
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  lastLoginAt        DateTime?
+  
+  // Relaciones
+  reservasCreadas    Reserva[] @relation("CreadaPor")
+  reservasAtendidas  Reserva[] @relation("AtendidaPor")
+
+  @@index([email])
+  @@index([rol, activo])
+  @@map("usuarios_tenant")
+}
+
+// ============================================
+// MESAS / ESPACIOS
+// ============================================
+
+model Mesa {
+  id                 String   @id @default(cuid())
+  
+  // Identificación
+  numero             String   @unique  // "M01", "T01", "VIP-1"
+  nombre             String?            // "Mesa junto a la ventana"
+  
+  // Capacidad
+  capacidadMinima    Int      @default(1)
+  capacidadMaxima    Int      @default(4)
+  
+  // Ubicación
+  zona               String?            // "Interior", "Terraza", "VIP"
+  piso               Int?               // Para locales de varios pisos
+  descripcion        String?
+  
+  // Configuración
+  combinable         Boolean  @default(false)  // ¿Puede combinarse con otras?
+  activa             Boolean  @default(true)
+  
+  // Imagen/Plano
+  imagenUrl          String?
+  coordenadaX        Int?     // Para mostrar en mapa del local
+  coordenadaY        Int?
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  // Relaciones
+  reservas           Reserva[]
+  bloqueos           BloqueoMesa[]
+
+  @@index([zona])
+  @@index([activa])
+  @@map("mesas")
+}
+
+// ============================================
+// RESERVAS
+// ============================================
+
+model Reserva {
+  id                 String   @id @default(cuid())
+  
+  // Numeración
+  numero             String   @unique  // "RES-000001"
+  
+  // Cliente
+  clienteNombre      String
+  clienteTelefono    String
+  clienteEmail       String?
+  
+  // Detalles de la reserva
+  fecha              DateTime @db.Date
+  horaInicio         String   // "19:00"
+  horaFin            String?  // "21:00" (calculado según duración)
+  duracionMinutos    Int      @default(120)
+  
+  // Personas
+  numeroPersonas     Int      @default(2)
+  
+  // Mesa asignada
+  mesaId             String?
+  mesa               Mesa?    @relation(fields: [mesaId], references: [id])
+  
+  // Estado
+  estado             EstadoReserva @default(PENDIENTE)
+  
+  // Notas
+  notasCliente       String?  @db.Text  // Notas del cliente
+  notasInternas      String?  @db.Text  // Notas internas del staff
+  
+  // Ocasión especial
+  ocasion            String?  // "Cumpleaños", "Aniversario", etc.
+  
+  // Creación y gestión
+  creadaPorId        String?
+  creadaPor          UsuarioTenant? @relation("CreadaPor", fields: [creadaPorId], references: [id])
+  atendidaPorId      String?
+  atendidaPor        UsuarioTenant? @relation("AtendidaPor", fields: [atendidaPorId], references: [id])
+  
+  // Confirmación
+  confirmada         Boolean  @default(false)
+  confirmadaAt       DateTime?
+  codigoConfirmacion String?  @unique
+  
+  // Llegada
+  llegadaAt          DateTime?
+  noShowAt           DateTime?  // Marcado como no-show
+  
+  // Cancelación
+  canceladaAt        DateTime?
+  motivoCancelacion  String?
+  
+  // Origen
+  origen             OrigenReserva @default(TELEFONO)
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  // Relaciones
+  historial          HistorialReserva[]
+
+  @@index([fecha, estado])
+  @@index([mesaId, fecha])
+  @@index([clienteTelefono])
+  @@index([estado])
+  @@map("reservas")
+}
+
+// ============================================
+// HISTORIAL DE RESERVA
+// ============================================
+
+model HistorialReserva {
+  id                 String   @id @default(cuid())
+  
+  reservaId          String
+  reserva            Reserva  @relation(fields: [reservaId], references: [id], onDelete: Cascade)
+  
+  accion             String   // "CREADA", "CONFIRMADA", "MODIFICADA", etc.
+  descripcion        String?
+  usuarioId          String?
+  
+  createdAt          DateTime @default(now())
+
+  @@index([reservaId, createdAt])
+  @@map("historial_reservas")
+}
+
+// ============================================
+// BLOQUEOS DE MESA
+// ============================================
+
+model BloqueoMesa {
+  id                 String   @id @default(cuid())
+  
+  mesaId             String
+  mesa               Mesa     @relation(fields: [mesaId], references: [id], onDelete: Cascade)
+  
+  // Período de bloqueo
+  fechaInicio        DateTime
+  fechaFin           DateTime
+  
+  // Todo el día o solo algunas horas
+  todoElDia          Boolean  @default(false)
+  horaInicio         String?  // "12:00" si no es todo el día
+  horaFin            String?  // "15:00"
+  
+  // Motivo
+  motivo             String?
+  
+  createdAt          DateTime @default(now())
+  
+  @@index([mesaId, fechaInicio, fechaFin])
+  @@map("bloqueos_mesas")
+}
+
+// ============================================
+// HORARIOS ESPECIALES
+// ============================================
+
+model HorarioEspecial {
+  id                 String   @id @default(cuid())
+  
+  fecha              DateTime @db.Date
+  
+  // Cerrado todo el día o horario modificado
+  cerrado            Boolean  @default(false)
+  horaApertura       String?  // Si no está cerrado
+  horaCierre         String?
+  
+  // Descripción
+  motivo             String?  // "Día festivo", "Evento privado", etc.
+  
+  createdAt          DateTime @default(now())
+
+  @@unique([fecha])
+  @@map("horarios_especiales")
+}
+
+// ============================================
+// CLIENTES (OPCIONAL - PARA FIDELIZACIÓN)
+// ============================================
+
+model Cliente {
+  id                 String   @id @default(cuid())
+  
+  // Información básica
+  nombre             String
+  telefono           String   @unique
+  email              String?  @unique
+  
+  // Preferencias
+  mesaPreferida      String?
+  notasPreferencias  String?  @db.Text
+  
+  // Estadísticas
+  totalReservas      Int      @default(0)
+  totalNoShows       Int      @default(0)
+  ultimaVisita       DateTime?
+  
+  // Estado
+  vip                Boolean  @default(false)
+  bloqueado          Boolean  @default(false)
+  motivoBloqueo      String?
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([telefono])
+  @@index([email])
+  @@map("clientes")
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+enum TipoNegocio {
+  RESTAURANTE
+  BAR
+  HOTEL
+  SPA
+  SALON_EVENTOS
+  OTRO
+}
+
+enum RolTenant {
+  ADMIN       // Administrador completo
+  GERENTE     // Puede gestionar reservas y configuración
+  COLABORADOR // Puede ver y gestionar reservas
+  VISUALIZADOR // Solo puede ver
+}
+
+enum EstadoReserva {
+  PENDIENTE   // Esperando confirmación
+  CONFIRMADA  // Confirmada por el cliente
+  EN_CURSO    // El cliente llegó
+  COMPLETADA  // Finalizada exitosamente
+  NO_SHOW     // El cliente no llegó
+  CANCELADA   // Cancelada
+}
+
+enum OrigenReserva {
+  TELEFONO
+  WEB
+  PRESENCIAL
+  APP
+  TERCEROS    // Booking, TripAdvisor, etc.
+}

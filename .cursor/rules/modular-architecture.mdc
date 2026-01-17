@@ -1,0 +1,339 @@
+# Arquitectura Modular del Proyecto
+
+## Principio Fundamental
+
+Este proyecto sigue una **arquitectura modular basada en Clean Architecture**. Todo código de dominio de negocio debe organizarse en módulos dentro de `src/modules/`.
+
+## Estructura del Proyecto
+
+```
+src/
+├── modules/           # Dominios de negocio (PRINCIPAL)
+├── infrastructure/    # Servicios técnicos (BD, email, logs)
+├── registry/          # Configuración de productos multi-tenant
+├── app/               # Páginas y API routes (Next.js)
+├── components/        # Componentes UI compartidos
+├── lib/               # Utilidades generales
+├── hooks/             # Custom hooks de React
+├── stores/            # Estado global (Zustand)
+└── types/             # Tipos globales
+```
+
+## Crear un Nuevo Módulo
+
+### Paso 1: Estructura de Carpetas
+
+```
+src/modules/mi-modulo/
+├── README.md              # Documentación del módulo
+├── index.ts               # Barrel exports
+├── types/
+│   ├── index.ts
+│   └── mi-modulo.types.ts # Tipos e interfaces
+├── repository/
+│   ├── index.ts
+│   └── mi-modulo.repository.ts
+├── services/
+│   ├── index.ts
+│   └── mi-modulo.service.ts
+└── use-cases/             # (opcional, para lógica compleja)
+    ├── index.ts
+    └── crear-algo.use-case.ts
+```
+
+### Paso 2: Definir Tipos (`types/mi-modulo.types.ts`)
+
+```typescript
+/**
+ * Tipos del módulo Mi Módulo
+ */
+
+// DTOs de entrada
+export interface CreateMiModuloDTO {
+  nombre: string;
+  descripcion?: string;
+}
+
+export interface UpdateMiModuloDTO {
+  nombre?: string;
+  descripcion?: string;
+}
+
+// Filtros
+export interface MiModuloFilters {
+  search?: string;
+  isActive?: boolean;
+  page?: number;
+  limit?: number;
+}
+
+// Respuestas
+export interface MiModuloListResponse {
+  items: MiModuloWithRelations[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+// Entidad con relaciones
+export interface MiModuloWithRelations {
+  id: string;
+  nombre: string;
+  descripcion?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  // ... relaciones
+}
+```
+
+### Paso 3: Crear Repository (`repository/mi-modulo.repository.ts`)
+
+```typescript
+/**
+ * Repositorio de Mi Módulo
+ * Centraliza operaciones de acceso a datos
+ */
+
+import type { PrismaClient } from "@prisma/client";
+import { BaseRepository } from "@/modules/core/repositories/base.repository";
+
+export class MiModuloRepository extends BaseRepository<MiModulo, CreateDTO, UpdateDTO> {
+  protected modelName = "miModulo"; // Nombre del modelo en Prisma
+
+  constructor(prisma: PrismaClient) {
+    super(prisma);
+  }
+
+  // Métodos específicos del dominio
+  async findByNombre(nombre: string) {
+    return this.prisma.miModulo.findFirst({
+      where: { nombre },
+    });
+  }
+
+  async findWithFilters(filters: MiModuloFilters) {
+    // Implementar filtros y paginación
+  }
+}
+
+export default MiModuloRepository;
+```
+
+### Paso 4: Crear Service (`services/mi-modulo.service.ts`)
+
+```typescript
+/**
+ * Servicio de Mi Módulo
+ * Contiene la lógica de negocio
+ */
+
+import { logger } from "@/lib/logger";
+import { miModuloRepository } from "../repository";
+import type { CreateMiModuloDTO, MiModuloWithRelations } from "../types";
+
+export class MiModuloService {
+  async create(data: CreateMiModuloDTO): Promise<MiModuloWithRelations> {
+    // Validaciones de negocio
+    const existing = await miModuloRepository.findByNombre(data.nombre);
+    if (existing) {
+      throw new Error("Ya existe un registro con ese nombre");
+    }
+
+    // Crear registro
+    const result = await miModuloRepository.create(data);
+    
+    logger.info({ id: result.id }, "MiModulo creado");
+    return result;
+  }
+
+  async getById(id: string): Promise<MiModuloWithRelations | null> {
+    return miModuloRepository.findById(id);
+  }
+
+  // ... más métodos
+}
+
+// Instancia singleton
+export const miModuloService = new MiModuloService();
+```
+
+### Paso 5: Crear Use Case (opcional, para operaciones complejas)
+
+```typescript
+/**
+ * Use Case: Crear Mi Módulo
+ * Orquesta operaciones complejas
+ */
+
+import { logger } from "@/lib/logger";
+import { miModuloService } from "../services";
+
+export interface CreateMiModuloInput {
+  // Datos de entrada
+}
+
+export interface CreateMiModuloOutput {
+  success: boolean;
+  data?: any;
+  error?: string;
+}
+
+export class CreateMiModuloUseCase {
+  async execute(input: CreateMiModuloInput): Promise<CreateMiModuloOutput> {
+    try {
+      // 1. Validar entrada
+      const validationError = this.validateInput(input);
+      if (validationError) {
+        return { success: false, error: validationError };
+      }
+
+      // 2. Ejecutar lógica
+      const result = await miModuloService.create(input);
+
+      // 3. Retornar resultado
+      return { success: true, data: result };
+    } catch (error) {
+      logger.error({ error }, "Error en CreateMiModuloUseCase");
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : "Error desconocido",
+      };
+    }
+  }
+
+  private validateInput(input: CreateMiModuloInput): string | null {
+    // Validaciones
+    return null;
+  }
+}
+
+export const createMiModuloUseCase = new CreateMiModuloUseCase();
+```
+
+### Paso 6: Crear Barrel Export (`index.ts`)
+
+```typescript
+/**
+ * Módulo Mi Módulo
+ * 
+ * Descripción breve del módulo.
+ */
+
+// Tipos
+export * from "./types";
+
+// Repository
+export { MiModuloRepository, miModuloRepository } from "./repository";
+
+// Services
+export { MiModuloService, miModuloService } from "./services";
+
+// Use Cases (si existen)
+export * from "./use-cases";
+```
+
+### Paso 7: Registrar en `src/modules/index.ts`
+
+```typescript
+// Módulo Mi Módulo
+export * as miModulo from "./mi-modulo";
+```
+
+### Paso 8: Crear README.md
+
+```markdown
+# Módulo Mi Módulo
+
+Descripción del módulo.
+
+## Uso
+
+\`\`\`typescript
+import { miModuloService, type CreateMiModuloDTO } from "@/modules/mi-modulo";
+
+const resultado = await miModuloService.create({
+  nombre: "Ejemplo",
+});
+\`\`\`
+
+## API Routes
+
+- `GET /api/mi-modulo` - Listar
+- `POST /api/mi-modulo` - Crear
+- `GET /api/mi-modulo/[id]` - Obtener
+- `PATCH /api/mi-modulo/[id]` - Actualizar
+- `DELETE /api/mi-modulo/[id]` - Eliminar
+```
+
+## Convenciones de Nombrado
+
+| Elemento | Convención | Ejemplo |
+|----------|------------|---------|
+| Carpeta módulo | kebab-case | `mi-modulo/` |
+| Archivo | kebab-case | `mi-modulo.service.ts` |
+| Clase | PascalCase | `MiModuloService` |
+| Instancia | camelCase | `miModuloService` |
+| Tipo/Interface | PascalCase + Sufijo | `CreateMiModuloDTO` |
+| Use Case | PascalCase + UseCase | `CreateMiModuloUseCase` |
+
+## Capas y Responsabilidades
+
+### Types (Dominio)
+- Define entidades, DTOs e interfaces
+- NO tiene lógica, solo tipos
+- Sufijos: `DTO`, `Filters`, `Response`, `WithRelations`
+
+### Repository (Infraestructura)
+- Acceso a datos con Prisma
+- Extiende `BaseRepository` cuando sea posible
+- Métodos: `findById`, `findMany`, `create`, `update`, `delete`
+- NO contiene lógica de negocio
+
+### Services (Aplicación)
+- Lógica de negocio
+- Validaciones de dominio
+- Usa repository para datos
+- Exporta instancia singleton
+
+### Use Cases (Aplicación)
+- Para operaciones complejas que involucran múltiples servicios
+- Orquestación de flujos
+- Validación de entrada
+- Manejo de errores estructurado
+- Retorna `{ success, data?, error? }`
+
+## Importaciones Correctas
+
+```typescript
+// ✅ CORRECTO - Importar desde el módulo
+import { miModuloService, type CreateMiModuloDTO } from "@/modules/mi-modulo";
+
+// ❌ INCORRECTO - Importar archivos internos directamente
+import { MiModuloService } from "@/modules/mi-modulo/services/mi-modulo.service";
+```
+
+## Reglas Importantes
+
+1. **Un módulo = un dominio de negocio**
+2. **Siempre crear `index.ts` con barrel exports**
+3. **Siempre crear `README.md` con documentación**
+4. **Repository NO tiene lógica de negocio**
+5. **Service contiene la lógica de negocio**
+6. **Use Case para operaciones complejas multi-servicio**
+7. **Usar `logger` para logging, NO `console.log`**
+8. **Exportar instancias singleton de services**
+
+## Compatibilidad con Código Existente
+
+Si migras un servicio existente de `src/services/`:
+
+```typescript
+// src/services/miModuloService.ts
+/**
+ * @deprecated Usar: import { miModuloService } from "@/modules/mi-modulo";
+ */
+export { miModuloService, MiModuloService } from "@/modules/mi-modulo";
+```
+
+Esto mantiene compatibilidad mientras se actualiza el código gradualmente.
