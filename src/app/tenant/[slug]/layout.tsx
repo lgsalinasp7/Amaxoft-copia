@@ -85,7 +85,12 @@ export default async function TenantLayout({ children, params }: TenantLayoutPro
   const productName = productConfig?.name || "Gestión Empresarial ADM";
 
   return (
-    <TenantProvider tenantId={tenant.id} tenantSlug={tenant.slug} tenantName={tenant.name} appType={appType}>
+    <TenantProvider
+      tenantId={tenant.id}
+      tenantSlug={tenant.slug}
+      tenantName={tenant.name}
+      appType={appType}
+    >
       <TenantLayoutClient tenant={tenant} productName={productName} appType={appType}>
         {children}
       </TenantLayoutClient>

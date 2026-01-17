@@ -22,7 +22,7 @@ export async function POST(
 
     // Validar datos
     const validatedData = calcularPlatoSchema.parse(body);
-    
+
     // Transformar datos para compatibilidad con el DTO
     // (Zod genera string literals, el DTO espera el enum)
     const data = {
@@ -45,7 +45,9 @@ export async function POST(
     // El cálculo se puede hacer sin conexión a BD (solo matemáticas)
     // Usamos el servicio sin prisma para cálculo puro
     const calculadoraService = new CalculadoraService(null as never);
-    const resultado = calculadoraService.calcularPlato(data as Parameters<typeof calculadoraService.calcularPlato>[0]);
+    const resultado = calculadoraService.calcularPlato(
+      data as Parameters<typeof calculadoraService.calcularPlato>[0]
+    );
 
     return NextResponse.json({
       success: true,

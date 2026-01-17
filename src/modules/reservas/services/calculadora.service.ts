@@ -97,10 +97,7 @@ export class CalculadoraService {
     });
 
     // Costo total del plato
-    const costoTotalPlato = componentesConCosto.reduce(
-      (sum, comp) => sum + comp.costoTotal,
-      0
-    );
+    const costoTotalPlato = componentesConCosto.reduce((sum, comp) => sum + comp.costoTotal, 0);
 
     // Calcular margen
     let margenCalculado: number;
@@ -286,10 +283,7 @@ export class ProductoEventoService {
   /**
    * Actualizar un producto
    */
-  async actualizarProducto(
-    id: string,
-    data: UpdateProductoEventoDTO
-  ): Promise<ProductoEvento> {
+  async actualizarProducto(id: string, data: UpdateProductoEventoDTO): Promise<ProductoEvento> {
     const producto = await this.prisma.productoEvento.findUnique({
       where: { id },
     } as unknown);

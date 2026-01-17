@@ -118,10 +118,7 @@ export class ReservaService {
     }
 
     // Validar que se puede editar (no cerrada/cancelada)
-    if (
-      reserva.estado === "CIERRE_TERMINACION" ||
-      reserva.estado === "CIERRE_CANCELACION"
-    ) {
+    if (reserva.estado === "CIERRE_TERMINACION" || reserva.estado === "CIERRE_CANCELACION") {
       throw new Error("No se puede editar una reserva cerrada o cancelada");
     }
 
@@ -238,17 +235,22 @@ export class ReservaService {
   private validarTransicionEstado(estadoActual: EstadoReserva, nuevoEstado: EstadoReserva): void {
     const transicionesPermitidas: Record<EstadoReserva, EstadoReserva[]> = {
       [EstadoReserva.COTIZADO]: [EstadoReserva.CONFIRMADO, EstadoReserva.CIERRE_CANCELACION],
-      [EstadoReserva.CONFIRMADO]: [EstadoReserva.ANTICIPO_PAGADO, EstadoReserva.CIERRE_TERMINACION, EstadoReserva.CIERRE_CANCELACION],
-      [EstadoReserva.ANTICIPO_PAGADO]: [EstadoReserva.CIERRE_TERMINACION, EstadoReserva.CIERRE_CANCELACION],
+      [EstadoReserva.CONFIRMADO]: [
+        EstadoReserva.ANTICIPO_PAGADO,
+        EstadoReserva.CIERRE_TERMINACION,
+        EstadoReserva.CIERRE_CANCELACION,
+      ],
+      [EstadoReserva.ANTICIPO_PAGADO]: [
+        EstadoReserva.CIERRE_TERMINACION,
+        EstadoReserva.CIERRE_CANCELACION,
+      ],
       [EstadoReserva.CIERRE_TERMINACION]: [], // Estado final
       [EstadoReserva.CIERRE_CANCELACION]: [], // Estado final
     };
 
     const permitidas = transicionesPermitidas[estadoActual] || [];
     if (!permitidas.includes(nuevoEstado)) {
-      throw new Error(
-        `No se puede cambiar de estado ${estadoActual} a ${nuevoEstado}`
-      );
+      throw new Error(`No se puede cambiar de estado ${estadoActual} a ${nuevoEstado}`);
     }
   }
 }

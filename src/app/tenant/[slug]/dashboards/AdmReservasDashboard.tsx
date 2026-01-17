@@ -235,7 +235,9 @@ export default function AdmReservasDashboard() {
                 <div key={item.motivo}>
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-sm font-medium">{item.motivo}</span>
-                    <span className="text-sm text-gray-500">{item.total} ({item.porcentaje}%)</span>
+                    <span className="text-sm text-gray-500">
+                      {item.total} ({item.porcentaje}%)
+                    </span>
                   </div>
                   <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                     <div

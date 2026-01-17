@@ -22,7 +22,7 @@ const dashboardsByAppType: Record<string, React.ComponentType> = {
 
 export default function TenantDashboardPage() {
   const { appType } = useTenant();
-  
+
   const DashboardComponent = dashboardsByAppType[appType] || GestionAdmDashboard;
 
   return <DashboardComponent />;

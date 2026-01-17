@@ -11,10 +11,7 @@ import { logger } from "@/infrastructure/logging";
 import { createMotivoReservaSchema } from "@/lib/validations/reservas.schemas";
 
 // GET - Listar motivos de reserva
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ slug: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
     const { searchParams } = new URL(request.url);
@@ -29,12 +26,48 @@ export async function GET(
 
     // Mock response for now - Motivos predeterminados
     const motivosPredeterminados = [
-      { id: "1", nombre: "Cumpleaños", descripcion: "Celebración de cumpleaños", activo: true, orden: 1 },
-      { id: "2", nombre: "Aniversario", descripcion: "Celebración de aniversario", activo: true, orden: 2 },
-      { id: "3", nombre: "Cena Empresarial", descripcion: "Reunión o cena de empresa", activo: true, orden: 3 },
-      { id: "4", nombre: "Evento Privado", descripcion: "Evento privado o familiar", activo: true, orden: 4 },
-      { id: "5", nombre: "Reunión de Negocios", descripcion: "Reunión de trabajo o negocios", activo: true, orden: 5 },
-      { id: "6", nombre: "Graduación", descripcion: "Celebración de graduación", activo: true, orden: 6 },
+      {
+        id: "1",
+        nombre: "Cumpleaños",
+        descripcion: "Celebración de cumpleaños",
+        activo: true,
+        orden: 1,
+      },
+      {
+        id: "2",
+        nombre: "Aniversario",
+        descripcion: "Celebración de aniversario",
+        activo: true,
+        orden: 2,
+      },
+      {
+        id: "3",
+        nombre: "Cena Empresarial",
+        descripcion: "Reunión o cena de empresa",
+        activo: true,
+        orden: 3,
+      },
+      {
+        id: "4",
+        nombre: "Evento Privado",
+        descripcion: "Evento privado o familiar",
+        activo: true,
+        orden: 4,
+      },
+      {
+        id: "5",
+        nombre: "Reunión de Negocios",
+        descripcion: "Reunión de trabajo o negocios",
+        activo: true,
+        orden: 5,
+      },
+      {
+        id: "6",
+        nombre: "Graduación",
+        descripcion: "Celebración de graduación",
+        activo: true,
+        orden: 6,
+      },
       { id: "7", nombre: "Otro", descripcion: "Otro motivo", activo: true, orden: 99 },
     ];
 

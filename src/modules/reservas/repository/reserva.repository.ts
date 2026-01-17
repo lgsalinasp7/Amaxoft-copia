@@ -374,10 +374,7 @@ export class ReservaHistoricaRepository {
   /**
    * Crear una reserva histórica (carga manual)
    */
-  async create(
-    data: CreateReservaHistoricaDTO,
-    cargadoPorId?: string
-  ): Promise<ReservaHistorica> {
+  async create(data: CreateReservaHistoricaDTO, cargadoPorId?: string): Promise<ReservaHistorica> {
     return this.prisma.reservaHistorica.create({
       data: {
         tipoReserva: data.tipoReserva,

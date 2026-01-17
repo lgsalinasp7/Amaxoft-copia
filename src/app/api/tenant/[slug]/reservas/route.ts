@@ -11,10 +11,7 @@ import { logger } from "@/infrastructure/logging";
 import { createReservaSchema, filterReservasSchema } from "@/lib/validations/reservas.schemas";
 
 // GET - Listar reservas con filtros y paginación
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ slug: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
     const { searchParams } = new URL(request.url);

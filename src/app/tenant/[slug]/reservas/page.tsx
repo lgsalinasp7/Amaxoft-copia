@@ -33,7 +33,12 @@ interface Reserva {
   fecha: string;
   horaInicio: string;
   numeroPersonas: number;
-  estado: "COTIZADO" | "CONFIRMADO" | "ANTICIPO_PAGADO" | "CIERRE_TERMINACION" | "CIERRE_CANCELACION";
+  estado:
+    | "COTIZADO"
+    | "CONFIRMADO"
+    | "ANTICIPO_PAGADO"
+    | "CIERRE_TERMINACION"
+    | "CIERRE_CANCELACION";
   motivo?: { id: string; nombre: string };
 }
 
@@ -227,9 +232,7 @@ export default function CalendarioReservasPage() {
 
   const today = new Date();
   const isToday = (day: number) =>
-    day === today.getDate() &&
-    month === today.getMonth() &&
-    year === today.getFullYear();
+    day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
 
   const isSelected = (day: number): boolean =>
     selectedDate !== null &&
@@ -308,10 +311,7 @@ export default function CalendarioReservasPage() {
                 {/* Días de la semana */}
                 <div className="grid grid-cols-7 mb-2">
                   {dayNames.map((day) => (
-                    <div
-                      key={day}
-                      className="text-center text-sm font-medium text-gray-500 py-2"
-                    >
+                    <div key={day} className="text-center text-sm font-medium text-gray-500 py-2">
                       {day}
                     </div>
                   ))}

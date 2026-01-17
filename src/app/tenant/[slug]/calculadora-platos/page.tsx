@@ -90,10 +90,34 @@ export default function CalculadoraPlatosPage() {
 
   const [nombrePlato, setNombrePlato] = useState("Menú Ejecutivo");
   const [componentes, setComponentes] = useState<ComponentePlato[]>([
-    { id: "1", tipoComponente: "ENTRADA", nombreProducto: "Carpaccio de res", costoUnitario: 15000, cantidad: 1 },
-    { id: "2", tipoComponente: "PLATO_FUERTE", nombreProducto: "Lomo en salsa de vino", costoUnitario: 35000, cantidad: 1 },
-    { id: "3", tipoComponente: "BEBIDA", nombreProducto: "Limonada natural", costoUnitario: 5000, cantidad: 1 },
-    { id: "4", tipoComponente: "POSTRE", nombreProducto: "Torta de chocolate", costoUnitario: 12000, cantidad: 1 },
+    {
+      id: "1",
+      tipoComponente: "ENTRADA",
+      nombreProducto: "Carpaccio de res",
+      costoUnitario: 15000,
+      cantidad: 1,
+    },
+    {
+      id: "2",
+      tipoComponente: "PLATO_FUERTE",
+      nombreProducto: "Lomo en salsa de vino",
+      costoUnitario: 35000,
+      cantidad: 1,
+    },
+    {
+      id: "3",
+      tipoComponente: "BEBIDA",
+      nombreProducto: "Limonada natural",
+      costoUnitario: 5000,
+      cantidad: 1,
+    },
+    {
+      id: "4",
+      tipoComponente: "POSTRE",
+      nombreProducto: "Torta de chocolate",
+      costoUnitario: 12000,
+      cantidad: 1,
+    },
   ]);
   const [tipoMargen, setTipoMargen] = useState<"PORCENTAJE" | "VALOR_FIJO">("PORCENTAJE");
   const [valorMargen, setValorMargen] = useState(30);
@@ -130,7 +154,10 @@ export default function CalculadoraPlatosPage() {
       costoTotal,
       margenCalculado,
       precioVenta: Math.round(precioVenta),
-      porcentajeMargen: tipoMargen === "PORCENTAJE" ? valorMargen : ((margenCalculado / costoTotal) * 100).toFixed(1),
+      porcentajeMargen:
+        tipoMargen === "PORCENTAJE"
+          ? valorMargen
+          : ((margenCalculado / costoTotal) * 100).toFixed(1),
     };
   }, [componentes, tipoMargen, valorMargen]);
 
@@ -152,14 +179,23 @@ export default function CalculadoraPlatosPage() {
     setComponentes(componentes.filter((c) => c.id !== id));
   };
 
-  const actualizarComponente = (id: string, field: keyof ComponentePlato, value: string | number) => {
+  const actualizarComponente = (
+    id: string,
+    field: keyof ComponentePlato,
+    value: string | number
+  ) => {
     setComponentes(
       componentes.map((c) => {
         if (c.id !== id) return c;
 
         // Si cambia el tipo, resetear producto
         if (field === "tipoComponente") {
-          return { ...c, tipoComponente: value as TipoComponente, nombreProducto: "", costoUnitario: 0 };
+          return {
+            ...c,
+            tipoComponente: value as TipoComponente,
+            nombreProducto: "",
+            costoUnitario: 0,
+          };
         }
 
         // Si selecciona un producto predefinido
@@ -230,10 +266,7 @@ export default function CalculadoraPlatosPage() {
                   const Icon = tipoConfig.icon;
 
                   return (
-                    <div
-                      key={comp.id}
-                      className="flex items-start gap-4 p-4 bg-gray-50 rounded-lg"
-                    >
+                    <div key={comp.id} className="flex items-start gap-4 p-4 bg-gray-50 rounded-lg">
                       <div className={cn("p-2 rounded-lg", tipoConfig.color)}>
                         <Icon className="h-5 w-5" />
                       </div>
@@ -288,7 +321,11 @@ export default function CalculadoraPlatosPage() {
                             min="1"
                             value={comp.cantidad}
                             onChange={(e) =>
-                              actualizarComponente(comp.id, "cantidad", parseInt(e.target.value, 10) || 1)
+                              actualizarComponente(
+                                comp.id,
+                                "cantidad",
+                                parseInt(e.target.value, 10) || 1
+                              )
                             }
                             className="mt-1"
                           />
@@ -351,9 +388,7 @@ export default function CalculadoraPlatosPage() {
                 </div>
 
                 <div>
-                  <Label>
-                    Valor del margen {tipoMargen === "PORCENTAJE" ? "(%)" : "($)"}
-                  </Label>
+                  <Label>Valor del margen {tipoMargen === "PORCENTAJE" ? "(%)" : "($)"}</Label>
                   <Input
                     type="number"
                     min="0"
@@ -391,7 +426,9 @@ export default function CalculadoraPlatosPage() {
                   </div>
                   <div className="flex justify-between text-violet-600">
                     <span>Margen ({calculo.porcentajeMargen}%)</span>
-                    <span className="font-semibold">+ {formatCurrency(calculo.margenCalculado)}</span>
+                    <span className="font-semibold">
+                      + {formatCurrency(calculo.margenCalculado)}
+                    </span>
                   </div>
                 </div>
 

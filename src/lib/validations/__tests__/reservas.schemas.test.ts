@@ -210,9 +210,24 @@ describe("Reservas Validation Schemas", () => {
       const validData = {
         nombrePlato: "Menú Ejecutivo",
         componentes: [
-          { tipoComponente: "ENTRADA", nombreProducto: "Carpaccio", costoUnitario: 15000, cantidad: 1 },
-          { tipoComponente: "PLATO_FUERTE", nombreProducto: "Lomo", costoUnitario: 35000, cantidad: 1 },
-          { tipoComponente: "BEBIDA", nombreProducto: "Limonada", costoUnitario: 5000, cantidad: 1 },
+          {
+            tipoComponente: "ENTRADA",
+            nombreProducto: "Carpaccio",
+            costoUnitario: 15000,
+            cantidad: 1,
+          },
+          {
+            tipoComponente: "PLATO_FUERTE",
+            nombreProducto: "Lomo",
+            costoUnitario: 35000,
+            cantidad: 1,
+          },
+          {
+            tipoComponente: "BEBIDA",
+            nombreProducto: "Limonada",
+            costoUnitario: 5000,
+            cantidad: 1,
+          },
         ],
         tipoMargen: "PORCENTAJE",
         valorMargen: 30,
@@ -226,7 +241,12 @@ describe("Reservas Validation Schemas", () => {
       const validData = {
         nombrePlato: "Plato Especial",
         componentes: [
-          { tipoComponente: "PLATO_FUERTE", nombreProducto: "Salmón", costoUnitario: 40000, cantidad: 1 },
+          {
+            tipoComponente: "PLATO_FUERTE",
+            nombreProducto: "Salmón",
+            costoUnitario: 40000,
+            cantidad: 1,
+          },
         ],
         tipoMargen: "VALOR_FIJO",
         valorMargen: 15000,

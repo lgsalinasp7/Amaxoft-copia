@@ -15,10 +15,7 @@ const calendarioQuerySchema = z.object({
 });
 
 // GET - Obtener reservas para el calendario (por rango de fechas)
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ slug: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
     const { searchParams } = new URL(request.url);

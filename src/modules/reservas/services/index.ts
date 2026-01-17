@@ -2,11 +2,7 @@
  * Exportaciones de services del módulo de Reservas
  */
 
-export {
-  ReservaService,
-  ReservaHistoricaService,
-  MotivoReservaService,
-} from "./reserva.service";
+export { ReservaService, ReservaHistoricaService, MotivoReservaService } from "./reserva.service";
 
 export {
   CalculadoraService,
