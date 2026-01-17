@@ -63,7 +63,7 @@ export class UserRepository extends BaseRepository<User, CreateUserRepoDTO, Upda
   // ==========================================================================
 
   private convertAdvisorTypes(advisor: any): any {
-    if (!advisor) return undefined;
+    if (!advisor) return null;
     return {
       ...advisor,
       commissionRate: advisor.commissionRate?.toNumber() || 0,
@@ -81,7 +81,7 @@ export class UserRepository extends BaseRepository<User, CreateUserRepoDTO, Upda
             city: user.profile.cityLegacy || null,
             department: user.profile.departmentLegacy || null,
           }
-        : undefined,
+        : null,
     } as UserWithRelations;
   }
 

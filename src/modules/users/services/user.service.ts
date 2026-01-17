@@ -344,14 +344,14 @@ export class UserService {
             commissionRate: user.advisor.commissionRate?.toNumber() || 0,
             performanceScore: user.advisor.performanceScore?.toNumber() || 0,
           }
-        : undefined,
+        : null,
       profile: user.profile
         ? {
             ...user.profile,
             city: user.profile.cityLegacy || null,
             department: user.profile.departmentLegacy || null,
           }
-        : undefined,
+        : null,
     } as UserWithRelations;
   }
 }

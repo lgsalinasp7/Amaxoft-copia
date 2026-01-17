@@ -4,7 +4,7 @@
  * Contiene la lógica de negocio principal para pagos.
  */
 
-import { PaymentStatus, PaymentProvider } from "@prisma/client";
+import { PaymentStatus, PaymentProvider, ProofStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { FEATURE_FLAGS } from "@/lib/config";
@@ -394,7 +394,7 @@ export class PaymentService {
       fileSize: fileData.fileSize,
       fileUrl: fileData.fileUrl,
       uploadedBy,
-      status: "PENDING_VERIFICATION",
+      status: ProofStatus.PENDING_VERIFICATION,
     });
   }
 
@@ -414,7 +414,7 @@ export class PaymentService {
     }
 
     const updatedProof = await paymentRepository.updatePaymentProof(proofId, {
-      status: isVerified ? "VERIFIED" : "REJECTED",
+      status: isVerified ? ProofStatus.VERIFIED : ProofStatus.REJECTED,
       verifiedBy,
       verifiedAt: new Date(),
       rejectionReason: isVerified ? null : rejectionReason,

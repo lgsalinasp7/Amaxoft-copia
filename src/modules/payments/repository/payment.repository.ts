@@ -212,7 +212,7 @@ export class PaymentRepository extends BaseRepository<
    * Actualiza estado del pago
    */
   async updateStatus(id: string, status: PaymentStatus): Promise<Payment> {
-    return this.update(id, { status, updatedAt: new Date() });
+    return this.update(id, { status });
   }
 
   /**
