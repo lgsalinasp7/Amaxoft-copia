@@ -2,6 +2,18 @@ import { User, UserRole } from "@prisma/client";
 import { AuthUser, UserRole as AuthUserRole } from "@/types/auth";
 import { ExtendedUser } from "@/types/auth-extended";
 
+type TokenPayloadSource = {
+  id: string;
+  email: string;
+  role: UserRole;
+  customId: string;
+  currentMembershipId?: string | null;
+  companyName?: string | null;
+  hasCompletedPurchase?: boolean;
+  purchaseDate?: Date | null;
+  membershipId?: string | null;
+};
+
 /**
  * Transforma un usuario de Prisma a AuthUser para el cliente
  * @param user - Usuario de Prisma
@@ -91,7 +103,7 @@ export function createUserResponse(user: {
  * @param user - Usuario de Prisma o ExtendedUser
  * @returns Payload para token JWT
  */
-export function createTokenPayload(user: User | ExtendedUser) {
+export function createTokenPayload(user: TokenPayloadSource | User | ExtendedUser) {
   return {
     userId: user.id,
     email: user.email,

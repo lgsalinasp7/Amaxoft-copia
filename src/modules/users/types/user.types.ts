@@ -125,12 +125,19 @@ export interface UserAdvisor {
 export interface UserWithRelations {
   id: string;
   email: string;
+  password?: string | null;
   name?: string | null;
   customId: string;
   role: UserRole;
+  emailVerified?: Date | null;
+  image?: string | null;
+  googleId?: string | null;
   profilePhoto?: string | null;
   companyName?: string | null;
   isActive: boolean;
+  hasCompletedPurchase?: boolean;
+  purchaseDate?: Date | null;
+  membershipId?: string | null;
   acceptedDataPolicy: boolean;
   acceptedTerms: boolean;
   acceptedMarketing: boolean;

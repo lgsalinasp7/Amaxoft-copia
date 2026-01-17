@@ -4,7 +4,7 @@
  * Centraliza todas las operaciones de acceso a datos de usuarios.
  */
 
-import type { PrismaClient, User, UserRole } from "@prisma/client";
+import type { Prisma, PrismaClient, User, UserRole, MembershipStatus } from "@prisma/client";
 import { BaseRepository } from "@/modules/core/repositories/base.repository";
 import type { UserFilters, UserWithRelations, UserListResponse } from "../types";
 
@@ -303,13 +303,23 @@ export class UserRepository extends BaseRepository<User, CreateUserRepoDTO, Upda
     membershipId: string;
     startDate: Date;
     price: number;
-    status: string;
+    status: MembershipStatus;
     changeReason?: string;
     authorizedBy?: string;
     authorizedAt?: Date;
   }) {
+    const createData: Prisma.MembershipHistoryCreateInput = {
+      user: { connect: { id: data.userId } },
+      membership: { connect: { id: data.membershipId } },
+      startDate: data.startDate,
+      price: data.price,
+      status: data.status,
+      changeReason: data.changeReason,
+      authorizedAt: data.authorizedAt,
+      ...(data.authorizedBy ? { authorizer: { connect: { id: data.authorizedBy } } } : {}),
+    };
     return this.prisma.membershipHistory.create({
-      data,
+      data: createData,
       include: {
         membership: true,
         authorizer: {
@@ -329,15 +339,21 @@ export class UserRepository extends BaseRepository<User, CreateUserRepoDTO, Upda
   async updateMembershipHistory(
     id: string,
     data: {
-      status?: string;
+      status?: MembershipStatus;
       changeReason?: string;
       authorizedBy?: string;
       authorizedAt?: Date;
     }
   ) {
+    const updateData: Prisma.MembershipHistoryUpdateInput = {
+      status: data.status,
+      changeReason: data.changeReason,
+      authorizedAt: data.authorizedAt,
+      ...(data.authorizedBy ? { authorizer: { connect: { id: data.authorizedBy } } } : {}),
+    };
     return this.prisma.membershipHistory.update({
       where: { id },
-      data,
+      data: updateData,
       include: {
         membership: true,
         authorizer: {

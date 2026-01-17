@@ -349,8 +349,12 @@ export class MercadoPagoMock {
   }
 
   // Obtener pago por ID
-  async getPayment(paymentId: number): Promise<MercadoPagoPayment | null> {
-    return this.payments.get(paymentId) || null;
+  async getPayment(paymentId: number | string): Promise<MercadoPagoPayment | null> {
+    const resolvedId = typeof paymentId === "string" ? Number(paymentId) : paymentId;
+    if (!Number.isFinite(resolvedId)) {
+      return null;
+    }
+    return this.payments.get(resolvedId) || null;
   }
 
   // Simular webhook

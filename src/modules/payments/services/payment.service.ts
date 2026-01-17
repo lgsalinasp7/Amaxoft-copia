@@ -477,9 +477,9 @@ export class PaymentService {
 
     try {
       if (FEATURE_FLAGS.USE_REAL_MERCADOPAGO) {
-        mercadoPagoPayment = await mercadoPagoService.getPayment(paymentId as number);
+        mercadoPagoPayment = await mercadoPagoService.getPayment(paymentId.toString());
       } else {
-        mercadoPagoPayment = await mercadoPagoMock.getPayment(paymentId as number);
+        mercadoPagoPayment = await mercadoPagoMock.getPayment(paymentId);
       }
 
       if (!mercadoPagoPayment) {

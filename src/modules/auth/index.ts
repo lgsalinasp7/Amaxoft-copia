@@ -10,12 +10,12 @@
 export * from "./types";
 
 // Re-exportar implementación existente
-// Estos archivos se mantienen en lib por compatibilidad con NextAuth
-export { auth, handlers, signIn, signOut } from "@/lib/auth";
+export * from "@/lib/auth";
 export {
-  setAuthTokens,
-  clearAuthCookies,
-  getAuthTokens,
-  hasValidAuthCookies,
+  createAuthCookie,
+  clearAuthCookie,
+  setAuthCookie,
+  removeAuthCookie,
+  getCookieExpirationDate,
 } from "@/lib/auth-cookies";
-export { jwtHelpers } from "@/lib/jwt-utils";
+export * from "@/lib/jwt-utils";

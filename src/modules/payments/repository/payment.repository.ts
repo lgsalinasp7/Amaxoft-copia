@@ -5,11 +5,13 @@
  */
 
 import type {
+  Prisma,
   PrismaClient,
   Payment,
   PaymentStatus,
   PaymentProvider,
   PaymentMethod,
+  ProofStatus,
 } from "@prisma/client";
 import { BaseRepository } from "@/modules/core/repositories/base.repository";
 import type { PaymentFilters, PaymentWithRelations, PaymentListResponse } from "../types";
@@ -248,7 +250,7 @@ export class PaymentRepository extends BaseRepository<
     fileSize: number;
     fileUrl: string;
     uploadedBy: string;
-    status: string;
+    status: ProofStatus;
   }): Promise<any> {
     return this.prisma.paymentProof.create({
       data,
@@ -295,15 +297,21 @@ export class PaymentRepository extends BaseRepository<
   async updatePaymentProof(
     id: string,
     data: {
-      status: string;
+      status: ProofStatus;
       verifiedBy?: string;
       verifiedAt?: Date;
       rejectionReason?: string | null;
     }
   ): Promise<any> {
+    const updateData: Prisma.PaymentProofUpdateInput = {
+      status: data.status,
+      verifiedAt: data.verifiedAt,
+      rejectionReason: data.rejectionReason,
+      ...(data.verifiedBy ? { verifier: { connect: { id: data.verifiedBy } } } : {}),
+    };
     return this.prisma.paymentProof.update({
       where: { id },
-      data,
+      data: updateData,
       include: {
         payment: {
           include: {
