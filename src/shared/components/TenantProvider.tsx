@@ -16,11 +16,13 @@ interface TenantProviderProps {
   tenantId: string;
   tenantSlug: string;
   tenantName: string;
+  appType?: string;
 }
 
 interface TenantContextValue {
   tenant: TenantContextType | null;
   tenantSlug: string;
+  appType: string;
   isLoading: boolean;
   error: Error | null;
   refetch: () => Promise<void>;
@@ -33,6 +35,7 @@ export function TenantProvider({
   tenantId,
   tenantSlug,
   tenantName,
+  appType = "gestion-adm",
 }: TenantProviderProps) {
   // Crear objeto tenant a partir de los props
   const tenant = useMemo<TenantContextType>(
@@ -59,6 +62,7 @@ export function TenantProvider({
       value={{
         tenant,
         tenantSlug,
+        appType,
         isLoading: false,
         error: null,
         refetch,

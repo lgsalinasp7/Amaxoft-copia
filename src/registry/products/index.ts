@@ -5,4 +5,4 @@
  */
 
 export { gestionAdmConfig } from "./gestion-adm";
-export { reservasConfig } from "./reservas";
+export { admReservasConfig } from "./adm-reservas";

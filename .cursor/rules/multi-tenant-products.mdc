@@ -179,13 +179,15 @@ Actualizar el componente `TenantSidebar.tsx`:
 const menusByAppType: Record<string, MenuItem[]> = {
   // ... menús existentes
   "mi-nuevo-producto": [
-    { label: "Inicio", href: "", icon: Home },
+    { label: "Dashboard", href: "", icon: LayoutDashboard },  // OBLIGATORIO: Siempre primero
     { label: "Feature 1", href: "/feature1", icon: Package },
     { label: "Reportes", href: "/reportes", icon: BarChart3 },
     { label: "Configuración", href: "/configuracion", icon: Settings },
   ],
 };
 ```
+
+> **REGLA OBLIGATORIA**: El primer elemento del sidebar de TODO producto debe ser "Dashboard" con `href: ""` e icono `LayoutDashboard`. Esta es la página principal del tenant que muestra KPIs y métricas del producto.
 
 ### Paso 5: Crear Páginas del Dashboard (Variable)
 
@@ -240,11 +242,11 @@ await prisma.product.create({
 
 ## Productos Existentes
 
-| ID | Nombre | Schema |
-|----|--------|--------|
-| `gestion-adm` | Gestión Empresarial ADM | `gestion-adm.prisma` |
-| `reservas` | Sistema de Reservas | `reservas.prisma` |
-| `pos` | Punto de Venta | `pos.prisma` |
+| ID | Nombre | SKU | Schema |
+|----|--------|-----|--------|
+| `gestion-adm` | Gestión Empresarial ADM | ADM-01 | `gestion-adm.prisma` |
+| `adm-reservas` | ADM Gestión de Reservas | ADM-02 | `adm-reservas.prisma` |
+| `pos` | Punto de Venta | POS-01 | `pos.prisma` |
 
 ## Flujo de Creación Automática de Tenant
 
@@ -267,6 +269,38 @@ Los admins pueden crear tenants manualmente desde:
 - Seleccionar tipo de aplicación
 - Asignar usuario propietario
 - Completar datos de empresa
+
+## Reglas Obligatorias para Nuevos Productos
+
+### 1. Dashboard como Primera Opción del Sidebar
+
+**OBLIGATORIO**: El primer elemento del menú en `menusByAppType` para TODO producto multi-tenant debe ser:
+
+```typescript
+{ label: "Dashboard", href: "", icon: LayoutDashboard }
+```
+
+Esta regla garantiza:
+- Consistencia de UX en todos los productos
+- La página principal (`/tenant/[slug]`) muestra el dashboard con KPIs y métricas
+- El usuario siempre tiene un punto de entrada claro
+
+**Implementación**:
+- El dashboard de cada producto se implementa en `src/app/tenant/[slug]/dashboards/[NombreProducto]Dashboard.tsx`
+- La página principal (`page.tsx`) detecta el `appType` y renderiza el dashboard correspondiente
+- El dashboard debe mostrar KPIs, métricas y acceso rápido a funciones principales
+
+### 2. Estructura del Sidebar por Producto
+
+```typescript
+// Ejemplo de estructura correcta
+"mi-producto": [
+  { label: "Dashboard", href: "", icon: LayoutDashboard },  // SIEMPRE PRIMERO
+  { label: "Feature Principal", href: "/feature", icon: Icon1 },
+  { label: "Reportes", href: "/reportes", icon: BarChart3 },
+  { label: "Configuración", href: "/configuracion", icon: Settings },  // SIEMPRE AL FINAL
+]
+```
 
 ## Notas Importantes
 

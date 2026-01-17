@@ -1,0 +1,579 @@
+// ============================================
+// SCHEMA PARA BASE DE DATOS DE TENANTS - ADM GESTIÓN DE RESERVAS
+// ============================================
+//
+// Sistema integral de gestión de reservas de mesas y eventos
+// para restaurantes. Versión 1.3
+//
+// SKU: ADM-02 | appType: adm-reservas
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/@prisma/tenant-adm-reservas-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("TENANT_DATABASE_URL")
+}
+
+// ============================================
+// CONFIGURACIÓN DEL TENANT
+// ============================================
+
+model Configuracion {
+  id                    String   @id @default(cuid())
+  
+  // Información del negocio
+  nombreNegocio         String
+  tipoNegocio           TipoNegocio @default(RESTAURANTE)
+  logoUrl               String?
+  direccion             String?
+  telefono              String?
+  email                 String?
+  website               String?
+  nit                   String?
+  nombreEmpresa         String?
+  
+  // Configuración de reservas
+  tiempoSlotMinutos     Int      @default(30)
+  maxPersonasPorReserva Int      @default(50)
+  anticipacionMinDias   Int      @default(0)
+  anticipacionMaxDias   Int      @default(90)
+  
+  // Horarios de operación (JSON)
+  horariosOperacion     String?  @db.Text
+  
+  // Configuración de confirmaciones
+  confirmarAutomatico   Boolean  @default(false)
+  recordatorioHorasAntes Int     @default(24)
+  
+  // Configuración de calculadora
+  margenDefaultPorcentaje Decimal? @db.Decimal(5, 2)
+  
+  // Colores del tema
+  colorPrimario         String?  @default("#7c3aed")
+  colorSecundario       String?
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@map("configuracion")
+}
+
+// ============================================
+// USUARIOS DEL TENANT
+// ============================================
+
+model UsuarioTenant {
+  id                    String   @id @default(cuid())
+  userIdPrincipal       String?  @unique
+  email                 String   @unique
+  nombre                String
+  password              String?
+  rol                   RolTenant @default(COLABORADOR)
+  telefono              String?
+  cargo                 CargoStaff?
+  activo                Boolean  @default(true)
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  lastLoginAt           DateTime?
+  
+  // Relaciones
+  reservasCreadas       Reserva[] @relation("CreadaPor")
+  reservasAtendidas     Reserva[] @relation("AtendidaPor")
+  reservasComercial     Reserva[] @relation("AgenteComercial")
+  novedadesCreadas      Novedad[]
+  historialAcciones     HistorialReserva[]
+  importacionesExcel    ImportacionHistorica[]
+
+  @@index([email])
+  @@index([rol, activo])
+  @@index([cargo])
+  @@map("usuarios_tenant")
+}
+
+// ============================================
+// MOTIVOS DE RESERVA (MAESTRO)
+// ============================================
+
+model MotivoReserva {
+  id                    String   @id @default(cuid())
+  nombre                String   @unique
+  descripcion           String?
+  activo                Boolean  @default(true)
+  orden                 Int      @default(0)
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  
+  // Relaciones
+  reservas              Reserva[]
+  reservasHistoricas    ReservaHistorica[]
+
+  @@index([activo, orden])
+  @@map("motivos_reserva")
+}
+
+// ============================================
+// RESERVAS ACTUALES
+// ============================================
+
+model Reserva {
+  id                    String   @id @default(cuid())
+  numero                String   @unique  // "RES-000001"
+  
+  // Tipo de reserva
+  tipoReserva           TipoReserva @default(MESA)
+  
+  // Cliente / Responsable
+  nombreResponsable     String
+  telefonoResponsable   String
+  emailResponsable      String?
+  
+  // Información empresarial (opcional)
+  nitEmpresa            String?
+  nombreEmpresa         String?
+  
+  // Fecha y hora
+  fecha                 DateTime @db.Date
+  horaInicio            String   // "19:00"
+  horaFin               String?  // "21:00"
+  duracionMinutos       Int      @default(120)
+  
+  // Personas
+  numeroPersonas        Int      @default(2)
+  
+  // Motivo
+  motivoId              String?
+  motivo                MotivoReserva? @relation(fields: [motivoId], references: [id])
+  
+  // Estado
+  estado                EstadoReserva @default(COTIZADO)
+  
+  // Información operativa del evento
+  musicaEnVivo          Boolean  @default(false)
+  dj                    Boolean  @default(false)
+  decoracion            String?  @db.Text
+  terceroDecoracion     String?
+  
+  // Notas
+  notasCliente          String?  @db.Text
+  notasInternas         String?  @db.Text
+  
+  // Platos/Menú del evento
+  menuEventoId          String?
+  menuEvento            MenuEvento? @relation(fields: [menuEventoId], references: [id])
+  
+  // Gestión
+  creadaPorId           String?
+  creadaPor             UsuarioTenant? @relation("CreadaPor", fields: [creadaPorId], references: [id])
+  atendidaPorId         String?
+  atendidaPor           UsuarioTenant? @relation("AtendidaPor", fields: [atendidaPorId], references: [id])
+  agenteComercialId     String?
+  agenteComercial       UsuarioTenant? @relation("AgenteComercial", fields: [agenteComercialId], references: [id])
+  
+  // Anticipo
+  anticipoPagado        Boolean  @default(false)
+  montoAnticipo         Decimal? @db.Decimal(12, 2)
+  fechaAnticipo         DateTime?
+  
+  // Cancelación
+  canceladaAt           DateTime?
+  motivoCancelacion     String?
+  
+  // Cierre
+  cerradaAt             DateTime?
+  motivoCierre          String?
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  
+  // Relaciones
+  historial             HistorialReserva[]
+  novedades             Novedad[]
+  evidencias            Evidencia[]
+  platoCalculado        PlatoCalculado?
+
+  @@index([fecha, estado])
+  @@index([tipoReserva, fecha])
+  @@index([estado])
+  @@index([telefonoResponsable])
+  @@index([nombreResponsable])
+  @@index([motivoId])
+  @@index([createdAt])
+  @@map("reservas")
+}
+
+// ============================================
+// RESERVAS HISTÓRICAS (CARGA MANUAL/EXCEL)
+// ============================================
+
+model ReservaHistorica {
+  id                    String   @id @default(cuid())
+  
+  // Tipo de reserva
+  tipoReserva           TipoReserva @default(MESA)
+  
+  // Cliente / Responsable
+  nombreResponsable     String
+  telefonoResponsable   String
+  emailResponsable      String?
+  
+  // Información empresarial (opcional)
+  nitEmpresa            String?
+  nombreEmpresa         String?
+  
+  // Fecha y hora originales
+  fecha                 DateTime @db.Date
+  hora                  String
+  
+  // Personas
+  numeroPersonas        Int      @default(2)
+  
+  // Motivo
+  motivoId              String?
+  motivo                MotivoReserva? @relation(fields: [motivoId], references: [id])
+  motivoTexto           String?  // Para carga histórica sin motivo en maestro
+  
+  // Estado final
+  estadoFinal           EstadoFinalHistorico @default(EJECUTADO)
+  
+  // Información operativa
+  musicaEnVivo          Boolean  @default(false)
+  dj                    Boolean  @default(false)
+  decoracion            String?  @db.Text
+  
+  // Evidencia/Comentarios históricos
+  comentarios           String?  @db.Text
+  
+  // Origen de la carga
+  origenCarga           OrigenCargaHistorica @default(MANUAL)
+  importacionId         String?
+  importacion           ImportacionHistorica? @relation(fields: [importacionId], references: [id])
+  
+  // Auditoría
+  cargadoPorId          String?
+  fechaCarga            DateTime @default(now())
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([fecha])
+  @@index([tipoReserva, fecha])
+  @@index([estadoFinal])
+  @@index([origenCarga])
+  @@index([importacionId])
+  @@map("reservas_historicas")
+}
+
+// ============================================
+// IMPORTACIÓN HISTÓRICA (EXCEL)
+// ============================================
+
+model ImportacionHistorica {
+  id                    String   @id @default(cuid())
+  
+  nombreArchivo         String
+  totalRegistros        Int      @default(0)
+  registrosExitosos     Int      @default(0)
+  registrosFallidos     Int      @default(0)
+  
+  // Reporte de errores (JSON)
+  errores               String?  @db.Text
+  
+  // Auditoría
+  importadoPorId        String
+  importadoPor          UsuarioTenant @relation(fields: [importadoPorId], references: [id])
+  
+  createdAt             DateTime @default(now())
+  
+  // Relaciones
+  reservasImportadas    ReservaHistorica[]
+
+  @@index([createdAt])
+  @@index([importadoPorId])
+  @@map("importaciones_historicas")
+}
+
+// ============================================
+// HISTORIAL DE RESERVA (TRAZABILIDAD)
+// ============================================
+
+model HistorialReserva {
+  id                    String   @id @default(cuid())
+  reservaId             String
+  reserva               Reserva  @relation(fields: [reservaId], references: [id], onDelete: Cascade)
+  
+  accion                AccionHistorial
+  estadoAnterior        EstadoReserva?
+  estadoNuevo           EstadoReserva?
+  descripcion           String?  @db.Text
+  
+  usuarioId             String?
+  usuario               UsuarioTenant? @relation(fields: [usuarioId], references: [id])
+  
+  createdAt             DateTime @default(now())
+
+  @@index([reservaId, createdAt])
+  @@map("historial_reservas")
+}
+
+// ============================================
+// NOVEDADES Y SEGUIMIENTO COMERCIAL
+// ============================================
+
+model Novedad {
+  id                    String   @id @default(cuid())
+  reservaId             String
+  reserva               Reserva  @relation(fields: [reservaId], references: [id], onDelete: Cascade)
+  
+  tipo                  TipoNovedad @default(COMENTARIO)
+  contenido             String   @db.Text
+  
+  // Compromisos/seguimiento
+  fechaCompromiso       DateTime?
+  cumplido              Boolean  @default(false)
+  
+  creadoPorId           String
+  creadoPor             UsuarioTenant @relation(fields: [creadoPorId], references: [id])
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([reservaId, createdAt])
+  @@index([tipo])
+  @@map("novedades")
+}
+
+// ============================================
+// EVIDENCIAS DEL SERVICIO
+// ============================================
+
+model Evidencia {
+  id                    String   @id @default(cuid())
+  reservaId             String
+  reserva               Reserva  @relation(fields: [reservaId], references: [id], onDelete: Cascade)
+  
+  tipo                  TipoEvidencia @default(IMAGEN)
+  url                   String
+  nombre                String?
+  descripcion           String?  @db.Text
+  
+  // Quién la subió
+  origen                OrigenEvidencia @default(ADMINISTRADOR)
+  
+  createdAt             DateTime @default(now())
+
+  @@index([reservaId])
+  @@index([tipo])
+  @@map("evidencias")
+}
+
+// ============================================
+// CALCULADORA DE PLATOS
+// ============================================
+
+model PlatoCalculado {
+  id                    String   @id @default(cuid())
+  
+  // Puede estar asociado a una reserva o ser independiente
+  reservaId             String?  @unique
+  reserva               Reserva? @relation(fields: [reservaId], references: [id])
+  
+  nombrePlato           String
+  descripcion           String?  @db.Text
+  
+  // Costos y precios
+  costoTotal            Decimal  @db.Decimal(12, 2)
+  tipoMargen            TipoMargen @default(PORCENTAJE)
+  valorMargen           Decimal  @db.Decimal(10, 2)
+  precioVentaSugerido   Decimal  @db.Decimal(12, 2)
+  
+  // Guardado en menú
+  guardadoEnMenu        Boolean  @default(false)
+  menuEventoId          String?
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  
+  // Relaciones
+  componentes           ComponentePlato[]
+
+  @@index([guardadoEnMenu])
+  @@map("platos_calculados")
+}
+
+model ComponentePlato {
+  id                    String   @id @default(cuid())
+  platoCalculadoId      String
+  platoCalculado        PlatoCalculado @relation(fields: [platoCalculadoId], references: [id], onDelete: Cascade)
+  
+  // Tipo de componente
+  tipoComponente        TipoComponentePlato
+  
+  // Producto del catálogo (si aplica)
+  productoId            String?
+  nombreProducto        String
+  
+  costoUnitario         Decimal  @db.Decimal(10, 2)
+  cantidad              Int      @default(1)
+  costoTotal            Decimal  @db.Decimal(12, 2)
+  
+  createdAt             DateTime @default(now())
+
+  @@index([platoCalculadoId])
+  @@index([tipoComponente])
+  @@map("componentes_plato")
+}
+
+// ============================================
+// MENÚ DE EVENTOS
+// ============================================
+
+model MenuEvento {
+  id                    String   @id @default(cuid())
+  nombre                String
+  descripcion           String?  @db.Text
+  
+  // Componentes incluidos (JSON con estructura)
+  componentesJson       String   @db.Text
+  
+  // Costos y precios
+  costoBase             Decimal  @db.Decimal(12, 2)
+  margenAplicado        Decimal  @db.Decimal(10, 2)
+  precioVentaSugerido   Decimal  @db.Decimal(12, 2)
+  
+  activo                Boolean  @default(true)
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  
+  // Relaciones
+  reservas              Reserva[]
+
+  @@index([activo])
+  @@map("menu_eventos")
+}
+
+// ============================================
+// PRODUCTOS/INGREDIENTES PARA CALCULADORA
+// ============================================
+
+model ProductoEvento {
+  id                    String   @id @default(cuid())
+  nombre                String
+  descripcion           String?
+  
+  tipoComponente        TipoComponentePlato
+  costoUnitario         Decimal  @db.Decimal(10, 2)
+  unidad                String   @default("unidad")
+  
+  activo                Boolean  @default(true)
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([tipoComponente, activo])
+  @@index([nombre])
+  @@map("productos_evento")
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+enum TipoNegocio {
+  RESTAURANTE
+  BAR
+  HOTEL
+  SPA
+  SALON_EVENTOS
+  OTRO
+}
+
+enum RolTenant {
+  ADMIN
+  GERENTE
+  COLABORADOR
+  VISUALIZADOR
+}
+
+enum CargoStaff {
+  MESERO
+  ADMINISTRADOR
+  AGENTE_COMERCIAL
+  COORDINADOR_EVENTOS
+  OTRO
+}
+
+enum TipoReserva {
+  MESA
+  EVENTO
+}
+
+enum EstadoReserva {
+  COTIZADO
+  CONFIRMADO
+  ANTICIPO_PAGADO
+  CIERRE_TERMINACION
+  CIERRE_CANCELACION
+}
+
+enum EstadoFinalHistorico {
+  EJECUTADO
+  CANCELADO
+}
+
+enum OrigenCargaHistorica {
+  MANUAL
+  EXCEL
+}
+
+enum AccionHistorial {
+  CREADA
+  EDITADA
+  CONFIRMADA
+  ANTICIPO_REGISTRADO
+  CERRADA_TERMINACION
+  CERRADA_CANCELACION
+  ESTADO_CAMBIADO
+  NOVEDAD_AGREGADA
+  EVIDENCIA_AGREGADA
+  STAFF_ASIGNADO
+}
+
+enum TipoNovedad {
+  COMENTARIO
+  AVANCE
+  CAMBIO
+  COMPROMISO
+}
+
+enum TipoEvidencia {
+  IMAGEN
+  DOCUMENTO
+  COMENTARIO_CLIENTE
+  COMENTARIO_ADMIN
+  COMENTARIO_GESTOR
+}
+
+enum OrigenEvidencia {
+  CLIENTE
+  ADMINISTRADOR
+  GESTOR_COMERCIAL
+}
+
+enum TipoMargen {
+  PORCENTAJE
+  VALOR_FIJO
+}
+
+enum TipoComponentePlato {
+  ENTRADA
+  PLATO_FUERTE
+  ENSALADA
+  BEBIDA
+  POSTRE
+}

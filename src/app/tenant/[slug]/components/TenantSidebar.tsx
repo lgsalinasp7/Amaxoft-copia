@@ -16,12 +16,17 @@ import {
   FolderKanban,
   BarChart3,
   Calendar,
+  CalendarPlus,
   Grid3x3,
   Clock,
   Home,
   ShoppingCart,
   DollarSign,
   CreditCard,
+  Calculator,
+  History,
+  Tag,
+  UtensilsCrossed,
   LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -59,11 +64,16 @@ const iconMap: Record<string, LucideIcon> = {
   Settings: Settings,
   FileText: FileText,
   Calendar: Calendar,
+  CalendarPlus: CalendarPlus,
   Grid3x3: Grid3x3,
   Clock: Clock,
   ShoppingCart: ShoppingCart,
   DollarSign: DollarSign,
   CreditCard: CreditCard,
+  Calculator: Calculator,
+  History: History,
+  Tag: Tag,
+  UtensilsCrossed: UtensilsCrossed,
 };
 
 // Menús por tipo de aplicación
@@ -85,14 +95,24 @@ const menusByAppType: Record<string, MenuItem[]> = {
       ],
     },
   ],
-  reservas: [
-    { label: "Inicio", href: "", icon: Home },
-    { label: "Reservas", href: "/reservas", icon: Calendar },
-    { label: "Calendario", href: "/reservas/calendario", icon: Calendar },
-    { label: "Mesas/Espacios", href: "/mesas", icon: Grid3x3 },
-    { label: "Clientes", href: "/clientes", icon: Users },
-    { label: "Horarios", href: "/horarios", icon: Clock },
-    { label: "Reportes", href: "/reportes", icon: BarChart3 },
+  "adm-reservas": [
+    { label: "Dashboard", href: "", icon: LayoutDashboard },
+    { label: "Calendario", href: "/reservas", icon: Calendar },
+    { label: "Nueva Reserva", href: "/reservas/nueva", icon: CalendarPlus },
+    { label: "Calculadora de Platos", href: "/calculadora-platos", icon: Calculator },
+    {
+      label: "Carga Histórica",
+      href: "/carga-historica",
+      icon: History,
+      subItems: [
+        { label: "Carga Manual", href: "/carga-historica/manual", icon: FileText },
+        { label: "Importar Excel", href: "/carga-historica/excel", icon: FileText },
+      ],
+    },
+    { label: "Reportes", href: "/reportes", icon: FileText },
+    { label: "Equipo de Atención", href: "/staff", icon: Users },
+    { label: "Motivos de Reserva", href: "/motivos", icon: Tag },
+    { label: "Menú de Eventos", href: "/menu-eventos", icon: UtensilsCrossed },
     { label: "Configuración", href: "/configuracion", icon: Settings },
   ],
   pos: [

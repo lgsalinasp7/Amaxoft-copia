@@ -28,3 +28,6 @@ export * as memberships from "./memberships";
 
 // Módulo de Autenticación
 export * as auth from "./auth";
+
+// Módulo de Reservas ADM
+export * as reservas from "./reservas";
