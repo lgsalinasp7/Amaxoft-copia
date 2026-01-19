@@ -42,10 +42,7 @@ export async function GET(request: NextRequest) {
     const isActive = searchParams.get("isActive");
 
     if (!tenantId) {
-      throw createError.validation(
-        "tenantId es requerido",
-        ErrorCode.INVALID_INPUT
-      );
+      throw createError.validation("tenantId es requerido", ErrorCode.INVALID_INPUT);
     }
 
     const userId = auth.context!.user.id;
@@ -135,7 +132,10 @@ export async function POST(request: NextRequest) {
       throw createError.notFound("Tenant no encontrado", ErrorCode.NOT_FOUND);
     }
 
-    logger.debug({ tenantId, targetUserId, rolTenant, grantedBy, isPlatformAdmin }, "Granting access");
+    logger.debug(
+      { tenantId, targetUserId, rolTenant, grantedBy, isPlatformAdmin },
+      "Granting access"
+    );
 
     const result = await grantAccessUseCase.execute({
       grantedBy,

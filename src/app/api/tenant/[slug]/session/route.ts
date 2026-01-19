@@ -10,10 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { handleApiError } from "@/lib/error-handler";
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ slug: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
     // Autenticación requerida
     const authResult = await withAuth(request);
@@ -39,10 +36,7 @@ export async function GET(
     });
 
     if (!tenant) {
-      return NextResponse.json(
-        { success: false, error: "Tenant no encontrado" },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "Tenant no encontrado" }, { status: 404 });
     }
 
     // Obtener acceso del usuario a este tenant
@@ -66,10 +60,7 @@ export async function GET(
       );
     }
 
-    logger.debug(
-      { userId, tenantSlug: slug, role: access.rolTenant },
-      "Tenant session retrieved"
-    );
+    logger.debug({ userId, tenantSlug: slug, role: access.rolTenant }, "Tenant session retrieved");
 
     return NextResponse.json({
       success: true,

@@ -16,10 +16,7 @@ export async function GET(request: NextRequest) {
     const token = searchParams.get("token");
 
     if (!token) {
-      throw createError.validation(
-        "Token de invitación requerido",
-        ErrorCode.INVALID_INPUT
-      );
+      throw createError.validation("Token de invitación requerido", ErrorCode.INVALID_INPUT);
     }
 
     logger.debug("Validating invitation token");

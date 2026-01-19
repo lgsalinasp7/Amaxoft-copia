@@ -18,17 +18,12 @@ export async function POST(request: NextRequest) {
       (await request.json().catch(() => ({}))).refreshToken;
 
     if (!refreshToken) {
-      throw createError.unauthorized(
-        "Refresh token requerido",
-        ErrorCode.INVALID_CREDENTIALS
-      );
+      throw createError.unauthorized("Refresh token requerido", ErrorCode.INVALID_CREDENTIALS);
     }
 
     const userAgent = request.headers.get("user-agent") || undefined;
     const ipAddress =
-      request.headers.get("x-forwarded-for") ||
-      request.headers.get("x-real-ip") ||
-      undefined;
+      request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || undefined;
 
     logger.debug("Refreshing tenant token");
 

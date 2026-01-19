@@ -90,10 +90,7 @@ export function validateTenantToken(token: string): TenantSessionValidationResul
 /**
  * Verifica si el token de tenant corresponde al slug de la ruta
  */
-export function tokenMatchesTenantSlug(
-  payload: TenantSessionPayload,
-  routeSlug: string
-): boolean {
+export function tokenMatchesTenantSlug(payload: TenantSessionPayload, routeSlug: string): boolean {
   return payload.tenantSlug === routeSlug;
 }
 

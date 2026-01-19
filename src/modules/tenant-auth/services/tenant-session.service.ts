@@ -24,16 +24,11 @@ export class TenantSessionService {
    * Crea una sesión de tenant para un usuario
    * Esta sesión es adicional a la sesión principal y específica del tenant
    */
-  async createSession(
-    data: CreateTenantSessionDTO
-  ): Promise<TenantSessionResult> {
+  async createSession(data: CreateTenantSessionDTO): Promise<TenantSessionResult> {
     const { userId, tenantId, isImpersonation, impersonatorId } = data;
 
     // Verificar que el usuario tiene acceso activo al tenant
-    const access = await tenantAccessRepository.findActiveAccess(
-      userId,
-      tenantId
-    );
+    const access = await tenantAccessRepository.findActiveAccess(userId, tenantId);
 
     if (!access) {
       logger.warn({ userId, tenantId }, "Session denied: no active access");
@@ -85,10 +80,7 @@ export class TenantSessionService {
     // Actualizar último acceso
     await tenantAccessRepository.updateLastAccess(userId, tenantId);
 
-    logger.info(
-      { userId, tenantId, isImpersonation },
-      "Tenant session created"
-    );
+    logger.info({ userId, tenantId, isImpersonation }, "Tenant session created");
 
     return {
       success: true,
@@ -121,10 +113,7 @@ export class TenantSessionService {
       }
 
       if (user.tokenVersion !== decoded.tokenVersion) {
-        logger.warn(
-          { userId: decoded.userId },
-          "Token invalidated: version mismatch"
-        );
+        logger.warn({ userId: decoded.userId }, "Token invalidated: version mismatch");
         return { valid: false, error: "Sesión invalidada" };
       }
 
@@ -154,9 +143,7 @@ export class TenantSessionService {
   /**
    * Obtiene todos los tenants accesibles para un usuario
    */
-  async getAccessibleTenants(
-    userId: string
-  ): Promise<TenantAccessWithRelations[]> {
+  async getAccessibleTenants(userId: string): Promise<TenantAccessWithRelations[]> {
     return tenantAccessRepository.findTenantsByUser(userId);
   }
 
@@ -175,24 +162,15 @@ export class TenantSessionService {
   /**
    * Verifica si el usuario debe cambiar contraseña en este tenant
    */
-  async checkMustChangePassword(
-    userId: string,
-    tenantId: string
-  ): Promise<boolean> {
-    const access = await tenantAccessRepository.findByUserAndTenant(
-      userId,
-      tenantId
-    );
+  async checkMustChangePassword(userId: string, tenantId: string): Promise<boolean> {
+    const access = await tenantAccessRepository.findByUserAndTenant(userId, tenantId);
     return access?.mustChangePassword ?? false;
   }
 
   /**
    * Marca que el usuario cambió su contraseña en el tenant
    */
-  async markPasswordChanged(
-    userId: string,
-    tenantId: string
-  ): Promise<void> {
+  async markPasswordChanged(userId: string, tenantId: string): Promise<void> {
     await tenantAccessRepository.markPasswordChanged(userId, tenantId);
   }
 
@@ -292,10 +270,7 @@ export class TenantSessionService {
   /**
    * Revoca todos los refresh tokens de un usuario en un tenant
    */
-  async revokeRefreshTokenFamily(
-    userId: string,
-    tenantId: string | null
-  ): Promise<void> {
+  async revokeRefreshTokenFamily(userId: string, tenantId: string | null): Promise<void> {
     await prismaMain.refreshToken.updateMany({
       where: {
         userId,

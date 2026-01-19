@@ -310,8 +310,8 @@ export default function SelectTenantPage() {
                   No tienes acceso a ningún espacio de trabajo
                 </h3>
                 <p className="text-gray-600 mb-6">
-                  Solicita una invitación a tu administrador o adquiere un plan para crear tu
-                  propio espacio.
+                  Solicita una invitación a tu administrador o adquiere un plan para crear tu propio
+                  espacio.
                 </p>
                 <Button onClick={() => router.push("/#productos")}>Ver planes disponibles</Button>
               </CardContent>

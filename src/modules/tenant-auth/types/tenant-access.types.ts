@@ -106,13 +106,7 @@ export interface AccessCheckResult {
  * Roles disponibles por tipo de aplicación
  */
 export const TENANT_ROLES_BY_APP: Record<string, string[]> = {
-  "adm-reservas": [
-    "ADMIN",
-    "GERENTE",
-    "HOSTESS",
-    "COLABORADOR",
-    "VISUALIZADOR",
-  ],
+  "adm-reservas": ["ADMIN", "GERENTE", "HOSTESS", "COLABORADOR", "VISUALIZADOR"],
   "gestion-adm": ["ADMIN", "SUPERVISOR", "COLABORADOR", "VISUALIZADOR"],
   pos: ["ADMIN", "GERENTE", "CAJERO", "MESERO", "VISUALIZADOR"],
 };

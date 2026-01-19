@@ -50,10 +50,7 @@ export class EnterTenantUseCase {
       }
 
       // 2. Validar acceso al tenant
-      const accessCheck = await accessValidationService.validateAccessBySlug(
-        userId,
-        tenantSlug
-      );
+      const accessCheck = await accessValidationService.validateAccessBySlug(userId, tenantSlug);
 
       if (!accessCheck.hasAccess) {
         logger.warn(
@@ -92,10 +89,7 @@ export class EnterTenantUseCase {
       }
 
       // 4. Sincronizar UsuarioTenant (lazy creation)
-      const syncResult = await userSyncService.syncUserToTenant(
-        userId,
-        tenantSlug
-      );
+      const syncResult = await userSyncService.syncUserToTenant(userId, tenantSlug);
 
       if (!syncResult.success) {
         logger.error(
@@ -129,10 +123,7 @@ export class EnterTenantUseCase {
 
       // 7. Determinar si debe cambiar contraseña
       if (fullAccess.mustChangePassword) {
-        logger.info(
-          { userId, tenantSlug },
-          "EnterTenantUseCase: User must change password"
-        );
+        logger.info({ userId, tenantSlug }, "EnterTenantUseCase: User must change password");
       }
 
       logger.info(
@@ -153,16 +144,11 @@ export class EnterTenantUseCase {
           : `/tenant/${tenantSlug}`,
       };
     } catch (error) {
-      logger.error(
-        { error, userId, tenantSlug },
-        "EnterTenantUseCase: Unexpected error"
-      );
+      logger.error({ error, userId, tenantSlug }, "EnterTenantUseCase: Unexpected error");
 
       return {
         success: false,
-        error: error instanceof Error
-          ? error.message
-          : "Error al entrar al tenant",
+        error: error instanceof Error ? error.message : "Error al entrar al tenant",
       };
     }
   }

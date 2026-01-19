@@ -5,6 +5,7 @@ Sistema de autenticación y autorización centralizado para tenants multi-tenant
 ## Descripción
 
 Este módulo gestiona:
+
 - **Control de acceso** de usuarios a tenants (TenantUserAccess)
 - **Sesiones específicas** de tenant
 - **Sistema de invitaciones** para agregar usuarios
@@ -111,18 +112,18 @@ const result = await revokeAccessUseCase.execute({
 
 ## API Routes
 
-| Método | Ruta | Descripción |
-|--------|------|-------------|
-| POST | `/api/tenant-auth/enter` | Crear sesión de tenant |
-| GET | `/api/tenant-auth/my-tenants` | Listar tenants del usuario |
-| POST | `/api/tenant-auth/refresh` | Rotar refresh token |
-| GET | `/api/tenant-auth/invitations` | Invitaciones pendientes |
-| POST | `/api/tenant-auth/invitations` | Crear invitación |
-| POST | `/api/tenant-auth/invitations/accept` | Aceptar invitación |
-| GET | `/api/tenant-auth/invitations/validate` | Validar token |
-| GET | `/api/tenant-auth/access` | Listar usuarios del tenant |
-| POST | `/api/tenant-auth/access` | Otorgar acceso directo |
-| DELETE | `/api/tenant-auth/access` | Revocar acceso |
+| Método | Ruta                                    | Descripción                |
+| ------ | --------------------------------------- | -------------------------- |
+| POST   | `/api/tenant-auth/enter`                | Crear sesión de tenant     |
+| GET    | `/api/tenant-auth/my-tenants`           | Listar tenants del usuario |
+| POST   | `/api/tenant-auth/refresh`              | Rotar refresh token        |
+| GET    | `/api/tenant-auth/invitations`          | Invitaciones pendientes    |
+| POST   | `/api/tenant-auth/invitations`          | Crear invitación           |
+| POST   | `/api/tenant-auth/invitations/accept`   | Aceptar invitación         |
+| GET    | `/api/tenant-auth/invitations/validate` | Validar token              |
+| GET    | `/api/tenant-auth/access`               | Listar usuarios del tenant |
+| POST   | `/api/tenant-auth/access`               | Otorgar acceso directo     |
+| DELETE | `/api/tenant-auth/access`               | Revocar acceso             |
 
 ## Modelos de Base de Datos
 
@@ -202,14 +203,14 @@ model RefreshToken {
 
 ## Roles Disponibles
 
-| Rol | Nivel | Descripción |
-|-----|-------|-------------|
-| PROPIETARIO | 6 | Dueño del tenant |
-| CEO1 | 5 | Máximo nivel administrativo |
-| ADM2 | 4 | Administrador senior |
-| ADM1 | 3 | Administrador |
-| SUPERVISOR | 2 | Supervisor de equipos |
-| COLABORADOR | 1 | Usuario básico |
+| Rol         | Nivel | Descripción                 |
+| ----------- | ----- | --------------------------- |
+| PROPIETARIO | 6     | Dueño del tenant            |
+| CEO1        | 5     | Máximo nivel administrativo |
+| ADM2        | 4     | Administrador senior        |
+| ADM1        | 3     | Administrador               |
+| SUPERVISOR  | 2     | Supervisor de equipos       |
+| COLABORADOR | 1     | Usuario básico              |
 
 ## Cache de Validación
 
@@ -221,11 +222,9 @@ El servicio `accessValidationService` implementa un cache LRU para optimizar val
 
 ```typescript
 // Forzar bypass del cache
-const result = await accessValidationService.validateAccess(
-  userId,
-  tenantId,
-  { bypassCache: true }
-);
+const result = await accessValidationService.validateAccess(userId, tenantId, {
+  bypassCache: true,
+});
 
 // Invalidar cache manualmente
 accessValidationService.invalidateCache(userId, tenantId);

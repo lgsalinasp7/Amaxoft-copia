@@ -48,10 +48,7 @@ export class InvitationRepository {
     // Fetch invited by user info
     const invitedByUser = await this.getUserInfo(invitation.invitedBy);
 
-    logger.info(
-      { tenantId: data.tenantId, email: data.email },
-      "TenantInvitation created"
-    );
+    logger.info({ tenantId: data.tenantId, email: data.email }, "TenantInvitation created");
 
     return this.mapToInvitationWithRelations(invitation, invitedByUser, null);
   }
@@ -156,7 +153,11 @@ export class InvitationRepository {
 
     // Fetch user info for all invitations
     const invitedByIds = [...new Set(invitations.map((inv) => inv.invitedBy))];
-    const acceptedByIds = [...new Set(invitations.filter((inv) => inv.acceptedByUserId).map((inv) => inv.acceptedByUserId!))];
+    const acceptedByIds = [
+      ...new Set(
+        invitations.filter((inv) => inv.acceptedByUserId).map((inv) => inv.acceptedByUserId!)
+      ),
+    ];
 
     const usersMap = await this.getUserInfoBatch([...invitedByIds, ...acceptedByIds]);
 
@@ -196,21 +197,14 @@ export class InvitationRepository {
     const usersMap = await this.getUserInfoBatch(invitedByIds);
 
     return invitations.map((inv) =>
-      this.mapToInvitationWithRelations(
-        inv,
-        usersMap.get(inv.invitedBy) || null,
-        null
-      )
+      this.mapToInvitationWithRelations(inv, usersMap.get(inv.invitedBy) || null, null)
     );
   }
 
   /**
    * Actualizar invitación
    */
-  async update(
-    id: string,
-    data: UpdateInvitationDTO
-  ): Promise<InvitationWithRelations> {
+  async update(id: string, data: UpdateInvitationDTO): Promise<InvitationWithRelations> {
     const updateData: Record<string, unknown> = {};
 
     if (data.status) {
@@ -338,10 +332,7 @@ export class InvitationRepository {
   /**
    * Verificar si ya existe invitación pendiente
    */
-  async existsPendingInvitation(
-    email: string,
-    tenantId: string
-  ): Promise<boolean> {
+  async existsPendingInvitation(email: string, tenantId: string): Promise<boolean> {
     const count = await prismaMain.tenantInvitation.count({
       where: {
         email: email.toLowerCase().trim(),
@@ -356,11 +347,7 @@ export class InvitationRepository {
   /**
    * Reenviar invitación (generar nuevo token y extender expiración)
    */
-  async resend(
-    id: string,
-    newToken: string,
-    newExpiresAt: Date
-  ): Promise<InvitationWithRelations> {
+  async resend(id: string, newToken: string, newExpiresAt: Date): Promise<InvitationWithRelations> {
     const invitation = await prismaMain.tenantInvitation.update({
       where: { id },
       data: {
@@ -382,7 +369,9 @@ export class InvitationRepository {
   // MÉTODOS PRIVADOS PARA CARGAR DATOS DE USUARIO
   // ============================================
 
-  private async getUserInfo(userId: string): Promise<{ id: string; email: string; name: string | null } | null> {
+  private async getUserInfo(
+    userId: string
+  ): Promise<{ id: string; email: string; name: string | null } | null> {
     const user = await prismaMain.user.findUnique({
       where: { id: userId },
       select: { id: true, email: true, name: true },
@@ -390,7 +379,9 @@ export class InvitationRepository {
     return user;
   }
 
-  private async getUserInfoBatch(userIds: string[]): Promise<Map<string, { id: string; email: string; name: string | null }>> {
+  private async getUserInfoBatch(
+    userIds: string[]
+  ): Promise<Map<string, { id: string; email: string; name: string | null }>> {
     if (userIds.length === 0) return new Map();
 
     const users = await prismaMain.user.findMany({

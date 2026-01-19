@@ -54,10 +54,7 @@ export class AccessValidationService {
   /**
    * Valida acceso por slug del tenant
    */
-  async validateAccessBySlug(
-    userId: string,
-    tenantSlug: string
-  ): Promise<AccessCheckResult> {
+  async validateAccessBySlug(userId: string, tenantSlug: string): Promise<AccessCheckResult> {
     const tenant = await prismaMain.tenant.findUnique({
       where: { slug: tenantSlug },
       select: { id: true },
@@ -128,40 +125,23 @@ export class AccessValidationService {
   /**
    * Obtiene el acceso completo de un usuario a un tenant
    */
-  async getFullAccess(
-    userId: string,
-    tenantId: string
-  ): Promise<TenantAccessWithRelations | null> {
+  async getFullAccess(userId: string, tenantId: string): Promise<TenantAccessWithRelations | null> {
     return tenantAccessRepository.findActiveAccess(userId, tenantId);
   }
 
   /**
    * Verifica si un usuario tiene un rol específico en el tenant
    */
-  async hasRole(
-    userId: string,
-    tenantId: string,
-    role: string
-  ): Promise<boolean> {
-    const access = await tenantAccessRepository.findActiveAccess(
-      userId,
-      tenantId
-    );
+  async hasRole(userId: string, tenantId: string, role: string): Promise<boolean> {
+    const access = await tenantAccessRepository.findActiveAccess(userId, tenantId);
     return access?.rolTenant === role;
   }
 
   /**
    * Verifica si un usuario tiene alguno de los roles especificados
    */
-  async hasAnyRole(
-    userId: string,
-    tenantId: string,
-    roles: string[]
-  ): Promise<boolean> {
-    const access = await tenantAccessRepository.findActiveAccess(
-      userId,
-      tenantId
-    );
+  async hasAnyRole(userId: string, tenantId: string, roles: string[]): Promise<boolean> {
+    const access = await tenantAccessRepository.findActiveAccess(userId, tenantId);
     return access ? roles.includes(access.rolTenant) : false;
   }
 
@@ -184,10 +164,7 @@ export class AccessValidationService {
   // MÉTODOS PRIVADOS
   // ============================================
 
-  private async performAccessCheck(
-    userId: string,
-    tenantId: string
-  ): Promise<AccessCheckResult> {
+  private async performAccessCheck(userId: string, tenantId: string): Promise<AccessCheckResult> {
     // Verificar que el usuario existe y está activo
     const user = await prismaMain.user.findUnique({
       where: { id: userId },
@@ -239,10 +216,7 @@ export class AccessValidationService {
     }
 
     // Verificar acceso específico
-    const access = await tenantAccessRepository.findByUserAndTenant(
-      userId,
-      tenantId
-    );
+    const access = await tenantAccessRepository.findByUserAndTenant(userId, tenantId);
 
     if (!access) {
       return {
@@ -318,7 +292,10 @@ export const accessValidationService = new AccessValidationService();
 
 // Limpiar cache periódicamente (cada 5 minutos)
 if (typeof setInterval !== "undefined") {
-  setInterval(() => {
-    accessValidationService.cleanExpiredCache();
-  }, 5 * 60 * 1000);
+  setInterval(
+    () => {
+      accessValidationService.cleanExpiredCache();
+    },
+    5 * 60 * 1000
+  );
 }

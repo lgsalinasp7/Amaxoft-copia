@@ -49,9 +49,7 @@ export default function AccesosPage() {
           </Button>
         </Link>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            Accesos al Sistema
-          </h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Accesos al Sistema</h1>
           <p className="text-gray-500 dark:text-gray-400">
             Gestiona quién puede acceder a {tenant?.name || "tu empresa"}
           </p>
@@ -75,9 +73,9 @@ export default function AccesosPage() {
               Sobre los accesos al sistema
             </p>
             <p className="text-sm text-blue-700 dark:text-blue-300">
-              Aquí puedes ver y gestionar quién tiene acceso a tu espacio de trabajo.
-              Los usuarios invitados recibirán un email con un enlace para unirse.
-              Una vez acepten, podrán acceder con su cuenta de Amaxoft.
+              Aquí puedes ver y gestionar quién tiene acceso a tu espacio de trabajo. Los usuarios
+              invitados recibirán un email con un enlace para unirse. Una vez acepten, podrán
+              acceder con su cuenta de Amaxoft.
             </p>
           </div>
         </CardContent>

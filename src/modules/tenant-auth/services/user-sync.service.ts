@@ -15,7 +15,7 @@ import { getTenantPrisma } from "@/infrastructure/database/prisma-tenant";
 import { tenantAccessRepository } from "../repository";
 
 // Tipo para el cliente Prisma del tenant (tiene modelos diferentes al principal)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
 type TenantPrismaClient = any;
 
 export interface SyncUserResult {
@@ -37,10 +37,7 @@ export class UserSyncService {
    * Sincroniza un usuario a la BD del tenant (lazy creation)
    * Solo crea el UsuarioTenant si no existe
    */
-  async syncUserToTenant(
-    userId: string,
-    tenantSlug: string
-  ): Promise<SyncUserResult> {
+  async syncUserToTenant(userId: string, tenantSlug: string): Promise<SyncUserResult> {
     try {
       // Obtener datos del usuario de la BD principal
       const user = await prismaMain.user.findUnique({
@@ -72,10 +69,7 @@ export class UserSyncService {
       }
 
       // Obtener rol del usuario en el tenant
-      const access = await tenantAccessRepository.findActiveAccess(
-        userId,
-        tenant.id
-      );
+      const access = await tenantAccessRepository.findActiveAccess(userId, tenant.id);
 
       if (!access) {
         return { success: false, error: "Usuario no tiene acceso al tenant" };
@@ -174,10 +168,7 @@ export class UserSyncService {
         data: { rol: newRole, updatedAt: new Date() },
       });
 
-      logger.info(
-        { userId, tenantSlug, newRole },
-        "UsuarioTenant role updated"
-      );
+      logger.info({ userId, tenantSlug, newRole }, "UsuarioTenant role updated");
 
       return { success: true, usuarioTenantId: usuarioTenant.id };
     } catch (error) {
@@ -192,10 +183,7 @@ export class UserSyncService {
   /**
    * Desactiva un UsuarioTenant cuando se revoca el acceso
    */
-  async deactivateUser(
-    userId: string,
-    tenantSlug: string
-  ): Promise<SyncUserResult> {
+  async deactivateUser(userId: string, tenantSlug: string): Promise<SyncUserResult> {
     try {
       const tenantPrisma: TenantPrismaClient = await getTenantPrisma(tenantSlug);
 
@@ -228,10 +216,7 @@ export class UserSyncService {
   /**
    * Reactiva un UsuarioTenant cuando se restaura el acceso
    */
-  async reactivateUser(
-    userId: string,
-    tenantSlug: string
-  ): Promise<SyncUserResult> {
+  async reactivateUser(userId: string, tenantSlug: string): Promise<SyncUserResult> {
     try {
       const tenantPrisma: TenantPrismaClient = await getTenantPrisma(tenantSlug);
 
@@ -326,10 +311,7 @@ export class UserSyncService {
   /**
    * Verifica si un UsuarioTenant existe y está activo
    */
-  async isUsuarioTenantActive(
-    userId: string,
-    tenantSlug: string
-  ): Promise<boolean> {
+  async isUsuarioTenantActive(userId: string, tenantSlug: string): Promise<boolean> {
     try {
       const tenantPrisma: TenantPrismaClient = await getTenantPrisma(tenantSlug);
 

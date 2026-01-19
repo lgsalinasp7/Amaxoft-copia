@@ -182,9 +182,7 @@ export function InviteUserModal({
                         <SelectItem key={role.value} value={role.value}>
                           <div>
                             <span className="font-medium">{role.label}</span>
-                            <span className="text-xs text-gray-500 ml-2">
-                              - {role.description}
-                            </span>
+                            <span className="text-xs text-gray-500 ml-2">- {role.description}</span>
                           </div>
                         </SelectItem>
                       ))}

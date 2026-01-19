@@ -110,10 +110,7 @@ export class AcceptInvitationUseCase {
       }
 
       // 7. Aceptar la invitación (crea el acceso)
-      const acceptResult = await invitationService.acceptInvitation(
-        token,
-        targetUserId
-      );
+      const acceptResult = await invitationService.acceptInvitation(token, targetUserId);
 
       if (!acceptResult.success) {
         return {
@@ -123,10 +120,7 @@ export class AcceptInvitationUseCase {
       }
 
       // 8. Sincronizar UsuarioTenant
-      await userSyncService.syncUserToTenant(
-        targetUserId,
-        invitation.tenant.slug
-      );
+      await userSyncService.syncUserToTenant(targetUserId, invitation.tenant.slug);
 
       // 9. Crear sesión de tenant
       const sessionResult = await tenantSessionService.createSession({
@@ -177,9 +171,7 @@ export class AcceptInvitationUseCase {
 
       return {
         success: false,
-        error: error instanceof Error
-          ? error.message
-          : "Error al aceptar la invitación",
+        error: error instanceof Error ? error.message : "Error al aceptar la invitación",
       };
     }
   }

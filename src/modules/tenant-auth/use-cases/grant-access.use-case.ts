@@ -93,10 +93,7 @@ export class GrantAccessUseCase {
       // 4. Verificar permisos de quien otorga
       // Los admins de plataforma tienen permisos completos sobre todos los tenants
       if (!isPlatformAdmin) {
-        const granterAccess = await tenantAccessRepository.findActiveAccess(
-          grantedBy,
-          tenantId
-        );
+        const granterAccess = await tenantAccessRepository.findActiveAccess(grantedBy, tenantId);
 
         if (!granterAccess) {
           return {
@@ -194,16 +191,11 @@ export class GrantAccessUseCase {
 
       return { success: true, wasReactivated };
     } catch (error) {
-      logger.error(
-        { error, ...input },
-        "GrantAccessUseCase: Unexpected error"
-      );
+      logger.error({ error, ...input }, "GrantAccessUseCase: Unexpected error");
 
       return {
         success: false,
-        error: error instanceof Error
-          ? error.message
-          : "Error al otorgar acceso",
+        error: error instanceof Error ? error.message : "Error al otorgar acceso",
       };
     }
   }

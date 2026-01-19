@@ -129,7 +129,12 @@ export async function POST(request: NextRequest) {
     const productsToCreateTenant =
       tenantProducts.length > 0 ? tenantProducts : admProduct ? [admProduct] : [];
 
-    const tenantsCreated: Array<{ slug: string; appType: string; productSku?: string; tenantId?: string }> = [];
+    const tenantsCreated: Array<{
+      slug: string;
+      appType: string;
+      productSku?: string;
+      tenantId?: string;
+    }> = [];
 
     // Iniciar transaccion para actualizar todo
     await prisma.$transaction(async (tx) => {

@@ -282,13 +282,18 @@ export function TenantUsersList({ tenantId, currentUserRole }: TenantUsersListPr
       )}
 
       {/* Revoke Dialog */}
-      <AlertDialog open={revokeDialog.open} onOpenChange={(open) => !open && setRevokeDialog({ open: false, user: null })}>
+      <AlertDialog
+        open={revokeDialog.open}
+        onOpenChange={(open) => !open && setRevokeDialog({ open: false, user: null })}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>¿Revocar acceso?</AlertDialogTitle>
             <AlertDialogDescription>
               Esta acción revocará el acceso de{" "}
-              <span className="font-medium">{revokeDialog.user?.name || revokeDialog.user?.email}</span>{" "}
+              <span className="font-medium">
+                {revokeDialog.user?.name || revokeDialog.user?.email}
+              </span>{" "}
               a este espacio de trabajo. El usuario ya no podrá acceder hasta que se le vuelva a
               invitar.
             </AlertDialogDescription>

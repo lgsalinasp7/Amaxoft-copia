@@ -11,11 +11,7 @@
 
 import { logger } from "@/infrastructure/logging";
 import { tenantAccessRepository } from "../repository";
-import {
-  tenantSessionService,
-  accessValidationService,
-  userSyncService,
-} from "../services";
+import { tenantSessionService, accessValidationService, userSyncService } from "../services";
 
 export interface RevokeAccessInput {
   /** Usuario que revoca el acceso */
@@ -42,13 +38,17 @@ export class RevokeAccessUseCase {
    * Ejecuta el caso de uso
    */
   async execute(input: RevokeAccessInput): Promise<RevokeAccessOutput> {
-    const { revokedBy, targetUserId, tenantId, tenantSlug, reason, isPlatformAdmin = false } = input;
+    const {
+      revokedBy,
+      targetUserId,
+      tenantId,
+      tenantSlug,
+      reason,
+      isPlatformAdmin = false,
+    } = input;
 
     try {
-      logger.debug(
-        { revokedBy, targetUserId, tenantId },
-        "RevokeAccessUseCase: Starting"
-      );
+      logger.debug({ revokedBy, targetUserId, tenantId }, "RevokeAccessUseCase: Starting");
 
       // 1. Validar entrada
       const validationError = this.validateInput(input);
@@ -59,10 +59,7 @@ export class RevokeAccessUseCase {
       // 2. Verificar que quien revoca tiene permisos
       // Los admins de plataforma tienen permisos completos sobre todos los tenants
       if (!isPlatformAdmin) {
-        const revokerAccess = await tenantAccessRepository.findActiveAccess(
-          revokedBy,
-          tenantId
-        );
+        const revokerAccess = await tenantAccessRepository.findActiveAccess(revokedBy, tenantId);
 
         if (!revokerAccess) {
           return {
@@ -109,10 +106,7 @@ export class RevokeAccessUseCase {
         }
 
         // 5. No se puede revocar a un propietario si no eres propietario
-        if (
-          targetAccess.rolTenant === "PROPIETARIO" &&
-          revokerAccess.rolTenant !== "PROPIETARIO"
-        ) {
+        if (targetAccess.rolTenant === "PROPIETARIO" && revokerAccess.rolTenant !== "PROPIETARIO") {
           return {
             success: false,
             error: "Solo el propietario puede revocar a otro propietario",
@@ -141,11 +135,7 @@ export class RevokeAccessUseCase {
       }
 
       // 6. Revocar acceso
-      await tenantAccessRepository.revokeAccess(
-        targetUserId,
-        tenantId,
-        revokedBy
-      );
+      await tenantAccessRepository.revokeAccess(targetUserId, tenantId, revokedBy);
 
       // 7. Desactivar UsuarioTenant
       await userSyncService.deactivateUser(targetUserId, tenantSlug);
@@ -169,16 +159,11 @@ export class RevokeAccessUseCase {
 
       return { success: true };
     } catch (error) {
-      logger.error(
-        { error, ...input },
-        "RevokeAccessUseCase: Unexpected error"
-      );
+      logger.error({ error, ...input }, "RevokeAccessUseCase: Unexpected error");
 
       return {
         success: false,
-        error: error instanceof Error
-          ? error.message
-          : "Error al revocar acceso",
+        error: error instanceof Error ? error.message : "Error al revocar acceso",
       };
     }
   }

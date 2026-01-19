@@ -23,10 +23,7 @@ export async function POST(request: NextRequest) {
     const { token } = body;
 
     if (!token) {
-      throw createError.validation(
-        "Token de invitación requerido",
-        ErrorCode.INVALID_INPUT
-      );
+      throw createError.validation("Token de invitación requerido", ErrorCode.INVALID_INPUT);
     }
 
     const userId = auth.context!.user.id;

@@ -103,9 +103,7 @@ export function PendingInvitationsNotice({ onDismiss }: PendingInvitationsNotice
                 </div>
               ))}
               {invitations.length > 2 && (
-                <p className="text-xs text-center text-gray-500">
-                  +{invitations.length - 2} más
-                </p>
+                <p className="text-xs text-center text-gray-500">+{invitations.length - 2} más</p>
               )}
             </div>
 

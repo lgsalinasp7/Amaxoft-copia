@@ -70,22 +70,13 @@ export {
 } from "./use-cases";
 
 // Re-export types from use-cases for convenience
-export type {
-  EnterTenantInput,
-  EnterTenantOutput,
-} from "./use-cases/enter-tenant.use-case";
+export type { EnterTenantInput, EnterTenantOutput } from "./use-cases/enter-tenant.use-case";
 
 export type {
   AcceptInvitationInput,
   AcceptInvitationOutput,
 } from "./use-cases/accept-invitation.use-case";
 
-export type {
-  RevokeAccessInput,
-  RevokeAccessOutput,
-} from "./use-cases/revoke-access.use-case";
+export type { RevokeAccessInput, RevokeAccessOutput } from "./use-cases/revoke-access.use-case";
 
-export type {
-  GrantAccessInput,
-  GrantAccessOutput,
-} from "./use-cases/grant-access.use-case";
+export type { GrantAccessInput, GrantAccessOutput } from "./use-cases/grant-access.use-case";

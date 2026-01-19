@@ -62,10 +62,7 @@ export async function POST(request: NextRequest) {
     const { tenantId, email, rolTenant } = body;
 
     if (!tenantId || !email) {
-      throw createError.validation(
-        "tenantId y email son requeridos",
-        ErrorCode.INVALID_INPUT
-      );
+      throw createError.validation("tenantId y email son requeridos", ErrorCode.INVALID_INPUT);
     }
 
     const userId = auth.context!.user.id;

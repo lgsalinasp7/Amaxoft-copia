@@ -47,12 +47,8 @@ export class InvitationService {
     }
 
     // Verificar límite de usuarios del tenant
-    const currentUsers = await tenantAccessRepository.countActiveUsers(
-      data.tenantId
-    );
-    const pendingInvites = await invitationRepository.countPending(
-      data.tenantId
-    );
+    const currentUsers = await tenantAccessRepository.countActiveUsers(data.tenantId);
+    const pendingInvites = await invitationRepository.countPending(data.tenantId);
 
     if (currentUsers + pendingInvites >= tenant.maxUsers) {
       return {
@@ -156,10 +152,7 @@ export class InvitationService {
    * Acepta una invitación
    * Si el usuario no existe, debe registrarse primero
    */
-  async acceptInvitation(
-    token: string,
-    userId: string
-  ): Promise<AcceptInvitationResult> {
+  async acceptInvitation(token: string, userId: string): Promise<AcceptInvitationResult> {
     // Validar invitación
     const validation = await this.validateInvitation(token);
 
@@ -319,19 +312,14 @@ export class InvitationService {
   /**
    * Obtiene invitaciones pendientes para un email (después de login)
    */
-  async getPendingInvitationsForUser(
-    email: string
-  ): Promise<InvitationWithRelations[]> {
+  async getPendingInvitationsForUser(email: string): Promise<InvitationWithRelations[]> {
     return invitationRepository.findPendingByEmail(email);
   }
 
   /**
    * Lista invitaciones de un tenant
    */
-  async listTenantInvitations(
-    tenantId: string,
-    filters: InvitationFilters = {}
-  ) {
+  async listTenantInvitations(tenantId: string, filters: InvitationFilters = {}) {
     return invitationRepository.findByTenant(tenantId, filters);
   }
 
@@ -343,9 +331,7 @@ export class InvitationService {
     return crypto.randomBytes(32).toString("hex");
   }
 
-  private async sendInvitationEmail(
-    invitation: InvitationWithRelations
-  ): Promise<void> {
+  private async sendInvitationEmail(invitation: InvitationWithRelations): Promise<void> {
     const inviteUrl = `${BASE_URL}/invitations/accept?token=${invitation.token}`;
 
     // TODO: Integrar con el sistema de emails del proyecto

@@ -50,10 +50,7 @@ export class TenantAccessRepository {
       },
     });
 
-    logger.info(
-      { userId: data.userId, tenantId: data.tenantId },
-      "TenantUserAccess created"
-    );
+    logger.info({ userId: data.userId, tenantId: data.tenantId }, "TenantUserAccess created");
 
     return access as unknown as TenantAccessWithRelations;
   }
@@ -329,11 +326,7 @@ export class TenantAccessRepository {
   /**
    * Revocar acceso (soft delete)
    */
-  async revokeAccess(
-    userId: string,
-    tenantId: string,
-    revokedBy?: string
-  ): Promise<void> {
+  async revokeAccess(userId: string, tenantId: string, revokedBy?: string): Promise<void> {
     await prismaMain.tenantUserAccess.update({
       where: {
         userId_tenantId: { userId, tenantId },
@@ -344,10 +337,7 @@ export class TenantAccessRepository {
       },
     });
 
-    logger.info(
-      { userId, tenantId, revokedBy },
-      "TenantUserAccess revoked"
-    );
+    logger.info({ userId, tenantId, revokedBy }, "TenantUserAccess revoked");
   }
 
   /**

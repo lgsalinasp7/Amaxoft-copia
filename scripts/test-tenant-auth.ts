@@ -28,12 +28,12 @@ async function testTenantAuthModule() {
     console.log("\n2️⃣ Verificando datos existentes...");
 
     const user = await prisma.user.findFirst({
-      select: { id: true, email: true, name: true }
+      select: { id: true, email: true, name: true },
     });
 
     const tenant = await prisma.tenant.findFirst({
       where: { status: "ACTIVE" },
-      select: { id: true, slug: true, name: true }
+      select: { id: true, slug: true, name: true },
     });
 
     if (user && tenant) {
@@ -46,8 +46,8 @@ async function testTenantAuthModule() {
           userId_tenantId: {
             userId: user.id,
             tenantId: tenant.id,
-          }
-        }
+          },
+        },
       });
 
       if (existingAccess) {
@@ -64,11 +64,11 @@ async function testTenantAuthModule() {
     // 3. Verificar estructura de RefreshToken con tenantId
     console.log("\n3️⃣ Verificando estructura de RefreshToken...");
 
-    const refreshTokenSchema = await prisma.$queryRaw`
+    const refreshTokenSchema = (await prisma.$queryRaw`
       SELECT column_name, data_type, is_nullable
       FROM information_schema.columns
       WHERE table_name = 'refresh_tokens' AND column_name = 'tenantId'
-    ` as any[];
+    `) as any[];
 
     if (refreshTokenSchema.length > 0) {
       console.log("   ✅ Campo tenantId existe en RefreshToken");
@@ -79,11 +79,11 @@ async function testTenantAuthModule() {
     // 4. Verificar enums de InvitationStatus
     console.log("\n4️⃣ Verificando enum InvitationStatus...");
 
-    const enumValues = await prisma.$queryRaw`
+    const enumValues = (await prisma.$queryRaw`
       SELECT enumlabel
       FROM pg_enum
       WHERE enumtypid = (SELECT oid FROM pg_type WHERE typname = 'InvitationStatus')
-    ` as any[];
+    `) as any[];
 
     if (enumValues.length > 0) {
       const values = enumValues.map((e: any) => e.enumlabel).join(", ");
@@ -99,8 +99,8 @@ async function testTenantAuthModule() {
       // Verificar si ya existe
       const existing = await prisma.tenantUserAccess.findUnique({
         where: {
-          userId_tenantId: { userId: user.id, tenantId: tenant.id }
-        }
+          userId_tenantId: { userId: user.id, tenantId: tenant.id },
+        },
       });
 
       if (!existing) {
@@ -113,13 +113,13 @@ async function testTenantAuthModule() {
             mustChangePassword: true,
             isActive: true,
             invitedBy: user.id,
-          }
+          },
         });
         console.log(`   ✅ Acceso creado: ${testAccess.id}`);
 
         // Eliminar acceso de prueba
         await prisma.tenantUserAccess.delete({
-          where: { id: testAccess.id }
+          where: { id: testAccess.id },
         });
         console.log("   ✅ Acceso eliminado (cleanup)");
       } else {
@@ -128,7 +128,6 @@ async function testTenantAuthModule() {
     }
 
     console.log("\n✅ Todas las pruebas pasaron correctamente!");
-
   } catch (error) {
     console.error("\n❌ Error durante las pruebas:", error);
     process.exit(1);

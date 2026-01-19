@@ -29,9 +29,7 @@ export async function POST(request: NextRequest) {
     const userId = auth.context!.user.id;
     const userAgent = request.headers.get("user-agent") || undefined;
     const ipAddress =
-      request.headers.get("x-forwarded-for") ||
-      request.headers.get("x-real-ip") ||
-      undefined;
+      request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || undefined;
 
     logger.debug({ userId, tenantSlug }, "Entering tenant");
 
