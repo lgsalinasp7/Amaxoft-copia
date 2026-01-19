@@ -54,41 +54,44 @@ export default function SelectTenantPage() {
   const redirectTo = searchParams?.get("redirect") ?? null;
   const targetTenant = searchParams?.get("tenant") ?? null;
 
-  const handleEnterTenant = useCallback(async (tenantSlug: string) => {
-    setEntering(tenantSlug);
-    setError(null);
+  const handleEnterTenant = useCallback(
+    async (tenantSlug: string) => {
+      setEntering(tenantSlug);
+      setError(null);
 
-    try {
-      const response = await fetch("/api/tenant-auth/enter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tenantSlug }),
-      });
+      try {
+        const response = await fetch("/api/tenant-auth/enter", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tenantSlug }),
+        });
 
-      const data = await response.json();
+        const data = await response.json();
 
-      if (data.success) {
-        // Guardar token en localStorage para el tenant
-        if (data.data.accessToken) {
-          localStorage.setItem("tenant_session", data.data.accessToken);
+        if (data.success) {
+          // Guardar token en localStorage para el tenant
+          if (data.data.accessToken) {
+            localStorage.setItem("tenant_session", data.data.accessToken);
+          }
+
+          toast.success(`Entrando a ${data.data.session?.tenantName || tenantSlug}`);
+
+          // Redirigir al tenant
+          const finalRedirect = redirectTo || `/tenant/${tenantSlug}`;
+          router.push(finalRedirect);
+        } else {
+          setError(data.error || "No se pudo acceder al tenant");
+          toast.error(data.error || "Error de acceso");
         }
-
-        toast.success(`Entrando a ${data.data.session?.tenantName || tenantSlug}`);
-
-        // Redirigir al tenant
-        const finalRedirect = redirectTo || `/tenant/${tenantSlug}`;
-        router.push(finalRedirect);
-      } else {
-        setError(data.error || "No se pudo acceder al tenant");
-        toast.error(data.error || "Error de acceso");
+      } catch (err) {
+        setError("Error de conexión");
+        toast.error("Error de conexión");
+      } finally {
+        setEntering(null);
       }
-    } catch (err) {
-      setError("Error de conexión");
-      toast.error("Error de conexión");
-    } finally {
-      setEntering(null);
-    }
-  }, [redirectTo, router]);
+    },
+    [redirectTo, router]
+  );
 
   const fetchTenants = useCallback(async () => {
     try {
