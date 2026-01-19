@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { useAuthStore } from "@/stores/auth-store";
@@ -54,59 +54,7 @@ export default function SelectTenantPage() {
   const redirectTo = searchParams?.get("redirect") ?? null;
   const targetTenant = searchParams?.get("tenant") ?? null;
 
-  useEffect(() => {
-    const init = async () => {
-      await checkAuth();
-    };
-    init();
-  }, [checkAuth]);
-
-  useEffect(() => {
-    if (!isAuthenticated) {
-      router.push(`/login?redirect=${encodeURIComponent(redirectTo || "/select-tenant")}`);
-      return;
-    }
-
-    fetchTenants();
-    fetchInvitations();
-  }, [isAuthenticated, router, redirectTo]);
-
-  const fetchTenants = async () => {
-    try {
-      const response = await fetch("/api/tenant-auth/my-tenants");
-      const data = await response.json();
-
-      if (data.success) {
-        setTenants(data.data);
-
-        // Si solo hay un tenant y hay redirect, entrar automáticamente
-        if (data.data.length === 1 && targetTenant === data.data[0].tenantSlug) {
-          handleEnterTenant(data.data[0].tenantSlug);
-        }
-      } else {
-        setError(data.error || "Error al cargar tenants");
-      }
-    } catch (err) {
-      setError("Error de conexión");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchInvitations = async () => {
-    try {
-      const response = await fetch("/api/tenant-auth/invitations");
-      const data = await response.json();
-
-      if (data.success) {
-        setInvitations(data.data);
-      }
-    } catch (err) {
-      // Silent fail for invitations
-    }
-  };
-
-  const handleEnterTenant = async (tenantSlug: string) => {
+  const handleEnterTenant = useCallback(async (tenantSlug: string) => {
     setEntering(tenantSlug);
     setError(null);
 
@@ -140,7 +88,59 @@ export default function SelectTenantPage() {
     } finally {
       setEntering(null);
     }
-  };
+  }, [redirectTo, router]);
+
+  const fetchTenants = useCallback(async () => {
+    try {
+      const response = await fetch("/api/tenant-auth/my-tenants");
+      const data = await response.json();
+
+      if (data.success) {
+        setTenants(data.data);
+
+        // Si solo hay un tenant y hay redirect, entrar automáticamente
+        if (data.data.length === 1 && targetTenant === data.data[0].tenantSlug) {
+          handleEnterTenant(data.data[0].tenantSlug);
+        }
+      } else {
+        setError(data.error || "Error al cargar tenants");
+      }
+    } catch (err) {
+      setError("Error de conexión");
+    } finally {
+      setLoading(false);
+    }
+  }, [targetTenant, handleEnterTenant]);
+
+  const fetchInvitations = useCallback(async () => {
+    try {
+      const response = await fetch("/api/tenant-auth/invitations");
+      const data = await response.json();
+
+      if (data.success) {
+        setInvitations(data.data);
+      }
+    } catch (err) {
+      // Silent fail for invitations
+    }
+  }, []);
+
+  useEffect(() => {
+    const init = async () => {
+      await checkAuth();
+    };
+    init();
+  }, [checkAuth]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push(`/login?redirect=${encodeURIComponent(redirectTo || "/select-tenant")}`);
+      return;
+    }
+
+    fetchTenants();
+    fetchInvitations();
+  }, [isAuthenticated, router, redirectTo, fetchTenants, fetchInvitations]);
 
   const handleAcceptInvitation = async (token: string) => {
     try {

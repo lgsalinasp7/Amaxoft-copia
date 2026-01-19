@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Table,
   TableBody,
@@ -70,11 +70,7 @@ export function TenantUsersList({ tenantId, currentUserRole }: TenantUsersListPr
 
   const canManageUsers = ["ADM1", "ADM2", "CEO1", "PROPIETARIO"].includes(currentUserRole);
 
-  useEffect(() => {
-    fetchUsers();
-  }, [tenantId, page, search]);
-
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
       const params = new URLSearchParams({
@@ -98,7 +94,11 @@ export function TenantUsersList({ tenantId, currentUserRole }: TenantUsersListPr
     } finally {
       setLoading(false);
     }
-  };
+  }, [tenantId, page, search]);
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
 
   const handleRevokeAccess = async () => {
     if (!revokeDialog.user) return;
