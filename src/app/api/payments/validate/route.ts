@@ -12,6 +12,7 @@ import {
 import { notificationService } from "@/services/notificationService";
 import { NotificationType, NotificationChannel } from "@prisma/client";
 import { getProduct } from "@/registry";
+import { accessValidationService } from "@/modules/tenant-auth";
 
 /**
  * @swagger
@@ -128,7 +129,7 @@ export async function POST(request: NextRequest) {
     const productsToCreateTenant =
       tenantProducts.length > 0 ? tenantProducts : admProduct ? [admProduct] : [];
 
-    const tenantsCreated: Array<{ slug: string; appType: string; productSku?: string }> = [];
+    const tenantsCreated: Array<{ slug: string; appType: string; productSku?: string; tenantId?: string }> = [];
 
     // Iniciar transaccion para actualizar todo
     await prisma.$transaction(async (tx) => {
@@ -195,7 +196,7 @@ export async function POST(request: NextRequest) {
 
         const finalSlug = existingTenant ? `${baseSlug}-${Date.now().toString(36)}` : baseSlug;
 
-        await tx.tenant.create({
+        const createdTenant = await tx.tenant.create({
           data: {
             name: quotation.clientName || quotation.clientCompany || "Empresa",
             slug: finalSlug,
@@ -212,10 +213,28 @@ export async function POST(request: NextRequest) {
           },
         });
 
+        // Crear TenantUserAccess para el usuario comprador (PROPIETARIO)
+        await tx.tenantUserAccess.create({
+          data: {
+            userId: quotation.userId!,
+            tenantId: createdTenant.id,
+            rolTenant: "PROPIETARIO",
+            mustChangePassword: false, // Ya tiene contraseña de su cuenta
+            isActive: true,
+            invitedBy: validator.id,
+            invitedAt: new Date(),
+            acceptedAt: new Date(), // Acceso inmediato por compra
+          },
+        });
+
+        // Invalidar cache de acceso para el usuario
+        accessValidationService.invalidateCache(quotation.userId!, createdTenant.id);
+
         tenantsCreated.push({
           slug: finalSlug,
           appType: appType,
           productSku: product.sku,
+          tenantId: createdTenant.id,
         });
 
         logger.info(

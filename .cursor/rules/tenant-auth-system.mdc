@@ -1,0 +1,259 @@
+# Sistema de Autenticación Centralizada para Tenants
+
+> **Módulo**: `src/modules/tenant-auth/`
+> **Documentación completa**: `src/modules/tenant-auth/README.md`
+
+## Concepto Principal
+
+El sistema implementa **autenticación de dos niveles**:
+
+1. **Autenticación Global**: Login inicial que valida usuario en BD principal
+2. **Autenticación de Tenant**: Sesión específica cuando el usuario entra a un tenant
+
+```
+Login Global → Seleccionar Tenant → Sesión de Tenant → Dashboard
+```
+
+## Arquitectura de Acceso
+
+### Tabla Puente: TenantUserAccess
+
+Esta tabla controla **quién puede acceder a qué tenant**:
+
+```typescript
+// Crear acceso
+await tenantAccessRepository.create({
+  userId: "user-123",
+  tenantId: "tenant-456",
+  rolTenant: "COLABORADOR",
+  invitedBy: "admin-789",
+  mustChangePassword: true,
+});
+
+// Verificar acceso
+const hasAccess = await tenantAccessRepository.existsActiveAccess(userId, tenantId);
+```
+
+### Single Source of Truth
+
+- `mustChangePassword` **SOLO** existe en `TenantUserAccess`
+- NO duplicar este campo en `UsuarioTenant` (BD del tenant)
+- La sincronización a `UsuarioTenant` es **lazy** (se crea al primer acceso)
+
+## Flujo de Entrada a Tenant
+
+```typescript
+import { enterTenantUseCase } from "@/modules/tenant-auth";
+
+// Este use case orquesta todo el proceso
+const result = await enterTenantUseCase.execute({
+  userId: "user-123",
+  tenantSlug: "mi-empresa",
+});
+
+// El use case:
+// 1. Valida acceso en TenantUserAccess
+// 2. Verifica estado del tenant (ACTIVE)
+// 3. Sincroniza UsuarioTenant (lazy creation)
+// 4. Crea sesión JWT
+// 5. Genera refresh token
+// 6. Retorna tokens y datos de sesión
+```
+
+## Sistema de Invitaciones
+
+### Crear Invitación
+
+```typescript
+import { invitationService } from "@/modules/tenant-auth";
+
+const result = await invitationService.createInvitation({
+  tenantId: "tenant-123",
+  email: "nuevo@email.com",
+  rolTenant: "COLABORADOR",
+  invitedById: "admin-123",
+});
+
+// Genera token único, expira en 7 días
+// Envía email con enlace de aceptación
+```
+
+### Aceptar Invitación
+
+```typescript
+import { acceptInvitationUseCase } from "@/modules/tenant-auth";
+
+const result = await acceptInvitationUseCase.execute({
+  token: "invitation-token",
+  userId: "user-123", // Usuario autenticado
+});
+
+// Si el usuario no existe, requiresRegistration: true
+```
+
+## Validación con Cache
+
+El servicio `accessValidationService` implementa cache LRU:
+
+```typescript
+import { accessValidationService } from "@/modules/tenant-auth";
+
+// Validación con cache (default)
+const result = await accessValidationService.validateAccess(userId, tenantId);
+
+// Bypass cache cuando sea necesario
+const result = await accessValidationService.validateAccess(userId, tenantId, {
+  bypassCache: true,
+});
+
+// Invalidar cache después de cambios
+accessValidationService.invalidateCache(userId, tenantId);
+```
+
+**Configuración del cache:**
+- TTL: 5 minutos
+- Tamaño máximo: 10,000 entradas
+- Limpieza automática cada 5 minutos
+
+## Tokens y Sesiones
+
+### Estructura del JWT de Tenant
+
+```typescript
+interface TenantSessionPayload {
+  userId: string;
+  tenantId: string;
+  tenantSlug: string;
+  appType: string;
+  rolTenant: string;
+  tokenVersion: number;      // Para invalidación
+  isImpersonation: boolean;  // Si es acceso de admin
+  impersonatorId?: string;   // ID del admin que impersona
+}
+```
+
+### Refresh Token Strategy
+
+```typescript
+import { tenantSessionService } from "@/modules/tenant-auth";
+
+// Rotar refresh token
+const result = await tenantSessionService.rotateRefreshToken(
+  oldRefreshToken,
+  userAgent,
+  ipAddress
+);
+
+// result.accessToken - Nuevo JWT
+// result.refreshToken - Nuevo refresh token
+
+// Invalidar todos los tokens de un usuario
+await tenantSessionService.invalidateAllSessions(userId);
+```
+
+## Revocación de Acceso
+
+```typescript
+import { revokeAccessUseCase } from "@/modules/tenant-auth";
+
+const result = await revokeAccessUseCase.execute({
+  revokedBy: "admin-123",
+  targetUserId: "user-456",
+  tenantId: "tenant-789",
+  tenantSlug: "mi-empresa",
+  reason: "Terminación de contrato",
+});
+
+// El use case:
+// 1. Valida permisos del admin
+// 2. Revoca acceso (soft delete)
+// 3. Desactiva UsuarioTenant
+// 4. Revoca refresh tokens
+// 5. Invalida cache
+```
+
+## API Routes Disponibles
+
+| Método | Ruta | Descripción | Auth |
+|--------|------|-------------|------|
+| POST | `/api/tenant-auth/enter` | Entrar a tenant | Global |
+| GET | `/api/tenant-auth/my-tenants` | Mis tenants | Global |
+| POST | `/api/tenant-auth/refresh` | Refresh token | Cookie |
+| GET | `/api/tenant-auth/invitations` | Mis invitaciones | Global |
+| POST | `/api/tenant-auth/invitations` | Crear invitación | Tenant Admin |
+| POST | `/api/tenant-auth/invitations/accept` | Aceptar | Global |
+| GET | `/api/tenant-auth/invitations/validate` | Validar token | Público |
+| GET | `/api/tenant-auth/access` | Usuarios del tenant | Tenant |
+| POST | `/api/tenant-auth/access` | Otorgar acceso | Tenant Admin |
+| DELETE | `/api/tenant-auth/access` | Revocar acceso | Tenant Admin |
+
+## Headers de Middleware
+
+Después de validación en middleware, estos headers están disponibles:
+
+```typescript
+// En API routes o componentes server
+const tenantId = request.headers.get("x-tenant-id");
+const tenantSlug = request.headers.get("x-tenant-slug");
+const tenantRole = request.headers.get("x-tenant-role");
+const appType = request.headers.get("x-tenant-app-type");
+const isImpersonation = request.headers.get("x-is-impersonation") === "true";
+```
+
+## Componentes UI
+
+```typescript
+// Página de selección de tenant
+// Ruta: /select-tenant
+// Muestra tenants accesibles e invitaciones pendientes
+
+// Notificación de invitaciones
+import { PendingInvitationsNotice } from "@/components/tenant-auth";
+<PendingInvitationsNotice onDismiss={() => {}} />
+
+// Lista de usuarios (para admins)
+import { TenantUsersList } from "@/components/tenant-auth";
+<TenantUsersList tenantId="xxx" currentUserRole="ADM1" />
+
+// Modal de invitación
+import { InviteUserModal } from "@/components/tenant-auth";
+<InviteUserModal
+  open={open}
+  onOpenChange={setOpen}
+  tenantId="xxx"
+  tenantName="Mi Empresa"
+  currentUserRole="ADM1"
+  onSuccess={() => refetch()}
+/>
+```
+
+## Jerarquía de Roles
+
+```
+PROPIETARIO > CEO1 > ADM2 > ADM1 > SUPERVISOR > COLABORADOR
+```
+
+- Solo puedes invitar/asignar roles **iguales o menores** al tuyo
+- Solo roles admin pueden revocar accesos
+- PROPIETARIO no puede ser revocado excepto por otro PROPIETARIO
+
+## Reglas Importantes
+
+1. **Siempre usar Use Cases** para operaciones complejas
+2. **Invalidar cache** después de cambios en accesos
+3. **mustChangePassword solo en TenantUserAccess** - nunca duplicar
+4. **Lazy creation** de UsuarioTenant - no crear al invitar
+5. **Validar permisos** antes de revocar/otorgar acceso
+6. **Usar logger** para auditoría de accesos
+
+## Archivos Relacionados
+
+| Archivo | Propósito |
+|---------|-----------|
+| `src/modules/tenant-auth/` | Módulo principal |
+| `src/lib/middleware-modules/tenant-session.ts` | Validación en middleware |
+| `src/middleware.ts` | Orquestación de middleware |
+| `src/app/api/tenant-auth/` | API routes |
+| `src/app/(auth)/select-tenant/` | Página de selección |
+| `src/components/tenant-auth/` | Componentes UI |
+| `prisma/schema.prisma` | Modelos TenantUserAccess, TenantInvitation, RefreshToken |

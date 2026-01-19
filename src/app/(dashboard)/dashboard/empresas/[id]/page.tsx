@@ -9,7 +9,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { ArrowLeft, RefreshCw, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TenantDetail } from "@/modules/tenants";
@@ -25,6 +25,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { TenantUsersList } from "@/components/tenant-auth/TenantUsersList";
+import { InviteUserModal } from "@/components/tenant-auth/InviteUserModal";
 
 export default function EmpresaDetailPage() {
   const params = useParams();
@@ -36,6 +38,8 @@ export default function EmpresaDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [showSuspendDialog, setShowSuspendDialog] = useState(false);
+  const [showInviteModal, setShowInviteModal] = useState(false);
+  const [usersListKey, setUsersListKey] = useState(0); // Para refrescar la lista
 
   // Cargar datos del tenant
   const fetchTenant = useCallback(async () => {
@@ -280,12 +284,26 @@ export default function EmpresaDetailPage() {
 
         <TabsContent value="usuarios" className="mt-4">
           <div className="rounded-lg border bg-white p-6 dark:border-gray-700 dark:bg-gray-800">
-            <h3 className="mb-4 text-lg font-semibold">Usuarios del Tenant</h3>
-            <p className="text-gray-500">
-              {tenant.status === "ACTIVE"
-                ? "Próximamente: Lista de usuarios del tenant"
-                : "El tenant debe estar activo para ver usuarios"}
-            </p>
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-lg font-semibold">Usuarios del Tenant</h3>
+              {tenant.status === "ACTIVE" && (
+                <Button onClick={() => setShowInviteModal(true)}>
+                  <UserPlus className="mr-2 h-4 w-4" />
+                  Invitar Usuario
+                </Button>
+              )}
+            </div>
+            {tenant.status === "ACTIVE" ? (
+              <TenantUsersList
+                key={usersListKey}
+                tenantId={tenant.id}
+                currentUserRole="ADM1" // Los admins de Amaxoft tienen permisos completos
+              />
+            ) : (
+              <p className="text-gray-500">
+                El tenant debe estar activo para ver y gestionar usuarios
+              </p>
+            )}
           </div>
         </TabsContent>
 
@@ -335,6 +353,19 @@ export default function EmpresaDetailPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Modal de invitación de usuario */}
+      <InviteUserModal
+        open={showInviteModal}
+        onOpenChange={setShowInviteModal}
+        tenantId={tenant.id}
+        tenantName={tenant.name}
+        currentUserRole="ADM1"
+        onSuccess={() => {
+          setUsersListKey((k) => k + 1); // Refrescar lista de usuarios
+          toast.success("Invitación enviada correctamente");
+        }}
+      />
     </div>
   );
 }

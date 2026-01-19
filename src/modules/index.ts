@@ -31,3 +31,6 @@ export * as auth from "./auth";
 
 // Módulo de Reservas ADM
 export * as reservas from "./reservas";
+
+// Módulo de Autenticación de Tenants
+export * as tenantAuth from "./tenant-auth";

@@ -20,6 +20,8 @@ import {
   canAccessDashboard,
   shouldRedirectToLogin,
   isApiRoute,
+  extractTenantSlugFromPath,
+  validateTenantSessionForRoute,
 } from "@/lib/middleware-modules";
 
 /**
@@ -143,6 +145,65 @@ export async function middleware(request: NextRequest) {
   requestHeaders.set("x-user-role", payload.role);
   requestHeaders.set("x-user-has-purchase", payload.hasCompletedPurchase ? "true" : "false");
 
+  // ============================================
+  // VALIDACIÓN DE SESIÓN DE TENANT (para rutas /tenant/[slug]/*)
+  // ============================================
+  if (pathname.startsWith("/tenant/")) {
+    const routeTenantSlug = extractTenantSlugFromPath(pathname);
+
+    if (routeTenantSlug) {
+      const tenantSessionResult = validateTenantSessionForRoute(request, routeTenantSlug);
+
+      if (tenantSessionResult.requiresSession && !tenantSessionResult.isValid) {
+        requestLogger.warn(
+          { tenantSlug: routeTenantSlug, error: tenantSessionResult.error },
+          "Tenant session validation failed"
+        );
+
+        // Redirigir a selección de tenant o login
+        if (isApiRoute(pathname)) {
+          const response = NextResponse.json(
+            { success: false, error: tenantSessionResult.error || "Sesión de tenant requerida" },
+            { status: 401 }
+          );
+          response.headers.set("x-request-id", requestId);
+          return applySecurityHeaders(response);
+        }
+
+        // Para páginas web, redirigir a entrada de tenant
+        const enterTenantUrl = new URL("/select-tenant", request.url);
+        enterTenantUrl.searchParams.set("redirect", pathname);
+        enterTenantUrl.searchParams.set("tenant", routeTenantSlug);
+        const response = NextResponse.redirect(enterTenantUrl);
+        response.headers.set("x-request-id", requestId);
+        return applySecurityHeaders(response);
+      }
+
+      // Agregar info de sesión de tenant a headers
+      if (tenantSessionResult.payload) {
+        requestHeaders.set("x-tenant-id", tenantSessionResult.payload.tenantId);
+        requestHeaders.set("x-tenant-slug", tenantSessionResult.payload.tenantSlug);
+        requestHeaders.set("x-tenant-role", tenantSessionResult.payload.rolTenant);
+        requestHeaders.set("x-tenant-app-type", tenantSessionResult.payload.appType);
+
+        if (tenantSessionResult.payload.isImpersonation) {
+          requestHeaders.set("x-is-impersonation", "true");
+          if (tenantSessionResult.payload.impersonatorId) {
+            requestHeaders.set("x-impersonator-id", tenantSessionResult.payload.impersonatorId);
+          }
+        }
+
+        requestLogger.debug(
+          {
+            tenantId: tenantSessionResult.payload.tenantId,
+            rolTenant: tenantSessionResult.payload.rolTenant,
+          },
+          "Tenant session validated"
+        );
+      }
+    }
+  }
+
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("x-request-id", requestId);
   return applySecurityHeaders(response);
@@ -188,6 +249,7 @@ export const config = {
     "/dashboard/:path*",
     "/docs/:path*",
     "/tenant/:path*",
+    "/select-tenant",
     "/api/quotations/:path*",
     "/api/users/:path*",
     "/api/payments/:path*",
@@ -199,5 +261,6 @@ export const config = {
     "/api/audit-logs/:path*",
     "/api/tenants/:path*",
     "/api/tenant/:path*",
+    "/api/tenant-auth/:path*",
   ],
 };

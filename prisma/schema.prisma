@@ -32,6 +32,10 @@ model User {
   profileCompleted      Boolean             @default(false)
   purchaseDate          DateTime?
   termsConsentDate      DateTime?
+
+  // Campo para invalidar todos los tokens del usuario
+  tokenVersion          Int                 @default(1)
+
   accountsReceivable    AccountReceivable[]
   verifiedCxC           AccountReceivable[] @relation("VerifiedCxC")
   addresses             Address[]
@@ -56,6 +60,10 @@ model User {
   verificationCodes     VerificationCode[]
   documents             UserDocument[]
   tenants               Tenant[]
+
+  // Relaciones para autenticación multi-tenant
+  tenantAccesses        TenantUserAccess[]
+  refreshTokens         RefreshToken[]
 
   @@index([role, isActive])
   @@index([email])
@@ -1331,25 +1339,25 @@ enum TenantStatus {
 
 model Tenant {
   id              String       @id @default(cuid())
-  
+
   // Relación con usuario que compró
   userId          String
   user            User         @relation(fields: [userId], references: [id])
-  
+
   // Relación con cotización origen (opcional)
   quotationId     String?
   quotation       Quotation?   @relation(fields: [quotationId], references: [id])
-  
+
   // Relación con orden de compra (opcional)
   orderId         String?
-  
+
   // Relación con producto que originó el tenant
   productId       String?
   product         Product?     @relation(fields: [productId], references: [id])
-  
+
   // Tipo de aplicación (determina qué dashboard mostrar)
   appType         String       @default("gestion-adm") // "gestion-adm", "reservas", "pos", etc.
-  
+
   // Información de la empresa
   name            String       // "Brasa y Barril S.A.S"
   slug            String       @unique // "brasaybarril"
@@ -1359,30 +1367,38 @@ model Tenant {
   address         String?
   city            String?
   logoUrl         String?
-  
+
   // Configuración del Branch de Neon
   branchName      String       @unique // "tenant_brasaybarril_abc123"
   branchId        String?      // ID del branch en Neon
   connectionUrl   String?      // URL de conexión (encriptada)
-  
+
   // Ruta al schema específico de este tipo de app
   schemaPath      String?      // "prisma/tenant-schemas/gestion-adm.prisma"
-  
+
   // Plan y límites
   plan            TenantPlan   @default(BASIC)
   maxUsers        Int          @default(5)
   maxOrdenes      Int          @default(100) // Órdenes de trabajo por mes
-  
+
   // Estado
   status          TenantStatus @default(PENDING)
-  
+
+  // Configuración de seguridad
+  notifyOnImpersonation Boolean @default(false) // Notificar al admin cuando un admin de Amaxoft accede
+
   // Fechas
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
   activatedAt     DateTime?
   expiresAt       DateTime?
   lastAccessAt    DateTime?
-  
+
+  // Relaciones para autenticación multi-tenant
+  userAccesses    TenantUserAccess[]
+  invitations     TenantInvitation[]
+  refreshTokens   RefreshToken[]
+
   @@index([slug])
   @@index([status])
   @@index([userId])
@@ -1508,4 +1524,137 @@ model TaxObligation {
   @@index([code])
   @@index([isActive])
   @@map("tax_obligations")
+}
+
+// ============================================
+// SISTEMA DE AUTENTICACIÓN MULTI-TENANT
+// ============================================
+
+/// Modelo que vincula usuarios de Amaxoft con tenants
+/// Esta es la FUENTE DE VERDAD para el control de acceso
+model TenantUserAccess {
+  id                  String    @id @default(cuid())
+
+  // Relaciones
+  userId              String
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenantId            String
+  tenant              Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  // Rol dentro del tenant (ADMIN, GERENTE, HOSTESS, COLABORADOR, etc.)
+  rolTenant           String    @default("COLABORADOR")
+
+  // Control de primer acceso (FUENTE DE VERDAD - NO duplicar en UsuarioTenant)
+  mustChangePassword  Boolean   @default(true)
+  passwordChangedAt   DateTime?
+
+  // Estado del acceso
+  isActive            Boolean   @default(true)
+  lastAccessAt        DateTime?
+
+  // Auditoría de invitación
+  invitedBy           String?   // userId del admin que invitó
+  invitedAt           DateTime  @default(now())
+  acceptedAt          DateTime? // Cuando aceptó la invitación
+
+  // Timestamps
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@unique([userId, tenantId])
+  @@index([userId])
+  @@index([tenantId])
+  @@index([userId, isActive])
+  @@index([tenantId, isActive])
+  @@map("tenant_user_access")
+}
+
+/// Modelo para invitaciones a tenants
+model TenantInvitation {
+  id              String           @id @default(cuid())
+
+  // Tenant al que se invita
+  tenantId        String
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  // Email del invitado
+  email           String
+
+  // Rol que tendrá
+  rolTenant       String           @default("COLABORADOR")
+
+  // Estado de la invitación
+  status          InvitationStatus @default(PENDING)
+
+  // Token único para aceptar (enviado por email)
+  token           String           @unique @default(cuid())
+
+  // Expiración
+  expiresAt       DateTime
+
+  // Usuario que se vinculó al aceptar
+  acceptedByUserId String?
+  acceptedAt       DateTime?
+
+  // Auditoría
+  invitedBy       String           // userId del admin que invitó
+  createdAt       DateTime         @default(now())
+
+  // Mensaje personalizado (opcional)
+  message         String?          @db.Text
+
+  @@index([email])
+  @@index([tenantId])
+  @@index([token])
+  @@index([status])
+  @@map("tenant_invitations")
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
+/// Modelo para refresh tokens (renovación de sesiones)
+model RefreshToken {
+  id              String    @id @default(cuid())
+
+  // Token hasheado (nunca guardar en plano)
+  tokenHash       String    @unique
+
+  // Usuario dueño
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Tenant asociado (opcional - para sesiones de tenant)
+  tenantId        String?
+  tenant          Tenant?   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  // Metadata del dispositivo
+  userAgent       String?
+  ipAddress       String?
+  deviceName      String?
+
+  // Control de expiración
+  expiresAt       DateTime
+
+  // Revocación
+  isRevoked       Boolean   @default(false)
+  revokedAt       DateTime?
+  revokedReason   String?
+
+  // Rotación de tokens
+  replacedByTokenId String?
+
+  // Timestamps
+  createdAt       DateTime  @default(now())
+  lastUsedAt      DateTime  @default(now())
+
+  @@index([userId])
+  @@index([tokenHash])
+  @@index([userId, isRevoked])
+  @@index([tenantId])
+  @@map("refresh_tokens")
 }

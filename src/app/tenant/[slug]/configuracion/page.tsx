@@ -18,13 +18,21 @@ import {
   Bell,
   Palette,
   ChevronRight,
+  Shield,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const configSections = [
   {
+    title: "Accesos al Sistema",
+    description: "Invita usuarios y gestiona quién puede acceder a tu empresa",
+    href: "/configuracion/accesos",
+    icon: Shield,
+    color: "bg-indigo-100 text-indigo-600",
+  },
+  {
     title: "Recursos Humanos",
-    description: "Gestiona los usuarios y sus roles en el sistema",
+    description: "Gestiona los empleados y su disponibilidad para proyectos",
     href: "/configuracion/usuarios",
     icon: Users,
     color: "bg-blue-100 text-blue-600",
