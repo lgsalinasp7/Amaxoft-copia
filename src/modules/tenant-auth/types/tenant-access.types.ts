@@ -11,6 +11,7 @@ export interface CreateTenantAccessDTO {
   userId: string;
   tenantId: string;
   rolTenant?: string;
+  appRoleId?: string | null; // ID del rol dinámico
   invitedBy?: string;
   mustChangePassword?: boolean;
 }
@@ -20,6 +21,7 @@ export interface CreateTenantAccessDTO {
  */
 export interface UpdateTenantAccessDTO {
   rolTenant?: string;
+  appRoleId?: string | null; // ID del rol dinámico
   isActive?: boolean;
   mustChangePassword?: boolean;
 }
@@ -66,6 +68,13 @@ export interface TenantAccessWithRelations {
   userId: string;
   tenantId: string;
   rolTenant: string;
+  appRoleId: string | null; // ID del rol dinámico
+  appRole?: {
+    id: string;
+    name: string;
+    displayName: string;
+    level: number;
+  } | null;
   mustChangePassword: boolean;
   passwordChangedAt: Date | null;
   isActive: boolean;

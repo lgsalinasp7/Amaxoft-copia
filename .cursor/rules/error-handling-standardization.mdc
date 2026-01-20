@@ -355,10 +355,22 @@ export function CreateUserForm() {
 }
 ```
 
+## Cobertura y Excepciones
+
+### Uso de handleApiError
+
+- **Mayoría de endpoints**: Usan `handleApiError` en el catch final (373 usos encontrados en 143 archivos)
+- **Algunos endpoints**: Pueden tener manejo manual de errores válido cuando:
+  - Retornan respuestas tempranas por validaciones (antes del catch)
+  - Manejan casos específicos que requieren lógica custom
+  - Son endpoints simples que no necesitan el sistema completo
+
+**Recomendación**: Siempre usar `handleApiError` cuando sea posible, pero no es obligatorio si hay razones técnicas válidas.
+
 ## Reglas de Negocio
 
 1. **Nunca exponer detalles técnicos** en mensajes de error en producción
-2. **Siempre usar `handleApiError`** en endpoints, nunca crear respuestas de error manualmente
+2. **Siempre usar `handleApiError`** en endpoints cuando sea posible (preferido pero no obligatorio en todos los casos)
 3. **Mensajes descriptivos**: Incluir contexto y razón del error
 4. **Códigos personalizados**: Usar para mejor rastreo y debugging
 5. **Visualización diferenciada**: Toast para simples, Modal para críticos

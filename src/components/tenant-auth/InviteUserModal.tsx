@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -30,30 +30,41 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, Mail, UserPlus } from "lucide-react";
+import { Loader2, Mail, UserPlus, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 
 const inviteSchema = z.object({
   email: z.string().email("Email inválido").min(1, "El email es requerido"),
-  rolTenant: z.string().min(1, "El rol es requerido"),
+  appRoleId: z.string().min(1, "El rol es requerido"),
 });
 
 type InviteFormData = z.infer<typeof inviteSchema>;
+
+interface DynamicRole {
+  id: string;
+  name: string;
+  displayName: string;
+  description: string | null;
+  level: number;
+  isDefault: boolean;
+}
 
 interface InviteUserModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   tenantId: string;
   tenantName: string;
+  appType?: string; // Tipo de app del tenant
   currentUserRole: string;
+  currentUserRoleLevel?: number; // Nivel del rol actual del usuario
   onSuccess?: () => void;
 }
 
-const AVAILABLE_ROLES = [
-  { value: "COLABORADOR", label: "Colaborador", description: "Acceso básico" },
-  { value: "SUPERVISOR", label: "Supervisor", description: "Puede supervisar equipos" },
-  { value: "ADM1", label: "Administrador", description: "Administración general" },
-  { value: "ADM2", label: "Administrador Senior", description: "Administración avanzada" },
+// Roles legacy como fallback
+const LEGACY_ROLES = [
+  { id: "legacy-colaborador", name: "COLABORADOR", displayName: "Colaborador", description: "Acceso básico", level: 10, isDefault: true },
+  { id: "legacy-supervisor", name: "SUPERVISOR", displayName: "Supervisor", description: "Puede supervisar equipos", level: 50, isDefault: false },
+  { id: "legacy-admin", name: "ADMIN", displayName: "Administrador", description: "Administración general", level: 90, isDefault: false },
 ];
 
 export function InviteUserModal({
@@ -61,41 +72,112 @@ export function InviteUserModal({
   onOpenChange,
   tenantId,
   tenantName,
+  appType,
   currentUserRole,
+  currentUserRoleLevel = 100, // Por defecto, propietario tiene máximo nivel
   onSuccess,
 }: InviteUserModalProps) {
   const [submitting, setSubmitting] = useState(false);
+  const [loadingRoles, setLoadingRoles] = useState(false);
+  const [dynamicRoles, setDynamicRoles] = useState<DynamicRole[]>([]);
+  const [defaultRoleId, setDefaultRoleId] = useState<string>("");
 
   const form = useForm<InviteFormData>({
     resolver: zodResolver(inviteSchema),
     defaultValues: {
       email: "",
-      rolTenant: "COLABORADOR",
+      appRoleId: "",
     },
   });
 
-  // Filtrar roles disponibles según el rol del usuario actual
-  const getAvailableRoles = () => {
-    const roleHierarchy = ["COLABORADOR", "SUPERVISOR", "ADM1", "ADM2", "CEO1", "PROPIETARIO"];
-    const currentLevel = roleHierarchy.indexOf(currentUserRole);
+  // Cargar roles dinámicos cuando se abre el modal
+  useEffect(() => {
+    if (open && appType) {
+      fetchDynamicRoles();
+    }
+  }, [open, appType]);
 
-    return AVAILABLE_ROLES.filter((role) => {
-      const roleLevel = roleHierarchy.indexOf(role.value);
-      return roleLevel <= currentLevel || currentUserRole === "PROPIETARIO";
-    });
+  // Establecer rol por defecto cuando se cargan los roles
+  useEffect(() => {
+    if (defaultRoleId && !form.getValues("appRoleId")) {
+      form.setValue("appRoleId", defaultRoleId);
+    }
+  }, [defaultRoleId, form]);
+
+  const fetchDynamicRoles = async () => {
+    if (!appType) return;
+
+    setLoadingRoles(true);
+    try {
+      const response = await fetch(`/api/admin/roles/by-app-type/${appType}`);
+      const data = await response.json();
+
+      if (data.success && data.data.roles.length > 0) {
+        setDynamicRoles(data.data.roles);
+        setDefaultRoleId(data.data.defaultRoleId || data.data.roles[0]?.id || "");
+      } else {
+        // Fallback a roles legacy si no hay roles configurados
+        setDynamicRoles(LEGACY_ROLES);
+        const defaultLegacy = LEGACY_ROLES.find(r => r.isDefault);
+        setDefaultRoleId(defaultLegacy?.id || LEGACY_ROLES[0]?.id || "");
+      }
+    } catch (error) {
+      console.error("Error fetching dynamic roles:", error);
+      // Usar roles legacy como fallback
+      setDynamicRoles(LEGACY_ROLES);
+      const defaultLegacy = LEGACY_ROLES.find(r => r.isDefault);
+      setDefaultRoleId(defaultLegacy?.id || LEGACY_ROLES[0]?.id || "");
+    } finally {
+      setLoadingRoles(false);
+    }
+  };
+
+  // Filtrar roles disponibles según el nivel del usuario actual
+  const getAvailableRoles = () => {
+    // Determinar el nivel del usuario actual basado en su rol
+    const userLevel = currentUserRoleLevel || getLevelForLegacyRole(currentUserRole);
+
+    // Solo mostrar roles con nivel menor o igual al del usuario actual
+    // Excepto si es PROPIETARIO, que puede asignar cualquier rol
+    if (currentUserRole === "PROPIETARIO" || userLevel >= 100) {
+      return dynamicRoles;
+    }
+
+    return dynamicRoles.filter((role) => role.level <= userLevel);
+  };
+
+  const getLevelForLegacyRole = (roleName: string): number => {
+    const levels: Record<string, number> = {
+      "PROPIETARIO": 100,
+      "CEO1": 95,
+      "ADM2": 90,
+      "ADM1": 80,
+      "ADMIN": 90,
+      "GERENTE": 70,
+      "SUPERVISOR": 50,
+      "COLABORADOR": 10,
+      "VISUALIZADOR": 1,
+    };
+    return levels[roleName.toUpperCase()] || 10;
   };
 
   const onSubmit = async (data: InviteFormData) => {
     setSubmitting(true);
 
     try {
+      // Encontrar el rol seleccionado
+      const selectedRole = dynamicRoles.find((r) => r.id === data.appRoleId);
+      const isLegacyRole = data.appRoleId.startsWith("legacy-");
+
       const response = await fetch("/api/tenant-auth/invitations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           tenantId,
           email: data.email,
-          rolTenant: data.rolTenant,
+          // Enviar ambos para compatibilidad
+          rolTenant: selectedRole?.name || "COLABORADOR",
+          appRoleId: isLegacyRole ? null : data.appRoleId,
         }),
       });
 
@@ -119,6 +201,8 @@ export function InviteUserModal({
       setSubmitting(false);
     }
   };
+
+  const availableRoles = getAvailableRoles();
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -163,31 +247,45 @@ export function InviteUserModal({
 
             <FormField
               control={form.control}
-              name="rolTenant"
+              name="appRoleId"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Rol</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                    disabled={submitting}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecciona un rol" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {getAvailableRoles().map((role) => (
-                        <SelectItem key={role.value} value={role.value}>
-                          <div>
-                            <span className="font-medium">{role.label}</span>
-                            <span className="text-xs text-gray-500 ml-2">- {role.description}</span>
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  {loadingRoles ? (
+                    <div className="flex items-center gap-2 p-2 text-sm text-gray-500">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Cargando roles...
+                    </div>
+                  ) : availableRoles.length === 0 ? (
+                    <div className="flex items-center gap-2 p-2 text-sm text-yellow-600 bg-yellow-50 rounded-md">
+                      <AlertCircle className="h-4 w-4" />
+                      No hay roles disponibles
+                    </div>
+                  ) : (
+                    <Select
+                      onValueChange={field.onChange}
+                      value={field.value}
+                      disabled={submitting || loadingRoles}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecciona un rol" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {availableRoles.map((role) => (
+                          <SelectItem key={role.id} value={role.id}>
+                            <div className="flex flex-col">
+                              <span className="font-medium">{role.displayName}</span>
+                              {role.description && (
+                                <span className="text-xs text-gray-500">{role.description}</span>
+                              )}
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
                   <FormDescription>
                     El usuario podrá acceder según los permisos de este rol
                   </FormDescription>
@@ -205,7 +303,7 @@ export function InviteUserModal({
               >
                 Cancelar
               </Button>
-              <Button type="submit" disabled={submitting}>
+              <Button type="submit" disabled={submitting || loadingRoles || availableRoles.length === 0}>
                 {submitting ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />

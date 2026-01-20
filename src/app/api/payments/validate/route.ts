@@ -120,14 +120,15 @@ export async function POST(request: NextRequest) {
       (item) => item.product?.createsTenant === true
     );
 
-    // Fallback: Si no hay productos con createsTenant, verificar si es producto ADM (compatibilidad)
-    const admProduct =
+    // Fallback: Si no hay productos con createsTenant, verificar TODOS los productos ADM (compatibilidad)
+    // IMPORTANTE: Usar filter() en lugar de find() para capturar múltiples productos ADM
+    const admProducts =
       tenantProducts.length === 0
-        ? quotation.quotationItems.find((item) => item.product?.sku?.startsWith("ADM"))
-        : null;
+        ? quotation.quotationItems.filter((item) => item.product?.sku?.startsWith("ADM"))
+        : [];
 
     const productsToCreateTenant =
-      tenantProducts.length > 0 ? tenantProducts : admProduct ? [admProduct] : [];
+      tenantProducts.length > 0 ? tenantProducts : admProducts;
 
     const tenantsCreated: Array<{
       slug: string;
@@ -180,8 +181,27 @@ export async function POST(request: NextRequest) {
         const product = item.product;
         if (!product) continue;
 
-        // Determinar el tipo de app
-        const appType = product.appType || "gestion-adm";
+        // Mapeo SKU -> appType para productos conocidos (fallback cuando appType no está en BD)
+        const getAppTypeFromSku = (sku: string): string | null => {
+          const skuToAppType: Record<string, string> = {
+            "ADM-001": "gestion-adm",
+            "ADM-002": "adm-reservas",
+            "ADM-01": "gestion-adm",
+            "ADM-02": "adm-reservas",
+          };
+          return skuToAppType[sku] || null;
+        };
+
+        // Determinar el tipo de app: BD primero, luego mapeo por SKU, luego default
+        let appType = product.appType;
+        if (!appType && product.sku) {
+          appType = getAppTypeFromSku(product.sku);
+          logger.debug(
+            { sku: product.sku, appTypeFromSku: appType },
+            "appType not in DB, using SKU mapping"
+          );
+        }
+        appType = appType || "gestion-adm";
 
         // Obtener configuración del producto desde el registry
         const productConfig = getProduct(appType);

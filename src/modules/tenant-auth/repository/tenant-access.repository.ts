@@ -24,6 +24,7 @@ export class TenantAccessRepository {
         userId: data.userId,
         tenantId: data.tenantId,
         rolTenant: data.rolTenant || "COLABORADOR",
+        appRoleId: data.appRoleId || null, // Nuevo: rol dinámico
         mustChangePassword: data.mustChangePassword ?? true,
         isActive: true,
         invitedBy: data.invitedBy,
@@ -47,10 +48,18 @@ export class TenantAccessRepository {
             appType: true,
           },
         },
+        appRole: {
+          select: {
+            id: true,
+            name: true,
+            displayName: true,
+            level: true,
+          },
+        },
       },
     });
 
-    logger.info({ userId: data.userId, tenantId: data.tenantId }, "TenantUserAccess created");
+    logger.info({ userId: data.userId, tenantId: data.tenantId, appRoleId: data.appRoleId }, "TenantUserAccess created");
 
     return access as unknown as TenantAccessWithRelations;
   }
@@ -82,6 +91,14 @@ export class TenantAccessRepository {
             slug: true,
             status: true,
             appType: true,
+          },
+        },
+        appRole: {
+          select: {
+            id: true,
+            name: true,
+            displayName: true,
+            level: true,
           },
         },
       },
@@ -129,6 +146,7 @@ export class TenantAccessRepository {
 
   /**
    * Obtener todos los tenants a los que un usuario tiene acceso
+   * Incluye tenants ACTIVE y PENDING para que el usuario pueda ver todos sus tenants
    */
   async findTenantsByUser(userId: string): Promise<TenantAccessWithRelations[]> {
     const accesses = await prismaMain.tenantUserAccess.findMany({
@@ -136,7 +154,9 @@ export class TenantAccessRepository {
         userId,
         isActive: true,
         tenant: {
-          status: "ACTIVE",
+          status: {
+            in: ["ACTIVE", "PENDING"], // Incluir PENDING para mostrar tenants pendientes de aprovisionamiento
+          },
         },
       },
       include: {
@@ -219,6 +239,14 @@ export class TenantAccessRepository {
               appType: true,
             },
           },
+          appRole: {
+            select: {
+              id: true,
+              name: true,
+              displayName: true,
+              level: true,
+            },
+          },
         },
         orderBy: { createdAt: "desc" },
         skip: (page - 1) * limit,
@@ -268,6 +296,14 @@ export class TenantAccessRepository {
             slug: true,
             status: true,
             appType: true,
+          },
+        },
+        appRole: {
+          select: {
+            id: true,
+            name: true,
+            displayName: true,
+            level: true,
           },
         },
       },

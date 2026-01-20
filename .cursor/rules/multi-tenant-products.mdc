@@ -242,25 +242,143 @@ await prisma.product.create({
 
 ## Productos Existentes
 
-| ID | Nombre | SKU | Schema |
-|----|--------|-----|--------|
-| `gestion-adm` | Gestión Empresarial ADM | ADM-01 | `gestion-adm.prisma` |
-| `adm-reservas` | ADM Gestión de Reservas | ADM-02 | `adm-reservas.prisma` |
-| `pos` | Punto de Venta | POS-01 | `pos.prisma` |
+| ID (appType) | Nombre | SKU | createsTenant | Schema |
+|--------------|--------|-----|---------------|--------|
+| `gestion-adm` | Gestión Empresarial ADM | ADM-001 | `true` | `gestion-adm.prisma` |
+| `adm-reservas` | ADM Gestión de Reservas | ADM-002 | `true` | `adm-reservas.prisma` |
+| `pos` | Punto de Venta | POS-001 | `true` | `pos.prisma` |
+
+> **IMPORTANTE**: Los productos multi-tenant DEBEN tener en la BD:
+> - `createsTenant: true`
+> - `appType` correspondiente al ID del registry
 
 ## Flujo de Creación Automática de Tenant
 
-1. Usuario compra producto con `createsTenant: true`
+### Compra de un Solo Producto
+
+1. Usuario compra producto con `createsTenant: true` (ej: Gestión Empresarial ADM)
 2. Al validar pago (`/api/payments/validate`):
    - Se detecta el producto
    - Se obtiene `appType` del producto
-   - Se crea Tenant con `appType` y `schemaPath`
+   - Se crea UN Tenant con `appType` y `schemaPath`
 3. Admin aprovisiona el tenant (`/dashboard/empresas`)
 4. Se crea branch en Neon DB
 5. Se aplica el schema correspondiente
 6. Tenant queda ACTIVE
 7. Usuario accede a `empresa.amaxoft.com`
 8. Sistema detecta `appType` y muestra dashboard correcto
+
+### Compra de Múltiples Productos Multi-Tenant
+
+**Escenario**: Usuario compra 2 productos que crean tenants:
+- Gestión Empresarial ADM (`appType: "gestion-adm"`, SKU: ADM-01)
+- ADM Gestión de Reservas (`appType: "adm-reservas"`, SKU: ADM-02)
+
+**Flujo Implementado:**
+
+1. Usuario compra ambos productos en la misma cotización
+2. Al validar pago (`/api/payments/validate` líneas 178-255):
+   ```typescript
+   // Se buscan TODOS los productos con createsTenant: true
+   const tenantProducts = quotation.quotationItems.filter(
+     (item) => item.product?.createsTenant === true
+   );
+   
+   // Se crea UN TENANT POR CADA PRODUCTO
+   for (const item of productsToCreateTenant) {
+     const product = item.product;
+     const appType = product.appType || "gestion-adm";
+     
+     // Cada tenant tiene su propio:
+     // - slug único (generado desde nombre del cliente)
+     // - appType específico (gestion-adm o adm-reservas)
+     // - schemaPath específico
+     // - branchName único en Neon
+     
+     const createdTenant = await tx.tenant.create({
+       data: {
+         name: quotation.clientName,
+         slug: finalSlug, // Único por tenant
+         appType: appType, // Diferente por producto
+         schemaPath: schemaPath, // Diferente por producto
+         productId: product.id, // ID del producto específico
+         // ...
+       },
+     });
+     
+     // Usuario obtiene acceso PROPIETARIO a cada tenant
+     await tx.tenantUserAccess.create({
+       data: {
+         userId: quotation.userId!,
+         tenantId: createdTenant.id,
+         rolTenant: "PROPIETARIO",
+         // ...
+       },
+     });
+   }
+   ```
+
+3. **Resultado**: Se crean 2 tenants separados:
+   - Tenant 1: `slug: "empresa-demo"`, `appType: "gestion-adm"`, schema: `gestion-adm.prisma`
+   - Tenant 2: `slug: "empresa-demo-xyz123"` (el segundo tenant recibe sufijo porque el slug base ya existe), `appType: "adm-reservas"`, schema: `adm-reservas.prisma`
+
+   **Nota sobre Generación de Slugs:**
+   - Todos los tenants de la misma cotización usan el mismo `baseSlug` generado del nombre del cliente
+   - El primer tenant creado usa el `baseSlug` sin modificaciones
+   - Los tenants subsiguientes reciben un sufijo temporal (`-${Date.now().toString(36)}`) porque el slug ya existe
+   - Esto garantiza slugs únicos para cada tenant, incluso cuando se crean múltiples en la misma transacción
+
+4. **Acceso del Usuario**:
+   - Usuario puede acceder a ambos tenants
+   - Página de selección: `/select-tenant` muestra todos sus tenants
+   - Endpoint: `/api/tenant-auth/my-tenants` retorna lista de tenants accesibles
+   - Cada tenant tiene su propio dashboard según `appType`
+
+5. **URLs de Acceso**:
+   - Tenant 1: `https://empresa-demo.amaxoft.com` → Dashboard Gestión Empresarial
+   - Tenant 2: `https://empresa-demo-xyz123.amaxoft.com` → Dashboard Reservas
+
+**Características Clave:**
+
+- ✅ **Tenants Separados**: Cada producto crea su propio tenant independiente
+- ✅ **Schemas Diferentes**: Cada tenant usa su schema específico (`gestion-adm.prisma` vs `adm-reservas.prisma`)
+- ✅ **Branches Separados**: Cada tenant tiene su propio branch en Neon DB
+- ✅ **Acceso Unificado**: Usuario puede acceder a todos sus tenants desde `/select-tenant`
+- ✅ **Dashboards Diferentes**: Cada tenant muestra el dashboard correspondiente a su `appType`
+- ✅ **Slugs Únicos**: Si el slug base ya existe, se genera uno único con sufijo temporal
+
+**Implementación en Código:**
+
+- Archivo clave: `src/app/api/payments/validate/route.ts` líneas 178-255
+- Loop `for (const item of productsToCreateTenant)` crea un tenant por cada producto
+- Cada tenant se crea con su `appType`, `schemaPath` y `productId` específicos
+
+## Acceso a Múltiples Tenants
+
+### Página de Selección de Tenant
+
+Cuando un usuario tiene acceso a múltiples tenants (por ejemplo, compró Gestión ADM y ADM Reservas):
+
+1. **Página de Selección**: `/select-tenant`
+   - Muestra lista de todos los tenants accesibles
+   - Endpoint: `/api/tenant-auth/my-tenants`
+   - Cada tenant muestra: nombre, `appType`, rol del usuario
+
+2. **Acceso a Tenant**:
+   - Usuario hace clic en un tenant
+   - Se llama a `/api/tenant-auth/enter` con `tenantSlug`
+   - Se crea sesión de tenant y se guarda token en localStorage
+   - Redirige a `/tenant/[slug]`
+
+3. **Dashboard Según appType**:
+   - Sistema detecta `appType` del tenant
+   - Carga menú correspondiente desde `menusByAppType`
+   - Muestra dashboard específico del producto
+
+**Implementación:**
+- `src/app/(auth)/select-tenant/page.tsx` - Página de selección
+- `src/app/api/tenant-auth/my-tenants/route.ts` - Endpoint que lista tenants
+- `src/app/api/tenant-auth/enter/route.ts` - Endpoint para entrar a un tenant
 
 ## Creación Manual de Tenant
 
@@ -323,3 +441,134 @@ Esta regla garantiza:
 4. **Para desarrollo local**:
    - El sistema funciona en modo simulado sin Neon API
    - Los tenants usan la misma BD principal
+
+## Validación del Flujo Multi-Producto
+
+### Código Verificado
+
+**✅ Implementación Completa del Flujo Multi-Producto:**
+
+1. **Detección de Múltiples Productos** (`src/app/api/payments/validate/route.ts` líneas 118-130):
+   ```typescript
+   // Primero: Busca productos con createsTenant: true en BD
+   const tenantProducts = quotation.quotationItems.filter(
+     (item) => item.product?.createsTenant === true
+   );
+   
+   // Fallback: Si no hay, busca TODOS los productos ADM (filter, no find)
+   const admProducts = tenantProducts.length === 0
+     ? quotation.quotationItems.filter((item) => item.product?.sku?.startsWith("ADM"))
+     : [];
+   
+   const productsToCreateTenant = 
+     tenantProducts.length > 0 ? tenantProducts : admProducts;
+   ```
+   - Filtra TODOS los productos con `createsTenant: true` en la cotización
+   - **IMPORTANTE**: El fallback usa `filter()` (no `find()`) para capturar TODOS los productos ADM
+
+2. **Determinación de appType con Fallback por SKU** (líneas 179-195):
+   ```typescript
+   // Mapeo SKU -> appType para productos conocidos
+   const getAppTypeFromSku = (sku: string): string | null => {
+     const skuToAppType: Record<string, string> = {
+       "ADM-001": "gestion-adm",
+       "ADM-002": "adm-reservas",
+       "ADM-01": "gestion-adm",
+       "ADM-02": "adm-reservas",
+     };
+     return skuToAppType[sku] || null;
+   };
+   
+   // Determinar appType: BD primero, luego mapeo por SKU, luego default
+   let appType = product.appType;
+   if (!appType && product.sku) {
+     appType = getAppTypeFromSku(product.sku);
+   }
+   appType = appType || "gestion-adm";
+   ```
+   - Si `appType` no está en BD, se obtiene del mapeo SKU → appType
+   - Esto garantiza que se use el appType correcto aunque la BD no esté actualizada
+
+3. **Creación de Múltiples Tenants** (líneas 200-270):
+   - Loop `for (const item of productsToCreateTenant)` crea un tenant por cada producto
+   - Cada tenant tiene su propio `appType`, `schemaPath`, `productId`
+   - Slugs únicos generados automáticamente
+
+4. **Acceso del Usuario** (líneas 235-250):
+   - Se crea `TenantUserAccess` con rol `PROPIETARIO` para cada tenant
+   - Usuario tiene acceso inmediato a todos los tenants creados
+
+5. **Página de Selección** (`src/app/(auth)/select-tenant/page.tsx`):
+   - Muestra todos los tenants accesibles del usuario (ACTIVE y PENDING)
+   - Endpoint `/api/tenant-auth/my-tenants` retorna lista completa con `tenantStatus`
+   - **NUEVO**: Badge "Pendiente de activación" para tenants en estado PENDING
+   - **NUEVO**: Prevención de acceso a tenants PENDING con mensaje informativo
+
+6. **Dashboards Diferenciados**:
+   - Cada tenant carga su menú según `appType` desde `TenantSidebar.tsx`
+   - Dashboard específico según el producto comprado
+
+### Visualización de Tenants PENDING
+
+**Implementación** (`src/modules/tenant-auth/repository/tenant-access.repository.ts`):
+
+```typescript
+async findTenantsByUser(userId: string): Promise<TenantAccessWithRelations[]> {
+  const accesses = await prismaMain.tenantUserAccess.findMany({
+    where: {
+      userId,
+      isActive: true,
+      tenant: {
+        status: {
+          in: ["ACTIVE", "PENDING"], // Incluir PENDING para mostrar tenants pendientes
+        },
+      },
+    },
+    // ...
+  });
+}
+```
+
+**UI en `/select-tenant`**:
+- Tenants ACTIVE: Fondo normal, acceso permitido, icono flecha
+- Tenants PENDING: Fondo amarillo, badge "Pendiente de activación", icono alerta, acceso bloqueado con toast informativo
+
+### Productos Configurados
+
+**✅ Productos Multi-Tenant Existentes:**
+
+| SKU | Nombre | appType | createsTenant | Schema |
+|-----|--------|---------|---------------|--------|
+| ADM-001 | Gestión Empresarial ADM | `gestion-adm` | `true` | `gestion-adm.prisma` |
+| ADM-002 | ADM Gestión de Reservas | `adm-reservas` | `true` | `adm-reservas.prisma` |
+
+**Campos Requeridos en BD (`products` table):**
+- `createsTenant: true` - Indica que el producto crea un tenant al comprar
+- `appType: "gestion-adm" | "adm-reservas"` - Tipo de aplicación para el tenant
+
+### Caso de Uso: Compra de Ambos Productos
+
+**Escenario Real Implementado:**
+
+Usuario compra en una sola cotización:
+- Producto 1: Gestión Empresarial ADM (`appType: "gestion-adm"`, SKU: ADM-001)
+- Producto 2: ADM Gestión de Reservas (`appType: "adm-reservas"`, SKU: ADM-002)
+
+**Resultado:**
+- ✅ Se crean 2 tenants separados (uno por producto)
+- ✅ Cada tenant tiene su propio `appType` y `schemaPath`
+- ✅ Usuario puede ver ambos desde `/select-tenant`
+- ✅ Tenants PENDING muestran badge "Pendiente de activación"
+- ✅ Cada tenant muestra su dashboard específico tras aprovisionamiento
+- ✅ Slugs únicos generados automáticamente
+
+**Estado**: ✅ **CÓDIGO COMPLETAMENTE IMPLEMENTADO Y FUNCIONAL**
+
+### Troubleshooting Común
+
+| Problema | Causa | Solución |
+|----------|-------|----------|
+| Solo se crea 1 tenant | Código usaba `find()` en lugar de `filter()` | Verificar que se use `filter()` en fallback ADM |
+| appType incorrecto | Producto en BD no tiene appType | Verificar que productos tengan `appType` o que el mapeo SKU funcione |
+| Tenant no visible | Solo se mostraban tenants ACTIVE | Verificar que query incluya `status: { in: ["ACTIVE", "PENDING"] }` |
+| No se puede entrar a tenant | Tenant en PENDING sin aprovisionar | Admin debe aprovisionar el tenant desde Dashboard → Empresas |

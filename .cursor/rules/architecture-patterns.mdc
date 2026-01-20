@@ -9,6 +9,15 @@ alwaysApply: true
 - Para **cualquier acceso a Prisma** que se use en múltiples lugares
 - Repositorios existentes: `UserRepository`, `QuotationRepository`, `TenantRepository`, `ProductRepository`, `ServiceRepository`, `ProjectRepository`
 
+### Uso Flexible del Patrón
+
+**Cuándo Usar Repositorios:**
+- Acceso a Prisma usado en múltiples lugares → Usar repository
+- Lógica compleja de acceso a datos → Usar repository
+- Queries simples y únicas → Prisma directo puede ser aceptable
+
+**Objetivo**: Centralizar acceso a datos cuando hay reutilización, pero mantener flexibilidad para casos simples.
+
 ### Cómo Crear un Nuevo Repository
 
 ```typescript

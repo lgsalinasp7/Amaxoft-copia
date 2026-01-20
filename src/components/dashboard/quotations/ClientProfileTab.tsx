@@ -134,7 +134,30 @@ export default function ClientProfileTab({
       if (quotationResponse.ok) {
         const quotationResult = await quotationResponse.json();
         if (quotationResult.data) {
-          setQuotationData(quotationResult.data);
+          const data = quotationResult.data;
+          // Mapear los datos al formato esperado por el componente
+          setQuotationData({
+            id: data.id,
+            status: data.status,
+            totalAmount: Number(data.grandTotal ?? data.finalTotal ?? 0),
+            createdAt: data.createdAt,
+            membership: data.membership,
+            contractPlan: data.contractPlan,
+            quotationItems: (data.quotationItems || []).map((item: any) => ({
+              id: item.id,
+              quantity: item.quantity,
+              unitPrice: Number(item.unitPrice ?? 0),
+              subtotal: Number(item.totalPrice ?? 0),
+              product: item.product,
+            })),
+            quotationServiceItems: (data.quotationServiceItems || []).map((item: any) => ({
+              id: item.id,
+              quantity: item.quantity,
+              unitPrice: Number(item.unitPrice ?? 0),
+              subtotal: Number(item.totalPrice ?? 0),
+              service: item.service,
+            })),
+          });
         }
       }
 
@@ -558,13 +581,13 @@ export default function ClientProfileTab({
                               <p className="font-medium text-gray-900">{item.product.name}</p>
                               <p className="text-xs text-gray-500">
                                 Cantidad: {item.quantity} × $
-                                {item.unitPrice.toLocaleString("es-CO")}
+                                {(item.unitPrice ?? 0).toLocaleString("es-CO")}
                               </p>
                             </div>
                           </div>
                           <div className="text-right">
                             <p className="font-semibold text-gray-900">
-                              ${item.subtotal.toLocaleString("es-CO")}
+                              ${(item.subtotal ?? 0).toLocaleString("es-CO")}
                             </p>
                           </div>
                         </div>
@@ -621,7 +644,7 @@ export default function ClientProfileTab({
                       Total de la Cotización:
                     </span>
                     <span className="text-xl font-bold text-[#166099]">
-                      ${quotationData.totalAmount.toLocaleString("es-CO")}
+                      ${(quotationData.totalAmount ?? 0).toLocaleString("es-CO")}
                     </span>
                   </div>
                 </div>

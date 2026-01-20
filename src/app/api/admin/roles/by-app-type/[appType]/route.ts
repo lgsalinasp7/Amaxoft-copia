@@ -1,0 +1,67 @@
+/**
+ * API para obtener roles por código de tipo de app (appType)
+ * Esta API es útil para el flujo de invitación donde se tiene el appType del tenant
+ * 
+ * GET /api/admin/roles/by-app-type/[appType] - Obtener roles disponibles para un appType
+ */
+
+import { NextRequest, NextResponse } from "next/server";
+import { withAuth } from "@/lib/middleware-modules/auth";
+import { handleApiError } from "@/lib/error-handler";
+import { roleManagementService } from "@/modules/role-management";
+import { logger } from "@/infrastructure/logging";
+
+interface RouteParams {
+  params: Promise<{ appType: string }>;
+}
+
+/**
+ * GET - Obtener roles disponibles para un appType
+ * No requiere ser admin de Amaxoft porque es usado por propietarios de tenant
+ */
+export async function GET(request: NextRequest, { params }: RouteParams) {
+  try {
+    const authResult = await withAuth(request);
+    if (!authResult.success) {
+      return authResult.response!;
+    }
+
+    const { appType } = await params;
+
+    // Obtener la configuración del tipo de app
+    const appTypeConfig = await roleManagementService.getAppTypeByCode(appType);
+
+    if (!appTypeConfig) {
+      return NextResponse.json(
+        { success: false, error: "Tipo de app no encontrado" },
+        { status: 404 }
+      );
+    }
+
+    // Obtener roles activos (excluyendo el rol PROPIETARIO que es del sistema)
+    const roles = await roleManagementService.getRolesByAppType(appTypeConfig.id, true);
+    
+    // Filtrar el rol PROPIETARIO que solo se asigna al comprar
+    const availableRoles = roles.filter(r => r.name !== "PROPIETARIO");
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        appType: appTypeConfig.appType,
+        appTypeName: appTypeConfig.name,
+        roles: availableRoles.map(role => ({
+          id: role.id,
+          name: role.name,
+          displayName: role.displayName,
+          description: role.description,
+          level: role.level,
+          isDefault: role.isDefault,
+        })),
+        defaultRoleId: availableRoles.find(r => r.isDefault)?.id || availableRoles[0]?.id,
+      },
+    });
+  } catch (error) {
+    logger.error({ error }, "Error fetching roles by app type");
+    return handleApiError(error);
+  }
+}

@@ -442,9 +442,19 @@ Antes de crear un nuevo formulario, verificar:
    - Schema: `src/lib/validations/profile-schemas.ts` → `completeProfileSchema`
    - Validación condicional según tipo de usuario
 
+## Alcance y Flexibilidad
+
+### Cuándo Usar el Sistema
+
+- **Formularios nuevos**: SIEMPRE usar React Hook Form + Zod
+- **Formularios existentes**: Migrar gradualmente cuando se modifiquen
+- **Formularios simples**: Pueden usar validación básica si no justifica el sistema completo
+
+**Objetivo**: Estándarizar formularios nuevos y migrar existentes progresivamente.
+
 ## Reglas de Negocio
 
-1. **Nunca usar validación manual con if/else** - Siempre usar Zod schemas
+1. **Nunca usar validación manual con if/else** - Siempre usar Zod schemas (preferido para formularios nuevos)
 2. **Siempre mostrar errores por campo** - No solo toast generales
 3. **Mensajes descriptivos** - El usuario debe saber exactamente qué corregir
 4. **Validación en tiempo real** - Usar `mode: "onBlur"` o `mode: "onChange"`

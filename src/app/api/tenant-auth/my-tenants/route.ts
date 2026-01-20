@@ -30,6 +30,7 @@ export async function GET(request: NextRequest) {
         tenantId: access.tenant.id,
         tenantSlug: access.tenant.slug,
         tenantName: access.tenant.name,
+        tenantStatus: access.tenant.status,
         appType: access.tenant.appType,
         rolTenant: access.rolTenant,
         lastAccessAt: access.lastAccessAt,

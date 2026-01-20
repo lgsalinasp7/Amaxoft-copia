@@ -79,6 +79,8 @@ export async function GET(request: NextRequest) {
         email: acc.user.email,
         name: acc.user.name,
         rolTenant: acc.rolTenant,
+        appRoleId: acc.appRoleId,
+        appRole: acc.appRole,
         isActive: acc.isActive,
         lastAccessAt: acc.lastAccessAt,
         mustChangePassword: acc.mustChangePassword,
@@ -158,6 +160,83 @@ export async function POST(request: NextRequest) {
       success: true,
       data: {
         wasReactivated: result.wasReactivated,
+      },
+    });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+/**
+ * PUT - Actualizar rol de un usuario
+ */
+export async function PUT(request: NextRequest) {
+  const auth = await withAuth(request);
+
+  if (!auth.success) {
+    return auth.response;
+  }
+
+  try {
+    const body = await request.json();
+    const { tenantId, targetUserId, rolTenant, appRoleId } = body;
+
+    if (!tenantId || !targetUserId) {
+      throw createError.validation(
+        "tenantId y targetUserId son requeridos",
+        ErrorCode.INVALID_INPUT
+      );
+    }
+
+    const updatedBy = auth.context!.user.id;
+    const userRole = auth.context!.user.role;
+    const isPlatformAdmin = PLATFORM_ADMIN_ROLES.includes(userRole);
+
+    // Verificar permisos
+    if (!isPlatformAdmin) {
+      const access = await accessValidationService.getFullAccess(updatedBy, tenantId);
+      if (!access) {
+        throw createError.forbidden(
+          "No tienes acceso a este tenant",
+          ErrorCode.INSUFFICIENT_PERMISSIONS
+        );
+      }
+
+      const adminRoles = ["ADM1", "ADM2", "CEO1", "PROPIETARIO", "ADMIN"];
+      if (!adminRoles.includes(access.rolTenant)) {
+        throw createError.forbidden(
+          "No tienes permisos para cambiar roles",
+          ErrorCode.INSUFFICIENT_PERMISSIONS
+        );
+      }
+    }
+
+    // No permitir cambiar el rol del propietario
+    const targetAccess = await tenantAccessRepository.findByUserAndTenant(targetUserId, tenantId);
+    if (targetAccess?.rolTenant === "PROPIETARIO") {
+      throw createError.validation(
+        "No se puede cambiar el rol del propietario",
+        ErrorCode.INVALID_INPUT
+      );
+    }
+
+    logger.debug(
+      { tenantId, targetUserId, rolTenant, appRoleId, updatedBy },
+      "Updating user role"
+    );
+
+    // Actualizar el acceso
+    const updated = await tenantAccessRepository.update(targetUserId, tenantId, {
+      rolTenant: rolTenant || targetAccess?.rolTenant,
+      appRoleId: appRoleId || null,
+    });
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        userId: updated.user.id,
+        rolTenant: updated.rolTenant,
+        appRoleId: updated.appRoleId,
       },
     });
   } catch (error) {

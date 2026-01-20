@@ -29,6 +29,22 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import {
   Loader2,
   Search,
   MoreVertical,
@@ -44,6 +60,13 @@ interface TenantUser {
   email: string;
   name: string | null;
   rolTenant: string;
+  appRoleId?: string | null;
+  appRole?: {
+    id: string;
+    name: string;
+    displayName: string;
+    level: number;
+  } | null;
   isActive: boolean;
   lastAccessAt: string | null;
   mustChangePassword: boolean;
@@ -51,24 +74,100 @@ interface TenantUser {
   acceptedAt: string | null;
 }
 
-interface TenantUsersListProps {
-  tenantId: string;
-  currentUserRole: string;
+interface DynamicRole {
+  id: string;
+  name: string;
+  displayName: string;
+  description: string | null;
+  level: number;
+  isDefault: boolean;
 }
 
-export function TenantUsersList({ tenantId, currentUserRole }: TenantUsersListProps) {
+interface TenantUsersListProps {
+  tenantId: string;
+  tenantAppType?: string;
+  currentUserRole: string;
+  currentUserRoleLevel?: number;
+}
+
+export function TenantUsersList({
+  tenantId,
+  tenantAppType,
+  currentUserRole,
+  currentUserRoleLevel = 100,
+}: TenantUsersListProps) {
   const [users, setUsers] = useState<TenantUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+
+  // Roles dinámicos
+  const [availableRoles, setAvailableRoles] = useState<DynamicRole[]>([]);
+  const [loadingRoles, setLoadingRoles] = useState(false);
+
+  // Dialogs
   const [revokeDialog, setRevokeDialog] = useState<{ open: boolean; user: TenantUser | null }>({
     open: false,
     user: null,
   });
+  const [changeRoleDialog, setChangeRoleDialog] = useState<{
+    open: boolean;
+    user: TenantUser | null;
+  }>({
+    open: false,
+    user: null,
+  });
+  const [selectedRoleId, setSelectedRoleId] = useState<string>("");
   const [revoking, setRevoking] = useState(false);
+  const [changingRole, setChangingRole] = useState(false);
 
-  const canManageUsers = ["ADM1", "ADM2", "CEO1", "PROPIETARIO"].includes(currentUserRole);
+  const canManageUsers = ["ADM1", "ADM2", "CEO1", "PROPIETARIO", "ADMIN"].includes(currentUserRole);
+
+  // Cargar roles dinámicos cuando se abre el dialog de cambio de rol
+  useEffect(() => {
+    if (changeRoleDialog.open && tenantAppType && availableRoles.length === 0) {
+      fetchAvailableRoles();
+    }
+  }, [changeRoleDialog.open, tenantAppType]);
+
+  const fetchAvailableRoles = async () => {
+    if (!tenantAppType) return;
+
+    setLoadingRoles(true);
+    try {
+      const response = await fetch(`/api/admin/roles/by-app-type/${tenantAppType}`);
+      const data = await response.json();
+
+      if (data.success && data.data.roles.length > 0) {
+        // Filtrar roles según el nivel del usuario actual
+        const userLevel = currentUserRoleLevel || getLevelForLegacyRole(currentUserRole);
+        const filteredRoles = data.data.roles.filter(
+          (role: DynamicRole) => role.level <= userLevel || currentUserRole === "PROPIETARIO"
+        );
+        setAvailableRoles(filteredRoles);
+      }
+    } catch (error) {
+      console.error("Error fetching roles:", error);
+    } finally {
+      setLoadingRoles(false);
+    }
+  };
+
+  const getLevelForLegacyRole = (roleName: string): number => {
+    const levels: Record<string, number> = {
+      PROPIETARIO: 100,
+      CEO1: 95,
+      ADM2: 90,
+      ADM1: 80,
+      ADMIN: 90,
+      GERENTE: 70,
+      SUPERVISOR: 50,
+      COLABORADOR: 10,
+      VISUALIZADOR: 1,
+    };
+    return levels[roleName.toUpperCase()] || 10;
+  };
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
@@ -131,16 +230,65 @@ export function TenantUsersList({ tenantId, currentUserRole }: TenantUsersListPr
     }
   };
 
+  const handleOpenChangeRoleDialog = (user: TenantUser) => {
+    setSelectedRoleId(user.appRoleId || "");
+    setChangeRoleDialog({ open: true, user });
+  };
+
+  const handleChangeRole = async () => {
+    if (!changeRoleDialog.user || !selectedRoleId) return;
+
+    setChangingRole(true);
+    try {
+      const selectedRole = availableRoles.find((r) => r.id === selectedRoleId);
+
+      const response = await fetch("/api/tenant-auth/access", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tenantId,
+          targetUserId: changeRoleDialog.user.userId,
+          appRoleId: selectedRoleId,
+          rolTenant: selectedRole?.name || changeRoleDialog.user.rolTenant, // Compatibilidad
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        toast.success("Rol actualizado correctamente");
+        fetchUsers();
+        setChangeRoleDialog({ open: false, user: null });
+      } else {
+        toast.error(data.error || "Error al cambiar rol");
+      }
+    } catch (err) {
+      toast.error("Error de conexión");
+    } finally {
+      setChangingRole(false);
+    }
+  };
+
   const getRoleBadgeColor = (role: string) => {
     const colors: Record<string, string> = {
       PROPIETARIO: "bg-purple-100 text-purple-800",
       CEO1: "bg-blue-100 text-blue-800",
       ADM2: "bg-green-100 text-green-800",
       ADM1: "bg-teal-100 text-teal-800",
+      ADMIN: "bg-green-100 text-green-800",
+      GERENTE: "bg-blue-100 text-blue-800",
       SUPERVISOR: "bg-yellow-100 text-yellow-800",
       COLABORADOR: "bg-gray-100 text-gray-800",
+      VISUALIZADOR: "bg-gray-100 text-gray-600",
     };
     return colors[role] || "bg-gray-100 text-gray-800";
+  };
+
+  const getRoleDisplayName = (user: TenantUser): string => {
+    if (user.appRole?.displayName) {
+      return user.appRole.displayName;
+    }
+    return user.rolTenant;
   };
 
   return (
@@ -193,7 +341,9 @@ export function TenantUsersList({ tenantId, currentUserRole }: TenantUsersListPr
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge className={getRoleBadgeColor(user.rolTenant)}>{user.rolTenant}</Badge>
+                    <Badge className={getRoleBadgeColor(user.rolTenant)}>
+                      {getRoleDisplayName(user)}
+                    </Badge>
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-col gap-1">
@@ -232,11 +382,14 @@ export function TenantUsersList({ tenantId, currentUserRole }: TenantUsersListPr
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem disabled>
+                          <DropdownMenuItem
+                            onClick={() => handleOpenChangeRoleDialog(user)}
+                            disabled={user.rolTenant === "PROPIETARIO"}
+                          >
                             <Shield className="h-4 w-4 mr-2" />
                             Cambiar rol
                           </DropdownMenuItem>
-                          {user.isActive && (
+                          {user.isActive && user.rolTenant !== "PROPIETARIO" && (
                             <DropdownMenuItem
                               className="text-red-600"
                               onClick={() => setRevokeDialog({ open: true, user })}
@@ -311,6 +464,74 @@ export function TenantUsersList({ tenantId, currentUserRole }: TenantUsersListPr
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Change Role Dialog */}
+      <Dialog
+        open={changeRoleDialog.open}
+        onOpenChange={(open) => !open && setChangeRoleDialog({ open: false, user: null })}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cambiar Rol</DialogTitle>
+            <DialogDescription>
+              Selecciona el nuevo rol para{" "}
+              <span className="font-medium">
+                {changeRoleDialog.user?.name || changeRoleDialog.user?.email}
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="py-4">
+            <Label htmlFor="role">Nuevo rol</Label>
+            {loadingRoles ? (
+              <div className="flex items-center gap-2 p-3 text-sm text-gray-500">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Cargando roles...
+              </div>
+            ) : availableRoles.length === 0 ? (
+              <div className="p-3 text-sm text-yellow-600 bg-yellow-50 rounded-md">
+                <AlertCircle className="h-4 w-4 inline mr-2" />
+                No hay roles disponibles para este tipo de aplicación
+              </div>
+            ) : (
+              <Select value={selectedRoleId} onValueChange={setSelectedRoleId}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Selecciona un rol" />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableRoles.map((role) => (
+                    <SelectItem key={role.id} value={role.id}>
+                      <div className="flex flex-col">
+                        <span className="font-medium">{role.displayName}</span>
+                        {role.description && (
+                          <span className="text-xs text-gray-500">{role.description}</span>
+                        )}
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setChangeRoleDialog({ open: false, user: null })}
+              disabled={changingRole}
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleChangeRole}
+              disabled={changingRole || !selectedRoleId || loadingRoles}
+            >
+              {changingRole ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+              Guardar cambios
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

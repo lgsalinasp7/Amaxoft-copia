@@ -297,7 +297,9 @@ export default function EmpresaDetailPage() {
               <TenantUsersList
                 key={usersListKey}
                 tenantId={tenant.id}
+                tenantAppType={tenant.appType}
                 currentUserRole="ADM1" // Los admins de Amaxoft tienen permisos completos
+                currentUserRoleLevel={100} // Nivel máximo para admin Amaxoft
               />
             ) : (
               <p className="text-gray-500">
@@ -360,7 +362,9 @@ export default function EmpresaDetailPage() {
         onOpenChange={setShowInviteModal}
         tenantId={tenant.id}
         tenantName={tenant.name}
+        appType={tenant.appType}
         currentUserRole="ADM1"
+        currentUserRoleLevel={100} // Nivel máximo para admin Amaxoft
         onSuccess={() => {
           setUsersListKey((k) => k + 1); // Refrescar lista de usuarios
           toast.success("Invitación enviada correctamente");

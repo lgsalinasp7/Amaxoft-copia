@@ -24,6 +24,7 @@ interface TenantAccess {
   tenantId: string;
   tenantSlug: string;
   tenantName: string;
+  tenantStatus: string;
   appType: string;
   rolTenant: string;
   lastAccessAt: string | null;
@@ -341,23 +342,42 @@ export default function SelectTenantPage() {
                   <Card
                     className={`cursor-pointer hover:border-blue-400 hover:shadow-md transition-all ${
                       entering === tenant.tenantSlug ? "border-blue-500 bg-blue-50/50" : ""
-                    }`}
-                    onClick={() => !entering && handleEnterTenant(tenant.tenantSlug)}
+                    } ${tenant.tenantStatus === "PENDING" ? "border-yellow-200 bg-yellow-50/30" : ""}`}
+                    onClick={() => {
+                      if (entering) return;
+                      if (tenant.tenantStatus === "PENDING") {
+                        toast.info(
+                          "Este espacio de trabajo está siendo configurado. Por favor espera a que nuestro equipo lo active.",
+                          { duration: 5000 }
+                        );
+                        return;
+                      }
+                      handleEnterTenant(tenant.tenantSlug);
+                    }}
                   >
                     <CardContent className="p-4 flex items-center justify-between">
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg">
+                        <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-white font-bold text-lg ${
+                          tenant.tenantStatus === "PENDING" 
+                            ? "bg-gradient-to-br from-yellow-400 to-orange-500" 
+                            : "bg-gradient-to-br from-blue-500 to-purple-600"
+                        }`}>
                           {tenant.tenantName.charAt(0).toUpperCase()}
                         </div>
                         <div>
                           <p className="font-medium text-gray-900">{tenant.tenantName}</p>
-                          <div className="flex items-center gap-2 mt-1">
+                          <div className="flex items-center gap-2 mt-1 flex-wrap">
                             <Badge variant="outline" className="text-xs">
                               {getAppTypeLabel(tenant.appType)}
                             </Badge>
                             <Badge className={`text-xs ${getRoleBadgeColor(tenant.rolTenant)}`}>
                               {tenant.rolTenant}
                             </Badge>
+                            {tenant.tenantStatus === "PENDING" && (
+                              <Badge variant="outline" className="text-xs text-yellow-700 border-yellow-400 bg-yellow-100">
+                                Pendiente de activación
+                              </Badge>
+                            )}
                           </div>
                           {tenant.lastAccessAt && (
                             <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
@@ -376,6 +396,8 @@ export default function SelectTenantPage() {
                         )}
                         {entering === tenant.tenantSlug ? (
                           <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+                        ) : tenant.tenantStatus === "PENDING" ? (
+                          <AlertCircle className="h-5 w-5 text-yellow-500" />
                         ) : (
                           <ChevronRight className="h-5 w-5 text-gray-400" />
                         )}

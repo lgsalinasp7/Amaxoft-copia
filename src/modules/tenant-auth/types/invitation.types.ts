@@ -16,6 +16,7 @@ export interface CreateInvitationDTO {
   tenantId: string;
   email: string;
   rolTenant?: string;
+  appRoleId?: string | null; // ID del rol dinámico
   token: string;
   expiresAt: Date;
   invitedById: string;
@@ -70,6 +71,7 @@ export interface InvitationWithRelations {
   tenantId: string;
   email: string;
   rolTenant: string;
+  appRoleId: string | null; // ID del rol dinámico
   token: string;
   status: InvitationStatus;
   expiresAt: Date;

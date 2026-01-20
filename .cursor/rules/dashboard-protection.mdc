@@ -63,37 +63,49 @@ export const config = {
 ```
 
 ### Layout de Dashboard Protegido
+
+**Nota sobre Implementación Real:**
+
+El proyecto usa un enfoque de **protección en middleware** en lugar de verificación client-side exhaustiva en el layout:
+
 ```typescript
-// En src/app/dashboard/layout.tsx
+// En src/app/(dashboard)/dashboard/layout.tsx (implementación real)
 'use client';
 
-import { useAuthStore } from '@/stores/auth-store';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-
 export default function DashboardLayout({ children }) {
-  const { user, isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated, isLoading, checkAuth } = useAuthStore();
   const router = useRouter();
-  
+
   useEffect(() => {
-    if (isAuthenticated && user) {
-      // Verificar estado de compra
-      if (!user.hasCompletedPurchase) {
-        router.push('/?message=complete-purchase');
-        return;
-      }
-    } else {
-      router.push('/login');
+    checkAuth();
+  }, [checkAuth]);
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      router.push("/login");
     }
-  }, [user, isAuthenticated, router]);
-  
-  if (!isAuthenticated || !user?.hasCompletedPurchase) {
+  }, [isAuthenticated, isLoading, router]);
+
+  if (isLoading || !isAuthenticated || !user) {
     return <div>Cargando...</div>;
   }
-  
+
   return <>{children}</>;
 }
 ```
+
+**Arquitectura de Protección:**
+
+1. **Middleware (`src/middleware.ts`)**: Verifica `hasCompletedPurchase` ANTES de que la request llegue al componente (líneas 118-138)
+2. **Layout (`src/app/(dashboard)/dashboard/layout.tsx`)**: Solo verifica autenticación básica, confía en el middleware para control de acceso
+
+**Ventajas de este enfoque:**
+- Más seguro: La verificación ocurre en el servidor
+- Más eficiente: Evita renderizado innecesario
+- Consistente: Todas las rutas protegidas usan la misma lógica
+- Menos código duplicado: No necesita verificar `hasCompletedPurchase` en múltiples lugares
+
+**Nota**: El ejemplo de verificación client-side en esta regla es solo referencia. La implementación real confía en el middleware para mayor seguridad y eficiencia.
 
 ## Componentes de Control
 

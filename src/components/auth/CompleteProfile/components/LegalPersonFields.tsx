@@ -22,7 +22,7 @@ export function LegalPersonFields({ formData, handleInputChange, nitDv }: LegalP
       <div className="space-y-2 col-span-2">
         <Label>Razón Social *</Label>
         <Input
-          value={formData.companyName}
+          value={formData.companyName || ""}
           onChange={(e) => handleInputChange("companyName", e.target.value)}
           required
         />
@@ -30,20 +30,20 @@ export function LegalPersonFields({ formData, handleInputChange, nitDv }: LegalP
       <div className="space-y-2">
         <Label>NIT *</Label>
         <Input
-          value={formData.nit}
+          value={formData.nit || ""}
           onChange={(e) => handleInputChange("nit", e.target.value)}
           required
         />
       </div>
       <div className="space-y-2">
         <Label>DV (Dígito Verificador)</Label>
-        <Input value={nitDv} disabled className="bg-gray-100" />
+        <Input value={nitDv || ""} disabled className="bg-gray-100" />
         <p className="text-xs text-gray-500">Calculado automáticamente</p>
       </div>
       <div className="space-y-2">
         <Label>Régimen Tributario *</Label>
         <Select
-          value={formData.companyTaxRegime}
+          value={formData.companyTaxRegime || ""}
           onValueChange={(value) => handleInputChange("companyTaxRegime", value)}
         >
           <SelectTrigger>
@@ -68,7 +68,7 @@ export function LegalPersonFields({ formData, handleInputChange, nitDv }: LegalP
       <div className="space-y-2">
         <Label>Representante Legal Principal - Nombre *</Label>
         <Input
-          value={formData.legalRepresentativeName}
+          value={formData.legalRepresentativeName || ""}
           onChange={(e) => handleInputChange("legalRepresentativeName", e.target.value)}
           required
         />
@@ -76,7 +76,7 @@ export function LegalPersonFields({ formData, handleInputChange, nitDv }: LegalP
       <div className="space-y-2">
         <Label>Representante Legal Principal - Documento *</Label>
         <Input
-          value={formData.legalRepresentativeDocument}
+          value={formData.legalRepresentativeDocument || ""}
           onChange={(e) => handleInputChange("legalRepresentativeDocument", e.target.value)}
           required
         />
@@ -85,7 +85,7 @@ export function LegalPersonFields({ formData, handleInputChange, nitDv }: LegalP
         <Label>Representante Legal - Celular *</Label>
         <Input
           type="tel"
-          value={formData.legalRepresentativePhone}
+          value={formData.legalRepresentativePhone || ""}
           onChange={(e) => handleInputChange("legalRepresentativePhone", e.target.value)}
           placeholder="3001234567"
           required
@@ -95,7 +95,7 @@ export function LegalPersonFields({ formData, handleInputChange, nitDv }: LegalP
         <Label>Representante Legal - Correo *</Label>
         <Input
           type="email"
-          value={formData.legalRepresentativeEmail}
+          value={formData.legalRepresentativeEmail || ""}
           onChange={(e) => handleInputChange("legalRepresentativeEmail", e.target.value)}
           placeholder="representante@empresa.com"
           required
@@ -104,14 +104,14 @@ export function LegalPersonFields({ formData, handleInputChange, nitDv }: LegalP
       <div className="space-y-2">
         <Label>Representante Legal Suplente - Nombre</Label>
         <Input
-          value={formData.legalRepresentativeSuplenteName}
+          value={formData.legalRepresentativeSuplenteName || ""}
           onChange={(e) => handleInputChange("legalRepresentativeSuplenteName", e.target.value)}
         />
       </div>
       <div className="space-y-2">
         <Label>Representante Legal Suplente - Documento</Label>
         <Input
-          value={formData.legalRepresentativeSuplenteDocument}
+          value={formData.legalRepresentativeSuplenteDocument || ""}
           onChange={(e) => handleInputChange("legalRepresentativeSuplenteDocument", e.target.value)}
         />
       </div>

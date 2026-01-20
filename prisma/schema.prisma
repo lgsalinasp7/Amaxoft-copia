@@ -1357,6 +1357,10 @@ model Tenant {
 
   // Tipo de aplicación (determina qué dashboard mostrar)
   appType         String       @default("gestion-adm") // "gestion-adm", "reservas", "pos", etc.
+  
+  // Relación con configuración de tipo de app (para roles dinámicos)
+  appTypeConfigId String?
+  appTypeConfig   AppTypeConfig? @relation(fields: [appTypeConfigId], references: [id])
 
   // Información de la empresa
   name            String       // "Brasa y Barril S.A.S"
@@ -1406,6 +1410,7 @@ model Tenant {
   @@index([plan, status])
   @@index([appType])
   @@index([productId])
+  @@index([appTypeConfigId])
   @@map("tenants")
 }
 
@@ -1541,8 +1546,12 @@ model TenantUserAccess {
   tenantId            String
   tenant              Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  // Rol dentro del tenant (ADMIN, GERENTE, HOSTESS, COLABORADOR, etc.)
+  // Rol dentro del tenant (DEPRECADO - usar appRoleId)
   rolTenant           String    @default("COLABORADOR")
+  
+  // Nuevo: Referencia al rol dinámico configurado por admin
+  appRoleId           String?
+  appRole             AppRole?  @relation(fields: [appRoleId], references: [id])
 
   // Control de primer acceso (FUENTE DE VERDAD - NO duplicar en UsuarioTenant)
   mustChangePassword  Boolean   @default(true)
@@ -1566,6 +1575,7 @@ model TenantUserAccess {
   @@index([tenantId])
   @@index([userId, isActive])
   @@index([tenantId, isActive])
+  @@index([appRoleId])
   @@map("tenant_user_access")
 }
 
@@ -1580,8 +1590,12 @@ model TenantInvitation {
   // Email del invitado
   email           String
 
-  // Rol que tendrá
+  // Rol que tendrá (DEPRECADO - usar appRoleId)
   rolTenant       String           @default("COLABORADOR")
+  
+  // Nuevo: Referencia al rol dinámico configurado por admin
+  appRoleId       String?
+  appRole         AppRole?         @relation(fields: [appRoleId], references: [id])
 
   // Estado de la invitación
   status          InvitationStatus @default(PENDING)
@@ -1607,6 +1621,7 @@ model TenantInvitation {
   @@index([tenantId])
   @@index([token])
   @@index([status])
+  @@index([appRoleId])
   @@map("tenant_invitations")
 }
 
@@ -1657,4 +1672,93 @@ model RefreshToken {
   @@index([userId, isRevoked])
   @@index([tenantId])
   @@map("refresh_tokens")
+}
+
+// ============================================
+// SISTEMA DE ROLES Y PERMISOS DINÁMICOS
+// ============================================
+
+/// Configuración de tipos de aplicación (gestion-adm, adm-reservas, pos)
+model AppTypeConfig {
+  id          String   @id @default(cuid())
+  appType     String   @unique  // "gestion-adm", "adm-reservas", "pos"
+  name        String             // "Gestión Empresarial ADM"
+  description String?
+  isActive    Boolean  @default(true)
+  
+  // Relaciones
+  roles       AppRole[]
+  permissions Permission[]
+  tenants     Tenant[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([isActive])
+  @@map("app_type_configs")
+}
+
+/// Roles disponibles para cada tipo de aplicación
+model AppRole {
+  id            String   @id @default(cuid())
+  appTypeId     String
+  appTypeConfig AppTypeConfig @relation(fields: [appTypeId], references: [id], onDelete: Cascade)
+  
+  name          String   // "ADMIN", "GERENTE", "COLABORADOR"
+  displayName   String   // "Administrador", "Gerente", etc.
+  description   String?
+  level         Int      @default(0)  // Para jerarquía (mayor = más permisos)
+  isDefault     Boolean  @default(false)  // Rol por defecto al invitar
+  isSystem      Boolean  @default(false)  // No se puede eliminar (PROPIETARIO)
+  isActive      Boolean  @default(true)
+  
+  // Relaciones
+  permissions       RolePermission[]
+  tenantUserAccess  TenantUserAccess[]
+  tenantInvitations TenantInvitation[]
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  @@unique([appTypeId, name])
+  @@index([appTypeId, isActive])
+  @@index([appTypeId, level])
+  @@map("app_roles")
+}
+
+/// Catálogo de permisos disponibles por tipo de aplicación
+model Permission {
+  id          String   @id @default(cuid())
+  appTypeId   String
+  appTypeConfig AppTypeConfig @relation(fields: [appTypeId], references: [id], onDelete: Cascade)
+  
+  code        String   // "ordenes.crear", "ordenes.editar", "reportes.ver"
+  name        String   // "Crear Órdenes"
+  description String?
+  module      String   // "ordenes", "reportes", "usuarios"
+  
+  // Relaciones
+  roles       RolePermission[]
+  
+  createdAt   DateTime @default(now())
+  
+  @@unique([appTypeId, code])
+  @@index([appTypeId, module])
+  @@map("permissions")
+}
+
+/// Relación muchos a muchos entre roles y permisos
+model RolePermission {
+  id           String   @id @default(cuid())
+  roleId       String
+  role         AppRole  @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permissionId String
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  
+  createdAt    DateTime @default(now())
+  
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+  @@map("role_permissions")
 }

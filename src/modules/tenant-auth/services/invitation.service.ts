@@ -197,6 +197,7 @@ export class InvitationService {
       await tenantAccessRepository.reactivateAccess(userId, invitation.tenantId);
       await tenantAccessRepository.update(userId, invitation.tenantId, {
         rolTenant: invitation.rolTenant,
+        appRoleId: invitation.appRoleId || null, // Nuevo: rol dinámico
         mustChangePassword: true,
       });
     } else {
@@ -205,6 +206,7 @@ export class InvitationService {
         userId,
         tenantId: invitation.tenantId,
         rolTenant: invitation.rolTenant,
+        appRoleId: invitation.appRoleId || null, // Nuevo: rol dinámico
         invitedBy: invitation.invitedById,
         mustChangePassword: true,
       });

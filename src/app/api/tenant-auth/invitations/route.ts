@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { tenantId, email, rolTenant } = body;
+    const { tenantId, email, rolTenant, appRoleId } = body;
 
     if (!tenantId || !email) {
       throw createError.validation("tenantId y email son requeridos", ErrorCode.INVALID_INPUT);
@@ -77,7 +77,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const adminRoles = ["ADM1", "ADM2", "CEO1", "PROPIETARIO"];
+    // Verificar permisos: admins o usuarios con permiso específico
+    const adminRoles = ["ADM1", "ADM2", "CEO1", "PROPIETARIO", "ADMIN"];
     if (!adminRoles.includes(access.rolTenant)) {
       throw createError.forbidden(
         "No tienes permisos para invitar usuarios",
@@ -85,12 +86,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    logger.debug({ tenantId, email, invitedById: userId }, "Creating invitation");
+    logger.debug({ tenantId, email, appRoleId, invitedById: userId }, "Creating invitation");
 
     const result = await invitationService.createInvitation({
       tenantId,
       email,
       rolTenant: rolTenant || "COLABORADOR",
+      appRoleId: appRoleId || null, // Nuevo campo para rol dinámico
       invitedById: userId,
     });
 
@@ -107,6 +109,7 @@ export async function POST(request: NextRequest) {
         id: result.invitation!.id,
         email: result.invitation!.email,
         rolTenant: result.invitation!.rolTenant,
+        appRoleId: result.invitation!.appRoleId,
         expiresAt: result.invitation!.expiresAt,
       },
     });
