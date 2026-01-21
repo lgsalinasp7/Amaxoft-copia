@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -8,7 +8,6 @@ import { motion } from "framer-motion";
 import { useAuthStore } from "@/stores/auth-store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -26,7 +25,8 @@ import { loginSchema } from "@/lib/validations/auth-schemas";
 import { z } from "zod";
 import { getRedirectFromParams } from "@/lib/auth-utils";
 
-export default function LoginPage() {
+// Componente interno que usa useSearchParams
+function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login, isLoading, checkAuth } = useAuthStore();
@@ -353,5 +353,26 @@ export default function LoginPage() {
         </div>
       </div>
     </section>
+  );
+}
+
+// Componente de loading mientras se carga useSearchParams
+function LoginLoading() {
+  return (
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-50 via-white to-purple-50" />
+      <div className="flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+      </div>
+    </section>
+  );
+}
+
+// Componente principal envuelto en Suspense para Next.js 15
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<LoginLoading />}>
+      <LoginContent />
+    </Suspense>
   );
 }
