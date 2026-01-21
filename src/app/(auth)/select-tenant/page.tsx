@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { useAuthStore } from "@/stores/auth-store";
@@ -41,7 +41,8 @@ interface PendingInvitation {
   expiresAt: string;
 }
 
-export default function SelectTenantPage() {
+// Componente interno que usa useSearchParams
+function SelectTenantContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, isAuthenticated, checkAuth } = useAuthStore();
@@ -416,5 +417,26 @@ export default function SelectTenantPage() {
         )}
       </div>
     </section>
+  );
+}
+
+// Componente de loading mientras se carga useSearchParams
+function SelectTenantLoading() {
+  return (
+    <section className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-purple-50">
+      <div className="flex flex-col items-center gap-4">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <p className="text-gray-600">Cargando...</p>
+      </div>
+    </section>
+  );
+}
+
+// Componente principal envuelto en Suspense para Next.js 15
+export default function SelectTenantPage() {
+  return (
+    <Suspense fallback={<SelectTenantLoading />}>
+      <SelectTenantContent />
+    </Suspense>
   );
 }
