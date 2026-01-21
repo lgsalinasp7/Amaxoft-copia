@@ -1,6 +1,6 @@
 /**
  * API para gestión de tipos de aplicación
- * 
+ *
  * GET  /api/admin/roles - Listar todos los tipos de app
  * POST /api/admin/roles - Crear nuevo tipo de app
  */
@@ -10,9 +10,10 @@ import { withAuth } from "@/lib/middleware-modules/auth";
 import { handleApiError } from "@/lib/error-handler";
 import { roleManagementService } from "@/modules/role-management";
 import { logger } from "@/infrastructure/logging";
+import { UserRole } from "@/types/auth-extended";
 
 // Roles que pueden gestionar roles (solo admins de Amaxoft)
-const ADMIN_ROLES = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
+const ADMIN_ROLES: UserRole[] = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
 
 /**
  * GET - Listar todos los tipos de app
@@ -66,10 +67,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (!result.success) {
-      return NextResponse.json(
-        { success: false, error: result.error },
-        { status: 400 }
-      );
+      return NextResponse.json({ success: false, error: result.error }, { status: 400 });
     }
 
     return NextResponse.json({

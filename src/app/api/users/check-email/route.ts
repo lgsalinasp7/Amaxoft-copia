@@ -1,92 +1,38 @@
-import { NextRequest, NextResponse } from "next/server";
-import { withAuth } from "@/lib/middleware-modules/auth";
-import { handleApiError } from "@/lib/error-handler";
-import { prisma } from "@/lib/prisma";
-import { z } from "zod";
-
-const querySchema = z.object({
-  email: z.string().email("Email inválido"),
-});
-
 /**
- * @swagger
- * /api/users/check-email:
- *   get:
- *     summary: Verificar si un email existe
- *     description: Verifica si un email ya está registrado en el sistema
- *     tags: [Usuarios]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: query
- *         name: email
- *         required: true
- *         schema:
- *           type: string
- *           format: email
- *         description: Email a verificar
- *     responses:
- *       200:
- *         description: Información del email
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                 data:
- *                   type: object
- *                   properties:
- *                     exists:
- *                       type: boolean
- *                     isCurrentUser:
- *                       type: boolean
- *       400:
- *         description: Parámetros inválidos
- *       401:
- *         description: No autorizado
+ * API Route para verificar si un email ya existe
+ *
+ * GET /api/users/check-email?email=xxx - Verificar si el email existe
  */
+
+import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/error-handler";
+import { createError, ErrorCode } from "@/lib/errors";
+import { withAuth } from "@/lib/middleware-modules/auth";
+import { prismaMain } from "@/infrastructure/database/prisma-main";
+
 export async function GET(request: NextRequest) {
+  const auth = await withAuth(request);
+
+  if (!auth.success) {
+    return auth.response;
+  }
+
   try {
-    const authResult = await withAuth(request);
-    if (!authResult.success) {
-      return authResult.response!;
-    }
-
-    const user = authResult.context!.user;
     const { searchParams } = new URL(request.url);
-    const query = Object.fromEntries(searchParams.entries());
+    const email = searchParams.get("email");
 
-    const validation = querySchema.safeParse(query);
-    if (!validation.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Parámetros inválidos",
-          details: validation.error.issues,
-        },
-        { status: 400 }
-      );
+    if (!email) {
+      throw createError.validation("Email es requerido", ErrorCode.INVALID_INPUT);
     }
 
-    const { email } = validation.data;
-
-    // Verificar si el email existe
-    const existingUser = await prisma.user.findUnique({
-      where: { email },
+    const user = await prismaMain.user.findUnique({
+      where: { email: email.toLowerCase().trim() },
       select: { id: true },
     });
 
-    const exists = !!existingUser;
-    const isCurrentUser = existingUser?.id === user.id;
-
     return NextResponse.json({
       success: true,
-      data: {
-        exists,
-        isCurrentUser,
-      },
+      exists: !!user,
     });
   } catch (error) {
     return handleApiError(error);

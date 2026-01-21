@@ -357,11 +357,13 @@ export default function SelectTenantPage() {
                   >
                     <CardContent className="p-4 flex items-center justify-between">
                       <div className="flex items-center gap-4">
-                        <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-white font-bold text-lg ${
-                          tenant.tenantStatus === "PENDING" 
-                            ? "bg-gradient-to-br from-yellow-400 to-orange-500" 
-                            : "bg-gradient-to-br from-blue-500 to-purple-600"
-                        }`}>
+                        <div
+                          className={`w-12 h-12 rounded-lg flex items-center justify-center text-white font-bold text-lg ${
+                            tenant.tenantStatus === "PENDING"
+                              ? "bg-gradient-to-br from-yellow-400 to-orange-500"
+                              : "bg-gradient-to-br from-blue-500 to-purple-600"
+                          }`}
+                        >
                           {tenant.tenantName.charAt(0).toUpperCase()}
                         </div>
                         <div>
@@ -374,7 +376,10 @@ export default function SelectTenantPage() {
                               {tenant.rolTenant}
                             </Badge>
                             {tenant.tenantStatus === "PENDING" && (
-                              <Badge variant="outline" className="text-xs text-yellow-700 border-yellow-400 bg-yellow-100">
+                              <Badge
+                                variant="outline"
+                                className="text-xs text-yellow-700 border-yellow-400 bg-yellow-100"
+                              >
                                 Pendiente de activación
                               </Badge>
                             )}

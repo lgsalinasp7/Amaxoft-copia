@@ -220,10 +220,7 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    logger.debug(
-      { tenantId, targetUserId, rolTenant, appRoleId, updatedBy },
-      "Updating user role"
-    );
+    logger.debug({ tenantId, targetUserId, rolTenant, appRoleId, updatedBy }, "Updating user role");
 
     // Actualizar el acceso
     const updated = await tenantAccessRepository.update(targetUserId, tenantId, {

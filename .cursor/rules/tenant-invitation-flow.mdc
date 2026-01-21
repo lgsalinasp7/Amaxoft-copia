@@ -1,0 +1,245 @@
+---
+description: Flujo completo de invitación de usuarios a tenants, incluyendo registro y login
+globs:
+  - src/app/invitations/**/*
+  - src/app/(auth)/login/page.tsx
+  - src/app/(auth)/register/page.tsx
+  - src/modules/tenant-auth/services/invitation.service.ts
+  - src/lib/auth-utils.ts
+---
+
+# Flujo de Invitación a Tenant - Usuario Nuevo
+
+> **Módulo relacionado**: `src/modules/tenant-auth/`
+> **Ver también**: [tenant-auth-system.mdc](mdc:.cursor/rules/tenant-auth-system.mdc)
+
+## Contexto: Tipos de Usuarios
+
+El sistema Amaxoft tiene dos tipos principales de usuarios:
+
+| Tipo | Origen | Acceso | Compra |
+|------|--------|--------|--------|
+| **Usuario Comprador** | Compra membresía en la tienda | Dashboard Amaxoft + Tenants propios | Sí |
+| **Usuario Invitado** | Invitación de propietario de tenant | SOLO el tenant específico | No |
+
+**Importante**: Los usuarios invitados a un tenant:
+- NO compran nada en Amaxoft
+- NO ven la landing page de Amaxoft después de autenticarse
+- NO tienen `hasCompletedPurchase = true`
+- SOLO acceden al tenant que los invitó
+
+## Flujo Completo: Usuario Invitado Sin Cuenta
+
+```
+Email de invitación → /invitations/accept → /register → /login → /invitations/accept → /tenant/[slug]
+```
+
+### Diagrama de Flujo
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  1. PROPIETARIO INVITA                                          │
+│     POST /api/tenant-auth/invitations                          │
+│     → Crea TenantInvitation en BD                              │
+│     → Envía email con enlace                                   │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  2. USUARIO RECIBE EMAIL                                        │
+│     Enlace: /invitations/accept?token=xxx                      │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  3. PÁGINA DE INVITACIÓN                                        │
+│     src/app/invitations/accept/page.tsx                        │
+│                                                                 │
+│     ┌─ ¿Usuario tiene cuenta?                                  │
+│     │   NO → Muestra "requires_login" con opción de registro   │
+│     │   SÍ → ┌─ ¿Autenticado?                                  │
+│     │        │   NO → Redirige a /login?redirect=...           │
+│     │        │   SÍ → ┌─ ¿Email coincide?                      │
+│     │        │        │   NO → Error "email_mismatch"          │
+│     │        │        │   SÍ → AUTO-ACEPTA invitación          │
+│     │        │        └───────────────────────────────         │
+│     │        └─────────────────────────────────────────        │
+│     └──────────────────────────────────────────────────        │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+              (si necesita registro)
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  4. PÁGINA DE REGISTRO                                          │
+│     src/app/(auth)/register/page.tsx                           │
+│                                                                 │
+│     - Email pre-llenado desde query param                      │
+│     - Guarda redirect para después del login                   │
+│     - Al completar → /login?redirect=/invitations/accept?...   │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  5. PÁGINA DE LOGIN                                             │
+│     src/app/(auth)/login/page.tsx                              │
+│                                                                 │
+│     - Lee redirect de query params (isValidRedirect)           │
+│     - Si hay redirect válido → usarlo                          │
+│     - Si no → lógica normal (hasCompletedPurchase)             │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+        (redirect a /invitations/accept)
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  6. AUTO-ACEPTACIÓN                                             │
+│     La página de invitación detecta:                           │
+│     - Usuario autenticado                                      │
+│     - Email coincide con invitación                            │
+│     → POST /api/tenant-auth/invitations/accept                 │
+│     → Crea TenantUserAccess                                    │
+│     → Redirige a /tenant/[slug]                                │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+## Archivos Clave
+
+### Página de Aceptación de Invitación
+
+```typescript
+// src/app/invitations/accept/page.tsx
+// Maneja todo el flujo de validación y aceptación
+
+// Estados posibles:
+// - loading, validating: Cargando
+// - requires_login: Necesita iniciar sesión
+// - requires_registration: Necesita crear cuenta
+// - email_mismatch: Autenticado pero email no coincide
+// - valid: Todo listo para aceptar
+// - accepting: Aceptando...
+// - accepted: Redirigiendo al tenant
+// - invalid, expired, error: Errores
+
+// AUTO-ACCEPT: Cuando el usuario está autenticado y el email coincide,
+// la invitación se acepta automáticamente sin mostrar botón
+```
+
+### Utilidades de Redirección Segura
+
+```typescript
+// src/lib/auth-utils.ts
+
+// Validar URLs de redirect para prevenir open redirect attacks
+import { isValidRedirect } from "@/lib/auth-utils";
+
+if (isValidRedirect(redirect)) {
+  router.push(redirect);
+}
+
+// Construir URLs de login/register con redirect
+import { buildLoginUrl, buildRegisterUrl } from "@/lib/auth-utils";
+
+buildLoginUrl('/invitations/accept?token=xxx')
+// → '/login?redirect=%2Finvitations%2Faccept%3Ftoken%3Dxxx'
+
+buildRegisterUrl({ email: 'user@example.com', redirect: '/invitations/accept?token=xxx' })
+// → '/register?email=user%40example.com&redirect=%2Finvitations%2Faccept%3Ftoken%3Dxxx'
+```
+
+### Login con Redirect
+
+```typescript
+// src/app/(auth)/login/page.tsx
+
+// 1. Obtener redirect validado de query params
+const redirectUrl = getRedirectFromParams(searchParams);
+
+// 2. En onSubmit exitoso:
+if (redirectUrl) {
+  // Si hay redirect válido (ej: invitación), usarlo
+  router.push(redirectUrl);
+} else if (hasCompletedPurchase) {
+  router.push("/dashboard");
+} else {
+  router.push("/");
+}
+```
+
+## Validación de Redirects
+
+La función `isValidRedirect` previene ataques de open redirect:
+
+```typescript
+// Permitidos (prefijos autorizados):
+isValidRedirect('/invitations/accept?token=xxx')  // ✅
+isValidRedirect('/tenant/mi-empresa')              // ✅
+isValidRedirect('/select-tenant')                  // ✅
+isValidRedirect('/dashboard')                      // ✅
+
+// Bloqueados:
+isValidRedirect('https://malicious.com')          // ❌ URL externa
+isValidRedirect('//malicious.com')                // ❌ Protocol-relative
+isValidRedirect('/\malicious.com')                // ❌ Escape characters
+```
+
+## Reglas de Negocio
+
+### Usuario Invitado vs Usuario Comprador
+
+| Aspecto | Usuario Comprador | Usuario Invitado |
+|---------|-------------------|------------------|
+| Registro | Desde tienda/membresía | Desde enlace de invitación |
+| `hasCompletedPurchase` | `true` (después de pagar) | `false` |
+| Redirect post-login | `/dashboard` o `/` | `/invitations/accept?token=xxx` |
+| Acceso a tenants | Los que compró | Solo el invitado |
+| Ve landing page | Sí (si no ha comprado) | No |
+
+### Auto-Aceptación
+
+Cuando un usuario ya autenticado llega a `/invitations/accept`:
+1. Se valida el token de invitación
+2. Se verifica que el email del usuario coincida con la invitación
+3. Si coincide, se acepta automáticamente (sin mostrar botón)
+4. Se redirige directamente al dashboard del tenant
+
+### Email Mismatch
+
+Si el usuario está autenticado con un email diferente al de la invitación:
+- Muestra mensaje de error explicando la situación
+- Ofrece opción de cerrar sesión e iniciar con otra cuenta
+- No permite aceptar la invitación con email diferente
+
+## API Endpoints Relacionados
+
+| Endpoint | Método | Descripción |
+|----------|--------|-------------|
+| `/api/tenant-auth/invitations/validate` | GET | Valida token de invitación |
+| `/api/tenant-auth/invitations/accept` | POST | Acepta invitación |
+| `/api/auth/register` | POST | Registro de usuario nuevo |
+| `/api/auth/login` | POST | Login de usuario |
+
+## Consideraciones de Seguridad
+
+1. **Validación de Redirect**: Siempre usar `isValidRedirect()` antes de redirigir
+2. **Token de Invitación**: Expira en 7 días por defecto
+3. **Email Match**: La invitación solo puede ser aceptada por el email especificado
+4. **No Duplicados**: No se puede aceptar una invitación ya aceptada o expirada
+
+## Debugging
+
+### Verificar Flujo
+
+1. Crear invitación desde tenant dashboard
+2. Revisar email enviado (tiene enlace correcto)
+3. Click en enlace → debe llegar a `/invitations/accept`
+4. Si usuario no existe → debe mostrar opción de registro
+5. Registrar → login → auto-accept → tenant dashboard
+
+### Logs Útiles
+
+```typescript
+// En la página de invitación:
+console.log("Status:", status);
+console.log("Invitation:", invitation);
+console.log("User:", user);
+console.log("IsAuthenticated:", isAuthenticated);
+```

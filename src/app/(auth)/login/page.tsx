@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { useAuthStore } from "@/stores/auth-store";
 import { Button } from "@/components/ui/button";
@@ -24,11 +24,16 @@ import Image from "next/image";
 import { toast } from "sonner";
 import { loginSchema } from "@/lib/validations/auth-schemas";
 import { z } from "zod";
+import { getRedirectFromParams } from "@/lib/auth-utils";
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login, isLoading, checkAuth } = useAuthStore();
   const [showPassword, setShowPassword] = useState(false);
+
+  // Obtener redirect de los parámetros de URL (validado para seguridad)
+  const redirectUrl = getRedirectFromParams(searchParams);
 
   // Inicializar React Hook Form con Zod resolver
   const form = useForm({
@@ -59,21 +64,31 @@ export default function LoginPage() {
       const { user } = useAuthStore.getState();
       const hasCompletedPurchase = user?.hasCompletedPurchase || false;
 
+      // Determinar destino de redirección
+      // Prioridad: redirect URL > hasCompletedPurchase > landing
+      let destination: string;
+      let toastDescription: string;
+
+      if (redirectUrl) {
+        // Si hay un redirect válido (ej: invitación a tenant), usarlo
+        destination = redirectUrl;
+        toastDescription = "Redirigiendo...";
+      } else if (hasCompletedPurchase) {
+        destination = "/dashboard";
+        toastDescription = "Ingresando al dashboard...";
+      } else {
+        destination = "/";
+        toastDescription = "Redirigiendo a la página principal...";
+      }
+
       // Toast de éxito
       toast.success("¡Bienvenido de nuevo!", {
-        description: hasCompletedPurchase
-          ? "Ingresando al dashboard..."
-          : "Redirigiendo a la página principal...",
+        description: toastDescription,
         duration: 2000,
       });
 
       setTimeout(() => {
-        // Redirigir según estado de compra
-        if (hasCompletedPurchase) {
-          router.push("/dashboard");
-        } else {
-          router.push("/"); // Landing page para usuarios sin compra
-        }
+        router.push(destination);
       }, 1000);
     } else {
       // Si el backend retorna errores por campo, establecerlos en el formulario

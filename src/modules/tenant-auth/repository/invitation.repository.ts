@@ -25,6 +25,13 @@ const invitationInclude = {
       status: true,
     },
   },
+  appRole: {
+    select: {
+      id: true,
+      name: true,
+      displayName: true,
+    },
+  },
 };
 
 export class InvitationRepository {
@@ -37,6 +44,7 @@ export class InvitationRepository {
         tenantId: data.tenantId,
         email: data.email.toLowerCase().trim(),
         rolTenant: data.rolTenant || "COLABORADOR",
+        appRoleId: data.appRoleId ?? null,
         token: data.token,
         expiresAt: data.expiresAt,
         invitedBy: data.invitedById,
@@ -398,6 +406,7 @@ export class InvitationRepository {
       tenantId: string;
       email: string;
       rolTenant: string;
+      appRoleId: string | null;
       token: string;
       status: string;
       expiresAt: Date;
@@ -422,6 +431,7 @@ export class InvitationRepository {
       tenantId: invitation.tenantId,
       email: invitation.email,
       rolTenant: invitation.rolTenant,
+      appRoleId: invitation.appRoleId ?? null,
       token: invitation.token,
       status: invitation.status as "PENDING" | "ACCEPTED" | "EXPIRED" | "REVOKED",
       expiresAt: invitation.expiresAt,

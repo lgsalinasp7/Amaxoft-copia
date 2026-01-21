@@ -51,9 +51,7 @@ async function migrateExistingData() {
     for (const role of config.roles) {
       rolesByAppType[config.appType][role.name] = role.id;
     }
-    console.log(
-      `  📋 ${config.appType}: ${config.roles.length} roles disponibles`
-    );
+    console.log(`  📋 ${config.appType}: ${config.roles.length} roles disponibles`);
   }
 
   // 2. Actualizar tenants para vincular con appTypeConfigId
@@ -68,22 +66,16 @@ async function migrateExistingData() {
   console.log(`  Encontrados ${tenantsToUpdate.length} tenants sin appTypeConfigId`);
 
   for (const tenant of tenantsToUpdate) {
-    const appTypeConfig = appTypeConfigs.find(
-      (c) => c.appType === tenant.appType
-    );
+    const appTypeConfig = appTypeConfigs.find((c) => c.appType === tenant.appType);
 
     if (appTypeConfig) {
       await prisma.tenant.update({
         where: { id: tenant.id },
         data: { appTypeConfigId: appTypeConfig.id },
       });
-      console.log(
-        `    ✅ Tenant ${tenant.name} vinculado a ${appTypeConfig.appType}`
-      );
+      console.log(`    ✅ Tenant ${tenant.name} vinculado a ${appTypeConfig.appType}`);
     } else {
-      console.log(
-        `    ⚠️  Tenant ${tenant.name} tiene appType "${tenant.appType}" no configurado`
-      );
+      console.log(`    ⚠️  Tenant ${tenant.name} tiene appType "${tenant.appType}" no configurado`);
     }
   }
 
@@ -113,9 +105,7 @@ async function migrateExistingData() {
     const rolesForAppType = rolesByAppType[appType];
 
     if (!rolesForAppType) {
-      console.log(
-        `    ⚠️  AppType "${appType}" no configurado para acceso ${access.id}`
-      );
+      console.log(`    ⚠️  AppType "${appType}" no configurado para acceso ${access.id}`);
       skippedAccesses++;
       continue;
     }
@@ -138,9 +128,7 @@ async function migrateExistingData() {
       });
       migratedAccesses++;
     } else {
-      console.log(
-        `    ⚠️  No se encontró rol para "${access.rolTenant}" en ${appType}`
-      );
+      console.log(`    ⚠️  No se encontró rol para "${access.rolTenant}" en ${appType}`);
       skippedAccesses++;
     }
   }
@@ -165,9 +153,7 @@ async function migrateExistingData() {
     },
   });
 
-  console.log(
-    `  Encontradas ${invitationsToMigrate.length} invitaciones pendientes sin appRoleId`
-  );
+  console.log(`  Encontradas ${invitationsToMigrate.length} invitaciones pendientes sin appRoleId`);
 
   let migratedInvitations = 0;
   let skippedInvitations = 0;
@@ -177,9 +163,7 @@ async function migrateExistingData() {
     const rolesForAppType = rolesByAppType[appType];
 
     if (!rolesForAppType) {
-      console.log(
-        `    ⚠️  AppType "${appType}" no configurado para invitación ${invitation.id}`
-      );
+      console.log(`    ⚠️  AppType "${appType}" no configurado para invitación ${invitation.id}`);
       skippedInvitations++;
       continue;
     }
@@ -202,9 +186,7 @@ async function migrateExistingData() {
       });
       migratedInvitations++;
     } else {
-      console.log(
-        `    ⚠️  No se encontró rol para "${invitation.rolTenant}" en ${appType}`
-      );
+      console.log(`    ⚠️  No se encontró rol para "${invitation.rolTenant}" en ${appType}`);
       skippedInvitations++;
     }
   }
@@ -218,9 +200,7 @@ async function migrateExistingData() {
   console.log("=".repeat(50));
   console.log(`Tenants actualizados: ${tenantsToUpdate.length}`);
   console.log(`Accesos migrados: ${migratedAccesses}/${accessesToMigrate.length}`);
-  console.log(
-    `Invitaciones migradas: ${migratedInvitations}/${invitationsToMigrate.length}`
-  );
+  console.log(`Invitaciones migradas: ${migratedInvitations}/${invitationsToMigrate.length}`);
   console.log("=".repeat(50));
   console.log("\n🎉 Migración completada!");
 }

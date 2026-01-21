@@ -1,7 +1,7 @@
 /**
  * API para obtener roles por código de tipo de app (appType)
  * Esta API es útil para el flujo de invitación donde se tiene el appType del tenant
- * 
+ *
  * GET /api/admin/roles/by-app-type/[appType] - Obtener roles disponibles para un appType
  */
 
@@ -40,16 +40,16 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 
     // Obtener roles activos (excluyendo el rol PROPIETARIO que es del sistema)
     const roles = await roleManagementService.getRolesByAppType(appTypeConfig.id, true);
-    
+
     // Filtrar el rol PROPIETARIO que solo se asigna al comprar
-    const availableRoles = roles.filter(r => r.name !== "PROPIETARIO");
+    const availableRoles = roles.filter((r) => r.name !== "PROPIETARIO");
 
     return NextResponse.json({
       success: true,
       data: {
         appType: appTypeConfig.appType,
         appTypeName: appTypeConfig.name,
-        roles: availableRoles.map(role => ({
+        roles: availableRoles.map((role) => ({
           id: role.id,
           name: role.name,
           displayName: role.displayName,
@@ -57,7 +57,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
           level: role.level,
           isDefault: role.isDefault,
         })),
-        defaultRoleId: availableRoles.find(r => r.isDefault)?.id || availableRoles[0]?.id,
+        defaultRoleId: availableRoles.find((r) => r.isDefault)?.id || availableRoles[0]?.id,
       },
     });
   } catch (error) {

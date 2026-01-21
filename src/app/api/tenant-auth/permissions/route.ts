@@ -1,6 +1,6 @@
 /**
  * API para obtener permisos del usuario en un tenant
- * 
+ *
  * GET /api/tenant-auth/permissions?tenantId=xxx - Obtener permisos del usuario actual
  */
 
@@ -24,10 +24,7 @@ export async function GET(request: NextRequest) {
     const tenantId = searchParams.get("tenantId");
 
     if (!tenantId) {
-      return NextResponse.json(
-        { success: false, error: "tenantId es requerido" },
-        { status: 400 }
-      );
+      return NextResponse.json({ success: false, error: "tenantId es requerido" }, { status: 400 });
     }
 
     const userId = authResult.context!.user.id;

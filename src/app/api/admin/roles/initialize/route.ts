@@ -1,6 +1,6 @@
 /**
  * API para inicializar tipos de aplicación con sus roles y permisos predefinidos
- * 
+ *
  * POST /api/admin/roles/initialize - Inicializar todos los tipos de app predefinidos
  * POST /api/admin/roles/initialize?appType=xxx - Inicializar un tipo de app específico
  */
@@ -10,9 +10,10 @@ import { withAuth } from "@/lib/middleware-modules/auth";
 import { handleApiError } from "@/lib/error-handler";
 import { roleManagementService } from "@/modules/role-management";
 import { logger } from "@/infrastructure/logging";
+import { UserRole } from "@/types/auth-extended";
 
 // Solo admins de alto nivel pueden inicializar
-const ADMIN_ROLES = ["ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
+const ADMIN_ROLES: UserRole[] = ["ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
 
 /**
  * POST - Inicializar tipos de app
@@ -32,10 +33,7 @@ export async function POST(request: NextRequest) {
       const result = await roleManagementService.initializeAppType(specificAppType);
 
       if (!result.success) {
-        return NextResponse.json(
-          { success: false, error: result.error },
-          { status: 400 }
-        );
+        return NextResponse.json({ success: false, error: result.error }, { status: 400 });
       }
 
       logger.info({ appType: specificAppType }, "App type initialized");

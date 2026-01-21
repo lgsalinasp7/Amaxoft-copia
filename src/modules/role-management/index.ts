@@ -12,14 +12,7 @@
 export * from "./types";
 
 // Repositorios
-export {
-  appTypeConfigRepository,
-  appRoleRepository,
-  permissionRepository,
-} from "./repository";
+export { appTypeConfigRepository, appRoleRepository, permissionRepository } from "./repository";
 
 // Servicios
-export {
-  roleManagementService,
-  permissionCheckService,
-} from "./services";
+export { roleManagementService, permissionCheckService } from "./services";

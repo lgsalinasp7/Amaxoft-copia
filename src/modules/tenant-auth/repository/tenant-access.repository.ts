@@ -59,7 +59,10 @@ export class TenantAccessRepository {
       },
     });
 
-    logger.info({ userId: data.userId, tenantId: data.tenantId, appRoleId: data.appRoleId }, "TenantUserAccess created");
+    logger.info(
+      { userId: data.userId, tenantId: data.tenantId, appRoleId: data.appRoleId },
+      "TenantUserAccess created"
+    );
 
     return access as unknown as TenantAccessWithRelations;
   }

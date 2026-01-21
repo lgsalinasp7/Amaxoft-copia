@@ -12,6 +12,7 @@ import crypto from "crypto";
 import { logger } from "@/infrastructure/logging";
 import { prismaMain } from "@/infrastructure/database/prisma-main";
 import { invitationRepository, tenantAccessRepository } from "../repository";
+import { EmailService } from "@/services/emailService";
 import type {
   CreateInvitationDTO,
   InvitationWithRelations,
@@ -21,16 +22,31 @@ import type {
 } from "../types";
 
 const INVITATION_EXPIRATION_DAYS = 7;
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+// Usar NEXTAUTH_URL primero (estándar en producción), luego NEXT_PUBLIC_APP_URL
+const BASE_URL =
+  process.env.NEXTAUTH_URL ||
+  process.env.NEXT_PUBLIC_APP_URL ||
+  "http://localhost:3000";
 
 export class InvitationService {
   /**
    * Crea una nueva invitación para un usuario
+   * Opcionalmente puede crear el usuario si no existe
    */
   async createInvitation(
-    data: Omit<CreateInvitationDTO, "token" | "expiresAt">
-  ): Promise<{ success: boolean; invitation?: InvitationWithRelations; error?: string }> {
+    data: Omit<CreateInvitationDTO, "token" | "expiresAt"> & {
+      createNewUser?: boolean;
+      userName?: string;
+      tempPassword?: string;
+    }
+  ): Promise<{
+    success: boolean;
+    invitation?: InvitationWithRelations;
+    error?: string;
+    userCreated?: boolean;
+  }> {
     const email = data.email.toLowerCase().trim();
+    let userCreated = false;
 
     // Verificar que el tenant existe y está activo
     const tenant = await prismaMain.tenant.findUnique({
@@ -58,10 +74,72 @@ export class InvitationService {
     }
 
     // Verificar si ya existe el usuario
-    const existingUser = await prismaMain.user.findUnique({
+    let existingUser = await prismaMain.user.findUnique({
       where: { email },
       select: { id: true },
     });
+
+    // Si no existe y se pide crear, crear el usuario
+    if (!existingUser && data.createNewUser) {
+      if (!data.userName || !data.tempPassword) {
+        return {
+          success: false,
+          error: "Para crear un usuario nuevo, se requiere nombre y contraseña",
+        };
+      }
+
+      if (data.tempPassword.length < 6) {
+        return {
+          success: false,
+          error: "La contraseña debe tener al menos 6 caracteres",
+        };
+      }
+
+      try {
+        // Hash de la contraseña
+        const bcrypt = await import("bcryptjs");
+        const hashedPassword = await bcrypt.hash(data.tempPassword, 12);
+
+        // Generar customId
+        const seq = await prismaMain.userIdSequence.findUnique({
+          where: { rolePrefix: "USST" },
+        });
+        const newNumber = seq ? seq.lastNumber + 1 : 1;
+        await prismaMain.userIdSequence.upsert({
+          where: { rolePrefix: "USST" },
+          update: { lastNumber: newNumber },
+          create: { rolePrefix: "USST", lastNumber: newNumber },
+        });
+        const customId = `USST-${newNumber.toString().padStart(6, "0")}`;
+
+        // Crear usuario
+        existingUser = await prismaMain.user.create({
+          data: {
+            email,
+            name: data.userName,
+            password: hashedPassword,
+            role: "USST", // Rol básico de usuario
+            customId,
+            emailVerified: new Date(), // Marcar como verificado porque el admin lo está creando
+            isActive: true,
+          },
+          select: { id: true },
+        });
+
+        userCreated = true;
+
+        logger.info({ email, userName: data.userName }, "New user created for invitation");
+
+        // Enviar credenciales por email
+        await this.sendCredentialsEmail(email, data.userName, data.tempPassword, tenant.name);
+      } catch (error) {
+        logger.error({ error, email }, "Error creating user for invitation");
+        return {
+          success: false,
+          error: "Error al crear el usuario",
+        };
+      }
+    }
 
     // Si existe, verificar si ya tiene acceso
     if (existingUser) {
@@ -98,21 +176,49 @@ export class InvitationService {
 
     // Crear invitación
     const invitation = await invitationRepository.create({
-      ...data,
+      tenantId: data.tenantId,
       email,
+      rolTenant: data.rolTenant,
+      appRoleId: data.appRoleId,
+      invitedById: data.invitedById,
       token,
       expiresAt,
     });
 
-    // TODO: Enviar email de invitación
+    // Enviar email de invitación
     await this.sendInvitationEmail(invitation);
 
     logger.info(
-      { tenantId: data.tenantId, email, invitedById: data.invitedById },
+      { tenantId: data.tenantId, email, invitedById: data.invitedById, userCreated },
       "Invitation created"
     );
 
-    return { success: true, invitation };
+    return { success: true, invitation, userCreated };
+  }
+
+  /**
+   * Envía credenciales por email a un usuario recién creado
+   */
+  private async sendCredentialsEmail(
+    email: string,
+    userName: string,
+    tempPassword: string,
+    tenantName: string
+  ): Promise<void> {
+    try {
+      await EmailService.sendTenantUserCredentials({
+        email,
+        name: userName,
+        tempPassword,
+        loginUrl: `${BASE_URL}/login`,
+        tenantName,
+      });
+
+      logger.info({ email, tenantName }, "Credentials email sent successfully");
+    } catch (error) {
+      logger.error({ error, email }, "Error sending credentials email");
+      // No lanzar error para no bloquear la creación de la invitación
+    }
   }
 
   /**
@@ -336,25 +442,56 @@ export class InvitationService {
   private async sendInvitationEmail(invitation: InvitationWithRelations): Promise<void> {
     const inviteUrl = `${BASE_URL}/invitations/accept?token=${invitation.token}`;
 
-    // TODO: Integrar con el sistema de emails del proyecto
-    logger.info(
-      {
+    try {
+      // Obtener información del usuario que invitó
+      const inviterName =
+        invitation.invitedBy?.name ||
+        invitation.invitedBy?.email ||
+        "Un administrador";
+
+      // Enviar email de invitación usando EmailService
+      const emailSent = await EmailService.sendTenantInvitation({
         email: invitation.email,
         tenantName: invitation.tenant.name,
-        inviteUrl,
-      },
-      "Invitation email would be sent"
-    );
+        inviterName: inviterName,
+        inviteUrl: inviteUrl,
+        expiresAt: invitation.expiresAt,
+        rolTenant: invitation.rolTenant,
+      });
 
-    // Ejemplo de integración con emailQueue:
-    // await emailQueue.add("tenant-invitation", {
-    //   to: invitation.email,
-    //   tenantName: invitation.tenant.name,
-    //   inviterName: invitation.invitedBy?.name || "Un administrador",
-    //   rolTenant: invitation.rolTenant,
-    //   inviteUrl,
-    //   expiresAt: invitation.expiresAt,
-    // });
+      if (emailSent) {
+        logger.info(
+          {
+            email: invitation.email,
+            tenantName: invitation.tenant.name,
+            tenantId: invitation.tenantId,
+            inviteUrl,
+          },
+          "Invitation email sent successfully"
+        );
+      } else {
+        logger.error(
+          {
+            email: invitation.email,
+            tenantName: invitation.tenant.name,
+            tenantId: invitation.tenantId,
+          },
+          "Failed to send invitation email - EmailService returned false"
+        );
+      }
+    } catch (error) {
+      logger.error(
+        {
+          email: invitation.email,
+          tenantName: invitation.tenant.name,
+          tenantId: invitation.tenantId,
+          error: error instanceof Error ? error.message : String(error),
+        },
+        "Error sending invitation email"
+      );
+      // No lanzamos el error para no interrumpir el flujo de creación de invitación
+      // El correo puede reenviarse después
+    }
   }
 }
 

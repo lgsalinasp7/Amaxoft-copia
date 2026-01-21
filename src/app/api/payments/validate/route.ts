@@ -127,8 +127,7 @@ export async function POST(request: NextRequest) {
         ? quotation.quotationItems.filter((item) => item.product?.sku?.startsWith("ADM"))
         : [];
 
-    const productsToCreateTenant =
-      tenantProducts.length > 0 ? tenantProducts : admProducts;
+    const productsToCreateTenant = tenantProducts.length > 0 ? tenantProducts : admProducts;
 
     const tenantsCreated: Array<{
       slug: string;

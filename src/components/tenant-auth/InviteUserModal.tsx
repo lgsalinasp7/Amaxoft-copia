@@ -30,12 +30,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, Mail, UserPlus, AlertCircle } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Loader2, Mail, UserPlus, AlertCircle, User, Lock, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 
 const inviteSchema = z.object({
   email: z.string().email("Email inválido").min(1, "El email es requerido"),
   appRoleId: z.string().min(1, "El rol es requerido"),
+  createNewUser: z.boolean(),
+  userName: z.string().optional(),
+  tempPassword: z.string().optional(),
+}).refine((data) => {
+  // Si createNewUser es true, nombre y contraseña son requeridos
+  if (data.createNewUser) {
+    return data.userName && data.userName.length >= 2 && data.tempPassword && data.tempPassword.length >= 6;
+  }
+  return true;
+}, {
+  message: "Para crear usuario nuevo, nombre (min 2 caracteres) y contraseña (min 6 caracteres) son requeridos",
+  path: ["userName"],
 });
 
 type InviteFormData = z.infer<typeof inviteSchema>;
@@ -62,9 +75,30 @@ interface InviteUserModalProps {
 
 // Roles legacy como fallback
 const LEGACY_ROLES = [
-  { id: "legacy-colaborador", name: "COLABORADOR", displayName: "Colaborador", description: "Acceso básico", level: 10, isDefault: true },
-  { id: "legacy-supervisor", name: "SUPERVISOR", displayName: "Supervisor", description: "Puede supervisar equipos", level: 50, isDefault: false },
-  { id: "legacy-admin", name: "ADMIN", displayName: "Administrador", description: "Administración general", level: 90, isDefault: false },
+  {
+    id: "legacy-colaborador",
+    name: "COLABORADOR",
+    displayName: "Colaborador",
+    description: "Acceso básico",
+    level: 10,
+    isDefault: true,
+  },
+  {
+    id: "legacy-supervisor",
+    name: "SUPERVISOR",
+    displayName: "Supervisor",
+    description: "Puede supervisar equipos",
+    level: 50,
+    isDefault: false,
+  },
+  {
+    id: "legacy-admin",
+    name: "ADMIN",
+    displayName: "Administrador",
+    description: "Administración general",
+    level: 90,
+    isDefault: false,
+  },
 ];
 
 export function InviteUserModal({
@@ -81,14 +115,55 @@ export function InviteUserModal({
   const [loadingRoles, setLoadingRoles] = useState(false);
   const [dynamicRoles, setDynamicRoles] = useState<DynamicRole[]>([]);
   const [defaultRoleId, setDefaultRoleId] = useState<string>("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [checkingEmail, setCheckingEmail] = useState(false);
+  const [userExists, setUserExists] = useState<boolean | null>(null);
 
   const form = useForm<InviteFormData>({
     resolver: zodResolver(inviteSchema),
     defaultValues: {
       email: "",
       appRoleId: "",
+      createNewUser: false,
+      userName: "",
+      tempPassword: "",
     },
   });
+
+  const createNewUser = form.watch("createNewUser");
+  const emailValue = form.watch("email");
+
+  // Verificar si el email ya existe cuando cambia
+  useEffect(() => {
+    const checkEmailExists = async () => {
+      if (!emailValue || emailValue.length < 5 || !emailValue.includes("@")) {
+        setUserExists(null);
+        return;
+      }
+
+      setCheckingEmail(true);
+      try {
+        const response = await fetch(`/api/users/check-email?email=${encodeURIComponent(emailValue)}`);
+        const data = await response.json();
+        setUserExists(data.exists);
+        
+        // Si el usuario no existe, marcar automáticamente "crear nuevo usuario"
+        if (!data.exists) {
+          form.setValue("createNewUser", true);
+        } else {
+          form.setValue("createNewUser", false);
+        }
+      } catch (error) {
+        console.error("Error checking email:", error);
+        setUserExists(null);
+      } finally {
+        setCheckingEmail(false);
+      }
+    };
+
+    const debounceTimer = setTimeout(checkEmailExists, 500);
+    return () => clearTimeout(debounceTimer);
+  }, [emailValue, form]);
 
   // Cargar roles dinámicos cuando se abre el modal
   useEffect(() => {
@@ -118,14 +193,14 @@ export function InviteUserModal({
       } else {
         // Fallback a roles legacy si no hay roles configurados
         setDynamicRoles(LEGACY_ROLES);
-        const defaultLegacy = LEGACY_ROLES.find(r => r.isDefault);
+        const defaultLegacy = LEGACY_ROLES.find((r) => r.isDefault);
         setDefaultRoleId(defaultLegacy?.id || LEGACY_ROLES[0]?.id || "");
       }
     } catch (error) {
       console.error("Error fetching dynamic roles:", error);
       // Usar roles legacy como fallback
       setDynamicRoles(LEGACY_ROLES);
-      const defaultLegacy = LEGACY_ROLES.find(r => r.isDefault);
+      const defaultLegacy = LEGACY_ROLES.find((r) => r.isDefault);
       setDefaultRoleId(defaultLegacy?.id || LEGACY_ROLES[0]?.id || "");
     } finally {
       setLoadingRoles(false);
@@ -148,15 +223,15 @@ export function InviteUserModal({
 
   const getLevelForLegacyRole = (roleName: string): number => {
     const levels: Record<string, number> = {
-      "PROPIETARIO": 100,
-      "CEO1": 95,
-      "ADM2": 90,
-      "ADM1": 80,
-      "ADMIN": 90,
-      "GERENTE": 70,
-      "SUPERVISOR": 50,
-      "COLABORADOR": 10,
-      "VISUALIZADOR": 1,
+      PROPIETARIO: 100,
+      CEO1: 95,
+      ADM2: 90,
+      ADM1: 80,
+      ADMIN: 90,
+      GERENTE: 70,
+      SUPERVISOR: 50,
+      COLABORADOR: 10,
+      VISUALIZADOR: 1,
     };
     return levels[roleName.toUpperCase()] || 10;
   };
@@ -178,16 +253,28 @@ export function InviteUserModal({
           // Enviar ambos para compatibilidad
           rolTenant: selectedRole?.name || "COLABORADOR",
           appRoleId: isLegacyRole ? null : data.appRoleId,
+          // Datos para crear usuario nuevo
+          createNewUser: data.createNewUser,
+          userName: data.createNewUser ? data.userName : undefined,
+          tempPassword: data.createNewUser ? data.tempPassword : undefined,
         }),
       });
 
       const result = await response.json();
 
       if (result.success) {
-        toast.success("Invitación enviada", {
-          description: `Se ha enviado una invitación a ${data.email}`,
-        });
+        if (data.createNewUser) {
+          toast.success("Usuario creado e invitación enviada", {
+            description: `Se ha creado la cuenta y enviado credenciales a ${data.email}`,
+            duration: 5000,
+          });
+        } else {
+          toast.success("Invitación enviada", {
+            description: `Se ha enviado una invitación a ${data.email}`,
+          });
+        }
         form.reset();
+        setUserExists(null);
         onOpenChange(false);
         onSuccess?.();
       } else {
@@ -232,11 +319,26 @@ export function InviteUserModal({
                         {...field}
                         type="email"
                         placeholder="usuario@email.com"
-                        className="pl-9"
+                        className="pl-9 pr-9"
                         disabled={submitting}
                       />
+                      {checkingEmail && (
+                        <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-gray-400" />
+                      )}
                     </div>
                   </FormControl>
+                  {userExists === true && (
+                    <p className="text-xs text-green-600 flex items-center gap-1">
+                      <span className="w-2 h-2 rounded-full bg-green-500"></span>
+                      Usuario existente - se enviará invitación
+                    </p>
+                  )}
+                  {userExists === false && (
+                    <p className="text-xs text-orange-600 flex items-center gap-1">
+                      <span className="w-2 h-2 rounded-full bg-orange-500"></span>
+                      Usuario nuevo - se creará cuenta
+                    </p>
+                  )}
                   <FormDescription>
                     Se enviará un enlace de invitación a este correo
                   </FormDescription>
@@ -244,6 +346,70 @@ export function InviteUserModal({
                 </FormItem>
               )}
             />
+
+            {/* Campos para crear usuario nuevo */}
+            {createNewUser && (
+              <>
+                <FormField
+                  control={form.control}
+                  name="userName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nombre del usuario</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                          <Input
+                            {...field}
+                            placeholder="Nombre completo"
+                            className="pl-9"
+                            disabled={submitting}
+                          />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="tempPassword"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Contraseña temporal</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                          <Input
+                            {...field}
+                            type={showPassword ? "text" : "password"}
+                            placeholder="Mínimo 6 caracteres"
+                            className="pl-9 pr-9"
+                            disabled={submitting}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                          >
+                            {showPassword ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
+                          </button>
+                        </div>
+                      </FormControl>
+                      <FormDescription>
+                        El usuario recibirá estas credenciales por correo
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </>
+            )}
 
             <FormField
               control={form.control}
@@ -303,7 +469,10 @@ export function InviteUserModal({
               >
                 Cancelar
               </Button>
-              <Button type="submit" disabled={submitting || loadingRoles || availableRoles.length === 0}>
+              <Button
+                type="submit"
+                disabled={submitting || loadingRoles || availableRoles.length === 0}
+              >
                 {submitting ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />

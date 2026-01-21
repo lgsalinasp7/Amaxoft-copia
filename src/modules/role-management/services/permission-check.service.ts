@@ -24,7 +24,11 @@ export class PermissionCheckService {
   /**
    * Verifica si un usuario tiene alguno de los permisos especificados
    */
-  async hasAnyPermission(userId: string, tenantId: string, permissionCodes: string[]): Promise<boolean> {
+  async hasAnyPermission(
+    userId: string,
+    tenantId: string,
+    permissionCodes: string[]
+  ): Promise<boolean> {
     const permissions = await this.getUserPermissions(userId, tenantId);
     return permissionCodes.some((code) => permissions.includes(code));
   }
@@ -32,7 +36,11 @@ export class PermissionCheckService {
   /**
    * Verifica si un usuario tiene todos los permisos especificados
    */
-  async hasAllPermissions(userId: string, tenantId: string, permissionCodes: string[]): Promise<boolean> {
+  async hasAllPermissions(
+    userId: string,
+    tenantId: string,
+    permissionCodes: string[]
+  ): Promise<boolean> {
     const permissions = await this.getUserPermissions(userId, tenantId);
     return permissionCodes.every((code) => permissions.includes(code));
   }
@@ -42,7 +50,7 @@ export class PermissionCheckService {
    */
   async getUserPermissions(userId: string, tenantId: string): Promise<string[]> {
     const cacheKey = `${userId}:${tenantId}`;
-    
+
     // Verificar cache
     const cached = permissionCache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now()) {
@@ -164,39 +172,80 @@ export class PermissionCheckService {
       case "ADMIN":
         // Admins tienen todos los permisos básicos
         return [
-          "ordenes.ver", "ordenes.crear", "ordenes.editar", "ordenes.eliminar", "ordenes.cerrar",
-          "actividades.ver", "actividades.crear", "actividades.editar", "actividades.asignar",
-          "proyectos.ver", "proyectos.crear", "proyectos.editar", "proyectos.eliminar",
-          "reportes.ver", "reportes.exportar",
-          "usuarios.ver", "usuarios.invitar", "usuarios.editar", "usuarios.revocar",
-          "configuracion.ver", "configuracion.editar",
+          "ordenes.ver",
+          "ordenes.crear",
+          "ordenes.editar",
+          "ordenes.eliminar",
+          "ordenes.cerrar",
+          "actividades.ver",
+          "actividades.crear",
+          "actividades.editar",
+          "actividades.asignar",
+          "proyectos.ver",
+          "proyectos.crear",
+          "proyectos.editar",
+          "proyectos.eliminar",
+          "reportes.ver",
+          "reportes.exportar",
+          "usuarios.ver",
+          "usuarios.invitar",
+          "usuarios.editar",
+          "usuarios.revocar",
+          "configuracion.ver",
+          "configuracion.editar",
           // adm-reservas
-          "reservas.ver", "reservas.crear", "reservas.editar", "reservas.cancelar", "reservas.confirmar",
-          "calendario.ver", "calendario.editar",
-          "clientes.ver", "clientes.crear", "clientes.editar",
-          "calculadora.ver", "calculadora.usar",
+          "reservas.ver",
+          "reservas.crear",
+          "reservas.editar",
+          "reservas.cancelar",
+          "reservas.confirmar",
+          "calendario.ver",
+          "calendario.editar",
+          "clientes.ver",
+          "clientes.crear",
+          "clientes.editar",
+          "calculadora.ver",
+          "calculadora.usar",
         ];
       case "SUPERVISOR":
       case "GERENTE":
         return [
-          "ordenes.ver", "ordenes.crear", "ordenes.editar", "ordenes.cerrar",
-          "actividades.ver", "actividades.crear", "actividades.editar", "actividades.asignar",
-          "proyectos.ver", "proyectos.editar",
+          "ordenes.ver",
+          "ordenes.crear",
+          "ordenes.editar",
+          "ordenes.cerrar",
+          "actividades.ver",
+          "actividades.crear",
+          "actividades.editar",
+          "actividades.asignar",
+          "proyectos.ver",
+          "proyectos.editar",
           "reportes.ver",
           "usuarios.ver",
           // adm-reservas
-          "reservas.ver", "reservas.crear", "reservas.editar", "reservas.cancelar", "reservas.confirmar",
-          "calendario.ver", "calendario.editar",
-          "clientes.ver", "clientes.crear", "clientes.editar",
-          "calculadora.ver", "calculadora.usar",
+          "reservas.ver",
+          "reservas.crear",
+          "reservas.editar",
+          "reservas.cancelar",
+          "reservas.confirmar",
+          "calendario.ver",
+          "calendario.editar",
+          "clientes.ver",
+          "clientes.crear",
+          "clientes.editar",
+          "calculadora.ver",
+          "calculadora.usar",
         ];
       case "COLABORADOR":
         return [
           "ordenes.ver",
-          "actividades.ver", "actividades.editar",
+          "actividades.ver",
+          "actividades.editar",
           "proyectos.ver",
           // adm-reservas
-          "reservas.ver", "reservas.crear", "reservas.editar",
+          "reservas.ver",
+          "reservas.crear",
+          "reservas.editar",
           "calendario.ver",
           "clientes.ver",
         ];

@@ -1,6 +1,6 @@
 /**
  * API para gestión de un rol específico
- * 
+ *
  * GET    /api/admin/roles/[appTypeId]/roles/[roleId] - Obtener detalle del rol
  * PUT    /api/admin/roles/[appTypeId]/roles/[roleId] - Actualizar rol
  * DELETE /api/admin/roles/[appTypeId]/roles/[roleId] - Eliminar rol
@@ -11,8 +11,9 @@ import { withAuth } from "@/lib/middleware-modules/auth";
 import { handleApiError } from "@/lib/error-handler";
 import { roleManagementService } from "@/modules/role-management";
 import { logger } from "@/infrastructure/logging";
+import { UserRole } from "@/types/auth-extended";
 
-const ADMIN_ROLES = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
+const ADMIN_ROLES: UserRole[] = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
 
 interface RouteParams {
   params: Promise<{ appTypeId: string; roleId: string }>;
@@ -33,10 +34,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     const role = await roleManagementService.getRoleById(roleId);
 
     if (!role) {
-      return NextResponse.json(
-        { success: false, error: "Rol no encontrado" },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "Rol no encontrado" }, { status: 404 });
     }
 
     return NextResponse.json({
@@ -73,10 +71,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     });
 
     if (!result.success) {
-      return NextResponse.json(
-        { success: false, error: result.error },
-        { status: 400 }
-      );
+      return NextResponse.json({ success: false, error: result.error }, { status: 400 });
     }
 
     return NextResponse.json({
@@ -104,10 +99,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     const result = await roleManagementService.deleteRole(roleId);
 
     if (!result.success) {
-      return NextResponse.json(
-        { success: false, error: result.error },
-        { status: 400 }
-      );
+      return NextResponse.json({ success: false, error: result.error }, { status: 400 });
     }
 
     return NextResponse.json({

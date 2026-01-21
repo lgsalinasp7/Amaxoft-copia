@@ -5,11 +5,7 @@
  */
 
 import { logger } from "@/infrastructure/logging";
-import {
-  appTypeConfigRepository,
-  appRoleRepository,
-  permissionRepository,
-} from "../repository";
+import { appTypeConfigRepository, appRoleRepository, permissionRepository } from "../repository";
 import {
   type AppTypeConfigWithRoles,
   type AppRoleWithPermissions,
@@ -52,31 +48,36 @@ export class RoleManagementService {
   /**
    * Crear un nuevo tipo de app
    */
-  async createAppType(data: CreateAppTypeConfigDTO): Promise<{ success: boolean; data?: AppTypeConfigWithRoles; error?: string }> {
+  async createAppType(
+    data: CreateAppTypeConfigDTO
+  ): Promise<{ success: boolean; data?: AppTypeConfigWithRoles; error?: string }> {
     // Verificar si ya existe
     if (await appTypeConfigRepository.exists(data.appType)) {
       return { success: false, error: "Ya existe un tipo de app con ese código" };
     }
 
     const config = await appTypeConfigRepository.create(data);
-    
+
     logger.info({ appType: data.appType }, "App type created");
-    
+
     return { success: true, data: config as unknown as AppTypeConfigWithRoles };
   }
 
   /**
    * Actualizar un tipo de app
    */
-  async updateAppType(id: string, data: UpdateAppTypeConfigDTO): Promise<{ success: boolean; data?: AppTypeConfigWithRoles; error?: string }> {
+  async updateAppType(
+    id: string,
+    data: UpdateAppTypeConfigDTO
+  ): Promise<{ success: boolean; data?: AppTypeConfigWithRoles; error?: string }> {
     if (!(await appTypeConfigRepository.existsById(id))) {
       return { success: false, error: "Tipo de app no encontrado" };
     }
 
     const config = await appTypeConfigRepository.update(id, data);
-    
+
     logger.info({ appTypeId: id }, "App type updated");
-    
+
     return { success: true, data: config as unknown as AppTypeConfigWithRoles };
   }
 
@@ -108,7 +109,9 @@ export class RoleManagementService {
   /**
    * Crear un nuevo rol
    */
-  async createRole(data: CreateAppRoleDTO): Promise<{ success: boolean; data?: AppRoleWithPermissions; error?: string }> {
+  async createRole(
+    data: CreateAppRoleDTO
+  ): Promise<{ success: boolean; data?: AppRoleWithPermissions; error?: string }> {
     // Verificar si el tipo de app existe
     if (!(await appTypeConfigRepository.existsById(data.appTypeId))) {
       return { success: false, error: "Tipo de app no encontrado" };
@@ -121,18 +124,21 @@ export class RoleManagementService {
 
     const role = await appRoleRepository.create(data);
     const fullRole = await appRoleRepository.findById(role.id);
-    
+
     logger.info({ roleId: role.id, roleName: role.name }, "Role created");
-    
+
     return { success: true, data: fullRole! };
   }
 
   /**
    * Actualizar un rol
    */
-  async updateRole(id: string, data: UpdateAppRoleDTO): Promise<{ success: boolean; data?: AppRoleWithPermissions; error?: string }> {
+  async updateRole(
+    id: string,
+    data: UpdateAppRoleDTO
+  ): Promise<{ success: boolean; data?: AppRoleWithPermissions; error?: string }> {
     const existing = await appRoleRepository.findById(id);
-    
+
     if (!existing) {
       return { success: false, error: "Rol no encontrado" };
     }
@@ -150,9 +156,9 @@ export class RoleManagementService {
 
     const role = await appRoleRepository.update(id, data);
     const fullRole = await appRoleRepository.findById(role.id);
-    
+
     logger.info({ roleId: id }, "Role updated");
-    
+
     return { success: true, data: fullRole! };
   }
 
@@ -161,7 +167,7 @@ export class RoleManagementService {
    */
   async deleteRole(id: string): Promise<{ success: boolean; error?: string }> {
     const existing = await appRoleRepository.findById(id);
-    
+
     if (!existing) {
       return { success: false, error: "Rol no encontrado" };
     }
@@ -173,13 +179,16 @@ export class RoleManagementService {
     // Verificar si hay usuarios con este rol
     const usersCount = await appRoleRepository.countUsersWithRole(id);
     if (usersCount > 0) {
-      return { success: false, error: `No se puede eliminar el rol porque ${usersCount} usuario(s) lo tienen asignado` };
+      return {
+        success: false,
+        error: `No se puede eliminar el rol porque ${usersCount} usuario(s) lo tienen asignado`,
+      };
     }
 
     await appRoleRepository.delete(id);
-    
+
     logger.info({ roleId: id }, "Role deleted");
-    
+
     return { success: true };
   }
 
@@ -209,15 +218,15 @@ export class RoleManagementService {
     permissionIds: string[]
   ): Promise<{ success: boolean; error?: string }> {
     const role = await appRoleRepository.findById(roleId);
-    
+
     if (!role) {
       return { success: false, error: "Rol no encontrado" };
     }
 
     await permissionRepository.assignPermissionsToRole({ roleId, permissionIds });
-    
+
     logger.info({ roleId, permissionCount: permissionIds.length }, "Permissions assigned to role");
-    
+
     return { success: true };
   }
 
@@ -239,21 +248,21 @@ export class RoleManagementService {
     try {
       // Verificar si ya existe
       let config = await appTypeConfigRepository.findByAppType(appType);
-      
+
       if (!config) {
         // Crear el tipo de app
         const names: Record<string, string> = {
           "gestion-adm": "Gestión Empresarial ADM",
           "adm-reservas": "ADM Gestión de Reservas",
-          "pos": "Punto de Venta",
+          pos: "Punto de Venta",
         };
-        
+
         config = (await appTypeConfigRepository.create({
           appType,
           name: names[appType] || appType,
           description: `Sistema ${names[appType] || appType}`,
         })) as unknown as AppTypeConfigWithRoles;
-        
+
         logger.info({ appType }, "App type config created during initialization");
       }
 
@@ -261,7 +270,7 @@ export class RoleManagementService {
       const predefinedPermissions = PREDEFINED_PERMISSIONS[appType] || [];
       if (predefinedPermissions.length > 0) {
         const permissionsToCreate: CreatePermissionDTO[] = [];
-        
+
         for (const perm of predefinedPermissions) {
           const exists = await permissionRepository.exists(config.id, perm.code);
           if (!exists) {
@@ -274,10 +283,13 @@ export class RoleManagementService {
             });
           }
         }
-        
+
         if (permissionsToCreate.length > 0) {
           await permissionRepository.createMany(permissionsToCreate);
-          logger.info({ appType, count: permissionsToCreate.length }, "Permissions created during initialization");
+          logger.info(
+            { appType, count: permissionsToCreate.length },
+            "Permissions created during initialization"
+          );
         }
       }
 
@@ -285,7 +297,7 @@ export class RoleManagementService {
       const predefinedRoles = PREDEFINED_ROLES[appType] || [];
       for (const roleData of predefinedRoles) {
         const existingRole = await appRoleRepository.findByName(config.id, roleData.name);
-        
+
         if (!existingRole) {
           // Crear el rol
           const createdRole = await appRoleRepository.create({
@@ -297,7 +309,7 @@ export class RoleManagementService {
             isDefault: roleData.isDefault,
             isSystem: roleData.isSystem,
           });
-          
+
           // Asignar permisos
           if (roleData.permissions.includes("*")) {
             // Asignar todos los permisos
@@ -315,7 +327,7 @@ export class RoleManagementService {
                 permissionIds.push(perm.id);
               }
             }
-            
+
             if (permissionIds.length > 0) {
               await permissionRepository.assignPermissionsToRole({
                 roleId: createdRole.id,
@@ -323,7 +335,7 @@ export class RoleManagementService {
               });
             }
           }
-          
+
           logger.info({ appType, roleName: roleData.name }, "Role created during initialization");
         }
       }
@@ -331,7 +343,10 @@ export class RoleManagementService {
       return { success: true };
     } catch (error) {
       logger.error({ error, appType }, "Error initializing app type");
-      return { success: false, error: error instanceof Error ? error.message : "Error desconocido" };
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : "Error desconocido",
+      };
     }
   }
 

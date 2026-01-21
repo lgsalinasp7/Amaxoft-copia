@@ -9,13 +9,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -330,9 +324,7 @@ export default function AppTypeRolesPage() {
       <Card>
         <CardHeader>
           <CardTitle>Roles Configurados</CardTitle>
-          <CardDescription>
-            Lista de roles disponibles para este tipo de aplicación
-          </CardDescription>
+          <CardDescription>Lista de roles disponibles para este tipo de aplicación</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
@@ -516,9 +508,7 @@ export default function AppTypeRolesPage() {
         <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Permisos de {selectedRole?.displayName}</DialogTitle>
-            <DialogDescription>
-              Selecciona los permisos que tendrá este rol
-            </DialogDescription>
+            <DialogDescription>Selecciona los permisos que tendrá este rol</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-6">

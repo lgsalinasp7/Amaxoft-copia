@@ -1,6 +1,6 @@
 /**
  * API para gestión de un tipo de aplicación específico
- * 
+ *
  * GET  /api/admin/roles/[appTypeId] - Obtener detalle del tipo de app
  * PUT  /api/admin/roles/[appTypeId] - Actualizar tipo de app
  */
@@ -10,8 +10,9 @@ import { withAuth } from "@/lib/middleware-modules/auth";
 import { handleApiError } from "@/lib/error-handler";
 import { roleManagementService } from "@/modules/role-management";
 import { logger } from "@/infrastructure/logging";
+import { UserRole } from "@/types/auth-extended";
 
-const ADMIN_ROLES = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
+const ADMIN_ROLES: UserRole[] = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
 
 interface RouteParams {
   params: Promise<{ appTypeId: string }>;
@@ -69,10 +70,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     });
 
     if (!result.success) {
-      return NextResponse.json(
-        { success: false, error: result.error },
-        { status: 400 }
-      );
+      return NextResponse.json({ success: false, error: result.error }, { status: 400 });
     }
 
     return NextResponse.json({

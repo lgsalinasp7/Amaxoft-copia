@@ -226,7 +226,7 @@ export class AppRoleRepository {
    */
   async delete(id: string): Promise<void> {
     const role = await prisma.appRole.findUnique({ where: { id } });
-    
+
     if (role?.isSystem) {
       throw new Error("No se puede eliminar un rol de sistema");
     }

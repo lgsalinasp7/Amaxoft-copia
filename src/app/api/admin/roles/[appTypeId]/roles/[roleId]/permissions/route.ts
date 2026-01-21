@@ -1,6 +1,6 @@
 /**
  * API para gestión de permisos de un rol
- * 
+ *
  * GET /api/admin/roles/[appTypeId]/roles/[roleId]/permissions - Obtener permisos del rol
  * PUT /api/admin/roles/[appTypeId]/roles/[roleId]/permissions - Actualizar permisos del rol
  */
@@ -10,8 +10,9 @@ import { withAuth } from "@/lib/middleware-modules/auth";
 import { handleApiError } from "@/lib/error-handler";
 import { roleManagementService } from "@/modules/role-management";
 import { logger } from "@/infrastructure/logging";
+import { UserRole } from "@/types/auth-extended";
 
-const ADMIN_ROLES = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
+const ADMIN_ROLES: UserRole[] = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
 
 interface RouteParams {
   params: Promise<{ appTypeId: string; roleId: string }>;
@@ -68,10 +69,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     const result = await roleManagementService.assignPermissionsToRole(roleId, permissionIds);
 
     if (!result.success) {
-      return NextResponse.json(
-        { success: false, error: result.error },
-        { status: 400 }
-      );
+      return NextResponse.json({ success: false, error: result.error }, { status: 400 });
     }
 
     return NextResponse.json({

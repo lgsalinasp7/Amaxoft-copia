@@ -2,6 +2,7 @@
 
 > **Módulo**: `src/modules/tenant-auth/`
 > **Documentación completa**: `src/modules/tenant-auth/README.md`
+> **Ver también**: [tenant-invitation-flow.mdc](mdc:.cursor/rules/tenant-invitation-flow.mdc) - Flujo completo de usuarios invitados
 
 ## Concepto Principal
 
@@ -62,6 +63,9 @@ const result = await enterTenantUseCase.execute({
 
 ## Sistema de Invitaciones
 
+> **Flujo completo de usuario invitado**: Ver [tenant-invitation-flow.mdc](mdc:.cursor/rules/tenant-invitation-flow.mdc)
+> para el flujo detallado desde el email hasta el dashboard del tenant.
+
 ### Crear Invitación
 
 ```typescript
@@ -90,6 +94,22 @@ const result = await acceptInvitationUseCase.execute({
 
 // Si el usuario no existe, requiresRegistration: true
 ```
+
+### Flujo de Usuario Nuevo (Resumen)
+
+Cuando un usuario sin cuenta recibe una invitación:
+
+1. **Email** → Click en enlace
+2. **`/invitations/accept`** → Detecta que no tiene cuenta
+3. **`/register`** → Crea cuenta (email pre-llenado, redirect guardado)
+4. **`/login`** → Inicia sesión (respeta redirect)
+5. **`/invitations/accept`** → Auto-acepta la invitación
+6. **`/tenant/[slug]`** → Accede al dashboard del tenant
+
+**Importante**: El usuario invitado:
+- NO ve la landing page de Amaxoft
+- NO necesita `hasCompletedPurchase = true`
+- SOLO accede al tenant que lo invitó
 
 ## Validación con Cache
 

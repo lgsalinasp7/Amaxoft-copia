@@ -8,13 +8,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -128,9 +122,7 @@ export default function RolesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            Gestión de Roles
-          </h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Gestión de Roles</h1>
           <p className="text-gray-500 dark:text-gray-400">
             Configura los roles y permisos para cada tipo de aplicación
           </p>

@@ -93,7 +93,15 @@ export function usePermissions(): UsePermissionsReturn {
       error,
       refetch: fetchPermissions,
     }),
-    [permissions, hasPermission, hasAnyPermission, hasAllPermissions, isLoading, error, fetchPermissions]
+    [
+      permissions,
+      hasPermission,
+      hasAnyPermission,
+      hasAllPermissions,
+      isLoading,
+      error,
+      fetchPermissions,
+    ]
   );
 }
 
@@ -106,7 +114,7 @@ export function useHasPermission(permissionCode: string): {
   isLoading: boolean;
 } {
   const { hasPermission, isLoading } = usePermissions();
-  
+
   return {
     hasPermission: hasPermission(permissionCode),
     isLoading,
@@ -121,7 +129,7 @@ export function useHasAnyPermission(permissionCodes: string[]): {
   isLoading: boolean;
 } {
   const { hasAnyPermission, isLoading } = usePermissions();
-  
+
   return {
     hasPermission: hasAnyPermission(permissionCodes),
     isLoading,
