@@ -96,7 +96,10 @@ function AcceptInvitationContent() {
 
         if (!data.success || !data.valid) {
           const reason = data.reason || "Invitación inválida";
-          if (reason.toLowerCase().includes("expirado") || reason.toLowerCase().includes("expired")) {
+          if (
+            reason.toLowerCase().includes("expirado") ||
+            reason.toLowerCase().includes("expired")
+          ) {
             setStatus("expired");
           } else {
             setStatus("invalid");
@@ -294,9 +297,7 @@ function AcceptInvitationContent() {
           <Card className="text-center py-12">
             <CardContent>
               <Loader2 className="h-12 w-12 mx-auto animate-spin text-blue-600 mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">
-                Validando invitación...
-              </h3>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">Validando invitación...</h3>
               <p className="text-gray-600">Por favor espera mientras verificamos tu invitación</p>
             </CardContent>
           </Card>
@@ -399,7 +400,8 @@ function AcceptInvitationContent() {
               <Alert className="border-blue-200 bg-blue-50">
                 <AlertCircle className="h-4 w-4 text-blue-600" />
                 <AlertDescription className="text-blue-800">
-                  Usa el email <strong>{invitation?.email}</strong> al registrarte para poder aceptar la invitación.
+                  Usa el email <strong>{invitation?.email}</strong> al registrarte para poder
+                  aceptar la invitación.
                 </AlertDescription>
               </Alert>
 
@@ -513,9 +515,7 @@ function AcceptInvitationContent() {
           <Card className="text-center py-12">
             <CardContent>
               <Loader2 className="h-12 w-12 mx-auto animate-spin text-blue-600 mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">
-                Aceptando invitación...
-              </h3>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">Aceptando invitación...</h3>
               <p className="text-gray-600">Por favor espera mientras te unimos al equipo</p>
             </CardContent>
           </Card>
@@ -532,12 +532,8 @@ function AcceptInvitationContent() {
               >
                 <CheckCircle2 className="h-16 w-16 mx-auto text-green-600 mb-4" />
               </motion.div>
-              <h3 className="text-lg font-medium text-green-800 mb-2">
-                ¡Invitación aceptada!
-              </h3>
-              <p className="text-green-700">
-                Redirigiendo a {invitation?.tenantName}...
-              </p>
+              <h3 className="text-lg font-medium text-green-800 mb-2">¡Invitación aceptada!</h3>
+              <p className="text-green-700">Redirigiendo a {invitation?.tenantName}...</p>
             </CardContent>
           </Card>
         );

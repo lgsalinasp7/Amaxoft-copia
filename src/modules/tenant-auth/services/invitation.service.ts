@@ -24,9 +24,7 @@ import type {
 const INVITATION_EXPIRATION_DAYS = 7;
 // Usar NEXTAUTH_URL primero (estándar en producción), luego NEXT_PUBLIC_APP_URL
 const BASE_URL =
-  process.env.NEXTAUTH_URL ||
-  process.env.NEXT_PUBLIC_APP_URL ||
-  "http://localhost:3000";
+  process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
 export class InvitationService {
   /**
@@ -445,9 +443,7 @@ export class InvitationService {
     try {
       // Obtener información del usuario que invitó
       const inviterName =
-        invitation.invitedBy?.name ||
-        invitation.invitedBy?.email ||
-        "Un administrador";
+        invitation.invitedBy?.name || invitation.invitedBy?.email || "Un administrador";
 
       // Enviar email de invitación usando EmailService
       const emailSent = await EmailService.sendTenantInvitation({

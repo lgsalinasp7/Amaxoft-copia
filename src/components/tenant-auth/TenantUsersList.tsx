@@ -497,9 +497,7 @@ export function TenantUsersList({
             <UserPlus className="h-4 w-4" />
             Invitaciones
             {pendingCount > 0 && (
-              <Badge className="ml-1 h-5 px-1.5 text-xs bg-blue-600">
-                {pendingCount}
-              </Badge>
+              <Badge className="ml-1 h-5 px-1.5 text-xs bg-blue-600">{pendingCount}</Badge>
             )}
           </TabsTrigger>
         </TabsList>
@@ -855,8 +853,8 @@ export function TenantUsersList({
             <AlertDialogTitle>¿Cancelar invitación?</AlertDialogTitle>
             <AlertDialogDescription>
               Esta acción cancelará la invitación enviada a{" "}
-              <span className="font-medium">{cancelInviteDialog.invitation?.email}</span>. El
-              enlace de invitación dejará de funcionar.
+              <span className="font-medium">{cancelInviteDialog.invitation?.email}</span>. El enlace
+              de invitación dejará de funcionar.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

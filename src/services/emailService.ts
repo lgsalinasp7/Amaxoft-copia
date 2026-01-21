@@ -25,12 +25,12 @@ const resend = getResendConfig();
 
 /**
  * Obtiene la URL del logo de Amaxoft para usar en emails
- * 
+ *
  * Prioridad de fuentes:
  * 1. Variable de entorno EMAIL_LOGO_URL (recomendado para producción)
  * 2. Fallback a URL pública de amaxoft.com
  * 3. Último recurso: base64 desde archivo local (solo desarrollo)
- * 
+ *
  * @returns URL del logo para usar en templates de email
  */
 function getLogoUrl(): string {
@@ -85,8 +85,7 @@ export class EmailService {
   // Usar noreply@updates.amaxoft.com - dominio verificado en Resend
   // NOTA: Para usar noreply@amaxoft.com, primero verifica el dominio raíz amaxoft.com en Resend
   // Alternativa rápida: usar noreply@updates.amaxoft.com (ya verificado)
-  static readonly FROM_EMAIL =
-    process.env.RESEND_FROM_EMAIL || "noreply@updates.amaxoft.com";
+  static readonly FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "noreply@updates.amaxoft.com";
   static readonly FROM_NAME = process.env.RESEND_FROM_NAME || "Amaxoft";
 
   /**
@@ -1316,16 +1315,14 @@ export class EmailService {
   /**
    * Enviar email de invitación a tenant
    */
-  static async sendTenantInvitation(
-    invitation: {
-      email: string;
-      tenantName: string;
-      inviterName?: string;
-      inviteUrl: string;
-      expiresAt: Date;
-      rolTenant?: string;
-    }
-  ): Promise<boolean> {
+  static async sendTenantInvitation(invitation: {
+    email: string;
+    tenantName: string;
+    inviterName?: string;
+    inviteUrl: string;
+    expiresAt: Date;
+    rolTenant?: string;
+  }): Promise<boolean> {
     if (!resend) {
       logger.error({}, "Resend not configured. Verify RESEND_API_KEY in environment variables");
       return false;

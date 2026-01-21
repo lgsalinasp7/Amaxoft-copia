@@ -38,9 +38,10 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const tenantId = searchParams.get("tenantId");
     const statusParam = searchParams.get("status"); // PENDING, ACCEPTED, EXPIRED, REVOKED
-    const status: InvitationStatus | undefined = statusParam && ["PENDING", "ACCEPTED", "EXPIRED", "REVOKED"].includes(statusParam) 
-      ? (statusParam as InvitationStatus) 
-      : undefined;
+    const status: InvitationStatus | undefined =
+      statusParam && ["PENDING", "ACCEPTED", "EXPIRED", "REVOKED"].includes(statusParam)
+        ? (statusParam as InvitationStatus)
+        : undefined;
 
     const userId = auth.context!.user.id;
     const userRole = auth.context!.user.role;
@@ -72,7 +73,10 @@ export async function GET(request: NextRequest) {
       const limit = parseInt(searchParams.get("limit") || "50");
       const search = searchParams.get("search") || undefined;
 
-      logger.debug({ tenantId, status, page, limit, userId, isPlatformAdmin }, "Fetching tenant invitations");
+      logger.debug(
+        { tenantId, status, page, limit, userId, isPlatformAdmin },
+        "Fetching tenant invitations"
+      );
 
       const result = await invitationService.listTenantInvitations(tenantId, {
         status: status || undefined,

@@ -34,22 +34,33 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2, Mail, UserPlus, AlertCircle, User, Lock, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 
-const inviteSchema = z.object({
-  email: z.string().email("Email inválido").min(1, "El email es requerido"),
-  appRoleId: z.string().min(1, "El rol es requerido"),
-  createNewUser: z.boolean(),
-  userName: z.string().optional(),
-  tempPassword: z.string().optional(),
-}).refine((data) => {
-  // Si createNewUser es true, nombre y contraseña son requeridos
-  if (data.createNewUser) {
-    return data.userName && data.userName.length >= 2 && data.tempPassword && data.tempPassword.length >= 6;
-  }
-  return true;
-}, {
-  message: "Para crear usuario nuevo, nombre (min 2 caracteres) y contraseña (min 6 caracteres) son requeridos",
-  path: ["userName"],
-});
+const inviteSchema = z
+  .object({
+    email: z.string().email("Email inválido").min(1, "El email es requerido"),
+    appRoleId: z.string().min(1, "El rol es requerido"),
+    createNewUser: z.boolean(),
+    userName: z.string().optional(),
+    tempPassword: z.string().optional(),
+  })
+  .refine(
+    (data) => {
+      // Si createNewUser es true, nombre y contraseña son requeridos
+      if (data.createNewUser) {
+        return (
+          data.userName &&
+          data.userName.length >= 2 &&
+          data.tempPassword &&
+          data.tempPassword.length >= 6
+        );
+      }
+      return true;
+    },
+    {
+      message:
+        "Para crear usuario nuevo, nombre (min 2 caracteres) y contraseña (min 6 caracteres) son requeridos",
+      path: ["userName"],
+    }
+  );
 
 type InviteFormData = z.infer<typeof inviteSchema>;
 
@@ -143,10 +154,12 @@ export function InviteUserModal({
 
       setCheckingEmail(true);
       try {
-        const response = await fetch(`/api/users/check-email?email=${encodeURIComponent(emailValue)}`);
+        const response = await fetch(
+          `/api/users/check-email?email=${encodeURIComponent(emailValue)}`
+        );
         const data = await response.json();
         setUserExists(data.exists);
-        
+
         // Si el usuario no existe, marcar automáticamente "crear nuevo usuario"
         if (!data.exists) {
           form.setValue("createNewUser", true);

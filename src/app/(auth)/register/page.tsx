@@ -24,7 +24,17 @@ import {
   FormControl,
   FormMessage,
 } from "@/components/ui/form";
-import { Loader2, Eye, EyeOff, ArrowLeft, Lock, Mail, User, AlertCircle, Phone } from "lucide-react";
+import {
+  Loader2,
+  Eye,
+  EyeOff,
+  ArrowLeft,
+  Lock,
+  Mail,
+  User,
+  AlertCircle,
+  Phone,
+} from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import Image from "next/image";
 import Link from "next/link";
@@ -257,7 +267,10 @@ function RegisterContent() {
                   <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                     {/* Error general */}
                     {form.formState.errors.root && (
-                      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                      >
                         <Alert variant="destructive" className="border-red-200">
                           <AlertCircle className="h-4 w-4" />
                           <AlertDescription>{form.formState.errors.root.message}</AlertDescription>
@@ -271,7 +284,9 @@ function RegisterContent() {
                       name="name"
                       render={({ field, fieldState }) => (
                         <FormItem>
-                          <FormLabel className="text-gray-700 font-medium">Nombre completo</FormLabel>
+                          <FormLabel className="text-gray-700 font-medium">
+                            Nombre completo
+                          </FormLabel>
                           <FormControl>
                             <div className="relative">
                               <User
@@ -539,7 +554,9 @@ function RegisterContent() {
                   <p className="text-sm text-gray-600">
                     ¿Ya tienes cuenta?{" "}
                     <Link
-                      href={redirectTo ? `/login?redirect=${encodeURIComponent(redirectTo)}` : "/login"}
+                      href={
+                        redirectTo ? `/login?redirect=${encodeURIComponent(redirectTo)}` : "/login"
+                      }
                       className="text-blue-600 hover:text-blue-700 font-medium"
                     >
                       Iniciar sesión

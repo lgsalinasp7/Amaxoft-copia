@@ -72,7 +72,9 @@ async function uploadLogoToBlob() {
     if (error instanceof Error) {
       if (error.message.includes("already exists")) {
         console.log("\n💡 El archivo ya existe en Vercel Blob.");
-        console.log("   Si deseas actualizarlo, primero debes eliminarlo desde el dashboard de Vercel.");
+        console.log(
+          "   Si deseas actualizarlo, primero debes eliminarlo desde el dashboard de Vercel."
+        );
       }
     }
 
