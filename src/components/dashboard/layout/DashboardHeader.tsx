@@ -357,7 +357,8 @@ export default function DashboardHeader({
                     <div
                       className="w-8 h-8 sm:w-9 sm:h-9 min-w-[32px] sm:min-w-[36px] rounded-full flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-md"
                       style={{
-                        background: "linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)",
+                        background:
+                          "linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)",
                       }}
                     >
                       {initials}
@@ -465,10 +466,7 @@ export default function DashboardHeader({
       </div>
 
       {/* Profile Modal */}
-      <ProfileModal
-        isOpen={isProfileModalOpen}
-        onClose={() => setIsProfileModalOpen(false)}
-      />
+      <ProfileModal isOpen={isProfileModalOpen} onClose={() => setIsProfileModalOpen(false)} />
     </header>
   );
 }

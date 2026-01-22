@@ -201,9 +201,14 @@ export default function ProductsManager() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Gestión de Productos</h1>
-          <p className="text-gray-600 mt-1 text-sm sm:text-base">Administra el catálogo de productos</p>
+          <p className="text-gray-600 mt-1 text-sm sm:text-base">
+            Administra el catálogo de productos
+          </p>
         </div>
-        <Button onClick={handleCreate} className="w-full sm:w-auto bg-gradient-to-r from-[#166099] to-[#3698d0]">
+        <Button
+          onClick={handleCreate}
+          className="w-full sm:w-auto bg-gradient-to-r from-[#166099] to-[#3698d0]"
+        >
           <Plus className="w-4 h-4 mr-2" />
           Nuevo Producto
         </Button>

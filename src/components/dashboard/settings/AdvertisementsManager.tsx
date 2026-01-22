@@ -147,7 +147,10 @@ export default function AdvertisementsManager() {
             Administra las publicidades del hero de la landing page
           </p>
         </div>
-        <Button onClick={handleCreate} className="w-full sm:w-auto bg-gradient-to-r from-[#166099] to-[#3698d0]">
+        <Button
+          onClick={handleCreate}
+          className="w-full sm:w-auto bg-gradient-to-r from-[#166099] to-[#3698d0]"
+        >
           <Plus className="w-4 h-4 mr-2" />
           Nueva Publicidad
         </Button>

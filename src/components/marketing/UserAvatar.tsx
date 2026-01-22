@@ -282,7 +282,8 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
                     <div
                       className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md"
                       style={{
-                        background: "linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)",
+                        background:
+                          "linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)",
                       }}
                     >
                       {initials}

@@ -38,7 +38,7 @@ const planLabels: Record<string, string> = {
 
 export function TenantCard({ tenant, onClick, onProvision, onSuspend }: TenantCardProps) {
   const statusStyle = statusColors[tenant.status] || statusColors.PENDING;
-  
+
   // Obtener el nombre del producto desde el registry
   const productConfig = getProduct(tenant.appType);
   const productName = productConfig?.name || tenant.appType || "Sin producto";
