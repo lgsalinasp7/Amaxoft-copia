@@ -178,14 +178,7 @@ export function TenantUsersList({
 
   const canManageUsers = ["ADM1", "ADM2", "CEO1", "PROPIETARIO", "ADMIN"].includes(currentUserRole);
 
-  // Cargar roles dinámicos cuando se abre el dialog de cambio de rol
-  useEffect(() => {
-    if (changeRoleDialog.open && tenantAppType && availableRoles.length === 0) {
-      fetchAvailableRoles();
-    }
-  }, [changeRoleDialog.open, tenantAppType]);
-
-  const fetchAvailableRoles = async () => {
+  const fetchAvailableRoles = useCallback(async () => {
     if (!tenantAppType) return;
 
     setLoadingRoles(true);
@@ -205,7 +198,14 @@ export function TenantUsersList({
     } finally {
       setLoadingRoles(false);
     }
-  };
+  }, [tenantAppType, currentUserRoleLevel, currentUserRole]);
+
+  // Cargar roles dinámicos cuando se abre el dialog de cambio de rol
+  useEffect(() => {
+    if (changeRoleDialog.open && tenantAppType && availableRoles.length === 0) {
+      fetchAvailableRoles();
+    }
+  }, [changeRoleDialog.open, tenantAppType, availableRoles.length, fetchAvailableRoles]);
 
   const getLevelForLegacyRole = (roleName: string): number => {
     const levels: Record<string, number> = {
@@ -282,18 +282,12 @@ export function TenantUsersList({
     fetchUsers();
   }, [fetchUsers]);
 
-  useEffect(() => {
-    if (activeTab === "invitations" && invitations.length === 0) {
-      fetchInvitations();
-    }
-  }, [activeTab, fetchInvitations]);
-
   // Refresh invitations when tab changes
   useEffect(() => {
     if (activeTab === "invitations") {
       fetchInvitations();
     }
-  }, [activeTab]);
+  }, [activeTab, fetchInvitations]);
 
   const handleRevokeAccess = async () => {
     if (!revokeDialog.user) return;

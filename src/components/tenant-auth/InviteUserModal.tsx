@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -178,21 +178,7 @@ export function InviteUserModal({
     return () => clearTimeout(debounceTimer);
   }, [emailValue, form]);
 
-  // Cargar roles dinámicos cuando se abre el modal
-  useEffect(() => {
-    if (open && appType) {
-      fetchDynamicRoles();
-    }
-  }, [open, appType]);
-
-  // Establecer rol por defecto cuando se cargan los roles
-  useEffect(() => {
-    if (defaultRoleId && !form.getValues("appRoleId")) {
-      form.setValue("appRoleId", defaultRoleId);
-    }
-  }, [defaultRoleId, form]);
-
-  const fetchDynamicRoles = async () => {
+  const fetchDynamicRoles = useCallback(async () => {
     if (!appType) return;
 
     setLoadingRoles(true);
@@ -218,7 +204,21 @@ export function InviteUserModal({
     } finally {
       setLoadingRoles(false);
     }
-  };
+  }, [appType]);
+
+  // Cargar roles dinámicos cuando se abre el modal
+  useEffect(() => {
+    if (open && appType) {
+      fetchDynamicRoles();
+    }
+  }, [open, appType, fetchDynamicRoles]);
+
+  // Establecer rol por defecto cuando se cargan los roles
+  useEffect(() => {
+    if (defaultRoleId && !form.getValues("appRoleId")) {
+      form.setValue("appRoleId", defaultRoleId);
+    }
+  }, [defaultRoleId, form]);
 
   // Filtrar roles disponibles según el nivel del usuario actual
   const getAvailableRoles = () => {

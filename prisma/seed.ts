@@ -1,6 +1,7 @@
 import { PrismaClient, UserRole, UserType, DocumentType, TaxRegime } from "@prisma/client";
 import * as fs from "fs";
 import * as path from "path";
+import { execSync } from "child_process";
 
 const prisma = new PrismaClient();
 
@@ -269,6 +270,14 @@ async function seedTaxObligations() {
 }
 
 // ============================================
+// SEED DE PRODUCTOS COMPLETOS (Landing)
+// ============================================
+function seedProductsComplete() {
+  console.log("\n🛍️  Ejecutando seed de productos completos...");
+  execSync("npx tsx prisma/seed-products-complete.ts", { stdio: "inherit" });
+}
+
+// ============================================
 // SEED PRINCIPAL
 // ============================================
 
@@ -286,6 +295,9 @@ async function main() {
   // 3. Seed de obligaciones tributarias (Responsabilidades, Calidades y Atributos)
   // Necesario para el formulario de completar perfil
   await seedTaxObligations();
+
+  // 4. Seed de productos completos (landing / modal)
+  seedProductsComplete();
 
   // Crear usuarios de prueba
   // Nota: cityLegacy y departmentLegacy son los campos legacy para compatibilidad
