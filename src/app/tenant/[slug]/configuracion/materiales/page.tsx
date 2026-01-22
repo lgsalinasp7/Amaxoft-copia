@@ -36,6 +36,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
+import { PermissionGate } from "@/components/auth/PermissionGate";
 
 interface RecursoMaterial {
   id: string;
@@ -158,6 +160,7 @@ export default function MaterialesPage() {
   }
 
   return (
+    <ProtectedTenantPage permission="configuracion.editar" pageTitle="Recursos Materiales">
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -165,10 +168,12 @@ export default function MaterialesPage() {
           <h1 className="text-2xl font-bold text-gray-900">Recursos Materiales</h1>
           <p className="text-gray-500">Administra el inventario de materiales y equipos</p>
         </div>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Agregar Material
-        </Button>
+        <PermissionGate permission="configuracion.editar">
+          <Button>
+            <Plus className="mr-2 h-4 w-4" />
+            Agregar Material
+          </Button>
+        </PermissionGate>
       </div>
 
       {/* Alerta de bajo stock */}
@@ -350,5 +355,6 @@ export default function MaterialesPage() {
         </div>
       )}
     </div>
+    </ProtectedTenantPage>
   );
 }

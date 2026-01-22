@@ -32,6 +32,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
+import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
+import { PermissionGate } from "@/components/auth/PermissionGate";
 
 interface OrdenTrabajo {
   id: string;
@@ -162,6 +164,7 @@ export default function OrdenesPage() {
   }
 
   return (
+    <ProtectedTenantPage permission="ordenes.ver" pageTitle="Órdenes de Trabajo">
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -169,12 +172,14 @@ export default function OrdenesPage() {
           <h1 className="text-2xl font-bold text-gray-900">Órdenes de Trabajo</h1>
           <p className="text-gray-500">{filteredOrdenes.length} orden(es) encontrada(s)</p>
         </div>
-        <Link href={`/tenant/${slug}/ordenes/nueva`}>
-          <Button>
-            <Plus className="mr-2 h-4 w-4" />
-            Nueva Orden
-          </Button>
-        </Link>
+        <PermissionGate permission="ordenes.crear">
+          <Link href={`/tenant/${slug}/ordenes/nueva`}>
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Nueva Orden
+            </Button>
+          </Link>
+        </PermissionGate>
       </div>
 
       {/* Filtros y búsqueda */}
@@ -380,13 +385,16 @@ export default function OrdenesPage() {
         <div className="flex flex-col items-center justify-center rounded-lg border bg-white py-12">
           <ClipboardList className="mb-4 h-12 w-12 text-gray-300" />
           <p className="text-gray-500">No se encontraron órdenes</p>
-          <Link href={`/tenant/${slug}/ordenes/nueva`}>
-            <Button variant="link" className="mt-2">
-              Crear primera orden
-            </Button>
-          </Link>
+          <PermissionGate permission="ordenes.crear">
+            <Link href={`/tenant/${slug}/ordenes/nueva`}>
+              <Button variant="link" className="mt-2">
+                Crear primera orden
+              </Button>
+            </Link>
+          </PermissionGate>
         </div>
       )}
     </div>
+    </ProtectedTenantPage>
   );
 }

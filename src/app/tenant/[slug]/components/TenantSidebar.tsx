@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
+import { usePermissions } from "@/hooks/usePermissions";
 
 interface TenantSidebarProps {
   tenant: {
@@ -49,6 +50,7 @@ interface MenuItem {
   label: string;
   href: string;
   icon: LucideIcon;
+  permission?: string | null; // Permiso requerido para ver este item (null = sin restricción)
   subItems?: MenuItem[];
 }
 
@@ -76,55 +78,107 @@ const iconMap: Record<string, LucideIcon> = {
   UtensilsCrossed: UtensilsCrossed,
 };
 
-// Menús por tipo de aplicación
+// Menús por tipo de aplicación con permisos
 const menusByAppType: Record<string, MenuItem[]> = {
   "gestion-adm": [
-    { label: "Dashboard", href: "", icon: LayoutDashboard },
-    { label: "Proyectos", href: "/proyectos", icon: FolderKanban },
-    { label: "Órdenes de Trabajo", href: "/ordenes", icon: ClipboardList },
-    { label: "Reportes", href: "/reportes", icon: BarChart3 },
-    { label: "Usuarios", href: "/usuarios", icon: Users },
-    { label: "Materiales", href: "/materiales", icon: Package },
+    { label: "Dashboard", href: "", icon: LayoutDashboard, permission: null },
+    { label: "Proyectos", href: "/proyectos", icon: FolderKanban, permission: "proyectos.ver" },
+    {
+      label: "Órdenes de Trabajo",
+      href: "/ordenes",
+      icon: ClipboardList,
+      permission: "ordenes.ver",
+    },
+    { label: "Reportes", href: "/reportes", icon: BarChart3, permission: "reportes.ver" },
+    { label: "Usuarios", href: "/usuarios", icon: Users, permission: "usuarios.ver" },
+    { label: "Materiales", href: "/materiales", icon: Package, permission: "configuracion.ver" },
     {
       label: "Configuración",
       href: "/configuracion",
       icon: Settings,
+      permission: "configuracion.ver",
       subItems: [
-        { label: "General", href: "/configuracion/general", icon: Settings },
-        { label: "Plantillas", href: "/configuracion/plantillas", icon: FileText },
+        {
+          label: "General",
+          href: "/configuracion/general",
+          icon: Settings,
+          permission: "configuracion.ver",
+        },
+        {
+          label: "Plantillas",
+          href: "/configuracion/plantillas",
+          icon: FileText,
+          permission: "configuracion.editar",
+        },
       ],
     },
   ],
   "adm-reservas": [
-    { label: "Dashboard", href: "", icon: LayoutDashboard },
-    { label: "Calendario", href: "/reservas", icon: Calendar },
-    { label: "Nueva Reserva", href: "/reservas/nueva", icon: CalendarPlus },
-    { label: "Calculadora de Platos", href: "/calculadora-platos", icon: Calculator },
+    { label: "Dashboard", href: "", icon: LayoutDashboard, permission: null },
+    { label: "Calendario", href: "/reservas", icon: Calendar, permission: "reservas.ver" },
+    {
+      label: "Nueva Reserva",
+      href: "/reservas/nueva",
+      icon: CalendarPlus,
+      permission: "reservas.crear",
+    },
+    {
+      label: "Calculadora de Platos",
+      href: "/calculadora-platos",
+      icon: Calculator,
+      permission: "calculadora.ver",
+    },
     {
       label: "Carga Histórica",
       href: "/carga-historica",
       icon: History,
+      permission: "configuracion.editar",
       subItems: [
-        { label: "Carga Manual", href: "/carga-historica/manual", icon: FileText },
-        { label: "Importar Excel", href: "/carga-historica/excel", icon: FileText },
+        {
+          label: "Carga Manual",
+          href: "/carga-historica/manual",
+          icon: FileText,
+          permission: "configuracion.editar",
+        },
+        {
+          label: "Importar Excel",
+          href: "/carga-historica/excel",
+          icon: FileText,
+          permission: "configuracion.editar",
+        },
       ],
     },
-    { label: "Reportes", href: "/reportes", icon: FileText },
-    { label: "Equipo de Atención", href: "/staff", icon: Users },
-    { label: "Motivos de Reserva", href: "/motivos", icon: Tag },
-    { label: "Menú de Eventos", href: "/menu-eventos", icon: UtensilsCrossed },
-    { label: "Configuración", href: "/configuracion", icon: Settings },
+    { label: "Reportes", href: "/reportes", icon: FileText, permission: "reportes.ver" },
+    { label: "Equipo de Atención", href: "/staff", icon: Users, permission: "usuarios.ver" },
+    { label: "Motivos de Reserva", href: "/motivos", icon: Tag, permission: "configuracion.ver" },
+    {
+      label: "Menú de Eventos",
+      href: "/menu-eventos",
+      icon: UtensilsCrossed,
+      permission: "configuracion.ver",
+    },
+    {
+      label: "Configuración",
+      href: "/configuracion",
+      icon: Settings,
+      permission: "configuracion.ver",
+    },
   ],
   pos: [
-    { label: "Ventas", href: "", icon: ShoppingCart },
-    { label: "Nueva Venta", href: "/venta", icon: CreditCard },
-    { label: "Productos", href: "/productos", icon: Package },
-    { label: "Categorías", href: "/categorias", icon: Grid3x3 },
-    { label: "Caja", href: "/caja", icon: DollarSign },
-    { label: "Mesas", href: "/mesas", icon: Grid3x3 },
-    { label: "Reportes", href: "/reportes", icon: BarChart3 },
-    { label: "Usuarios", href: "/usuarios", icon: Users },
-    { label: "Configuración", href: "/configuracion", icon: Settings },
+    { label: "Ventas", href: "", icon: ShoppingCart, permission: null },
+    { label: "Nueva Venta", href: "/venta", icon: CreditCard, permission: "ventas.crear" },
+    { label: "Productos", href: "/productos", icon: Package, permission: "inventario.ver" },
+    { label: "Categorías", href: "/categorias", icon: Grid3x3, permission: "inventario.ver" },
+    { label: "Caja", href: "/caja", icon: DollarSign, permission: "caja.ver" },
+    { label: "Mesas", href: "/mesas", icon: Grid3x3, permission: "configuracion.ver" },
+    { label: "Reportes", href: "/reportes", icon: BarChart3, permission: "reportes.ver" },
+    { label: "Usuarios", href: "/usuarios", icon: Users, permission: "usuarios.ver" },
+    {
+      label: "Configuración",
+      href: "/configuracion",
+      icon: Settings,
+      permission: "configuracion.ver",
+    },
   ],
 };
 
@@ -137,12 +191,47 @@ export function TenantSidebar({
 }: TenantSidebarProps) {
   const pathname = usePathname();
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
+  const { hasPermission, isLoading: permissionsLoading } = usePermissions();
 
-  // Obtener los items de menú según el tipo de app
+  // Función para verificar si un item tiene permiso
+  const canAccessItem = (item: MenuItem): boolean => {
+    // Si no hay permiso definido o es null, siempre tiene acceso
+    if (!item.permission) return true;
+    // Si los permisos están cargando, mostrar el item (no ocultar prematuramente)
+    if (permissionsLoading) return true;
+    // Verificar permiso
+    return hasPermission(item.permission);
+  };
+
+  // Función para filtrar subItems con permisos
+  const filterSubItems = (subItems: MenuItem[] | undefined): MenuItem[] | undefined => {
+    if (!subItems) return undefined;
+    const filtered = subItems.filter(canAccessItem);
+    return filtered.length > 0 ? filtered : undefined;
+  };
+
+  // Obtener los items de menú según el tipo de app y filtrar por permisos
   const menuItems = useMemo(() => {
     const effectiveAppType = tenant.appType || appType;
-    return menusByAppType[effectiveAppType] || menusByAppType["gestion-adm"];
-  }, [tenant.appType, appType]);
+    const items = menusByAppType[effectiveAppType] || menusByAppType["gestion-adm"];
+
+    // Filtrar items principales y sus subitems por permisos
+    return items
+      .filter(canAccessItem)
+      .map((item) => ({
+        ...item,
+        subItems: filterSubItems(item.subItems),
+      }))
+      .filter((item) => {
+        // Si era un item con subitems y ya no tiene ninguno después del filtro, ocultarlo
+        const originalItem = items.find((i) => i.label === item.label);
+        if (originalItem?.subItems && originalItem.subItems.length > 0) {
+          return item.subItems && item.subItems.length > 0;
+        }
+        return true;
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenant.appType, appType, permissionsLoading]);
 
   const isActive = (href: string) => {
     const fullHref = `/tenant/${tenant.slug}${href}`;

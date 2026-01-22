@@ -377,6 +377,48 @@ export class InvitationService {
   }
 
   /**
+   * Elimina físicamente una invitación (solo REVOKED o EXPIRED)
+   */
+  async deleteInvitation(
+    invitationId: string,
+    deletedById: string
+  ): Promise<{ success: boolean; error?: string }> {
+    const invitation = await invitationRepository.findById(invitationId);
+
+    if (!invitation) {
+      return { success: false, error: "Invitación no encontrada" };
+    }
+
+    // Solo permitir eliminar invitaciones REVOKED o EXPIRED
+    if (invitation.status === "PENDING") {
+      return {
+        success: false,
+        error: "No se puede eliminar una invitación pendiente. Debe cancelarla primero.",
+      };
+    }
+
+    if (invitation.status === "ACCEPTED") {
+      return {
+        success: false,
+        error: "No se puede eliminar una invitación aceptada. Se mantiene en el historial.",
+      };
+    }
+
+    if (invitation.status !== "REVOKED" && invitation.status !== "EXPIRED") {
+      return {
+        success: false,
+        error: "Solo se pueden eliminar invitaciones canceladas o expiradas",
+      };
+    }
+
+    await invitationRepository.delete(invitationId);
+
+    logger.info({ invitationId, deletedById, status: invitation.status }, "Invitation deleted");
+
+    return { success: true };
+  }
+
+  /**
    * Reenvía una invitación
    */
   async resendInvitation(

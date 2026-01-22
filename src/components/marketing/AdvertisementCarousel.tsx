@@ -15,7 +15,19 @@ interface Advertisement {
   color: string;
   bgColor?: string;
   features: string[];
+  imagePosition?: string; // Posición personalizada de la imagen (ej: "center 50%", "center top")
 }
+
+// Mapeo de imágenes conocidas a su objectPosition óptimo
+// Cada imagen tiene una composición diferente, por lo que necesita su propio posicionamiento
+// Número MENOR = muestra más de la parte INFERIOR
+// Número MAYOR = muestra más de la parte SUPERIOR
+const IMAGE_POSITION_MAP: Record<string, string> = {
+  "/publicidadPpal.png": "center 65%", // Contenido importante en la parte inferior
+  "/publicidad2.jpg": "center 40%", // Membresías, contenido centrado
+  // Valores por defecto para otras imágenes
+  default: "center 50%",
+};
 
 // Fallback advertisements si la API falla
 const fallbackAdvertisements: Advertisement[] = [
@@ -102,10 +114,19 @@ const AdvertisementCarousel: React.FC = () => {
       }>)
     : ShoppingCart;
 
+  // Obtener el objectPosition óptimo para la imagen actual
+  // Prioridad: 1) Campo imagePosition del ad, 2) Mapeo por URL, 3) Default
+  const getImagePosition = (imageUrl: string, customPosition?: string): string => {
+    if (customPosition) return customPosition;
+    return IMAGE_POSITION_MAP[imageUrl] || IMAGE_POSITION_MAP.default;
+  };
+
+  const currentImagePosition = getImagePosition(currentAd.image, currentAd.imagePosition);
+
   return (
     <section
       id="inicio"
-      className="min-h-[40vh] sm:min-h-[45vh] md:min-h-[55vh] lg:min-h-[78vh] xl:min-h-[82vh] w-full overflow-hidden relative pb-6"
+      className="min-h-[55vh] sm:min-h-[60vh] md:min-h-[70vh] lg:min-h-[80vh] xl:min-h-[85vh] w-full overflow-hidden relative pb-6"
       onMouseEnter={() => setIsAutoPlaying(false)}
       onMouseLeave={() => setIsAutoPlaying(true)}
       aria-label="Carrusel de anuncios y promociones"
@@ -119,8 +140,9 @@ const AdvertisementCarousel: React.FC = () => {
       )}
 
       {/* Optimized Background Image - Responsive */}
+      {/* Cada imagen tiene su propio objectPosition según su composición */}
       {!isLoading && (
-        <div className="absolute inset-0 z-0 bg-gradient-to-br from-slate-100 to-slate-200">
+        <div className="absolute inset-0 z-0 bg-gradient-to-br from-[#166099] to-[#3698d0]">
           {!imageError ? (
             <Image
               src={currentAd.image}
@@ -131,8 +153,7 @@ const AdvertisementCarousel: React.FC = () => {
               quality={90}
               className="object-cover"
               style={{
-                objectFit: "cover",
-                objectPosition: "center",
+                objectPosition: currentImagePosition,
               }}
               onError={() => {
                 // Silently handle error and show fallback
@@ -152,8 +173,7 @@ const AdvertisementCarousel: React.FC = () => {
               quality={90}
               className="object-cover"
               style={{
-                objectFit: "cover",
-                objectPosition: "center",
+                objectPosition: getImagePosition(fallbackAdvertisements[0].image),
               }}
             />
           )}

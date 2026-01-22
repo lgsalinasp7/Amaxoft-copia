@@ -35,6 +35,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
 
 // Motivos de reserva mock
 const motivosMock = [
@@ -91,6 +92,7 @@ export default function CargaManualPage() {
   };
 
   return (
+    <ProtectedTenantPage permission="configuracion.editar" pageTitle="Carga Manual">
     <div className="space-y-4 max-w-3xl">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -410,5 +412,6 @@ export default function CargaManualPage() {
         </form>
       </Form>
     </div>
+    </ProtectedTenantPage>
   );
 }

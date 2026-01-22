@@ -32,6 +32,8 @@ import {
   BacklogItemFormModal,
 } from "@/components/proyectos/scrum";
 import { toast } from "sonner";
+import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
+import { PermissionGate } from "@/components/auth/PermissionGate";
 
 interface DashboardData {
   proyecto: {
@@ -169,6 +171,7 @@ export default function ProyectoDetailPage() {
   const isSencillo = proyecto.metodoGestion === "SENCILLO";
 
   return (
+    <ProtectedTenantPage permission="proyectos.ver" pageTitle="Detalle de Proyecto">
     <div className="container mx-auto py-6 px-4">
       {/* Header */}
       <div className="mb-6">
@@ -203,12 +206,14 @@ export default function ProyectoDetailPage() {
               <p className="text-muted-foreground mt-1">{proyecto.descripcion}</p>
             )}
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline">
-              <Settings className="h-4 w-4 mr-2" />
-              Configuración
-            </Button>
-          </div>
+          <PermissionGate permission="proyectos.editar">
+            <div className="flex gap-2">
+              <Button variant="outline">
+                <Settings className="h-4 w-4 mr-2" />
+                Configuración
+              </Button>
+            </div>
+          </PermissionGate>
         </div>
       </div>
 
@@ -357,10 +362,12 @@ export default function ProyectoDetailPage() {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <h3 className="font-bold text-lg">Todas las Tareas</h3>
-                <Button onClick={handleAddTarea} className="gap-2">
-                  <Plus className="h-4 w-4" />
-                  Agregar Tarea
-                </Button>
+                <PermissionGate permission="proyectos.editar">
+                  <Button onClick={handleAddTarea} className="gap-2">
+                    <Plus className="h-4 w-4" />
+                    Agregar Tarea
+                  </Button>
+                </PermissionGate>
               </div>
               <div className="space-y-3">
                 {tareas.length === 0 ? (
@@ -451,5 +458,6 @@ export default function ProyectoDetailPage() {
         />
       )}
     </div>
+    </ProtectedTenantPage>
   );
 }

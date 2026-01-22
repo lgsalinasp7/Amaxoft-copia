@@ -1,10 +1,13 @@
 ---
-description: Flujo completo de invitación de usuarios a tenants, incluyendo registro y login
+description: Flujo completo de invitación de usuarios a tenants, incluyendo registro, login, gestión y eliminación de invitaciones
 globs:
   - src/app/invitations/**/*
   - src/app/(auth)/login/page.tsx
   - src/app/(auth)/register/page.tsx
   - src/modules/tenant-auth/services/invitation.service.ts
+  - src/modules/tenant-auth/repository/invitation.repository.ts
+  - src/app/api/tenant-auth/invitations/**/*
+  - src/components/tenant-auth/TenantUsersList.tsx
   - src/lib/auth-utils.ts
 ---
 
@@ -145,7 +148,7 @@ buildRegisterUrl({ email: 'user@example.com', redirect: '/invitations/accept?tok
 // → '/register?email=user%40example.com&redirect=%2Finvitations%2Faccept%3Ftoken%3Dxxx'
 ```
 
-### Login con Redirect
+### Login con Redirect Inteligente
 
 ```typescript
 // src/app/(auth)/login/page.tsx
@@ -153,16 +156,41 @@ buildRegisterUrl({ email: 'user@example.com', redirect: '/invitations/accept?tok
 // 1. Obtener redirect validado de query params
 const redirectUrl = getRedirectFromParams(searchParams);
 
-// 2. En onSubmit exitoso:
+// 2. En onSubmit exitoso - LÓGICA DE REDIRECCIÓN INTELIGENTE:
 if (redirectUrl) {
   // Si hay redirect válido (ej: invitación), usarlo
   router.push(redirectUrl);
 } else if (hasCompletedPurchase) {
+  // Usuario comprador → dashboard principal
   router.push("/dashboard");
 } else {
-  router.push("/");
+  // Usuario sin compra → verificar invitaciones pendientes
+  try {
+    const invitationsResponse = await fetch("/api/tenant-auth/invitations");
+    const invitationsData = await invitationsResponse.json();
+
+    if (invitationsData.success && invitationsData.data?.length > 0) {
+      const invitations = invitationsData.data;
+      
+      if (invitations.length === 1) {
+        // Una sola invitación → redirigir directamente a aceptarla
+        router.push(`/invitations/accept?token=${invitations[0].token}`);
+      } else {
+        // Múltiples invitaciones → página de selección
+        router.push("/select-tenant");
+      }
+    } else {
+      // Sin invitaciones → landing page
+      router.push("/");
+    }
+  } catch (error) {
+    // Error consultando → landing page por defecto
+    router.push("/");
+  }
 }
 ```
+
+**Importante**: Esta lógica asegura que usuarios invitados NUNCA caigan en la landing page de Amaxoft después de autenticarse. Siempre serán dirigidos a su invitación pendiente.
 
 ## Validación de Redirects
 
@@ -208,12 +236,116 @@ Si el usuario está autenticado con un email diferente al de la invitación:
 - Ofrece opción de cerrar sesión e iniciar con otra cuenta
 - No permite aceptar la invitación con email diferente
 
+## Estados de Invitación
+
+Las invitaciones tienen 4 estados posibles definidos en `prisma/schema.prisma`:
+
+| Estado | Descripción | Acciones Permitidas |
+|--------|-------------|---------------------|
+| `PENDING` | Invitación activa esperando aceptación | Reenviar, Cancelar |
+| `ACCEPTED` | Usuario aceptó y tiene acceso al tenant | Ninguna (historial) |
+| `EXPIRED` | Pasó la fecha de expiración (7 días) | Eliminar |
+| `REVOKED` | Cancelada por el administrador | Eliminar |
+
+## Gestión de Invitaciones
+
+### Cancelar Invitación (PENDING → REVOKED)
+
+```typescript
+// src/modules/tenant-auth/services/invitation.service.ts
+
+// Solo invitaciones PENDING pueden cancelarse
+async cancelInvitation(invitationId: string, cancelledById: string) {
+  // Marca la invitación como REVOKED
+  await invitationRepository.revoke(invitationId);
+}
+```
+
+### Eliminar Invitación (REVOKED/EXPIRED → DELETE)
+
+```typescript
+// src/modules/tenant-auth/services/invitation.service.ts
+
+async deleteInvitation(invitationId: string, deletedById: string) {
+  const invitation = await invitationRepository.findById(invitationId);
+
+  // Validaciones:
+  if (invitation.status === "PENDING") {
+    return { error: "Debe cancelarla primero" };
+  }
+  if (invitation.status === "ACCEPTED") {
+    return { error: "No se puede eliminar (historial)" };
+  }
+  
+  // Solo REVOKED o EXPIRED pueden eliminarse físicamente
+  await invitationRepository.delete(invitationId);
+}
+```
+
+**Importante**: La eliminación física permite reutilizar el email para una nueva invitación.
+
+### Flujo de Eliminación en UI
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  1. INVITACIÓN PENDING                                          │
+│     Acciones: [Reenviar] [Cancelar]                             │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                    (click Cancelar)
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  2. INVITACIÓN REVOKED                                          │
+│     Acciones: [Eliminar]                                        │
+│     → Muestra confirmación antes de eliminar                   │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                    (confirmar eliminación)
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  3. INVITACIÓN ELIMINADA                                        │
+│     → Email disponible para nueva invitación                   │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### API Route DELETE Condicional
+
+```typescript
+// src/app/api/tenant-auth/invitations/[invitationId]/route.ts
+
+export async function DELETE(request, { params }) {
+  const invitation = await prismaMain.tenantInvitation.findUnique({
+    where: { id: invitationId },
+    select: { status: true },
+  });
+
+  if (invitation.status === "PENDING") {
+    // Cancelar → marca como REVOKED
+    await invitationService.cancelInvitation(invitationId, userId);
+    return { message: "Invitación cancelada" };
+  }
+  
+  if (invitation.status === "REVOKED" || invitation.status === "EXPIRED") {
+    // Eliminar físicamente
+    await invitationService.deleteInvitation(invitationId, userId);
+    return { message: "Invitación eliminada" };
+  }
+  
+  if (invitation.status === "ACCEPTED") {
+    throw Error("No se puede eliminar invitación aceptada");
+  }
+}
+```
+
 ## API Endpoints Relacionados
 
 | Endpoint | Método | Descripción |
 |----------|--------|-------------|
+| `/api/tenant-auth/invitations` | GET | Lista invitaciones pendientes del usuario |
 | `/api/tenant-auth/invitations/validate` | GET | Valida token de invitación |
 | `/api/tenant-auth/invitations/accept` | POST | Acepta invitación |
+| `/api/tenant-auth/invitations/[id]` | DELETE | Cancela (PENDING) o elimina (REVOKED/EXPIRED) |
+| `/api/tenant-auth/invitations/[id]/resend` | POST | Reenvía invitación |
 | `/api/auth/register` | POST | Registro de usuario nuevo |
 | `/api/auth/login` | POST | Login de usuario |
 
@@ -224,15 +356,61 @@ Si el usuario está autenticado con un email diferente al de la invitación:
 3. **Email Match**: La invitación solo puede ser aceptada por el email especificado
 4. **No Duplicados**: No se puede aceptar una invitación ya aceptada o expirada
 
+## Componente de Gestión: TenantUsersList
+
+El componente `src/components/tenant-auth/TenantUsersList.tsx` maneja la UI de gestión de invitaciones:
+
+```typescript
+// Estados para eliminación
+const [deleteInviteDialog, setDeleteInviteDialog] = useState({
+  open: false,
+  invitation: null,
+});
+const [deletingId, setDeletingId] = useState<string | null>(null);
+
+// Handler de eliminación
+const handleDeleteInvitation = async () => {
+  const response = await fetch(`/api/tenant-auth/invitations/${id}`, {
+    method: "DELETE",
+  });
+  // Actualiza lista después de eliminar
+  fetchInvitations();
+};
+```
+
+### Acciones por Estado en Dropdown
+
+| Estado | Opciones del Menú |
+|--------|-------------------|
+| `PENDING` | Reenviar invitación, Cancelar invitación |
+| `REVOKED` | Eliminar invitación |
+| `EXPIRED` | Eliminar invitación |
+| `ACCEPTED` | Sin opciones (solo visualización) |
+
 ## Debugging
 
-### Verificar Flujo
+### Verificar Flujo de Usuario Invitado
 
-1. Crear invitación desde tenant dashboard
+1. Crear invitación desde tenant dashboard (`/tenant/[slug]/configuracion/usuarios`)
 2. Revisar email enviado (tiene enlace correcto)
 3. Click en enlace → debe llegar a `/invitations/accept`
 4. Si usuario no existe → debe mostrar opción de registro
 5. Registrar → login → auto-accept → tenant dashboard
+
+### Verificar Redirección Inteligente
+
+1. Usuario invitado sin cuenta → registrar
+2. Usuario hace login directo en `/login` (sin venir de invitación)
+3. Sistema debe detectar invitación pendiente automáticamente
+4. Redirigir a `/invitations/accept?token=xxx`
+
+### Verificar Eliminación de Invitaciones
+
+1. Crear invitación para un email
+2. Cancelar invitación (estado → REVOKED)
+3. Debe aparecer opción "Eliminar invitación"
+4. Eliminar invitación
+5. Crear nueva invitación con el mismo email → debe funcionar
 
 ### Logs Útiles
 
@@ -242,4 +420,20 @@ console.log("Status:", status);
 console.log("Invitation:", invitation);
 console.log("User:", user);
 console.log("IsAuthenticated:", isAuthenticated);
+
+// En login page:
+console.log("redirectUrl:", redirectUrl);
+console.log("hasCompletedPurchase:", hasCompletedPurchase);
+console.log("pending invitations:", invitations);
 ```
+
+## Archivos Modificados (Resumen)
+
+| Archivo | Responsabilidad |
+|---------|-----------------|
+| `login/page.tsx` | Redirección inteligente post-login |
+| `invitations/accept/page.tsx` | Validación y auto-aceptación |
+| `invitation.service.ts` | Lógica de negocio (cancel, delete) |
+| `invitation.repository.ts` | Operaciones de BD |
+| `[invitationId]/route.ts` | API DELETE condicional |
+| `TenantUsersList.tsx` | UI de gestión con dropdown |

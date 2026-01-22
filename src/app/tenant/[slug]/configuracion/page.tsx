@@ -21,6 +21,7 @@ import {
   Shield,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
 
 const configSections = [
   {
@@ -80,6 +81,7 @@ export default function ConfiguracionPage() {
   const basePath = `/tenant/${slug}`;
 
   return (
+    <ProtectedTenantPage permission="configuracion.ver" pageTitle="Configuración">
     <div className="space-y-6">
       {/* Header */}
       <div>
@@ -141,5 +143,6 @@ export default function ConfiguracionPage() {
         </CardContent>
       </Card>
     </div>
+    </ProtectedTenantPage>
   );
 }

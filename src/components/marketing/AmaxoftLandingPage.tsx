@@ -190,9 +190,20 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
     }
 
     // Función helper para hacer scroll a un elemento
-    const scrollToElement = (element: HTMLElement, offset: number = 100) => {
+    // Offset dinámico según el tamaño de pantalla para compensar el header fijo
+    const getScrollOffset = () => {
+      if (typeof window === "undefined") return 100;
+      const width = window.innerWidth;
+      if (width >= 1280) return 120; // xl: header h-24 (96px) + margen
+      if (width >= 1024) return 110; // lg: header h-20 (80px) + margen
+      if (width >= 768) return 90; // md: header h-16 (64px) + margen
+      return 80; // sm: header h-14 (56px) + margen
+    };
+
+    const scrollToElement = (element: HTMLElement, offset?: number) => {
+      const dynamicOffset = offset !== undefined ? offset : getScrollOffset();
       const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - offset;
+      const offsetPosition = elementPosition + window.pageYOffset - dynamicOffset;
       window.scrollTo({
         top: offsetPosition,
         behavior: "smooth",
@@ -302,7 +313,7 @@ const AmaxoftLandingPage: React.FC<AmaxoftLandingPageProps> = ({ onLoginClick })
           activeSection={activeSection}
         />
 
-        <main className="pt-20 md:pt-24 lg:pt-28">
+        <main className="pt-14 md:pt-16 lg:pt-20 xl:pt-24">
           {/* Hero - Carga inmediata (sin lazy) */}
           <AdvertisementCarousel />
 

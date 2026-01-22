@@ -39,7 +39,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       return NextResponse.json({ success: false, error: "Tenant no encontrado" }, { status: 404 });
     }
 
-    // Obtener acceso del usuario a este tenant
+    // Obtener acceso del usuario a este tenant con datos del usuario
     const access = await prisma.tenantUserAccess.findUnique({
       where: {
         userId_tenantId: {
@@ -50,6 +50,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       select: {
         rolTenant: true,
         isActive: true,
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            customId: true,
+          },
+        },
       },
     });
 
@@ -74,6 +82,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         logoUrl: tenant.logoUrl,
       },
       userRole: access.rolTenant,
+      user: {
+        id: access.user.id,
+        name: access.user.name || "Usuario",
+        email: access.user.email,
+        code: access.user.customId,
+      },
     });
   } catch (error) {
     logger.error({ error }, "Error getting tenant session");

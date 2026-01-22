@@ -1,0 +1,241 @@
+# Validación de Permisos en Vistas de Tenant
+
+## Descripción
+
+**REGLA OBLIGATORIA**: Toda vista, componente o acción dentro de `/tenant/[slug]/` DEBE validar permisos del usuario utilizando el sistema de permisos dinámicos.
+
+## Aplicabilidad
+
+Esta regla aplica a:
+- `src/app/tenant/[slug]/**/*.tsx`
+- `src/components/tenant/**/*.tsx`
+
+## Sistema de Permisos
+
+### Componentes Disponibles
+
+```tsx
+// 1. ProtectedTenantPage - Para proteger páginas completas
+import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
+
+export default function MiPagina() {
+  return (
+    <ProtectedTenantPage permission="modulo.ver">
+      {/* Contenido de la página */}
+    </ProtectedTenantPage>
+  );
+}
+
+// 2. PermissionGate - Para proteger secciones o botones
+import { PermissionGate } from "@/components/auth/PermissionGate";
+
+<PermissionGate permission="modulo.crear">
+  <Button>Crear Nuevo</Button>
+</PermissionGate>
+
+// 3. IfHasPermission - Versión simplificada
+import { IfHasPermission } from "@/components/auth/PermissionGate";
+
+<IfHasPermission permission="modulo.editar">
+  <EditButton />
+</IfHasPermission>
+
+// 4. usePermissions - Hook para lógica condicional
+import { usePermissions } from "@/hooks/usePermissions";
+
+const { hasPermission, isLoading } = usePermissions();
+if (hasPermission("modulo.eliminar")) {
+  // Mostrar opción de eliminar
+}
+```
+
+## Mapeo de Rutas a Permisos
+
+### Gestión Empresarial ADM (gestion-adm)
+
+| Ruta | Permiso Vista | Permisos Acciones |
+|------|---------------|-------------------|
+| `/tenant/[slug]` | Ninguno | - |
+| `/tenant/[slug]/ordenes` | `ordenes.ver` | `ordenes.crear`, `ordenes.editar` |
+| `/tenant/[slug]/ordenes/[id]` | `ordenes.ver` | `ordenes.editar`, `ordenes.cerrar`, `ordenes.eliminar` |
+| `/tenant/[slug]/proyectos` | `proyectos.ver` | `proyectos.crear`, `proyectos.editar` |
+| `/tenant/[slug]/proyectos/[id]` | `proyectos.ver` | `proyectos.editar`, `proyectos.eliminar` |
+| `/tenant/[slug]/reportes` | `reportes.ver` | `reportes.exportar` |
+| `/tenant/[slug]/configuracion` | `configuracion.ver` | `configuracion.editar` |
+| `/tenant/[slug]/configuracion/usuarios` | `usuarios.ver` | `usuarios.invitar`, `usuarios.editar`, `usuarios.revocar` |
+| `/tenant/[slug]/configuracion/plantillas` | `configuracion.ver` | `configuracion.editar` |
+| `/tenant/[slug]/configuracion/materiales` | `configuracion.ver` | `configuracion.editar` |
+
+### ADM Gestión de Reservas (adm-reservas)
+
+| Ruta | Permiso Vista | Permisos Acciones |
+|------|---------------|-------------------|
+| `/tenant/[slug]` | Ninguno | - |
+| `/tenant/[slug]/reservas` | `reservas.ver` | `reservas.crear`, `reservas.editar` |
+| `/tenant/[slug]/reservas/nueva` | `reservas.crear` | - |
+| `/tenant/[slug]/calculadora-platos` | `calculadora.ver` | `calculadora.usar` |
+| `/tenant/[slug]/carga-historica` | `configuracion.editar` | - |
+| `/tenant/[slug]/carga-historica/manual` | `configuracion.editar` | - |
+| `/tenant/[slug]/carga-historica/excel` | `configuracion.editar` | - |
+| `/tenant/[slug]/reportes` | `reportes.ver` | `reportes.exportar` |
+| `/tenant/[slug]/configuracion` | `configuracion.ver` | `configuracion.editar` |
+| `/tenant/[slug]/configuracion/usuarios` | `usuarios.ver` | `usuarios.invitar`, `usuarios.editar` |
+
+### Punto de Venta (pos)
+
+| Ruta | Permiso Vista | Permisos Acciones |
+|------|---------------|-------------------|
+| `/tenant/[slug]` | Ninguno | - |
+| `/tenant/[slug]/venta` | `ventas.crear` | - |
+| `/tenant/[slug]/productos` | `inventario.ver` | `inventario.editar` |
+| `/tenant/[slug]/caja` | `caja.ver` | `caja.abrir`, `caja.cerrar` |
+| `/tenant/[slug]/reportes` | `reportes.ver` | `reportes.exportar` |
+| `/tenant/[slug]/configuracion` | `configuracion.ver` | `configuracion.editar` |
+| `/tenant/[slug]/configuracion/usuarios` | `usuarios.ver` | `usuarios.invitar` |
+
+## Checklist Obligatorio
+
+Antes de crear o modificar una vista en `/tenant/[slug]/`:
+
+- [ ] 1. **Identificar permiso**: Determinar qué permiso necesita el usuario para ver esta página
+- [ ] 2. **Proteger página**: Envolver el contenido con `<ProtectedTenantPage permission="xxx">`
+- [ ] 3. **Proteger acciones**: Usar `<PermissionGate>` para botones de crear/editar/eliminar
+- [ ] 4. **Actualizar sidebar**: Si es nueva ruta, agregar `permission` al item en `TenantSidebar.tsx`
+- [ ] 5. **Documentar**: Agregar la ruta a este archivo en la sección correspondiente
+- [ ] 6. **Verificar permiso existe**: Confirmar que el permiso está en la BD (`permissions` table)
+
+## Ejemplo Completo
+
+```tsx
+// src/app/tenant/[slug]/ordenes/page.tsx
+
+"use client";
+
+import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
+import { PermissionGate } from "@/components/auth/PermissionGate";
+import { Button } from "@/components/ui/button";
+
+export default function OrdenesPage() {
+  return (
+    <ProtectedTenantPage permission="ordenes.ver">
+      <div className="space-y-4">
+        <div className="flex justify-between">
+          <h1>Órdenes de Trabajo</h1>
+          
+          {/* Solo visible si tiene permiso de crear */}
+          <PermissionGate permission="ordenes.crear">
+            <Button>Nueva Orden</Button>
+          </PermissionGate>
+        </div>
+        
+        {/* Lista de órdenes */}
+        <OrdenesTable />
+        
+        {/* Botón de exportar solo con permiso */}
+        <PermissionGate permission="reportes.exportar">
+          <Button variant="outline">Exportar</Button>
+        </PermissionGate>
+      </div>
+    </ProtectedTenantPage>
+  );
+}
+```
+
+## Permisos Disponibles por Módulo
+
+### Módulo: ordenes (gestion-adm)
+- `ordenes.ver` - Ver lista de órdenes
+- `ordenes.crear` - Crear nuevas órdenes
+- `ordenes.editar` - Editar órdenes existentes
+- `ordenes.eliminar` - Eliminar órdenes
+- `ordenes.cerrar` - Cerrar órdenes
+
+### Módulo: actividades (gestion-adm)
+- `actividades.ver` - Ver actividades
+- `actividades.crear` - Crear actividades
+- `actividades.editar` - Editar actividades
+- `actividades.asignar` - Asignar actividades
+
+### Módulo: proyectos (gestion-adm)
+- `proyectos.ver` - Ver proyectos
+- `proyectos.crear` - Crear proyectos
+- `proyectos.editar` - Editar proyectos
+- `proyectos.eliminar` - Eliminar proyectos
+
+### Módulo: reservas (adm-reservas)
+- `reservas.ver` - Ver reservas
+- `reservas.crear` - Crear reservas
+- `reservas.editar` - Editar reservas
+- `reservas.cancelar` - Cancelar reservas
+- `reservas.confirmar` - Confirmar reservas
+
+### Módulo: calendario (adm-reservas)
+- `calendario.ver` - Ver calendario
+- `calendario.editar` - Editar horarios
+
+### Módulo: clientes (adm-reservas)
+- `clientes.ver` - Ver clientes
+- `clientes.crear` - Crear clientes
+- `clientes.editar` - Editar clientes
+
+### Módulo: calculadora (adm-reservas)
+- `calculadora.ver` - Ver calculadora
+- `calculadora.usar` - Usar calculadora
+
+### Módulo: reportes (todos)
+- `reportes.ver` - Ver reportes
+- `reportes.exportar` - Exportar reportes
+
+### Módulo: usuarios (todos)
+- `usuarios.ver` - Ver usuarios
+- `usuarios.invitar` - Invitar usuarios
+- `usuarios.editar` - Editar usuarios
+- `usuarios.revocar` - Revocar acceso
+
+### Módulo: configuracion (todos)
+- `configuracion.ver` - Ver configuración
+- `configuracion.editar` - Editar configuración
+
+### Módulo: ventas (pos)
+- `ventas.ver` - Ver ventas
+- `ventas.crear` - Crear ventas
+- `ventas.anular` - Anular ventas
+
+### Módulo: caja (pos)
+- `caja.ver` - Ver caja
+- `caja.abrir` - Abrir caja
+- `caja.cerrar` - Cerrar caja
+
+### Módulo: inventario (pos)
+- `inventario.ver` - Ver inventario
+- `inventario.editar` - Editar inventario
+
+## Validación en Backend (Recomendado)
+
+Además de la validación en frontend, se recomienda validar permisos en las APIs:
+
+```typescript
+// En API routes
+import { permissionCheckService } from "@/modules/role-management";
+
+export async function POST(request: NextRequest) {
+  // ... obtener userId y tenantId ...
+  
+  // Validar permiso
+  await permissionCheckService.requirePermission(
+    userId,
+    tenantId,
+    "ordenes.crear"
+  );
+  
+  // Continuar con la lógica...
+}
+```
+
+## Notas Importantes
+
+1. **El Dashboard NO requiere permiso** - Es el punto de entrada básico
+2. **PROPIETARIO tiene todos los permisos** - No validar para este rol
+3. **Cache de permisos**: El hook tiene cache de 5 minutos
+4. **Fallback**: Si no hay permisos cargados, mostrar loading, NO denegar acceso prematuramente
+5. **Sidebar dinámico**: El sidebar oculta automáticamente items sin permiso

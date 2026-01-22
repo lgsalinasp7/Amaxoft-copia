@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
 
 // Tipos
 interface ImportResult {
@@ -163,6 +164,7 @@ export default function ImportarExcelPage() {
   };
 
   return (
+    <ProtectedTenantPage permission="configuracion.editar" pageTitle="Importar Excel">
     <div className="space-y-4 max-w-4xl">
       {/* Pasos */}
       <div className="flex items-center justify-center mb-8">
@@ -410,5 +412,6 @@ export default function ImportarExcelPage() {
         </div>
       )}
     </div>
+    </ProtectedTenantPage>
   );
 }

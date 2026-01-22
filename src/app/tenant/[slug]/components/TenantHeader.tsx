@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { useTenantSession } from "@/hooks/useTenantSession";
+import { useAuthStore } from "@/stores/auth-store";
 
 interface TenantHeaderProps {
   tenant: {
@@ -25,12 +27,6 @@ interface TenantHeaderProps {
     logoUrl?: string | null;
   };
   productName?: string; // Nombre del producto (ej: "Gestión Empresarial ADM")
-  user?: {
-    name: string;
-    email: string;
-    role: string;
-    code?: string;
-  };
 }
 
 // Tipos de notificación para tenants
@@ -147,18 +143,20 @@ function getShortName(name: string): string {
 export function TenantHeader({
   tenant,
   productName = "Gestión Empresarial ADM",
-  user,
 }: TenantHeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const breadcrumbs = getBreadcrumbs(pathname || "", tenant.slug);
 
-  // Estado por defecto del usuario si no se proporciona
-  const currentUser = user || {
-    name: "Usuario",
-    email: "usuario@ejemplo.com",
-    role: "ADMIN",
-    code: undefined,
+  // Obtener datos del usuario desde el hook de sesión del tenant
+  const { user: sessionUser, userRole, isLoading: sessionLoading } = useTenantSession();
+
+  // Usar datos de la sesión o valores por defecto mientras carga
+  const currentUser = {
+    name: sessionUser?.name || "Cargando...",
+    email: sessionUser?.email || "",
+    role: userRole || "COLABORADOR",
+    code: sessionUser?.code,
   };
 
   // Estados para dropdowns
@@ -199,11 +197,15 @@ export function TenantHeader({
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
+  // Obtener función de logout del store
+  const { logout } = useAuthStore();
+
   // Handlers
-  const handleLogout = useCallback(() => {
+  const handleLogout = useCallback(async () => {
     setIsUserMenuOpen(false);
+    await logout();
     router.push("/");
-  }, [router]);
+  }, [router, logout]);
 
   const handleNotificationClick = useCallback((notification: TenantNotification) => {
     setNotifications((prev) =>

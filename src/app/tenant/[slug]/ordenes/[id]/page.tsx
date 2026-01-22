@@ -40,6 +40,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
+import { PermissionGate } from "@/components/auth/PermissionGate";
 
 interface Actividad {
   id: string;
@@ -243,6 +245,7 @@ export default function OrdenDetallePage() {
   };
 
   return (
+    <ProtectedTenantPage permission="ordenes.ver" pageTitle="Detalle de Orden">
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-start justify-between">
@@ -282,28 +285,30 @@ export default function OrdenDetallePage() {
           </div>
         </div>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="icon">
-              <MoreVertical className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem>
-              <Edit className="mr-2 h-4 w-4" />
-              Editar Orden
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <CheckCircle className="mr-2 h-4 w-4" />
-              Marcar como Completada
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-red-600">
-              <Trash className="mr-2 h-4 w-4" />
-              Eliminar
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <PermissionGate permission="ordenes.editar">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="icon">
+                <MoreVertical className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem>
+                <Edit className="mr-2 h-4 w-4" />
+                Editar Orden
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <CheckCircle className="mr-2 h-4 w-4" />
+                Marcar como Completada
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className="text-red-600">
+                <Trash className="mr-2 h-4 w-4" />
+                Eliminar
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </PermissionGate>
       </div>
 
       {/* Métricas */}
@@ -356,10 +361,12 @@ export default function OrdenDetallePage() {
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Actividades ({orden.actividades.length})</CardTitle>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm">
-              <Plus className="mr-2 h-4 w-4" />
-              Agregar
-            </Button>
+            <PermissionGate permission="actividades.crear">
+              <Button variant="outline" size="sm">
+                <Plus className="mr-2 h-4 w-4" />
+                Agregar
+              </Button>
+            </PermissionGate>
             <div className="flex items-center gap-1 border-l pl-2">
               <Button
                 variant={activeView === "kanban" ? "secondary" : "ghost"}
@@ -511,5 +518,6 @@ export default function OrdenDetallePage() {
         </CardContent>
       </Card>
     </div>
+    </ProtectedTenantPage>
   );
 }

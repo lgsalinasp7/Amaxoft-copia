@@ -52,7 +52,7 @@ export const MembershipPlansGrid: React.FC<MembershipPlansGridProps> = ({
 
   return (
     <section
-      className="grid grid-cols-1 md:grid-cols-3 gap-16 sm:gap-20 md:gap-24 lg:gap-16 max-w-8xl mx-auto pt-20 pb-20 sm:pt-24 sm:pb-24 md:pt-16 md:pb-16 px-4 sm:px-6 md:px-2"
+      className="grid grid-cols-1 md:grid-cols-3 gap-12 sm:gap-16 md:gap-20 lg:gap-16 max-w-8xl mx-auto pt-8 sm:pt-12 md:pt-16 lg:pt-20 pb-12 sm:pb-16 md:pb-20 px-4 sm:px-6 md:px-2"
       aria-label="Lista de planes de membresía disponibles"
       role="list"
     >

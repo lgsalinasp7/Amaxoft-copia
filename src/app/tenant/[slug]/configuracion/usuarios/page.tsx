@@ -30,6 +30,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
+import { PermissionGate } from "@/components/auth/PermissionGate";
 
 interface UsuarioTenant {
   id: string;
@@ -153,6 +155,7 @@ export default function UsuariosPage() {
   }
 
   return (
+    <ProtectedTenantPage permission="usuarios.ver" pageTitle="Recursos Humanos">
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -160,10 +163,12 @@ export default function UsuariosPage() {
           <h1 className="text-2xl font-bold text-gray-900">Recursos Humanos</h1>
           <p className="text-gray-500">Gestiona los usuarios y sus roles en el sistema</p>
         </div>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Agregar Usuario
-        </Button>
+        <PermissionGate permission="usuarios.invitar">
+          <Button>
+            <Plus className="mr-2 h-4 w-4" />
+            Agregar Usuario
+          </Button>
+        </PermissionGate>
       </div>
 
       {/* Estadísticas */}
@@ -306,5 +311,6 @@ export default function UsuariosPage() {
         </div>
       )}
     </div>
+    </ProtectedTenantPage>
   );
 }

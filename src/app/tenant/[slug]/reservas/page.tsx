@@ -8,6 +8,7 @@
 
 import React, { useState, useMemo } from "react";
 import { useParams } from "next/navigation";
+import Link from "next/link";
 import {
   Calendar,
   ChevronLeft,
@@ -23,6 +24,8 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
+import { PermissionGate } from "@/components/auth/PermissionGate";
 
 // Tipos
 interface Reserva {
@@ -260,6 +263,7 @@ export default function CalendarioReservasPage() {
   };
 
   return (
+    <ProtectedTenantPage permission="reservas.ver" pageTitle="Calendario de Reservas">
     <div className="space-y-4">
       {/* Barra de acciones */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -276,10 +280,14 @@ export default function CalendarioReservasPage() {
           <Button variant="outline" size="icon">
             <Filter className="h-4 w-4" />
           </Button>
-          <Button className="bg-violet-600 hover:bg-violet-700">
-            <Plus className="h-4 w-4 mr-2" />
-            Nueva Reserva
-          </Button>
+          <PermissionGate permission="reservas.crear">
+            <Link href={`/tenant/${slug}/reservas/nueva`}>
+              <Button className="bg-violet-600 hover:bg-violet-700">
+                <Plus className="h-4 w-4 mr-2" />
+                Nueva Reserva
+              </Button>
+            </Link>
+          </PermissionGate>
         </div>
       </div>
 
@@ -391,5 +399,6 @@ export default function CalendarioReservasPage() {
         </div>
       </div>
     </div>
+    </ProtectedTenantPage>
   );
 }

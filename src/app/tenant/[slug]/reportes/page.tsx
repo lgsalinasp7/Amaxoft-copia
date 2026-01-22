@@ -41,6 +41,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
+import { PermissionGate } from "@/components/auth/PermissionGate";
 
 // Tipos de reportes
 interface ReporteProgresoGeneral {
@@ -321,6 +323,7 @@ export default function ReportesPage() {
   }
 
   return (
+    <ProtectedTenantPage permission="reportes.ver" pageTitle="Reportes y Métricas">
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -343,10 +346,12 @@ export default function ReportesPage() {
           <Button variant="outline" size="icon" onClick={handleRefresh}>
             <RefreshCw className="h-4 w-4" />
           </Button>
-          <Button variant="outline">
-            <Download className="mr-2 h-4 w-4" />
-            Exportar
-          </Button>
+          <PermissionGate permission="reportes.exportar">
+            <Button variant="outline">
+              <Download className="mr-2 h-4 w-4" />
+              Exportar
+            </Button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -878,5 +883,6 @@ export default function ReportesPage() {
         </TabsContent>
       </Tabs>
     </div>
+    </ProtectedTenantPage>
   );
 }

@@ -16,6 +16,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { TenantUsersList } from "@/components/tenant-auth/TenantUsersList";
 import { InviteUserModal } from "@/components/tenant-auth/InviteUserModal";
 import { useTenantSession } from "@/hooks/useTenantSession";
+import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
+import { PermissionGate } from "@/components/auth/PermissionGate";
 
 export default function AccesosPage() {
   const params = useParams();
@@ -40,6 +42,7 @@ export default function AccesosPage() {
   }
 
   return (
+    <ProtectedTenantPage permission="usuarios.ver" pageTitle="Accesos al Sistema">
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
@@ -54,12 +57,14 @@ export default function AccesosPage() {
             Gestiona quién puede acceder a {tenant?.name || "tu empresa"}
           </p>
         </div>
-        {canInvite && (
-          <Button onClick={() => setShowInviteModal(true)}>
-            <UserPlus className="mr-2 h-4 w-4" />
-            Invitar Usuario
-          </Button>
-        )}
+        <PermissionGate permission="usuarios.invitar">
+          {canInvite && (
+            <Button onClick={() => setShowInviteModal(true)}>
+              <UserPlus className="mr-2 h-4 w-4" />
+              Invitar Usuario
+            </Button>
+          )}
+        </PermissionGate>
       </div>
 
       {/* Info Card */}
@@ -118,5 +123,6 @@ export default function AccesosPage() {
         />
       )}
     </div>
+    </ProtectedTenantPage>
   );
 }

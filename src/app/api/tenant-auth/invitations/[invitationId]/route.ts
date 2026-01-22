@@ -43,7 +43,7 @@ export async function DELETE(
     const userRole = auth.context!.user.role;
     const isPlatformAdmin = PLATFORM_ADMIN_ROLES.includes(userRole);
 
-    // Obtener la invitación para verificar permisos
+    // Obtener la invitación para verificar permisos y estado
     const invitation = await prismaMain.tenantInvitation.findUnique({
       where: { id: invitationId },
       select: { tenantId: true, status: true },
@@ -66,27 +66,62 @@ export async function DELETE(
 
       if (!TENANT_ADMIN_ROLES.includes(access.rolTenant)) {
         throw createError.forbidden(
-          "No tienes permisos para cancelar invitaciones",
+          "No tienes permisos para gestionar invitaciones",
           ErrorCode.INSUFFICIENT_PERMISSIONS
         );
       }
     }
 
-    logger.debug({ invitationId, userId, isPlatformAdmin }, "Cancelling invitation");
+    // Determinar acción según el estado de la invitación
+    if (invitation.status === "PENDING") {
+      // Cancelar invitación pendiente (marcar como REVOKED)
+      logger.debug({ invitationId, userId, isPlatformAdmin }, "Cancelling pending invitation");
 
-    const result = await invitationService.cancelInvitation(invitationId, userId);
+      const result = await invitationService.cancelInvitation(invitationId, userId);
 
-    if (!result.success) {
+      if (!result.success) {
+        throw createError.validation(
+          result.error || "Error al cancelar invitación",
+          ErrorCode.INVALID_INPUT
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        message: "Invitación cancelada exitosamente",
+      });
+    } else if (invitation.status === "REVOKED" || invitation.status === "EXPIRED") {
+      // Eliminar físicamente invitaciones canceladas o expiradas
+      logger.debug(
+        { invitationId, userId, isPlatformAdmin, status: invitation.status },
+        "Deleting revoked/expired invitation"
+      );
+
+      const result = await invitationService.deleteInvitation(invitationId, userId);
+
+      if (!result.success) {
+        throw createError.validation(
+          result.error || "Error al eliminar invitación",
+          ErrorCode.INVALID_INPUT
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        message: "Invitación eliminada exitosamente",
+      });
+    } else if (invitation.status === "ACCEPTED") {
+      // No permitir eliminar invitaciones aceptadas
       throw createError.validation(
-        result.error || "Error al cancelar invitación",
+        "No se puede eliminar una invitación aceptada. Se mantiene en el historial.",
+        ErrorCode.INVALID_INPUT
+      );
+    } else {
+      throw createError.validation(
+        "Estado de invitación no válido para esta operación",
         ErrorCode.INVALID_INPUT
       );
     }
-
-    return NextResponse.json({
-      success: true,
-      message: "Invitación cancelada exitosamente",
-    });
   } catch (error) {
     return handleApiError(error);
   }

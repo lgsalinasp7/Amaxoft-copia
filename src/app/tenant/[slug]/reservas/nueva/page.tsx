@@ -45,6 +45,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
 
 // Motivos de reserva mock
 const motivosMock = [
@@ -106,6 +107,7 @@ export default function NuevaReservaPage() {
   };
 
   return (
+    <ProtectedTenantPage permission="reservas.crear" pageTitle="Nueva Reserva">
     <div className="space-y-4 max-w-4xl">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -525,5 +527,6 @@ export default function NuevaReservaPage() {
         </form>
       </Form>
     </div>
+    </ProtectedTenantPage>
   );
 }

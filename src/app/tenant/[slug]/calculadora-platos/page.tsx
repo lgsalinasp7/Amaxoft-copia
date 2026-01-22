@@ -31,6 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
 
 // Tipos
 type TipoComponente = "ENTRADA" | "PLATO_FUERTE" | "ENSALADA" | "BEBIDA" | "POSTRE";
@@ -221,6 +222,7 @@ export default function CalculadoraPlatosPage() {
   };
 
   return (
+    <ProtectedTenantPage permission="calculadora.ver" pageTitle="Calculadora de Platos">
     <div className="space-y-4">
       {/* Barra de acciones */}
       <div className="flex justify-end gap-2">
@@ -451,5 +453,6 @@ export default function CalculadoraPlatosPage() {
         </div>
       </div>
     </div>
+    </ProtectedTenantPage>
   );
 }

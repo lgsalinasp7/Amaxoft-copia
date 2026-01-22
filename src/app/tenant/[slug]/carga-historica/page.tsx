@@ -11,6 +11,7 @@ import { useParams, useRouter } from "next/navigation";
 import { History, FileText, FileSpreadsheet, ArrowRight } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
 
 export default function CargaHistoricaPage() {
   const params = useParams();
@@ -18,6 +19,7 @@ export default function CargaHistoricaPage() {
   const slug = (params?.slug as string) ?? "";
 
   return (
+    <ProtectedTenantPage permission="configuracion.editar" pageTitle="Carga Histórica">
     <div className="space-y-4 max-w-4xl">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Carga Manual */}
@@ -112,5 +114,6 @@ export default function CargaHistoricaPage() {
         </CardContent>
       </Card>
     </div>
+    </ProtectedTenantPage>
   );
 }

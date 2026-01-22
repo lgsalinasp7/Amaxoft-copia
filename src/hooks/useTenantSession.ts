@@ -28,11 +28,20 @@ export interface TenantSessionData {
   logoUrl?: string;
 }
 
+export interface TenantUserData {
+  id: string;
+  name: string;
+  email: string;
+  code?: string;
+}
+
 interface UseTenantSessionReturn {
   /** Datos del tenant */
   tenant: TenantSessionData | null;
   /** Rol del usuario en este tenant */
   userRole: string | null;
+  /** Datos del usuario autenticado */
+  user: TenantUserData | null;
   /** Estado de carga */
   isLoading: boolean;
   /** Mensaje de error si existe */
@@ -47,6 +56,7 @@ export function useTenantSession(): UseTenantSessionReturn {
 
   const [tenant, setTenant] = useState<TenantSessionData | null>(null);
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [user, setUser] = useState<TenantUserData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,6 +64,7 @@ export function useTenantSession(): UseTenantSessionReturn {
     if (!slug) {
       setTenant(null);
       setUserRole(null);
+      setUser(null);
       setIsLoading(false);
       return;
     }
@@ -80,6 +91,7 @@ export function useTenantSession(): UseTenantSessionReturn {
       if (data.success) {
         setTenant(data.tenant);
         setUserRole(data.userRole || "COLABORADOR");
+        setUser(data.user || null);
       } else {
         throw new Error(data.error || "Error desconocido");
       }
@@ -88,6 +100,7 @@ export function useTenantSession(): UseTenantSessionReturn {
       setError(errorMessage);
       setTenant(null);
       setUserRole(null);
+      setUser(null);
     } finally {
       setIsLoading(false);
     }
@@ -100,6 +113,7 @@ export function useTenantSession(): UseTenantSessionReturn {
   return {
     tenant,
     userRole,
+    user,
     isLoading,
     error,
     refetch: fetchSession,

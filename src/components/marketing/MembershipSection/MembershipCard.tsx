@@ -106,11 +106,11 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
         aria-label={`Cotizar membresía ${title} - ${price} ${period}`}
         data-testid={`membership-card-${title.toLowerCase().replace(/\s+/g, "-")}`}
         data-membership-name={title}
-        className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 pt-[120px] sm:pt-[130px] md:pt-[140px] lg:pt-[130px] pb-8 sm:pb-6 px-4 sm:px-6 md:px-8 lg:px-12 flex flex-col min-h-[460px] sm:min-h-[480px] md:min-h-[500px] lg:min-h-[490px] relative z-10 border-[3px] border-slate-300 group-hover:border-amaxoft-blue/70 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amaxoft-blue focus:ring-offset-2"
+        className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 pt-[120px] sm:pt-[130px] md:pt-[140px] lg:pt-[130px] pb-8 sm:pb-6 px-4 sm:px-6 md:px-8 lg:px-12 flex flex-col min-h-[460px] sm:min-h-[480px] md:min-h-[500px] lg:min-h-[490px] relative z-10 border-[3px] border-slate-300 group-hover:border-amaxoft-blue/70 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amaxoft-blue focus:ring-offset-2 mx-auto max-w-full"
       >
         {/* Icono */}
         <div
-          className="absolute top-[-50px] sm:top-[-55px] md:top-[-60px] lg:top-[-50px] left-1/2 transform -translate-x-1/2 z-20"
+          className="absolute top-[-45px] sm:top-[-50px] md:top-[-55px] lg:top-[-50px] left-1/2 transform -translate-x-1/2 z-20"
           aria-hidden="true"
         >
           <div
@@ -125,6 +125,7 @@ export const MembershipCard: React.FC<MembershipCardProps> = ({
                 sizes="(max-width: 640px) 256px, (max-width: 768px) 288px, (max-width: 1024px) 320px, 288px"
                 priority
                 className="object-cover group-hover:scale-105 transition-transform duration-300"
+                style={{ objectFit: "cover", objectPosition: "center" }}
               />
             </div>
           </div>

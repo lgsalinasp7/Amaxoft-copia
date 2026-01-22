@@ -15,6 +15,8 @@ import {
   Settings,
   ChevronDown,
   X,
+  Database,
+  Shield,
 } from "lucide-react";
 import Image from "next/image";
 import { UserRole } from "@/types/auth-extended";
@@ -78,6 +80,20 @@ const sidebarItems: SidebarItem[] = [
     href: "/dashboard/empresas",
     icon: Building2,
     roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+  },
+  {
+    name: "Maestros",
+    href: "/dashboard/maestros",
+    icon: Database,
+    roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+    subItems: [
+      {
+        name: "Roles de Tenant",
+        href: "/dashboard/maestros/roles",
+        icon: Shield,
+        roles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+      },
+    ],
   },
   {
     name: "Configuracion",
@@ -144,10 +160,13 @@ export default function DashboardSidebar({
     });
   };
 
-  // Auto-expand configuracion si estamos en una ruta de settings
+  // Auto-expand menus si estamos en una ruta correspondiente
   useEffect(() => {
     if (pathname?.startsWith("/dashboard/settings")) {
       setExpandedItems((prev) => new Set(prev).add("Configuracion"));
+    }
+    if (pathname?.startsWith("/dashboard/maestros")) {
+      setExpandedItems((prev) => new Set(prev).add("Maestros"));
     }
   }, [pathname]);
 

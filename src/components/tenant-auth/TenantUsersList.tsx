@@ -59,6 +59,7 @@ import {
   Clock,
   Users,
   UserPlus,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -159,6 +160,13 @@ export function TenantUsersList({
     open: false,
     invitation: null,
   });
+  const [deleteInviteDialog, setDeleteInviteDialog] = useState<{
+    open: boolean;
+    invitation: PendingInvitation | null;
+  }>({
+    open: false,
+    invitation: null,
+  });
   const [selectedRoleId, setSelectedRoleId] = useState<string>("");
 
   // Loading states for actions
@@ -166,6 +174,7 @@ export function TenantUsersList({
   const [changingRole, setChangingRole] = useState(false);
   const [resendingId, setResendingId] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const canManageUsers = ["ADM1", "ADM2", "CEO1", "PROPIETARIO", "ADMIN"].includes(currentUserRole);
 
@@ -405,6 +414,35 @@ export function TenantUsersList({
     } finally {
       setCancellingId(null);
       setCancelInviteDialog({ open: false, invitation: null });
+    }
+  };
+
+  // Delete invitation (for REVOKED or EXPIRED)
+  const handleDeleteInvitation = async () => {
+    if (!deleteInviteDialog.invitation) return;
+
+    setDeletingId(deleteInviteDialog.invitation.id);
+    try {
+      const response = await fetch(
+        `/api/tenant-auth/invitations/${deleteInviteDialog.invitation.id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      const data = await response.json();
+
+      if (data.success) {
+        toast.success("Invitación eliminada exitosamente");
+        fetchInvitations();
+      } else {
+        toast.error(data.error || "Error al eliminar invitación");
+      }
+    } catch (err) {
+      toast.error("Error de conexión");
+    } finally {
+      setDeletingId(null);
+      setDeleteInviteDialog({ open: false, invitation: null });
     }
   };
 
@@ -742,7 +780,7 @@ export function TenantUsersList({
                         </TableCell>
                         {canManageUsers && (
                           <TableCell>
-                            {(isPending || isExpired) && invitation.status !== "ACCEPTED" && (
+                            {invitation.status !== "ACCEPTED" && (
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                   <Button variant="ghost" size="icon" className="h-8 w-8">
@@ -750,26 +788,45 @@ export function TenantUsersList({
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
-                                  <DropdownMenuItem
-                                    onClick={() => handleResendInvitation(invitation.id)}
-                                    disabled={resendingId === invitation.id}
-                                  >
-                                    {resendingId === invitation.id ? (
-                                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                                    ) : (
-                                      <RefreshCw className="h-4 w-4 mr-2" />
-                                    )}
-                                    Reenviar invitación
-                                  </DropdownMenuItem>
                                   {invitation.status === "PENDING" && (
+                                    <>
+                                      <DropdownMenuItem
+                                        onClick={() => handleResendInvitation(invitation.id)}
+                                        disabled={resendingId === invitation.id}
+                                      >
+                                        {resendingId === invitation.id ? (
+                                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                        ) : (
+                                          <RefreshCw className="h-4 w-4 mr-2" />
+                                        )}
+                                        Reenviar invitación
+                                      </DropdownMenuItem>
+                                      <DropdownMenuItem
+                                        className="text-red-600"
+                                        onClick={() =>
+                                          setCancelInviteDialog({ open: true, invitation })
+                                        }
+                                      >
+                                        <MailX className="h-4 w-4 mr-2" />
+                                        Cancelar invitación
+                                      </DropdownMenuItem>
+                                    </>
+                                  )}
+                                  {(invitation.status === "REVOKED" ||
+                                    invitation.status === "EXPIRED") && (
                                     <DropdownMenuItem
                                       className="text-red-600"
                                       onClick={() =>
-                                        setCancelInviteDialog({ open: true, invitation })
+                                        setDeleteInviteDialog({ open: true, invitation })
                                       }
+                                      disabled={deletingId === invitation.id}
                                     >
-                                      <MailX className="h-4 w-4 mr-2" />
-                                      Cancelar invitación
+                                      {deletingId === invitation.id ? (
+                                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                      ) : (
+                                        <Trash2 className="h-4 w-4 mr-2" />
+                                      )}
+                                      Eliminar invitación
                                     </DropdownMenuItem>
                                   )}
                                 </DropdownMenuContent>
@@ -866,6 +923,35 @@ export function TenantUsersList({
             >
               {cancellingId ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
               Cancelar invitación
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete Invitation Dialog */}
+      <AlertDialog
+        open={deleteInviteDialog.open}
+        onOpenChange={(open) => !open && setDeleteInviteDialog({ open: false, invitation: null })}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Eliminar invitación?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta acción eliminará permanentemente la invitación{" "}
+              {deleteInviteDialog.invitation?.status === "REVOKED" ? "cancelada" : "expirada"} para{" "}
+              <span className="font-medium">{deleteInviteDialog.invitation?.email}</span>. Después de
+              eliminar, podrás crear una nueva invitación para este email.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={!!deletingId}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteInvitation}
+              disabled={!!deletingId}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {deletingId ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+              Eliminar invitación
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

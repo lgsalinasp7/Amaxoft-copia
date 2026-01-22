@@ -33,6 +33,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
+import { PermissionGate } from "@/components/auth/PermissionGate";
 
 interface Plantilla {
   id: string;
@@ -143,6 +145,7 @@ export default function PlantillasPage() {
   }
 
   return (
+    <ProtectedTenantPage permission="configuracion.editar" pageTitle="Plantillas">
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -152,10 +155,12 @@ export default function PlantillasPage() {
             Crea y gestiona plantillas de órdenes de trabajo reutilizables
           </p>
         </div>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Nueva Plantilla
-        </Button>
+        <PermissionGate permission="configuracion.editar">
+          <Button>
+            <Plus className="mr-2 h-4 w-4" />
+            Nueva Plantilla
+          </Button>
+        </PermissionGate>
       </div>
 
       {/* Estadísticas */}
@@ -317,11 +322,14 @@ export default function PlantillasPage() {
         <div className="flex flex-col items-center justify-center py-12">
           <FileText className="mb-4 h-12 w-12 text-gray-300" />
           <p className="text-gray-500">No se encontraron plantillas</p>
-          <Button variant="link" className="mt-2">
-            Crear primera plantilla
-          </Button>
+          <PermissionGate permission="configuracion.editar">
+            <Button variant="link" className="mt-2">
+              Crear primera plantilla
+            </Button>
+          </PermissionGate>
         </div>
       )}
     </div>
+    </ProtectedTenantPage>
   );
 }

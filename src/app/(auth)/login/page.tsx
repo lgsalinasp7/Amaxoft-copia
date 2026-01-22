@@ -65,7 +65,7 @@ function LoginContent() {
       const hasCompletedPurchase = user?.hasCompletedPurchase || false;
 
       // Determinar destino de redirección
-      // Prioridad: redirect URL > hasCompletedPurchase > landing
+      // Prioridad: redirect URL > hasCompletedPurchase > invitaciones pendientes > landing
       let destination: string;
       let toastDescription: string;
 
@@ -77,8 +77,34 @@ function LoginContent() {
         destination = "/dashboard";
         toastDescription = "Ingresando al dashboard...";
       } else {
-        destination = "/";
-        toastDescription = "Redirigiendo a la página principal...";
+        // Verificar si tiene invitaciones pendientes
+        try {
+          const invitationsResponse = await fetch("/api/tenant-auth/invitations");
+          const invitationsData = await invitationsResponse.json();
+
+          if (invitationsData.success && invitationsData.data && invitationsData.data.length > 0) {
+            const invitations = invitationsData.data;
+
+            if (invitations.length === 1) {
+              // Si solo hay una invitación, redirigir directamente a aceptarla
+              destination = `/invitations/accept?token=${invitations[0].token}`;
+              toastDescription = "Redirigiendo a tu invitación...";
+            } else {
+              // Si hay múltiples invitaciones, redirigir a selección
+              destination = "/select-tenant";
+              toastDescription = "Tienes invitaciones pendientes...";
+            }
+          } else {
+            // No hay invitaciones pendientes, ir a landing page
+            destination = "/";
+            toastDescription = "Redirigiendo a la página principal...";
+          }
+        } catch (error) {
+          // Si falla la consulta de invitaciones, ir a landing page por defecto
+          console.error("Error checking pending invitations:", error);
+          destination = "/";
+          toastDescription = "Redirigiendo a la página principal...";
+        }
       }
 
       // Toast de éxito
