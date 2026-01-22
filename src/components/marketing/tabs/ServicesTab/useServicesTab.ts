@@ -100,7 +100,14 @@ export function useServicesTab({
         onContinue();
       }
     },
-    [selectedMembership, selectedContractPlan?.id, selectedServices.length, onContinue, t, setActiveTab]
+    [
+      selectedMembership,
+      selectedContractPlan?.id,
+      selectedServices.length,
+      onContinue,
+      t,
+      setActiveTab,
+    ]
   );
 
   // Con membresía: siempre puede continuar (servicios opcionales), pero debe tener plan de contrato

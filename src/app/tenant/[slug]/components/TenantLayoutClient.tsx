@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { TenantSidebar } from "./TenantSidebar";
 import { TenantHeader } from "./TenantHeader";
 import Image from "next/image";
+import { useTenantSession } from "@/hooks/useTenantSession";
 
 interface TenantLayoutClientProps {
   tenant: {
@@ -27,6 +28,9 @@ export function TenantLayoutClient({
   children,
 }: TenantLayoutClientProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Obtener sesión del tenant UNA sola vez para todo el layout
+  const { user: sessionUser, userRole, isLoading: sessionLoading } = useTenantSession();
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
@@ -76,7 +80,13 @@ export function TenantLayoutClient({
 
       {/* ========== DESKTOP: Header Unificado (Solo visible en desktop) ========== */}
       <div className="hidden lg:block">
-        <TenantHeader tenant={tenant} productName={productName} />
+        <TenantHeader
+          tenant={tenant}
+          productName={productName}
+          sessionUser={sessionUser}
+          userRole={userRole}
+          sessionLoading={sessionLoading}
+        />
       </div>
 
       {/* ========== MOBILE: Sidebar Overlay ========== */}
@@ -129,7 +139,13 @@ export function TenantLayoutClient({
         <main className="flex-1 flex flex-col overflow-y-auto">
           {/* Mobile Header (título + acciones) - Solo visible en mobile */}
           <div className="lg:hidden">
-            <TenantHeader tenant={tenant} productName={productName} />
+            <TenantHeader
+              tenant={tenant}
+              productName={productName}
+              sessionUser={sessionUser}
+              userRole={userRole}
+              sessionLoading={sessionLoading}
+            />
           </div>
 
           {/* Content */}

@@ -18,9 +18,9 @@ import {
 import Link from "next/link";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { useTenantSession } from "@/hooks/useTenantSession";
 import { useAuthStore } from "@/stores/auth-store";
 import { ProfileModal } from "@/components/marketing/ProfileModal";
+import type { TenantUserData } from "@/hooks/useTenantSession";
 
 interface TenantHeaderProps {
   tenant: {
@@ -29,6 +29,9 @@ interface TenantHeaderProps {
     logoUrl?: string | null;
   };
   productName?: string; // Nombre del producto (ej: "Gestión Empresarial ADM")
+  sessionUser?: TenantUserData | null;
+  userRole?: string | null;
+  sessionLoading?: boolean;
 }
 
 // Tipos de notificación para tenants
@@ -145,17 +148,17 @@ function getShortName(name: string): string {
 export function TenantHeader({
   tenant,
   productName = "Gestión Empresarial ADM",
+  sessionUser,
+  userRole,
+  sessionLoading = false,
 }: TenantHeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const breadcrumbs = getBreadcrumbs(pathname || "", tenant.slug);
 
-  // Obtener datos del usuario desde el hook de sesión del tenant
-  const { user: sessionUser, userRole, isLoading: sessionLoading } = useTenantSession();
-
   // Usar datos de la sesión o valores por defecto mientras carga
   const currentUser = {
-    name: sessionUser?.name || "Cargando...",
+    name: sessionUser?.name || (sessionLoading ? "Cargando..." : "Usuario"),
     email: sessionUser?.email || "",
     role: userRole || "COLABORADOR",
     code: sessionUser?.code,
