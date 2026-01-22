@@ -56,6 +56,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
             name: true,
             email: true,
             customId: true,
+            profilePhoto: true,
+            image: true,
           },
         },
       },
@@ -87,6 +89,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         name: access.user.name || "Usuario",
         email: access.user.email,
         code: access.user.customId,
+        profilePhoto: access.user.profilePhoto,
+        image: access.user.image,
       },
     });
   } catch (error) {

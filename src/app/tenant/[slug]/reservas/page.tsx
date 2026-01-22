@@ -264,141 +264,141 @@ export default function CalendarioReservasPage() {
 
   return (
     <ProtectedTenantPage permission="reservas.ver" pageTitle="Calendario de Reservas">
-    <div className="space-y-4">
-      {/* Barra de acciones */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <Input
-            placeholder="Buscar reservas..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10"
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon">
-            <Filter className="h-4 w-4" />
-          </Button>
-          <PermissionGate permission="reservas.crear">
-            <Link href={`/tenant/${slug}/reservas/nueva`}>
-              <Button className="bg-violet-600 hover:bg-violet-700">
-                <Plus className="h-4 w-4 mr-2" />
-                Nueva Reserva
-              </Button>
-            </Link>
-          </PermissionGate>
-        </div>
-      </div>
-
-      {/* Contenido principal */}
-      <div>
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Calendario */}
-          <div className="lg:col-span-3">
-            <Card>
-              <CardHeader className="pb-4">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-xl font-semibold">
-                    {monthNames[month]} {year}
-                  </CardTitle>
-                  <div className="flex items-center gap-2">
-                    <Button variant="outline" size="icon" onClick={goToPreviousMonth}>
-                      <ChevronLeft className="h-4 w-4" />
-                    </Button>
-                    <Button variant="outline" onClick={goToToday}>
-                      Hoy
-                    </Button>
-                    <Button variant="outline" size="icon" onClick={goToNextMonth}>
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                {/* Días de la semana */}
-                <div className="grid grid-cols-7 mb-2">
-                  {dayNames.map((day) => (
-                    <div key={day} className="text-center text-sm font-medium text-gray-500 py-2">
-                      {day}
-                    </div>
-                  ))}
-                </div>
-
-                {/* Celdas del calendario */}
-                <div className="grid grid-cols-7">
-                  {/* Celdas vacías al inicio */}
-                  {Array.from({ length: firstDayOfMonth }).map((_, i) => (
-                    <div key={`empty-${i}`} className="min-h-[100px] border border-gray-100" />
-                  ))}
-
-                  {/* Días del mes */}
-                  {Array.from({ length: daysInMonth }).map((_, i) => {
-                    const day = i + 1;
-                    return (
-                      <DayCell
-                        key={day}
-                        day={day}
-                        month={month}
-                        year={year}
-                        reservas={reservas}
-                        isToday={isToday(day)}
-                        isSelected={isSelected(day)}
-                        onClick={() => setSelectedDate(new Date(year, month, day))}
-                      />
-                    );
-                  })}
-                </div>
-              </CardContent>
-            </Card>
+      <div className="space-y-4">
+        {/* Barra de acciones */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="relative flex-1 max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Input
+              placeholder="Buscar reservas..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+            />
           </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="icon">
+              <Filter className="h-4 w-4" />
+            </Button>
+            <PermissionGate permission="reservas.crear">
+              <Link href={`/tenant/${slug}/reservas/nueva`}>
+                <Button className="bg-violet-600 hover:bg-violet-700">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Nueva Reserva
+                </Button>
+              </Link>
+            </PermissionGate>
+          </div>
+        </div>
 
-          {/* Panel Lateral - Reservas del Día */}
-          <div className="lg:col-span-1">
-            <Card>
-              <CardHeader className="pb-4">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg font-semibold">Reservas del Día</CardTitle>
-                  <Badge variant="outline" className="text-violet-600">
-                    {selectedDate?.getDate()} {monthNames[selectedDate?.getMonth() || 0]}
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent>
-                {reservasDelDiaSeleccionado.length > 0 ? (
-                  <div className="space-y-4">
-                    {reservasDelDiaSeleccionado.map((reserva) => (
-                      <ReservaSidebar key={reserva.id} reserva={reserva} />
+        {/* Contenido principal */}
+        <div>
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            {/* Calendario */}
+            <div className="lg:col-span-3">
+              <Card>
+                <CardHeader className="pb-4">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-xl font-semibold">
+                      {monthNames[month]} {year}
+                    </CardTitle>
+                    <div className="flex items-center gap-2">
+                      <Button variant="outline" size="icon" onClick={goToPreviousMonth}>
+                        <ChevronLeft className="h-4 w-4" />
+                      </Button>
+                      <Button variant="outline" onClick={goToToday}>
+                        Hoy
+                      </Button>
+                      <Button variant="outline" size="icon" onClick={goToNextMonth}>
+                        <ChevronRight className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  {/* Días de la semana */}
+                  <div className="grid grid-cols-7 mb-2">
+                    {dayNames.map((day) => (
+                      <div key={day} className="text-center text-sm font-medium text-gray-500 py-2">
+                        {day}
+                      </div>
                     ))}
                   </div>
-                ) : (
-                  <div className="text-center py-8 text-gray-500">
-                    <Calendar className="h-12 w-12 mx-auto mb-3 text-gray-300" />
-                    <p>No hay reservas para este día</p>
-                  </div>
-                )}
 
-                {reservasDelDiaSeleccionado.length > 0 && (
-                  <div className="mt-6 pt-4 border-t">
-                    <Button variant="link" className="text-violet-600 w-full">
-                      Ver todas las reservas →
-                    </Button>
-                  </div>
-                )}
+                  {/* Celdas del calendario */}
+                  <div className="grid grid-cols-7">
+                    {/* Celdas vacías al inicio */}
+                    {Array.from({ length: firstDayOfMonth }).map((_, i) => (
+                      <div key={`empty-${i}`} className="min-h-[100px] border border-gray-100" />
+                    ))}
 
-                {/* Indicador de sincronización */}
-                {reservasDelDiaSeleccionado.length > 0 && (
-                  <div className="mt-4 flex items-center justify-center gap-2 text-sm text-green-600 bg-green-50 rounded-lg py-2">
-                    <span className="w-2 h-2 rounded-full bg-green-500" />
-                    Sincronizado: {reservasDelDiaSeleccionado.length} reservaciones nuevas hoy
+                    {/* Días del mes */}
+                    {Array.from({ length: daysInMonth }).map((_, i) => {
+                      const day = i + 1;
+                      return (
+                        <DayCell
+                          key={day}
+                          day={day}
+                          month={month}
+                          year={year}
+                          reservas={reservas}
+                          isToday={isToday(day)}
+                          isSelected={isSelected(day)}
+                          onClick={() => setSelectedDate(new Date(year, month, day))}
+                        />
+                      );
+                    })}
                   </div>
-                )}
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Panel Lateral - Reservas del Día */}
+            <div className="lg:col-span-1">
+              <Card>
+                <CardHeader className="pb-4">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-lg font-semibold">Reservas del Día</CardTitle>
+                    <Badge variant="outline" className="text-violet-600">
+                      {selectedDate?.getDate()} {monthNames[selectedDate?.getMonth() || 0]}
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  {reservasDelDiaSeleccionado.length > 0 ? (
+                    <div className="space-y-4">
+                      {reservasDelDiaSeleccionado.map((reserva) => (
+                        <ReservaSidebar key={reserva.id} reserva={reserva} />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8 text-gray-500">
+                      <Calendar className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+                      <p>No hay reservas para este día</p>
+                    </div>
+                  )}
+
+                  {reservasDelDiaSeleccionado.length > 0 && (
+                    <div className="mt-6 pt-4 border-t">
+                      <Button variant="link" className="text-violet-600 w-full">
+                        Ver todas las reservas →
+                      </Button>
+                    </div>
+                  )}
+
+                  {/* Indicador de sincronización */}
+                  {reservasDelDiaSeleccionado.length > 0 && (
+                    <div className="mt-4 flex items-center justify-center gap-2 text-sm text-green-600 bg-green-50 rounded-lg py-2">
+                      <span className="w-2 h-2 rounded-full bg-green-500" />
+                      Sincronizado: {reservasDelDiaSeleccionado.length} reservaciones nuevas hoy
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
       </div>
-    </div>
     </ProtectedTenantPage>
   );
 }

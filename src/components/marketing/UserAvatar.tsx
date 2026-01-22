@@ -7,6 +7,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/hooks/useI18n";
 import { ProfileModal } from "./ProfileModal";
+import Image from "next/image";
 
 interface UserAvatarProps {
   onLoginClick: () => void;
@@ -184,6 +185,9 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
       ? user.email.split("@")[0]
       : "Usuario";
 
+  // Obtener URL del avatar del usuario
+  const userAvatarUrl = user?.profilePhoto || user?.image;
+
   return (
     <div ref={dropdownRef} className={`relative ${className}`} style={{ zIndex: 9999 }}>
       {/* Avatar Button */}
@@ -197,15 +201,27 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
         className="flex items-center space-x-2 px-3 py-2 rounded-xl bg-white border-2 border-slate-200 hover:border-amaxoft-blue/50 hover:shadow-lg transition-all duration-300 group shadow-sm max-w-[280px]"
         data-testid="user-avatar"
       >
-        {/* Avatar Circle - Minimalista y atractivo */}
-        <div
-          className="w-9 h-9 min-w-[36px] rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg ring-2 ring-white/30 group-hover:ring-amaxoft-blue/20 transition-all duration-300"
-          style={{
-            background: "linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)",
-          }}
-        >
-          {initials}
-        </div>
+        {/* Avatar Circle - Muestra imagen si existe, sino iniciales */}
+        {userAvatarUrl ? (
+          <div className="relative w-9 h-9 min-w-[36px] rounded-full overflow-hidden shadow-lg ring-2 ring-white/30 group-hover:ring-amaxoft-blue/20 transition-all duration-300">
+            <Image
+              src={userAvatarUrl}
+              alt={displayName}
+              fill
+              className="object-cover"
+              sizes="36px"
+            />
+          </div>
+        ) : (
+          <div
+            className="w-9 h-9 min-w-[36px] rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg ring-2 ring-white/30 group-hover:ring-amaxoft-blue/20 transition-all duration-300"
+            style={{
+              background: "linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)",
+            }}
+          >
+            {initials}
+          </div>
+        )}
 
         {/* User Name */}
         <div className="flex flex-col items-start min-w-0 flex-1">
@@ -252,14 +268,26 @@ export default function UserAvatar({ onLoginClick, className = "" }: UserAvatarP
               {/* User Info */}
               <div className="px-4 py-3 border-b border-gray-100">
                 <div className="flex items-center space-x-3">
-                  <div
-                    className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md"
-                    style={{
-                      background: "linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)",
-                    }}
-                  >
-                    {initials}
-                  </div>
+                  {userAvatarUrl ? (
+                    <div className="relative w-10 h-10 rounded-full overflow-hidden shadow-md ring-2 ring-white">
+                      <Image
+                        src={userAvatarUrl}
+                        alt={displayName}
+                        fill
+                        className="object-cover"
+                        sizes="40px"
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md"
+                      style={{
+                        background: "linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)",
+                      }}
+                    >
+                      {initials}
+                    </div>
+                  )}
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-gray-900 truncate">
                       {user?.name || user?.email?.split("@")[0] || "Usuario"}

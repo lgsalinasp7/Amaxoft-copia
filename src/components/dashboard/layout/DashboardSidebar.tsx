@@ -17,6 +17,7 @@ import {
   X,
   Database,
   Shield,
+  Globe,
 } from "lucide-react";
 import Image from "next/image";
 import { UserRole } from "@/types/auth-extended";
@@ -284,8 +285,16 @@ export default function DashboardSidebar({
         </div>
       </nav>
 
-      {/* Footer - versión de la app */}
-      <div className="p-3 border-t border-gray-200">
+      {/* Footer - Enlace a Amaxoft Web y versión */}
+      <div className="p-3 border-t border-gray-200 space-y-2">
+        {/* Enlace a la landing page */}
+        <button
+          onClick={() => router.push("/")}
+          className="w-full flex items-center gap-2 px-3 py-2 text-sm font-medium text-[#166099] hover:bg-[#166099]/10 rounded-lg transition-colors"
+        >
+          <Globe className="h-4 w-4" />
+          <span>Amaxoft Web</span>
+        </button>
         <p className="text-xs text-gray-400 text-center">Amaxoft v1.0</p>
       </div>
     </div>

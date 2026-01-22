@@ -16,9 +16,11 @@ import {
   Settings,
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { useTenantSession } from "@/hooks/useTenantSession";
 import { useAuthStore } from "@/stores/auth-store";
+import { ProfileModal } from "@/components/marketing/ProfileModal";
 
 interface TenantHeaderProps {
   tenant: {
@@ -162,10 +164,14 @@ export function TenantHeader({
   // Estados para dropdowns
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
   // Refs para detectar clicks fuera
   const notificationsRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
+
+  // Obtener URL del avatar del usuario
+  const userAvatarUrl = sessionUser?.profilePhoto || sessionUser?.image;
 
   // Notificaciones mock - En producción vendría de un hook/API
   const [notifications, setNotifications] = useState<TenantNotification[]>([
@@ -441,15 +447,27 @@ export function TenantHeader({
                       : "bg-white border-gray-200 hover:border-[#166099]/30 hover:shadow-md"
                   )}
                 >
-                  {/* Avatar con gradiente Amaxoft */}
-                  <div
-                    className="w-8 h-8 sm:w-9 sm:h-9 min-w-[32px] sm:min-w-[36px] rounded-full flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-md"
-                    style={{
-                      background: "linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)",
-                    }}
-                  >
-                    {initials}
-                  </div>
+                  {/* Avatar - Muestra imagen si existe, sino iniciales */}
+                  {userAvatarUrl ? (
+                    <div className="relative w-8 h-8 sm:w-9 sm:h-9 min-w-[32px] sm:min-w-[36px] rounded-full overflow-hidden shadow-md ring-2 ring-white">
+                      <Image
+                        src={userAvatarUrl}
+                        alt={currentUser.name}
+                        fill
+                        className="object-cover"
+                        sizes="36px"
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      className="w-8 h-8 sm:w-9 sm:h-9 min-w-[32px] sm:min-w-[36px] rounded-full flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-md"
+                      style={{
+                        background: "linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)",
+                      }}
+                    >
+                      {initials}
+                    </div>
+                  )}
 
                   {/* User Info - Hidden on small screens */}
                   <div className="hidden sm:flex flex-col items-start min-w-0 max-w-[120px]">
@@ -483,15 +501,27 @@ export function TenantHeader({
                       {/* User Info Header */}
                       <div className="px-4 py-3 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
                         <div className="flex items-center gap-3">
-                          <div
-                            className="w-11 h-11 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md"
-                            style={{
-                              background:
-                                "linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)",
-                            }}
-                          >
-                            {initials}
-                          </div>
+                          {userAvatarUrl ? (
+                            <div className="relative w-11 h-11 rounded-full overflow-hidden shadow-md ring-2 ring-white flex-shrink-0">
+                              <Image
+                                src={userAvatarUrl}
+                                alt={currentUser.name}
+                                fill
+                                className="object-cover"
+                                sizes="44px"
+                              />
+                            </div>
+                          ) : (
+                            <div
+                              className="w-11 h-11 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md flex-shrink-0"
+                              style={{
+                                background:
+                                  "linear-gradient(135deg, #166099 0%, #3698d0 50%, #cc131c 100%)",
+                              }}
+                            >
+                              {initials}
+                            </div>
+                          )}
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-semibold text-gray-900 truncate">
                               {displayName}
@@ -509,6 +539,7 @@ export function TenantHeader({
                         <button
                           onClick={() => {
                             setIsUserMenuOpen(false);
+                            setIsProfileModalOpen(true);
                           }}
                           className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                         >
@@ -545,6 +576,12 @@ export function TenantHeader({
           </div>
         </div>
       </div>
+
+      {/* Profile Modal */}
+      <ProfileModal
+        isOpen={isProfileModalOpen}
+        onClose={() => setIsProfileModalOpen(false)}
+      />
     </header>
   );
 }

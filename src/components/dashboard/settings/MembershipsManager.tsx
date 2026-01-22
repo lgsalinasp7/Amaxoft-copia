@@ -189,14 +189,14 @@ export default function MembershipsManager() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Gestión de Membresías</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Gestión de Membresías</h1>
+          <p className="text-gray-600 mt-1 text-sm sm:text-base">
             Administra las membresías disponibles en la plataforma
           </p>
         </div>
-        <Button onClick={handleCreate} className="bg-gradient-to-r from-[#166099] to-[#3698d0]">
+        <Button onClick={handleCreate} className="w-full sm:w-auto bg-gradient-to-r from-[#166099] to-[#3698d0]">
           <Plus className="w-4 h-4 mr-2" />
           Nueva Membresía
         </Button>
@@ -389,7 +389,7 @@ export default function MembershipsManager() {
                           ))}
                         </ul>
 
-                        {/* Botones de acción - Mantener funcionalidad del dashboard */}
+                        {/* Botones de acción - Responsivos: solo iconos en móvil, texto en desktop */}
                         <div className="mt-auto pt-4 border-t border-slate-200">
                           <div className="flex gap-2">
                             <Button
@@ -399,25 +399,28 @@ export default function MembershipsManager() {
                                 setSelectedMembership(membership);
                                 setIsPreviewOpen(true);
                               }}
-                              className="flex-1"
+                              className="flex-1 min-w-0"
+                              title="Vista Previa"
                             >
-                              <Eye className="w-4 h-4 mr-1" />
-                              Vista Previa
+                              <Eye className="w-4 h-4 sm:mr-1 flex-shrink-0" />
+                              <span className="hidden sm:inline truncate">Vista Previa</span>
                             </Button>
                             <Button
                               variant="outline"
                               size="sm"
                               onClick={() => handleEdit(membership)}
-                              className="flex-1"
+                              className="flex-1 min-w-0"
+                              title="Editar"
                             >
-                              <Edit className="w-4 h-4 mr-1" />
-                              Editar
+                              <Edit className="w-4 h-4 sm:mr-1 flex-shrink-0" />
+                              <span className="hidden sm:inline truncate">Editar</span>
                             </Button>
                             <Button
                               variant="outline"
                               size="sm"
                               onClick={() => setDeleteConfirm({ open: true, id: membership.id })}
-                              className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50 flex-shrink-0"
+                              title="Eliminar"
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>

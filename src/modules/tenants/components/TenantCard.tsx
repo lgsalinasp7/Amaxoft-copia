@@ -5,7 +5,9 @@
 "use client";
 
 import React from "react";
+import { Package } from "lucide-react";
 import type { Tenant } from "../types";
+import { getProduct } from "@/registry";
 
 interface TenantCardProps {
   tenant: Tenant;
@@ -36,6 +38,10 @@ const planLabels: Record<string, string> = {
 
 export function TenantCard({ tenant, onClick, onProvision, onSuspend }: TenantCardProps) {
   const statusStyle = statusColors[tenant.status] || statusColors.PENDING;
+  
+  // Obtener el nombre del producto desde el registry
+  const productConfig = getProduct(tenant.appType);
+  const productName = productConfig?.name || tenant.appType || "Sin producto";
 
   return (
     <div
@@ -72,6 +78,11 @@ export function TenantCard({ tenant, onClick, onProvision, onSuspend }: TenantCa
 
       {/* Info */}
       <div className="mb-3 space-y-1 text-sm text-gray-600 dark:text-gray-300">
+        {/* Producto */}
+        <div className="flex items-center gap-1.5 text-[#166099] font-medium">
+          <Package className="h-3.5 w-3.5" />
+          <span>{productName}</span>
+        </div>
         <p>
           <span className="font-medium">Plan:</span> {planLabels[tenant.plan]}
         </p>

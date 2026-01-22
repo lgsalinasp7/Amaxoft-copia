@@ -33,6 +33,8 @@ export interface TenantUserData {
   name: string;
   email: string;
   code?: string;
+  profilePhoto?: string | null;
+  image?: string | null;
 }
 
 interface UseTenantSessionReturn {

@@ -128,9 +128,7 @@ export default function RolesPage() {
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Roles de Tenant
-            </h1>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Roles de Tenant</h1>
             <p className="text-gray-500 dark:text-gray-400">
               Configura los roles y permisos para cada tipo de aplicación
             </p>

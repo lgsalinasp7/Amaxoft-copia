@@ -156,161 +156,161 @@ export default function UsuariosPage() {
 
   return (
     <ProtectedTenantPage permission="usuarios.ver" pageTitle="Recursos Humanos">
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Recursos Humanos</h1>
-          <p className="text-gray-500">Gestiona los usuarios y sus roles en el sistema</p>
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Recursos Humanos</h1>
+            <p className="text-gray-500">Gestiona los usuarios y sus roles en el sistema</p>
+          </div>
+          <PermissionGate permission="usuarios.invitar">
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Agregar Usuario
+            </Button>
+          </PermissionGate>
         </div>
-        <PermissionGate permission="usuarios.invitar">
-          <Button>
-            <Plus className="mr-2 h-4 w-4" />
-            Agregar Usuario
-          </Button>
-        </PermissionGate>
-      </div>
 
-      {/* Estadísticas */}
-      <div className="grid gap-4 md:grid-cols-4">
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-2xl font-bold">{usuarios.length}</p>
-            <p className="text-sm text-gray-500">Total usuarios</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-2xl font-bold text-green-600">
-              {usuarios.filter((u) => u.activo).length}
-            </p>
-            <p className="text-sm text-gray-500">Activos</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-2xl font-bold">
-              {usuarios.reduce((sum, u) => sum + u.horasSemanales, 0)}h
-            </p>
-            <p className="text-sm text-gray-500">Capacidad semanal</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-2xl font-bold">
-              {usuarios.reduce((sum, u) => sum + u.ordenesAsignadas, 0)}
-            </p>
-            <p className="text-sm text-gray-500">Órdenes asignadas</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Búsqueda */}
-      <div className="flex items-center gap-4">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-          <Input
-            type="search"
-            placeholder="Buscar por nombre, email o cargo..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
-          />
-        </div>
-      </div>
-
-      {/* Lista de usuarios */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {filteredUsuarios.map((usuario) => (
-          <Card key={usuario.id}>
+        {/* Estadísticas */}
+        <div className="grid gap-4 md:grid-cols-4">
+          <Card>
             <CardContent className="p-4">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`flex h-12 w-12 items-center justify-center rounded-full text-lg font-semibold ${
-                      usuario.activo ? "bg-blue-100 text-blue-600" : "bg-gray-100 text-gray-400"
-                    }`}
-                  >
-                    {usuario.nombre.charAt(0)}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-semibold text-gray-900">{usuario.nombre}</h3>
-                      {!usuario.activo && (
-                        <Badge variant="secondary" className="text-xs">
-                          Inactivo
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="text-sm text-gray-500">{usuario.cargo}</p>
-                  </div>
-                </div>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                      <MoreVertical className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem>
-                      <Edit className="mr-2 h-4 w-4" />
-                      Editar
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      {usuario.activo ? (
-                        <>
-                          <UserX className="mr-2 h-4 w-4" />
-                          Desactivar
-                        </>
-                      ) : (
-                        <>
-                          <UserCheck className="mr-2 h-4 w-4" />
-                          Activar
-                        </>
-                      )}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem className="text-red-600">
-                      <Trash className="mr-2 h-4 w-4" />
-                      Eliminar
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-
-              <div className="mt-4 space-y-2">
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                  <Mail className="h-4 w-4 text-gray-400" />
-                  {usuario.email}
-                </div>
-                {usuario.telefono && (
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <Phone className="h-4 w-4 text-gray-400" />
-                    {usuario.telefono}
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-4 flex items-center justify-between">
-                <Badge className={rolColors[usuario.rol] || ""}>{usuario.rol}</Badge>
-                <span className="text-sm text-gray-500">{usuario.horasSemanales}h/semana</span>
-              </div>
-
-              <div className="mt-3 flex items-center justify-between border-t pt-3 text-sm">
-                <span className="text-gray-500">Costo/hora:</span>
-                <span className="font-medium">{formatCurrency(usuario.costoHora)}</span>
-              </div>
+              <p className="text-2xl font-bold">{usuarios.length}</p>
+              <p className="text-sm text-gray-500">Total usuarios</p>
             </CardContent>
           </Card>
-        ))}
-      </div>
-
-      {filteredUsuarios.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-12">
-          <p className="text-gray-500">No se encontraron usuarios</p>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-2xl font-bold text-green-600">
+                {usuarios.filter((u) => u.activo).length}
+              </p>
+              <p className="text-sm text-gray-500">Activos</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-2xl font-bold">
+                {usuarios.reduce((sum, u) => sum + u.horasSemanales, 0)}h
+              </p>
+              <p className="text-sm text-gray-500">Capacidad semanal</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-2xl font-bold">
+                {usuarios.reduce((sum, u) => sum + u.ordenesAsignadas, 0)}
+              </p>
+              <p className="text-sm text-gray-500">Órdenes asignadas</p>
+            </CardContent>
+          </Card>
         </div>
-      )}
-    </div>
+
+        {/* Búsqueda */}
+        <div className="flex items-center gap-4">
+          <div className="relative flex-1 max-w-md">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Input
+              type="search"
+              placeholder="Buscar por nombre, email o cargo..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+        </div>
+
+        {/* Lista de usuarios */}
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {filteredUsuarios.map((usuario) => (
+            <Card key={usuario.id}>
+              <CardContent className="p-4">
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`flex h-12 w-12 items-center justify-center rounded-full text-lg font-semibold ${
+                        usuario.activo ? "bg-blue-100 text-blue-600" : "bg-gray-100 text-gray-400"
+                      }`}
+                    >
+                      {usuario.nombre.charAt(0)}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-semibold text-gray-900">{usuario.nombre}</h3>
+                        {!usuario.activo && (
+                          <Badge variant="secondary" className="text-xs">
+                            Inactivo
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-sm text-gray-500">{usuario.cargo}</p>
+                    </div>
+                  </div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon">
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem>
+                        <Edit className="mr-2 h-4 w-4" />
+                        Editar
+                      </DropdownMenuItem>
+                      <DropdownMenuItem>
+                        {usuario.activo ? (
+                          <>
+                            <UserX className="mr-2 h-4 w-4" />
+                            Desactivar
+                          </>
+                        ) : (
+                          <>
+                            <UserCheck className="mr-2 h-4 w-4" />
+                            Activar
+                          </>
+                        )}
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem className="text-red-600">
+                        <Trash className="mr-2 h-4 w-4" />
+                        Eliminar
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+
+                <div className="mt-4 space-y-2">
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <Mail className="h-4 w-4 text-gray-400" />
+                    {usuario.email}
+                  </div>
+                  {usuario.telefono && (
+                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                      <Phone className="h-4 w-4 text-gray-400" />
+                      {usuario.telefono}
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-4 flex items-center justify-between">
+                  <Badge className={rolColors[usuario.rol] || ""}>{usuario.rol}</Badge>
+                  <span className="text-sm text-gray-500">{usuario.horasSemanales}h/semana</span>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between border-t pt-3 text-sm">
+                  <span className="text-gray-500">Costo/hora:</span>
+                  <span className="font-medium">{formatCurrency(usuario.costoHora)}</span>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {filteredUsuarios.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-12">
+            <p className="text-gray-500">No se encontraron usuarios</p>
+          </div>
+        )}
+      </div>
     </ProtectedTenantPage>
   );
 }

@@ -140,14 +140,14 @@ export default function AdvertisementsManager() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Gestión de Publicidades</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Gestión de Publicidades</h1>
+          <p className="text-gray-600 mt-1 text-sm sm:text-base">
             Administra las publicidades del hero de la landing page
           </p>
         </div>
-        <Button onClick={handleCreate} className="bg-gradient-to-r from-[#166099] to-[#3698d0]">
+        <Button onClick={handleCreate} className="w-full sm:w-auto bg-gradient-to-r from-[#166099] to-[#3698d0]">
           <Plus className="w-4 h-4 mr-2" />
           Nueva Publicidad
         </Button>
@@ -206,22 +206,24 @@ export default function AdvertisementsManager() {
                           {ad.title || `Publicidad ${ad.displayOrder}`}
                         </h3>
 
-                        {/* Botones de acción */}
+                        {/* Botones de acción - Responsivos */}
                         <div className="flex gap-2 mt-auto pt-3 border-t border-gray-100">
                           <Button
                             variant="outline"
                             size="sm"
                             onClick={() => handleEdit(ad)}
-                            className="flex-1"
+                            className="flex-1 min-w-0"
+                            title="Editar"
                           >
-                            <Edit className="w-4 h-4 mr-1" />
-                            Editar
+                            <Edit className="w-4 h-4 sm:mr-1 flex-shrink-0" />
+                            <span className="hidden sm:inline truncate">Editar</span>
                           </Button>
                           <Button
                             variant="outline"
                             size="sm"
                             onClick={() => setDeleteConfirm({ open: true, id: ad.id })}
-                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50 flex-shrink-0"
+                            title="Eliminar"
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>

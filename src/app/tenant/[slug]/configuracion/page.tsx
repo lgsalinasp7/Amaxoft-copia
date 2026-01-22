@@ -82,67 +82,67 @@ export default function ConfiguracionPage() {
 
   return (
     <ProtectedTenantPage permission="configuracion.ver" pageTitle="Configuración">
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Configuración</h1>
-        <p className="text-gray-500">
-          Administra las preferencias de tu sistema de órdenes de trabajo
-        </p>
-      </div>
+      <div className="space-y-6">
+        {/* Header */}
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Configuración</h1>
+          <p className="text-gray-500">
+            Administra las preferencias de tu sistema de órdenes de trabajo
+          </p>
+        </div>
 
-      {/* Secciones de configuración */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {configSections.map((section) => {
-          const Icon = section.icon;
+        {/* Secciones de configuración */}
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {configSections.map((section) => {
+            const Icon = section.icon;
 
-          return (
-            <Link key={section.href} href={`${basePath}${section.href}`}>
-              <Card className="cursor-pointer transition-shadow hover:shadow-md">
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between">
-                    <div className={`rounded-lg p-3 ${section.color}`}>
-                      <Icon className="h-6 w-6" />
+            return (
+              <Link key={section.href} href={`${basePath}${section.href}`}>
+                <Card className="cursor-pointer transition-shadow hover:shadow-md">
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between">
+                      <div className={`rounded-lg p-3 ${section.color}`}>
+                        <Icon className="h-6 w-6" />
+                      </div>
+                      <ChevronRight className="h-5 w-5 text-gray-400" />
                     </div>
-                    <ChevronRight className="h-5 w-5 text-gray-400" />
-                  </div>
-                  <h3 className="mt-4 font-semibold text-gray-900">{section.title}</h3>
-                  <p className="mt-1 text-sm text-gray-500">{section.description}</p>
-                </CardContent>
-              </Card>
-            </Link>
-          );
-        })}
-      </div>
+                    <h3 className="mt-4 font-semibold text-gray-900">{section.title}</h3>
+                    <p className="mt-1 text-sm text-gray-500">{section.description}</p>
+                  </CardContent>
+                </Card>
+              </Link>
+            );
+          })}
+        </div>
 
-      {/* Información del plan */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Tu Plan</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-semibold text-gray-900">Plan PRO</p>
-              <p className="text-sm text-gray-500">15 usuarios · 500 órdenes/mes</p>
+        {/* Información del plan */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Tu Plan</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-semibold text-gray-900">Plan PRO</p>
+                <p className="text-sm text-gray-500">15 usuarios · 500 órdenes/mes</p>
+              </div>
+              <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-700">
+                Activo
+              </span>
             </div>
-            <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-700">
-              Activo
-            </span>
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-4">
-            <div className="rounded-lg bg-gray-50 p-3">
-              <p className="text-2xl font-bold text-gray-900">4</p>
-              <p className="text-sm text-gray-500">Usuarios activos</p>
+            <div className="mt-4 grid grid-cols-2 gap-4">
+              <div className="rounded-lg bg-gray-50 p-3">
+                <p className="text-2xl font-bold text-gray-900">4</p>
+                <p className="text-sm text-gray-500">Usuarios activos</p>
+              </div>
+              <div className="rounded-lg bg-gray-50 p-3">
+                <p className="text-2xl font-bold text-gray-900">23</p>
+                <p className="text-sm text-gray-500">Órdenes este mes</p>
+              </div>
             </div>
-            <div className="rounded-lg bg-gray-50 p-3">
-              <p className="text-2xl font-bold text-gray-900">23</p>
-              <p className="text-sm text-gray-500">Órdenes este mes</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+          </CardContent>
+        </Card>
+      </div>
     </ProtectedTenantPage>
   );
 }

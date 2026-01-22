@@ -223,236 +223,239 @@ export default function CalculadoraPlatosPage() {
 
   return (
     <ProtectedTenantPage permission="calculadora.ver" pageTitle="Calculadora de Platos">
-    <div className="space-y-4">
-      {/* Barra de acciones */}
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" size="sm">
-          Limpiar
-        </Button>
-        <Button className="bg-violet-600 hover:bg-violet-700" size="sm">
-          <Save className="h-4 w-4 mr-2" />
-          Guardar en Menú
-        </Button>
-      </div>
+      <div className="space-y-4">
+        {/* Barra de acciones */}
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" size="sm">
+            Limpiar
+          </Button>
+          <Button className="bg-violet-600 hover:bg-violet-700" size="sm">
+            <Save className="h-4 w-4 mr-2" />
+            Guardar en Menú
+          </Button>
+        </div>
 
-      {/* Contenido */}
-      <div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Componentes del Plato */}
-          <div className="lg:col-span-2 space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Nombre del Plato</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Input
-                  value={nombrePlato}
-                  onChange={(e) => setNombrePlato(e.target.value)}
-                  placeholder="Ej: Menú Ejecutivo Premium"
-                  className="text-lg font-medium"
-                />
-              </CardContent>
-            </Card>
+        {/* Contenido */}
+        <div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Componentes del Plato */}
+            <div className="lg:col-span-2 space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Nombre del Plato</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Input
+                    value={nombrePlato}
+                    onChange={(e) => setNombrePlato(e.target.value)}
+                    placeholder="Ej: Menú Ejecutivo Premium"
+                    className="text-lg font-medium"
+                  />
+                </CardContent>
+              </Card>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle className="text-lg">Componentes del Plato</CardTitle>
-                <Button variant="outline" size="sm" onClick={agregarComponente}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Agregar
-                </Button>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {componentes.map((comp) => {
-                  const tipoConfig = tipoComponenteConfig[comp.tipoComponente];
-                  const Icon = tipoConfig.icon;
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <CardTitle className="text-lg">Componentes del Plato</CardTitle>
+                  <Button variant="outline" size="sm" onClick={agregarComponente}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Agregar
+                  </Button>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {componentes.map((comp) => {
+                    const tipoConfig = tipoComponenteConfig[comp.tipoComponente];
+                    const Icon = tipoConfig.icon;
 
-                  return (
-                    <div key={comp.id} className="flex items-start gap-4 p-4 bg-gray-50 rounded-lg">
-                      <div className={cn("p-2 rounded-lg", tipoConfig.color)}>
-                        <Icon className="h-5 w-5" />
-                      </div>
-
-                      <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <div>
-                          <Label className="text-xs text-gray-500">Tipo</Label>
-                          <Select
-                            value={comp.tipoComponente}
-                            onValueChange={(val) =>
-                              actualizarComponente(comp.id, "tipoComponente", val)
-                            }
-                          >
-                            <SelectTrigger className="mt-1">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {Object.entries(tipoComponenteConfig).map(([key, config]) => (
-                                <SelectItem key={key} value={key}>
-                                  {config.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                    return (
+                      <div
+                        key={comp.id}
+                        className="flex items-start gap-4 p-4 bg-gray-50 rounded-lg"
+                      >
+                        <div className={cn("p-2 rounded-lg", tipoConfig.color)}>
+                          <Icon className="h-5 w-5" />
                         </div>
 
-                        <div>
-                          <Label className="text-xs text-gray-500">Producto</Label>
-                          <Select
-                            value={comp.nombreProducto}
-                            onValueChange={(val) =>
-                              actualizarComponente(comp.id, "nombreProducto", val)
-                            }
-                          >
-                            <SelectTrigger className="mt-1">
-                              <SelectValue placeholder="Seleccionar..." />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {productosPorTipo[comp.tipoComponente].map((prod) => (
-                                <SelectItem key={prod.id} value={prod.nombre}>
-                                  {prod.nombre} - {formatCurrency(prod.costo)}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
+                        <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
+                          <div>
+                            <Label className="text-xs text-gray-500">Tipo</Label>
+                            <Select
+                              value={comp.tipoComponente}
+                              onValueChange={(val) =>
+                                actualizarComponente(comp.id, "tipoComponente", val)
+                              }
+                            >
+                              <SelectTrigger className="mt-1">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {Object.entries(tipoComponenteConfig).map(([key, config]) => (
+                                  <SelectItem key={key} value={key}>
+                                    {config.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
 
-                        <div>
-                          <Label className="text-xs text-gray-500">Cantidad</Label>
-                          <Input
-                            type="number"
-                            min="1"
-                            value={comp.cantidad}
-                            onChange={(e) =>
-                              actualizarComponente(
-                                comp.id,
-                                "cantidad",
-                                parseInt(e.target.value, 10) || 1
-                              )
-                            }
-                            className="mt-1"
-                          />
-                        </div>
+                          <div>
+                            <Label className="text-xs text-gray-500">Producto</Label>
+                            <Select
+                              value={comp.nombreProducto}
+                              onValueChange={(val) =>
+                                actualizarComponente(comp.id, "nombreProducto", val)
+                              }
+                            >
+                              <SelectTrigger className="mt-1">
+                                <SelectValue placeholder="Seleccionar..." />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {productosPorTipo[comp.tipoComponente].map((prod) => (
+                                  <SelectItem key={prod.id} value={prod.nombre}>
+                                    {prod.nombre} - {formatCurrency(prod.costo)}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
 
-                        <div>
-                          <Label className="text-xs text-gray-500">Costo Total</Label>
-                          <div className="mt-1 h-10 flex items-center px-3 bg-white border rounded-md font-medium">
-                            {formatCurrency(comp.costoUnitario * comp.cantidad)}
+                          <div>
+                            <Label className="text-xs text-gray-500">Cantidad</Label>
+                            <Input
+                              type="number"
+                              min="1"
+                              value={comp.cantidad}
+                              onChange={(e) =>
+                                actualizarComponente(
+                                  comp.id,
+                                  "cantidad",
+                                  parseInt(e.target.value, 10) || 1
+                                )
+                              }
+                              className="mt-1"
+                            />
+                          </div>
+
+                          <div>
+                            <Label className="text-xs text-gray-500">Costo Total</Label>
+                            <div className="mt-1 h-10 flex items-center px-3 bg-white border rounded-md font-medium">
+                              {formatCurrency(comp.costoUnitario * comp.cantidad)}
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="text-gray-400 hover:text-red-500"
-                        onClick={() => eliminarComponente(comp.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  );
-                })}
-
-                {componentes.length === 0 && (
-                  <div className="text-center py-8 text-gray-500">
-                    <UtensilsCrossed className="h-12 w-12 mx-auto mb-3 text-gray-300" />
-                    <p>Agregue componentes al plato</p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Panel de Resultados */}
-          <div className="lg:col-span-1 space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <DollarSign className="h-5 w-5 text-violet-600" />
-                  Configuración de Margen
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <Label>Tipo de margen</Label>
-                  <Select
-                    value={tipoMargen}
-                    onValueChange={(val) => setTipoMargen(val as "PORCENTAJE" | "VALOR_FIJO")}
-                  >
-                    <SelectTrigger className="mt-1">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="PORCENTAJE">Porcentaje (%)</SelectItem>
-                      <SelectItem value="VALOR_FIJO">Valor Fijo ($)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label>Valor del margen {tipoMargen === "PORCENTAJE" ? "(%)" : "($)"}</Label>
-                  <Input
-                    type="number"
-                    min="0"
-                    value={valorMargen}
-                    onChange={(e) => setValorMargen(parseFloat(e.target.value) || 0)}
-                    className="mt-1"
-                  />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-gradient-to-br from-violet-50 to-purple-50 border-violet-200">
-              <CardHeader>
-                <CardTitle className="text-lg">Resumen de Costos</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {/* Desglose por tipo */}
-                <div className="space-y-2">
-                  {Object.entries(calculo.costoPorTipo).map(([tipo, valor]) => {
-                    if (valor === 0) return null;
-                    const config = tipoComponenteConfig[tipo as TipoComponente];
-                    return (
-                      <div key={tipo} className="flex justify-between text-sm">
-                        <span className="text-gray-600">{config.label}</span>
-                        <span className="font-medium">{formatCurrency(valor)}</span>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="text-gray-400 hover:text-red-500"
+                          onClick={() => eliminarComponente(comp.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
                     );
                   })}
-                </div>
 
-                <div className="border-t pt-4 space-y-2">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Costo Total</span>
-                    <span className="font-semibold">{formatCurrency(calculo.costoTotal)}</span>
-                  </div>
-                  <div className="flex justify-between text-violet-600">
-                    <span>Margen ({calculo.porcentajeMargen}%)</span>
-                    <span className="font-semibold">
-                      + {formatCurrency(calculo.margenCalculado)}
-                    </span>
-                  </div>
-                </div>
+                  {componentes.length === 0 && (
+                    <div className="text-center py-8 text-gray-500">
+                      <UtensilsCrossed className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+                      <p>Agregue componentes al plato</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
 
-                <div className="border-t pt-4">
-                  <div className="flex justify-between items-center">
-                    <span className="text-lg font-semibold">Precio de Venta</span>
-                    <span className="text-2xl font-bold text-violet-600">
-                      {formatCurrency(calculo.precioVenta)}
-                    </span>
+            {/* Panel de Resultados */}
+            <div className="lg:col-span-1 space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <DollarSign className="h-5 w-5 text-violet-600" />
+                    Configuración de Margen
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <Label>Tipo de margen</Label>
+                    <Select
+                      value={tipoMargen}
+                      onValueChange={(val) => setTipoMargen(val as "PORCENTAJE" | "VALOR_FIJO")}
+                    >
+                      <SelectTrigger className="mt-1">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="PORCENTAJE">Porcentaje (%)</SelectItem>
+                        <SelectItem value="VALOR_FIJO">Valor Fijo ($)</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
 
-            <Button className="w-full bg-violet-600 hover:bg-violet-700" size="lg">
-              <Save className="h-4 w-4 mr-2" />
-              Guardar Plato
-            </Button>
+                  <div>
+                    <Label>Valor del margen {tipoMargen === "PORCENTAJE" ? "(%)" : "($)"}</Label>
+                    <Input
+                      type="number"
+                      min="0"
+                      value={valorMargen}
+                      onChange={(e) => setValorMargen(parseFloat(e.target.value) || 0)}
+                      className="mt-1"
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-gradient-to-br from-violet-50 to-purple-50 border-violet-200">
+                <CardHeader>
+                  <CardTitle className="text-lg">Resumen de Costos</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {/* Desglose por tipo */}
+                  <div className="space-y-2">
+                    {Object.entries(calculo.costoPorTipo).map(([tipo, valor]) => {
+                      if (valor === 0) return null;
+                      const config = tipoComponenteConfig[tipo as TipoComponente];
+                      return (
+                        <div key={tipo} className="flex justify-between text-sm">
+                          <span className="text-gray-600">{config.label}</span>
+                          <span className="font-medium">{formatCurrency(valor)}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="border-t pt-4 space-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Costo Total</span>
+                      <span className="font-semibold">{formatCurrency(calculo.costoTotal)}</span>
+                    </div>
+                    <div className="flex justify-between text-violet-600">
+                      <span>Margen ({calculo.porcentajeMargen}%)</span>
+                      <span className="font-semibold">
+                        + {formatCurrency(calculo.margenCalculado)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="border-t pt-4">
+                    <div className="flex justify-between items-center">
+                      <span className="text-lg font-semibold">Precio de Venta</span>
+                      <span className="text-2xl font-bold text-violet-600">
+                        {formatCurrency(calculo.precioVenta)}
+                      </span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Button className="w-full bg-violet-600 hover:bg-violet-700" size="lg">
+                <Save className="h-4 w-4 mr-2" />
+                Guardar Plato
+              </Button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
     </ProtectedTenantPage>
   );
 }

@@ -25,6 +25,11 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
     checkAuth();
   }, [checkAuth]);
 
+  // Determinar si el usuario es solo un invitado a tenant (no debe ver UserAvatar)
+  const adminRoles = ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
+  const isAdminRole = adminRoles.includes(user?.role || "");
+  const isInvitedTenantUser = isAuthenticated && !user?.hasCompletedPurchase && !isAdminRole;
+
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
@@ -280,8 +285,8 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
 
           {/* Premium Actions */}
           <div className="hidden lg:flex items-center space-x-6">
-            {/* User Avatar with Authentication State */}
-            <UserAvatar onLoginClick={onLoginClick} />
+            {/* User Avatar - Ocultar para usuarios invitados a tenants */}
+            {!isInvitedTenantUser && <UserAvatar onLoginClick={onLoginClick} />}
           </div>
 
           {/* Enhanced Mobile Menu Button */}
@@ -398,21 +403,24 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
                 </span>
               </motion.button>
 
-              <div className="px-6 py-4 border-t border-amaxoft-blue/20 mt-4">
-                <div className="space-y-3">
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => {
-                      onLoginClick();
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="w-full px-6 py-3 rounded-xl font-semibold text-white amaxoft-gradient-primary shadow-lg hover:shadow-xl transition-all text-sm"
-                  >
-                    {t("header.buttons.login").toUpperCase()}
-                  </motion.button>
+              {/* Ocultar botón de login si el usuario está autenticado (incluyendo usuarios invitados) */}
+              {!isAuthenticated && (
+                <div className="px-6 py-4 border-t border-amaxoft-blue/20 mt-4">
+                  <div className="space-y-3">
+                    <motion.button
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => {
+                        onLoginClick();
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className="w-full px-6 py-3 rounded-xl font-semibold text-white amaxoft-gradient-primary shadow-lg hover:shadow-xl transition-all text-sm"
+                    >
+                      {t("header.buttons.login").toUpperCase()}
+                    </motion.button>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </motion.div>
         )}

@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   ClipboardList,
@@ -28,10 +28,12 @@ import {
   Tag,
   UtensilsCrossed,
   LucideIcon,
+  Globe,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePermissions } from "@/hooks/usePermissions";
+import { useAuthStore } from "@/stores/auth-store";
 
 interface TenantSidebarProps {
   tenant: {
@@ -190,8 +192,16 @@ export function TenantSidebar({
   onClose,
 }: TenantSidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { logout } = useAuthStore();
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
   const { hasPermission, isLoading: permissionsLoading } = usePermissions();
+
+  // Handler para ir a la landing page con logout
+  const handleGoToLanding = async () => {
+    await logout();
+    router.push("/");
+  };
 
   // Función para verificar si un item tiene permiso
   const canAccessItem = (item: MenuItem): boolean => {
@@ -391,8 +401,16 @@ export function TenantSidebar({
         </div>
       </nav>
 
-      {/* Footer - versión del producto */}
-      <div className="p-3 border-t border-gray-200 bg-gray-50/50">
+      {/* Footer - Enlace a Amaxoft Web y versión */}
+      <div className="p-3 border-t border-gray-200 bg-gray-50/50 space-y-2">
+        {/* Enlace a la landing page con logout */}
+        <button
+          onClick={handleGoToLanding}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-[#166099] hover:bg-[#166099]/10 rounded-lg transition-colors"
+        >
+          <Globe className="h-4 w-4" />
+          <span>Amaxoft Web</span>
+        </button>
         <div className="text-center">
           <p className="text-[10px] text-gray-400 uppercase tracking-wider">Powered by</p>
           <p className="text-xs text-gray-500 font-medium">Amaxoft</p>

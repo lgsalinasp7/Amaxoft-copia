@@ -136,9 +136,7 @@ export default function MaestrosPage() {
             >
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <div
-                    className={`rounded-lg bg-gradient-to-br ${maestro.color} p-3 text-white`}
-                  >
+                  <div className={`rounded-lg bg-gradient-to-br ${maestro.color} p-3 text-white`}>
                     <Icon className="h-6 w-6" />
                   </div>
                   <Badge variant={isActive ? "default" : "secondary"}>

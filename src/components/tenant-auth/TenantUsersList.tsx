@@ -939,8 +939,8 @@ export function TenantUsersList({
             <AlertDialogDescription>
               Esta acción eliminará permanentemente la invitación{" "}
               {deleteInviteDialog.invitation?.status === "REVOKED" ? "cancelada" : "expirada"} para{" "}
-              <span className="font-medium">{deleteInviteDialog.invitation?.email}</span>. Después de
-              eliminar, podrás crear una nueva invitación para este email.
+              <span className="font-medium">{deleteInviteDialog.invitation?.email}</span>. Después
+              de eliminar, podrás crear una nueva invitación para este email.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
