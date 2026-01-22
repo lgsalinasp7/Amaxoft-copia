@@ -26,12 +26,12 @@ export const useTabNavigation = (selectedPlan: MembershipPlan | null) => {
       case "contract":
         return selectedPlan !== null;
       case "products":
-        return selectedPlan !== null && selectedContractPlan !== null;
+        return selectedPlan !== null && selectedContractPlan?.id !== undefined;
       case "services":
-        return selectedPlan !== null && selectedContractPlan !== null;
+        return selectedPlan !== null && selectedContractPlan?.id !== undefined;
       case "quotation":
-        // Con membresía: requiere plan de contrato, servicios son opcionales
-        return selectedPlan !== null && selectedContractPlan !== null;
+        // Con membresía: requiere plan de contrato con id válido, servicios son opcionales
+        return selectedPlan !== null && selectedContractPlan?.id !== undefined;
       default:
         return false;
     }
@@ -50,7 +50,7 @@ export const useTabNavigation = (selectedPlan: MembershipPlan | null) => {
   };
 
   const handleContinueToProducts = () => {
-    if (selectedContractPlan) {
+    if (selectedContractPlan?.id) {
       setActiveTab("products");
     }
   };
@@ -70,8 +70,8 @@ export const useTabNavigation = (selectedPlan: MembershipPlan | null) => {
         handleTabChange("quotation");
       }
     } else {
-      // Flujo con membresía: requiere plan de contrato, servicios son opcionales
-      if (selectedContractPlan) {
+      // Flujo con membresía: requiere plan de contrato con id válido, servicios son opcionales
+      if (selectedContractPlan?.id) {
         // Usar handleTabChange para asegurar que pase por la validación
         // Los servicios son opcionales en este flujo
         handleTabChange("quotation");

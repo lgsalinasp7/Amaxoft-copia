@@ -3,10 +3,11 @@
  */
 
 import { useState, useEffect, useCallback } from "react";
-import { ServiceItem, ServiceCategory } from "@/types/membership";
+import { ServiceItem } from "@/types/membership";
 import { useQuotationStore } from "@/stores/quotation-store";
 import { useServices } from "@/hooks/useServices";
 import { useI18n } from "@/hooks/useI18n";
+import { toast } from "sonner";
 
 export interface UseServicesTabOptions {
   onContinue: () => void;
@@ -22,9 +23,11 @@ export function useServicesTab({
     selectedServices,
     setSelectedServices,
     selectedMembership,
+    selectedContractPlan,
     showCustomServiceBanner,
     preselectedCategoryId,
     setPreselectedCategoryId,
+    setActiveTab,
   } = useQuotationStore();
 
   const [openModal, setOpenModal] = useState<string | null>(null);
@@ -76,14 +79,35 @@ export function useServicesTab({
     (e: React.MouseEvent) => {
       e.preventDefault();
       e.stopPropagation();
-      if (selectedMembership || selectedServices.length > 0) {
+
+      // Flujo con membresía: verificar que haya plan de contrato
+      if (selectedMembership) {
+        if (!selectedContractPlan?.id) {
+          toast.error(t("tabs.quotation.incompleteData"), {
+            description: t("tabs.quotation.selectContractPlanError"),
+          });
+          // Redirigir a la pestaña de contrato
+          setActiveTab("contract");
+          return;
+        }
+        // Servicios son opcionales cuando hay membresía
+        onContinue();
+        return;
+      }
+
+      // Flujo sin membresía: requiere servicios
+      if (selectedServices.length > 0) {
         onContinue();
       }
     },
-    [selectedMembership, selectedServices.length, onContinue]
+    [selectedMembership, selectedContractPlan?.id, selectedServices.length, onContinue, t, setActiveTab]
   );
 
-  const canContinue = Boolean(selectedMembership || selectedServices.length > 0);
+  // Con membresía: siempre puede continuar (servicios opcionales), pero debe tener plan de contrato
+  // Sin membresía: requiere al menos un servicio
+  const canContinue = Boolean(
+    (selectedMembership && selectedContractPlan?.id) || selectedServices.length > 0
+  );
   const openCategory = openModal ? serviceCategories.find((c) => c.id === openModal) : null;
 
   return {
