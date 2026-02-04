@@ -9,18 +9,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
 import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
-
-// Schema de validación para crear orden
-const createOrdenSchema = z.object({
-  nombre: z.string().min(1, "El nombre es requerido"),
-  descripcion: z.string().optional(),
-  fechaInicio: z.string(),
-  fechaFinEstimada: z.string(),
-  presupuestoEstimado: z.number().optional(),
-  prioridad: z.enum(["BAJA", "MEDIA", "ALTA", "URGENTE"]).optional(),
-  responsableId: z.string().optional(),
-  plantillaId: z.string().optional(),
-});
+import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
+import { OrdenService } from "@/modules/ordenes-trabajo/services/orden.service";
+import { createOrdenSchema as ordenSchema } from "@/lib/validations/orden.schemas";
 
 // GET - Lista órdenes
 export async function GET(request: NextRequest, { params }: { params: { slug: string } }) {
@@ -32,34 +23,46 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
     }
 
-    // TODO: Conectar a la BD del tenant usando connectionUrl
-    // Por ahora, retornamos datos de prueba
-    const ordenes = [
-      {
-        id: "1",
-        numero: "OT-000001",
-        nombre: "Implementación Sistema ERP",
-        descripcion: "Proyecto de implementación del nuevo sistema ERP",
-        estado: "EN_PROGRESO",
-        prioridad: "ALTA",
-        fechaInicio: "2024-12-01",
-        fechaFinEstimada: "2025-01-15",
-        porcentajeAvance: 65,
-        responsable: { id: "u1", nombre: "Juan Pérez" },
-        actividadesTotal: 20,
-        actividadesCompletadas: 13,
-      },
-      // Más órdenes de ejemplo...
-    ];
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
+
+    // Conectar a la BD del tenant
+    const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
+    const ordenService = new OrdenService(tenantPrisma);
+
+    // Obtener filtros de query params
+    const { searchParams } = new URL(request.url);
+    const estadoParam = searchParams.get("estado");
+    const prioridadParam = searchParams.get("prioridad");
+
+    const filters: any = {
+      estado:
+        estadoParam &&
+        ["PENDIENTE", "EN_PROGRESO", "PAUSADA", "COMPLETADA", "CANCELADA"].includes(estadoParam)
+          ? estadoParam
+          : undefined,
+      prioridad:
+        prioridadParam && ["BAJA", "MEDIA", "ALTA", "URGENTE"].includes(prioridadParam)
+          ? prioridadParam
+          : undefined,
+      search: searchParams.get("search") || undefined,
+      page: parseInt(searchParams.get("page") || "1"),
+      limit: parseInt(searchParams.get("limit") || "20"),
+      sortBy: searchParams.get("sortBy") || "fechaCreacion",
+      sortOrder: (searchParams.get("sortOrder") as "asc" | "desc") || "desc",
+    };
+
+    // Listar órdenes usando el servicio
+    const result = await ordenService.listar(filters);
 
     return NextResponse.json({
       success: true,
-      data: ordenes,
-      pagination: {
-        total: ordenes.length,
-        page: 1,
-        limit: 20,
-      },
+      data: result.data,
+      pagination: result.pagination,
     });
   } catch (error) {
     logger.error(
@@ -80,20 +83,31 @@ export async function POST(request: NextRequest, { params }: { params: { slug: s
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
     }
 
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
+
     const body = await request.json();
-    const validatedData = createOrdenSchema.parse(body);
+    const validatedData = ordenSchema.parse(body);
 
-    // TODO: Conectar a la BD del tenant y crear la orden
-    // TODO: Generar número consecutivo (OT-YYYY-NNNNNN)
+    // Conectar a la BD del tenant
+    const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
+    const ordenService = new OrdenService(tenantPrisma);
 
-    const nuevaOrden = {
-      id: `orden-${Date.now()}`,
-      numero: `OT-${new Date().getFullYear()}-000001`,
-      ...validatedData,
-      estado: "PENDIENTE",
-      porcentajeAvance: 0,
-      createdAt: new Date().toISOString(),
-    };
+    // Crear orden usando el servicio
+    const nuevaOrden = await ordenService.crear({
+      nombre: validatedData.titulo,
+      descripcion: validatedData.descripcion,
+      fechaInicio: validatedData.fechaInicio || new Date(),
+      fechaFinEstimada: validatedData.fechaEntregaEstimada || new Date(),
+      presupuestoEstimado: validatedData.presupuesto,
+      prioridad: validatedData.prioridad || "MEDIA",
+      responsableId: validatedData.responsableId,
+      plantillaId: undefined, // TODO: Implementar cuando se agregue plantillas
+    });
 
     return NextResponse.json(
       {

@@ -10,6 +10,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
 import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
+import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
+import { OrdenService } from "@/modules/ordenes-trabajo/services/orden.service";
 
 // Schema de validación para actualizar orden
 const updateOrdenSchema = z.object({
@@ -36,47 +38,23 @@ export async function GET(
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
     }
 
-    // TODO: Conectar a la BD del tenant y obtener la orden
-    // Por ahora, retornamos datos de prueba
-    const orden = {
-      id,
-      numero: "OT-000001",
-      nombre: "Implementación Sistema ERP",
-      descripcion: "Proyecto de implementación del nuevo sistema ERP para la empresa",
-      estado: "EN_PROGRESO",
-      prioridad: "ALTA",
-      fechaInicio: "2024-12-01",
-      fechaFinEstimada: "2025-01-15",
-      porcentajeAvance: 65,
-      presupuestoEstimado: 15000000,
-      costoReal: 9750000,
-      responsable: { id: "u1", nombre: "Juan Pérez" },
-      actividades: [
-        {
-          id: "a1",
-          nombre: "Análisis de requerimientos",
-          estado: "COMPLETADA",
-          porcentaje: 100,
-          asignadoA: { id: "u1", nombre: "Juan Pérez" },
-        },
-        {
-          id: "a2",
-          nombre: "Diseño de arquitectura",
-          estado: "COMPLETADA",
-          porcentaje: 100,
-          asignadoA: { id: "u2", nombre: "María García" },
-        },
-        {
-          id: "a3",
-          nombre: "Desarrollo módulo ventas",
-          estado: "EN_PROGRESO",
-          porcentaje: 70,
-          asignadoA: { id: "u3", nombre: "Carlos López" },
-        },
-      ],
-      createdAt: "2024-12-01T00:00:00Z",
-      updatedAt: new Date().toISOString(),
-    };
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
+
+    // Conectar a la BD del tenant
+    const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
+    const ordenService = new OrdenService(tenantPrisma);
+
+    // Obtener orden por ID
+    const orden = await ordenService.obtenerPorId(id);
+
+    if (!orden) {
+      return NextResponse.json({ error: "Orden no encontrada" }, { status: 404 });
+    }
 
     return NextResponse.json({
       success: true,
@@ -104,16 +82,33 @@ export async function PUT(
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
     }
 
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
+
     const body = await request.json();
     const validatedData = updateOrdenSchema.parse(body);
 
-    // TODO: Conectar a la BD del tenant y actualizar la orden
+    // Conectar a la BD del tenant
+    const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
+    const ordenService = new OrdenService(tenantPrisma);
 
-    const ordenActualizada = {
-      id,
-      ...validatedData,
-      updatedAt: new Date().toISOString(),
-    };
+    // Actualizar orden
+    const ordenActualizada = await ordenService.actualizar(id, {
+      nombre: validatedData.nombre,
+      descripcion: validatedData.descripcion,
+      estado: validatedData.estado as any,
+      prioridad: validatedData.prioridad as any,
+      fechaInicio: validatedData.fechaInicio ? new Date(validatedData.fechaInicio) : undefined,
+      fechaFinEstimada: validatedData.fechaFinEstimada
+        ? new Date(validatedData.fechaFinEstimada)
+        : undefined,
+      presupuestoEstimado: validatedData.presupuestoEstimado,
+      responsableId: validatedData.responsableId,
+    });
 
     return NextResponse.json({
       success: true,
