@@ -22,6 +22,7 @@ import {
   Globe,
   Lock,
 } from "lucide-react";
+import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -137,11 +138,7 @@ export default function PlantillasPage() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
-      </div>
-    );
+    return <LoadingSpinner size="sm" />;
   }
 
   return (

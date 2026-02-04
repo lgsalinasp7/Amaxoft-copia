@@ -35,6 +35,7 @@ import {
   AlertCircle,
   Phone,
 } from "lucide-react";
+import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
 import { Checkbox } from "@/components/ui/checkbox";
 import Image from "next/image";
 import Link from "next/link";
@@ -586,16 +587,7 @@ function RegisterContent() {
 
 export default function RegisterPage() {
   return (
-    <Suspense
-      fallback={
-        <section className="relative min-h-screen flex items-center justify-center">
-          <div className="flex flex-col items-center gap-4">
-            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-            <p className="text-gray-600">Cargando...</p>
-          </div>
-        </section>
-      }
-    >
+    <Suspense fallback={<LoadingSpinner size="md" />}>
       <RegisterContent />
     </Suspense>
   );

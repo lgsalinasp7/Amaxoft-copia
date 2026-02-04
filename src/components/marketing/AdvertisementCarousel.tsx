@@ -15,7 +15,8 @@ interface Advertisement {
   color: string;
   bgColor?: string;
   features: string[];
-  imagePosition?: string; // Posición personalizada de la imagen (ej: "center 50%", "center top")
+  imagePosition?: string;
+  objectFit?: string;
 }
 
 // Mapeo de imágenes conocidas a su objectPosition óptimo
@@ -151,8 +152,9 @@ const AdvertisementCarousel: React.FC = () => {
               priority={currentIndex === 0}
               sizes="100vw"
               quality={90}
-              className="object-cover"
+              className="transition-all duration-500"
               style={{
+                objectFit: (currentAd.objectFit as any) || "cover",
                 objectPosition: currentImagePosition,
               }}
               onError={() => {

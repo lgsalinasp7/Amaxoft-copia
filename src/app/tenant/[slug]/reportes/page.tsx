@@ -30,6 +30,7 @@ import {
   ArrowDown,
   Minus,
 } from "lucide-react";
+import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -312,14 +313,7 @@ export default function ReportesPage() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
-          <p className="text-gray-500">Cargando reportes...</p>
-        </div>
-      </div>
-    );
+    return <LoadingSpinner size="sm" />;
   }
 
   return (

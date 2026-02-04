@@ -22,6 +22,7 @@ import {
   Sparkles,
   ArrowLeft,
 } from "lucide-react";
+import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
 import { toast } from "sonner";
 
 interface AppTypeConfig {
@@ -112,11 +113,7 @@ export default function RolesPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
-      </div>
-    );
+    return <LoadingSpinner size="sm" />;
   }
 
   return (

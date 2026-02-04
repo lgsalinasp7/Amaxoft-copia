@@ -10,6 +10,7 @@
 import React, { useState } from "react";
 import { useParams } from "next/navigation";
 import { UserPlus, ArrowLeft, Shield } from "lucide-react";
+import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,11 +35,7 @@ export default function AccesosPage() {
   const canInvite = ["ADM1", "ADM2", "CEO1", "PROPIETARIO"].includes(userRole || "");
 
   if (sessionLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
-      </div>
-    );
+    return <LoadingSpinner size="sm" />;
   }
 
   return (

@@ -10,6 +10,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, RefreshCw, UserPlus } from "lucide-react";
+import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TenantDetail } from "@/modules/tenants";
@@ -202,14 +203,7 @@ export default function EmpresaDetailPage() {
 
   // Loading
   if (isLoading) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <div className="flex items-center gap-2">
-          <RefreshCw className="h-5 w-5 animate-spin" />
-          <span>Cargando empresa...</span>
-        </div>
-      </div>
-    );
+    return <LoadingSpinner size="sm" />;
   }
 
   // Error

@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, ArrowLeft, Mail, CheckCircle } from "lucide-react";
+import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
 import Image from "next/image";
 import { toast } from "sonner";
 
@@ -269,13 +270,7 @@ function ForgotPasswordContent() {
 
 export default function ForgotPasswordPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-        </div>
-      }
-    >
+    <Suspense fallback={<LoadingSpinner size="md" />}>
       <ForgotPasswordContent />
     </Suspense>
   );

@@ -23,6 +23,8 @@ interface PreviewCardProps {
     discount?: number;
     displayOrder?: number;
     isActive?: boolean;
+    imagePosition?: string;
+    objectFit?: string;
   };
 }
 
@@ -316,6 +318,8 @@ export function PreviewCard({ type, data }: PreviewCardProps) {
     const displayImage = image && image.trim() !== "" ? image : "/optimized/publicidad1_md.jpg";
     const displayOrder = (data as any).displayOrder || 0;
     const isActive = (data as any).isActive !== undefined ? (data as any).isActive : true;
+    const imagePosition = (data as any).imagePosition || "center center";
+    const objectFit = (data as any).objectFit || "cover";
 
     return (
       <Card className="relative overflow-hidden rounded-xl border-2 border-gray-200 bg-gray-100">
@@ -324,7 +328,11 @@ export function PreviewCard({ type, data }: PreviewCardProps) {
             src={displayImage}
             alt={displayName || `Publicidad orden ${displayOrder}`}
             fill
-            className="object-cover"
+            className="transition-all duration-300"
+            style={{
+              objectFit: objectFit as any,
+              objectPosition: imagePosition,
+            }}
             sizes="(max-width: 768px) 100vw, 50vw"
             quality={90}
           />

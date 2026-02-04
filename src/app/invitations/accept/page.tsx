@@ -32,6 +32,7 @@ import {
   Clock,
   ArrowRight,
 } from "lucide-react";
+import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
 import Image from "next/image";
 import { toast } from "sonner";
 import { buildLoginUrl, buildRegisterUrl } from "@/lib/auth-utils";
@@ -643,16 +644,7 @@ function AcceptInvitationContent() {
 
 export default function AcceptInvitationPage() {
   return (
-    <Suspense
-      fallback={
-        <section className="relative min-h-screen flex items-center justify-center">
-          <div className="flex flex-col items-center gap-4">
-            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-            <p className="text-gray-600">Cargando...</p>
-          </div>
-        </section>
-      }
-    >
+    <Suspense fallback={<LoadingSpinner size="md" />}>
       <AcceptInvitationContent />
     </Suspense>
   );

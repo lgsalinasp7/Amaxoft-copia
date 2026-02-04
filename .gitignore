@@ -198,3 +198,10 @@ LPT9
 
 # MCP configuration (contains API keys)
 .mcp.json
+
+# SSH Keys - NEVER commit these
+id_github_amaxoftcolombia
+id_github_amaxoftcolombia.pub
+id_rsa*
+*.pem
+*.key

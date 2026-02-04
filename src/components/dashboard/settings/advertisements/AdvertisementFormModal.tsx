@@ -30,6 +30,8 @@ interface Advertisement {
   features?: string[];
   displayOrder: number;
   isActive: boolean;
+  imagePosition?: string;
+  objectFit?: string;
 }
 
 interface AdvertisementFormModalProps {
@@ -37,6 +39,7 @@ interface AdvertisementFormModalProps {
   onClose: () => void;
   onSave: () => void;
   advertisement?: Advertisement | null;
+  suggestedOrder?: number;
 }
 
 export function AdvertisementFormModal({
@@ -44,30 +47,40 @@ export function AdvertisementFormModal({
   onClose,
   onSave,
   advertisement,
+  suggestedOrder = 1,
 }: AdvertisementFormModalProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     image: "",
     displayOrder: 0,
     isActive: true,
+    imagePosition: "center center",
+    objectFit: "cover",
   });
 
+  // Efecto para cargar datos cuando se edita o se abre como nuevo
   useEffect(() => {
+    if (!isOpen) return;
+
     if (advertisement) {
       setFormData({
         image: advertisement.image,
         displayOrder: advertisement.displayOrder || 0,
         isActive: advertisement.isActive,
+        imagePosition: advertisement.imagePosition || "center center",
+        objectFit: advertisement.objectFit || "cover",
       });
     } else {
-      // Nueva publicidad - empezar con orden 0
+      // Nueva publicidad - empezar con el orden sugerido
       setFormData({
         image: "",
-        displayOrder: 0,
+        displayOrder: suggestedOrder,
         isActive: true,
+        imagePosition: "center center",
+        objectFit: "cover",
       });
     }
-  }, [advertisement, isOpen]);
+  }, [isOpen, advertisement, suggestedOrder]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,6 +98,8 @@ export function AdvertisementFormModal({
         features: [],
         displayOrder: formData.displayOrder,
         isActive: formData.isActive,
+        imagePosition: formData.imagePosition,
+        objectFit: formData.objectFit,
       };
 
       const url = advertisement ? `/api/advertisements/${advertisement.id}` : "/api/advertisements";
@@ -150,23 +165,51 @@ export function AdvertisementFormModal({
               </div>
 
               {/* Orden */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>
+                    Orden de Visualización <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    type="number"
+                    value={formData.displayOrder}
+                    onChange={(e) =>
+                      setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 0 })
+                    }
+                    placeholder="0"
+                    min="0"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Ajuste de Imagen (Object Fit)</Label>
+                  <select
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    value={formData.objectFit}
+                    onChange={(e) => setFormData({ ...formData, objectFit: e.target.value })}
+                  >
+                    <option value="cover">Cover (Llenar espacio, puede cortar)</option>
+                    <option value="contain">Contain (Ver completa, puede dejar espacios)</option>
+                  </select>
+                </div>
+              </div>
+
               <div className="space-y-2">
-                <Label>
-                  Orden de Visualización <span className="text-red-500">*</span>
-                </Label>
-                <Input
-                  type="number"
-                  value={formData.displayOrder}
-                  onChange={(e) =>
-                    setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 0 })
-                  }
-                  placeholder="0"
-                  min="0"
-                  required
-                />
+                <Label>Posición de la Imagen (Object Position)</Label>
+                <select
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  value={formData.imagePosition}
+                  onChange={(e) => setFormData({ ...formData, imagePosition: e.target.value })}
+                >
+                  <option value="center center">Centro</option>
+                  <option value="center top">Centro Arriba (Recomendado para tablets/logos)</option>
+                  <option value="center bottom">Centro Abajo</option>
+                  <option value="left center">Izquierda</option>
+                  <option value="right center">Derecha</option>
+                </select>
                 <p className="text-xs text-gray-500">
-                  Menor número = aparece primero en el hero. Las imágenes se ordenan de menor a
-                  mayor.
+                  Ajusta qué parte de la imagen permanece visible cuando se recorta.
                 </p>
               </div>
 
@@ -190,6 +233,8 @@ export function AdvertisementFormModal({
                   image: formData.image,
                   displayOrder: formData.displayOrder,
                   isActive: formData.isActive,
+                  imagePosition: formData.imagePosition,
+                  objectFit: formData.objectFit,
                 }}
               />
             </FormSection>

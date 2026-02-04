@@ -950,6 +950,8 @@ model Advertisement {
   features     String[]
   displayOrder Int      @default(0)
   isActive     Boolean  @default(true)
+  imagePosition String  @default("center center")
+  objectFit     String  @default("cover")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

@@ -17,6 +17,7 @@ import {
   AlertCircle,
   Mail,
 } from "lucide-react";
+import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
 import Image from "next/image";
 import { toast } from "sonner";
 
@@ -196,14 +197,7 @@ function SelectTenantContent() {
   };
 
   if (loading) {
-    return (
-      <section className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-purple-50">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-          <p className="text-gray-600">Cargando tus espacios de trabajo...</p>
-        </div>
-      </section>
-    );
+    return <LoadingSpinner size="md" />;
   }
 
   return (
@@ -422,14 +416,7 @@ function SelectTenantContent() {
 
 // Componente de loading mientras se carga useSearchParams
 function SelectTenantLoading() {
-  return (
-    <section className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-purple-50">
-      <div className="flex flex-col items-center gap-4">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-        <p className="text-gray-600">Cargando...</p>
-      </div>
-    </section>
-  );
+  return <LoadingSpinner size="md" />;
 }
 
 // Componente principal envuelto en Suspense para Next.js 15

@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useAuthStore } from "@/stores/auth-store";
 import DashboardSidebar from "@/components/dashboard/layout/DashboardSidebar";
 import DashboardHeader from "@/components/dashboard/layout/DashboardHeader";
-import { Loader2, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
 import { UserRole } from "@/types/auth-extended";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
@@ -36,14 +37,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   };
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">Cargando dashboard...</p>
-        </div>
-      </div>
-    );
+    return <LoadingSpinner size="md" />;
   }
 
   if (!user) {

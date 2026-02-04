@@ -10,7 +10,7 @@
 import { ReactNode } from "react";
 import { usePermissions } from "@/hooks/usePermissions";
 import { AccessDenied } from "./AccessDenied";
-import { Loader2 } from "lucide-react";
+import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
 
 interface ProtectedTenantPageProps {
   /**
@@ -67,12 +67,7 @@ export function ProtectedTenantPage({
       return <>{loadingContent}</>;
     }
 
-    return (
-      <div className="flex h-[50vh] flex-col items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-500 mb-4" />
-        <p className="text-gray-500">Verificando permisos...</p>
-      </div>
-    );
+    return <LoadingSpinner size="sm" />;
   }
 
   // Verificar permisos

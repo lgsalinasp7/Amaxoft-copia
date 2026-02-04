@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
-import { Loader2 } from "lucide-react";
+import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -24,14 +24,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   }, [isAuthenticated, isLoading, router]);
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">Cargando...</p>
-        </div>
-      </div>
-    );
+    return <LoadingSpinner size="md" />;
   }
 
   if (!isAuthenticated || !user) {

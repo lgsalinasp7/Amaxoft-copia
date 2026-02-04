@@ -17,6 +17,8 @@ const advertisementUpdateSchema = z.object({
   features: z.array(z.string()).optional(),
   displayOrder: z.number().int().optional(),
   isActive: z.boolean().optional(),
+  imagePosition: z.string().optional(),
+  objectFit: z.string().optional(),
 });
 
 /**

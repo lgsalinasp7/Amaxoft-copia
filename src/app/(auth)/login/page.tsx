@@ -19,6 +19,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Loader2, Eye, EyeOff, ArrowLeft, Lock, Mail, AlertCircle } from "lucide-react";
+import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
 import Image from "next/image";
 import { toast } from "sonner";
 import { loginSchema } from "@/lib/validations/auth-schemas";
@@ -384,14 +385,7 @@ function LoginContent() {
 
 // Componente de loading mientras se carga useSearchParams
 function LoginLoading() {
-  return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-50 via-white to-purple-50" />
-      <div className="flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-      </div>
-    </section>
-  );
+  return <LoadingSpinner size="md" />;
 }
 
 // Componente principal envuelto en Suspense para Next.js 15

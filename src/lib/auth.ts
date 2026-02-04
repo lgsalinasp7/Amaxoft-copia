@@ -321,7 +321,10 @@ export class AuthService {
           await httpService.post("/api/auth/logout", {}, { requireAuth: true });
         } catch (error) {
           // Si falla, log para debugging pero no falla el logout
-          console.warn("Error al llamar endpoint de logout:", error);
+          logger.warn(
+            { error: error instanceof Error ? error.message : String(error) },
+            "Error al llamar endpoint de logout"
+          );
         }
       }
 
