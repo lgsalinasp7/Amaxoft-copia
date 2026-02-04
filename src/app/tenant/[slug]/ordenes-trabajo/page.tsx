@@ -81,11 +81,7 @@ export default function OrdenesTrabajoPage() {
   const [estadoFilter, setEstadoFilter] = useState<string>("all");
   const [prioridadFilter, setPrioridadFilter] = useState<string>("all");
 
-  useEffect(() => {
-    loadOrdenes();
-  }, [slug]);
-
-  const loadOrdenes = async () => {
+  const loadOrdenes = useCallback(async () => {
     try {
       setIsLoading(true);
       const response = await fetch(`/api/tenant/${slug}/ordenes`);

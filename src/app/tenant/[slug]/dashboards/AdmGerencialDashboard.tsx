@@ -59,11 +59,7 @@ export default function AdmGerencialDashboard() {
   const [proyectosActivos, setProyectosActivos] = useState<ProyectoActivo[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    loadDashboardData();
-  }, [tenantSlug]);
-
-  const loadDashboardData = async () => {
+  const loadDashboardData = useCallback(async () => {
     try {
       setIsLoading(true);
 
