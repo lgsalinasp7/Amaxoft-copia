@@ -16,11 +16,13 @@ import { useTenant } from "@/shared/components/TenantProvider";
 // Dashboards por appType
 import GestionAdmDashboard from "./dashboards/GestionAdmDashboard";
 import AdmGerencialDashboard from "./dashboards/AdmGerencialDashboard";
+import AdmProyectosDashboard from "./dashboards/AdmProyectosDashboard";
 import AdmReservasDashboard from "./dashboards/AdmReservasDashboard";
 
 const dashboardsByAppType: Record<string, React.ComponentType> = {
   "gestion-adm": GestionAdmDashboard,
   "adm-gerencial": AdmGerencialDashboard,
+  "adm-proyectos": AdmProyectosDashboard,
   "adm-reservas": AdmReservasDashboard,
 };
 
