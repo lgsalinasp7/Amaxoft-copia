@@ -397,6 +397,8 @@ function ResetPasswordContent() {
   );
 }
 
+export const dynamic = "force-dynamic";
+
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={<LoadingSpinner size="md" />}>
