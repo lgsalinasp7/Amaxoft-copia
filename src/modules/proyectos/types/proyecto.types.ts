@@ -1,11 +1,21 @@
 /**
- * Tipos para el módulo de Proyectos (Dual: Sencillo/Scrum)
+ * Tipos para el módulo de Proyectos
+ *
+ * NOTA: Con la separación de productos ADM Gerencial y ADM Proyectos,
+ * el método de gestión ahora se determina por el appType del tenant:
+ * - adm-gerencial: Proyectos simples (equivalente a SENCILLO)
+ * - adm-proyectos: Proyectos con Scrum (equivalente a SCRUM)
+ * - gestion-adm (legacy): Usa metodoGestion del proyecto
  */
 
 // ============================================
 // ENUMS (espejo de Prisma para uso en frontend)
 // ============================================
 
+/**
+ * @deprecated Para nuevos productos, el método se determina por appType del tenant.
+ * Mantener solo para compatibilidad con tenants legacy (gestion-adm).
+ */
 export enum MetodoGestionProyecto {
   SENCILLO = "SENCILLO",
   SCRUM = "SCRUM",
@@ -41,7 +51,11 @@ export interface BaseEntity {
 // ============================================
 
 export interface Proyecto extends BaseEntity {
-  metodoGestion: MetodoGestionProyecto;
+  /**
+   * @deprecated Para nuevos productos (adm-gerencial, adm-proyectos), este campo
+   * no existe en el schema. Solo se usa para tenants legacy (gestion-adm).
+   */
+  metodoGestion?: MetodoGestionProyecto;
   nombre: string;
   descripcion?: string | null;
   codigo?: string | null;
@@ -67,10 +81,14 @@ export interface Proyecto extends BaseEntity {
   clienteEmail?: string | null;
   clienteTelefono?: string | null;
 
-  // Relación con OrdenTrabajo (modo sencillo)
+  // Responsable del proyecto (adm-gerencial y adm-proyectos)
+  responsableId?: string | null;
+
+  // Relación con OrdenTrabajo (adm-gerencial - many-to-many via ProyectoOrdenTrabajo)
+  // En legacy (gestion-adm) era ordenTrabajoId (one-to-one)
   ordenTrabajoId?: string | null;
 
-  // Campos Scrum
+  // Campos Scrum (solo adm-proyectos)
   objetivoProyecto?: string | null;
   visionProducto?: string | null;
 }
@@ -80,7 +98,12 @@ export interface Proyecto extends BaseEntity {
 // ============================================
 
 export interface CreateProyectoDTO {
-  metodoGestion: MetodoGestionProyecto;
+  /**
+   * @deprecated Para nuevos productos (adm-gerencial, adm-proyectos), este campo es ignorado.
+   * El método se determina automáticamente por el appType del tenant.
+   * Solo se usa para tenants legacy (gestion-adm).
+   */
+  metodoGestion?: MetodoGestionProyecto;
   nombre: string;
   descripcion?: string;
   fechaInicio?: Date;
@@ -90,8 +113,11 @@ export interface CreateProyectoDTO {
   clienteNombre?: string;
   clienteEmail?: string;
   clienteTelefono?: string;
+  // Campos para proyectos Scrum (adm-proyectos)
   objetivoProyecto?: string;
   visionProducto?: string;
+  // Campos para proyectos simples (adm-gerencial)
+  responsableId?: string;
 }
 
 export interface UpdateProyectoDTO {
@@ -117,6 +143,10 @@ export interface UpdateProyectoDTO {
 // ============================================
 
 export interface ProyectoFilters {
+  /**
+   * @deprecated Para nuevos productos, este filtro no aplica ya que
+   * el método está determinado por el appType del tenant.
+   */
   metodoGestion?: MetodoGestionProyecto;
   estado?: EstadoProyecto;
   prioridad?: Prioridad;
@@ -125,6 +155,7 @@ export interface ProyectoFilters {
   fechaHasta?: Date;
   page?: number;
   limit?: number;
+  responsableId?: string;
 }
 
 export interface PaginatedResult<T> {
@@ -171,7 +202,11 @@ export interface SprintResumen {
 export interface ProyectoStats {
   totalProyectos: number;
   proyectosPorEstado: Record<EstadoProyecto, number>;
-  proyectosPorMetodo: Record<MetodoGestionProyecto, number>;
+  /**
+   * @deprecated Para nuevos productos, este campo no aplica ya que
+   * el método está determinado por el appType del tenant.
+   */
+  proyectosPorMetodo?: Record<MetodoGestionProyecto, number>;
   promedioAvance: number;
   proyectosAtrasados: number;
 }

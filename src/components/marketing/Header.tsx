@@ -116,7 +116,7 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
                 width={140}
                 height={56}
                 className="drop-shadow-lg w-32 h-12 md:w-36 md:h-14 lg:w-40 lg:h-16 xl:w-44 xl:h-18"
-                style={{ height: "auto" }}
+                style={{ width: "auto" }}
                 priority
               />
             </motion.div>

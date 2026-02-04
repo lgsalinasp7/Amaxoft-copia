@@ -91,6 +91,25 @@ export class TenantService {
       activatedAt: new Date(),
     });
 
+    // Inicializar roles y permisos del tipo de app automáticamente
+    if (updatedTenant.appType) {
+      try {
+        const { roleManagementService } = await import("@/modules/role-management");
+        await roleManagementService.initializeAppType(updatedTenant.appType);
+        logger.info({ appType: updatedTenant.appType, tenantId }, "Roles initialized for tenant");
+      } catch (error) {
+        logger.warn(
+          {
+            error: error instanceof Error ? error.message : String(error),
+            appType: updatedTenant.appType,
+            tenantId,
+          },
+          "Failed to initialize roles (non-critical)"
+        );
+        // No fallar el aprovisionamiento si falla la inicialización de roles
+      }
+    }
+
     // TODO: Crear usuario admin del tenant
     // TODO: Enviar email con credenciales
 
@@ -197,6 +216,62 @@ export class TenantService {
 
     // Actualizar estado a cancelado
     await this.repository.updateStatus(id, "CANCELLED");
+  }
+
+  /**
+   * Eliminar tenant permanentemente
+   *
+   * IMPORTANTE: Esta acción es IRREVERSIBLE.
+   * Solo se puede eliminar un tenant que esté SUSPENDIDO.
+   * Elimina:
+   * - El branch de Neon (base de datos del tenant)
+   * - Todos los accesos de usuarios al tenant
+   * - El registro del tenant en la base de datos principal
+   */
+  async deletePermanently(id: string): Promise<{ success: boolean; deletedName: string }> {
+    const tenant = await this.repository.findById(id);
+
+    if (!tenant) {
+      throw new Error(`Tenant ${id} no encontrado`);
+    }
+
+    // Solo se puede eliminar un tenant suspendido
+    if (tenant.status !== "SUSPENDED") {
+      throw new Error(
+        `Solo se pueden eliminar tenants suspendidos. Estado actual: ${tenant.status}. Suspenda el tenant primero.`
+      );
+    }
+
+    const tenantName = tenant.name;
+
+    logger.warn(
+      { tenantId: id, tenantName, branchId: tenant.branchId },
+      "Iniciando eliminación permanente de tenant"
+    );
+
+    // 1. Eliminar branch de Neon si existe
+    if (tenant.branchId && this.neonService.isConfigured()) {
+      try {
+        await this.neonService.deleteBranch(tenant.branchId);
+        logger.info({ branchId: tenant.branchId }, "Branch de Neon eliminado");
+      } catch (error) {
+        logger.error(
+          {
+            error: error instanceof Error ? error.message : String(error),
+            branchId: tenant.branchId,
+          },
+          "Error eliminando branch de Neon - continuando con eliminación"
+        );
+        // Continuar aunque falle la eliminación del branch
+      }
+    }
+
+    // 2. Eliminar el tenant (esto debería eliminar en cascada TenantUserAccess)
+    await this.repository.delete(id);
+
+    logger.warn({ tenantId: id, tenantName }, "Tenant eliminado permanentemente");
+
+    return { success: true, deletedName: tenantName };
   }
 
   /**

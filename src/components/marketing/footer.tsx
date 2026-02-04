@@ -83,8 +83,8 @@ const Footer: React.FC = () => {
                 alt="AMAXOFT IT SOLUTIONS"
                 width={180}
                 height={45}
-                className="drop-shadow-2xl relative z-10"
-                style={{ height: "auto" }}
+                className="drop-shadow-2xl relative z-10 max-w-[180px] h-auto"
+                style={{ width: "auto" }}
                 priority
               />
             </motion.div>

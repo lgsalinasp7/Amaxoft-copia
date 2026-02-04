@@ -5,9 +5,11 @@ import { Plus, Edit, Trash2, Search, Loader2, ChevronLeft, ChevronRight } from "
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ProductFormModal } from "./products/ProductFormModal";
+import { toast } from "sonner";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -42,6 +44,8 @@ interface Product {
 export default function ProductsManager() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [showInactive, setShowInactive] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [deleteConfirm, setDeleteConfirm] = useState<{ open: boolean; id: string | null }>({
     open: false,
@@ -55,7 +59,8 @@ export default function ProductsManager() {
   const loadProducts = useCallback(async () => {
     setIsLoading(true);
     try {
-      const response = await fetch("/api/products?includeInactive=true");
+      // Obtener todos los productos sin límite para el dashboard
+      const response = await fetch("/api/products?includeInactive=true&limit=1000");
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -68,7 +73,23 @@ export default function ProductsManager() {
 
       const data = await response.json();
       if (data.success) {
-        setProducts(data.data?.products || []);
+        const productsList = data.data?.products || [];
+        setProducts(productsList);
+
+        // Log para debugging
+        if (process.env.NODE_ENV === "development") {
+          console.log(`[ProductsManager] Loaded ${productsList.length} products`);
+          const gestionAdm = productsList.find(
+            (p: Product) =>
+              p.name.toLowerCase().includes("gestión empresarial adm") ||
+              p.name.toLowerCase().includes("gestion empresarial adm")
+          );
+          if (gestionAdm) {
+            console.log("[ProductsManager] Found Gestión Empresarial ADM:", gestionAdm);
+          } else {
+            console.warn("[ProductsManager] Gestión Empresarial ADM not found in database");
+          }
+        }
       }
     } catch (error) {
       console.error("Error loading products:", error);
@@ -83,14 +104,38 @@ export default function ProductsManager() {
   }, [loadProducts]);
 
   const handleDelete = async (id: string) => {
+    if (!id) return;
+
+    setIsDeleting(true);
     try {
       const response = await fetch(`/api/products/${id}`, { method: "DELETE" });
-      if (response.ok) {
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ error: "Error desconocido" }));
+        throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      if (data.success) {
+        toast.success("Producto eliminado", {
+          description: "El producto se marcó como inactivo correctamente.",
+        });
         await loadProducts();
         setDeleteConfirm({ open: false, id: null });
+        // Resetear a la primera página si la página actual quedó vacía
+        setCurrentPage(1);
+      } else {
+        throw new Error(data.error || "No se pudo eliminar el producto");
       }
     } catch (error) {
       console.error("Error deleting product:", error);
+      const errorMessage = error instanceof Error ? error.message : "Ocurrió un error inesperado";
+      toast.error("Error al eliminar el producto", {
+        description: errorMessage,
+      });
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -114,11 +159,33 @@ export default function ProductsManager() {
     handleModalClose();
   };
 
-  const filteredProducts = products.filter(
-    (product) =>
-      product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.sku.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredProducts = products
+    .filter((product) => {
+      // Filtrar por búsqueda
+      const matchesSearch =
+        product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        product.sku.toLowerCase().includes(searchTerm.toLowerCase());
+
+      // Filtrar por estado activo/inactivo
+      const matchesStatus = showInactive || product.isActive;
+
+      return matchesSearch && matchesStatus;
+    })
+    .sort((a, b) => {
+      // Priorizar "Gestión Empresarial ADM" al inicio
+      const aName = a.name.toLowerCase();
+      const bName = b.name.toLowerCase();
+
+      if (aName.includes("gestión empresarial adm") || aName.includes("gestion empresarial adm")) {
+        return -1;
+      }
+      if (bName.includes("gestión empresarial adm") || bName.includes("gestion empresarial adm")) {
+        return 1;
+      }
+
+      // Luego ordenar por nombre alfabéticamente
+      return a.name.localeCompare(b.name);
+    });
 
   // Paginación
   const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
@@ -216,7 +283,7 @@ export default function ProductsManager() {
 
       <Card>
         <CardHeader>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
@@ -225,6 +292,21 @@ export default function ProductsManager() {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
               />
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                id="showInactive"
+                checked={showInactive}
+                onChange={(e) => {
+                  setShowInactive(e.target.checked);
+                  setCurrentPage(1);
+                }}
+                className="w-4 h-4 rounded border-gray-300 text-amaxoft-blue focus:ring-amaxoft-blue"
+              />
+              <Label htmlFor="showInactive" className="text-sm text-gray-600 cursor-pointer">
+                Mostrar inactivos
+              </Label>
             </div>
           </div>
         </CardHeader>
@@ -423,22 +505,35 @@ export default function ProductsManager() {
       {/* Dialog de Confirmación de Eliminación */}
       <AlertDialog
         open={deleteConfirm.open}
-        onOpenChange={(open) => setDeleteConfirm({ open, id: null })}
+        onOpenChange={(open) => {
+          if (!isDeleting) {
+            setDeleteConfirm({ open, id: null });
+          }
+        }}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>¿Eliminar producto?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta acción marcará el producto como inactivo.
+              Esta acción marcará el producto como inactivo. El producto dejará de aparecer en la
+              landing page pero permanecerá en el sistema.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>Cancelar</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => deleteConfirm.id && handleDelete(deleteConfirm.id)}
-              className="bg-red-600 hover:bg-red-700"
+              disabled={isDeleting}
+              className="bg-red-600 hover:bg-red-700 disabled:opacity-50"
             >
-              Eliminar
+              {isDeleting ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Eliminando...
+                </>
+              ) : (
+                "Eliminar"
+              )}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

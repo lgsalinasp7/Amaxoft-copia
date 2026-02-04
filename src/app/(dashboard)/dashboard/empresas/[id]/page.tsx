@@ -9,7 +9,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, RefreshCw, UserPlus } from "lucide-react";
+import { ArrowLeft, RefreshCw, UserPlus, AlertTriangle, Loader2 } from "lucide-react";
 import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -28,10 +28,16 @@ import {
 } from "@/components/ui/alert-dialog";
 import { TenantUsersList } from "@/components/tenant-auth/TenantUsersList";
 import { InviteUserModal } from "@/components/tenant-auth/InviteUserModal";
+import { useAuthStore } from "@/stores/auth-store";
+import { Input } from "@/components/ui/input";
+
+// Roles que pueden eliminar tenants (solo administradores)
+const ADMIN_DELETE_ROLES = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
 
 export default function EmpresaDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const { user } = useAuthStore();
   const tenantId = (params?.id as string) || "";
 
   const [tenant, setTenant] = useState<Tenant | null>(null);
@@ -39,8 +45,14 @@ export default function EmpresaDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [showSuspendDialog, setShowSuspendDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [usersListKey, setUsersListKey] = useState(0); // Para refrescar la lista
+
+  // Verificar si el usuario puede eliminar tenants
+  const canDelete = user?.role && ADMIN_DELETE_ROLES.includes(user.role);
 
   // Cargar datos del tenant
   const fetchTenant = useCallback(async () => {
@@ -148,6 +160,53 @@ export default function EmpresaDetailPage() {
       toast.error("Error al reactivar", {
         description: err instanceof Error ? err.message : "Error desconocido",
       });
+    }
+  };
+
+  // Mostrar modal de eliminación
+  const handleDelete = () => {
+    if (!tenant) return;
+    setDeleteConfirmText("");
+    setShowDeleteDialog(true);
+  };
+
+  // Confirmar eliminación permanente
+  const confirmDelete = async () => {
+    // Protección contra doble clic
+    if (!tenant || isDeleting) return;
+
+    // Verificar que el texto de confirmación sea correcto
+    if (deleteConfirmText !== tenant.name) {
+      toast.error("El nombre de la empresa no coincide");
+      return;
+    }
+
+    setIsDeleting(true);
+    setShowDeleteDialog(false); // Cerrar el modal inmediatamente para evitar doble clic
+
+    try {
+      const response = await fetch(`/api/tenants/${tenant.id}/delete`, {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Error al eliminar la empresa");
+      }
+
+      const data = await response.json();
+
+      toast.success("Empresa eliminada permanentemente", {
+        description: `${data.deletedName} ha sido eliminada junto con todos sus datos`,
+      });
+
+      // Redirigir a la lista de empresas
+      router.push("/dashboard/empresas");
+    } catch (err) {
+      toast.error("Error al eliminar la empresa", {
+        description: err instanceof Error ? err.message : "Error desconocido",
+      });
+      setIsDeleting(false);
     }
   };
 
@@ -262,6 +321,8 @@ export default function EmpresaDetailPage() {
         onProvision={tenant.status === "PENDING" ? handleProvision : undefined}
         onSuspend={tenant.status === "ACTIVE" ? handleSuspend : undefined}
         onReactivate={tenant.status === "SUSPENDED" ? handleReactivate : undefined}
+        onDelete={tenant.status === "SUSPENDED" ? handleDelete : undefined}
+        canDelete={canDelete}
         onImpersonate={tenant.status === "ACTIVE" ? handleImpersonate : undefined}
         onResetPassword={handleResetPassword}
         onSendCredentials={handleSendCredentials}
@@ -346,6 +407,72 @@ export default function EmpresaDetailPage() {
             <AlertDialogAction onClick={confirmSuspend} className="bg-red-600 hover:bg-red-700">
               Suspender
             </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Diálogo de confirmación de eliminación permanente */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent className="max-w-lg">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-red-600">
+              <AlertTriangle className="h-5 w-5" />
+              Eliminar Empresa Permanentemente
+            </AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-4">
+                <div className="rounded-lg border-2 border-red-200 bg-red-50 p-4 dark:border-red-800 dark:bg-red-900/20">
+                  <p className="font-semibold text-red-700 dark:text-red-400">
+                    ⚠️ ADVERTENCIA: Esta acción es IRREVERSIBLE
+                  </p>
+                  <ul className="mt-2 list-inside list-disc text-sm text-red-600 dark:text-red-400">
+                    <li>Se eliminará toda la base de datos de la empresa</li>
+                    <li>Se eliminarán todos los usuarios y sus accesos</li>
+                    <li>Se eliminarán todas las órdenes de trabajo y proyectos</li>
+                    <li>Se eliminará toda la información de configuración</li>
+                    <li>Esta información NO puede ser recuperada</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-sm text-gray-600 dark:text-gray-400">
+                    Para confirmar la eliminación, escribe el nombre exacto de la empresa:
+                  </p>
+                  <p className="mb-2 font-mono text-sm font-semibold text-gray-900 dark:text-white">
+                    {tenant?.name}
+                  </p>
+                  <Input
+                    value={deleteConfirmText}
+                    onChange={(e) => setDeleteConfirmText(e.target.value)}
+                    placeholder="Escribe el nombre de la empresa"
+                    className="border-red-300 focus:border-red-500 focus:ring-red-500"
+                    disabled={isDeleting}
+                  />
+                </div>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancelar</AlertDialogCancel>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                confirmDelete();
+              }}
+              disabled={isDeleting || deleteConfirmText !== tenant?.name}
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Eliminando...
+                </>
+              ) : (
+                "Eliminar Permanentemente"
+              )}
+            </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

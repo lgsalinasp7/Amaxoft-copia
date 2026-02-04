@@ -1,5 +1,5 @@
 /**
- * Configuración del Producto: ADM Gestión de Reservas
+ * Configuración del Producto: ADM Restaurante
  *
  * Sistema SaaS para gestión integral de reservas de mesas y eventos
  * para restaurantes. Incluye calendario, calculadora de platos,
@@ -13,7 +13,7 @@ import type { ProductConfig } from "../types";
 
 export const admReservasConfig: ProductConfig = {
   id: "adm-reservas",
-  name: "ADM Gestión de Reservas",
+  name: "ADM Restaurante",
   description:
     "Sistema integral de gestión de reservas de mesas y eventos para restaurantes con análisis histórico y seguimiento comercial",
   version: "1.3.0",

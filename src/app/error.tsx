@@ -39,7 +39,6 @@ export default function Error({
                 width={140}
                 height={56}
                 className="drop-shadow-lg w-32 h-12 md:w-36 md:h-14"
-                style={{ height: "auto" }}
                 priority
               />
             </Link>

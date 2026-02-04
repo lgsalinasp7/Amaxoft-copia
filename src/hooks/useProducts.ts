@@ -82,6 +82,90 @@ export function useProducts(options?: UseProductsOptions) {
         throw new Error(data.error || "Error desconocido");
       }
 
+      // Función helper para normalizar URLs de imágenes
+      const normalizeImageUrl = (url: string | null | undefined): string => {
+        if (!url || url.trim() === "") {
+          return "";
+        }
+        const trimmed = url.trim();
+        // Si ya es una URL completa o ruta relativa válida, usarla directamente
+        if (
+          trimmed.startsWith("http://") ||
+          trimmed.startsWith("https://") ||
+          trimmed.startsWith("/")
+        ) {
+          return trimmed;
+        }
+        // Si no tiene prefijo, asumir que es relativa y agregar /
+        return `/${trimmed}`;
+      };
+
+      // Función helper para obtener imagen por defecto basada en el nombre del producto
+      const getDefaultImageForProduct = (productName: string): string => {
+        const nameLower = productName.toLowerCase().trim();
+
+        // ADM Gerencial
+        if (nameLower.includes("adm gerencial") || nameLower.includes("gerencial")) {
+          return "/optimized/adminProduct_md.webp";
+        }
+
+        // ADM Proyectos
+        if (nameLower.includes("adm proyectos") || nameLower.includes("proyectos")) {
+          return "/optimized/adminProduct_md.webp";
+        }
+
+        // Gestión Empresarial ADM
+        if (
+          nameLower.includes("gestión empresarial adm") ||
+          nameLower.includes("gestion empresarial adm") ||
+          nameLower.includes("gestión empresarial") ||
+          nameLower.includes("gestion empresarial")
+        ) {
+          return "/optimized/adminProduct_md.webp";
+        }
+
+        // Amaxoft Contable Web
+        if (nameLower.includes("amaxoft contable") || nameLower.includes("contable web")) {
+          return "/optimized/contproduct_md.webp";
+        }
+
+        // POS Almacén-Tiendas
+        if (
+          nameLower.includes("pos almacén") ||
+          nameLower.includes("pos almacen") ||
+          nameLower.includes("almacén-tiendas")
+        ) {
+          return "/optimized/almacenProduct_md.webp";
+        }
+
+        // POS Bar-Restaurante
+        if (
+          nameLower.includes("pos bar") ||
+          nameLower.includes("bar-restaurante") ||
+          nameLower.includes("restaurante")
+        ) {
+          return "/optimized/restProduct_md.webp";
+        }
+
+        // POS Comandero
+        if (nameLower.includes("comandero")) {
+          return "/optimized/ComanderoProduct_md.webp";
+        }
+
+        // POS Hostal-Hotel
+        if (nameLower.includes("hostal") || nameLower.includes("hotel")) {
+          return "/optimized/hostalProduct_md.webp";
+        }
+
+        // Por defecto para productos ADM
+        if (nameLower.includes("adm")) {
+          return "/optimized/adminProduct_md.webp";
+        }
+
+        // Por defecto
+        return "/optimized/adminProduct_md.webp";
+      };
+
       // Transformar datos de API al formato del frontend
       const transformedProducts: Product[] = data.data.products.map((apiProduct: ApiProduct) => {
         // Parsear JSON strings si existen
@@ -164,8 +248,13 @@ export function useProducts(options?: UseProductsOptions) {
           );
         }
 
-        // Determinar imagen a usar (prioridad: imageThumbnail > images)
-        const productImage = apiProduct.imageThumbnail || apiProduct.images || "";
+        // Determinar imagen a usar (prioridad: imageThumbnail > images > default)
+        let productImage = normalizeImageUrl(apiProduct.imageThumbnail || apiProduct.images || "");
+
+        // Si no hay imagen, usar imagen por defecto basada en el nombre del producto
+        if (!productImage || productImage === "") {
+          productImage = getDefaultImageForProduct(apiProduct.name);
+        }
 
         // Debug: Log para verificar imágenes
         if (process.env.NODE_ENV === "development") {
@@ -173,6 +262,8 @@ export function useProducts(options?: UseProductsOptions) {
             imageThumbnail: apiProduct.imageThumbnail,
             images: apiProduct.images,
             finalImage: productImage,
+            isVercelBlob: productImage.includes("blob.vercel-storage.com"),
+            usingDefault: !apiProduct.imageThumbnail && !apiProduct.images,
           });
         }
 
@@ -192,8 +283,13 @@ export function useProducts(options?: UseProductsOptions) {
             description: apiProduct.modalDescription || apiProduct.description,
             features: finalFeatures, // Siempre usar las mejores características disponibles
             benefits: modalBenefits,
-            image:
-              apiProduct.modalImageLarge || apiProduct.imageThumbnail || apiProduct.images || "",
+            image: (() => {
+              const modalImage = normalizeImageUrl(
+                apiProduct.modalImageLarge || apiProduct.imageThumbnail || apiProduct.images || ""
+              );
+              // Si no hay imagen para el modal, usar la misma imagen del producto o default
+              return modalImage || productImage || getDefaultImageForProduct(apiProduct.name);
+            })(),
           },
           // Galería de imágenes del modal
           modalImageGallery: modalImageGallery.length > 0 ? modalImageGallery : undefined,

@@ -119,9 +119,14 @@ export class NeonBranchService {
 
     // Mapeo de appType a schema
     const schemaMap: Record<string, string> = {
+      // Productos legacy
       "gestion-adm": "prisma/tenant-schemas/gestion-adm.prisma",
       reservas: "prisma/tenant-schemas/reservas.prisma",
       pos: "prisma/tenant-schemas/pos.prisma",
+      // Nuevos productos separados
+      "adm-gerencial": "prisma/tenant-schemas/adm-gerencial.prisma",
+      "adm-proyectos": "prisma/tenant-schemas/adm-proyectos.prisma",
+      "adm-reservas": "prisma/tenant-schemas/adm-reservas.prisma",
     };
 
     return schemaMap[appType] || "prisma/tenant-schema.prisma";

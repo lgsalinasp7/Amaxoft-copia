@@ -129,11 +129,12 @@ jobs:
     needs: [lint-and-validate, build-and-test]
     # Solo ejecutar si hay token configurado Y es push a main
     # Recomendación: Eliminar este job si usas integración nativa de Vercel
+    # NOTA: Cambiar 'false' a 'true' solo si necesitas deployment desde GitHub Actions
     if: |
       github.event_name == 'push' &&
       github.ref == 'refs/heads/main' &&
       secrets.VERCEL_TOKEN != '' &&
-      false  # Cambiar a true solo si necesitas deployment desde GitHub Actions
+      false
 
     steps:
       - name: 📥 Checkout código
@@ -186,11 +187,12 @@ jobs:
     runs-on: ubuntu-latest
     needs: [lint-and-validate, build-and-test]
     # Solo ejecutar si es push a main y no hay token
+    # NOTA: Deshabilitado para ahorrar minutos - eliminar job si no es necesario
     if: |
       github.event_name == 'push' &&
       github.ref == 'refs/heads/main' &&
       secrets.VERCEL_TOKEN == '' &&
-      false  # Deshabilitado para ahorrar minutos - eliminar job si no es necesario
+      false
 
     steps:
       - name: ℹ️ Información sobre Deployment

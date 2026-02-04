@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Dashboard de ADM Reservas
+ * Dashboard de ADM Restaurante
  *
- * KPIs y gráficos históricos de reservas para el producto ADM Gestión de Reservas
+ * KPIs y gráficos históricos de reservas para el producto ADM Restaurante
  */
 
 import React, { useState } from "react";

@@ -48,7 +48,7 @@ export default function NuevaTenantPage() {
   const [formData, setFormData] = useState({
     userId: "",
     selectedUser: null as UserSearchResult | null,
-    appType: "gestion-adm",
+    appType: "adm-gerencial", // Valor por defecto: ADM Gerencial (sin Scrum)
     name: "",
     email: "",
     phone: "",

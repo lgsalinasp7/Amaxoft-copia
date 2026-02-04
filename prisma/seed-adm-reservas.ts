@@ -1,5 +1,5 @@
 /**
- * Seed Script: ADM Gestión de Reservas (ADM-02)
+ * Seed Script: ADM Restaurante (ADM-02)
  *
  * Script para crear el producto ADM-02 en la base de datos.
  * Este script es ADITIVO y no modifica datos existentes.
@@ -17,7 +17,7 @@ const categoryId = "cat-gestion";
 // Datos del producto ADM-02
 const admReservasProduct = {
   id: "adm-gestion-reservas",
-  name: "ADM Gestión de Reservas",
+  name: "ADM Restaurante",
   sku: "ADM-02",
   categoryId: categoryId,
   description:
@@ -38,7 +38,7 @@ const admReservasProduct = {
   gradientStart: "from-violet-500",
   gradientEnd: "to-purple-600",
   cardBackgroundStyle: "from-violet-500/20 to-purple-600/10",
-  modalTitle: "ADM Gestión de Reservas",
+  modalTitle: "ADM Restaurante",
   modalDescription:
     "Sistema integral de gestión de reservas diseñado específicamente para restaurantes. Permite administrar mesas, eventos especiales, calcular costos de platos dinámicamente, generar análisis histórico y dar seguimiento comercial completo a cada reserva.",
   modalDetailedFeatures: JSON.stringify([
@@ -100,7 +100,7 @@ const motivosReservaPredeterminados = [
 ];
 
 async function main() {
-  console.log("🌱 Iniciando seed de ADM Gestión de Reservas (ADM-02)...\n");
+  console.log("🌱 Iniciando seed de ADM Restaurante (ADM-02)...\n");
 
   // 1. Verificar que la categoría existe
   console.log("1️⃣ Verificando categoría...");
@@ -197,7 +197,7 @@ async function main() {
 
   // 3. Resumen
   console.log("\n" + "═".repeat(50));
-  console.log("\n✅ Seed de ADM Gestión de Reservas completado!\n");
+  console.log("\n✅ Seed de ADM Restaurante completado!\n");
   console.log("📋 Resumen del producto:");
   console.log(`   - Nombre: ${admReservasProduct.name}`);
   console.log(`   - SKU: ${admReservasProduct.sku}`);

@@ -26,6 +26,8 @@
 import type { ProductConfig, ProductRegistry } from "./types";
 import { gestionAdmConfig } from "./products/gestion-adm";
 import { admReservasConfig } from "./products/adm-reservas";
+import { admGerencialConfig } from "./products/adm-gerencial";
+import { admProyectosConfig } from "./products/adm-proyectos";
 
 // ============================================================================
 // Registry Central
@@ -34,6 +36,8 @@ import { admReservasConfig } from "./products/adm-reservas";
 export const productRegistry: ProductRegistry = {
   "gestion-adm": gestionAdmConfig,
   "adm-reservas": admReservasConfig,
+  "adm-gerencial": admGerencialConfig,
+  "adm-proyectos": admProyectosConfig,
 };
 
 // ============================================================================

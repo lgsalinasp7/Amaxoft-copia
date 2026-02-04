@@ -1,8 +1,12 @@
 /**
- * Service para Proyectos (Dual: Sencillo/Scrum)
+ * Service para Proyectos
  *
  * Este servicio actúa como facade, detectando automáticamente
- * el modo de gestión del proyecto y delegando al servicio apropiado.
+ * el tipo de aplicación (appType) del tenant y delegando al servicio apropiado.
+ *
+ * - adm-gerencial: Proyectos simples sin metodologías ágiles (sencillo)
+ * - adm-proyectos: Proyectos con Scrum completo
+ * - gestion-adm (legacy): Detecta según metodoGestion del proyecto
  */
 
 import { ProyectoRepository } from "../repository/proyecto.repository";
@@ -22,17 +26,45 @@ import type {
 
 type TenantPrismaClient = any;
 
+// Tipos de aplicación que usan Scrum
+const SCRUM_APP_TYPES = ["adm-proyectos"];
+// Tipos de aplicación que usan método sencillo
+const SIMPLE_APP_TYPES = ["adm-gerencial"];
+
 export class ProyectoService {
   private repository: ProyectoRepository;
   private sencilloService: ProyectoSencilloService;
   private scrumService: ProyectoScrumService;
   private prisma: TenantPrismaClient;
+  private appType: string;
 
-  constructor(prismaClient: TenantPrismaClient) {
+  /**
+   * @param prismaClient - Cliente de Prisma del tenant
+   * @param appType - Tipo de aplicación del tenant (adm-gerencial, adm-proyectos, gestion-adm)
+   */
+  constructor(prismaClient: TenantPrismaClient, appType: string = "gestion-adm") {
     this.prisma = prismaClient;
+    this.appType = appType;
     this.repository = new ProyectoRepository(prismaClient);
     this.sencilloService = new ProyectoSencilloService(prismaClient);
     this.scrumService = new ProyectoScrumService(prismaClient);
+  }
+
+  /**
+   * Determinar si usar Scrum o Sencillo basado en appType
+   * Para tenants legacy (gestion-adm), usa metodoGestion del proyecto
+   */
+  private shouldUseScrum(metodoGestion?: MetodoGestionProyecto): boolean {
+    // Nuevos tipos de app: determinan directamente el modo
+    if (SCRUM_APP_TYPES.includes(this.appType)) {
+      return true;
+    }
+    if (SIMPLE_APP_TYPES.includes(this.appType)) {
+      return false;
+    }
+
+    // Legacy (gestion-adm): usar el campo metodoGestion
+    return metodoGestion === "SCRUM";
   }
 
   // ============================================
@@ -41,15 +73,20 @@ export class ProyectoService {
 
   /**
    * Crear proyecto
-   * Delega al servicio apropiado según el modo de gestión
+   * Delega al servicio apropiado según el appType del tenant
    */
   async crear(data: CreateProyectoDTO): Promise<Proyecto> {
     // Validar datos según modo
     this.validarDatosCreacion(data);
 
-    if (data.metodoGestion === "SCRUM") {
+    // Determinar el método de gestión basado en appType
+    const useScrum = this.shouldUseScrum(data.metodoGestion);
+
+    if (useScrum) {
+      // Para adm-proyectos o legacy con SCRUM
       return this.scrumService.crearProyecto(data);
     } else {
+      // Para adm-gerencial o legacy con SENCILLO
       return this.sencilloService.crearProyecto(data);
     }
   }
@@ -128,13 +165,16 @@ export class ProyectoService {
 
   /**
    * Obtener datos del dashboard del proyecto
-   * Delega al servicio apropiado según el modo
+   * Delega al servicio apropiado según el appType del tenant
    */
   async getDashboard(id: string): Promise<ProyectoDashboardData | null> {
     const proyecto = await this.repository.findByIdWithRelations(id);
     if (!proyecto) return null;
 
-    if (proyecto.metodoGestion === "SCRUM") {
+    // Determinar el método basado en appType del tenant
+    const useScrum = this.shouldUseScrum(proyecto.metodoGestion);
+
+    if (useScrum) {
       return this.scrumService.getDashboard(id);
     } else {
       return this.sencilloService.getDashboard(id);
@@ -257,7 +297,7 @@ export class ProyectoService {
 
   /**
    * Recalcular progreso automáticamente
-   * Delega al servicio apropiado según el modo
+   * Delega al servicio apropiado según el appType del tenant
    */
   async recalcularProgreso(id: string): Promise<number> {
     const proyecto = await this.repository.findById(id);
@@ -265,7 +305,10 @@ export class ProyectoService {
       throw new Error("Proyecto no encontrado");
     }
 
-    if (proyecto.metodoGestion === "SCRUM") {
+    // Determinar el método basado en appType del tenant
+    const useScrum = this.shouldUseScrum(proyecto.metodoGestion);
+
+    if (useScrum) {
       return this.scrumService.calcularProgreso(id);
     } else {
       return this.sencilloService.calcularProgreso(id);
@@ -294,7 +337,7 @@ export class ProyectoService {
   // ============================================
 
   /**
-   * Validar datos de creación según el modo
+   * Validar datos de creación según el appType
    */
   private validarDatosCreacion(data: CreateProyectoDTO): void {
     if (!data.nombre || data.nombre.trim().length === 0) {
@@ -305,9 +348,16 @@ export class ProyectoService {
       throw new Error("El nombre del proyecto no puede exceder 200 caracteres");
     }
 
-    if (data.metodoGestion === "SCRUM") {
-      // Validaciones específicas para Scrum
-      // Por ahora no hay requisitos adicionales
+    // Validaciones específicas según el appType del tenant
+    const useScrum = this.shouldUseScrum(data.metodoGestion);
+
+    if (useScrum) {
+      // Validaciones específicas para proyectos Scrum
+      // Por ahora no hay requisitos adicionales obligatorios
+      // pero se pueden agregar validaciones futuras aquí
+    } else {
+      // Validaciones específicas para proyectos simples
+      // Por ahora no hay requisitos adicionales obligatorios
     }
   }
 

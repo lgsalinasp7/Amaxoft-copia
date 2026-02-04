@@ -29,9 +29,11 @@ interface TenantDetailProps {
   onProvision?: () => void;
   onSuspend?: () => void;
   onReactivate?: () => void;
+  onDelete?: () => void;
   onImpersonate?: () => void;
   onSendCredentials?: () => Promise<void>;
   onResetPassword?: () => Promise<string>;
+  canDelete?: boolean; // Si el usuario tiene permisos para eliminar
 }
 
 const statusLabels: Record<string, string> = {
@@ -53,9 +55,11 @@ export function TenantDetail({
   onProvision,
   onSuspend,
   onReactivate,
+  onDelete,
   onImpersonate,
   onSendCredentials,
   onResetPassword,
+  canDelete = false,
 }: TenantDetailProps) {
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -173,13 +177,25 @@ export function TenantDetail({
               )}
             </>
           )}
-          {tenant.status === "SUSPENDED" && onReactivate && (
-            <button
-              onClick={onReactivate}
-              className="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700"
-            >
-              Reactivar
-            </button>
+          {tenant.status === "SUSPENDED" && (
+            <>
+              {onReactivate && (
+                <button
+                  onClick={onReactivate}
+                  className="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700"
+                >
+                  Reactivar
+                </button>
+              )}
+              {canDelete && onDelete && (
+                <button
+                  onClick={onDelete}
+                  className="rounded bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+                >
+                  Eliminar Permanentemente
+                </button>
+              )}
+            </>
           )}
         </div>
       </div>

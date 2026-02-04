@@ -235,7 +235,7 @@ function SelectTenantContent() {
               alt="Amaxoft Logo"
               width={120}
               height={48}
-              className="h-auto"
+              className="w-auto h-auto max-w-[120px]"
               priority
             />
           </div>

@@ -222,9 +222,18 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       }
     }
 
+    // Preparar datos para actualizar el producto
+    const updateData = { ...dataValidation.data };
+
+    // Sincronizar imageThumbnail con images (legacy) para compatibilidad
+    // Si se actualiza imageThumbnail, también actualizar images
+    if (updateData.imageThumbnail !== undefined) {
+      updateData.images = updateData.imageThumbnail || null;
+    }
+
     const product = await prisma.product.update({
       where: { id },
-      data: dataValidation.data,
+      data: updateData,
       include: {
         category: {
           select: {

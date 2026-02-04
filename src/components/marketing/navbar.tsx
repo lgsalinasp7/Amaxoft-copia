@@ -24,8 +24,8 @@ export function Navbar() {
               alt="AMAXOFT IT SOLUTIONS"
               width={100}
               height={32}
-              className="drop-shadow-sm"
-              style={{ height: "auto" }}
+              className="drop-shadow-sm h-auto"
+              style={{ width: "auto" }}
               priority
             />
           </Link>

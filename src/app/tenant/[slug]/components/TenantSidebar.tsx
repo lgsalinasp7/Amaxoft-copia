@@ -29,6 +29,11 @@ import {
   UtensilsCrossed,
   LucideIcon,
   Globe,
+  ListTodo,
+  Timer,
+  AlertTriangle,
+  Building,
+  Layers,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
@@ -78,10 +83,299 @@ const iconMap: Record<string, LucideIcon> = {
   History: History,
   Tag: Tag,
   UtensilsCrossed: UtensilsCrossed,
+  ListTodo: ListTodo,
+  Timer: Timer,
+  AlertTriangle: AlertTriangle,
+  Building: Building,
+  Layers: Layers,
 };
 
 // Menús por tipo de aplicación con permisos
 const menusByAppType: Record<string, MenuItem[]> = {
+  // ============================================
+  // ADM GERENCIAL - Gestión Tradicional (sin Scrum)
+  // ============================================
+  "adm-gerencial": [
+    { label: "Dashboard", href: "", icon: LayoutDashboard, permission: null },
+    {
+      label: "Órdenes de Trabajo",
+      href: "/ordenes-trabajo",
+      icon: ClipboardList,
+      permission: "ordenes.ver",
+      subItems: [
+        {
+          label: "Lista de Órdenes",
+          href: "/ordenes-trabajo",
+          icon: ClipboardList,
+          permission: "ordenes.ver",
+        },
+        {
+          label: "Nueva Orden",
+          href: "/ordenes-trabajo/nueva",
+          icon: ClipboardList,
+          permission: "ordenes.crear",
+        },
+        {
+          label: "Plantillas",
+          href: "/ordenes-trabajo/plantillas",
+          icon: Layers,
+          permission: "plantillas.ver",
+        },
+      ],
+    },
+    {
+      label: "Proyectos",
+      href: "/proyectos",
+      icon: FolderKanban,
+      permission: "proyectos.ver",
+      subItems: [
+        {
+          label: "Lista de Proyectos",
+          href: "/proyectos",
+          icon: FolderKanban,
+          permission: "proyectos.ver",
+        },
+        {
+          label: "Nuevo Proyecto",
+          href: "/proyectos/nuevo",
+          icon: FolderKanban,
+          permission: "proyectos.crear",
+        },
+      ],
+    },
+    {
+      label: "Recursos",
+      href: "/recursos",
+      icon: Users,
+      permission: "recursos.ver",
+      subItems: [
+        {
+          label: "Equipo",
+          href: "/recursos/equipo",
+          icon: Users,
+          permission: "recursos.ver",
+        },
+        {
+          label: "Materiales",
+          href: "/recursos/materiales",
+          icon: Package,
+          permission: "recursos.ver",
+        },
+        {
+          label: "Registro de Horas",
+          href: "/recursos/horas",
+          icon: Clock,
+          permission: "recursos.ver",
+        },
+      ],
+    },
+    { label: "Clientes", href: "/clientes", icon: Building, permission: "clientes.ver" },
+    {
+      label: "Reportes",
+      href: "/reportes",
+      icon: BarChart3,
+      permission: "reportes.ver",
+      subItems: [
+        {
+          label: "Órdenes de Trabajo",
+          href: "/reportes/ordenes",
+          icon: ClipboardList,
+          permission: "reportes.ver",
+        },
+        {
+          label: "Proyectos",
+          href: "/reportes/proyectos",
+          icon: FolderKanban,
+          permission: "reportes.ver",
+        },
+        {
+          label: "Recursos",
+          href: "/reportes/recursos",
+          icon: Users,
+          permission: "reportes.ver",
+        },
+      ],
+    },
+    {
+      label: "Configuración",
+      href: "/configuracion",
+      icon: Settings,
+      permission: "configuracion.ver",
+    },
+  ],
+
+  // ============================================
+  // ADM PROYECTOS - Gestión con Scrum
+  // ============================================
+  "adm-proyectos": [
+    { label: "Dashboard", href: "", icon: LayoutDashboard, permission: null },
+    {
+      label: "Proyectos",
+      href: "/proyectos",
+      icon: FolderKanban,
+      permission: "proyectos.ver",
+      subItems: [
+        {
+          label: "Lista de Proyectos",
+          href: "/proyectos",
+          icon: FolderKanban,
+          permission: "proyectos.ver",
+        },
+        {
+          label: "Nuevo Proyecto",
+          href: "/proyectos/nuevo",
+          icon: FolderKanban,
+          permission: "proyectos.crear",
+        },
+      ],
+    },
+    {
+      label: "Product Backlog",
+      href: "/backlog",
+      icon: ListTodo,
+      permission: "backlog.ver",
+      subItems: [
+        {
+          label: "Backlog",
+          href: "/backlog",
+          icon: ListTodo,
+          permission: "backlog.ver",
+        },
+        {
+          label: "Tablero Kanban",
+          href: "/backlog/kanban",
+          icon: Grid3x3,
+          permission: "backlog.ver",
+        },
+      ],
+    },
+    {
+      label: "Sprints",
+      href: "/sprints",
+      icon: Timer,
+      permission: "sprints.ver",
+      subItems: [
+        {
+          label: "Sprint Actual",
+          href: "/sprints/actual",
+          icon: Timer,
+          permission: "sprints.ver",
+        },
+        {
+          label: "Todos los Sprints",
+          href: "/sprints",
+          icon: Timer,
+          permission: "sprints.ver",
+        },
+        {
+          label: "Tablero Sprint",
+          href: "/sprints/board",
+          icon: Grid3x3,
+          permission: "sprints.ver",
+        },
+      ],
+    },
+    {
+      label: "Equipos",
+      href: "/equipos",
+      icon: Users,
+      permission: "equipos.ver",
+      subItems: [
+        {
+          label: "Lista de Equipos",
+          href: "/equipos",
+          icon: Users,
+          permission: "equipos.ver",
+        },
+        {
+          label: "Miembros",
+          href: "/equipos/miembros",
+          icon: Users,
+          permission: "equipos.ver",
+        },
+        {
+          label: "Capacidad",
+          href: "/equipos/capacidad",
+          icon: BarChart3,
+          permission: "equipos.ver",
+        },
+      ],
+    },
+    {
+      label: "Eventos Scrum",
+      href: "/eventos",
+      icon: Calendar,
+      permission: "eventos.ver",
+      subItems: [
+        {
+          label: "Calendario",
+          href: "/eventos",
+          icon: Calendar,
+          permission: "eventos.ver",
+        },
+        {
+          label: "Daily Scrum",
+          href: "/eventos/dailies",
+          icon: Clock,
+          permission: "eventos.ver",
+        },
+        {
+          label: "Retrospectivas",
+          href: "/eventos/retrospectivas",
+          icon: FileText,
+          permission: "eventos.ver",
+        },
+      ],
+    },
+    {
+      label: "Impedimentos",
+      href: "/impedimentos",
+      icon: AlertTriangle,
+      permission: "impedimentos.ver",
+    },
+    {
+      label: "Métricas",
+      href: "/metricas",
+      icon: BarChart3,
+      permission: "metricas.ver",
+      subItems: [
+        {
+          label: "Velocidad",
+          href: "/metricas/velocity",
+          icon: BarChart3,
+          permission: "metricas.ver",
+        },
+        {
+          label: "Burndown Chart",
+          href: "/metricas/burndown",
+          icon: BarChart3,
+          permission: "metricas.ver",
+        },
+        {
+          label: "Valor Ganado (EVM)",
+          href: "/metricas/valor-ganado",
+          icon: DollarSign,
+          permission: "metricas.ver",
+        },
+        {
+          label: "Reportes",
+          href: "/metricas/reportes",
+          icon: FileText,
+          permission: "metricas.ver",
+        },
+      ],
+    },
+    {
+      label: "Configuración",
+      href: "/configuracion",
+      icon: Settings,
+      permission: "configuracion.ver",
+    },
+  ],
+
+  // ============================================
+  // GESTIÓN ADM LEGACY - Mantener para compatibilidad
+  // ============================================
   "gestion-adm": [
     { label: "Dashboard", href: "", icon: LayoutDashboard, permission: null },
     { label: "Proyectos", href: "/proyectos", icon: FolderKanban, permission: "proyectos.ver" },

@@ -10,15 +10,16 @@ El módulo **Maestros** es el centro de configuración dinámica de la plataform
 
 Solo los siguientes roles de la plataforma Amaxoft tienen acceso al módulo Maestros:
 
-| Rol | Descripción |
-|-----|-------------|
-| `CEO1` | Ejecutivo principal |
-| `CEO2` | Ejecutivo |
-| `CEO3` | Ejecutivo |
-| `CEOM` | Ejecutivo de membresías |
+| Rol    | Descripción                 |
+| ------ | --------------------------- |
+| `CEO1` | Ejecutivo principal         |
+| `CEO2` | Ejecutivo                   |
+| `CEO3` | Ejecutivo                   |
+| `CEOM` | Ejecutivo de membresías     |
 | `ADM2` | Administrador de alto nivel |
 
 **NO tienen acceso:**
+
 - `ADM1` - Admin regular (solo gestión operativa)
 - `ASIN`, `ASEX` - Asesores
 - `USST`, `USPR`, `USPL` - Usuarios finales
@@ -64,11 +65,13 @@ src/app/api/admin/roles/        # APIs de administración
 **Ruta:** `/dashboard/maestros/roles`
 
 Permite definir roles y permisos dinámicos para cada tipo de aplicación:
-- **gestion-adm**: Gestión Empresarial ADM
-- **adm-reservas**: ADM Gestión de Reservas
-- **pos**: Punto de Venta
+
+- **adm-gerencial**: ADM Gerencial (gestión de proyectos tradicional con órdenes de trabajo)
+- **adm-proyectos**: ADM Proyectos (gestión de proyectos con metodologías ágiles Scrum)
+- **adm-reservas**: ADM Restaurante (gestión de reservas, calendario y calculadora de eventos)
 
 #### Funcionalidades:
+
 - CRUD de roles por tipo de app
 - Asignación de permisos granulares
 - Definición de jerarquía de roles (niveles)
@@ -76,7 +79,9 @@ Permite definir roles y permisos dinámicos para cada tipo de aplicación:
 - Rol por defecto para nuevos usuarios
 
 #### Permisos Predefinidos:
+
 Los permisos están organizados por módulos:
+
 - `ordenes` - ver, crear, editar, eliminar, cerrar
 - `actividades` - ver, crear, editar, asignar
 - `proyectos` - ver, crear, editar, eliminar
@@ -106,7 +111,7 @@ Gestión dinámica de categorías de productos de la tienda.
 │                                                             │
 │  1. Accede a /dashboard/maestros                            │
 │  2. Selecciona "Roles de Tenant"                            │
-│  3. Elige tipo de app (gestion-adm, adm-reservas)           │
+│  3. Elige tipo de app (adm-gerencial, adm-proyectos, adm-reservas) │
 │  4. Crea/edita roles y asigna permisos                      │
 └─────────────────────────────────────────────────────────────┘
                               │
@@ -157,14 +162,15 @@ El menú Maestros está configurado en `DashboardSidebar.tsx`:
 
 Las siguientes rutas han sido movidas y ahora redirigen automáticamente:
 
-| Ruta Anterior | Nueva Ruta |
-|---------------|------------|
-| `/dashboard/configuracion/roles` | `/dashboard/maestros/roles` |
+| Ruta Anterior                                | Nueva Ruta                              |
+| -------------------------------------------- | --------------------------------------- |
+| `/dashboard/configuracion/roles`             | `/dashboard/maestros/roles`             |
 | `/dashboard/configuracion/roles/[appTypeId]` | `/dashboard/maestros/roles/[appTypeId]` |
 
 ## APIs Relacionadas
 
 ### Para Administradores Amaxoft
+
 - `GET /api/admin/roles` - Lista tipos de app
 - `POST /api/admin/roles/initialize` - Inicializar roles predefinidos
 - `GET/PUT /api/admin/roles/[appTypeId]` - Gestión de tipo de app
@@ -172,6 +178,7 @@ Las siguientes rutas han sido movidas y ahora redirigen automáticamente:
 - `PUT /api/admin/roles/[appTypeId]/roles/[roleId]/permissions` - Asignar permisos
 
 ### Para Propietarios de Tenant
+
 - `GET /api/admin/roles/by-app-type/[appType]` - Obtener roles disponibles para invitación
 
 ## Validación de Permisos en Runtime

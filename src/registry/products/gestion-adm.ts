@@ -2,6 +2,13 @@
  * Configuración del Producto: Gestión Empresarial ADM
  *
  * Sistema de gestión empresarial para tenants.
+ *
+ * @deprecated Este producto es LEGACY. Para nuevos tenants usar:
+ * - "adm-gerencial" para proyectos sin metodologías ágiles
+ * - "adm-proyectos" para proyectos con Scrum
+ *
+ * Se mantiene enabled: false para que no aparezca en la creación de nuevas empresas,
+ * pero la configuración se preserva para los tenants existentes.
  */
 
 import type { ProductConfig } from "../types";
@@ -12,7 +19,7 @@ export const gestionAdmConfig: ProductConfig = {
   description: "Sistema completo de gestión empresarial con órdenes de trabajo, proyectos y más",
   version: "1.0.0",
   schemaPath: "prisma/tenant-schemas/gestion-adm.prisma",
-  enabled: true,
+  enabled: false, // LEGACY: Deshabilitado para nuevas creaciones
 
   dashboard: {
     basePath: "/tenant/[tenantId]/dashboard",

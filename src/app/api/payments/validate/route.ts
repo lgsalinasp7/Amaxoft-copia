@@ -183,10 +183,14 @@ export async function POST(request: NextRequest) {
         // Mapeo SKU -> appType para productos conocidos (fallback cuando appType no está en BD)
         const getAppTypeFromSku = (sku: string): string | null => {
           const skuToAppType: Record<string, string> = {
+            // Productos legacy
             "ADM-001": "gestion-adm",
             "ADM-002": "adm-reservas",
             "ADM-01": "gestion-adm",
             "ADM-02": "adm-reservas",
+            // Nuevos productos separados
+            "ADM-GERENCIAL-001": "adm-gerencial",
+            "ADM-PROYECTOS-001": "adm-proyectos",
           };
           return skuToAppType[sku] || null;
         };
@@ -253,6 +257,28 @@ export async function POST(request: NextRequest) {
 
         // Invalidar cache de acceso para el usuario
         accessValidationService.invalidateCache(quotation.userId!, createdTenant.id);
+
+        // Inicializar roles y permisos del tipo de app automáticamente
+        if (appType) {
+          try {
+            const { roleManagementService } = await import("@/modules/role-management");
+            await roleManagementService.initializeAppType(appType);
+            logger.info(
+              { appType, tenantId: createdTenant.id },
+              "Roles initialized for tenant created from payment"
+            );
+          } catch (error) {
+            logger.warn(
+              {
+                error: error instanceof Error ? error.message : String(error),
+                appType,
+                tenantId: createdTenant.id,
+              },
+              "Failed to initialize roles (non-critical)"
+            );
+            // No fallar la creación del tenant si falla la inicialización de roles
+          }
+        }
 
         tenantsCreated.push({
           slug: finalSlug,

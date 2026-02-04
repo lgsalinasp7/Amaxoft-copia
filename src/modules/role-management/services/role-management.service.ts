@@ -252,9 +252,9 @@ export class RoleManagementService {
       if (!config) {
         // Crear el tipo de app
         const names: Record<string, string> = {
-          "gestion-adm": "Gestión Empresarial ADM",
-          "adm-reservas": "ADM Gestión de Reservas",
-          pos: "Punto de Venta",
+          "adm-gerencial": "ADM Gerencial",
+          "adm-proyectos": "ADM Proyectos",
+          "adm-reservas": "ADM Restaurante",
         };
 
         config = (await appTypeConfigRepository.create({

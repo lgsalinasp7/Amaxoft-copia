@@ -25,7 +25,7 @@ const categoriesData = [
 ];
 
 const productsData = [
-  // 1. Gestión Empresarial ADM
+  // 1. Gestión Empresarial ADM (Legacy - mantener para compatibilidad)
   {
     id: "gestion-empresarial-adm",
     name: "Gestión Empresarial ADM",
@@ -82,6 +82,134 @@ const productsData = [
       ],
     }),
     stock: 999,
+    appType: "gestion-adm",
+    createsTenant: true,
+  },
+
+  // 2. ADM Gerencial - Gestión de proyectos sin metodologías ágiles
+  {
+    id: "adm-gerencial",
+    name: "ADM Gerencial",
+    sku: "ADM-GERENCIAL-001",
+    categoryId: "cat-gestion",
+    description: "Sistema de gestión de proyectos tradicional con órdenes de trabajo y actividades",
+    basePrice: 250000,
+    imageThumbnail: "/optimized/adminProduct_md.webp",
+    cardFeatures: JSON.stringify([
+      "Órdenes de trabajo completas",
+      "Gestión de actividades",
+      "Proyectos basados en órdenes",
+      "Registro de horas trabajadas",
+      "Control de recursos materiales",
+      "Plantillas reutilizables",
+      "Actas de cierre",
+      "Reportes de avance",
+    ]),
+    primaryColor: "#166099",
+    gradientStart: "from-amaxoft-blue-light",
+    gradientEnd: "to-amaxoft-blue",
+    cardBackgroundStyle: "from-amaxoft-blue-light/20 to-amaxoft-blue/10",
+    modalTitle: "ADM Gerencial",
+    modalDescription:
+      "Sistema de gestión de proyectos tradicional, ideal para empresas que no requieren metodologías ágiles. Gestione órdenes de trabajo, actividades, recursos y proyectos de manera simple y eficiente.",
+    modalDetailedFeatures: JSON.stringify([
+      "Órdenes de trabajo con numeración automática",
+      "Actividades con dependencias y asignaciones",
+      "Proyectos agrupando múltiples órdenes de trabajo",
+      "Control de recursos humanos y materiales",
+      "Registro y seguimiento de horas trabajadas",
+      "Plantillas de órdenes reutilizables",
+      "Actas de cierre profesionales",
+      "Lecciones aprendidas por proyecto",
+      "Documentación de proyectos",
+      "Reportes de avance y recursos",
+    ]),
+    modalBenefits: JSON.stringify([
+      "Gestión simplificada sin metodologías complejas",
+      "Control total de órdenes de trabajo",
+      "Seguimiento de avance en tiempo real",
+      "Optimización de recursos",
+      "Documentación completa del proyecto",
+      "Reducción de tiempos de gestión",
+    ]),
+    modalImageLarge: "/optimized/adminProduct_md.webp",
+    pdfEnabled: true,
+    pdfType: "CANVA",
+    pdfCanvaPages: JSON.stringify({
+      pages: [
+        "/pdf-pages/ADM/page1.png",
+        "/pdf-pages/ADM/page2.png",
+        "/pdf-pages/ADM/page3.png",
+        "/pdf-pages/ADM/page4.png",
+      ],
+    }),
+    stock: 999,
+    appType: "adm-gerencial",
+    createsTenant: true,
+  },
+
+  // 3. ADM Proyectos - Gestión de proyectos con Scrum
+  {
+    id: "adm-proyectos",
+    name: "ADM Proyectos",
+    sku: "ADM-PROYECTOS-001",
+    categoryId: "cat-gestion",
+    description: "Sistema de gestión de proyectos con metodologías ágiles (Scrum completo)",
+    basePrice: 350000,
+    imageThumbnail: "/optimized/adminProduct_md.webp",
+    cardFeatures: JSON.stringify([
+      "Metodología Scrum completa",
+      "Product Backlog con historias de usuario",
+      "Sprints configurables",
+      "Equipos con roles Scrum",
+      "Eventos Scrum (Planning, Daily, Review, Retro)",
+      "Gestión de impedimentos",
+      "Métricas de velocidad y burndown",
+      "Valor Ganado (EVM)",
+    ]),
+    primaryColor: "#059669",
+    gradientStart: "from-emerald-500",
+    gradientEnd: "to-emerald-700",
+    cardBackgroundStyle: "from-emerald-500/20 to-emerald-700/10",
+    modalTitle: "ADM Proyectos",
+    modalDescription:
+      "Sistema de gestión de proyectos con metodologías ágiles (Scrum). Ideal para equipos de desarrollo de software y proyectos que requieren iteraciones rápidas y adaptabilidad al cambio.",
+    modalDetailedFeatures: JSON.stringify([
+      "Product Backlog con historias de usuario y épicas",
+      "Sprint Backlog con tablero Kanban",
+      "Sprints configurables (duración, objetivos)",
+      "Equipos de proyecto con roles Scrum (PO, SM, Dev)",
+      "Eventos Scrum: Planning, Daily, Review, Retrospective, Refinement",
+      "Gestión de impedimentos y bloqueos",
+      "Story Points y estimación de esfuerzo",
+      "Métricas: Velocidad, Burndown Chart, Lead Time",
+      "Valor Ganado (EVM) para control de costos",
+      "Lecciones aprendidas y retrospectivas",
+      "Documentación de proyectos",
+    ]),
+    modalBenefits: JSON.stringify([
+      "Entregas incrementales de valor",
+      "Adaptabilidad al cambio de requisitos",
+      "Mayor visibilidad del progreso",
+      "Mejora continua del equipo",
+      "Métricas objetivas de desempeño",
+      "Comunicación efectiva con stakeholders",
+      "Reducción de riesgos de proyecto",
+    ]),
+    modalImageLarge: "/optimized/adminProduct_md.webp",
+    pdfEnabled: true,
+    pdfType: "CANVA",
+    pdfCanvaPages: JSON.stringify({
+      pages: [
+        "/pdf-pages/ADM/page1.png",
+        "/pdf-pages/ADM/page2.png",
+        "/pdf-pages/ADM/page3.png",
+        "/pdf-pages/ADM/page4.png",
+      ],
+    }),
+    stock: 999,
+    appType: "adm-proyectos",
+    createsTenant: true,
   },
 
   // 2. Amaxoft Contable Web

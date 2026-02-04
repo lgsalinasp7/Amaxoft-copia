@@ -26,6 +26,7 @@ import { FormSection } from "../shared/FormSection";
 import { ColorPicker } from "../shared/ColorPicker";
 import { FeaturesEditor } from "../shared/FeaturesEditor";
 import { ImageUploader } from "../shared/ImageUploader";
+import { MultipleImageUploader } from "../shared/MultipleImageUploader";
 import { PreviewCard } from "../shared/PreviewCard";
 import { toast } from "sonner";
 
@@ -87,7 +88,7 @@ export function ProductFormModal({ isOpen, onClose, onSave, product }: ProductFo
     modalDetailedFeatures: [] as string[],
     modalBenefits: [] as string[],
     modalImageLarge: "",
-    modalImageGallery: "",
+    modalImageGallery: [] as string[],
     isActive: true,
   });
 
@@ -159,7 +160,7 @@ export function ProductFormModal({ isOpen, onClose, onSave, product }: ProductFo
         modalDetailedFeatures: [],
         modalBenefits: [],
         modalImageLarge: "",
-        modalImageGallery: "",
+        modalImageGallery: [],
         isActive: true,
       });
     }
@@ -170,6 +171,14 @@ export function ProductFormModal({ isOpen, onClose, onSave, product }: ProductFo
     setIsLoading(true);
 
     try {
+      // Preparar payload, asegurando que las cadenas vacías se conviertan en undefined
+      const prepareField = (value: string | string[] | number | boolean | undefined): any => {
+        if (value === undefined || value === null) return undefined;
+        if (typeof value === "string" && value.trim() === "") return undefined;
+        if (Array.isArray(value) && value.length === 0) return undefined;
+        return value;
+      };
+
       const payload = {
         name: formData.name,
         sku: formData.sku,
@@ -177,18 +186,23 @@ export function ProductFormModal({ isOpen, onClose, onSave, product }: ProductFo
         basePrice: parseFloat(formData.basePrice),
         stock: formData.stock,
         categoryId: formData.categoryId,
-        imageThumbnail: formData.imageThumbnail || undefined,
-        cardFeatures: JSON.stringify(formData.cardFeatures) || undefined,
-        primaryColor: formData.primaryColor || undefined,
-        gradientStart: formData.gradientStart || undefined,
-        gradientEnd: formData.gradientEnd || undefined,
-        cardBackgroundStyle: formData.cardBackgroundStyle || undefined,
-        modalTitle: formData.modalTitle || undefined,
-        modalDescription: formData.modalDescription || undefined,
-        modalDetailedFeatures: JSON.stringify(formData.modalDetailedFeatures) || undefined,
-        modalBenefits: JSON.stringify(formData.modalBenefits) || undefined,
-        modalImageLarge: formData.modalImageLarge || undefined,
-        modalImageGallery: formData.modalImageGallery || undefined,
+        imageThumbnail: prepareField(formData.imageThumbnail),
+        cardFeatures:
+          formData.cardFeatures.length > 0 ? JSON.stringify(formData.cardFeatures) : undefined,
+        primaryColor: prepareField(formData.primaryColor),
+        gradientStart: prepareField(formData.gradientStart),
+        gradientEnd: prepareField(formData.gradientEnd),
+        cardBackgroundStyle: prepareField(formData.cardBackgroundStyle),
+        modalTitle: prepareField(formData.modalTitle),
+        modalDescription: prepareField(formData.modalDescription),
+        modalDetailedFeatures:
+          formData.modalDetailedFeatures.length > 0
+            ? JSON.stringify(formData.modalDetailedFeatures)
+            : undefined,
+        modalBenefits:
+          formData.modalBenefits.length > 0 ? JSON.stringify(formData.modalBenefits) : undefined,
+        modalImageLarge: prepareField(formData.modalImageLarge),
+        modalImageGallery: prepareField(formData.modalImageGallery),
         isActive: formData.isActive,
       };
 
@@ -455,13 +469,16 @@ export function ProductFormModal({ isOpen, onClose, onSave, product }: ProductFo
                   value={formData.modalImageLarge}
                   onChange={(value) => setFormData({ ...formData, modalImageLarge: value })}
                 />
-                <ImageUploader
-                  label="Galería de Imágenes (JSON array)"
+                <MultipleImageUploader
+                  label="Galería de Imágenes"
                   value={formData.modalImageGallery}
                   onChange={(value) => setFormData({ ...formData, modalImageGallery: value })}
+                  folder="products"
+                  maxImages={10}
                 />
                 <p className="text-xs text-gray-500">
-                  Formato: [&quot;/ruta/imagen1.jpg&quot;, &quot;/ruta/imagen2.jpg&quot;]
+                  Puedes subir hasta 10 imágenes. Estas se mostrarán en el modal del producto en la
+                  landing page.
                 </p>
               </FormSection>
             </TabsContent>

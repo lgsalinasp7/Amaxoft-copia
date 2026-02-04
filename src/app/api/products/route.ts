@@ -305,8 +305,17 @@ export async function POST(request: NextRequest) {
       throw createError.notFound("Categoría", ErrorCode.RESOURCE_NOT_FOUND);
     }
 
+    // Preparar datos para crear el producto
+    const productData = { ...validation.data };
+
+    // Sincronizar imageThumbnail con images (legacy) para compatibilidad
+    // Si se proporciona imageThumbnail pero no images, copiar a images
+    if (productData.imageThumbnail && !productData.images) {
+      productData.images = productData.imageThumbnail;
+    }
+
     const product = await prisma.product.create({
-      data: validation.data,
+      data: productData,
       include: {
         category: {
           select: {

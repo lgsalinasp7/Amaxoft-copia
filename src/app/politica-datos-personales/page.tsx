@@ -34,7 +34,6 @@ export default function PoliticaDatosPersonales() {
                 width={140}
                 height={56}
                 className="drop-shadow-lg w-32 h-12 md:w-36 md:h-14 lg:w-40 lg:h-16"
-                style={{ height: "auto" }}
                 priority
               />
             </div>
