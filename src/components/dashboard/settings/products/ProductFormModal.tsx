@@ -138,7 +138,7 @@ export function ProductFormModal({ isOpen, onClose, onSave, product }: ProductFo
           : [],
         modalBenefits: product.modalBenefits ? JSON.parse(product.modalBenefits) : [],
         modalImageLarge: product.modalImageLarge || "",
-        modalImageGallery: product.modalImageGallery || "",
+        modalImageGallery: product.modalImageGallery ? JSON.parse(product.modalImageGallery) : [],
         isActive: product.isActive,
       });
     } else {

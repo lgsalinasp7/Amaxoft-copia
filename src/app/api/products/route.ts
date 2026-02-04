@@ -306,7 +306,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Preparar datos para crear el producto
-    const productData = { ...validation.data };
+    const productData: any = { ...validation.data };
 
     // Sincronizar imageThumbnail con images (legacy) para compatibilidad
     // Si se proporciona imageThumbnail pero no images, copiar a images

@@ -223,7 +223,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     // Preparar datos para actualizar el producto
-    const updateData = { ...dataValidation.data };
+    const updateData: any = { ...dataValidation.data };
 
     // Sincronizar imageThumbnail con images (legacy) para compatibilidad
     // Si se actualiza imageThumbnail, también actualizar images
