@@ -118,8 +118,11 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
       const velocidadPromedio =
         sprintsCompletados.length > 0
           ? Math.round(
-              sprintsCompletados.reduce((sum: number, s: Record<string, unknown>) => sum + ((s.velocidadReal as number) || 0), 0) /
-                sprintsCompletados.length
+              sprintsCompletados.reduce(
+                (sum: number, s: Record<string, unknown>) =>
+                  sum + ((s.velocidadReal as number) || 0),
+                0
+              ) / sprintsCompletados.length
             )
           : 0;
 
@@ -225,7 +228,10 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
       });
 
       const totalPersonasEsteMes =
-        reservasConPersonas.reduce((sum: number, r: Record<string, unknown>) => sum + ((r.numeroPersonas as number) || 0), 0) || 0;
+        reservasConPersonas.reduce(
+          (sum: number, r: Record<string, unknown>) => sum + ((r.numeroPersonas as number) || 0),
+          0
+        ) || 0;
 
       // Calcular tasa de confirmación
       const tasaConfirmacion =

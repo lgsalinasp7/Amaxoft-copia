@@ -19,13 +19,11 @@ const isDatabaseConfigured = typeof window !== "undefined" ? true : !!process.en
  */
 function handleAuthError(error: unknown, context: string): null {
   // Si es un 401, es normal (usuario no autenticado) - no es un error
-  if (
-    error &&
-    typeof error === "object" &&
-    ("statusCode" in error || "errorCode" in error)
-  ) {
-    const statusCode = "statusCode" in error && typeof error.statusCode === "number" ? error.statusCode : undefined;
-    const errorCode = "errorCode" in error && typeof error.errorCode === "string" ? error.errorCode : undefined;
+  if (error && typeof error === "object" && ("statusCode" in error || "errorCode" in error)) {
+    const statusCode =
+      "statusCode" in error && typeof error.statusCode === "number" ? error.statusCode : undefined;
+    const errorCode =
+      "errorCode" in error && typeof error.errorCode === "string" ? error.errorCode : undefined;
     if (statusCode === 401 || errorCode === "UNAUTHORIZED") {
       return null; // Usuario no autenticado, retornar null silenciosamente
     }
@@ -42,14 +40,17 @@ function handleAuthError(error: unknown, context: string): null {
       ("code" in error && typeof error.code === "string" ? error.code : undefined) ||
       "UNKNOWN_ERROR";
     const statusCode =
-      ("statusCode" in error && typeof error.statusCode === "number" ? error.statusCode : undefined) ||
+      ("statusCode" in error && typeof error.statusCode === "number"
+        ? error.statusCode
+        : undefined) ||
       ("status" in error && typeof error.status === "number" ? error.status : undefined);
 
     // Solo loguear si no es un error esperado o si hay información útil
     if (statusCode && statusCode !== 401) {
-      const details = "details" in error && typeof error.details === "object" && error.details !== null
-        ? error.details as Record<string, unknown>
-        : {};
+      const details =
+        "details" in error && typeof error.details === "object" && error.details !== null
+          ? (error.details as Record<string, unknown>)
+          : {};
       logger.error(
         {
           message: errorMessage,
@@ -284,8 +285,20 @@ export class AuthService {
         logger.error(
           {
             error: errorMessage,
-            errorCode: error && typeof error === "object" && "errorCode" in error && typeof error.errorCode === "string" ? error.errorCode : undefined,
-            statusCode: error && typeof error === "object" && "statusCode" in error && typeof error.statusCode === "number" ? error.statusCode : undefined,
+            errorCode:
+              error &&
+              typeof error === "object" &&
+              "errorCode" in error &&
+              typeof error.errorCode === "string"
+                ? error.errorCode
+                : undefined,
+            statusCode:
+              error &&
+              typeof error === "object" &&
+              "statusCode" in error &&
+              typeof error.statusCode === "number"
+                ? error.statusCode
+                : undefined,
             errorType: typeof error,
           },
           "Register exception"
@@ -301,8 +314,14 @@ export class AuthService {
         logger.error(
           {
             error: errorMessage,
-            errorCode: "errorCode" in error && typeof error.errorCode === "string" ? error.errorCode : undefined,
-            statusCode: "statusCode" in error && typeof error.statusCode === "number" ? error.statusCode : undefined,
+            errorCode:
+              "errorCode" in error && typeof error.errorCode === "string"
+                ? error.errorCode
+                : undefined,
+            statusCode:
+              "statusCode" in error && typeof error.statusCode === "number"
+                ? error.statusCode
+                : undefined,
           },
           "Register exception"
         );
@@ -333,7 +352,10 @@ export class AuthService {
         error.errorCode === "EMAIL_EXISTS"
       ) {
         errorResponse.errorData = {
-          hasPassword: "hasPassword" in error && typeof error.hasPassword === "boolean" ? error.hasPassword : undefined,
+          hasPassword:
+            "hasPassword" in error && typeof error.hasPassword === "boolean"
+              ? error.hasPassword
+              : undefined,
           options: "options" in error ? error.options : undefined,
           existingUser: "existingUser" in error ? error.existingUser : undefined,
         };

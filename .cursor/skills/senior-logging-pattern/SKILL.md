@@ -21,11 +21,14 @@ Implementa logging estructurado que permite resolver incidentes en producción e
 import { logApiStart, logApiSuccess, logApiError } from "@/lib/api-logger";
 import { handleApiError } from "@/lib/error-handler";
 
-export async function POST(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ slug: string }> }
+) {
   const startTime = Date.now();
   const { slug } = await params;
   const body = await request.json();
-  
+
   // 1. Iniciar logging con contexto completo
   const context = logApiStart(request, "crear_reserva", {
     params: { slug },
@@ -57,6 +60,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 ## Funciones Disponibles
 
 ### `logApiStart()`
+
 Registra inicio de operación con contexto completo.
 
 ```typescript
@@ -70,6 +74,7 @@ const context = logApiStart(request, "nombre_operacion", {
 **Incluye automáticamente**: Request ID, User ID, Tenant ID, método HTTP, endpoint, IP, User-Agent, timestamp.
 
 ### `logApiSuccess()`
+
 Registra éxito con métricas útiles.
 
 ```typescript
@@ -84,6 +89,7 @@ logApiSuccess(context, "nombre_operacion", {
 **Incluye automáticamente**: Todo el contexto + duración, cantidad de registros, ID del recurso, metadatos.
 
 ### `logApiError()`
+
 Registra error con contexto completo y stack trace.
 
 ```typescript
@@ -97,6 +103,7 @@ logApiError(context, "nombre_operacion", {
 **Incluye automáticamente**: Todo el contexto + mensaje de error, stack trace, código de error, tipo de error.
 
 ### `logApiOperation()`
+
 Registra operaciones intermedias en procesos complejos.
 
 ```typescript
@@ -109,6 +116,7 @@ logApiOperation(context, "procesar_archivo", "Procesando fila 100 de 1000", {
 ## Migración de APIs Existentes
 
 ### Antes (❌ Logging básico)
+
 ```typescript
 export async function POST(request: NextRequest) {
   try {
@@ -124,12 +132,16 @@ export async function POST(request: NextRequest) {
 ```
 
 ### Después (✅ Logging estructurado)
+
 ```typescript
-export async function POST(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ slug: string }> }
+) {
   const startTime = Date.now();
   const { slug } = await params;
   const body = await request.json();
-  
+
   const context = logApiStart(request, "crear_reserva", {
     params: { slug },
     body,
@@ -138,7 +150,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     const result = await crearReserva(body);
     const duration = Date.now() - startTime;
-    
+
     logApiSuccess(context, "crear_reserva", {
       duration,
       resultId: result.id,
@@ -165,21 +177,25 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 ## Qué NO Hacer
 
 ❌ **Logs sin contexto**:
+
 ```typescript
 logger.error({ error }, "Error");
 ```
 
 ✅ **Logs con contexto completo**:
+
 ```typescript
 logApiError(context, "crear_reserva", { error });
 ```
 
 ❌ **Logs genéricos**:
+
 ```typescript
 logger.info("Success!");
 ```
 
 ✅ **Logs descriptivos con métricas**:
+
 ```typescript
 logApiSuccess(context, "crear_reserva", {
   duration: 150,
@@ -188,11 +204,13 @@ logApiSuccess(context, "crear_reserva", {
 ```
 
 ❌ **Exponer datos sensibles**:
+
 ```typescript
 logger.info({ password: userPassword }, "Usuario creado");
 ```
 
 ✅ **Sanitización automática**:
+
 ```typescript
 logApiStart(request, "crear_usuario", {
   body: { password: userPassword }, // Será sanitizado a "[REDACTED]"

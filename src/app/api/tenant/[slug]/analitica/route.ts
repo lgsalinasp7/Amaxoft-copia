@@ -48,8 +48,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     // Calcular fechas por defecto si no se proporcionan
     const ahora = new Date();
-    const fechaInicio = filters.fechaInicio || new Date(ahora.getFullYear(), ahora.getMonth() - 5, 1);
-    const fechaFin = filters.fechaFin || new Date(ahora.getFullYear(), ahora.getMonth() + 1, 0, 23, 59, 59, 999);
+    const fechaInicio =
+      filters.fechaInicio || new Date(ahora.getFullYear(), ahora.getMonth() - 5, 1);
+    const fechaFin =
+      filters.fechaFin || new Date(ahora.getFullYear(), ahora.getMonth() + 1, 0, 23, 59, 59, 999);
 
     // Construir where clause para reservas actuales
     const whereReservas: Record<string, unknown> = {
@@ -92,7 +94,17 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     if (filters.periodo === "mensual") {
       // Agrupar por mes
-      const meses: Record<string, { reservas: number; eventos: number; mesas: number; personas: number; confirmadas: number; canceladas: number }> = {};
+      const meses: Record<
+        string,
+        {
+          reservas: number;
+          eventos: number;
+          mesas: number;
+          personas: number;
+          confirmadas: number;
+          canceladas: number;
+        }
+      > = {};
 
       // Reservas actuales
       const reservasActuales = await (tenantPrisma as any).reserva.findMany({
@@ -109,13 +121,24 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         const fecha = r.fecha as Date;
         const mes = `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}`;
         if (!meses[mes]) {
-          meses[mes] = { reservas: 0, eventos: 0, mesas: 0, personas: 0, confirmadas: 0, canceladas: 0 };
+          meses[mes] = {
+            reservas: 0,
+            eventos: 0,
+            mesas: 0,
+            personas: 0,
+            confirmadas: 0,
+            canceladas: 0,
+          };
         }
         meses[mes].reservas++;
         if (r.tipoReserva === "EVENTO") meses[mes].eventos++;
         if (r.tipoReserva === "MESA") meses[mes].mesas++;
         meses[mes].personas += (r.numeroPersonas as number) || 0;
-        if (r.estado === "CONFIRMADO" || r.estado === "ANTICIPO_PAGADO" || r.estado === "CIERRE_TERMINACION") {
+        if (
+          r.estado === "CONFIRMADO" ||
+          r.estado === "ANTICIPO_PAGADO" ||
+          r.estado === "CIERRE_TERMINACION"
+        ) {
           meses[mes].confirmadas++;
         }
         if (r.estado === "CIERRE_CANCELACION") {
@@ -139,7 +162,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
           const fecha = r.fecha as Date;
           const mes = `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}`;
           if (!meses[mes]) {
-            meses[mes] = { reservas: 0, eventos: 0, mesas: 0, personas: 0, confirmadas: 0, canceladas: 0 };
+            meses[mes] = {
+              reservas: 0,
+              eventos: 0,
+              mesas: 0,
+              personas: 0,
+              confirmadas: 0,
+              canceladas: 0,
+            };
           }
           meses[mes].reservas++;
           if (r.tipoReserva === "EVENTO") meses[mes].eventos++;
@@ -167,7 +197,17 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         }));
     } else if (filters.periodo === "semanal") {
       // Agrupar por semana (simplificado: usar semana del año)
-      const semanas: Record<string, { reservas: number; eventos: number; mesas: number; personas: number; confirmadas: number; canceladas: number }> = {};
+      const semanas: Record<
+        string,
+        {
+          reservas: number;
+          eventos: number;
+          mesas: number;
+          personas: number;
+          confirmadas: number;
+          canceladas: number;
+        }
+      > = {};
 
       // Reservas actuales
       const reservasActuales = await (tenantPrisma as any).reserva.findMany({
@@ -186,13 +226,24 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         inicioSemana.setDate(fecha.getDate() - fecha.getDay());
         const semana = `${inicioSemana.getFullYear()}-W${String(Math.ceil((inicioSemana.getDate() + inicioSemana.getDay()) / 7)).padStart(2, "0")}`;
         if (!semanas[semana]) {
-          semanas[semana] = { reservas: 0, eventos: 0, mesas: 0, personas: 0, confirmadas: 0, canceladas: 0 };
+          semanas[semana] = {
+            reservas: 0,
+            eventos: 0,
+            mesas: 0,
+            personas: 0,
+            confirmadas: 0,
+            canceladas: 0,
+          };
         }
         semanas[semana].reservas++;
         if (r.tipoReserva === "EVENTO") semanas[semana].eventos++;
         if (r.tipoReserva === "MESA") semanas[semana].mesas++;
         semanas[semana].personas += (r.numeroPersonas as number) || 0;
-        if (r.estado === "CONFIRMADO" || r.estado === "ANTICIPO_PAGADO" || r.estado === "CIERRE_TERMINACION") {
+        if (
+          r.estado === "CONFIRMADO" ||
+          r.estado === "ANTICIPO_PAGADO" ||
+          r.estado === "CIERRE_TERMINACION"
+        ) {
           semanas[semana].confirmadas++;
         }
         if (r.estado === "CIERRE_CANCELACION") {
@@ -219,7 +270,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
           const semanaNum = Math.ceil((inicioSemana.getDate() + inicioSemana.getDay()) / 7);
           const semana = `${inicioSemana.getFullYear()}-W${String(semanaNum).padStart(2, "0")}`;
           if (!semanas[semana]) {
-            semanas[semana] = { reservas: 0, eventos: 0, mesas: 0, personas: 0, confirmadas: 0, canceladas: 0 };
+            semanas[semana] = {
+              reservas: 0,
+              eventos: 0,
+              mesas: 0,
+              personas: 0,
+              confirmadas: 0,
+              canceladas: 0,
+            };
           }
           semanas[semana].reservas++;
           if (r.tipoReserva === "EVENTO") semanas[semana].eventos++;
@@ -247,7 +305,17 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         }));
     } else {
       // Anual: agrupar por año
-      const anos: Record<string, { reservas: number; eventos: number; mesas: number; personas: number; confirmadas: number; canceladas: number }> = {};
+      const anos: Record<
+        string,
+        {
+          reservas: number;
+          eventos: number;
+          mesas: number;
+          personas: number;
+          confirmadas: number;
+          canceladas: number;
+        }
+      > = {};
 
       // Reservas actuales
       const reservasActuales = await (tenantPrisma as any).reserva.findMany({
@@ -264,13 +332,24 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         const fecha = r.fecha as Date;
         const ano = String(fecha.getFullYear());
         if (!anos[ano]) {
-          anos[ano] = { reservas: 0, eventos: 0, mesas: 0, personas: 0, confirmadas: 0, canceladas: 0 };
+          anos[ano] = {
+            reservas: 0,
+            eventos: 0,
+            mesas: 0,
+            personas: 0,
+            confirmadas: 0,
+            canceladas: 0,
+          };
         }
         anos[ano].reservas++;
         if (r.tipoReserva === "EVENTO") anos[ano].eventos++;
         if (r.tipoReserva === "MESA") anos[ano].mesas++;
         anos[ano].personas += (r.numeroPersonas as number) || 0;
-        if (r.estado === "CONFIRMADO" || r.estado === "ANTICIPO_PAGADO" || r.estado === "CIERRE_TERMINACION") {
+        if (
+          r.estado === "CONFIRMADO" ||
+          r.estado === "ANTICIPO_PAGADO" ||
+          r.estado === "CIERRE_TERMINACION"
+        ) {
           anos[ano].confirmadas++;
         }
         if (r.estado === "CIERRE_CANCELACION") {
@@ -294,7 +373,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
           const fecha = r.fecha as Date;
           const ano = String(fecha.getFullYear());
           if (!anos[ano]) {
-            anos[ano] = { reservas: 0, eventos: 0, mesas: 0, personas: 0, confirmadas: 0, canceladas: 0 };
+            anos[ano] = {
+              reservas: 0,
+              eventos: 0,
+              mesas: 0,
+              personas: 0,
+              confirmadas: 0,
+              canceladas: 0,
+            };
           }
           anos[ano].reservas++;
           if (r.tipoReserva === "EVENTO") anos[ano].eventos++;
@@ -332,11 +418,21 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     });
 
     // Obtener nombres de motivos
-    const motivoIds = reservasPorMotivo.map((r: Record<string, unknown>) => r.motivoId as string).filter(Boolean);
-    const motivos = await (tenantPrisma as unknown as { motivoReserva: { findMany: (args: Record<string, unknown>) => Promise<Array<{ id: string; nombre: string }>> } }).motivoReserva.findMany({
+    const motivoIds = reservasPorMotivo
+      .map((r: Record<string, unknown>) => r.motivoId as string)
+      .filter(Boolean);
+    const motivos = (await (
+      tenantPrisma as unknown as {
+        motivoReserva: {
+          findMany: (
+            args: Record<string, unknown>
+          ) => Promise<Array<{ id: string; nombre: string }>>;
+        };
+      }
+    ).motivoReserva.findMany({
       where: { id: { in: motivoIds } },
       select: { id: true, nombre: true },
-    }) as Array<{ id: string; nombre: string }>;
+    })) as Array<{ id: string; nombre: string }>;
 
     const reservasPorMotivoConNombre = reservasPorMotivo.map((r: Record<string, unknown>) => {
       const motivo = motivos.find((m) => m.id === (r.motivoId as string));
@@ -352,8 +448,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const totalConfirmadas = datosAgrupados.reduce((sum, d) => sum + d.confirmadas, 0);
     const totalCanceladas = datosAgrupados.reduce((sum, d) => sum + d.canceladas, 0);
     const totalPersonas = datosAgrupados.reduce((sum, d) => sum + d.totalPersonas, 0);
-    const tasaConfirmacion = totalReservas > 0 ? Math.round((totalConfirmadas / totalReservas) * 100) : 0;
-    const tasaCancelacion = totalReservas > 0 ? Math.round((totalCanceladas / totalReservas) * 100) : 0;
+    const tasaConfirmacion =
+      totalReservas > 0 ? Math.round((totalConfirmadas / totalReservas) * 100) : 0;
+    const tasaCancelacion =
+      totalReservas > 0 ? Math.round((totalCanceladas / totalReservas) * 100) : 0;
 
     return NextResponse.json({
       success: true,

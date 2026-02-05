@@ -28,6 +28,7 @@
 ### 1. Helper para Extraer Contexto de Request
 
 Crear `src/lib/api-context.ts` que extraiga automáticamente:
+
 - Request ID del header `x-request-id`
 - User ID del header `x-user-id` (si existe)
 - Tenant ID/Slug de headers o params
@@ -38,6 +39,7 @@ Crear `src/lib/api-context.ts` que extraiga automáticamente:
 ### 2. Mejora del Logger con Contexto Estructurado
 
 Extender el logger para incluir automáticamente:
+
 - Request ID en todos los logs
 - Timestamp estructurado (ya existe con Pino)
 - Stack traces completos en errores
@@ -46,6 +48,7 @@ Extender el logger para incluir automáticamente:
 ### 3. Función Helper para Logging de APIs
 
 Crear `src/lib/api-logger.ts` con funciones especializadas:
+
 - `logApiStart()`: Log de inicio con contexto completo
 - `logApiSuccess()`: Log de éxito con métricas (tiempo, cantidad de registros)
 - `logApiError()`: Log de error con contexto completo y stack trace
@@ -54,6 +57,7 @@ Crear `src/lib/api-logger.ts` con funciones especializadas:
 ### 4. Mejorar handleApiError
 
 Extender `src/lib/error-handler.ts` para incluir:
+
 - Request ID en el log de error
 - Contexto completo (usuario, tenant, endpoint)
 - Stack trace estructurado
@@ -62,6 +66,7 @@ Extender `src/lib/error-handler.ts` para incluir:
 ### 5. Actualizar Todas las APIs
 
 Migrar todas las APIs para usar el nuevo sistema:
+
 - Extraer contexto al inicio
 - Usar `logApiStart()` al inicio
 - Usar `logApiSuccess()` al finalizar exitosamente

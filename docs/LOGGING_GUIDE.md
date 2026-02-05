@@ -11,7 +11,9 @@ Un buen log permite reconstruir toda la historia: pedido, usuario, error, tiempo
 ## Principios Fundamentales
 
 ### 1. Contexto Completo
+
 Cada log debe contener información suficiente para resolver el problema sin necesidad de adivinar:
+
 - **Request ID**: Para correlación entre servicios
 - **Usuario**: Quién causó el error
 - **Tenant**: En qué contexto ocurrió
@@ -20,18 +22,23 @@ Cada log debe contener información suficiente para resolver el problema sin nec
 - **Stack Trace**: Dónde exactamente falló el código
 
 ### 2. Niveles Correctos
+
 - **DEBUG**: Información detallada para desarrollo (no en producción)
 - **INFO**: Eventos importantes del negocio (operaciones exitosas, cambios de estado)
 - **WARN**: Situaciones anómalas pero no críticas (datos faltantes opcionales, valores por defecto)
 - **ERROR**: Errores que requieren atención (fallos de operaciones, excepciones)
 
 ### 3. Códigos de Error Estructurados
+
 Usar códigos de error específicos (`ErrorCode`) en lugar de mensajes genéricos:
+
 - ✅ `ERROR_CODE: VALIDATION_ERROR`
 - ❌ `"Error: null"`
 
 ### 4. Métricas Útiles
+
 Incluir métricas que permitan identificar problemas de rendimiento:
+
 - Tiempo de ejecución
 - Cantidad de registros procesados
 - Tamaño de datos procesados
@@ -55,7 +62,7 @@ import { handleApiError } from "@/lib/error-handler";
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const startTime = Date.now();
   const { slug } = await params;
-  
+
   // 1. Iniciar logging con contexto completo
   const context = logApiStart(request, "listar_reservas", {
     params: { slug },
@@ -86,6 +93,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 ### Funciones Disponibles
 
 #### `logApiStart()`
+
 Registra el inicio de una operación con contexto completo.
 
 ```typescript
@@ -97,6 +105,7 @@ const context = logApiStart(request, "crear_reserva", {
 ```
 
 **Incluye automáticamente:**
+
 - Request ID
 - User ID (si está autenticado)
 - Tenant ID/Slug
@@ -105,6 +114,7 @@ const context = logApiStart(request, "crear_reserva", {
 - Timestamp
 
 #### `logApiSuccess()`
+
 Registra el éxito de una operación con métricas útiles.
 
 ```typescript
@@ -120,6 +130,7 @@ logApiSuccess(context, "crear_reserva", {
 ```
 
 **Incluye automáticamente:**
+
 - Todo el contexto de la request
 - Duración de la operación
 - Cantidad de registros procesados
@@ -127,13 +138,15 @@ logApiSuccess(context, "crear_reserva", {
 - Metadatos adicionales
 
 #### `logApiError()`
+
 Registra un error con contexto completo y stack trace.
 
 ```typescript
 logApiError(context, "crear_reserva", {
   error: error,
   errorCode: ErrorCode.VALIDATION_ERROR, // Opcional, se detecta automáticamente
-  context: { // Contexto adicional específico del error
+  context: {
+    // Contexto adicional específico del error
     campo: "email",
     valor: "invalid-email",
   },
@@ -141,6 +154,7 @@ logApiError(context, "crear_reserva", {
 ```
 
 **Incluye automáticamente:**
+
 - Todo el contexto de la request
 - Mensaje de error
 - Stack trace completo
@@ -149,6 +163,7 @@ logApiError(context, "crear_reserva", {
 - Contexto adicional específico
 
 #### `logApiOperation()`
+
 Registra operaciones intermedias en procesos complejos.
 
 ```typescript
@@ -184,7 +199,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   try {
     const reserva = await reservaService.obtenerReserva(id);
     const duration = Date.now() - startTime;
-    
+
     logApiSuccess(context, "obtener_reserva", {
       duration,
       resultId: reserva.id,
@@ -201,11 +216,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 ### Ejemplo 2: Operación con Body (POST)
 
 ```typescript
-export async function POST(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ slug: string }> }
+) {
   const startTime = Date.now();
   const { slug } = await params;
   const body = await request.json();
-  
+
   const context = logApiStart(request, "crear_reserva", {
     params: { slug },
     body, // Será sanitizado automáticamente
@@ -214,7 +232,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     const reserva = await reservaService.crearReserva(data);
     const duration = Date.now() - startTime;
-    
+
     logApiSuccess(context, "crear_reserva", {
       duration,
       resultId: reserva.id,
@@ -232,7 +250,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 ### Ejemplo 3: Operación Compleja con Múltiples Pasos
 
 ```typescript
-export async function POST(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ slug: string }> }
+) {
   const startTime = Date.now();
   const { slug } = await params;
   const context = logApiStart(request, "importar_reservas_excel", { params: { slug } });
@@ -240,10 +261,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     logApiOperation(context, "importar_reservas_excel", "Iniciando lectura de archivo Excel");
     const fileData = await parseExcelFile(file);
-    
-    logApiOperation(context, "importar_reservas_excel", `Archivo leído: ${fileData.rows.length} filas`, {
-      totalFilas: fileData.rows.length,
-    });
+
+    logApiOperation(
+      context,
+      "importar_reservas_excel",
+      `Archivo leído: ${fileData.rows.length} filas`,
+      {
+        totalFilas: fileData.rows.length,
+      }
+    );
 
     let exitosos = 0;
     let fallidos = 0;
@@ -285,21 +311,25 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 ## Qué NO Hacer
 
 ### ❌ Logs sin contexto
+
 ```typescript
 logger.error({ error }, "Error");
 ```
 
 ### ✅ Logs con contexto completo
+
 ```typescript
 logApiError(context, "crear_reserva", { error });
 ```
 
 ### ❌ Logs genéricos
+
 ```typescript
 logger.info("Success!");
 ```
 
 ### ✅ Logs descriptivos con métricas
+
 ```typescript
 logApiSuccess(context, "crear_reserva", {
   duration: 150,
@@ -309,11 +339,13 @@ logApiSuccess(context, "crear_reserva", {
 ```
 
 ### ❌ Exponer datos sensibles
+
 ```typescript
 logger.info({ password: userPassword }, "Usuario creado");
 ```
 
 ### ✅ Sanitización automática
+
 ```typescript
 logApiStart(request, "crear_usuario", {
   body: { password: userPassword }, // Será sanitizado automáticamente a "[REDACTED]"
@@ -323,6 +355,7 @@ logApiStart(request, "crear_usuario", {
 ## Búsqueda y Correlación
 
 ### Buscar por Request ID
+
 Todos los logs de una request tienen el mismo `requestId`, permitiendo seguir el flujo completo:
 
 ```bash
@@ -331,18 +364,21 @@ grep "requestId.*abc-123-def" logs.json
 ```
 
 ### Buscar por Usuario
+
 ```bash
 # Buscar todos los errores de un usuario específico
 grep "userId.*user-123" logs.json | grep "status.*error"
 ```
 
 ### Buscar por Tenant
+
 ```bash
 # Buscar todos los logs de un tenant
 grep "tenantSlug.*tenant-abc" logs.json
 ```
 
 ### Buscar por Operación
+
 ```bash
 # Buscar todas las operaciones de crear_reserva
 grep "operation.*crear_reserva" logs.json
@@ -361,11 +397,13 @@ grep "operation.*crear_reserva" logs.json
 Para migrar una API existente:
 
 1. Importar las funciones de logging:
+
 ```typescript
 import { logApiStart, logApiSuccess, logApiError } from "@/lib/api-logger";
 ```
 
 2. Reemplazar `logger.info()` con `logApiStart()`:
+
 ```typescript
 // Antes
 logger.info({ slug }, "Operación iniciada");
@@ -376,12 +414,14 @@ const context = logApiStart(request, "nombre_operacion", { params: { slug } });
 ```
 
 3. Agregar `logApiSuccess()` antes de retornar:
+
 ```typescript
 const duration = Date.now() - startTime;
 logApiSuccess(context, "nombre_operacion", { duration, recordCount: result.length });
 ```
 
 4. Reemplazar `logger.error()` con `logApiError()` y pasar contexto a `handleApiError()`:
+
 ```typescript
 // Antes
 logger.error({ error }, "Error");

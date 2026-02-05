@@ -78,8 +78,7 @@ export function extractApiContext(
   // Extraer información de tenant
   // Prioridad: header x-tenant-id > header x-tenant-slug > params.slug
   const tenantId = request.headers.get("x-tenant-id");
-  const tenantSlug =
-    request.headers.get("x-tenant-slug") || params?.slug || null;
+  const tenantSlug = request.headers.get("x-tenant-slug") || params?.slug || null;
 
   // Extraer información de la request
   const method = request.method;

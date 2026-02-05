@@ -37,7 +37,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const filters = filterStaffSchema.parse({
       cargo: searchParams.get("cargo") || undefined,
       rol: searchParams.get("rol") || undefined,
-      activo: searchParams.get("activo") === "true" ? true : searchParams.get("activo") === "false" ? false : undefined,
+      activo:
+        searchParams.get("activo") === "true"
+          ? true
+          : searchParams.get("activo") === "false"
+            ? false
+            : undefined,
       search: searchParams.get("search") || undefined,
     });
 
@@ -99,7 +104,7 @@ export async function POST(
 
     // Validar datos
     const parsed = createStaffMemberSchema.parse(body);
-    
+
     // Verificar que el email no exista
     const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
     const existeEmail = await (tenantPrisma as any).usuarioTenant.findUnique({
@@ -107,10 +112,7 @@ export async function POST(
     });
 
     if (existeEmail) {
-      return NextResponse.json(
-        { error: "Ya existe un usuario con este email" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Ya existe un usuario con este email" }, { status: 400 });
     }
 
     // Hash password si se proporciona

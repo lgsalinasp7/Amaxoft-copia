@@ -61,7 +61,10 @@ export const useAuthStore = create<AuthState>()(
           if (response.error) {
             set({ isLoading: false });
             // Incluir información adicional del error si está disponible
-            const errorResponse: { success: false; error: string; errorData?: unknown } = { success: false, error: response.error };
+            const errorResponse: { success: false; error: string; errorData?: unknown } = {
+              success: false,
+              error: response.error,
+            };
             if ("errorData" in response && response.errorData) {
               errorResponse.errorData = response.errorData;
             }
@@ -79,7 +82,12 @@ export const useAuthStore = create<AuthState>()(
           set({ isLoading: false });
           // Manejar tanto objetos de error del httpService como instancias de Error
           const errorMessage =
-            (error && typeof error === "object" && "error" in error && typeof error.error === "string" ? error.error : undefined) ||
+            (error &&
+            typeof error === "object" &&
+            "error" in error &&
+            typeof error.error === "string"
+              ? error.error
+              : undefined) ||
             (error instanceof Error ? error.message : null) ||
             "Error desconocido";
           return {
@@ -128,7 +136,12 @@ export const useAuthStore = create<AuthState>()(
           });
         } catch (error: unknown) {
           // Si es 401, es normal (usuario no autenticado) - no es un error real
-          if (error && typeof error === "object" && "statusCode" in error && error.statusCode === 401) {
+          if (
+            error &&
+            typeof error === "object" &&
+            "statusCode" in error &&
+            error.statusCode === 401
+          ) {
             set({
               user: null,
               isAuthenticated: false,

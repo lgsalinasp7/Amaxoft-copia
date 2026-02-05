@@ -12,11 +12,7 @@ import { tenantRepository } from "@/modules/tenants/repository/tenant.repository
 import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
 import { ReservaHistoricaRepository } from "@/modules/reservas/repository";
 import { ReservaHistoricaService } from "@/modules/reservas/services/reserva.service";
-import {
-  EstadoFinalHistorico,
-  TipoReserva,
-  OrigenCargaHistorica,
-} from "@/modules/reservas/types";
+import { EstadoFinalHistorico, TipoReserva, OrigenCargaHistorica } from "@/modules/reservas/types";
 import { randomUUID } from "crypto";
 
 // POST - Importar reservas históricas desde Excel

@@ -24,6 +24,7 @@ metadata:
 **If MCP NOT available:** Proceed with test creation based on docs and code analysis.
 
 **Why This Matters:**
+
 - ✅ Precise tests - exact steps needed, no assumptions
 - ✅ Accurate selectors - real DOM structure, not imagined
 - ✅ Real flow validation - verify journey actually works
@@ -44,6 +45,7 @@ tests/
 ```
 
 **File Naming:**
+
 - ✅ `sign-up.spec.ts` (all sign-up tests)
 - ✅ `sign-up-page.ts` (page object)
 - ✅ `sign-up.md` (documentation)
@@ -69,18 +71,19 @@ this.pageTitle = page.getByText("Welcome");
 this.customWidget = page.getByTestId("date-picker");
 
 // ❌ AVOID fragile selectors
-this.button = page.locator(".btn-primary");  // NO
-this.input = page.locator("#email");         // NO
+this.button = page.locator(".btn-primary"); // NO
+this.input = page.locator("#email"); // NO
 ```
 
 ## Scope Detection (ASK IF AMBIGUOUS)
 
-| User Says | Action |
-|-----------|--------|
-| "a test", "one test", "new test", "add test" | Create ONE test() in existing spec |
-| "comprehensive tests", "all tests", "test suite", "generate tests" | Create full suite |
+| User Says                                                          | Action                             |
+| ------------------------------------------------------------------ | ---------------------------------- |
+| "a test", "one test", "new test", "add test"                       | Create ONE test() in existing spec |
+| "comprehensive tests", "all tests", "test suite", "generate tests" | Create full suite                  |
 
 **Examples:**
+
 - "Create a test for user sign-up" → ONE test only
 - "Generate E2E tests for login page" → Full suite
 - "Add a test to verify form validation" → ONE test to existing spec
@@ -155,23 +158,28 @@ import { HomePage } from "../home/home-page";
 
 test("User can sign up and login", async ({ page }) => {
   const signUpPage = new SignUpPage(page);
-  const signInPage = new SignInPage(page);  // REUSE
-  const homePage = new HomePage(page);      // REUSE
+  const signInPage = new SignInPage(page); // REUSE
+  const homePage = new HomePage(page); // REUSE
 
   await signUpPage.signUp(userData);
-  await homePage.verifyPageLoaded();  // REUSE method
-  await homePage.signOut();           // REUSE method
+  await homePage.verifyPageLoaded(); // REUSE method
+  await homePage.signOut(); // REUSE method
   await signInPage.login(credentials); // REUSE method
 });
 
 // ❌ BAD: Recreating existing functionality
 export class SignUpPage extends BasePage {
-  async logout() { /* ... */ }  // ❌ HomePage already has this
-  async login() { /* ... */ }   // ❌ SignInPage already has this
+  async logout() {
+    /* ... */
+  } // ❌ HomePage already has this
+  async login() {
+    /* ... */
+  } // ❌ SignInPage already has this
 }
 ```
 
 **Guidelines:**
+
 - Check `tests/` for existing page objects first
 - Import and reuse existing pages
 - Create page objects only when page doesn't exist
@@ -180,6 +188,7 @@ export class SignUpPage extends BasePage {
 ## Refactoring Guidelines
 
 ### Move to `BasePage` when:
+
 - ✅ Navigation helpers used by multiple pages (`waitForPageLoad()`, `getCurrentUrl()`)
 - ✅ Common UI interactions (notifications, modals, theme toggles)
 - ✅ Verification patterns repeated across pages (`isVisible()`, `waitForVisible()`)
@@ -187,6 +196,7 @@ export class SignUpPage extends BasePage {
 - ✅ Screenshot utilities for debugging
 
 ### Move to `helpers.ts` when:
+
 - ✅ Test data generation (`generateUniqueEmail()`, `generateTestUser()`)
 - ✅ Setup/teardown utilities (`createTestUser()`, `cleanupTestData()`)
 - ✅ Custom assertions (`expectNotificationToContain()`)
@@ -194,6 +204,7 @@ export class SignUpPage extends BasePage {
 - ✅ Time utilities (`waitForCondition()`, `retryAction()`)
 
 **Before (BAD):**
+
 ```typescript
 // Repeated in multiple page objects
 export class SignUpPage extends BasePage {
@@ -203,12 +214,13 @@ export class SignUpPage extends BasePage {
 }
 export class SignInPage extends BasePage {
   async waitForNotification(): Promise<void> {
-    await this.page.waitForSelector('[role="status"]');  // DUPLICATED!
+    await this.page.waitForSelector('[role="status"]'); // DUPLICATED!
   }
 }
 ```
 
 **After (GOOD):**
+
 ```typescript
 // BasePage - shared across all pages
 export class BasePage {
@@ -238,7 +250,8 @@ import { test, expect } from "@playwright/test";
 import { LoginPage } from "./login-page";
 
 test.describe("Login", () => {
-  test("User can login successfully",
+  test(
+    "User can login successfully",
     { tag: ["@critical", "@e2e", "@login", "@LOGIN-E2E-001"] },
     async ({ page }) => {
       const loginPage = new LoginPage(page);
@@ -253,6 +266,7 @@ test.describe("Login", () => {
 ```
 
 **Tag Categories:**
+
 - Priority: `@critical`, `@high`, `@medium`, `@low`
 - Type: `@e2e`
 - Feature: `@signup`, `@signin`, `@dashboard`
@@ -273,33 +287,40 @@ test.describe("Login", () => {
 **Priority:** `{critical|high|medium|low}`
 
 **Tags:**
+
 - type → @e2e
 - feature → @{feature-name}
 
 **Description/Objective:** {Brief description}
 
 **Preconditions:**
+
 - {Prerequisites for test to run}
 - {Required data or state}
 
 ### Flow Steps:
+
 1. {Step 1}
 2. {Step 2}
 3. {Step 3}
 
 ### Expected Result:
+
 - {Expected outcome 1}
 - {Expected outcome 2}
 
 ### Key verification points:
+
 - {Assertion 1}
 - {Assertion 2}
 
 ### Notes:
+
 - {Additional considerations}
 ```
 
 **Documentation Rules:**
+
 - ❌ NO general test running instructions
 - ❌ NO file structure explanations
 - ❌ NO code examples or tutorials
@@ -318,4 +339,5 @@ npx playwright test tests/login/       # Run specific folder
 ```
 
 ## Keywords
+
 playwright, e2e, testing, page object model, selectors, end-to-end, mcp

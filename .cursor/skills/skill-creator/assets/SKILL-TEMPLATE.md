@@ -1,5 +1,5 @@
 ---
-name: {skill-name}
+name: { skill-name }
 description: >
   {Brief description of what this skill enables}.
   Trigger: {When the AI should load this skill - be specific}.
@@ -12,6 +12,7 @@ metadata:
 ## When to Use
 
 Use this skill when:
+
 - {Condition 1}
 - {Condition 2}
 - {Condition 3}

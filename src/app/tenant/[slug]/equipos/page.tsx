@@ -43,10 +43,9 @@ export default function EquiposPage() {
   const router = useRouter();
   const slug = (params?.slug as string) || "";
 
-  const { data, isLoading } = useApiQuery<Equipo[]>(
-    slug ? `/api/tenant/${slug}/equipos` : null,
-    { enabled: !!slug }
-  );
+  const { data, isLoading } = useApiQuery<Equipo[]>(slug ? `/api/tenant/${slug}/equipos` : null, {
+    enabled: !!slug,
+  });
 
   const equipos = data || [];
 

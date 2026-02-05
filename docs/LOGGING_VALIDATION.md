@@ -9,17 +9,20 @@ Este documento valida que la implementación del sistema de logging cumple con t
 ### ✅ `infrastructure-layer.mdc`
 
 **Requisitos**:
+
 - Usar `logger` desde `@/infrastructure/logging`
 - NO usar `console.log` directamente
 - Logging centralizado
 
 **Cumplimiento**:
+
 - ✅ `src/lib/api-logger.ts` importa `logger` desde `@/infrastructure/logging`
 - ✅ No se usa `console.log` en ninguna parte del código de logging
 - ✅ Todo el logging pasa por el logger centralizado
 - ✅ El logger base (`src/lib/logger.ts`) maneja Edge Runtime y Node.js Runtime
 
 **Evidencia**:
+
 ```typescript
 // src/lib/api-logger.ts
 import { logger } from "@/infrastructure/logging";
@@ -28,11 +31,13 @@ import { logger } from "@/infrastructure/logging";
 ### ✅ `error-handling-standardization.mdc`
 
 **Requisitos**:
+
 - Usar `handleApiError` para todos los errores
 - Integrar códigos de error estructurados (`ErrorCode`)
 - Mensajes descriptivos con contexto
 
 **Cumplimiento**:
+
 - ✅ `src/lib/error-handler.ts` mejorado para aceptar `ApiContext` opcional
 - ✅ `logApiError()` integra códigos de error estructurados (`ErrorCode`)
 - ✅ Detección automática de códigos de error (ZodError → VALIDATION_ERROR)
@@ -40,6 +45,7 @@ import { logger } from "@/infrastructure/logging";
 - ✅ Todos los endpoints migrados usan `handleApiError(error, context)`
 
 **Evidencia**:
+
 ```typescript
 // src/lib/error-handler.ts
 export function handleApiError(
@@ -62,11 +68,13 @@ export function handleApiError(
 ### ✅ `use-cases-pattern.mdc`
 
 **Requisitos**:
+
 - Usar `logger.debug`, `logger.info`, `logger.error`
 - Logging estructurado con contexto
 - Loggear inicio, éxito y errores
 
 **Cumplimiento**:
+
 - ✅ `logApiStart()` usa `logger.info()` con contexto estructurado
 - ✅ `logApiSuccess()` usa `logger.info()` con métricas
 - ✅ `logApiError()` usa `logger.error()` con stack trace completo
@@ -74,6 +82,7 @@ export function handleApiError(
 - ✅ Todos los logs incluyen contexto completo
 
 **Evidencia**:
+
 ```typescript
 // src/lib/api-logger.ts
 logger.info(
@@ -91,15 +100,18 @@ logger.info(
 ### ✅ `modular-architecture.mdc`
 
 **Requisitos**:
+
 - Usar `logger` para logging, NO `console.log`
 - Logging estructurado
 
 **Cumplimiento**:
+
 - ✅ Todo el código usa `logger` desde `@/infrastructure/logging`
 - ✅ No hay uso de `console.log` en el código de logging
 - ✅ Logging completamente estructurado con objetos de contexto
 
 **Evidencia**:
+
 ```typescript
 // src/lib/api-logger.ts
 import { logger } from "@/infrastructure/logging";
@@ -113,6 +125,7 @@ import { logger } from "@/infrastructure/logging";
 **Requisito**: Cada log debe contener información suficiente para resolver el problema sin necesidad de adivinar.
 
 **Cumplimiento**:
+
 - ✅ Request ID para correlación entre servicios
 - ✅ Usuario (userId, userEmail) que causó el error
 - ✅ Tenant (tenantId, tenantSlug) donde ocurrió
@@ -122,6 +135,7 @@ import { logger } from "@/infrastructure/logging";
 - ✅ IP y User-Agent del cliente
 
 **Evidencia**:
+
 ```typescript
 // src/lib/api-context.ts
 export interface ApiContext {
@@ -142,12 +156,14 @@ export interface ApiContext {
 **Requisito**: Request ID único para seguir un request a través de múltiples servicios.
 
 **Cumplimiento**:
+
 - ✅ Request ID generado por middleware usando `crypto.randomUUID()`
 - ✅ Propagado mediante header `x-request-id`
 - ✅ Incluido en todos los logs automáticamente
 - ✅ Permite buscar todos los logs de una request específica
 
 **Evidencia**:
+
 ```typescript
 // src/middleware.ts
 const requestId = generateRequestId();
@@ -162,12 +178,14 @@ const requestId = request.headers.get("x-request-id");
 **Requisito**: Incluir métricas que permitan identificar problemas de rendimiento.
 
 **Cumplimiento**:
+
 - ✅ Duración de operaciones (ms) en `logApiSuccess()`
 - ✅ Cantidad de registros procesados
 - ✅ ID del recurso creado/modificado
 - ✅ Metadatos adicionales relevantes
 
 **Evidencia**:
+
 ```typescript
 // src/lib/api-logger.ts
 logApiSuccess(context, "crear_reserva", {
@@ -183,20 +201,20 @@ logApiSuccess(context, "crear_reserva", {
 **Requisito**: Usar códigos de error específicos en lugar de mensajes genéricos.
 
 **Cumplimiento**:
+
 - ✅ Integración con `ErrorCode` enum
 - ✅ Detección automática de tipos de error (ZodError → VALIDATION_ERROR)
 - ✅ Códigos específicos para diferentes tipos de errores
 - ✅ Incluidos en todos los logs de error
 
 **Evidencia**:
+
 ```typescript
 // src/lib/api-logger.ts
 const errorCode =
   options.errorCode ||
   errorDetails.code ||
-  (errorDetails.name === "ZodError"
-    ? ErrorCode.VALIDATION_ERROR
-    : ErrorCode.INTERNAL_ERROR);
+  (errorDetails.name === "ZodError" ? ErrorCode.VALIDATION_ERROR : ErrorCode.INTERNAL_ERROR);
 ```
 
 ### ✅ Sanitización de Datos Sensibles
@@ -204,18 +222,28 @@ const errorCode =
 **Requisito**: No exponer datos sensibles en logs.
 
 **Cumplimiento**:
+
 - ✅ Función `sanitizeBody()` que remueve campos sensibles
 - ✅ Lista de campos sensibles: password, token, secret, creditCard, cvv, etc.
 - ✅ Sanitización recursiva en objetos anidados
 - ✅ Reemplazo con `[REDACTED]` para seguridad
 
 **Evidencia**:
+
 ```typescript
 // src/lib/api-logger.ts
 function sanitizeBody(body: any): any {
   const sensitiveFields = [
-    "password", "token", "secret", "creditCard", "cvv", "cvc",
-    "pin", "apiKey", "accessToken", "refreshToken",
+    "password",
+    "token",
+    "secret",
+    "creditCard",
+    "cvv",
+    "cvc",
+    "pin",
+    "apiKey",
+    "accessToken",
+    "refreshToken",
   ];
   // ... sanitización recursiva
 }
@@ -226,6 +254,7 @@ function sanitizeBody(body: any): any {
 **Requisito**: Usar niveles apropiados (debug, info, warn, error).
 
 **Cumplimiento**:
+
 - ✅ `logApiStart()` usa `logger.info()` (evento importante)
 - ✅ `logApiSuccess()` usa `logger.info()` (operación exitosa)
 - ✅ `logApiError()` usa `logger.error()` (error crítico)
@@ -233,6 +262,7 @@ function sanitizeBody(body: any): any {
 - ✅ Configurable mediante `LOG_LEVEL` environment variable
 
 **Evidencia**:
+
 ```typescript
 // src/lib/api-logger.ts
 logger.info(/* ... */); // Para inicio y éxito
@@ -250,6 +280,7 @@ logger.error({ error }, "Error listando reservas");
 ```
 
 **Problemas**:
+
 - ❌ No incluye Request ID para correlación
 - ❌ No incluye información de usuario
 - ❌ No incluye métricas de tiempo
@@ -275,6 +306,7 @@ logApiSuccess(context, "listar_reservas", {
 ```
 
 **Beneficios**:
+
 - ✅ Request ID para correlación
 - ✅ Información completa de usuario y tenant
 - ✅ Métricas de tiempo y cantidad

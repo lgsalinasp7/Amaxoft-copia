@@ -23,7 +23,7 @@ import { TipoReserva, EstadoReserva } from "@/modules/reservas/types";
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const startTime = Date.now();
   const { slug } = await params;
-  
+
   const context = logApiStart(request, "listar_reservas", {
     params: { slug },
     query: Object.fromEntries(new URL(request.url).searchParams),
@@ -102,7 +102,7 @@ export async function POST(
   const startTime = Date.now();
   const { slug } = await params;
   const body = await request.json();
-  
+
   const context = logApiStart(request, "crear_reserva", {
     params: { slug },
     body, // Será sanitizado automáticamente

@@ -172,7 +172,9 @@ export function ProductFormModal({ isOpen, onClose, onSave, product }: ProductFo
 
     try {
       // Preparar payload, asegurando que las cadenas vacías se conviertan en undefined
-      const prepareField = (value: string | string[] | number | boolean | undefined): string | string[] | number | boolean | undefined => {
+      const prepareField = (
+        value: string | string[] | number | boolean | undefined
+      ): string | string[] | number | boolean | undefined => {
         if (value === undefined || value === null) return undefined;
         if (typeof value === "string" && value.trim() === "") return undefined;
         if (Array.isArray(value) && value.length === 0) return undefined;
@@ -504,11 +506,7 @@ export function ProductFormModal({ isOpen, onClose, onSave, product }: ProductFo
             <Button type="button" variant="outline" onClick={onClose}>
               Cancelar
             </Button>
-            <Button
-              type="submit"
-              disabled={isLoading}
-              className="amaxoft-gradient-primary"
-            >
+            <Button type="submit" disabled={isLoading} className="amaxoft-gradient-primary">
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />

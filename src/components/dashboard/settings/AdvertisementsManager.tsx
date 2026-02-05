@@ -68,34 +68,36 @@ export default function AdvertisementsManager() {
         if (data.success) {
           // Transformar los datos para asegurar que features sea un array
           const adsData = Array.isArray(data.data) ? data.data : [];
-          const transformedAds: Advertisement[] = adsData.map((ad: Record<string, unknown>): Advertisement => {
-            let featuresArray: string[] = [];
-            if (Array.isArray(ad.features)) {
-              featuresArray = ad.features as string[];
-            } else if (typeof ad.features === "string") {
-              try {
-                featuresArray = JSON.parse(ad.features);
-              } catch (e) {
-                console.warn("Error parsing features:", e);
-                featuresArray = [];
+          const transformedAds: Advertisement[] = adsData.map(
+            (ad: Record<string, unknown>): Advertisement => {
+              let featuresArray: string[] = [];
+              if (Array.isArray(ad.features)) {
+                featuresArray = ad.features as string[];
+              } else if (typeof ad.features === "string") {
+                try {
+                  featuresArray = JSON.parse(ad.features);
+                } catch (e) {
+                  console.warn("Error parsing features:", e);
+                  featuresArray = [];
+                }
               }
-            }
 
-            return {
-              id: ad.id as string,
-              title: (ad.title as string) || "",
-              description: (ad.description as string) || "",
-              image: (ad.image as string) || "",
-              icon: ad.icon as string | undefined,
-              color: (ad.color as string) || "#166099",
-              bgColor: ad.bgColor as string | undefined,
-              features: featuresArray,
-              displayOrder: (ad.displayOrder as number) || 0,
-              isActive: ad.isActive !== undefined ? (ad.isActive as boolean) : true,
-              imagePosition: (ad.imagePosition as string) || "center center",
-              objectFit: (ad.objectFit as string) || "cover",
-            };
-          });
+              return {
+                id: ad.id as string,
+                title: (ad.title as string) || "",
+                description: (ad.description as string) || "",
+                image: (ad.image as string) || "",
+                icon: ad.icon as string | undefined,
+                color: (ad.color as string) || "#166099",
+                bgColor: ad.bgColor as string | undefined,
+                features: featuresArray,
+                displayOrder: (ad.displayOrder as number) || 0,
+                isActive: ad.isActive !== undefined ? (ad.isActive as boolean) : true,
+                imagePosition: (ad.imagePosition as string) || "center center",
+                objectFit: (ad.objectFit as string) || "cover",
+              };
+            }
+          );
 
           setAdvertisements(transformedAds);
 
@@ -183,10 +185,7 @@ export default function AdvertisementsManager() {
             Administra las publicidades del hero de la landing page ({pagination.total} en total)
           </p>
         </div>
-        <Button
-          onClick={handleCreate}
-          className="w-full sm:w-auto amaxoft-gradient-primary"
-        >
+        <Button onClick={handleCreate} className="w-full sm:w-auto amaxoft-gradient-primary">
           <Plus className="w-4 h-4 mr-2" />
           Nueva Publicidad
         </Button>

@@ -18,7 +18,7 @@ export async function GET(
 ) {
   const startTime = Date.now();
   const { slug, id } = await params;
-  
+
   const context = logApiStart(request, "obtener_reserva", {
     params: { slug, id },
   });
@@ -68,7 +68,7 @@ export async function PATCH(
   const startTime = Date.now();
   const { slug, id } = await params;
   const body = await request.json();
-  
+
   const context = logApiStart(request, "actualizar_reserva", {
     params: { slug, id },
     body, // Será sanitizado automáticamente
@@ -114,7 +114,7 @@ export async function DELETE(
 ) {
   const startTime = Date.now();
   const { slug, id } = await params;
-  
+
   const context = logApiStart(request, "eliminar_reserva", {
     params: { slug, id },
   });

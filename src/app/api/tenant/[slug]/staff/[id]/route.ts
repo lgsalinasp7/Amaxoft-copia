@@ -81,13 +81,14 @@ export async function PUT(
 
     const body = await request.json();
     const parsed = updateStaffMemberSchema.parse(body);
-    
+
     // Convertir tipos y null a undefined
     const updateData: Record<string, unknown> = {};
     if (parsed.nombre !== undefined) updateData.nombre = parsed.nombre;
     if (parsed.rol !== undefined) updateData.rol = parsed.rol as RolTenant;
     if (parsed.telefono !== undefined) updateData.telefono = parsed.telefono || null;
-    if (parsed.cargo !== undefined) updateData.cargo = parsed.cargo ? (parsed.cargo as CargoStaff) : null;
+    if (parsed.cargo !== undefined)
+      updateData.cargo = parsed.cargo ? (parsed.cargo as CargoStaff) : null;
     if (parsed.activo !== undefined) updateData.activo = parsed.activo;
 
     // Conectar a la BD del tenant

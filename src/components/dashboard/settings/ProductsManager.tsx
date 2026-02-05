@@ -272,10 +272,7 @@ export default function ProductsManager() {
             Administra el catálogo de productos
           </p>
         </div>
-        <Button
-          onClick={handleCreate}
-          className="w-full sm:w-auto amaxoft-gradient-primary"
-        >
+        <Button onClick={handleCreate} className="w-full sm:w-auto amaxoft-gradient-primary">
           <Plus className="w-4 h-4 mr-2" />
           Nuevo Producto
         </Button>

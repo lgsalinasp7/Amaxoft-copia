@@ -184,9 +184,7 @@ export function logApiError(
   const errorCode =
     options.errorCode ||
     errorDetails.code ||
-    (errorDetails.name === "ZodError"
-      ? ErrorCode.VALIDATION_ERROR
-      : ErrorCode.INTERNAL_ERROR);
+    (errorDetails.name === "ZodError" ? ErrorCode.VALIDATION_ERROR : ErrorCode.INTERNAL_ERROR);
 
   logger.error(
     {

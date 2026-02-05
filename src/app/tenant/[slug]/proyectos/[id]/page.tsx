@@ -85,7 +85,9 @@ export default function ProyectoDetailPage() {
   const [isTareaModalOpen, setIsTareaModalOpen] = useState(false);
   const [selectedTarea, setSelectedTarea] = useState<Record<string, unknown> | null>(null);
   const [isBacklogModalOpen, setIsBacklogModalOpen] = useState(false);
-  const [selectedBacklogItem, setSelectedBacklogItem] = useState<Record<string, unknown> | null>(null);
+  const [selectedBacklogItem, setSelectedBacklogItem] = useState<Record<string, unknown> | null>(
+    null
+  );
 
   // Múltiples consultas paralelas
   const {
@@ -101,17 +103,23 @@ export default function ProyectoDetailPage() {
     data: tareasData,
     isLoading: isLoadingTareas,
     refetch: refetchTareas,
-  } = useApiQuery<Array<Record<string, unknown>>>(slug && id ? `/api/tenant/${slug}/proyectos/${id}/tareas` : null, {
-    enabled: !!slug && !!id,
-  });
+  } = useApiQuery<Array<Record<string, unknown>>>(
+    slug && id ? `/api/tenant/${slug}/proyectos/${id}/tareas` : null,
+    {
+      enabled: !!slug && !!id,
+    }
+  );
 
   const {
     data: backlogData,
     isLoading: isLoadingBacklog,
     refetch: refetchBacklog,
-  } = useApiQuery<Array<Record<string, unknown>>>(slug && id ? `/api/tenant/${slug}/proyectos/${id}/backlog` : null, {
-    enabled: !!slug && !!id,
-  });
+  } = useApiQuery<Array<Record<string, unknown>>>(
+    slug && id ? `/api/tenant/${slug}/proyectos/${id}/backlog` : null,
+    {
+      enabled: !!slug && !!id,
+    }
+  );
 
   const isLoading = isLoadingDashboard || isLoadingTareas || isLoadingBacklog;
   const tareas = tareasData || [];
@@ -342,14 +350,16 @@ export default function ProyectoDetailPage() {
                 {/* Sprint Actual */}
                 {dashboardData.sprintActual ? (
                   <SprintBoard
-                    sprint={dashboardData.sprintActual as unknown as {
-                      id: string;
-                      numero: number;
-                      nombre: string;
-                      objetivo?: string;
-                      fechaFin: string;
-                      diasRestantes: number;
-                    }}
+                    sprint={
+                      dashboardData.sprintActual as unknown as {
+                        id: string;
+                        numero: number;
+                        nombre: string;
+                        objetivo?: string;
+                        fechaFin: string;
+                        diasRestantes: number;
+                      }
+                    }
                     items={[]}
                     onViewItem={(itemId) => handleEditBacklogItem(itemId)}
                   />
@@ -421,17 +431,32 @@ export default function ProyectoDetailPage() {
           {!isSencillo && (
             <TabsContent value="backlog">
               <ProductBacklogList
-                items={backlogItems as unknown as Array<{
-                  id: string;
-                  titulo: string;
-                  descripcion?: string;
-                  tipo: "USER_STORY" | "BUG" | "TECHNICAL_DEBT" | "SPIKE" | "TASK" | "EPIC";
-                  prioridad: "MUST_HAVE" | "SHOULD_HAVE" | "COULD_HAVE" | "WONT_HAVE" | "ALTA" | "MEDIA" | "BAJA";
-                  estado: "NUEVO" | "REFINADO" | "LISTO" | "EN_SPRINT" | "COMPLETADO" | "CANCELADO";
-                  storyPoints?: number;
-                  etiquetas?: string[];
-                  orden: number;
-                }>}
+                items={
+                  backlogItems as unknown as Array<{
+                    id: string;
+                    titulo: string;
+                    descripcion?: string;
+                    tipo: "USER_STORY" | "BUG" | "TECHNICAL_DEBT" | "SPIKE" | "TASK" | "EPIC";
+                    prioridad:
+                      | "MUST_HAVE"
+                      | "SHOULD_HAVE"
+                      | "COULD_HAVE"
+                      | "WONT_HAVE"
+                      | "ALTA"
+                      | "MEDIA"
+                      | "BAJA";
+                    estado:
+                      | "NUEVO"
+                      | "REFINADO"
+                      | "LISTO"
+                      | "EN_SPRINT"
+                      | "COMPLETADO"
+                      | "CANCELADO";
+                    storyPoints?: number;
+                    etiquetas?: string[];
+                    orden: number;
+                  }>
+                }
                 onAddItem={handleAddBacklogItem}
                 onEditItem={handleEditBacklogItem}
               />
@@ -471,16 +496,18 @@ export default function ProyectoDetailPage() {
               setSelectedTarea(null);
             }}
             onSave={handleTareaSave}
-            tarea={selectedTarea as unknown as {
-              id: string;
-              nombre: string;
-              descripcion?: string;
-              estado: "PENDIENTE" | "EN_PROGRESO" | "COMPLETADA" | "BLOQUEADA";
-              prioridad?: "BAJA" | "MEDIA" | "ALTA" | "URGENTE";
-              horasEstimadas?: number;
-              fechaFinEstimada?: string;
-              asignadoAId?: string;
-            } | null}
+            tarea={
+              selectedTarea as unknown as {
+                id: string;
+                nombre: string;
+                descripcion?: string;
+                estado: "PENDIENTE" | "EN_PROGRESO" | "COMPLETADA" | "BLOQUEADA";
+                prioridad?: "BAJA" | "MEDIA" | "ALTA" | "URGENTE";
+                horasEstimadas?: number;
+                fechaFinEstimada?: string;
+                asignadoAId?: string;
+              } | null
+            }
             proyectoId={id}
             tenantSlug={slug}
           />
@@ -495,17 +522,19 @@ export default function ProyectoDetailPage() {
               setSelectedBacklogItem(null);
             }}
             onSave={handleBacklogItemSave}
-            item={selectedBacklogItem as unknown as {
-              id: string;
-              titulo: string;
-              descripcion?: string;
-              tipo: "USER_STORY" | "BUG" | "TECHNICAL_DEBT" | "SPIKE" | "TASK" | "EPIC";
-              prioridad: "MUST_HAVE" | "SHOULD_HAVE" | "COULD_HAVE" | "WONT_HAVE";
-              estado: "NUEVO" | "REFINADO" | "LISTO" | "EN_SPRINT" | "COMPLETADO" | "CANCELADO";
-              storyPoints?: number;
-              etiquetas?: string[];
-              orden: number;
-            } | null}
+            item={
+              selectedBacklogItem as unknown as {
+                id: string;
+                titulo: string;
+                descripcion?: string;
+                tipo: "USER_STORY" | "BUG" | "TECHNICAL_DEBT" | "SPIKE" | "TASK" | "EPIC";
+                prioridad: "MUST_HAVE" | "SHOULD_HAVE" | "COULD_HAVE" | "WONT_HAVE";
+                estado: "NUEVO" | "REFINADO" | "LISTO" | "EN_SPRINT" | "COMPLETADO" | "CANCELADO";
+                storyPoints?: number;
+                etiquetas?: string[];
+                orden: number;
+              } | null
+            }
             proyectoId={id}
             tenantSlug={slug}
           />

@@ -1,4 +1,11 @@
-import { ProjectStatus, MilestoneStatus, MeetingStatus, DocumentFileType, DocumentCategory, Prisma } from "@prisma/client";
+import {
+  ProjectStatus,
+  MilestoneStatus,
+  MeetingStatus,
+  DocumentFileType,
+  DocumentCategory,
+  Prisma,
+} from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
 export interface CreateProjectData {
@@ -65,13 +72,18 @@ export interface ProjectListResponse {
 
 export class ProjectService {
   // Crear proyecto
-  async createProject(data: CreateProjectData, createdBy: string): Promise<Prisma.ProjectGetPayload<{
-    include: {
-      user: { select: { id: true; name: true; customId: true; email: true } };
-      quotation: { include: { user: { select: { name: true; customId: true } } } };
-      order: { include: { user: { select: { name: true; customId: true } } } };
-    };
-  }>> {
+  async createProject(
+    data: CreateProjectData,
+    createdBy: string
+  ): Promise<
+    Prisma.ProjectGetPayload<{
+      include: {
+        user: { select: { id: true; name: true; customId: true; email: true } };
+        quotation: { include: { user: { select: { name: true; customId: true } } } };
+        order: { include: { user: { select: { name: true; customId: true } } } };
+      };
+    }>
+  > {
     // Verificar permisos (solo ADMxx pueden crear proyectos)
     const user = await prisma.user.findUnique({
       where: { id: createdBy },
@@ -585,11 +597,18 @@ export class ProjectService {
   }
 
   // Buscar proyectos
-  async searchProjects(query: string, limit: number = 10): Promise<Array<Prisma.ProjectGetPayload<{
-    include: {
-      user: { select: { id: true; name: true; customId: true; email: true } };
-    };
-  }>>> {
+  async searchProjects(
+    query: string,
+    limit: number = 10
+  ): Promise<
+    Array<
+      Prisma.ProjectGetPayload<{
+        include: {
+          user: { select: { id: true; name: true; customId: true; email: true } };
+        };
+      }>
+    >
+  > {
     const projects = await prisma.project.findMany({
       where: {
         OR: [

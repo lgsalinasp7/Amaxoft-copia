@@ -83,7 +83,11 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
       storyPoints: item.storyPoints as number | null,
       estado: item.estado as string,
       proyecto: item.proyecto as Record<string, unknown> | null,
-      sprintActual: (item.sprintItems as Array<Record<string, unknown>> | undefined)?.[0]?.sprint as Record<string, unknown> | null || null,
+      sprintActual:
+        ((item.sprintItems as Array<Record<string, unknown>> | undefined)?.[0]?.sprint as Record<
+          string,
+          unknown
+        > | null) || null,
     }));
 
     return NextResponse.json({
