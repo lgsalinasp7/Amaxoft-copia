@@ -68,10 +68,10 @@ export default function AdvertisementsManager() {
         if (data.success) {
           // Transformar los datos para asegurar que features sea un array
           const adsData = Array.isArray(data.data) ? data.data : [];
-          const transformedAds: Advertisement[] = adsData.map((ad: any): Advertisement => {
+          const transformedAds: Advertisement[] = adsData.map((ad: Record<string, unknown>): Advertisement => {
             let featuresArray: string[] = [];
             if (Array.isArray(ad.features)) {
-              featuresArray = ad.features;
+              featuresArray = ad.features as string[];
             } else if (typeof ad.features === "string") {
               try {
                 featuresArray = JSON.parse(ad.features);
@@ -82,18 +82,18 @@ export default function AdvertisementsManager() {
             }
 
             return {
-              id: ad.id,
-              title: ad.title || "",
-              description: ad.description || "",
-              image: ad.image || "",
-              icon: ad.icon,
-              color: ad.color || "#166099",
-              bgColor: ad.bgColor,
+              id: ad.id as string,
+              title: (ad.title as string) || "",
+              description: (ad.description as string) || "",
+              image: (ad.image as string) || "",
+              icon: ad.icon as string | undefined,
+              color: (ad.color as string) || "#166099",
+              bgColor: ad.bgColor as string | undefined,
               features: featuresArray,
-              displayOrder: ad.displayOrder || 0,
-              isActive: ad.isActive !== undefined ? ad.isActive : true,
-              imagePosition: ad.imagePosition || "center center",
-              objectFit: ad.objectFit || "cover",
+              displayOrder: (ad.displayOrder as number) || 0,
+              isActive: ad.isActive !== undefined ? (ad.isActive as boolean) : true,
+              imagePosition: (ad.imagePosition as string) || "center center",
+              objectFit: (ad.objectFit as string) || "cover",
             };
           });
 
@@ -185,7 +185,7 @@ export default function AdvertisementsManager() {
         </div>
         <Button
           onClick={handleCreate}
-          className="w-full sm:w-auto bg-gradient-to-r from-[#166099] to-[#3698d0]"
+          className="w-full sm:w-auto amaxoft-gradient-primary"
         >
           <Plus className="w-4 h-4 mr-2" />
           Nueva Publicidad
@@ -196,7 +196,7 @@ export default function AdvertisementsManager() {
         <CardContent className="pt-6">
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-[#166099]" />
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
             </div>
           ) : sortedAds.length === 0 ? (
             <div className="text-center py-12">
@@ -214,7 +214,7 @@ export default function AdvertisementsManager() {
                       <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border-2 border-slate-200 hover:border-amaxoft-blue/60 flex flex-col h-full relative">
                         {/* Badge de Orden - Prominente en la esquina superior izquierda */}
                         <div className="absolute top-3 left-3 z-20">
-                          <Badge className="bg-gradient-to-r from-[#166099] to-[#3698d0] text-white text-sm font-bold px-3 py-1 shadow-lg">
+                          <Badge className="amaxoft-gradient-primary text-white text-sm font-bold px-3 py-1 shadow-lg">
                             Orden: {ad.displayOrder}
                           </Badge>
                         </div>

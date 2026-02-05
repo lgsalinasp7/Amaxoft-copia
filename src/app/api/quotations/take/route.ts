@@ -9,6 +9,8 @@ import {
   QuotationStatus,
   NotificationType,
   NotificationChannel,
+  AdvisorType,
+  Prisma,
 } from "@prisma/client";
 import { notificationService } from "@/services/notificationService";
 
@@ -175,7 +177,16 @@ export async function POST(request: NextRequest) {
 
     // Para administradores, crear una asignación directa sin necesidad de perfil de asesor
     // Para asesores, verificar que tengan perfil de asesor activo
-    let advisor: any;
+    let advisor: Prisma.AdvisorGetPayload<{
+      include: {
+        user: {
+          select: {
+            name: true;
+            customId: true;
+          };
+        };
+      };
+    }> | null;
 
     if (["ASIN", "ASEX"].includes(user.role)) {
       // Buscar perfil de asesor
@@ -225,7 +236,7 @@ export async function POST(request: NextRequest) {
           data: {
             userId: user.id,
             customId: user.customId,
-            advisorType: "INTERNAL" as any,
+            advisorType: AdvisorType.INTERNAL,
             specialization: ["Administración"],
             region: "General",
             territory: ["General"],

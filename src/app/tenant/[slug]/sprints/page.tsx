@@ -6,7 +6,7 @@
 
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Plus, Timer, Calendar } from "lucide-react";
 import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
 import { PermissionGate } from "@/components/auth/PermissionGate";
+import { useApiQuery } from "@/hooks/useApiQuery";
 
 interface Sprint {
   id: string;
@@ -37,34 +38,14 @@ export default function SprintsPage() {
   const router = useRouter();
   const slug = (params?.slug as string) || "";
 
-  const [sprints, setSprints] = useState<Sprint[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data, isLoading } = useApiQuery<Sprint[]>(slug ? `/api/tenant/${slug}/sprints` : null, {
+    enabled: !!slug,
+  });
 
-  useEffect(() => {
-    loadSprints();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug]);
-
-  const loadSprints = async () => {
-    try {
-      setIsLoading(true);
-      const response = await fetch(`/api/tenant/${slug}/sprints`);
-      if (response.ok) {
-        const data = await response.json();
-        setSprints(data.data || []);
-      } else {
-        setSprints([]);
-      }
-    } catch (error) {
-      console.error("Error loading sprints:", error);
-      setSprints([]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const sprints = data || [];
 
   if (isLoading) {
-    return <LoadingSpinner size="sm" />;
+    return <LoadingSpinner size="md" />;
   }
 
   return (

@@ -127,7 +127,7 @@ export async function PATCH(
     }
 
     // Actualizar interacción
-    const updateData: any = {};
+    const updateData: Record<string, unknown> = {};
     if (bodyValidation.data.contactType !== undefined)
       updateData.contactType = bodyValidation.data.contactType;
     if (bodyValidation.data.type !== undefined) updateData.type = bodyValidation.data.type;

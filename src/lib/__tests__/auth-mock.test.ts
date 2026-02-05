@@ -61,7 +61,7 @@ describe("MockAuthService", () => {
       });
 
       expect(result.user).toBeTruthy();
-      expect(result.user.email).toBe("visitante@amaxoft.com");
+      expect(result.user?.email).toBe("visitante@amaxoft.com");
       expect(result.error).toBeUndefined();
     });
 
@@ -103,7 +103,7 @@ describe("MockAuthService", () => {
       });
 
       expect(result.user).toBeTruthy();
-      expect(result.user.email).toBe("nuevo@example.com");
+      expect(result.user?.email).toBe("nuevo@example.com");
       expect(result.error).toBeUndefined();
     });
 

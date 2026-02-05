@@ -20,7 +20,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
     }
 
     // TODO: Conectar a la BD del tenant y obtener materiales reales
-    const materiales: any[] = [];
+    const materiales: unknown[] = [];
 
     return NextResponse.json({
       success: true,

@@ -102,7 +102,7 @@ export async function PATCH(
     }
 
     // Preparar datos de actualización
-    const updateData: any = {};
+    const updateData: Record<string, unknown> = {};
     if (bodyValidation.data.title !== undefined) updateData.title = bodyValidation.data.title;
     if (bodyValidation.data.description !== undefined)
       updateData.description = bodyValidation.data.description;

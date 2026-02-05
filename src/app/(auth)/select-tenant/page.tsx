@@ -46,7 +46,9 @@ interface PendingInvitation {
 function SelectTenantContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, isAuthenticated, checkAuth } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const checkAuth = useAuthStore((state) => state.checkAuth);
 
   const [tenants, setTenants] = useState<TenantAccess[]>([]);
   const [invitations, setInvitations] = useState<PendingInvitation[]>([]);

@@ -274,7 +274,7 @@ export default function ProductsManager() {
         </div>
         <Button
           onClick={handleCreate}
-          className="w-full sm:w-auto bg-gradient-to-r from-[#166099] to-[#3698d0]"
+          className="w-full sm:w-auto amaxoft-gradient-primary"
         >
           <Plus className="w-4 h-4 mr-2" />
           Nuevo Producto

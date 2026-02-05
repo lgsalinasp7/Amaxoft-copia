@@ -9,6 +9,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/error-handler";
 import { logger } from "@/infrastructure/logging";
 import { createNovedadSchema } from "@/lib/validations/reservas.schemas";
+import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
+import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
+import {
+  ReservaRepository,
+  NovedadRepository,
+  EvidenciaRepository,
+} from "@/modules/reservas/repository";
+import { ReservaService } from "@/modules/reservas/services/reserva.service";
+import { TipoNovedad } from "@/modules/reservas/types";
 
 // GET - Listar novedades de una reserva
 export async function GET(
@@ -17,21 +26,37 @@ export async function GET(
 ) {
   try {
     const { slug, id } = await params;
+    const tenant = await tenantRepository.findActiveBySlug(slug);
 
-    logger.info({ slug, reservaId: id }, "Listando novedades de reserva");
+    if (!tenant) {
+      return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
+    }
 
-    // TODO: Obtener prisma client del tenant y listar novedades
-    // const tenantPrisma = await getTenantPrisma(slug);
-    // const reservaService = new ReservaService(...);
-    // const novedades = await reservaService.obtenerNovedades(id);
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
 
-    // Mock response for now
+    // Conectar a la BD del tenant
+    const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
+
+    // Crear servicios
+    const reservaRepo = new ReservaRepository(tenantPrisma as never);
+    const novedadRepo = new NovedadRepository(tenantPrisma as never);
+    const evidenciaRepo = new EvidenciaRepository(tenantPrisma as never);
+    const reservaService = new ReservaService(reservaRepo, novedadRepo, evidenciaRepo);
+
+    // Obtener novedades
+    const novedades = await reservaService.obtenerNovedades(id);
+
     return NextResponse.json({
       success: true,
-      data: [],
+      data: novedades,
     });
   } catch (error) {
-    logger.error({ error }, "Error listando novedades");
+    logger.error({ error }, "Error obteniendo novedades");
     return handleApiError(error);
   }
 }
@@ -43,36 +68,52 @@ export async function POST(
 ) {
   try {
     const { slug, id } = await params;
-    const body = await request.json();
+    const tenant = await tenantRepository.findActiveBySlug(slug);
 
-    // Validar datos (asegurar que reservaId coincida)
-    const data = createNovedadSchema.parse({
+    if (!tenant) {
+      return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
+    }
+
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
+
+    const body = await request.json();
+    const parsed = createNovedadSchema.parse({
       ...body,
       reservaId: id,
     });
+    // Convertir el tipo del schema a enum y null a undefined
+    const data = {
+      ...parsed,
+      tipo: parsed.tipo as TipoNovedad,
+      fechaCompromiso: parsed.fechaCompromiso === null ? undefined : parsed.fechaCompromiso,
+    };
 
-    logger.info({ slug, data }, "Creando novedad");
+    // Conectar a la BD del tenant
+    const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
+
+    // Crear servicios
+    const reservaRepo = new ReservaRepository(tenantPrisma as never);
+    const novedadRepo = new NovedadRepository(tenantPrisma as never);
+    const evidenciaRepo = new EvidenciaRepository(tenantPrisma as never);
+    const reservaService = new ReservaService(reservaRepo, novedadRepo, evidenciaRepo);
 
     // TODO: Obtener usuario de sesión
     // const session = await getServerSession();
     // const usuarioId = session?.user?.id;
 
-    // TODO: Obtener prisma client del tenant y crear novedad
-    // const tenantPrisma = await getTenantPrisma(slug);
-    // const reservaService = new ReservaService(...);
-    // const novedad = await reservaService.agregarNovedad(data, usuarioId);
+    // Crear novedad
+    const novedad = await reservaService.agregarNovedad(data, "mock-user-id"); // TODO: pasar usuarioId real
 
-    // Mock response for now
     return NextResponse.json(
       {
         success: true,
-        data: {
-          id: "mock-novedad-id",
-          ...data,
-          cumplido: false,
-          createdAt: new Date(),
-        },
-        message: "Novedad agregada exitosamente",
+        data: novedad,
+        message: "Novedad creada exitosamente",
       },
       { status: 201 }
     );

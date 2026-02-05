@@ -8,7 +8,7 @@
 
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Plus, Edit, Trash, Building, Search } from "lucide-react";
 import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
 import { PermissionGate } from "@/components/auth/PermissionGate";
-import { toast } from "sonner";
+import { useApiQuery } from "@/hooks/useApiQuery";
 
 interface Cliente {
   id: string;
@@ -32,39 +32,19 @@ export default function ClientesPage() {
   const router = useRouter();
   const slug = (params?.slug as string) || "";
 
-  const [clientes, setClientes] = useState<Cliente[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data, isLoading } = useApiQuery<Cliente[]>(slug ? `/api/tenant/${slug}/clientes` : null, {
+    enabled: !!slug,
+  });
+
   const [searchTerm, setSearchTerm] = useState("");
 
-  useEffect(() => {
-    loadClientes();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug]);
-
-  const loadClientes = async () => {
-    try {
-      setIsLoading(true);
-      const response = await fetch(`/api/tenant/${slug}/clientes`);
-      if (response.ok) {
-        const data = await response.json();
-        setClientes(data.data || []);
-      } else {
-        setClientes([]);
-      }
-    } catch (error) {
-      console.error("Error loading clientes:", error);
-      setClientes([]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
+  const clientes = data || [];
   const filteredClientes = clientes.filter((cliente) =>
     cliente.nombre.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   if (isLoading) {
-    return <LoadingSpinner size="sm" />;
+    return <LoadingSpinner size="md" />;
   }
 
   return (

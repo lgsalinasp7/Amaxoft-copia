@@ -21,7 +21,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
 
     // TODO: Conectar a la BD del tenant usando connectionUrl
     // Por ahora, retornamos datos vacíos
-    const plantillas: any[] = [];
+    const plantillas: unknown[] = [];
 
     return NextResponse.json({
       success: true,

@@ -6,7 +6,7 @@
  * KPIs y gráficos históricos de reservas para el producto ADM Restaurante
  */
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useTenant } from "@/shared/components/TenantProvider";
 import {
@@ -18,6 +18,7 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   Plus,
+  FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -29,6 +30,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
 
 // Tipos
 interface KPICard {
@@ -40,65 +42,112 @@ interface KPICard {
   color: string;
 }
 
+interface DashboardStats {
+  reservasHoy: number;
+  reservasEsteMes: number;
+  reservasConfirmadas: number;
+  reservasCotizadas: number;
+  eventosEsteMes: number;
+  mesasEsteMes: number;
+  totalPersonasEsteMes: number;
+  tasaConfirmacion: number;
+}
+
 export default function AdmReservasDashboard() {
   const { tenantSlug } = useTenant();
   const [periodo, setPeriodo] = useState("mensual");
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  // KPIs Mock
-  const kpis: KPICard[] = [
-    {
-      title: "Total Reservas",
-      value: 156,
-      change: 12.5,
-      changeLabel: "vs mes anterior",
-      icon: Calendar,
-      color: "text-blue-600 bg-blue-100",
-    },
-    {
-      title: "Eventos",
-      value: 24,
-      change: 8.3,
-      changeLabel: "vs mes anterior",
-      icon: CalendarCheck,
-      color: "text-purple-600 bg-purple-100",
-    },
-    {
-      title: "Personas Atendidas",
-      value: "1,245",
-      change: 15.2,
-      changeLabel: "vs mes anterior",
-      icon: Users,
-      color: "text-green-600 bg-green-100",
-    },
-    {
-      title: "Tasa de Cancelación",
-      value: "8.5%",
-      change: -2.1,
-      changeLabel: "vs mes anterior",
-      icon: XCircle,
-      color: "text-red-600 bg-red-100",
-    },
-  ];
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        setLoading(true);
+        const response = await fetch(`/api/tenant/${tenantSlug}/dashboard/stats`);
+        if (response.ok) {
+          const data = await response.json();
+          setStats(data);
+        }
+      } catch (error) {
+        console.error("Error cargando estadísticas:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  // Datos para gráficos mock
+    fetchStats();
+  }, [tenantSlug]);
+
+  // KPIs basados en datos reales
+  const kpis: KPICard[] = stats
+    ? [
+        {
+          title: "Reservas Hoy",
+          value: stats.reservasHoy,
+          icon: Calendar,
+          color: "text-blue-600 bg-blue-100",
+        },
+        {
+          title: "Reservas Este Mes",
+          value: stats.reservasEsteMes,
+          icon: CalendarCheck,
+          color: "text-purple-600 bg-purple-100",
+        },
+        {
+          title: "Personas Este Mes",
+          value: stats.totalPersonasEsteMes.toLocaleString(),
+          icon: Users,
+          color: "text-green-600 bg-green-100",
+        },
+        {
+          title: "Tasa Confirmación",
+          value: `${stats.tasaConfirmacion}%`,
+          icon: FileText,
+          color: "text-violet-600 bg-violet-100",
+        },
+      ]
+    : [];
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <LoadingSpinner size="lg" />
+      </div>
+    );
+  }
+
+  if (!stats) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-gray-500">No se pudieron cargar las estadísticas</p>
+      </div>
+    );
+  }
+
+  // Datos para gráficos (simplificados por ahora, se pueden mejorar con API de analítica)
   const reservasPorMes = [
-    { mes: "Ene", total: 120, eventos: 18, mesas: 102 },
-    { mes: "Feb", total: 135, eventos: 20, mesas: 115 },
-    { mes: "Mar", total: 142, eventos: 22, mesas: 120 },
-    { mes: "Abr", total: 138, eventos: 19, mesas: 119 },
-    { mes: "May", total: 156, eventos: 24, mesas: 132 },
+    { mes: "Ene", total: 0, eventos: 0, mesas: 0 },
+    { mes: "Feb", total: 0, eventos: 0, mesas: 0 },
+    { mes: "Mar", total: 0, eventos: 0, mesas: 0 },
+    { mes: "Abr", total: 0, eventos: 0, mesas: 0 },
+    {
+      mes: "May",
+      total: stats.reservasEsteMes,
+      eventos: stats.eventosEsteMes,
+      mesas: stats.mesasEsteMes,
+    },
   ];
 
   const reservasPorMotivo = [
-    { motivo: "Cumpleaños", total: 45, porcentaje: 28.8 },
-    { motivo: "Cena Empresarial", total: 32, porcentaje: 20.5 },
-    { motivo: "Aniversario", total: 28, porcentaje: 17.9 },
-    { motivo: "Evento Privado", total: 24, porcentaje: 15.4 },
-    { motivo: "Graduación", total: 15, porcentaje: 9.6 },
-    { motivo: "Otros", total: 12, porcentaje: 7.7 },
+    { motivo: "Confirmadas", total: stats.reservasConfirmadas, porcentaje: stats.tasaConfirmacion },
+    {
+      motivo: "Cotizadas",
+      total: stats.reservasCotizadas,
+      porcentaje: 100 - stats.tasaConfirmacion,
+    },
   ];
 
-  const maxReservas = Math.max(...reservasPorMes.map((m) => m.total));
+  const maxReservas = Math.max(...reservasPorMes.map((m) => m.total), 1);
 
   return (
     <div className="space-y-4">
@@ -257,39 +306,39 @@ export default function AdmReservasDashboard() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-green-500" />
-              Mejor Mes
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold text-green-600">Mayo</p>
-            <p className="text-sm text-gray-500">156 reservas totales</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Users className="h-5 w-5 text-blue-500" />
-              Promedio de Personas
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold text-blue-600">8.5</p>
-            <p className="text-sm text-gray-500">personas por evento</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
               <CalendarCheck className="h-5 w-5 text-purple-500" />
-              Tasa de Confirmación
+              Confirmadas
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-purple-600">91.5%</p>
-            <p className="text-sm text-gray-500">de reservas confirmadas</p>
+            <p className="text-2xl font-bold text-purple-600">{stats.reservasConfirmadas}</p>
+            <p className="text-sm text-gray-500">reservas confirmadas este mes</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <FileText className="h-5 w-5 text-blue-500" />
+              Cotizadas
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-bold text-blue-600">{stats.reservasCotizadas}</p>
+            <p className="text-sm text-gray-500">reservas pendientes de confirmar</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Users className="h-5 w-5 text-green-500" />
+              Eventos
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-bold text-green-600">{stats.eventosEsteMes}</p>
+            <p className="text-sm text-gray-500">eventos este mes</p>
           </CardContent>
         </Card>
       </div>

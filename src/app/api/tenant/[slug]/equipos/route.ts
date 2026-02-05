@@ -35,7 +35,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
     const proyectoId = searchParams.get("proyectoId");
 
     // Construir filtros
-    const where: any = {};
+    const where: Record<string, unknown> = {};
     if (proyectoId) where.proyectoId = proyectoId;
 
     // Consultar equipos

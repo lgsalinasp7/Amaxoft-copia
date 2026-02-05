@@ -20,7 +20,7 @@ const updateInvoiceSchema = z.object({
       identificationType: z.string().optional(),
       identificationNumber: z.string().optional(),
       name: z.string().optional(),
-      email: z.string().email().optional(),
+      email: z.email().optional(),
       address: z.string().optional(),
       city: z.string().optional(),
       department: z.string().optional(),

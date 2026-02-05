@@ -12,6 +12,7 @@ import { logger } from "@/lib/logger";
 import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
 import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
 import { OrdenService } from "@/modules/ordenes-trabajo/services/orden.service";
+import type { EstadoOrden, Prioridad } from "@/modules/ordenes-trabajo/types";
 
 // Schema de validación para actualizar orden
 const updateOrdenSchema = z.object({
@@ -100,8 +101,8 @@ export async function PUT(
     const ordenActualizada = await ordenService.actualizar(id, {
       nombre: validatedData.nombre,
       descripcion: validatedData.descripcion,
-      estado: validatedData.estado as any,
-      prioridad: validatedData.prioridad as any,
+      estado: validatedData.estado as EstadoOrden | undefined,
+      prioridad: validatedData.prioridad as Prioridad | undefined,
       fechaInicio: validatedData.fechaInicio ? new Date(validatedData.fechaInicio) : undefined,
       fechaFinEstimada: validatedData.fechaFinEstimada
         ? new Date(validatedData.fechaFinEstimada)

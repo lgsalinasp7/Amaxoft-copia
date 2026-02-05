@@ -37,13 +37,13 @@ export class TaxObligationService {
         },
       });
 
-      return obligations.map((o: any) => ({
-        id: o.id,
-        code: o.code,
-        name: o.name,
-        nameEs: o.nameEs,
-        description: o.description,
-        isActive: o.isActive,
+      return obligations.map((o: Record<string, unknown>) => ({
+        id: o.id as string,
+        code: o.code as string,
+        name: o.name as string,
+        nameEs: o.nameEs as string | null,
+        description: o.description as string | null,
+        isActive: o.isActive as boolean,
       }));
     } catch (error) {
       logger.error({ error }, "Error fetching tax obligations");
@@ -112,13 +112,13 @@ export class TaxObligationService {
         },
       });
 
-      return obligations.map((o: any) => ({
-        id: o.id,
-        code: o.code,
-        name: o.name,
-        nameEs: o.nameEs,
-        description: o.description,
-        isActive: o.isActive,
+      return obligations.map((o: Record<string, unknown>) => ({
+        id: o.id as string,
+        code: o.code as string,
+        name: o.name as string,
+        nameEs: o.nameEs as string | null,
+        description: o.description as string | null,
+        isActive: o.isActive as boolean,
       }));
     } catch (error) {
       logger.error({ error, query }, "Error searching tax obligations");

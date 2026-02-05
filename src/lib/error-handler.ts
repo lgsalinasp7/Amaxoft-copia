@@ -20,6 +20,7 @@ import {
   createError,
 } from "./errors";
 import { logger } from "./logger";
+import type { ApiContext } from "./api-context";
 
 /**
  * Interfaz para respuestas de error estandarizadas
@@ -29,7 +30,7 @@ export interface ApiErrorResponse {
   error: string;
   errorCode: ErrorCode;
   statusCode: number;
-  details?: any;
+  details?: Record<string, unknown>;
 }
 
 /**
@@ -133,9 +134,13 @@ export function isCriticalError(statusCode: number, errorCode: ErrorCode): boole
  * Handler centralizado de errores para APIs
  *
  * @param error - Error capturado (puede ser cualquier tipo)
+ * @param context - Contexto de la request (opcional, para logging mejorado)
  * @returns NextResponse con formato estandarizado
  */
-export function handleApiError(error: unknown): NextResponse<ApiErrorResponse> {
+export function handleApiError(
+  error: unknown,
+  context?: ApiContext
+): NextResponse<ApiErrorResponse> {
   let appError: AppError;
 
   // Manejar diferentes tipos de errores
@@ -182,16 +187,19 @@ export function handleApiError(error: unknown): NextResponse<ApiErrorResponse> {
     });
   }
 
-  // Log del error estructurado
+  // Log del error estructurado con contexto completo
   logger.error(
     {
+      ...context,
       message: appError.message,
       statusCode: appError.statusCode,
       errorCode: appError.errorCode,
       details: appError.details,
       stack: appError.stack,
+      errorName: appError.name,
+      timestamp: new Date().toISOString(),
     },
-    "API error handled"
+    `API error handled: ${appError.message} [${appError.errorCode}]${context?.requestId ? ` - Request ID: ${context.requestId}` : ""}`
   );
 
   // Retornar respuesta estandarizada

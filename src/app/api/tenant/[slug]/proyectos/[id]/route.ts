@@ -26,7 +26,7 @@ const updateProyectoSchema = z.object({
     .optional(),
   prioridad: z.enum(["BAJA", "MEDIA", "ALTA", "URGENTE"]).optional(),
   clienteNombre: z.string().optional(),
-  clienteEmail: z.string().email().optional(),
+  clienteEmail: z.email().optional(),
   clienteTelefono: z.string().optional(),
   objetivoProyecto: z.string().optional(),
   visionProducto: z.string().optional(),

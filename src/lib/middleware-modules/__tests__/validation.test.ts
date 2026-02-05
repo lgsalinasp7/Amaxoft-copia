@@ -31,7 +31,7 @@ describe("ValidationMiddleware", () => {
   describe("validateBody", () => {
     const schema = z.object({
       name: z.string().min(1),
-      email: z.string().email(),
+      email: z.email(),
       age: z.number().int().positive(),
     });
 

@@ -37,7 +37,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
     const prioridad = searchParams.get("prioridad");
 
     // Construir filtros
-    const where: any = {};
+    const where: Record<string, unknown> = {};
     if (proyectoId) where.proyectoId = proyectoId;
     if (estado) where.estado = estado;
     if (prioridad) where.prioridad = prioridad;
@@ -74,16 +74,16 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
     });
 
     // Transformar datos
-    const transformedItems = items.map((item: any) => ({
-      id: item.id,
-      titulo: item.titulo,
-      descripcion: item.descripcion,
-      tipo: item.tipo,
-      prioridad: item.prioridad,
-      storyPoints: item.storyPoints,
-      estado: item.estado,
-      proyecto: item.proyecto,
-      sprintActual: item.sprintItems?.[0]?.sprint || null,
+    const transformedItems = items.map((item: Record<string, unknown>) => ({
+      id: item.id as string,
+      titulo: item.titulo as string,
+      descripcion: item.descripcion as string,
+      tipo: item.tipo as string,
+      prioridad: item.prioridad as string,
+      storyPoints: item.storyPoints as number | null,
+      estado: item.estado as string,
+      proyecto: item.proyecto as Record<string, unknown> | null,
+      sprintActual: (item.sprintItems as Array<Record<string, unknown>> | undefined)?.[0]?.sprint as Record<string, unknown> | null || null,
     }));
 
     return NextResponse.json({

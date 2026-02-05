@@ -39,7 +39,7 @@ const createInvoiceSchema = z.object({
     identificationType: z.string(),
     identificationNumber: z.string(),
     name: z.string(),
-    email: z.string().email(),
+    email: z.email(),
     address: z.string(),
     city: z.string(),
     department: z.string(),

@@ -96,7 +96,8 @@ export default function DashboardHeader({
   userCode,
 }: DashboardHeaderProps) {
   const router = useRouter();
-  const { logout, user } = useAuthStore();
+  const logout = useAuthStore((state) => state.logout);
+  const user = useAuthStore((state) => state.user);
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useDashboardNotifications();
 
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -233,7 +234,7 @@ export default function DashboardHeader({
                       {/* Header */}
                       <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
                         <div className="flex items-center gap-2">
-                          <Bell className="h-4 w-4 text-[#166099]" />
+                          <Bell className="h-4 w-4 text-primary" />
                           <span className="font-semibold text-gray-900 text-sm sm:text-base">
                             Notificaciones
                           </span>
@@ -246,7 +247,7 @@ export default function DashboardHeader({
                         {unreadCount > 0 && (
                           <button
                             onClick={markAllAsRead}
-                            className="text-xs text-[#166099] hover:text-[#3698d0] font-medium flex items-center gap-1"
+                            className="text-xs text-primary hover:text-accent font-medium flex items-center gap-1"
                           >
                             <Check className="h-3 w-3" />
                             <span className="hidden sm:inline">Marcar todas</span>
@@ -370,7 +371,7 @@ export default function DashboardHeader({
                     <span className="text-sm font-semibold text-gray-900 truncate w-full text-left">
                       {displayName}
                     </span>
-                    <span className="text-xs text-[#166099] truncate w-full text-left">
+                    <span className="text-xs text-primary truncate w-full text-left">
                       {userCode || getRoleName(userRole)}
                     </span>
                   </div>
@@ -422,7 +423,7 @@ export default function DashboardHeader({
                             <p className="text-sm font-semibold text-gray-900 truncate">
                               {displayName}
                             </p>
-                            <p className="text-xs text-[#166099] font-medium">
+                            <p className="text-xs text-primary font-medium">
                               {getRoleName(userRole)}
                             </p>
                             {userCode && (

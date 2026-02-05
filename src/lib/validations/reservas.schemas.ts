@@ -73,7 +73,7 @@ export const createReservaSchema = z.object({
     .min(2, "El nombre debe tener al menos 2 caracteres")
     .max(100, "El nombre no debe exceder 100 caracteres"),
   telefonoResponsable: telefonoSchema,
-  emailResponsable: z.string().email("Email inválido").optional().nullable(),
+  emailResponsable: z.email({ error: "Email inválido" }).optional().nullable(),
   nitEmpresa: z.string().max(20, "NIT no válido").optional().nullable(),
   nombreEmpresa: z.string().max(200, "Nombre de empresa muy largo").optional().nullable(),
   fecha: z.coerce.date({ message: "La fecha es obligatoria" }),
@@ -125,7 +125,7 @@ export const createReservaHistoricaSchema = z.object({
   tipoReserva: TipoReservaEnum,
   nombreResponsable: z.string().min(2).max(100),
   telefonoResponsable: telefonoSchema,
-  emailResponsable: z.string().email().optional().nullable(),
+  emailResponsable: z.email().optional().nullable(),
   nitEmpresa: z.string().max(20).optional().nullable(),
   nombreEmpresa: z.string().max(200).optional().nullable(),
   fecha: z.coerce.date(),
@@ -163,7 +163,7 @@ export const excelRowSchema = z.object({
   fecha: z.string().or(z.date()),
   hora: z.string(),
   nombreResponsable: z.string().min(1),
-  email: z.string().email().optional().nullable(),
+  email: z.email().optional().nullable(),
   celular: z.string().min(7),
   empresaNit: z.string().optional().nullable(),
   empresaNombre: z.string().optional().nullable(),
@@ -231,7 +231,7 @@ export const createNovedadSchema = z.object({
 export const createEvidenciaSchema = z.object({
   reservaId: z.string().cuid(),
   tipo: TipoEvidenciaEnum,
-  url: z.string().url("URL inválida"),
+  url: z.url({ error: "URL inválida" }),
   nombre: z.string().max(200).optional().nullable(),
   descripcion: z.string().max(1000).optional().nullable(),
   origen: OrigenEvidenciaEnum,
@@ -313,7 +313,7 @@ export const updateMenuEventoSchema = z.object({
 // ============================================
 
 export const createStaffMemberSchema = z.object({
-  email: z.string().email("Email inválido"),
+  email: z.email({ error: "Email inválido" }),
   nombre: z.string().min(2).max(100),
   password: z.string().min(6).optional().nullable(),
   rol: RolTenantEnum.default("COLABORADOR"),

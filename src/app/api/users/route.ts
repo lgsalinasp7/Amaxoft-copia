@@ -35,7 +35,7 @@ const getUsersQuerySchema = z.object({
 
 const createUserSchema = z.object({
   // Campos existentes
-  email: z.string().email(),
+  email: z.email(),
   name: z.string().min(1),
   role: z.nativeEnum(UserRole),
   userType: z.enum(["NATURAL", "JURIDICA"]),
@@ -55,7 +55,7 @@ const createUserSchema = z.object({
   address: z.string().min(1),
   city: z.string().min(1),
   department: z.string().min(1),
-  profilePhoto: z.string().url().optional(),
+  profilePhoto: z.url().optional(),
   password: z.string().min(6).optional(), // Opcional: si no se envía, se genera automáticamente
   // Campos nuevos (todos opcionales para retrocompatibilidad)
   membershipId: z.string().optional(), // ID de membresía a asignar (solo para clientes)

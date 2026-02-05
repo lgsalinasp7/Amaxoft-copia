@@ -39,7 +39,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
     const estadoParam = searchParams.get("estado");
     const prioridadParam = searchParams.get("prioridad");
 
-    const filters: any = {
+    const filters: Record<string, unknown> = {
       estado:
         estadoParam &&
         ["PENDIENTE", "EN_PROGRESO", "PAUSADA", "COMPLETADA", "CANCELADA"].includes(estadoParam)

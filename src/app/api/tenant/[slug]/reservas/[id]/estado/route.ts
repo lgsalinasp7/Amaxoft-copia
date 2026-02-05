@@ -1,46 +1,71 @@
 /**
- * API Routes: Cambio de Estado de Reserva
+ * API Routes: Cambiar Estado de Reserva
  *
- * PATCH /api/tenant/[slug]/reservas/[id]/estado - Cambiar estado
+ * PUT /api/tenant/[slug]/reservas/[id]/estado - Cambiar estado de reserva
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/error-handler";
 import { logger } from "@/infrastructure/logging";
 import { updateEstadoReservaSchema } from "@/lib/validations/reservas.schemas";
+import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
+import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
+import {
+  ReservaRepository,
+  NovedadRepository,
+  EvidenciaRepository,
+} from "@/modules/reservas/repository";
+import { ReservaService } from "@/modules/reservas/services/reserva.service";
+import { EstadoReserva } from "@/modules/reservas/types";
 
-// PATCH - Cambiar estado de reserva
-export async function PATCH(
+// PUT - Cambiar estado de reserva
+export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ slug: string; id: string }> }
 ) {
   try {
     const { slug, id } = await params;
+    const tenant = await tenantRepository.findActiveBySlug(slug);
+
+    if (!tenant) {
+      return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
+    }
+
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
+
     const body = await request.json();
+    const parsed = updateEstadoReservaSchema.parse(body);
+    // Convertir el estado del schema a enum
+    const data = {
+      ...parsed,
+      estado: parsed.estado as EstadoReserva,
+    };
 
-    // Validar datos
-    const data = updateEstadoReservaSchema.parse(body);
+    // Conectar a la BD del tenant
+    const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
 
-    logger.info({ slug, id, data }, "Cambiando estado de reserva");
+    // Crear servicios
+    const reservaRepo = new ReservaRepository(tenantPrisma as never);
+    const novedadRepo = new NovedadRepository(tenantPrisma as never);
+    const evidenciaRepo = new EvidenciaRepository(tenantPrisma as never);
+    const reservaService = new ReservaService(reservaRepo, novedadRepo, evidenciaRepo);
 
     // TODO: Obtener usuario de sesión
     // const session = await getServerSession();
     // const usuarioId = session?.user?.id;
 
-    // TODO: Obtener prisma client del tenant y cambiar estado
-    // const tenantPrisma = await getTenantPrisma(slug);
-    // const reservaService = new ReservaService(...);
-    // const reserva = await reservaService.cambiarEstado(id, data, usuarioId);
+    // Cambiar estado
+    const reservaActualizada = await reservaService.cambiarEstado(id, data, undefined); // TODO: pasar usuarioId
 
-    // Mock response for now
     return NextResponse.json({
       success: true,
-      data: {
-        id,
-        estado: data.estado,
-        updatedAt: new Date(),
-      },
-      message: `Estado cambiado a ${data.estado}`,
+      data: reservaActualizada,
+      message: "Estado de reserva actualizado exitosamente",
     });
   } catch (error) {
     logger.error({ error }, "Error cambiando estado de reserva");

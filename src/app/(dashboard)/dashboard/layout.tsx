@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useAuthStore } from "@/stores/auth-store";
+import { useShallow } from "zustand/react/shallow";
 import DashboardSidebar from "@/components/dashboard/layout/DashboardSidebar";
 import DashboardHeader from "@/components/dashboard/layout/DashboardHeader";
 import { Menu, X } from "lucide-react";
@@ -29,7 +30,9 @@ const getRoleName = (role: UserRole): string => {
 };
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { user, isLoading } = useAuthStore();
+  const { user, isLoading } = useAuthStore(
+    useShallow((state) => ({ user: state.user, isLoading: state.isLoading }))
+  );
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const toggleMobileMenu = () => {

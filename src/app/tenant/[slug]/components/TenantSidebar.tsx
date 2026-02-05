@@ -487,7 +487,7 @@ export function TenantSidebar({
 }: TenantSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { logout } = useAuthStore();
+  const logout = useAuthStore((state) => state.logout);
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
   const { hasPermission, isLoading: permissionsLoading } = usePermissions();
 

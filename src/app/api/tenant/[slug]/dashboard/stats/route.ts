@@ -40,6 +40,17 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
           eventosHoy: 0,
           miembrosEquipo: 0,
         });
+      } else if (appType === "adm-reservas") {
+        return NextResponse.json({
+          reservasHoy: 0,
+          reservasEsteMes: 0,
+          reservasConfirmadas: 0,
+          reservasCotizadas: 0,
+          eventosEsteMes: 0,
+          mesasEsteMes: 0,
+          totalPersonasEsteMes: 0,
+          tasaConfirmacion: 0,
+        });
       } else {
         return NextResponse.json({
           ordenesActivas: 0,
@@ -107,7 +118,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
       const velocidadPromedio =
         sprintsCompletados.length > 0
           ? Math.round(
-              sprintsCompletados.reduce((sum: number, s: any) => sum + (s.velocidadReal || 0), 0) /
+              sprintsCompletados.reduce((sum: number, s: Record<string, unknown>) => sum + ((s.velocidadReal as number) || 0), 0) /
                 sprintsCompletados.length
             )
           : 0;
@@ -121,6 +132,114 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
         impedimentosActivos: impedimentosCount,
         eventosHoy: eventosCount,
         miembrosEquipo: miembrosCount,
+      });
+    } else if (appType === "adm-reservas") {
+      // Métricas para ADM Restaurante
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      const finHoy = new Date();
+      finHoy.setHours(23, 59, 59, 999);
+
+      const inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+      const finMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0, 23, 59, 59, 999);
+
+      const [
+        reservasHoyCount,
+        reservasEsteMesCount,
+        reservasConfirmadasCount,
+        reservasCotizadasCount,
+        eventosEsteMesCount,
+        mesasEsteMesCount,
+        reservasConfirmadasTotal,
+        reservasTotal,
+      ] = await Promise.all([
+        (tenantPrisma as any).reserva.count({
+          where: {
+            fecha: {
+              gte: hoy,
+              lte: finHoy,
+            },
+          },
+        }),
+        (tenantPrisma as any).reserva.count({
+          where: {
+            fecha: {
+              gte: inicioMes,
+              lte: finMes,
+            },
+          },
+        }),
+        (tenantPrisma as any).reserva.count({
+          where: {
+            estado: "CONFIRMADO",
+            fecha: {
+              gte: inicioMes,
+              lte: finMes,
+            },
+          },
+        }),
+        (tenantPrisma as any).reserva.count({
+          where: {
+            estado: "COTIZADO",
+          },
+        }),
+        (tenantPrisma as any).reserva.count({
+          where: {
+            tipoReserva: "EVENTO",
+            fecha: {
+              gte: inicioMes,
+              lte: finMes,
+            },
+          },
+        }),
+        (tenantPrisma as any).reserva.count({
+          where: {
+            tipoReserva: "MESA",
+            fecha: {
+              gte: inicioMes,
+              lte: finMes,
+            },
+          },
+        }),
+        (tenantPrisma as any).reserva.count({
+          where: {
+            estado: "CONFIRMADO",
+          },
+        }),
+        (tenantPrisma as any).reserva.count({
+          where: {
+            estado: { in: ["COTIZADO", "CONFIRMADO", "ANTICIPO_PAGADO"] },
+          },
+        }),
+      ]);
+
+      // Calcular total de personas este mes
+      const reservasConPersonas = await (tenantPrisma as any).reserva.findMany({
+        where: {
+          fecha: {
+            gte: inicioMes,
+            lte: finMes,
+          },
+        },
+        select: { numeroPersonas: true },
+      });
+
+      const totalPersonasEsteMes =
+        reservasConPersonas.reduce((sum: number, r: Record<string, unknown>) => sum + ((r.numeroPersonas as number) || 0), 0) || 0;
+
+      // Calcular tasa de confirmación
+      const tasaConfirmacion =
+        reservasTotal > 0 ? Math.round((reservasConfirmadasTotal / reservasTotal) * 100) : 0;
+
+      return NextResponse.json({
+        reservasHoy: reservasHoyCount,
+        reservasEsteMes: reservasEsteMesCount,
+        reservasConfirmadas: reservasConfirmadasCount,
+        reservasCotizadas: reservasCotizadasCount,
+        eventosEsteMes: eventosEsteMesCount,
+        mesasEsteMes: mesasEsteMesCount,
+        totalPersonasEsteMes,
+        tasaConfirmacion,
       });
     } else {
       // Métricas tradicionales para ADM Gerencial u otros

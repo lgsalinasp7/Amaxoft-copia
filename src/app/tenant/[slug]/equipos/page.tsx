@@ -6,7 +6,7 @@
 
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Plus, Users, User } from "lucide-react";
 import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
 import { PermissionGate } from "@/components/auth/PermissionGate";
+import { useApiQuery } from "@/hooks/useApiQuery";
 
 interface Equipo {
   id: string;
@@ -42,34 +43,15 @@ export default function EquiposPage() {
   const router = useRouter();
   const slug = (params?.slug as string) || "";
 
-  const [equipos, setEquipos] = useState<Equipo[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data, isLoading } = useApiQuery<Equipo[]>(
+    slug ? `/api/tenant/${slug}/equipos` : null,
+    { enabled: !!slug }
+  );
 
-  useEffect(() => {
-    loadEquipos();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug]);
-
-  const loadEquipos = async () => {
-    try {
-      setIsLoading(true);
-      const response = await fetch(`/api/tenant/${slug}/equipos`);
-      if (response.ok) {
-        const data = await response.json();
-        setEquipos(data.data || []);
-      } else {
-        setEquipos([]);
-      }
-    } catch (error) {
-      console.error("Error loading equipos:", error);
-      setEquipos([]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const equipos = data || [];
 
   if (isLoading) {
-    return <LoadingSpinner size="sm" />;
+    return <LoadingSpinner size="md" />;
   }
 
   return (

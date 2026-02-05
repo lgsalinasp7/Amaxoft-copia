@@ -31,7 +31,7 @@ const createTemporaryQuotationSchema = z
       )
       .optional(),
     clientName: z.string().min(1).optional(),
-    clientEmail: z.string().email(),
+    clientEmail: z.email(),
     clientPhone: z.string().min(1),
     clientCompany: z.string().optional(),
     discountCodeId: z.string().optional(),

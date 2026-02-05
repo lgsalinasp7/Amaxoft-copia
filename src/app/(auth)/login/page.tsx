@@ -30,7 +30,9 @@ import { getRedirectFromParams } from "@/lib/auth-utils";
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { login, isLoading, checkAuth } = useAuthStore();
+  const login = useAuthStore((state) => state.login);
+  const isLoading = useAuthStore((state) => state.isLoading);
+  const checkAuth = useAuthStore((state) => state.checkAuth);
   const [showPassword, setShowPassword] = useState(false);
 
   // Obtener redirect de los parámetros de URL (validado para seguridad)

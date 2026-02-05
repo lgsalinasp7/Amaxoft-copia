@@ -1,4 +1,4 @@
-import { ProjectStatus, MilestoneStatus, MeetingStatus } from "@prisma/client";
+import { ProjectStatus, MilestoneStatus, MeetingStatus, DocumentFileType, DocumentCategory, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
 export interface CreateProjectData {
@@ -56,7 +56,7 @@ export interface ProjectFilters {
 }
 
 export interface ProjectListResponse {
-  projects: any[];
+  projects: Array<Record<string, unknown>>;
   total: number;
   page: number;
   limit: number;
@@ -65,7 +65,13 @@ export interface ProjectListResponse {
 
 export class ProjectService {
   // Crear proyecto
-  async createProject(data: CreateProjectData, createdBy: string): Promise<any> {
+  async createProject(data: CreateProjectData, createdBy: string): Promise<Prisma.ProjectGetPayload<{
+    include: {
+      user: { select: { id: true; name: true; customId: true; email: true } };
+      quotation: { include: { user: { select: { name: true; customId: true } } } };
+      order: { include: { user: { select: { name: true; customId: true } } } };
+    };
+  }>> {
     // Verificar permisos (solo ADMxx pueden crear proyectos)
     const user = await prisma.user.findUnique({
       where: { id: createdBy },
@@ -122,7 +128,16 @@ export class ProjectService {
   }
 
   // Obtener proyecto por ID
-  async getProjectById(id: string): Promise<any | null> {
+  async getProjectById(id: string): Promise<Prisma.ProjectGetPayload<{
+    include: {
+      user: { select: { id: true; name: true; customId: true; email: true } };
+      quotation: { include: { user: { select: { name: true; customId: true } } } };
+      order: { include: { user: { select: { name: true; customId: true } } } };
+      milestones: true;
+      meetings: true;
+      documents: true;
+    };
+  }> | null> {
     const project = await prisma.project.findUnique({
       where: { id },
       include: {
@@ -185,7 +200,7 @@ export class ProjectService {
 
     const skip = (page - 1) * limit;
 
-    const where: any = {};
+    const where: Record<string, unknown> = {};
 
     if (userId) where.userId = userId;
     if (status) where.status = status;
@@ -198,9 +213,9 @@ export class ProjectService {
       ];
     }
     if (dateFrom || dateTo) {
-      where.createdAt = {};
-      if (dateFrom) where.createdAt.gte = dateFrom;
-      if (dateTo) where.createdAt.lte = dateTo;
+      where.createdAt = {} as Record<string, unknown>;
+      if (dateFrom) (where.createdAt as Record<string, unknown>).gte = dateFrom;
+      if (dateTo) (where.createdAt as Record<string, unknown>).lte = dateTo;
     }
 
     const [projects, total] = await Promise.all([
@@ -427,20 +442,20 @@ export class ProjectService {
     projectId: string,
     fileData: {
       name: string;
-      type: string;
+      type: DocumentFileType;
       url: string;
       size?: number;
-      documentCategory: string;
+      documentCategory: DocumentCategory;
     }
-  ): Promise<any> {
+  ): Promise<Prisma.DocumentGetPayload<Record<string, never>>> {
     const document = await prisma.document.create({
       data: {
         projectId,
         name: fileData.name,
-        type: fileData.type as any,
+        type: fileData.type,
         url: fileData.url,
         size: fileData.size,
-        documentCategory: fileData.documentCategory as any,
+        documentCategory: fileData.documentCategory,
         status: "PENDING",
       },
     });
@@ -570,7 +585,11 @@ export class ProjectService {
   }
 
   // Buscar proyectos
-  async searchProjects(query: string, limit: number = 10): Promise<any[]> {
+  async searchProjects(query: string, limit: number = 10): Promise<Array<Prisma.ProjectGetPayload<{
+    include: {
+      user: { select: { id: true; name: true; customId: true; email: true } };
+    };
+  }>>> {
     const projects = await prisma.project.findMany({
       where: {
         OR: [

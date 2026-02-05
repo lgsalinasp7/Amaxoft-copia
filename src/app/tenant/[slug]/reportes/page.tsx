@@ -313,7 +313,7 @@ export default function ReportesPage() {
   };
 
   if (isLoading) {
-    return <LoadingSpinner size="sm" />;
+    return <LoadingSpinner size="md" />;
   }
 
   return (

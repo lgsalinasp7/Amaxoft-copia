@@ -16,12 +16,12 @@ import { getTenantService } from "@/modules/tenants";
 // Schema de validación para actualizar
 const updateTenantSchema = z.object({
   name: z.string().min(2).optional(),
-  email: z.string().email().optional(),
+  email: z.email().optional(),
   nit: z.string().optional(),
   phone: z.string().optional(),
   address: z.string().optional(),
   city: z.string().optional(),
-  logoUrl: z.string().url().optional(),
+  logoUrl: z.url().optional(),
   plan: z.enum(["BASIC", "PRO", "ENTERPRISE"]).optional(),
   maxUsers: z.number().min(1).optional(),
   maxOrdenes: z.number().min(1).optional(),

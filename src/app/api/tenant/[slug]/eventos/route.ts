@@ -39,14 +39,14 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
     const fechaHasta = searchParams.get("fechaHasta");
 
     // Construir filtros
-    const where: any = {};
+    const where: Record<string, unknown> = {};
     if (proyectoId) where.proyectoId = proyectoId;
     if (sprintId) where.sprintId = sprintId;
     if (tipo) where.tipo = tipo;
     if (fechaDesde || fechaHasta) {
-      where.fecha = {};
-      if (fechaDesde) where.fecha.gte = new Date(fechaDesde);
-      if (fechaHasta) where.fecha.lte = new Date(fechaHasta);
+      where.fecha = {} as Record<string, unknown>;
+      if (fechaDesde) (where.fecha as Record<string, unknown>).gte = new Date(fechaDesde);
+      if (fechaHasta) (where.fecha as Record<string, unknown>).lte = new Date(fechaHasta);
     }
 
     // Consultar eventos

@@ -6,7 +6,7 @@
 
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -35,6 +35,7 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
 import { PermissionGate } from "@/components/auth/PermissionGate";
+import { useApiQuery } from "@/hooks/useApiQuery";
 
 interface OrdenTrabajo {
   id: string;
@@ -74,35 +75,17 @@ export default function OrdenesTrabajoPage() {
   const router = useRouter();
   const slug = (params?.slug as string) || "";
 
-  const [ordenes, setOrdenes] = useState<OrdenTrabajo[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data, isLoading } = useApiQuery<OrdenTrabajo[]>(
+    slug ? `/api/tenant/${slug}/ordenes` : null,
+    { enabled: !!slug }
+  );
+
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
   const [searchTerm, setSearchTerm] = useState("");
   const [estadoFilter, setEstadoFilter] = useState<string>("all");
   const [prioridadFilter, setPrioridadFilter] = useState<string>("all");
 
-  const loadOrdenes = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      const response = await fetch(`/api/tenant/${slug}/ordenes`);
-      if (response.ok) {
-        const data = await response.json();
-        setOrdenes(data.data || []);
-      } else {
-        // Fallback a datos mock si la API no está disponible
-        setOrdenes([]);
-      }
-    } catch (error) {
-      console.error("Error loading ordenes:", error);
-      setOrdenes([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [slug]);
-
-  useEffect(() => {
-    loadOrdenes();
-  }, [loadOrdenes]);
+  const ordenes = data || [];
 
   // Filtrar órdenes
   const filteredOrdenes = ordenes.filter((orden) => {
@@ -115,7 +98,7 @@ export default function OrdenesTrabajoPage() {
   });
 
   if (isLoading) {
-    return <LoadingSpinner size="sm" />;
+    return <LoadingSpinner size="md" />;
   }
 
   return (

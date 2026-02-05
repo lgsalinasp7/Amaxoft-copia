@@ -6,7 +6,7 @@
 
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Plus, Search, Filter, ListTodo, Grid3x3 } from "lucide-react";
 import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
@@ -23,7 +23,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
 import { PermissionGate } from "@/components/auth/PermissionGate";
-import { toast } from "sonner";
+import { useApiQuery } from "@/hooks/useApiQuery";
 
 interface BacklogItem {
   id: string;
@@ -49,47 +49,31 @@ export default function BacklogPage() {
   const router = useRouter();
   const slug = (params?.slug as string) || "";
 
-  const [items, setItems] = useState<BacklogItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [filtroProyecto, setFiltroProyecto] = useState<string>("all");
   const [filtroEstado, setFiltroEstado] = useState<string>("all");
   const [filtroPrioridad, setFiltroPrioridad] = useState<string>("all");
 
-  useEffect(() => {
-    loadBacklogItems();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug]);
+  // Construir URL dinámica con filtros
+  const apiUrl = useMemo(() => {
+    if (!slug) return null;
+    const params = new URLSearchParams();
+    if (filtroProyecto !== "all") params.append("proyectoId", filtroProyecto);
+    if (filtroEstado !== "all") params.append("estado", filtroEstado);
+    if (filtroPrioridad !== "all") params.append("prioridad", filtroPrioridad);
+    const queryString = params.toString();
+    return `/api/tenant/${slug}/backlog${queryString ? `?${queryString}` : ""}`;
+  }, [slug, filtroProyecto, filtroEstado, filtroPrioridad]);
 
-  const loadBacklogItems = async () => {
-    try {
-      setIsLoading(true);
-      const params = new URLSearchParams();
-      if (filtroProyecto !== "all") params.append("proyectoId", filtroProyecto);
-      if (filtroEstado !== "all") params.append("estado", filtroEstado);
-      if (filtroPrioridad !== "all") params.append("prioridad", filtroPrioridad);
+  const { data, isLoading } = useApiQuery<BacklogItem[]>(apiUrl, { enabled: !!slug });
 
-      const response = await fetch(`/api/tenant/${slug}/backlog?${params.toString()}`);
-      if (response.ok) {
-        const data = await response.json();
-        setItems(data.data || []);
-      } else {
-        setItems([]);
-      }
-    } catch (error) {
-      console.error("Error loading backlog items:", error);
-      setItems([]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
+  const items = data || [];
   const filteredItems = items.filter((item) =>
     item.titulo.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   if (isLoading) {
-    return <LoadingSpinner size="sm" />;
+    return <LoadingSpinner size="md" />;
   }
 
   return (

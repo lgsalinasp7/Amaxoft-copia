@@ -3,7 +3,7 @@ import { withAuth } from "@/lib/middleware-modules/auth";
 import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { QuotationStatus } from "@prisma/client";
+import { QuotationStatus, Prisma } from "@prisma/client";
 
 const getAvailableQuotationsSchema = z.object({
   page: z.string().optional().default("1"),
@@ -170,7 +170,7 @@ export async function GET(request: NextRequest) {
     const skip = (pageNum - 1) * limitNum;
 
     // Construir filtros
-    const whereClause: any = {
+    const whereClause: Prisma.QuotationWhereInput = {
       // Solo cotizaciones que no están asignadas o están en estado específico
       OR: [{ status: QuotationStatus.OPEN }, { status: QuotationStatus.ASSIGNED }],
     };

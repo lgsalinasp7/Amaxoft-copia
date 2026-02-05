@@ -37,7 +37,7 @@ const ADMIN_DELETE_ROLES = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
 export default function EmpresaDetailPage() {
   const params = useParams();
   const router = useRouter();
-  const { user } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
   const tenantId = (params?.id as string) || "";
 
   const [tenant, setTenant] = useState<Tenant | null>(null);

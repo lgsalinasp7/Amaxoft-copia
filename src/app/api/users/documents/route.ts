@@ -8,7 +8,7 @@ import { UserDocumentType } from "@prisma/client";
 const uploadDocumentSchema = z.object({
   documentType: z.nativeEnum(UserDocumentType),
   fileName: z.string().min(1),
-  fileUrl: z.string().url(),
+  fileUrl: z.url(),
   fileSize: z.number().int().positive(),
   mimeType: z.string().min(1),
 });

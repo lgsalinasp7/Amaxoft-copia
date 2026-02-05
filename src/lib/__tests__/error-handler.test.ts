@@ -135,7 +135,7 @@ describe("error-handler", () => {
     describe("Errores de Zod", () => {
       it("debe manejar ZodError simple", async () => {
         const schema = z.object({
-          email: z.string().email(),
+          email: z.email(),
         });
 
         let zodError: ZodError | null = null;
@@ -157,7 +157,7 @@ describe("error-handler", () => {
 
       it("debe manejar ZodError con multiples campos", async () => {
         const schema = z.object({
-          email: z.string().email(),
+          email: z.email(),
           name: z.string().min(2),
         });
 

@@ -61,9 +61,9 @@ export const useAuthStore = create<AuthState>()(
           if (response.error) {
             set({ isLoading: false });
             // Incluir información adicional del error si está disponible
-            const errorResponse: any = { success: false, error: response.error };
-            if ((response as any).errorData) {
-              errorResponse.errorData = (response as any).errorData;
+            const errorResponse: { success: false; error: string; errorData?: unknown } = { success: false, error: response.error };
+            if ("errorData" in response && response.errorData) {
+              errorResponse.errorData = response.errorData;
             }
             return errorResponse;
           }
@@ -75,12 +75,12 @@ export const useAuthStore = create<AuthState>()(
           });
 
           return { success: true };
-        } catch (error: any) {
+        } catch (error: unknown) {
           set({ isLoading: false });
           // Manejar tanto objetos de error del httpService como instancias de Error
           const errorMessage =
-            error?.error || // Error del httpService (objeto con .error)
-            (error instanceof Error ? error.message : null) || // Instancia de Error
+            (error && typeof error === "object" && "error" in error && typeof error.error === "string" ? error.error : undefined) ||
+            (error instanceof Error ? error.message : null) ||
             "Error desconocido";
           return {
             success: false,
@@ -126,9 +126,9 @@ export const useAuthStore = create<AuthState>()(
             isAuthenticated: !!user,
             isLoading: false,
           });
-        } catch (error: any) {
+        } catch (error: unknown) {
           // Si es 401, es normal (usuario no autenticado) - no es un error real
-          if (error?.statusCode === 401) {
+          if (error && typeof error === "object" && "statusCode" in error && error.statusCode === 401) {
             set({
               user: null,
               isAuthenticated: false,

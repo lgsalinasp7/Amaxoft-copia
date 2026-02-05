@@ -38,7 +38,7 @@ const createPaymentSchema = z.object({
   provider: z.nativeEnum(PaymentProvider),
   paymentMethod: z.nativeEnum(PaymentMethod),
   description: z.string().min(1),
-  payerEmail: z.string().email(),
+  payerEmail: z.email(),
   payerIdentification: z.object({
     type: z.string(),
     number: z.string(),

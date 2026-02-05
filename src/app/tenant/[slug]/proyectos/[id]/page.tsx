@@ -6,7 +6,7 @@
  * Usa modales siguiendo el patrón del proyecto (Dialog de Radix UI + sonner)
  */
 
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,8 @@ import {
 import { toast } from "sonner";
 import { ProtectedTenantPage } from "@/components/tenant/ProtectedTenantPage";
 import { PermissionGate } from "@/components/auth/PermissionGate";
+import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
+import { useApiQuery } from "@/hooks/useApiQuery";
 
 interface DashboardData {
   proyecto: {
@@ -60,15 +62,15 @@ interface DashboardData {
     diasRestantes: number;
   };
   // Datos específicos de modo Scrum
-  sprintActual?: any;
-  burndown?: any[];
-  backlog?: any;
-  equipo?: any;
+  sprintActual?: Record<string, unknown>;
+  burndown?: Array<Record<string, unknown>>;
+  backlog?: Record<string, unknown>;
+  equipo?: Record<string, unknown>;
   // Datos específicos de modo Sencillo
-  tareas?: any;
-  proximasTareas?: any[];
-  actividadReciente: any[];
-  alertas: any[];
+  tareas?: Array<Record<string, unknown>>;
+  proximasTareas?: Array<Record<string, unknown>>;
+  actividadReciente: Array<Record<string, unknown>>;
+  alertas: Array<Record<string, unknown>>;
 }
 
 export default function ProyectoDetailPage() {
@@ -77,52 +79,48 @@ export default function ProyectoDetailPage() {
   const slug = params?.slug as string;
   const id = params?.id as string;
 
-  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
-  const [tareas, setTareas] = useState<any[]>([]);
-  const [backlogItems, setBacklogItems] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("overview");
 
   // Estados para modales
   const [isTareaModalOpen, setIsTareaModalOpen] = useState(false);
-  const [selectedTarea, setSelectedTarea] = useState<any | null>(null);
+  const [selectedTarea, setSelectedTarea] = useState<Record<string, unknown> | null>(null);
   const [isBacklogModalOpen, setIsBacklogModalOpen] = useState(false);
-  const [selectedBacklogItem, setSelectedBacklogItem] = useState<any | null>(null);
+  const [selectedBacklogItem, setSelectedBacklogItem] = useState<Record<string, unknown> | null>(null);
 
-  const fetchDashboard = useCallback(async () => {
-    if (!slug || !id) return;
-    setIsLoading(true);
-    try {
-      const [dashboardRes, tareasRes, backlogRes] = await Promise.all([
-        fetch(`/api/tenant/${slug}/proyectos/${id}/dashboard`),
-        fetch(`/api/tenant/${slug}/proyectos/${id}/tareas`),
-        fetch(`/api/tenant/${slug}/proyectos/${id}/backlog`),
-      ]);
+  // Múltiples consultas paralelas
+  const {
+    data: dashboardData,
+    isLoading: isLoadingDashboard,
+    refetch: refetchDashboard,
+  } = useApiQuery<DashboardData>(
+    slug && id ? `/api/tenant/${slug}/proyectos/${id}/dashboard` : null,
+    { enabled: !!slug && !!id }
+  );
 
-      const dashboardData = await dashboardRes.json();
-      const tareasData = await tareasRes.json();
-      const backlogData = await backlogRes.json();
+  const {
+    data: tareasData,
+    isLoading: isLoadingTareas,
+    refetch: refetchTareas,
+  } = useApiQuery<Array<Record<string, unknown>>>(slug && id ? `/api/tenant/${slug}/proyectos/${id}/tareas` : null, {
+    enabled: !!slug && !!id,
+  });
 
-      if (dashboardData.success) {
-        setDashboardData(dashboardData.data);
-      }
-      if (tareasData.success) {
-        setTareas(tareasData.data || []);
-      }
-      if (backlogData.success) {
-        setBacklogItems(backlogData.data || []);
-      }
-    } catch (error) {
-      console.error("Error fetching dashboard:", error);
-      toast.error("Error al cargar el dashboard");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [slug, id]);
+  const {
+    data: backlogData,
+    isLoading: isLoadingBacklog,
+    refetch: refetchBacklog,
+  } = useApiQuery<Array<Record<string, unknown>>>(slug && id ? `/api/tenant/${slug}/proyectos/${id}/backlog` : null, {
+    enabled: !!slug && !!id,
+  });
 
-  useEffect(() => {
-    fetchDashboard();
-  }, [fetchDashboard]);
+  const isLoading = isLoadingDashboard || isLoadingTareas || isLoadingBacklog;
+  const tareas = tareasData || [];
+  const backlogItems = backlogData || [];
+
+  // Función para refrescar todos los datos
+  const fetchDashboard = async () => {
+    await Promise.all([refetchDashboard(), refetchTareas(), refetchBacklog()]);
+  };
 
   // Handlers para tareas (Modo Sencillo)
   const handleAddTarea = () => {
@@ -141,7 +139,7 @@ export default function ProyectoDetailPage() {
   };
 
   const handleEditBacklogItem = (itemId: string) => {
-    const item = backlogItems.find((i: any) => i.id === itemId);
+    const item = backlogItems.find((i: Record<string, unknown>) => (i.id as string) === itemId);
     if (item) {
       setSelectedBacklogItem(item);
       setIsBacklogModalOpen(true);
@@ -153,18 +151,7 @@ export default function ProyectoDetailPage() {
   };
 
   if (isLoading || !dashboardData) {
-    return (
-      <div className="container mx-auto py-6 px-4">
-        <div className="space-y-4">
-          <div className="h-20 bg-muted animate-pulse rounded-lg" />
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-24 bg-muted animate-pulse rounded-lg" />
-            ))}
-          </div>
-        </div>
-      </div>
-    );
+    return <LoadingSpinner size="lg" />;
   }
 
   const { proyecto, estadisticas, alertas } = dashboardData;
@@ -226,7 +213,7 @@ export default function ProyectoDetailPage() {
                 className="flex items-center gap-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-yellow-800"
               >
                 <AlertTriangle className="h-4 w-4" />
-                <span className="text-sm">{alerta.mensaje}</span>
+                <span className="text-sm">{alerta.mensaje as string}</span>
               </div>
             ))}
           </div>
@@ -330,9 +317,23 @@ export default function ProyectoDetailPage() {
                     <CardTitle className="text-lg">Próximas Tareas</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    {tareas.slice(0, 5).map((tarea) => (
-                      <TareaSimpleCard key={tarea.id} tarea={tarea} />
-                    ))}
+                    {tareas.slice(0, 5).map((tarea) => {
+                      const tareaTyped = tarea as unknown as {
+                        id: string;
+                        nombre: string;
+                        descripcion?: string;
+                        estado: "PENDIENTE" | "EN_PROGRESO" | "COMPLETADA" | "BLOQUEADA";
+                        porcentaje: number;
+                        horasEstimadas?: number;
+                        horasReales?: number;
+                        fechaFinEstimada?: string;
+                        asignadoA?: {
+                          id: string;
+                          nombre: string;
+                        };
+                      };
+                      return <TareaSimpleCard key={tareaTyped.id} tarea={tareaTyped} />;
+                    })}
                   </CardContent>
                 </Card>
               </div>
@@ -341,7 +342,14 @@ export default function ProyectoDetailPage() {
                 {/* Sprint Actual */}
                 {dashboardData.sprintActual ? (
                   <SprintBoard
-                    sprint={dashboardData.sprintActual}
+                    sprint={dashboardData.sprintActual as unknown as {
+                      id: string;
+                      numero: number;
+                      nombre: string;
+                      objetivo?: string;
+                      fechaFin: string;
+                      diasRestantes: number;
+                    }}
                     items={[]}
                     onViewItem={(itemId) => handleEditBacklogItem(itemId)}
                   />
@@ -377,7 +385,23 @@ export default function ProyectoDetailPage() {
                       </CardContent>
                     </Card>
                   ) : (
-                    tareas.map((tarea) => <TareaSimpleCard key={tarea.id} tarea={tarea} />)
+                    tareas.map((tarea) => {
+                      const tareaTyped = tarea as unknown as {
+                        id: string;
+                        nombre: string;
+                        descripcion?: string;
+                        estado: "PENDIENTE" | "EN_PROGRESO" | "COMPLETADA" | "BLOQUEADA";
+                        porcentaje: number;
+                        horasEstimadas?: number;
+                        horasReales?: number;
+                        fechaFinEstimada?: string;
+                        asignadoA?: {
+                          id: string;
+                          nombre: string;
+                        };
+                      };
+                      return <TareaSimpleCard key={tareaTyped.id} tarea={tareaTyped} />;
+                    })
                   )}
                 </div>
               </div>
@@ -397,7 +421,17 @@ export default function ProyectoDetailPage() {
           {!isSencillo && (
             <TabsContent value="backlog">
               <ProductBacklogList
-                items={backlogItems}
+                items={backlogItems as unknown as Array<{
+                  id: string;
+                  titulo: string;
+                  descripcion?: string;
+                  tipo: "USER_STORY" | "BUG" | "TECHNICAL_DEBT" | "SPIKE" | "TASK" | "EPIC";
+                  prioridad: "MUST_HAVE" | "SHOULD_HAVE" | "COULD_HAVE" | "WONT_HAVE" | "ALTA" | "MEDIA" | "BAJA";
+                  estado: "NUEVO" | "REFINADO" | "LISTO" | "EN_SPRINT" | "COMPLETADO" | "CANCELADO";
+                  storyPoints?: number;
+                  etiquetas?: string[];
+                  orden: number;
+                }>}
                 onAddItem={handleAddBacklogItem}
                 onEditItem={handleEditBacklogItem}
               />
@@ -437,7 +471,16 @@ export default function ProyectoDetailPage() {
               setSelectedTarea(null);
             }}
             onSave={handleTareaSave}
-            tarea={selectedTarea}
+            tarea={selectedTarea as unknown as {
+              id: string;
+              nombre: string;
+              descripcion?: string;
+              estado: "PENDIENTE" | "EN_PROGRESO" | "COMPLETADA" | "BLOQUEADA";
+              prioridad?: "BAJA" | "MEDIA" | "ALTA" | "URGENTE";
+              horasEstimadas?: number;
+              fechaFinEstimada?: string;
+              asignadoAId?: string;
+            } | null}
             proyectoId={id}
             tenantSlug={slug}
           />
@@ -452,7 +495,17 @@ export default function ProyectoDetailPage() {
               setSelectedBacklogItem(null);
             }}
             onSave={handleBacklogItemSave}
-            item={selectedBacklogItem}
+            item={selectedBacklogItem as unknown as {
+              id: string;
+              titulo: string;
+              descripcion?: string;
+              tipo: "USER_STORY" | "BUG" | "TECHNICAL_DEBT" | "SPIKE" | "TASK" | "EPIC";
+              prioridad: "MUST_HAVE" | "SHOULD_HAVE" | "COULD_HAVE" | "WONT_HAVE";
+              estado: "NUEVO" | "REFINADO" | "LISTO" | "EN_SPRINT" | "COMPLETADO" | "CANCELADO";
+              storyPoints?: number;
+              etiquetas?: string[];
+              orden: number;
+            } | null}
             proyectoId={id}
             tenantSlug={slug}
           />

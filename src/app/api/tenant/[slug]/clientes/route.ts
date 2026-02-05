@@ -21,7 +21,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
 
     // TODO: Conectar a la BD del tenant y obtener clientes reales
     // Por ahora, retornamos datos vacíos
-    const clientes: any[] = [];
+    const clientes: unknown[] = [];
 
     return NextResponse.json({
       success: true,

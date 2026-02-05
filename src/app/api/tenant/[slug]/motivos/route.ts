@@ -9,71 +9,46 @@ import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/error-handler";
 import { logger } from "@/infrastructure/logging";
 import { createMotivoReservaSchema } from "@/lib/validations/reservas.schemas";
+import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
+import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
+import { MotivoReservaRepository } from "@/modules/reservas/repository";
+import { MotivoReservaService } from "@/modules/reservas/services/reserva.service";
 
 // GET - Listar motivos de reserva
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
+    const tenant = await tenantRepository.findActiveBySlug(slug);
+
+    if (!tenant) {
+      return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
+    }
+
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const soloActivos = searchParams.get("activos") !== "false";
 
     logger.info({ slug, soloActivos }, "Listando motivos de reserva");
 
-    // TODO: Obtener prisma client del tenant y listar motivos
-    // const tenantPrisma = await getTenantPrisma(slug);
-    // const motivoService = new MotivoReservaService(new MotivoReservaRepository(tenantPrisma));
-    // const motivos = await motivoService.listarMotivos(soloActivos);
+    // Conectar a la BD del tenant
+    const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
 
-    // Mock response for now - Motivos predeterminados
-    const motivosPredeterminados = [
-      {
-        id: "1",
-        nombre: "Cumpleaños",
-        descripcion: "Celebración de cumpleaños",
-        activo: true,
-        orden: 1,
-      },
-      {
-        id: "2",
-        nombre: "Aniversario",
-        descripcion: "Celebración de aniversario",
-        activo: true,
-        orden: 2,
-      },
-      {
-        id: "3",
-        nombre: "Cena Empresarial",
-        descripcion: "Reunión o cena de empresa",
-        activo: true,
-        orden: 3,
-      },
-      {
-        id: "4",
-        nombre: "Evento Privado",
-        descripcion: "Evento privado o familiar",
-        activo: true,
-        orden: 4,
-      },
-      {
-        id: "5",
-        nombre: "Reunión de Negocios",
-        descripcion: "Reunión de trabajo o negocios",
-        activo: true,
-        orden: 5,
-      },
-      {
-        id: "6",
-        nombre: "Graduación",
-        descripcion: "Celebración de graduación",
-        activo: true,
-        orden: 6,
-      },
-      { id: "7", nombre: "Otro", descripcion: "Otro motivo", activo: true, orden: 99 },
-    ];
+    // Crear servicio
+    const motivoRepo = new MotivoReservaRepository(tenantPrisma as never);
+    const motivoService = new MotivoReservaService(motivoRepo);
+
+    // Listar motivos
+    const motivos = await motivoService.listarMotivos(soloActivos);
 
     return NextResponse.json({
       success: true,
-      data: motivosPredeterminados,
+      data: motivos,
     });
   } catch (error) {
     logger.error({ error }, "Error listando motivos");
@@ -88,28 +63,45 @@ export async function POST(
 ) {
   try {
     const { slug } = await params;
+    const tenant = await tenantRepository.findActiveBySlug(slug);
+
+    if (!tenant) {
+      return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
+    }
+
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
+
     const body = await request.json();
 
     // Validar datos
-    const data = createMotivoReservaSchema.parse(body);
+    const parsed = createMotivoReservaSchema.parse(body);
+    // Convertir null a undefined para compatibilidad con el tipo
+    const data = {
+      ...parsed,
+      descripcion: parsed.descripcion === null ? undefined : parsed.descripcion,
+    };
 
     logger.info({ slug, data }, "Creando motivo de reserva");
 
-    // TODO: Obtener prisma client del tenant y crear motivo
-    // const tenantPrisma = await getTenantPrisma(slug);
-    // const motivoService = new MotivoReservaService(new MotivoReservaRepository(tenantPrisma));
-    // const motivo = await motivoService.crearMotivo(data);
+    // Conectar a la BD del tenant
+    const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
 
-    // Mock response for now
+    // Crear servicio
+    const motivoRepo = new MotivoReservaRepository(tenantPrisma as never);
+    const motivoService = new MotivoReservaService(motivoRepo);
+
+    // Crear motivo
+    const motivo = await motivoService.crearMotivo(data);
+
     return NextResponse.json(
       {
         success: true,
-        data: {
-          id: "mock-motivo-id",
-          ...data,
-          activo: true,
-          createdAt: new Date(),
-        },
+        data: motivo,
         message: "Motivo creado exitosamente",
       },
       { status: 201 }

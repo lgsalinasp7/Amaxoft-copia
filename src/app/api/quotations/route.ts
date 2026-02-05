@@ -59,7 +59,7 @@ const createQuotationSchema = z
       )
       .optional(), // Servicios opcionales
     clientName: z.string().min(1),
-    clientEmail: z.string().email(),
+    clientEmail: z.email(),
     clientPhone: z.string().min(1),
     clientCompany: z.string().optional(),
     discountCodeId: z.string().optional(),

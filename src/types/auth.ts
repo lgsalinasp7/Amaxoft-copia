@@ -119,7 +119,7 @@ export interface RegisterCredentials {
 }
 
 export interface AuthResponse {
-  user: AuthUser;
-  session: any;
+  user: AuthUser | null;
+  session: Record<string, unknown> | null;
   error?: string;
 }

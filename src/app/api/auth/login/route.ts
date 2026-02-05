@@ -12,7 +12,7 @@ import { createLoginAuditLog } from "@/lib/audit-helpers";
 import { createUserResponse, createTokenPayload } from "@/lib/user-transformers";
 
 const loginSchema = z.object({
-  email: z.string().email(),
+  email: z.email(),
   password: z.string().min(1),
 });
 

@@ -26,7 +26,7 @@ const addMiembroSchema = z.object({
     .enum(["PRODUCT_OWNER", "SCRUM_MASTER", "DEVELOPER", "STAKEHOLDER"])
     .default("DEVELOPER"),
   dedicacion: z.number().min(0).max(100).default(100),
-  emailContacto: z.string().email().optional(),
+  emailContacto: z.email().optional(),
   telefonoContacto: z.string().optional(),
 });
 

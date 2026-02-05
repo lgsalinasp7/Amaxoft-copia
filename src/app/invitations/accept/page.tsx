@@ -62,7 +62,9 @@ type InvitationStatus =
 function AcceptInvitationContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, isAuthenticated, checkAuth } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const checkAuth = useAuthStore((state) => state.checkAuth);
 
   const [status, setStatus] = useState<InvitationStatus>("loading");
   const [invitation, setInvitation] = useState<InvitationData | null>(null);

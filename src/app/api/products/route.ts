@@ -134,7 +134,7 @@ export async function GET(request: NextRequest) {
 
     const skip = (page - 1) * limit;
 
-    const where: any = {};
+    const where: Record<string, unknown> = {};
 
     // Solo filtrar por isActive si no se solicita incluir inactivos
     if (!includeInactive) {
@@ -155,9 +155,9 @@ export async function GET(request: NextRequest) {
     }
 
     if (minPrice || maxPrice) {
-      where.price = {};
-      if (minPrice) where.price.gte = parseFloat(minPrice);
-      if (maxPrice) where.price.lte = parseFloat(maxPrice);
+      where.price = {} as Record<string, unknown>;
+      if (minPrice) (where.price as Record<string, unknown>).gte = parseFloat(minPrice);
+      if (maxPrice) (where.price as Record<string, unknown>).lte = parseFloat(maxPrice);
     }
 
     // Obtener total para paginación
@@ -306,7 +306,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Preparar datos para crear el producto
-    const productData: any = { ...validation.data };
+    const productData: z.infer<typeof productSchema> & { images?: string } = { ...validation.data };
 
     // Sincronizar imageThumbnail con images (legacy) para compatibilidad
     // Si se proporciona imageThumbnail pero no images, copiar a images

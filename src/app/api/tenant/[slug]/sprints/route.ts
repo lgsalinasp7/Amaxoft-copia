@@ -37,7 +37,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
     const limit = parseInt(searchParams.get("limit") || "50");
 
     // Construir filtros
-    const where: any = {};
+    const where: Record<string, unknown> = {};
     if (proyectoId) where.proyectoId = proyectoId;
     if (estado) where.estado = estado;
 

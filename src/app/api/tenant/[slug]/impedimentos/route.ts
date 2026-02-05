@@ -36,7 +36,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
     const resuelto = searchParams.get("resuelto");
 
     // Construir filtros
-    const where: any = {};
+    const where: Record<string, unknown> = {};
     if (proyectoId) where.proyectoId = proyectoId;
     if (resuelto !== null) where.resuelto = resuelto === "true";
 

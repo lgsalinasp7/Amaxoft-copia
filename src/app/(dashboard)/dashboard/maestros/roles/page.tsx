@@ -7,7 +7,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,9 +21,13 @@ import {
   AlertCircle,
   Sparkles,
   ArrowLeft,
+  FolderKanban,
+  Briefcase,
 } from "lucide-react";
 import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
 import { toast } from "sonner";
+import { useApiQuery } from "@/hooks/useApiQuery";
+import { productRegistry } from "@/registry";
 
 interface AppTypeConfig {
   id: string;
@@ -40,30 +44,23 @@ interface AppTypeConfig {
 
 export default function RolesPage() {
   const router = useRouter();
-  const [appTypes, setAppTypes] = useState<AppTypeConfig[]>([]);
-  const [loading, setLoading] = useState(true);
   const [initializing, setInitializing] = useState(false);
 
-  useEffect(() => {
-    fetchAppTypes();
-  }, []);
+  const {
+    data: appTypesData,
+    isLoading: loading,
+    refetch,
+  } = useApiQuery<AppTypeConfig[]>("/api/admin/roles");
 
-  const fetchAppTypes = async () => {
-    try {
-      const response = await fetch("/api/admin/roles");
-      const data = await response.json();
-
-      if (data.success) {
-        setAppTypes(data.data);
-      } else {
-        toast.error(data.error || "Error al cargar tipos de app");
-      }
-    } catch (error) {
-      toast.error("Error de conexión");
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Normalizar nombres usando el registro de productos como fallback
+  const appTypes = (appTypesData || []).map((appType) => {
+    const product = productRegistry[appType.appType];
+    return {
+      ...appType,
+      name: product?.name || appType.name,
+      description: product?.description || appType.description || appType.appType,
+    };
+  });
 
   const handleInitialize = async () => {
     setInitializing(true);
@@ -75,7 +72,7 @@ export default function RolesPage() {
 
       if (data.success) {
         toast.success("Tipos de app inicializados correctamente");
-        fetchAppTypes();
+        refetch();
       } else {
         toast.error(data.error || "Error al inicializar");
       }
@@ -88,10 +85,14 @@ export default function RolesPage() {
 
   const getAppTypeIcon = (appType: string) => {
     switch (appType) {
-      case "gestion-adm":
-        return <Settings className="h-6 w-6" />;
+      case "adm-gerencial":
+        return <Briefcase className="h-6 w-6" />;
+      case "adm-proyectos":
+        return <FolderKanban className="h-6 w-6" />;
       case "adm-reservas":
         return <Users className="h-6 w-6" />;
+      case "gestion-adm":
+        return <Settings className="h-6 w-6" />;
       case "pos":
         return <Shield className="h-6 w-6" />;
       default:
@@ -101,10 +102,14 @@ export default function RolesPage() {
 
   const getAppTypeColor = (appType: string) => {
     switch (appType) {
-      case "gestion-adm":
+      case "adm-gerencial":
         return "from-blue-500 to-indigo-600";
+      case "adm-proyectos":
+        return "from-purple-500 to-violet-600";
       case "adm-reservas":
-        return "from-purple-500 to-pink-600";
+        return "from-pink-500 to-rose-600";
+      case "gestion-adm":
+        return "from-gray-500 to-gray-600";
       case "pos":
         return "from-green-500 to-emerald-600";
       default:

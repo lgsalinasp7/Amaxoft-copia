@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
+import { useShallow } from "zustand/react/shallow";
 import { UserRole as PrismaUserRole } from "@prisma/client";
 import { LoadingSpinner } from "@/components/spinner/LoadingSpinner";
 
@@ -19,7 +20,14 @@ export function ProtectedRoute({
 }: ProtectedRouteProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, isAuthenticated, isLoading, checkAuth } = useAuthStore();
+  const { user, isAuthenticated, isLoading, checkAuth } = useAuthStore(
+    useShallow((state) => ({
+      user: state.user,
+      isAuthenticated: state.isAuthenticated,
+      isLoading: state.isLoading,
+      checkAuth: state.checkAuth,
+    }))
+  );
   const [isChecking, setIsChecking] = useState(true);
 
   useEffect(() => {

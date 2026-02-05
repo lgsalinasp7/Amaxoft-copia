@@ -246,24 +246,39 @@ export class RoleManagementService {
    */
   async initializeAppType(appType: string): Promise<{ success: boolean; error?: string }> {
     try {
+      // Importar registro de productos para obtener nombres y descripciones actualizados
+      const { productRegistry } = await import("@/registry");
+
       // Verificar si ya existe
       let config = await appTypeConfigRepository.findByAppType(appType);
 
+      // Obtener nombre y descripción del registro de productos
+      const product = productRegistry[appType];
+      const productName = product?.name || appType;
+      const productDescription = product?.description || `Sistema ${productName}`;
+
       if (!config) {
         // Crear el tipo de app
-        const names: Record<string, string> = {
-          "adm-gerencial": "ADM Gerencial",
-          "adm-proyectos": "ADM Proyectos",
-          "adm-reservas": "ADM Restaurante",
-        };
-
         config = (await appTypeConfigRepository.create({
           appType,
-          name: names[appType] || appType,
-          description: `Sistema ${names[appType] || appType}`,
+          name: productName,
+          description: productDescription,
         })) as unknown as AppTypeConfigWithRoles;
 
         logger.info({ appType }, "App type config created during initialization");
+      } else {
+        // Actualizar nombre y descripción si han cambiado en el registro
+        if (config.name !== productName || config.description !== productDescription) {
+          config = (await appTypeConfigRepository.update(config.id, {
+            name: productName,
+            description: productDescription,
+          })) as unknown as AppTypeConfigWithRoles;
+
+          logger.info(
+            { appType, oldName: config.name, newName: productName },
+            "App type config updated during initialization"
+          );
+        }
       }
 
       // Crear permisos predefinidos
