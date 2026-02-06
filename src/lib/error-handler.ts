@@ -223,18 +223,9 @@ export function handleApiError(
       details: appError.details,
     });
 
-    // Crear un Error para capturar en Sentry si no es ya un Error
-    const errorToCapture =
-      appError instanceof Error
-        ? appError
-        : new Error(
-            (appError &&
-            typeof appError === "object" &&
-            "message" in appError &&
-            typeof appError.message === "string"
-              ? appError.message
-              : "Error desconocido") || "Error desconocido"
-          );
+    // Crear un Error para capturar en Sentry
+    // appError siempre es AppError que extiende Error, así que siempre es una instancia de Error
+    const errorToCapture = appError;
 
     captureException(errorToCapture, {
       errorCode: appError.errorCode,
