@@ -18,6 +18,7 @@ import {
 } from "@/modules/reservas/repository";
 import { ReservaService } from "@/modules/reservas/services/reserva.service";
 import { TipoNovedad } from "@/modules/reservas/types";
+import { AuthMiddleware } from "@/lib/middleware-modules/auth";
 
 // GET - Listar novedades de una reserva
 export async function GET(
@@ -102,12 +103,12 @@ export async function POST(
     const evidenciaRepo = new EvidenciaRepository(tenantPrisma as never);
     const reservaService = new ReservaService(reservaRepo, novedadRepo, evidenciaRepo);
 
-    // TODO: Obtener usuario de sesión
-    // const session = await getServerSession();
-    // const usuarioId = session?.user?.id;
+    // Obtener usuario de sesión desde JWT
+    const authContext = await AuthMiddleware.getInstance().authenticate(request);
+    const usuarioId = authContext?.user?.id;
 
     // Crear novedad
-    const novedad = await reservaService.agregarNovedad(data, "mock-user-id"); // TODO: pasar usuarioId real
+    const novedad = await reservaService.agregarNovedad(data, usuarioId);
 
     return NextResponse.json(
       {

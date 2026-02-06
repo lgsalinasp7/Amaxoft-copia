@@ -41,6 +41,38 @@ export class TenantService {
       throw new Error(`Ya existe un tenant con el nombre "${data.name}"`);
     }
 
+    // Asegurar que appTypeConfigId esté asignado
+    if (!data.appTypeConfigId && data.appType) {
+      try {
+        const { roleManagementService } = await import("@/modules/role-management");
+        const appTypeConfig = await roleManagementService.getAppTypeByCode(data.appType);
+
+        if (appTypeConfig) {
+          data.appTypeConfigId = appTypeConfig.id;
+        } else {
+          // Inicializar el tipo de app si no existe
+          await roleManagementService.initializeAppType(data.appType);
+          const newConfig = await roleManagementService.getAppTypeByCode(data.appType);
+          if (newConfig) {
+            data.appTypeConfigId = newConfig.id;
+          }
+        }
+
+        logger.info(
+          { appType: data.appType, appTypeConfigId: data.appTypeConfigId },
+          "AppTypeConfig resolved for new tenant"
+        );
+      } catch (error) {
+        logger.warn(
+          {
+            error: error instanceof Error ? error.message : String(error),
+            appType: data.appType,
+          },
+          "Failed to resolve AppTypeConfig for new tenant (non-critical)"
+        );
+      }
+    }
+
     return this.repository.create(data);
   }
 
@@ -97,6 +129,26 @@ export class TenantService {
         const { roleManagementService } = await import("@/modules/role-management");
         await roleManagementService.initializeAppType(updatedTenant.appType);
         logger.info({ appType: updatedTenant.appType, tenantId }, "Roles initialized for tenant");
+
+        // Verificar y asignar appTypeConfigId si falta
+        if (!updatedTenant.appTypeConfigId) {
+          const appTypeConfig = await roleManagementService.getAppTypeByCode(
+            updatedTenant.appType
+          );
+          if (appTypeConfig) {
+            // Actualizar directamente el campo appTypeConfigId via prisma
+            const { prismaMain } = await import("@/infrastructure/database/prisma-main");
+            await prismaMain.tenant.update({
+              where: { id: tenantId },
+              data: { appTypeConfigId: appTypeConfig.id },
+            });
+            updatedTenant.appTypeConfigId = appTypeConfig.id;
+            logger.info(
+              { tenantId, appTypeConfigId: appTypeConfig.id },
+              "appTypeConfigId assigned during provision"
+            );
+          }
+        }
       } catch (error) {
         logger.warn(
           {

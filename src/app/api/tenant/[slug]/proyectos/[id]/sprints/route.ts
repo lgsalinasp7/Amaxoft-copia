@@ -9,6 +9,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
 import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
+import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
 
 // Schema de validación para crear sprint
 const createSprintSchema = z.object({
@@ -33,85 +34,61 @@ export async function GET(
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
     }
 
-    // TODO: Verificar que el proyecto sea modo SCRUM
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
 
-    // TODO: Conectar a la BD del tenant y obtener sprints
-    const sprints = [
-      {
-        id: "sprint-0",
-        numero: 0,
-        nombre: "Sprint 0 - Configuración",
-        objetivo:
-          "Configurar el proyecto, definir roles, crear artefactos iniciales y alinear al equipo.",
-        esSprint0: true,
-        duracionSemanas: 1,
-        fechaInicio: "2025-01-15",
-        fechaFin: "2025-01-22",
-        estado: "COMPLETADO",
-        velocidadPlanificada: null,
-        velocidadReal: null,
-        metricas: {
-          totalItems: 5,
-          itemsCompletados: 5,
-          porcentajeCompletado: 100,
+    // Conectar a la BD del tenant
+    const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
+
+    // Obtener sprints del proyecto
+    const sprints = await (tenantPrisma as any).sprint.findMany({
+      where: { proyectoId },
+      orderBy: { numero: "asc" },
+      include: {
+        _count: {
+          select: { sprintBacklogItems: true },
         },
       },
-      {
-        id: "sprint-1",
-        numero: 1,
-        nombre: "Sprint 1",
-        objetivo: "Implementar funcionalidades base del catálogo de productos",
-        esSprint0: false,
-        duracionSemanas: 2,
-        fechaInicio: "2025-01-22",
-        fechaFin: "2025-02-05",
-        estado: "EN_PROGRESO",
-        velocidadPlanificada: 21,
-        velocidadReal: null,
-        metricas: {
-          totalItems: 8,
-          itemsCompletados: 4,
-          storyPointsPlanificados: 21,
-          storyPointsCompletados: 13,
-          porcentajeCompletado: 50,
-        },
+    });
+
+    // Formatear sprints
+    const formattedSprints = sprints.map((s: any) => ({
+      id: s.id,
+      numero: s.numero,
+      nombre: s.nombre,
+      objetivo: s.objetivo,
+      esSprint0: s.esSprint0 || false,
+      duracionSemanas: s.duracionSemanas,
+      fechaInicio: s.fechaInicio?.toISOString().split("T")[0],
+      fechaFin: s.fechaFin?.toISOString().split("T")[0],
+      estado: s.estado,
+      velocidadPlanificada: s.velocidadPlanificada,
+      velocidadReal: s.velocidadReal,
+      metricas: {
+        totalItems: s._count?.sprintBacklogItems || 0,
       },
-      {
-        id: "sprint-2",
-        numero: 2,
-        nombre: "Sprint 2",
-        objetivo: "Desarrollar módulo de gestión de pedidos",
-        esSprint0: false,
-        duracionSemanas: 2,
-        fechaInicio: "2025-02-05",
-        fechaFin: "2025-02-19",
-        estado: "PLANIFICADO",
-        velocidadPlanificada: 21,
-        velocidadReal: null,
-        metricas: {
-          totalItems: 0,
-          itemsCompletados: 0,
-          porcentajeCompletado: 0,
-        },
-      },
-    ];
+    }));
 
     // Calcular velocidad promedio
-    const sprintsCompletados = sprints.filter(
-      (s) => s.estado === "COMPLETADO" && s.velocidadReal !== null
+    const sprintsCompletados = formattedSprints.filter(
+      (s: any) => s.estado === "COMPLETADO" && s.velocidadReal !== null
     );
     const velocidadPromedio =
       sprintsCompletados.length > 0
-        ? sprintsCompletados.reduce((sum, s) => sum + (s.velocidadReal || 0), 0) /
+        ? sprintsCompletados.reduce((sum: number, s: any) => sum + (s.velocidadReal || 0), 0) /
           sprintsCompletados.length
         : null;
 
     return NextResponse.json({
       success: true,
-      data: sprints,
+      data: formattedSprints,
       resumen: {
-        totalSprints: sprints.length,
-        sprintActual: sprints.find((s) => s.estado === "EN_PROGRESO"),
+        totalSprints: formattedSprints.length,
+        sprintActual: formattedSprints.find((s: any) => s.estado === "EN_PROGRESO") || null,
         sprintsCompletados: sprintsCompletados.length,
         velocidadPromedio,
       },
@@ -138,30 +115,62 @@ export async function POST(
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
     }
 
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
+
     const body = await request.json();
     const validatedData = createSprintSchema.parse(body);
 
-    // TODO: Verificar que el proyecto sea modo SCRUM
-    // TODO: Obtener siguiente número de sprint
-    // TODO: Conectar a la BD del tenant y crear sprint
+    // Conectar a la BD del tenant
+    const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
 
-    const nuevoSprint = {
-      id: `sprint-${Date.now()}`,
-      numero: 3, // Se calculará automáticamente
-      ...validatedData,
-      esSprint0: false,
-      estado: "PLANIFICADO",
-      velocidadReal: null,
-      proyectoId,
-      createdAt: new Date().toISOString(),
-    };
+    // Obtener siguiente número de sprint
+    const lastSprint = await (tenantPrisma as any).sprint.findFirst({
+      where: { proyectoId },
+      orderBy: { numero: "desc" },
+      select: { numero: true },
+    });
+    const nextNumero = (lastSprint?.numero ?? -1) + 1;
 
-    logger.info({ sprintId: nuevoSprint.id, proyectoId, slug }, "Sprint creado exitosamente");
+    // Crear sprint
+    const nuevoSprint = await (tenantPrisma as any).sprint.create({
+      data: {
+        proyectoId,
+        numero: nextNumero,
+        nombre: validatedData.nombre,
+        objetivo: validatedData.objetivo,
+        duracionSemanas: validatedData.duracionSemanas,
+        fechaInicio: new Date(validatedData.fechaInicio),
+        fechaFin: new Date(validatedData.fechaFin),
+        velocidadPlanificada: validatedData.velocidadPlanificada,
+        estado: "PLANIFICADO",
+        esSprint0: false,
+      },
+    });
+
+    logger.info(
+      { sprintId: nuevoSprint.id, proyectoId, slug, numero: nextNumero },
+      "Sprint creado exitosamente"
+    );
 
     return NextResponse.json(
       {
         success: true,
-        data: nuevoSprint,
+        data: {
+          id: nuevoSprint.id,
+          numero: nuevoSprint.numero,
+          nombre: nuevoSprint.nombre,
+          objetivo: nuevoSprint.objetivo,
+          duracionSemanas: nuevoSprint.duracionSemanas,
+          fechaInicio: nuevoSprint.fechaInicio?.toISOString().split("T")[0],
+          fechaFin: nuevoSprint.fechaFin?.toISOString().split("T")[0],
+          estado: nuevoSprint.estado,
+          esSprint0: nuevoSprint.esSprint0,
+        },
         message: "Sprint creado exitosamente",
       },
       { status: 201 }

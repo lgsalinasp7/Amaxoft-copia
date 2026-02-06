@@ -8,6 +8,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/error-handler";
 import { logger } from "@/infrastructure/logging";
 import { z } from "zod";
+import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
+import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
+import {
+  ReservaRepository,
+  NovedadRepository,
+  EvidenciaRepository,
+} from "@/modules/reservas/repository";
+import { ReservaService } from "@/modules/reservas/services/reserva.service";
 
 const calendarioQuerySchema = z.object({
   fechaInicio: z.coerce.date(),
@@ -26,56 +34,51 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       fechaFin: searchParams.get("fechaFin"),
     });
 
-    logger.info({ slug, ...query }, "Obteniendo reservas para calendario");
+    // Validar tenant
+    const tenant = await tenantRepository.findActiveBySlug(slug);
 
-    // TODO: Obtener prisma client del tenant y buscar reservas
-    // const tenantPrisma = await getTenantPrisma(slug);
-    // const reservaService = new ReservaService(...);
-    // const reservas = await reservaService.obtenerReservasPorRango(query.fechaInicio, query.fechaFin);
+    if (!tenant) {
+      return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
+    }
 
-    // Mock response for now - Reservas de ejemplo
-    const today = new Date();
-    const mockReservas = [
-      {
-        id: "1",
-        numero: "RES-000001",
-        tipoReserva: "MESA",
-        nombreResponsable: "Juan Pérez",
-        fecha: today.toISOString().split("T")[0],
-        horaInicio: "19:30",
-        numeroPersonas: 4,
-        estado: "CONFIRMADO",
-        motivo: { id: "1", nombre: "Cumpleaños" },
-      },
-      {
-        id: "2",
-        numero: "RES-000002",
-        tipoReserva: "EVENTO",
-        nombreResponsable: "Empresa ABC",
-        fecha: today.toISOString().split("T")[0],
-        horaInicio: "20:00",
-        numeroPersonas: 25,
-        estado: "ANTICIPO_PAGADO",
-        motivo: { id: "3", nombre: "Cena Empresarial" },
-      },
-      {
-        id: "3",
-        numero: "RES-000003",
-        tipoReserva: "MESA",
-        nombreResponsable: "María Rodriguez",
-        fecha: today.toISOString().split("T")[0],
-        horaInicio: "13:00",
-        numeroPersonas: 2,
-        estado: "COTIZADO",
-        motivo: null,
-      },
-    ];
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
+
+    // Conectar a la BD del tenant
+    const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
+
+    // Crear servicios
+    const reservaRepo = new ReservaRepository(tenantPrisma as never);
+    const novedadRepo = new NovedadRepository(tenantPrisma as never);
+    const evidenciaRepo = new EvidenciaRepository(tenantPrisma as never);
+    const reservaService = new ReservaService(reservaRepo, novedadRepo, evidenciaRepo);
+
+    // Obtener reservas del rango
+    const reservas = await reservaService.obtenerReservasPorRango(
+      query.fechaInicio,
+      query.fechaFin
+    );
+
+    logger.info(
+      { slug, fechaInicio: query.fechaInicio, fechaFin: query.fechaFin, count: reservas.length },
+      "Reservas de calendario obtenidas"
+    );
 
     return NextResponse.json({
       success: true,
-      data: mockReservas,
+      data: reservas,
     });
   } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: "Parámetros inválidos. Se requieren fechaInicio y fechaFin.", details: error.issues },
+        { status: 400 }
+      );
+    }
     logger.error({ error }, "Error obteniendo calendario");
     return handleApiError(error);
   }

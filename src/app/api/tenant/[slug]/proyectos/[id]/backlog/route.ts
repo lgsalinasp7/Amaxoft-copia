@@ -9,6 +9,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
 import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
+import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
 
 // Schema de validación para crear item
 const createBacklogItemSchema = z.object({
@@ -42,106 +43,59 @@ export async function GET(
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
     }
 
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
+
     // Obtener filtros
     const { searchParams } = new URL(request.url);
     const tipo = searchParams.get("tipo");
     const estado = searchParams.get("estado");
     const prioridad = searchParams.get("prioridad");
 
-    // TODO: Conectar a la BD del tenant y obtener backlog items
-    const backlogItems = [
-      {
-        id: "pbi-1",
-        titulo: "Registro de usuarios",
-        descripcion: "Implementar el flujo de registro de nuevos usuarios",
-        comoUsuario: "visitante del sitio",
-        quiero: "poder crear una cuenta",
-        paraque: "acceder a las funcionalidades de la plataforma",
-        tipo: "USER_STORY",
-        prioridad: "MUST_HAVE",
-        orden: 1,
-        storyPoints: 5,
-        estado: "COMPLETADO",
-        criteriosAceptacion:
-          "- El usuario puede registrarse con email\n- Se envía email de confirmación\n- La contraseña cumple requisitos de seguridad",
-        etiquetas: ["autenticación", "usuarios"],
-        sprintActual: { id: "sprint-1", numero: 1, nombre: "Sprint 1" },
-      },
-      {
-        id: "pbi-2",
-        titulo: "Catálogo de productos",
-        descripcion: "Visualización del catálogo de productos con filtros",
-        tipo: "USER_STORY",
-        prioridad: "MUST_HAVE",
-        orden: 2,
-        storyPoints: 8,
-        estado: "EN_SPRINT",
-        etiquetas: ["productos", "frontend"],
-        sprintActual: { id: "sprint-1", numero: 1, nombre: "Sprint 1" },
-      },
-      {
-        id: "pbi-3",
-        titulo: "Carrito de compras",
-        descripcion: "Implementar funcionalidad de carrito",
-        tipo: "USER_STORY",
-        prioridad: "SHOULD_HAVE",
-        orden: 3,
-        storyPoints: 13,
-        estado: "LISTO",
-        etiquetas: ["compras", "frontend"],
-        sprintActual: null,
-      },
-      {
-        id: "pbi-4",
-        titulo: "Bug: Error en cálculo de impuestos",
-        descripcion: "El cálculo de impuestos no considera excepciones regionales",
-        tipo: "BUG",
-        prioridad: "ALTA",
-        orden: 4,
-        storyPoints: 3,
-        estado: "REFINADO",
-        etiquetas: ["bug", "finanzas"],
-        sprintActual: null,
-      },
-      {
-        id: "pbi-5",
-        titulo: "Optimización de consultas BD",
-        descripcion: "Las consultas a la base de datos están tardando más de 3 segundos",
-        tipo: "TECHNICAL_DEBT",
-        prioridad: "SHOULD_HAVE",
-        orden: 5,
-        storyPoints: 5,
-        estado: "NUEVO",
-        etiquetas: ["performance", "backend"],
-        sprintActual: null,
-      },
-    ];
+    // Conectar a la BD del tenant
+    const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
 
-    // Filtrar
-    let filteredItems = backlogItems;
-    if (tipo) filteredItems = filteredItems.filter((item) => item.tipo === tipo);
-    if (estado) filteredItems = filteredItems.filter((item) => item.estado === estado);
-    if (prioridad) filteredItems = filteredItems.filter((item) => item.prioridad === prioridad);
+    // Construir filtros
+    const where: Record<string, unknown> = { proyectoId };
+    if (tipo) where.tipo = tipo;
+    if (estado) where.estado = estado;
+    if (prioridad) where.prioridad = prioridad;
+
+    // Obtener items del backlog
+    const backlogItems = await (tenantPrisma as any).productBacklogItem.findMany({
+      where,
+      orderBy: { orden: "asc" },
+    });
+
+    // Obtener todos los items para métricas (sin filtros)
+    const allItems = await (tenantPrisma as any).productBacklogItem.findMany({
+      where: { proyectoId },
+      select: { estado: true, storyPoints: true },
+    });
 
     // Calcular métricas
     const metricas = {
-      totalItems: backlogItems.length,
+      totalItems: allItems.length,
       itemsPorEstado: {
-        NUEVO: backlogItems.filter((i) => i.estado === "NUEVO").length,
-        REFINADO: backlogItems.filter((i) => i.estado === "REFINADO").length,
-        LISTO: backlogItems.filter((i) => i.estado === "LISTO").length,
-        EN_SPRINT: backlogItems.filter((i) => i.estado === "EN_SPRINT").length,
-        COMPLETADO: backlogItems.filter((i) => i.estado === "COMPLETADO").length,
+        NUEVO: allItems.filter((i: any) => i.estado === "NUEVO").length,
+        REFINADO: allItems.filter((i: any) => i.estado === "REFINADO").length,
+        LISTO: allItems.filter((i: any) => i.estado === "LISTO").length,
+        EN_SPRINT: allItems.filter((i: any) => i.estado === "EN_SPRINT").length,
+        COMPLETADO: allItems.filter((i: any) => i.estado === "COMPLETADO").length,
       },
-      totalStoryPoints: backlogItems.reduce((sum, i) => sum + (i.storyPoints || 0), 0),
-      storyPointsCompletados: backlogItems
-        .filter((i) => i.estado === "COMPLETADO")
-        .reduce((sum, i) => sum + (i.storyPoints || 0), 0),
+      totalStoryPoints: allItems.reduce((sum: number, i: any) => sum + (i.storyPoints || 0), 0),
+      storyPointsCompletados: allItems
+        .filter((i: any) => i.estado === "COMPLETADO")
+        .reduce((sum: number, i: any) => sum + (i.storyPoints || 0), 0),
     };
 
     return NextResponse.json({
       success: true,
-      data: filteredItems,
+      data: backlogItems,
       metricas,
     });
   } catch (error) {
@@ -166,19 +120,45 @@ export async function POST(
       return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
     }
 
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
+
     const body = await request.json();
     const validatedData = createBacklogItemSchema.parse(body);
 
-    // TODO: Conectar a la BD del tenant y crear item
-    const nuevoItem = {
-      id: `pbi-${Date.now()}`,
-      ...validatedData,
-      orden: 999, // Se calculará al insertar
-      estado: "NUEVO",
-      etiquetas: validatedData.etiquetas || [],
-      proyectoId,
-      createdAt: new Date().toISOString(),
-    };
+    // Conectar a la BD del tenant
+    const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
+
+    // Obtener siguiente orden
+    const lastItem = await (tenantPrisma as any).productBacklogItem.findFirst({
+      where: { proyectoId },
+      orderBy: { orden: "desc" },
+      select: { orden: true },
+    });
+    const nextOrden = (lastItem?.orden ?? 0) + 1;
+
+    // Crear item
+    const nuevoItem = await (tenantPrisma as any).productBacklogItem.create({
+      data: {
+        proyectoId,
+        titulo: validatedData.titulo,
+        descripcion: validatedData.descripcion,
+        comoUsuario: validatedData.comoUsuario,
+        quiero: validatedData.quiero,
+        paraque: validatedData.paraque,
+        tipo: validatedData.tipo,
+        prioridad: validatedData.prioridad,
+        storyPoints: validatedData.storyPoints,
+        horasEstimadas: validatedData.horasEstimadas,
+        criteriosAceptacion: validatedData.criteriosAceptacion,
+        estado: "NUEVO",
+        orden: nextOrden,
+      },
+    });
 
     logger.info(
       { backlogItemId: nuevoItem.id, proyectoId, slug },

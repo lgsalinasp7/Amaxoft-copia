@@ -18,6 +18,7 @@ import {
 } from "@/modules/reservas/repository";
 import { ReservaService } from "@/modules/reservas/services/reserva.service";
 import { TipoReserva, EstadoReserva } from "@/modules/reservas/types";
+import { AuthMiddleware } from "@/lib/middleware-modules/auth";
 
 // GET - Listar reservas con filtros y paginación
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
@@ -141,9 +142,9 @@ export async function POST(
       agenteComercialId: parsed.agenteComercialId === null ? undefined : parsed.agenteComercialId,
     };
 
-    // TODO: Obtener usuario de sesión
-    // const session = await getServerSession();
-    // const usuarioId = session?.user?.id;
+    // Obtener usuario de sesión desde JWT
+    const authContext = await AuthMiddleware.getInstance().authenticate(request);
+    const usuarioId = authContext?.user?.id;
 
     // Conectar a la BD del tenant
     const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
@@ -155,7 +156,7 @@ export async function POST(
     const reservaService = new ReservaService(reservaRepo, novedadRepo, evidenciaRepo);
 
     // Crear reserva
-    const reserva = await reservaService.crearReserva(data, undefined); // TODO: pasar usuarioId cuando tengamos sesión
+    const reserva = await reservaService.crearReserva(data, usuarioId);
     const duration = Date.now() - startTime;
 
     logApiSuccess(context, "crear_reserva", {

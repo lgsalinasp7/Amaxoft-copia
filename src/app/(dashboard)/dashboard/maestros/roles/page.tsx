@@ -7,7 +7,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -54,14 +54,17 @@ export default function RolesPage() {
 
   // Los datos ya vienen filtrados y normalizados desde el endpoint
   // Solo usar el registry como fallback adicional por seguridad
-  const appTypes = (appTypesData || []).map((appType) => {
-    const product = productRegistry[appType.appType];
-    return {
-      ...appType,
-      name: product?.name || appType.name,
-      description: product?.description || appType.description || appType.appType,
-    };
-  });
+  // Usar useMemo para evitar recrear el array en cada render
+  const appTypes = useMemo(() => {
+    return (appTypesData || []).map((appType) => {
+      const product = productRegistry[appType.appType];
+      return {
+        ...appType,
+        name: product?.name || appType.name,
+        description: product?.description || appType.description || appType.appType,
+      };
+    });
+  }, [appTypesData]);
 
   const handleInitialize = async () => {
     setInitializing(true);

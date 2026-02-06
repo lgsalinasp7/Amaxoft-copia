@@ -163,7 +163,11 @@ export const GET = createApiHandler(
   async ({ query: filters }) => {
     // Asegurar que page y limit sean números (pueden venir como string desde query params)
     const page =
-      typeof filters.page === "string" ? parseInt(filters.page, 10) || 1 : typeof filters.page === "number" ? filters.page : 1;
+      typeof filters.page === "string"
+        ? parseInt(filters.page, 10) || 1
+        : typeof filters.page === "number"
+          ? filters.page
+          : 1;
     const limit =
       typeof filters.limit === "string"
         ? parseInt(filters.limit, 10) || 12

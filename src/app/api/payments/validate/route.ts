@@ -211,6 +211,38 @@ export async function POST(request: NextRequest) {
         const productConfig = getProduct(appType);
         const schemaPath = productConfig?.schemaPath || `prisma/tenant-schemas/${appType}.prisma`;
 
+        // Resolver appTypeConfigId ANTES de crear el tenant
+        let appTypeConfigId: string | undefined;
+        if (appType) {
+          try {
+            const { roleManagementService } = await import("@/modules/role-management");
+            let appTypeConfig = await roleManagementService.getAppTypeByCode(appType);
+
+            if (!appTypeConfig) {
+              // Inicializar el tipo de app si no existe (crea AppTypeConfig + roles + permisos)
+              await roleManagementService.initializeAppType(appType);
+              appTypeConfig = await roleManagementService.getAppTypeByCode(appType);
+            }
+
+            if (appTypeConfig) {
+              appTypeConfigId = appTypeConfig.id;
+            }
+
+            logger.info(
+              { appType, appTypeConfigId },
+              "AppTypeConfig resolved for tenant from payment"
+            );
+          } catch (error) {
+            logger.warn(
+              {
+                error: error instanceof Error ? error.message : String(error),
+                appType,
+              },
+              "Failed to resolve AppTypeConfig (non-critical, tenant will be created without it)"
+            );
+          }
+        }
+
         // Generar slug a partir del nombre del cliente
         const baseSlug = quotation.clientName
           .toLowerCase()
@@ -238,6 +270,7 @@ export async function POST(request: NextRequest) {
             // Nuevos campos para multi-producto
             productId: product.id,
             appType: appType,
+            appTypeConfigId: appTypeConfigId || undefined,
             schemaPath: schemaPath,
           },
         });
@@ -258,28 +291,6 @@ export async function POST(request: NextRequest) {
 
         // Invalidar cache de acceso para el usuario
         accessValidationService.invalidateCache(quotation.userId!, createdTenant.id);
-
-        // Inicializar roles y permisos del tipo de app automáticamente
-        if (appType) {
-          try {
-            const { roleManagementService } = await import("@/modules/role-management");
-            await roleManagementService.initializeAppType(appType);
-            logger.info(
-              { appType, tenantId: createdTenant.id },
-              "Roles initialized for tenant created from payment"
-            );
-          } catch (error) {
-            logger.warn(
-              {
-                error: error instanceof Error ? error.message : String(error),
-                appType,
-                tenantId: createdTenant.id,
-              },
-              "Failed to initialize roles (non-critical)"
-            );
-            // No fallar la creación del tenant si falla la inicialización de roles
-          }
-        }
 
         tenantsCreated.push({
           slug: finalSlug,

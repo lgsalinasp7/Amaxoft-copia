@@ -17,6 +17,7 @@ import {
 } from "@/modules/reservas/repository";
 import { ReservaService } from "@/modules/reservas/services/reserva.service";
 import { EstadoReserva } from "@/modules/reservas/types";
+import { AuthMiddleware } from "@/lib/middleware-modules/auth";
 
 // PUT - Cambiar estado de reserva
 export async function PUT(
@@ -55,12 +56,12 @@ export async function PUT(
     const evidenciaRepo = new EvidenciaRepository(tenantPrisma as never);
     const reservaService = new ReservaService(reservaRepo, novedadRepo, evidenciaRepo);
 
-    // TODO: Obtener usuario de sesión
-    // const session = await getServerSession();
-    // const usuarioId = session?.user?.id;
+    // Obtener usuario de sesión desde JWT
+    const authContext = await AuthMiddleware.getInstance().authenticate(request);
+    const usuarioId = authContext?.user?.id;
 
     // Cambiar estado
-    const reservaActualizada = await reservaService.cambiarEstado(id, data, undefined); // TODO: pasar usuarioId
+    const reservaActualizada = await reservaService.cambiarEstado(id, data, usuarioId);
 
     return NextResponse.json({
       success: true,

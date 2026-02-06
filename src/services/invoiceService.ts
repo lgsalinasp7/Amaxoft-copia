@@ -250,7 +250,11 @@ export class InvoiceService {
 
     // Asegurar que limit y page sean números (pueden venir como string desde query params)
     const page =
-      typeof rawPage === "string" ? parseInt(rawPage, 10) || 1 : typeof rawPage === "number" ? rawPage : 1;
+      typeof rawPage === "string"
+        ? parseInt(rawPage, 10) || 1
+        : typeof rawPage === "number"
+          ? rawPage
+          : 1;
     const limit =
       typeof rawLimit === "string"
         ? parseInt(rawLimit, 10) || 10

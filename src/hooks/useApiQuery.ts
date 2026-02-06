@@ -97,17 +97,38 @@ export function useApiQuery<T = unknown>(
   const [error, setError] = useState<Error | null>(null);
   const [isFromCache, setIsFromCache] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
+  
+  // Usar refs para almacenar los valores actuales y evitar dependencias en useCallback
+  const headersRef = useRef(headers);
+  const bodyRef = useRef(body);
+  const urlRef = useRef(url);
+  const methodRef = useRef(method);
+  const cacheTimeRef = useRef(cacheTime);
+  const enabledRef = useRef(enabled);
+  const refetchOnMountRef = useRef(refetchOnMount);
+  
+  // Actualizar refs en cada render para tener los valores más recientes
+  headersRef.current = headers;
+  bodyRef.current = body;
+  urlRef.current = url;
+  methodRef.current = method;
+  cacheTimeRef.current = cacheTime;
+  enabledRef.current = enabled;
+  refetchOnMountRef.current = refetchOnMount;
 
   const fetchData = useCallback(async () => {
-    if (!url) {
+    const currentUrl = urlRef.current;
+    const currentCacheTime = cacheTimeRef.current;
+    
+    if (!currentUrl) {
       setData(null);
       setError(null);
       return;
     }
 
     // Verificar cache
-    const cached = queryCache.get(url);
-    if (cached && Date.now() - cached.timestamp < cacheTime) {
+    const cached = queryCache.get(currentUrl);
+    if (cached && Date.now() - cached.timestamp < currentCacheTime) {
       setData(cached.data as T);
       setIsFromCache(true);
       setError(null);
@@ -125,20 +146,21 @@ export function useApiQuery<T = unknown>(
     setIsFromCache(false);
 
     try {
+      const currentMethod = methodRef.current;
       const requestOptions: RequestInit = {
-        method,
+        method: currentMethod,
         headers: {
           "Content-Type": "application/json",
-          ...headers,
+          ...headersRef.current,
         },
         signal: abortControllerRef.current.signal,
       };
 
-      if (body && (method === "POST" || method === "PUT" || method === "PATCH")) {
-        requestOptions.body = JSON.stringify(body);
+      if (bodyRef.current && (currentMethod === "POST" || currentMethod === "PUT" || currentMethod === "PATCH")) {
+        requestOptions.body = JSON.stringify(bodyRef.current);
       }
 
-      const response = await fetch(url, requestOptions);
+      const response = await fetch(currentUrl, requestOptions);
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -152,7 +174,7 @@ export function useApiQuery<T = unknown>(
       setData(finalData as T);
 
       // Guardar en cache
-      queryCache.set(url, {
+      queryCache.set(currentUrl, {
         data: finalData,
         timestamp: Date.now(),
       });
@@ -167,14 +189,15 @@ export function useApiQuery<T = unknown>(
     } finally {
       setIsLoading(false);
     }
-  }, [url, method, body, cacheTime, headers]);
+  }, []); // Sin dependencias - usamos refs para acceder a valores actuales
 
   // Invalidar cache
   const invalidateCache = useCallback(() => {
-    if (url) {
-      queryCache.delete(url);
+    const currentUrl = urlRef.current;
+    if (currentUrl) {
+      queryCache.delete(currentUrl);
     }
-  }, [url]);
+  }, []);
 
   // Refetch forzando recarga
   const refetch = useCallback(async () => {
@@ -183,8 +206,10 @@ export function useApiQuery<T = unknown>(
   }, [invalidateCache, fetchData]);
 
   // Auto-fetch al montar o cuando cambia la URL
+  // Usamos un efecto que solo depende de url para evitar cambios en el tamaño del array
   useEffect(() => {
-    if (enabled && refetchOnMount) {
+    // Leer valores de refs para enabled y refetchOnMount para evitar dependencias
+    if (enabledRef.current && refetchOnMountRef.current && urlRef.current) {
       fetchData();
     }
 
@@ -193,7 +218,8 @@ export function useApiQuery<T = unknown>(
         abortControllerRef.current.abort();
       }
     };
-  }, [enabled, refetchOnMount, fetchData]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [url]); // Solo dependemos de url - los demás valores se leen de refs
 
   return {
     data,

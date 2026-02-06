@@ -32,6 +32,7 @@ export interface Tenant extends BaseEntity {
 
   // Tipo de aplicación
   appType: AppType;
+  appTypeConfigId?: string | null;
 
   // Información de la empresa
   name: string;
@@ -72,6 +73,7 @@ export interface CreateTenantDTO {
   orderId?: string;
   productId?: string;
   appType?: AppType;
+  appTypeConfigId?: string;
   name: string;
   email: string;
   nit?: string;

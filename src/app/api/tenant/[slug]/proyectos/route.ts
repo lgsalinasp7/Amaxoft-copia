@@ -102,10 +102,19 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     // Asegurar que limit y page sean números (z.coerce debería hacerlo, pero por seguridad)
-    const page = typeof filters.page === "number" ? filters.page : parseInt(String(filters.page), 10) || 1;
+    const page =
+      typeof filters.page === "number" ? filters.page : parseInt(String(filters.page), 10) || 1;
     const limit =
       typeof filters.limit === "number" ? filters.limit : parseInt(String(filters.limit), 10) || 10;
     const numericLimit = limit > 0 && limit <= 100 ? limit : 10;
+
+    // Determinar si el tenant usa Scrum (para incluir relaciones de sprints)
+    const isScrum = tenant.appType === "adm-proyectos";
+
+    // Construir include según appType - solo incluir sprints para tenants con Scrum
+    const includeOptions = isScrum
+      ? { _count: { select: { sprints: true } } }
+      : undefined;
 
     // Consultar proyectos de la BD del tenant
     const [proyectos, total] = await Promise.all([
@@ -114,11 +123,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         orderBy: { createdAt: "desc" },
         skip: (page - 1) * numericLimit,
         take: numericLimit,
-        include: {
-          _count: {
-            select: { sprints: true },
-          },
-        },
+        ...(includeOptions ? { include: includeOptions } : {}),
       }),
       (tenantPrisma as any).proyecto.count({ where }),
     ]);
@@ -136,8 +141,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       fechaFinEstimada: p.fechaFinEstimada?.toISOString().split("T")[0],
       porcentajeAvance: p.porcentajeAvance || 0,
       clienteNombre: p.clienteNombre,
-      sprintsTotal: p._count?.sprints || 0,
-      sprintActual: 0, // TODO: calcular sprint activo
+      ...(isScrum
+        ? {
+            sprintsTotal: p._count?.sprints || 0,
+            sprintActual: 0, // TODO: calcular sprint activo
+          }
+        : {}),
       createdAt: p.createdAt?.toISOString(),
     }));
 
@@ -193,6 +202,11 @@ export async function POST(
     // Conectar a la BD del tenant
     const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
 
+    // Determinar el método de gestión basado en el appType del tenant (no del request)
+    // adm-gerencial siempre usa SENCILLO, adm-proyectos siempre usa SCRUM
+    const isScrum = tenant.appType === "adm-proyectos";
+    const effectiveMetodoGestion = isScrum ? "SCRUM" : "SENCILLO";
+
     // Generar código único
     const lastProyecto = await (tenantPrisma as any).proyecto.findFirst({
       orderBy: { createdAt: "desc" },
@@ -208,59 +222,79 @@ export async function POST(
     }
     const codigo = `PRY-${nextNumber.toString().padStart(6, "0")}`;
 
-    // Crear proyecto en la BD
-    const nuevoProyecto = await (tenantPrisma as any).proyecto.create({
-      data: {
-        codigo,
-        nombre: validatedData.nombre,
-        descripcion: validatedData.descripcion,
-        metodoGestion: validatedData.metodoGestion,
-        estado: "PLANIFICACION",
-        prioridad: validatedData.prioridad || "MEDIA",
-        fechaInicio: validatedData.fechaInicio ? new Date(validatedData.fechaInicio) : new Date(),
-        fechaFinEstimada: validatedData.fechaFinEstimada
-          ? new Date(validatedData.fechaFinEstimada)
-          : null,
-        presupuestoEstimado: validatedData.presupuestoEstimado,
-        clienteNombre: validatedData.clienteNombre,
-        clienteEmail: validatedData.clienteEmail,
-        clienteTelefono: validatedData.clienteTelefono,
-        objetivoProyecto: validatedData.objetivoProyecto,
-        visionProducto: validatedData.visionProducto,
-        porcentajeAvance: 0,
-      },
-    });
+    // Construir datos base del proyecto (comunes a ambos tipos)
+    const projectData: Record<string, unknown> = {
+      codigo,
+      nombre: validatedData.nombre,
+      descripcion: validatedData.descripcion,
+      estado: "PLANIFICACION",
+      prioridad: validatedData.prioridad || "MEDIA",
+      fechaInicio: validatedData.fechaInicio ? new Date(validatedData.fechaInicio) : new Date(),
+      fechaFinEstimada: validatedData.fechaFinEstimada
+        ? new Date(validatedData.fechaFinEstimada)
+        : null,
+      presupuestoEstimado: validatedData.presupuestoEstimado,
+      clienteNombre: validatedData.clienteNombre,
+      clienteEmail: validatedData.clienteEmail,
+      clienteTelefono: validatedData.clienteTelefono,
+      objetivoProyecto: validatedData.objetivoProyecto,
+      visionProducto: validatedData.visionProducto,
+      porcentajeAvance: 0,
+    };
 
-    // Si es Scrum, crear equipo inicial y Sprint 0
-    if (validatedData.metodoGestion === "SCRUM") {
-      // Crear equipo de desarrollo
-      await (tenantPrisma as any).equipoProyecto.create({
-        data: {
-          proyectoId: nuevoProyecto.id,
-          nombre: "Equipo de Desarrollo",
-          tipoEquipo: "DESARROLLO",
-          descripcion: "Equipo principal del proyecto",
-        },
-      });
-
-      // Crear Sprint 0
-      await (tenantPrisma as any).sprint.create({
-        data: {
-          proyectoId: nuevoProyecto.id,
-          numero: 0,
-          nombre: "Sprint 0 - Configuración",
-          objetivo:
-            "Configurar el proyecto, definir roles, crear artefactos iniciales y alinear al equipo.",
-          esSprint0: true,
-          duracionSemanas: 1,
-          fechaInicio: new Date(),
-          fechaFin: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-          estado: "PLANIFICADO",
-        },
-      });
+    // Solo incluir metodoGestion si el schema lo soporta (adm-proyectos y gestion-adm legacy)
+    if (isScrum || tenant.appType === "gestion-adm") {
+      projectData.metodoGestion = effectiveMetodoGestion;
     }
 
-    logger.info({ proyectoId: nuevoProyecto.id, slug }, "Proyecto creado exitosamente");
+    // Crear proyecto en la BD
+    const nuevoProyecto = await (tenantPrisma as any).proyecto.create({
+      data: projectData,
+    });
+
+    // Si es Scrum (adm-proyectos), crear equipo inicial y Sprint 0
+    if (isScrum) {
+      try {
+        // Crear equipo de desarrollo
+        await (tenantPrisma as any).equipoProyecto.create({
+          data: {
+            proyectoId: nuevoProyecto.id,
+            nombre: "Equipo de Desarrollo",
+            tipoEquipo: "DESARROLLO",
+            descripcion: "Equipo principal del proyecto",
+          },
+        });
+
+        // Crear Sprint 0
+        await (tenantPrisma as any).sprint.create({
+          data: {
+            proyectoId: nuevoProyecto.id,
+            numero: 0,
+            nombre: "Sprint 0 - Configuración",
+            objetivo:
+              "Configurar el proyecto, definir roles, crear artefactos iniciales y alinear al equipo.",
+            esSprint0: true,
+            duracionSemanas: 1,
+            fechaInicio: new Date(),
+            fechaFin: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+            estado: "PLANIFICADO",
+          },
+        });
+      } catch (scrumError) {
+        logger.warn(
+          {
+            error: scrumError instanceof Error ? scrumError.message : String(scrumError),
+            proyectoId: nuevoProyecto.id,
+          },
+          "Error creating Scrum artifacts for project (non-critical)"
+        );
+      }
+    }
+
+    logger.info(
+      { proyectoId: nuevoProyecto.id, slug, appType: tenant.appType, effectiveMetodoGestion },
+      "Proyecto creado exitosamente"
+    );
 
     return NextResponse.json(
       {
@@ -270,7 +304,7 @@ export async function POST(
           codigo: nuevoProyecto.codigo,
           nombre: nuevoProyecto.nombre,
           descripcion: nuevoProyecto.descripcion,
-          metodoGestion: nuevoProyecto.metodoGestion,
+          metodoGestion: effectiveMetodoGestion,
           estado: nuevoProyecto.estado,
           prioridad: nuevoProyecto.prioridad,
           fechaInicio: nuevoProyecto.fechaInicio?.toISOString().split("T")[0],
@@ -279,10 +313,9 @@ export async function POST(
           clienteNombre: nuevoProyecto.clienteNombre,
           createdAt: nuevoProyecto.createdAt?.toISOString(),
         },
-        message:
-          validatedData.metodoGestion === "SCRUM"
-            ? "Proyecto Scrum creado exitosamente. Se ha creado el equipo inicial y Sprint 0."
-            : "Proyecto creado exitosamente.",
+        message: isScrum
+          ? "Proyecto Scrum creado exitosamente. Se ha creado el equipo inicial y Sprint 0."
+          : "Proyecto creado exitosamente.",
       },
       { status: 201 }
     );

@@ -34,6 +34,7 @@ export class TenantRepository {
         orderId: data.orderId,
         productId: data.productId,
         appType: data.appType || "gestion-adm",
+        appTypeConfigId: data.appTypeConfigId || undefined,
         schemaPath: data.schemaPath,
         name: data.name,
         slug,
@@ -85,13 +86,19 @@ export class TenantRepository {
    */
   async findActiveBySlug(
     slug: string
-  ): Promise<{ id: string; status: string; connectionUrl: string | null } | null> {
+  ): Promise<{
+    id: string;
+    status: string;
+    connectionUrl: string | null;
+    appType: string;
+  } | null> {
     const tenant = await prismaMain.tenant.findUnique({
       where: { slug },
       select: {
         id: true,
         status: true,
         connectionUrl: true,
+        appType: true,
       },
     });
 

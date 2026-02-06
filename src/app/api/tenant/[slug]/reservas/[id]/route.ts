@@ -10,6 +10,40 @@ import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/error-handler";
 import { logApiStart, logApiSuccess, logApiError } from "@/lib/api-logger";
 import { updateReservaSchema } from "@/lib/validations/reservas.schemas";
+import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
+import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
+import {
+  ReservaRepository,
+  NovedadRepository,
+  EvidenciaRepository,
+} from "@/modules/reservas/repository";
+import { ReservaService } from "@/modules/reservas/services/reserva.service";
+import { TipoReserva } from "@/modules/reservas/types";
+import { AuthMiddleware } from "@/lib/middleware-modules/auth";
+
+/**
+ * Helper para crear instancias de servicios de reserva
+ */
+async function createReservaServices(slug: string, connectionUrl: string) {
+  const tenantPrisma = await getOrCreateConnection(slug, connectionUrl);
+  const reservaRepo = new ReservaRepository(tenantPrisma as never);
+  const novedadRepo = new NovedadRepository(tenantPrisma as never);
+  const evidenciaRepo = new EvidenciaRepository(tenantPrisma as never);
+  const reservaService = new ReservaService(reservaRepo, novedadRepo, evidenciaRepo);
+  return reservaService;
+}
+
+/**
+ * Helper para extraer userId del token JWT (opcional, no bloquea)
+ */
+async function extractUserId(request: NextRequest): Promise<string | undefined> {
+  try {
+    const authContext = await AuthMiddleware.getInstance().authenticate(request);
+    return authContext?.user?.id;
+  } catch {
+    return undefined;
+  }
+}
 
 // GET - Obtener reserva por ID
 export async function GET(
@@ -24,25 +58,25 @@ export async function GET(
   });
 
   try {
-    // TODO: Obtener prisma client del tenant y buscar reserva
-    // const tenantPrisma = await getTenantPrisma(slug);
-    // const reservaService = new ReservaService(...);
-    // const reserva = await reservaService.obtenerReserva(id);
+    const tenant = await tenantRepository.findActiveBySlug(slug);
 
-    // Mock response for now
-    const reserva = {
-      id,
-      numero: "RES-000001",
-      tipoReserva: "EVENTO",
-      nombreResponsable: "Juan Pérez",
-      telefonoResponsable: "3001234567",
-      fecha: new Date(),
-      horaInicio: "19:30",
-      numeroPersonas: 25,
-      estado: "COTIZADO",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
+    if (!tenant) {
+      return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
+    }
+
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
+
+    const reservaService = await createReservaServices(slug, tenant.connectionUrl);
+    const reserva = await reservaService.obtenerReserva(id);
+
+    if (!reserva) {
+      return NextResponse.json({ error: "Reserva no encontrada" }, { status: 404 });
+    }
 
     const duration = Date.now() - startTime;
     logApiSuccess(context, "obtener_reserva", {
@@ -71,24 +105,35 @@ export async function PATCH(
 
   const context = logApiStart(request, "actualizar_reserva", {
     params: { slug, id },
-    body, // Será sanitizado automáticamente
+    body,
   });
 
   try {
+    const tenant = await tenantRepository.findActiveBySlug(slug);
+
+    if (!tenant) {
+      return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
+    }
+
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
+
     // Validar datos
-    const data = updateReservaSchema.parse(body);
+    const parsed = updateReservaSchema.parse(body);
+    // Convertir tipos y null a undefined
+    const data: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      if (value !== null && value !== undefined) {
+        data[key] = key === "tipoReserva" ? (value as TipoReserva) : value;
+      }
+    }
 
-    // TODO: Obtener prisma client del tenant y actualizar
-    // const tenantPrisma = await getTenantPrisma(slug);
-    // const reservaService = new ReservaService(...);
-    // const reserva = await reservaService.actualizarReserva(id, data);
-
-    // Mock response for now
-    const reserva = {
-      id,
-      ...data,
-      updatedAt: new Date(),
-    };
+    const reservaService = await createReservaServices(slug, tenant.connectionUrl);
+    const reserva = await reservaService.actualizarReserva(id, data);
 
     const duration = Date.now() - startTime;
     logApiSuccess(context, "actualizar_reserva", {
@@ -120,10 +165,21 @@ export async function DELETE(
   });
 
   try {
-    // TODO: Obtener prisma client del tenant y eliminar
-    // const tenantPrisma = await getTenantPrisma(slug);
-    // const reservaService = new ReservaService(...);
-    // await reservaService.eliminarReserva(id);
+    const tenant = await tenantRepository.findActiveBySlug(slug);
+
+    if (!tenant) {
+      return NextResponse.json({ error: "Tenant no encontrado o inactivo" }, { status: 404 });
+    }
+
+    if (!tenant.connectionUrl) {
+      return NextResponse.json(
+        { error: "Tenant no aprovisionado. Base de datos no configurada." },
+        { status: 503 }
+      );
+    }
+
+    const reservaService = await createReservaServices(slug, tenant.connectionUrl);
+    await reservaService.eliminarReserva(id);
 
     const duration = Date.now() - startTime;
     logApiSuccess(context, "eliminar_reserva", {

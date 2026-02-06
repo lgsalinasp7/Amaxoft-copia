@@ -87,121 +87,142 @@ export async function GET(
       porcentajeCompletado: proyecto.porcentajeAvance || 0,
     };
 
-    // Datos específicos según modo
+    // Datos específicos según modo - consultas reales a la BD del tenant
     let datosEspecificos: any = {};
+    const isScrum = tenant.appType === "adm-proyectos" || metodoGestion === "SCRUM";
 
-    if (metodoGestion === "SCRUM") {
-      datosEspecificos = {
-        // Sprint actual
-        sprintActual: {
-          id: "sprint-1",
-          numero: 1,
-          nombre: "Sprint 1",
-          objetivo: "Implementar funcionalidades base del catálogo de productos",
-          estado: "EN_PROGRESO",
-          fechaInicio: "2025-01-22",
-          fechaFin: "2025-02-05",
-          diasRestantes: 10,
-          metricas: {
-            storyPointsPlanificados: 21,
-            storyPointsCompletados: 13,
-            itemsTotales: 8,
-            itemsCompletados: 4,
-            porcentajeCompletado: 62,
+    if (isScrum) {
+      try {
+        // Sprint actual (EN_PROGRESO)
+        const sprintActual = await (tenantPrisma as any).sprint.findFirst({
+          where: { proyectoId, estado: "EN_PROGRESO" },
+          include: {
+            _count: { select: { sprintBacklogItems: true } },
           },
-        },
-        // Burndown del sprint actual
-        burndown: [
-          { fecha: "2025-01-22", ideal: 21, real: 21 },
-          { fecha: "2025-01-23", ideal: 19.5, real: 18 },
-          { fecha: "2025-01-24", ideal: 18, real: 16 },
-          { fecha: "2025-01-25", ideal: 16.5, real: 16 },
-          { fecha: "2025-01-26", ideal: 15, real: 13 },
-          { fecha: "2025-01-27", ideal: 13.5, real: 8 },
-        ],
-        // Velocidad histórica
-        velocidad: {
-          promedio: null, // No hay sprints completados aún
-          ultimosSprints: [],
-        },
-        // Métricas del backlog
-        backlog: {
-          totalItems: 42,
-          itemsListos: 15,
-          itemsEnSprint: 8,
-          storyPointsTotales: 168,
-          storyPointsCompletados: 13,
-        },
-        // Capacidad del equipo
-        equipo: {
-          totalMiembros: 5,
-          capacidadHorasSemana: 180,
-          tieneProductOwner: true,
-          tieneScrumMaster: true,
-          desarrolladores: 3,
-        },
-      };
+        });
+
+        // Sprints completados (para velocidad)
+        const sprintsCompletados = await (tenantPrisma as any).sprint.findMany({
+          where: { proyectoId, estado: "COMPLETADO" },
+          orderBy: { numero: "desc" },
+          take: 5,
+          select: { numero: true, nombre: true, velocidadReal: true },
+        });
+
+        // Backlog métricas
+        const backlogItems = await (tenantPrisma as any).productBacklogItem.findMany({
+          where: { proyectoId },
+          select: { estado: true, storyPoints: true },
+        });
+
+        // Equipo
+        const equipos = await (tenantPrisma as any).equipoProyecto.findMany({
+          where: { proyectoId },
+          include: { _count: { select: { miembros: true } } },
+        });
+
+        const totalMiembros = equipos.reduce(
+          (sum: number, e: any) => sum + (e._count?.miembros || 0),
+          0
+        );
+
+        // Formatear sprint actual
+        let formattedSprintActual = null;
+        if (sprintActual) {
+          const diasRestantesSprint = sprintActual.fechaFin
+            ? Math.max(
+                0,
+                Math.ceil(
+                  (new Date(sprintActual.fechaFin).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+                )
+              )
+            : 0;
+
+          formattedSprintActual = {
+            id: sprintActual.id,
+            numero: sprintActual.numero,
+            nombre: sprintActual.nombre,
+            objetivo: sprintActual.objetivo,
+            estado: sprintActual.estado,
+            fechaInicio: sprintActual.fechaInicio?.toISOString().split("T")[0],
+            fechaFin: sprintActual.fechaFin?.toISOString().split("T")[0],
+            diasRestantes: diasRestantesSprint,
+            metricas: {
+              itemsTotales: sprintActual._count?.sprintBacklogItems || 0,
+            },
+          };
+        }
+
+        // Calcular velocidad promedio
+        const velocidadPromedio =
+          sprintsCompletados.length > 0
+            ? sprintsCompletados.reduce(
+                (sum: number, s: any) => sum + (s.velocidadReal || 0),
+                0
+              ) / sprintsCompletados.length
+            : null;
+
+        datosEspecificos = {
+          sprintActual: formattedSprintActual,
+          velocidad: {
+            promedio: velocidadPromedio,
+            ultimosSprints: sprintsCompletados.map((s: any) => ({
+              numero: s.numero,
+              nombre: s.nombre,
+              velocidad: s.velocidadReal,
+            })),
+          },
+          backlog: {
+            totalItems: backlogItems.length,
+            itemsListos: backlogItems.filter((i: any) => i.estado === "LISTO").length,
+            itemsEnSprint: backlogItems.filter((i: any) => i.estado === "EN_SPRINT").length,
+            storyPointsTotales: backlogItems.reduce(
+              (sum: number, i: any) => sum + (i.storyPoints || 0),
+              0
+            ),
+            storyPointsCompletados: backlogItems
+              .filter((i: any) => i.estado === "COMPLETADO")
+              .reduce((sum: number, i: any) => sum + (i.storyPoints || 0), 0),
+          },
+          equipo: {
+            totalMiembros,
+            totalEquipos: equipos.length,
+          },
+        };
+      } catch (scrumError) {
+        logger.warn(
+          { error: scrumError instanceof Error ? scrumError.message : String(scrumError) },
+          "Error querying Scrum data for dashboard"
+        );
+        datosEspecificos = { scrumDataAvailable: false };
+      }
     } else {
-      // Modo SENCILLO
-      datosEspecificos = {
-        // Progreso de tareas
-        tareas: {
-          total: 20,
-          completadas: 8,
-          enProgreso: 5,
-          pendientes: 7,
-          atrasadas: 2,
-        },
-        // Próximas tareas
-        proximasTareas: [
-          {
-            id: "t1",
-            nombre: "Configurar base de datos",
-            fechaLimite: "2025-02-01",
-            asignadoA: "Juan Pérez",
-            prioridad: "ALTA",
+      // Modo SENCILLO - buscar actividades y órdenes
+      try {
+        const actividades = await (tenantPrisma as any).actividad.findMany({
+          where: {
+            ordenTrabajo: { proyectoOrdenTrabajo: { some: { proyectoId: proyectoId } } },
           },
-          {
-            id: "t2",
-            nombre: "Desarrollar módulo reportes",
-            fechaLimite: "2025-02-05",
-            asignadoA: "María García",
-            prioridad: "MEDIA",
+          select: { estado: true },
+        });
+
+        datosEspecificos = {
+          tareas: {
+            total: actividades.length,
+            completadas: actividades.filter((a: any) => a.estado === "COMPLETADA").length,
+            enProgreso: actividades.filter((a: any) => a.estado === "EN_PROGRESO").length,
+            pendientes: actividades.filter((a: any) => a.estado === "PENDIENTE").length,
           },
-        ],
-        // Distribución de trabajo
-        distribucionEquipo: [
-          { nombre: "Juan Pérez", tareasAsignadas: 5, horasRegistradas: 80 },
-          { nombre: "María García", tareasAsignadas: 4, horasRegistradas: 65 },
-          { nombre: "Carlos López", tareasAsignadas: 3, horasRegistradas: 45 },
-        ],
-      };
+        };
+      } catch {
+        datosEspecificos = {
+          tareas: { total: 0, completadas: 0, enProgreso: 0, pendientes: 0 },
+        };
+      }
     }
 
-    // Actividad reciente (común a ambos modos)
-    const actividadReciente = [
-      {
-        id: "act-1",
-        tipo: "tarea_completada",
-        descripcion: "Se completó: Diseño de interfaz de login",
-        fecha: "2025-01-26T14:30:00Z",
-        usuario: "Carlos López",
-      },
-      {
-        id: "act-2",
-        tipo: "comentario",
-        descripcion: "Nuevo comentario en: Catálogo de productos",
-        fecha: "2025-01-26T10:15:00Z",
-        usuario: "María García",
-      },
-      {
-        id: "act-3",
-        tipo: "sprint_actualizado",
-        descripcion: "Sprint 1: 2 tareas completadas",
-        fecha: "2025-01-25T16:00:00Z",
-        usuario: "Sistema",
-      },
-    ];
+    // Actividad reciente - vacía hasta que se implemente log de actividad
+    const actividadReciente: any[] = [];
 
     // Alertas y recomendaciones
     const alertas: { tipo: string; mensaje: string }[] = [];
