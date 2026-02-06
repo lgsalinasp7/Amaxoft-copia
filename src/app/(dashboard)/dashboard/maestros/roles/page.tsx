@@ -52,7 +52,8 @@ export default function RolesPage() {
     refetch,
   } = useApiQuery<AppTypeConfig[]>("/api/admin/roles");
 
-  // Normalizar nombres usando el registro de productos como fallback
+  // Los datos ya vienen filtrados y normalizados desde el endpoint
+  // Solo usar el registry como fallback adicional por seguridad
   const appTypes = (appTypesData || []).map((appType) => {
     const product = productRegistry[appType.appType];
     return {

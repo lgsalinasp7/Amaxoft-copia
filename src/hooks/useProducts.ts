@@ -73,7 +73,15 @@ export function useProducts(options?: UseProductsOptions) {
       const response = await fetch(url);
 
       if (!response.ok) {
-        throw new Error("Error al cargar productos");
+        // Intentar obtener más información del error
+        let errorMessage = "Error al cargar productos";
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.error || errorData.message || `Error ${response.status}: ${response.statusText}`;
+        } catch {
+          errorMessage = `Error ${response.status}: ${response.statusText}`;
+        }
+        throw new Error(errorMessage);
       }
 
       const data = await response.json();

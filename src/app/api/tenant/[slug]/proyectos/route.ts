@@ -101,13 +101,19 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       ];
     }
 
+    // Asegurar que limit y page sean números (z.coerce debería hacerlo, pero por seguridad)
+    const page = typeof filters.page === "number" ? filters.page : parseInt(String(filters.page), 10) || 1;
+    const limit =
+      typeof filters.limit === "number" ? filters.limit : parseInt(String(filters.limit), 10) || 10;
+    const numericLimit = limit > 0 && limit <= 100 ? limit : 10;
+
     // Consultar proyectos de la BD del tenant
     const [proyectos, total] = await Promise.all([
       (tenantPrisma as any).proyecto.findMany({
         where,
         orderBy: { createdAt: "desc" },
-        skip: (filters.page - 1) * filters.limit,
-        take: filters.limit,
+        skip: (page - 1) * numericLimit,
+        take: numericLimit,
         include: {
           _count: {
             select: { sprints: true },
@@ -140,9 +146,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       data: formattedProyectos,
       pagination: {
         total,
-        page: filters.page,
-        pageSize: filters.limit,
-        totalPages: Math.ceil(total / filters.limit),
+        page,
+        pageSize: numericLimit,
+        totalPages: Math.ceil(total / numericLimit),
       },
     });
   } catch (error) {

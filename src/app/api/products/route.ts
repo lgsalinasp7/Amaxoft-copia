@@ -23,6 +23,15 @@ const productsQuerySchema = listQuerySchema.extend({
     .string()
     .transform((val) => val === "true")
     .optional(),
+  // Sobrescribir limit para permitir hasta 1000 (para casos como obtener todos los productos en el dashboard)
+  limit: z
+    .string()
+    .transform((val) => {
+      const parsed = parseInt(val, 10);
+      return isNaN(parsed) ? undefined : parsed;
+    })
+    .pipe(z.number().min(1).max(1000))
+    .default("12"),
 });
 
 // Schema de validación para crear producto
@@ -152,7 +161,19 @@ export const GET = createApiHandler(
     querySchema: productsQuerySchema,
   },
   async ({ query: filters }) => {
-    const skip = ((filters.page || 1) - 1) * (filters.limit || 12);
+    // Asegurar que page y limit sean números (pueden venir como string desde query params)
+    const page =
+      typeof filters.page === "string" ? parseInt(filters.page, 10) || 1 : typeof filters.page === "number" ? filters.page : 1;
+    const limit =
+      typeof filters.limit === "string"
+        ? parseInt(filters.limit, 10) || 12
+        : typeof filters.limit === "number"
+          ? filters.limit
+          : 12;
+
+    // Validar que limit esté en un rango válido (permitir hasta 1000 para casos especiales como listados completos)
+    const numericLimit = limit > 0 && limit <= 1000 ? limit : 12;
+    const skip = (page - 1) * numericLimit;
 
     const where: Record<string, unknown> = {};
 
@@ -196,15 +217,15 @@ export const GET = createApiHandler(
       },
       orderBy: [{ createdAt: "desc" }],
       skip,
-      take: filters.limit || 12,
+      take: numericLimit,
     });
 
     return {
       products,
       total,
-      page: filters.page || 1,
-      limit: filters.limit || 12,
-      totalPages: Math.ceil(total / (filters.limit || 12)),
+      page,
+      limit: numericLimit,
+      totalPages: Math.ceil(total / numericLimit),
     };
   }
 );

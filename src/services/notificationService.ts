@@ -215,9 +215,31 @@ export class NotificationService {
 
   // Listar notificaciones con filtros
   async getNotifications(filters: NotificationFilters = {}): Promise<NotificationListResponse> {
-    const { userId, type, channel, sent, read, dateFrom, dateTo, page = 1, limit = 10 } = filters;
+    const {
+      userId,
+      type,
+      channel,
+      sent,
+      read,
+      dateFrom,
+      dateTo,
+      page: rawPage = 1,
+      limit: rawLimit = 10,
+    } = filters;
 
-    const skip = (page - 1) * limit;
+    // Asegurar que limit y page sean números (pueden venir como string desde query params)
+    const page =
+      typeof rawPage === "string" ? parseInt(rawPage, 10) || 1 : typeof rawPage === "number" ? rawPage : 1;
+    const limit =
+      typeof rawLimit === "string"
+        ? parseInt(rawLimit, 10) || 10
+        : typeof rawLimit === "number"
+          ? rawLimit
+          : 10;
+
+    // Validar que limit esté en un rango válido
+    const numericLimit = limit > 0 && limit <= 100 ? limit : 10;
+    const skip = (page - 1) * numericLimit;
 
     const where: any = {};
 
@@ -246,7 +268,7 @@ export class NotificationService {
           },
         },
         skip,
-        take: limit,
+        take: numericLimit,
         orderBy: { createdAt: "desc" },
       }),
       prisma.notification.count({ where }),
@@ -256,8 +278,8 @@ export class NotificationService {
       notifications,
       total,
       page,
-      limit,
-      totalPages: Math.ceil(total / limit),
+      limit: numericLimit,
+      totalPages: Math.ceil(total / numericLimit),
     };
   }
 

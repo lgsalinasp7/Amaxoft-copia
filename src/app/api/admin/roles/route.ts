@@ -17,6 +17,7 @@ const ADMIN_ROLES: UserRole[] = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"]
 
 /**
  * GET - Listar todos los tipos de app
+ * Filtra para mostrar solo los tipos de app que están en el productRegistry y están habilitados
  */
 export async function GET(request: NextRequest) {
   try {
@@ -28,11 +29,32 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const activeOnly = searchParams.get("activeOnly") === "true";
 
-    const appTypes = await roleManagementService.getAppTypes(activeOnly);
+    // Obtener todos los tipos de app de la BD
+    const allAppTypes = await roleManagementService.getAppTypes(activeOnly);
+
+    // Importar el registry de productos para filtrar solo los activos
+    const { productRegistry } = await import("@/registry");
+
+    // Filtrar solo los tipos de app que están en el registry y están habilitados
+    const enabledAppTypes = allAppTypes.filter((appType) => {
+      const product = productRegistry[appType.appType];
+      // Solo incluir si está en el registry Y está habilitado
+      return product && product.enabled;
+    });
+
+    // Normalizar nombres usando el registry de productos
+    const normalizedAppTypes = enabledAppTypes.map((appType) => {
+      const product = productRegistry[appType.appType];
+      return {
+        ...appType,
+        name: product?.name || appType.name,
+        description: product?.description || appType.description || appType.appType,
+      };
+    });
 
     return NextResponse.json({
       success: true,
-      data: appTypes,
+      data: normalizedAppTypes,
     });
   } catch (error) {
     logger.error({ error }, "Error fetching app types");

@@ -472,11 +472,7 @@ export default function EmpresaDetailPage() {
                 e.stopPropagation();
                 confirmDelete();
               }}
-              disabled={
-                isDeleting ||
-                !tenant ||
-                !isNameMatch(deleteConfirmText, tenant.name)
-              }
+              disabled={isDeleting || !tenant || !isNameMatch(deleteConfirmText, tenant.name)}
             >
               {isDeleting ? (
                 <>
