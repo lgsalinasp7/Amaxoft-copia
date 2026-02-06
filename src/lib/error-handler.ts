@@ -228,7 +228,10 @@ export function handleApiError(
       appError instanceof Error
         ? appError
         : new Error(
-            (appError && typeof appError === "object" && "message" in appError && typeof appError.message === "string"
+            (appError &&
+            typeof appError === "object" &&
+            "message" in appError &&
+            typeof appError.message === "string"
               ? appError.message
               : "Error desconocido") || "Error desconocido"
           );
