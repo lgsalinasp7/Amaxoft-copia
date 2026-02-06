@@ -107,6 +107,13 @@ export async function POST(
     const authContext = await AuthMiddleware.getInstance().authenticate(request);
     const usuarioId = authContext?.user?.id;
 
+    if (!usuarioId) {
+      return NextResponse.json(
+        { error: "Usuario no autenticado. Se requiere autenticación para crear novedades." },
+        { status: 401 }
+      );
+    }
+
     // Crear novedad
     const novedad = await reservaService.agregarNovedad(data, usuarioId);
 
