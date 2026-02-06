@@ -118,18 +118,15 @@ export class TenantRepository {
    * Listar tenants con filtros y paginación
    */
   async findMany(filters: TenantFilters): Promise<PaginatedResponse<Tenant>> {
-    const {
-      status,
-      plan,
-      appType,
-      search,
-      page: rawPage = 1,
-      limit: rawLimit = 10,
-    } = filters;
+    const { status, plan, appType, search, page: rawPage = 1, limit: rawLimit = 10 } = filters;
 
     // Asegurar que limit y page sean números (pueden venir como string desde query params)
     const page =
-      typeof rawPage === "string" ? parseInt(rawPage, 10) || 1 : typeof rawPage === "number" ? rawPage : 1;
+      typeof rawPage === "string"
+        ? parseInt(rawPage, 10) || 1
+        : typeof rawPage === "number"
+          ? rawPage
+          : 1;
     const limit =
       typeof rawLimit === "string"
         ? parseInt(rawLimit, 10) || 10

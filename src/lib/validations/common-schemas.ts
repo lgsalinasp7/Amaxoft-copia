@@ -39,16 +39,8 @@ export const transforms = {
  * Usado en la mayoría de endpoints de listado
  */
 export const paginationSchema = z.object({
-  page: z
-    .string()
-    .transform(transforms.toInt)
-    .pipe(z.number().min(1))
-    .default("1"),
-  limit: z
-    .string()
-    .transform(transforms.toInt)
-    .pipe(z.number().min(1).max(100))
-    .default("10"),
+  page: z.string().transform(transforms.toInt).pipe(z.number().min(1)).default("1"),
+  limit: z.string().transform(transforms.toInt).pipe(z.number().min(1).max(100)).default("10"),
 });
 
 /**
@@ -96,10 +88,7 @@ export const tenantSlugSchema = z.object({
  * Schema para filtro de estado activo/inactivo
  */
 export const activeFilterSchema = z.object({
-  isActive: z
-    .string()
-    .transform(transforms.toBool)
-    .optional(),
+  isActive: z.string().transform(transforms.toBool).optional(),
 });
 
 /**

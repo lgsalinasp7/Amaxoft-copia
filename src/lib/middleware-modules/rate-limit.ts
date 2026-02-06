@@ -83,15 +83,16 @@ export class RateLimitMiddleware {
     // Intentar usar Redis si está disponible (rate limiting distribuido)
     if (await isRedisAvailable()) {
       const key = this.getKey(request, identifier);
-      const ip = request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "unknown";
+      const ip =
+        request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "unknown";
       const rateLimitKey = getRateLimitKey(identifier, ip, undefined);
-      
+
       const redisResult = await checkRateLimitRedis(
         rateLimitKey,
         config.maxRequests,
         config.windowMs
       );
-      
+
       // Si Redis funcionó, retornar resultado
       if (redisResult.response || redisResult.success !== undefined) {
         return {
@@ -102,7 +103,7 @@ export class RateLimitMiddleware {
         };
       }
     }
-    
+
     // Fallback a sistema en memoria si Redis no está disponible
     const key = this.getKey(request, identifier);
     const now = Date.now();

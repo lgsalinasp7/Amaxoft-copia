@@ -37,10 +37,10 @@ test.describe("Authentication Security", () => {
       // Verificar que hay cookie de sesión HttpOnly
       const cookies = await page.context().cookies();
       const accessToken = cookies.find((c) => c.name === "accessToken");
-      
+
       expect(accessToken).toBeDefined();
       expect(accessToken?.httpOnly).toBe(true);
-      
+
       // En producción, la cookie debe ser secure
       if (process.env.NODE_ENV === "production") {
         expect(accessToken?.secure).toBe(true);
@@ -57,10 +57,9 @@ test.describe("Authentication Security", () => {
       await page.click(SELECTORS.auth.submitButton);
 
       // Esperar respuesta del API
-      await page.waitForResponse(
-        (response) => response.url().includes("/api/auth/login"),
-        { timeout: 30000 }
-      );
+      await page.waitForResponse((response) => response.url().includes("/api/auth/login"), {
+        timeout: 30000,
+      });
 
       // Debe mostrar error genérico (no revelar si email existe)
       await expect(page.locator(SELECTORS.auth.errorMessage)).toBeVisible({
@@ -95,7 +94,7 @@ test.describe("Authentication Security", () => {
           expect(response.status()).toBe(401);
         } else {
           expect(response.status()).toBe(429);
-          
+
           // Debe mostrar mensaje de rate limit
           await expect(page.locator(SELECTORS.auth.errorMessage)).toContainText(
             /demasiados intentos/i,
@@ -159,7 +158,7 @@ test.describe("Authentication Security", () => {
 
       // Debe mostrar error de validación (puede ser del formulario o del API)
       await page.waitForTimeout(1000);
-      
+
       // Verificar que no navegó (validación falló)
       await expect(page).toHaveURL(/\/login/);
     }
@@ -175,7 +174,7 @@ test.describe("Authentication Security", () => {
 
       // Debe mostrar error de validación
       await page.waitForTimeout(1000);
-      
+
       // Verificar que no navegó
       await expect(page).toHaveURL(/\/login/);
     }

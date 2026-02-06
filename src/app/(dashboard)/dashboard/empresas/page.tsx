@@ -7,7 +7,7 @@
 
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Building2, Search, Filter, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -58,6 +58,7 @@ export default function EmpresasPage() {
     isOpen: false,
     tenant: null,
   });
+  const isSuspendingRef = useRef(false);
 
   // Cargar resumen de tenants
   const fetchSummary = useCallback(async () => {
@@ -122,20 +123,38 @@ export default function EmpresasPage() {
 
   // Confirmar suspensión
   const confirmSuspend = async () => {
-    if (!suspendDialog.tenant) return;
+    if (!suspendDialog.tenant || isSuspendingRef.current) return;
+
+    const tenantName = suspendDialog.tenant.name;
+    const tenantId = suspendDialog.tenant.id;
+
+    // Marcar como procesando para evitar ejecuciones duplicadas
+    isSuspendingRef.current = true;
+
+    // Cerrar diálogo primero para evitar doble renderizado
+    setSuspendDialog({ isOpen: false, tenant: null });
 
     try {
-      await suspendTenant(suspendDialog.tenant.id);
-      toast.success("Empresa suspendida", {
-        description: `${suspendDialog.tenant.name} ha sido suspendida`,
+      // Usar toast.promise para manejar automáticamente el estado y evitar duplicados
+      const suspendPromise = suspendTenant(tenantId).then(async () => {
+        // Refrescar datos después de suspender exitosamente
+        await Promise.all([fetchSummary(), fetchTenants()]);
       });
-      fetchSummary();
-    } catch (err) {
-      toast.error("Error al suspender", {
-        description: err instanceof Error ? err.message : "Error desconocido",
+
+      await toast.promise(suspendPromise, {
+        loading: "Suspendiendo empresa...",
+        success: {
+          title: "Empresa suspendida",
+          description: `${tenantName} ha sido suspendida`,
+        },
+        error: {
+          title: "Error al suspender",
+          description: (err) => (err instanceof Error ? err.message : "Error desconocido"),
+        },
       });
     } finally {
-      setSuspendDialog({ isOpen: false, tenant: null });
+      // Resetear flag después de completar
+      isSuspendingRef.current = false;
     }
   };
 

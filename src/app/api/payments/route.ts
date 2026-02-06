@@ -309,19 +309,11 @@ export const POST = createApiHandler(
 
     // Log de auditoría
     if (authContext) {
-      await logDataChange(
-        request,
-        authContext,
-        "Payment",
-        payment.id,
-        "CREATE",
-        null,
-        {
-          orderId: payment.orderId,
-          amount: payment.amount,
-          provider: payment.provider,
-        }
-      );
+      await logDataChange(request, authContext, "Payment", payment.id, "CREATE", null, {
+        orderId: payment.orderId,
+        amount: payment.amount,
+        provider: payment.provider,
+      });
     }
 
     logger.info(

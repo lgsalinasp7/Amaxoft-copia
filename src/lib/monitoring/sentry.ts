@@ -16,14 +16,14 @@
  * @see https://vercel.com/integrations/sentry
  */
 
-import * as Sentry from '@sentry/nextjs';
+import * as Sentry from "@sentry/nextjs";
 
 /**
  * Inicializa Sentry para error tracking
- * 
+ *
  * NOTA: Esta función NO debe usarse. Sentry ya está inicializado automáticamente
  * por los archivos del wizard (sentry.server.config.ts, sentry.edge.config.ts, etc.)
- * 
+ *
  * @deprecated Sentry se inicializa automáticamente mediante los archivos de configuración
  */
 export function initSentry(): void {
@@ -33,7 +33,6 @@ export function initSentry(): void {
   //   console.warn('Sentry DSN not configured. Error tracking disabled.');
   //   return;
   // }
-
   // Sentry.init({
   //   dsn: process.env.SENTRY_DSN,
   //   environment: process.env.NODE_ENV || 'development',
@@ -96,7 +95,7 @@ export function initSentry(): void {
 /**
  * Captura una excepción manualmente
  * Útil para errores que no se capturan automáticamente
- * 
+ *
  * Esta función está integrada automáticamente con logApiError() para capturar
  * todos los errores del sistema de logging estructurado.
  */
@@ -110,13 +109,16 @@ export function captureException(error: Error, context?: Record<string, unknown>
  * Captura un mensaje manualmente
  * Útil para eventos importantes que no son errores
  */
-export function captureMessage(message: string, level: 'info' | 'warning' | 'error' = 'info'): void {
+export function captureMessage(
+  message: string,
+  level: "info" | "warning" | "error" = "info"
+): void {
   Sentry.captureMessage(message, level);
 }
 
 /**
  * Agrega contexto adicional a eventos futuros
- * 
+ *
  * Se usa automáticamente por logApiError() para agregar contexto de la request,
  * operación, tenant, etc.
  */
@@ -126,13 +128,17 @@ export function setContext(name: string, context: Record<string, unknown>): void
 
 /**
  * Establece información del usuario actual
- * 
+ *
  * Se usa automáticamente por logApiError() cuando hay un usuario autenticado
  * en el contexto de la request.
  */
 export function setUser(user: { id: string; email?: string; role?: string } | null): void {
-  Sentry.setUser(user ? {
-    id: user.id,
-    email: user.email, // Incluir email para mejor debugging en producción
-  } : null);
+  Sentry.setUser(
+    user
+      ? {
+          id: user.id,
+          email: user.email, // Incluir email para mejor debugging en producción
+        }
+      : null
+  );
 }

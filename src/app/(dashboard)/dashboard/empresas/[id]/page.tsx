@@ -166,8 +166,18 @@ export default function EmpresaDetailPage() {
   // Mostrar modal de eliminación
   const handleDelete = () => {
     if (!tenant) return;
+    // Resetear el texto de confirmación cuando se abre el modal
     setDeleteConfirmText("");
     setShowDeleteDialog(true);
+  };
+
+  // Función helper para comparar nombres (normalizada)
+  const isNameMatch = (input: string, tenantName: string | undefined): boolean => {
+    if (!tenantName) return false;
+    // Normalizar: trim, convertir a minúsculas y eliminar espacios múltiples
+    const normalizedInput = input.trim().toLowerCase().replace(/\s+/g, " ");
+    const normalizedName = tenantName.trim().toLowerCase().replace(/\s+/g, " ");
+    return normalizedInput === normalizedName;
   };
 
   // Confirmar eliminación permanente
@@ -175,8 +185,8 @@ export default function EmpresaDetailPage() {
     // Protección contra doble clic
     if (!tenant || isDeleting) return;
 
-    // Verificar que el texto de confirmación sea correcto
-    if (deleteConfirmText !== tenant.name) {
+    // Verificar que el texto de confirmación sea correcto usando la función helper
+    if (!isNameMatch(deleteConfirmText, tenant.name)) {
       toast.error("El nombre de la empresa no coincide");
       return;
     }
@@ -462,7 +472,11 @@ export default function EmpresaDetailPage() {
                 e.stopPropagation();
                 confirmDelete();
               }}
-              disabled={isDeleting || deleteConfirmText !== tenant?.name}
+              disabled={
+                isDeleting ||
+                !tenant ||
+                !isNameMatch(deleteConfirmText, tenant.name)
+              }
             >
               {isDeleting ? (
                 <>

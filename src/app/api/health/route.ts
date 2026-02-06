@@ -46,7 +46,7 @@ export async function GET(): Promise<NextResponse<HealthCheck>> {
   try {
     const start = Date.now();
     const redisAvailable = await isRedisAvailable();
-    
+
     if (redisAvailable) {
       const redisModule = await import("@/lib/redis");
       await redisModule.redis.ping();

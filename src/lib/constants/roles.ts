@@ -2,7 +2,7 @@ import { UserRole } from "@prisma/client";
 
 /**
  * Constantes de Roles del Sistema
- * 
+ *
  * Define todos los roles y grupos de roles para uso consistente en toda la aplicación.
  * Esto elimina la repetición de arrays de roles en múltiples lugares.
  */
@@ -100,13 +100,7 @@ export const ROLE_GROUPS = {
   ] as UserRole[],
 
   // Admin nivel 1 + todos los CEOs (para operaciones críticas)
-  SENIOR_MANAGEMENT: [
-    ROLES.ADM1,
-    ROLES.CEO1,
-    ROLES.CEO2,
-    ROLES.CEO3,
-    ROLES.CEOM,
-  ] as UserRole[],
+  SENIOR_MANAGEMENT: [ROLES.ADM1, ROLES.CEO1, ROLES.CEO2, ROLES.CEO3, ROLES.CEOM] as UserRole[],
 
   // Todos excepto usuarios básicos (staff completo)
   NON_CLIENTS: [

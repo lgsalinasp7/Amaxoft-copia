@@ -350,19 +350,11 @@ export const POST = createApiHandler(
     });
 
     // Log de auditoría
-    await logDataChange(
-      request,
-      authContext || null,
-      "User",
-      user.id,
-      "CREATE",
-      null,
-      {
-        email: user.email,
-        role: user.role,
-        customId: user.customId,
-      }
-    );
+    await logDataChange(request, authContext || null, "User", user.id, "CREATE", null, {
+      email: user.email,
+      role: user.role,
+      customId: user.customId,
+    });
 
     // ========== NUEVAS FUNCIONALIDADES ==========
 
@@ -375,7 +367,10 @@ export const POST = createApiHandler(
           authorizedBy: authUser.id,
           changeReason: "Membresía asignada por administrador al crear usuario",
         });
-        logger.info({ userId: user.id, membershipId: validatedData.membershipId }, "Membership assigned");
+        logger.info(
+          { userId: user.id, membershipId: validatedData.membershipId },
+          "Membership assigned"
+        );
       } catch (membershipError) {
         logger.error(
           { error: membershipError, userId: user.id, membershipId: validatedData.membershipId },
@@ -414,7 +409,10 @@ export const POST = createApiHandler(
         });
         logger.info({ userId: user.id, email: user.email }, "Credentials email queued");
       } catch (emailError) {
-        logger.error({ error: emailError, userId: user.id }, "Error al encolar email de credenciales");
+        logger.error(
+          { error: emailError, userId: user.id },
+          "Error al encolar email de credenciales"
+        );
         // No falla la creación del usuario, solo loguea el error
       }
     }

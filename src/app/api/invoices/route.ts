@@ -320,19 +320,11 @@ export const POST = createApiHandler(
 
     // Log de auditoría
     if (authContext) {
-      await logDataChange(
-        request,
-        authContext,
-        "ElectronicInvoice",
-        invoice.id,
-        "CREATE",
-        null,
-        {
-          invoiceNumber: invoice.invoiceNumber,
-          cufe: invoice.cufe,
-          total: invoice.payableAmount,
-        }
-      );
+      await logDataChange(request, authContext, "ElectronicInvoice", invoice.id, "CREATE", null, {
+        invoiceNumber: invoice.invoiceNumber,
+        cufe: invoice.cufe,
+        total: invoice.payableAmount,
+      });
     }
 
     return {

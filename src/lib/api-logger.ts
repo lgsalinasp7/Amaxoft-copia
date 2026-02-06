@@ -206,7 +206,7 @@ export function logApiError(
 
   // Capturar en Sentry con contexto completo
   // Solo capturar errores críticos del servidor (500+) para optimizar el uso del plan gratuito
-  // NO capturar: errores de validación (400), autenticación (401), autorización (403), 
+  // NO capturar: errores de validación (400), autenticación (401), autorización (403),
   // no encontrado (404), conflictos (409), rate limiting (429)
   const shouldCaptureInSentry =
     errorCode === ErrorCode.INTERNAL_ERROR ||
@@ -246,9 +246,7 @@ export function logApiError(
 
     // Capturar excepción con contexto adicional
     const errorToCapture =
-      options.error instanceof Error
-        ? options.error
-        : new Error(String(options.error));
+      options.error instanceof Error ? options.error : new Error(String(options.error));
 
     captureException(errorToCapture, {
       operation,

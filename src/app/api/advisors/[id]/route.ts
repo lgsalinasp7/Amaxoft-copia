@@ -219,7 +219,15 @@ export const PUT = createApiHandlerWithParams(
 
     // Log de auditoría
     if (authContext) {
-      await logDataChange(request, authContext, "Advisor", id, "UPDATE", currentAdvisor, updatedAdvisor);
+      await logDataChange(
+        request,
+        authContext,
+        "Advisor",
+        id,
+        "UPDATE",
+        currentAdvisor,
+        updatedAdvisor
+      );
     }
 
     return {

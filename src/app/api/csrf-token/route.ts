@@ -27,7 +27,8 @@ export async function GET(request: NextRequest) {
     {
       success: true,
       token,
-      message: "CSRF token generado. Incluye este token en header 'x-csrf-token' para requests modificadores.",
+      message:
+        "CSRF token generado. Incluye este token en header 'x-csrf-token' para requests modificadores.",
     },
     {
       headers: response.headers,

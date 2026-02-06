@@ -11,9 +11,18 @@ import { ROLE_GROUPS } from "@/lib/constants/roles";
 // Schema de validación para queries de productos
 const productsQuerySchema = listQuerySchema.extend({
   categoryId: z.string().optional(),
-  minPrice: z.string().transform((val) => parseFloat(val)).optional(),
-  maxPrice: z.string().transform((val) => parseFloat(val)).optional(),
-  includeInactive: z.string().transform((val) => val === "true").optional(),
+  minPrice: z
+    .string()
+    .transform((val) => parseFloat(val))
+    .optional(),
+  maxPrice: z
+    .string()
+    .transform((val) => parseFloat(val))
+    .optional(),
+  includeInactive: z
+    .string()
+    .transform((val) => val === "true")
+    .optional(),
 });
 
 // Schema de validación para crear producto

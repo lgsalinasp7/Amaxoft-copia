@@ -42,10 +42,7 @@ function initRedis(): UpstashRedis {
 
   // Intentar usar Upstash Redis (preferido)
   try {
-    if (
-      process.env.UPSTASH_REDIS_REST_URL &&
-      process.env.UPSTASH_REDIS_REST_TOKEN
-    ) {
+    if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
       redisClient = UpstashRedis.fromEnv();
       return redisClient;
     }
@@ -55,10 +52,7 @@ function initRedis(): UpstashRedis {
 
   // Fallback a Vercel KV (si está disponible)
   try {
-    if (
-      process.env.KV_REST_API_URL &&
-      process.env.KV_REST_API_TOKEN
-    ) {
+    if (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) {
       // Vercel KV también usa @upstash/redis pero con diferentes variables
       redisClient = new UpstashRedis({
         url: process.env.KV_REST_API_URL,
@@ -78,10 +72,8 @@ function initRedis(): UpstashRedis {
   }
 
   // En desarrollo, crear un cliente mock que falla silenciosamente
-  console.warn(
-    "⚠️ Redis no configurado. Rate limiting y cache usarán memoria local."
-  );
-  
+  console.warn("⚠️ Redis no configurado. Rate limiting y cache usarán memoria local.");
+
   // Retornar un cliente que falla silenciosamente en desarrollo
   // Esto permite que el código funcione sin Redis en desarrollo
   return new UpstashRedis({
@@ -115,13 +107,9 @@ export async function isRedisAvailable(): Promise<boolean> {
   try {
     // Verificar si las variables de entorno están configuradas
     const hasUpstash = !!(
-      process.env.UPSTASH_REDIS_REST_URL &&
-      process.env.UPSTASH_REDIS_REST_TOKEN
+      process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
     );
-    const hasVercelKV = !!(
-      process.env.KV_REST_API_URL &&
-      process.env.KV_REST_API_TOKEN
-    );
+    const hasVercelKV = !!(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN);
 
     if (!hasUpstash && !hasVercelKV) {
       return false;
@@ -136,7 +124,7 @@ export async function isRedisAvailable(): Promise<boolean> {
         return false;
       }
     }
-    
+
     if (!redisClient) {
       return false;
     }
@@ -174,11 +162,7 @@ export const cache = {
   /**
    * Establece un valor en el cache con TTL
    */
-  async set<T>(
-    key: string,
-    value: T,
-    ttlSeconds: number = 300
-  ): Promise<void> {
+  async set<T>(key: string, value: T, ttlSeconds: number = 300): Promise<void> {
     try {
       if (!(await isRedisAvailable())) {
         return;

@@ -35,7 +35,8 @@ export async function GET() {
       data: {
         csrfToken: token,
       },
-      message: "Token CSRF generado correctamente. Incluir en header 'x-csrf-token' para requests POST/PUT/DELETE.",
+      message:
+        "Token CSRF generado correctamente. Incluir en header 'x-csrf-token' para requests POST/PUT/DELETE.",
     },
     {
       headers: response.headers,

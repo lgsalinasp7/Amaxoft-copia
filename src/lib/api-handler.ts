@@ -172,7 +172,7 @@ export function createApiHandler<TQuery = unknown, TBody = unknown, TResponse = 
 ) {
   return async (request: NextRequest): Promise<NextResponse> => {
     const startTime = Date.now();
-    
+
     // 1. Iniciar logging estructurado con contexto completo (senior-logging-pattern)
     const context = logApiStart(request, config.action, {
       query: Object.fromEntries(new URL(request.url).searchParams),
@@ -298,10 +298,9 @@ export function createApiHandler<TQuery = unknown, TBody = unknown, TResponse = 
 
       // 8. Log de éxito con métricas (senior-logging-pattern)
       const duration = Date.now() - startTime;
-      const resultId = result && typeof result === "object" && "id" in result 
-        ? String(result.id) 
-        : undefined;
-      
+      const resultId =
+        result && typeof result === "object" && "id" in result ? String(result.id) : undefined;
+
       logApiSuccess(context, config.action, {
         duration,
         resultId,
@@ -311,13 +310,13 @@ export function createApiHandler<TQuery = unknown, TBody = unknown, TResponse = 
           userId: user?.id,
         },
       });
-      
+
       // 9. Respuesta exitosa
       // Si el resultado ya es un NextResponse, retornarlo directamente
       if (result instanceof NextResponse) {
         return result;
       }
-      
+
       // Si el resultado tiene metadata de status, usarlo
       if (result && typeof result === "object" && "_meta" in result) {
         const { _meta, ...data } = result as any;
@@ -326,7 +325,7 @@ export function createApiHandler<TQuery = unknown, TBody = unknown, TResponse = 
           { status: _meta.status || 200 }
         );
       }
-      
+
       // Por defecto, envolver en respuesta estándar
       return NextResponse.json({ success: true, data: result });
     } catch (error) {

@@ -21,9 +21,7 @@ const envSchema = z.object({
   // ============================================
   // AUTENTICACIÓN JWT
   // ============================================
-  JWT_SECRET: z
-    .string()
-    .min(32, "JWT_SECRET debe tener al menos 32 caracteres para ser seguro"),
+  JWT_SECRET: z.string().min(32, "JWT_SECRET debe tener al menos 32 caracteres para ser seguro"),
   NEXTAUTH_SECRET: z
     .string()
     .min(32, "NEXTAUTH_SECRET debe tener al menos 32 caracteres para ser seguro")
@@ -162,10 +160,7 @@ export function validateEnv(env: NodeJS.ProcessEnv = process.env): ValidatedEnv 
       );
     }
 
-    if (
-      validated.NEXTAUTH_SECRET &&
-      insecureSecrets.includes(validated.NEXTAUTH_SECRET)
-    ) {
+    if (validated.NEXTAUTH_SECRET && insecureSecrets.includes(validated.NEXTAUTH_SECRET)) {
       throw new Error(
         "NEXTAUTH_SECRET no puede ser un valor por defecto inseguro en producción. " +
           "Genera un secret seguro con: openssl rand -base64 64"

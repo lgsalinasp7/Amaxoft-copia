@@ -11,7 +11,10 @@
  * @param fallback - Mensaje por defecto si no se puede extraer
  * @returns Mensaje de error como string
  */
-export function extractErrorMessage(error: unknown, fallback: string = "Error desconocido"): string {
+export function extractErrorMessage(
+  error: unknown,
+  fallback: string = "Error desconocido"
+): string {
   // String directo
   if (typeof error === "string") {
     return error;
@@ -95,7 +98,11 @@ export function sanitizeErrorForLog(error: unknown): Record<string, unknown> {
     }
 
     // Stack solo en desarrollo
-    if (process.env.NODE_ENV !== "production" && "stack" in error && typeof error.stack === "string") {
+    if (
+      process.env.NODE_ENV !== "production" &&
+      "stack" in error &&
+      typeof error.stack === "string"
+    ) {
       sanitized.stack = error.stack;
     }
 
@@ -111,7 +118,9 @@ export function sanitizeErrorForLog(error: unknown): Record<string, unknown> {
  * @param error - Error a verificar
  * @returns true si es un error de validación
  */
-export function isValidationError(error: unknown): error is { issues: Array<{ path: string[]; message: string }> } {
+export function isValidationError(
+  error: unknown
+): error is { issues: Array<{ path: string[]; message: string }> } {
   return (
     typeof error === "object" &&
     error !== null &&
@@ -125,7 +134,9 @@ export function isValidationError(error: unknown): error is { issues: Array<{ pa
  * @param error - Error de validación (ZodError)
  * @returns Objeto formateado con detalles de validación
  */
-export function formatValidationError(error: { issues: Array<{ path: string[]; message: string }> }): {
+export function formatValidationError(error: {
+  issues: Array<{ path: string[]; message: string }>;
+}): {
   error: string;
   details: Array<{ path: string[]; message: string }>;
 } {
@@ -143,7 +154,9 @@ export function formatValidationError(error: { issues: Array<{ path: string[]; m
  * @param error - Error a verificar
  * @returns true si es un error de validación
  */
-export function isValidationError(error: unknown): error is { issues: Array<{ path: string[]; message: string }> } {
+export function isValidationError(
+  error: unknown
+): error is { issues: Array<{ path: string[]; message: string }> } {
   return (
     typeof error === "object" &&
     error !== null &&

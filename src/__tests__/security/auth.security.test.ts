@@ -172,12 +172,9 @@ describe("Auth Security Tests", () => {
 
   describe("Input Validation", () => {
     it("debe rechazar intentos de SQL injection", async () => {
-      const request = new NextRequest(
-        "http://localhost/api/users?search='; DROP TABLE users; --",
-        {
-          method: "GET",
-        }
-      );
+      const request = new NextRequest("http://localhost/api/users?search='; DROP TABLE users; --", {
+        method: "GET",
+      });
 
       // Zod debe sanitizar el input, no ejecutarlo
       // El handler debe manejar esto sin errores 500
@@ -204,7 +201,10 @@ describe("Auth Security Tests", () => {
 
       // Zod debe validar y sanitizar el input
       // El contenido no debe contener scripts
-      const sanitizedName = '<script>alert("xss")</script>'.replace(/<script[^>]*>.*?<\/script>/gi, "");
+      const sanitizedName = '<script>alert("xss")</script>'.replace(
+        /<script[^>]*>.*?<\/script>/gi,
+        ""
+      );
 
       // En un caso real, Zod rechazaría esto o el sanitizer lo limpiaría
       expect(sanitizedName).not.toContain("<script>");

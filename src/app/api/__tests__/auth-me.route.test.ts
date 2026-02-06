@@ -40,7 +40,13 @@ jest.mock("@/lib/api-handler", () => ({
         email: "test@example.com",
       };
       try {
-        const result = await handler({ user: mockUser, query: {}, body: {}, request, logger: console });
+        const result = await handler({
+          user: mockUser,
+          query: {},
+          body: {},
+          request,
+          logger: console,
+        });
         return {
           status: 200,
           json: async () => ({ success: true, data: result }),

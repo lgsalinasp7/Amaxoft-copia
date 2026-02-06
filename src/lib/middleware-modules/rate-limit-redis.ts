@@ -141,11 +141,7 @@ export async function checkRateLimitRedis(
 /**
  * Helper para obtener clave de rate limit desde request
  */
-export function getRateLimitKey(
-  identifier?: string,
-  ip?: string,
-  userId?: string
-): string {
+export function getRateLimitKey(identifier?: string, ip?: string, userId?: string): string {
   if (identifier) {
     return identifier;
   }

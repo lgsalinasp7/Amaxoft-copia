@@ -335,19 +335,11 @@ export const POST = createApiHandler(
     const quotation = await quotationService.createQuotation(data);
 
     // Log de auditoría
-    await logDataChange(
-      request,
-      authContext || null,
-      "Quotation",
-      quotation.id,
-      "CREATE",
-      null,
-      {
-        consecutiveNumber: quotation.consecutiveNumber,
-        clientName: quotation.clientName,
-        finalTotal: quotation.finalTotal,
-      }
-    );
+    await logDataChange(request, authContext || null, "Quotation", quotation.id, "CREATE", null, {
+      consecutiveNumber: quotation.consecutiveNumber,
+      clientName: quotation.clientName,
+      finalTotal: quotation.finalTotal,
+    });
 
     logger.info(
       { quotationId: quotation.id, consecutiveNumber: quotation.consecutiveNumber },
