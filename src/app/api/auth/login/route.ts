@@ -145,20 +145,23 @@ export async function POST(request: NextRequest) {
 
     // Verificar contraseña hasheada
     if (!user.password) {
-      // Para usuarios sin password (migración), usar password temporal
-      const isValidPassword = password === "password123";
-      if (!isValidPassword) {
-        requestLogger.warn({ userId: user.id, email: user.email }, "Invalid password (no hash)");
-        throw createError.unauthorized("Contraseña incorrecta", ErrorCode.INVALID_CREDENTIALS);
-      }
-    } else {
-      // Verificar con bcrypt
-      const isValidPassword = await bcrypt.compare(password, user.password);
+      // Usuario sin password hash requiere restablecimiento de contraseña
+      requestLogger.warn(
+        { userId: user.id, email: user.email },
+        "User has no password hash - migration required"
+      );
+      throw createError.unauthorized(
+        "Su cuenta requiere restablecer la contraseña. Use 'Olvidé mi contraseña'.",
+        ErrorCode.PASSWORD_RESET_REQUIRED
+      );
+    }
 
-      if (!isValidPassword) {
-        requestLogger.warn({ userId: user.id, email: user.email }, "Invalid password");
-        throw createError.unauthorized("Contraseña incorrecta", ErrorCode.INVALID_CREDENTIALS);
-      }
+    // Verificar con bcrypt
+    const isValidPassword = await bcrypt.compare(password, user.password);
+
+    if (!isValidPassword) {
+      requestLogger.warn({ userId: user.id, email: user.email }, "Invalid password");
+      throw createError.unauthorized("Contraseña incorrecta", ErrorCode.INVALID_CREDENTIALS);
     }
 
     requestLogger.debug({ userId: user.id }, "Password validated");

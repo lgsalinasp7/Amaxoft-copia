@@ -5,6 +5,7 @@ import { logger } from "@/lib/logger";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { ContactType } from "@prisma/client";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
 
 const paramsSchema = z.object({
   id: z.string().min(1),
@@ -42,7 +43,7 @@ export async function PATCH(
 ) {
   try {
     const authResult = await withAuth(request, {
-      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+      requiredRoles: ROLE_GROUPS.STAFF,
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -110,8 +111,8 @@ export async function PATCH(
     }
 
     // Verificar permisos: asesores solo pueden actualizar sus propias interacciones
-    const isAdmin = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"].includes(user.role);
-    const isAdvisor = ["ASIN", "ASEX"].includes(user.role);
+    const isAdmin = ROLE_GROUPS.MANAGEMENT.includes(user.role);
+    const isAdvisor = ROLE_GROUPS.ALL_ADVISORS.includes(user.role);
 
     if (isAdvisor) {
       const advisor = await prisma.advisor.findUnique({
@@ -192,7 +193,7 @@ export async function DELETE(
 ) {
   try {
     const authResult = await withAuth(request, {
-      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+      requiredRoles: ROLE_GROUPS.STAFF,
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -228,8 +229,8 @@ export async function DELETE(
     }
 
     // Verificar permisos: asesores solo pueden eliminar sus propias interacciones
-    const isAdmin = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"].includes(user.role);
-    const isAdvisor = ["ASIN", "ASEX"].includes(user.role);
+    const isAdmin = ROLE_GROUPS.MANAGEMENT.includes(user.role);
+    const isAdvisor = ROLE_GROUPS.ALL_ADVISORS.includes(user.role);
 
     if (isAdvisor) {
       const advisor = await prisma.advisor.findUnique({

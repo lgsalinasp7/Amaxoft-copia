@@ -382,9 +382,19 @@ export class QuotationRepository extends BaseRepository<
       dateFrom,
       dateTo,
       page,
-      limit = 10,
+      limit: rawLimit = 10,
       cursor,
     } = filters;
+
+    // Asegurar que limit y page sean números (pueden venir como string desde query params)
+    const limit =
+      typeof rawLimit === "string"
+        ? parseInt(rawLimit, 10) || 10
+        : typeof rawLimit === "number"
+          ? rawLimit
+          : 10;
+    const pageNum =
+      typeof page === "string" ? parseInt(page, 10) || 1 : typeof page === "number" ? page : 1;
 
     const where: any = {};
     const baseConditions: any[] = [];
@@ -451,7 +461,9 @@ export class QuotationRepository extends BaseRepository<
 
     // Usar cursor pagination si se proporciona cursor
     const useCursorPagination = !!cursor;
-    const take = limit + (useCursorPagination ? 1 : 0);
+    // Asegurar que limit sea un número válido (ya está validado arriba, pero por seguridad)
+    const numericLimit = limit > 0 && limit <= 100 ? limit : 10;
+    const take = numericLimit + (useCursorPagination ? 1 : 0);
 
     const queryOptions: any = {
       where,
@@ -463,8 +475,8 @@ export class QuotationRepository extends BaseRepository<
     if (useCursorPagination) {
       queryOptions.cursor = { id: cursor };
       queryOptions.skip = 1;
-    } else if (page !== undefined) {
-      queryOptions.skip = (page - 1) * limit;
+    } else if (pageNum !== undefined) {
+      queryOptions.skip = (pageNum - 1) * numericLimit;
     }
 
     const [quotations, total] = await Promise.all([
@@ -474,7 +486,7 @@ export class QuotationRepository extends BaseRepository<
 
     // Cursor pagination
     if (useCursorPagination) {
-      const hasMore = quotations.length > limit;
+      const hasMore = quotations.length > numericLimit;
       const items = hasMore ? quotations.slice(0, -1) : quotations;
       const nextCursor = hasMore ? items[items.length - 1]?.id : null;
 
@@ -489,9 +501,9 @@ export class QuotationRepository extends BaseRepository<
     return {
       quotations: quotations as QuotationWithRelations[],
       total,
-      page: page || 1,
-      limit,
-      totalPages: total > 0 ? Math.ceil(total / limit) : 0,
+      page: pageNum || 1,
+      limit: numericLimit,
+      totalPages: total > 0 ? Math.ceil(total / numericLimit) : 0,
     };
   }
 

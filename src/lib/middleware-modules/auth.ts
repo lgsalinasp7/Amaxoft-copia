@@ -39,8 +39,24 @@ async function verifyJWTToken(request: NextRequest): Promise<any | null> {
       return null;
     }
 
-    const jwtSecret =
-      process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET || "fallback-secret-key";
+    // Validar que JWT_SECRET esté configurado y sea seguro
+    const jwtSecret = process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET;
+
+    if (!jwtSecret) {
+      console.error(
+        "JWT_SECRET must be defined in environment variables. " +
+          "Generate a secure secret with: openssl rand -base64 64"
+      );
+      return null;
+    }
+
+    if (jwtSecret.length < 32) {
+      console.error(
+        `JWT_SECRET must be at least 32 characters long (current: ${jwtSecret.length}). ` +
+          "Generate a secure secret with: openssl rand -base64 64"
+      );
+      return null;
+    }
 
     const decoded = jwt.verify(token, jwtSecret) as any;
     return decoded;

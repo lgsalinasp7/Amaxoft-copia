@@ -4,6 +4,7 @@ import { handleApiError } from "@/lib/error-handler";
 import { logger } from "@/lib/logger";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
 import {
   AdvisorQuotationStatus,
   QuotationStatus,
@@ -92,7 +93,7 @@ export async function POST(request: NextRequest) {
   try {
     // Autenticación y autorización - Permitir asesores y administradores
     const authResult = await withAuth(request, {
-      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+      requiredRoles: ROLE_GROUPS.STAFF,
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -101,8 +102,7 @@ export async function POST(request: NextRequest) {
     const user = authResult.context!.user;
 
     // Verificar que el usuario sea un asesor o administrador
-    const allowedRoles = ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
-    if (!allowedRoles.includes(user.role)) {
+    if (!ROLE_GROUPS.STAFF.includes(user.role)) {
       return NextResponse.json(
         { success: false, error: "No tienes permisos para tomar cotizaciones" },
         { status: 403 }
@@ -326,7 +326,7 @@ export async function POST(request: NextRequest) {
     try {
       const adminUsers = await prisma.user.findMany({
         where: {
-          role: { in: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"] },
+          role: { in: ROLE_GROUPS.MANAGEMENT },
           isActive: true,
         },
         select: { id: true },

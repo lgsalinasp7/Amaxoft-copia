@@ -19,6 +19,9 @@ const withNextra = require("nextra")({
 const nextConfig: NextConfig = {
   /* config options here */
 
+  // Nota: instrumentationHook fue removido en Next.js 15
+  // La instrumentación ahora se habilita automáticamente si existe instrumentation.ts
+
   // Deshabilitar generación estática para páginas de error durante el build
   // Esto evita problemas con el pre-rendering en desarrollo
   // skipTrailingSlashRedirect: Removido temporalmente debido a incompatibilidad con Next.js 15.5.0

@@ -1,34 +1,17 @@
-import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withAuth } from "@/lib/middleware-modules/auth";
-import { validateQuery, validateBody } from "@/lib/middleware-modules/validation";
+import { createApiHandler } from "@/lib/api-handler";
 import { logDataChange } from "@/lib/middleware-modules/audit";
-import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
-import { handleApiError } from "@/lib/error-handler";
+import { RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
 import { invoiceService } from "@/services/invoiceService";
 import { InvoiceStatus } from "@prisma/client";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
+import { listQuerySchema } from "@/lib/validations/common-schemas";
 
 // Esquemas de validación
-const getInvoicesQuerySchema = z.object({
+const getInvoicesQuerySchema = listQuerySchema.extend({
   userId: z.string().optional(),
   status: z.nativeEnum(InvoiceStatus).optional(),
-  dateFrom: z
-    .string()
-    .transform((val) => new Date(val))
-    .optional(),
-  dateTo: z
-    .string()
-    .transform((val) => new Date(val))
-    .optional(),
-  search: z.string().optional(),
-  page: z
-    .string()
-    .transform((val) => parseInt(val) || 1)
-    .optional(),
-  limit: z
-    .string()
-    .transform((val) => parseInt(val) || 10)
-    .optional(),
+  tenantId: z.string().optional(),
 });
 
 const createInvoiceSchema = z.object({
@@ -155,51 +138,21 @@ const createInvoiceSchema = z.object({
  *               $ref: '#/components/schemas/Error'
  */
 // GET /api/invoices - Listar facturas
-export async function GET(request: NextRequest) {
-  try {
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
-    }
-
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: [
-        "USST",
-        "USPR",
-        "USPL",
-        "ASIN",
-        "ASEX",
-        "ADM1",
-        "ADM2",
-        "CEO1",
-        "CEO2",
-        "CEO3",
-        "CEOM",
-      ],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
-
-    // Validación de query parameters
-    const queryResult = await validateQuery(request, getInvoicesQuerySchema);
-    if (!queryResult.success) {
-      return queryResult.response!;
-    }
-
-    const filters = queryResult.data!;
+export const GET = createApiHandler(
+  {
+    action: "listar_facturas",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.AUTHENTICATED,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.GENERAL,
+    querySchema: getInvoicesQuerySchema,
+  },
+  async ({ query: filters }) => {
     const invoices = await invoiceService.getInvoices(filters);
-
-    return NextResponse.json({
-      success: true,
-      data: invoices,
-    });
-  } catch (error) {
-    return handleApiError(error);
+    return invoices;
   }
-}
+);
 
 /**
  * @swagger
@@ -349,68 +302,42 @@ export async function GET(request: NextRequest) {
  *               $ref: '#/components/schemas/Error'
  */
 // POST /api/invoices - Crear factura electrónica
-export async function POST(request: NextRequest) {
-  try {
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.CREATE);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
-    }
-
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
-
-    // Validación del body
-    const bodyResult = await validateBody(request, createInvoiceSchema);
-    if (!bodyResult.success) {
-      return bodyResult.response!;
-    }
-
-    const invoiceData = bodyResult.data!;
+export const POST = createApiHandler(
+  {
+    action: "crear_factura_electronica",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.MANAGEMENT,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.CREATE,
+    bodySchema: createInvoiceSchema,
+  },
+  async ({ body, authContext, request, logger }) => {
+    logger.info({}, "Creating electronic invoice");
 
     // Crear factura
-    const invoice = await invoiceService.createInvoice(invoiceData);
+    const invoice = await invoiceService.createInvoice(body);
 
     // Log de auditoría
-    await logDataChange(
-      request,
-      authResult.context!,
-      "ElectronicInvoice",
-      invoice.id,
-      "CREATE",
-      null,
-      {
-        invoiceNumber: invoice.invoiceNumber,
-        cufe: invoice.cufe,
-        total: invoice.payableAmount,
-      }
-    );
-
-    return NextResponse.json(
-      {
-        success: true,
-        data: invoice,
-        message: "Factura electrónica creada exitosamente",
-      },
-      { status: 201 }
-    );
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
+    if (authContext) {
+      await logDataChange(
+        request,
+        authContext,
+        "ElectronicInvoice",
+        invoice.id,
+        "CREATE",
+        null,
         {
-          success: false,
-          error: "Datos de entrada inválidos",
-          details: error.issues,
-        },
-        { status: 400 }
+          invoiceNumber: invoice.invoiceNumber,
+          cufe: invoice.cufe,
+          total: invoice.payableAmount,
+        }
       );
     }
 
-    return handleApiError(error);
+    return {
+      ...invoice,
+      _meta: { message: "Factura electrónica creada exitosamente", status: 201 },
+    };
   }
-}
+);

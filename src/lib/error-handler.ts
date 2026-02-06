@@ -21,6 +21,7 @@ import {
 } from "./errors";
 import { logger } from "./logger";
 import type { ApiContext } from "./api-context";
+import { captureException, setContext } from "./monitoring/sentry";
 
 /**
  * Interfaz para respuestas de error estandarizadas
@@ -201,6 +202,39 @@ export function handleApiError(
     },
     `API error handled: ${appError.message} [${appError.errorCode}]${context?.requestId ? ` - Request ID: ${context.requestId}` : ""}`
   );
+
+  // Capturar en Sentry si hay contexto disponible y es un error del servidor (500+)
+  // Los errores de validación (400) no se capturan para evitar ruido
+  if (context && appError.statusCode >= 500) {
+    setContext("api_context", {
+      requestId: context.requestId,
+      endpoint: context.endpoint,
+      method: context.method,
+      tenantId: context.tenantId,
+      tenantSlug: context.tenantSlug,
+      ip: context.ip,
+      userAgent: context.userAgent,
+    });
+
+    setContext("error_details", {
+      errorCode: appError.errorCode,
+      statusCode: appError.statusCode,
+      errorName: appError.name,
+      details: appError.details,
+    });
+
+    // Crear un Error para capturar en Sentry si no es ya un Error
+    const errorToCapture =
+      appError instanceof Error
+        ? appError
+        : new Error(appError.message);
+
+    captureException(errorToCapture, {
+      errorCode: appError.errorCode,
+      statusCode: appError.statusCode,
+      details: appError.details,
+    });
+  }
 
   // Retornar respuesta estandarizada
   const response: ApiErrorResponse = {

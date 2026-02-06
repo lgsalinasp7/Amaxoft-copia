@@ -1,34 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withAuth } from "@/lib/middleware-modules/auth";
-import { validateQuery, validateBody } from "@/lib/middleware-modules/validation";
 import { logDataChange } from "@/lib/middleware-modules/audit";
-import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
+import { RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
+import { createApiHandler } from "@/lib/api-handler";
 import { handleApiError } from "@/lib/error-handler";
 import { paymentService } from "@/services/paymentService";
 import { PaymentStatus, PaymentProvider, PaymentMethod } from "@prisma/client";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
+import { listQuerySchema } from "@/lib/validations/common-schemas";
 
 // Esquemas de validación
-const getPaymentsQuerySchema = z.object({
+const getPaymentsQuerySchema = listQuerySchema.extend({
   orderId: z.string().optional(),
   status: z.nativeEnum(PaymentStatus).optional(),
   provider: z.nativeEnum(PaymentProvider).optional(),
-  dateFrom: z
-    .string()
-    .transform((val) => new Date(val))
-    .optional(),
-  dateTo: z
-    .string()
-    .transform((val) => new Date(val))
-    .optional(),
-  page: z
-    .string()
-    .transform((val) => parseInt(val) || 1)
-    .optional(),
-  limit: z
-    .string()
-    .transform((val) => parseInt(val) || 10)
-    .optional(),
+  userId: z.string().optional(),
+  quotationId: z.string().optional(),
 });
 
 const createPaymentSchema = z.object({
@@ -284,119 +271,71 @@ const createPaymentSchema = z.object({
  *               $ref: '#/components/schemas/Error'
  */
 // GET /api/payments - Listar pagos
-export async function GET(request: NextRequest) {
-  try {
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
-    }
-
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: [
-        "USST",
-        "USPR",
-        "USPL",
-        "ASIN",
-        "ASEX",
-        "ADM1",
-        "ADM2",
-        "CEO1",
-        "CEO2",
-        "CEO3",
-        "CEOM",
-      ],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
-
-    // Validación de query parameters
-    const queryResult = await validateQuery(request, getPaymentsQuerySchema);
-    if (!queryResult.success) {
-      return queryResult.response!;
-    }
-
-    const filters = queryResult.data!;
+export const GET = createApiHandler(
+  {
+    action: "listar_pagos",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.AUTHENTICATED,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.GENERAL,
+    querySchema: getPaymentsQuerySchema,
+  },
+  async ({ query: filters }) => {
     const payments = await paymentService.getPayments(filters);
-
-    return NextResponse.json({
-      success: true,
-      data: payments,
-    });
-  } catch (error) {
-    return handleApiError(error);
+    return payments;
   }
-}
+);
 
 // POST /api/payments - Crear intención de pago
-export async function POST(request: NextRequest) {
-  try {
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.PAYMENT);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
+export const POST = createApiHandler(
+  {
+    action: "create_payment",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.AUTHENTICATED,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.PAYMENT,
+    bodySchema: createPaymentSchema,
+    csrf: true, // POST requiere CSRF
+  },
+  async ({ user: authUser, authContext, body: paymentData, request, logger }) => {
+    if (!authUser) {
+      throw new Error("Usuario no autenticado");
     }
-
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: [
-        "USST",
-        "USPR",
-        "USPL",
-        "ASIN",
-        "ASEX",
-        "ADM1",
-        "ADM2",
-        "CEO1",
-        "CEO2",
-        "CEO3",
-        "CEOM",
-      ],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
-
-    // Validación del body
-    const bodyResult = await validateBody(request, createPaymentSchema);
-    if (!bodyResult.success) {
-      return bodyResult.response!;
-    }
-
-    const paymentData = bodyResult.data!;
 
     // Crear intención de pago
     const payment = await paymentService.createPayment(paymentData);
 
     // Log de auditoría
-    await logDataChange(request, authResult.context!, "Payment", payment.id, "CREATE", null, {
-      orderId: payment.orderId,
-      amount: payment.amount,
-      provider: payment.provider,
-    });
-
-    return NextResponse.json(
-      {
-        success: true,
-        data: payment,
-        message: "Intención de pago creada exitosamente",
-      },
-      { status: 201 }
-    );
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
+    if (authContext) {
+      await logDataChange(
+        request,
+        authContext,
+        "Payment",
+        payment.id,
+        "CREATE",
+        null,
         {
-          success: false,
-          error: "Datos de entrada inválidos",
-          details: error.issues,
-        },
-        { status: 400 }
+          orderId: payment.orderId,
+          amount: payment.amount,
+          provider: payment.provider,
+        }
       );
     }
 
-    return handleApiError(error);
+    logger.info(
+      { paymentId: payment.id, orderId: payment.orderId, amount: payment.amount },
+      "Payment created successfully"
+    );
+
+    // Retornar objeto con metadata para status 201 y mensaje personalizado
+    return {
+      ...payment,
+      _meta: {
+        status: 201,
+        message: "Intención de pago creada exitosamente",
+      },
+    };
   }
-}
+);

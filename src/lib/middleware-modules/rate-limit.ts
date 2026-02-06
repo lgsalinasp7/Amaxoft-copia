@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ErrorCode } from "@/lib/errors";
+import { checkRateLimitRedis, getRateLimitKey } from "./rate-limit-redis";
+import { isRedisAvailable } from "@/lib/redis";
 
-interface RateLimitConfig {
+export interface RateLimitConfig {
   windowMs: number; // Ventana de tiempo en milisegundos
   maxRequests: number; // Máximo número de requests
   message?: string;
@@ -78,6 +80,30 @@ export class RateLimitMiddleware {
     resetTime?: number;
     response?: NextResponse;
   }> {
+    // Intentar usar Redis si está disponible (rate limiting distribuido)
+    if (await isRedisAvailable()) {
+      const key = this.getKey(request, identifier);
+      const ip = request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "unknown";
+      const rateLimitKey = getRateLimitKey(identifier, ip, undefined);
+      
+      const redisResult = await checkRateLimitRedis(
+        rateLimitKey,
+        config.maxRequests,
+        config.windowMs
+      );
+      
+      // Si Redis funcionó, retornar resultado
+      if (redisResult.response || redisResult.success !== undefined) {
+        return {
+          success: redisResult.success,
+          remaining: redisResult.remaining,
+          resetTime: redisResult.resetAt,
+          response: redisResult.response,
+        };
+      }
+    }
+    
+    // Fallback a sistema en memoria si Redis no está disponible
     const key = this.getKey(request, identifier);
     const now = Date.now();
     const windowStart = now - config.windowMs;
@@ -223,11 +249,12 @@ export class RateLimitMiddleware {
       message: "Too many requests from this IP",
     },
 
-    // Límites para autenticación (ajustados para desarrollo)
+    // Límites para autenticación (más estricto para seguridad)
     AUTH: {
       windowMs: 15 * 60 * 1000, // 15 minutos
-      maxRequests: process.env.NODE_ENV === "development" ? 50 : 10, // 50 en dev, 10 en prod
-      message: "Too many authentication attempts",
+      maxRequests: process.env.NODE_ENV === "development" ? 50 : 5, // 50 en dev, 5 en prod (reducido de 10)
+      message: "Demasiados intentos de autenticación. Intente nuevamente más tarde.",
+      blockDurationMs: 30 * 60 * 1000, // Bloqueo de 30 minutos después de exceder límite
     },
 
     // Límites para APIs críticas

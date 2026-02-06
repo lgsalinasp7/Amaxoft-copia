@@ -29,6 +29,7 @@ import { NextRequest } from "next/server";
 import { logger } from "@/infrastructure/logging";
 import { extractApiContext, ApiContext } from "./api-context";
 import { ErrorCode } from "./errors";
+import { captureException, setUser, setContext } from "./monitoring/sentry";
 
 export interface LogApiStartOptions {
   /**
@@ -202,6 +203,59 @@ export function logApiError(
     },
     `[${operation}] Error en operación: ${errorDetails.message} [${errorCode}]`
   );
+
+  // Capturar en Sentry con contexto completo
+  // Solo capturar errores críticos del servidor (500+) para optimizar el uso del plan gratuito
+  // NO capturar: errores de validación (400), autenticación (401), autorización (403), 
+  // no encontrado (404), conflictos (409), rate limiting (429)
+  const shouldCaptureInSentry =
+    errorCode === ErrorCode.INTERNAL_ERROR ||
+    errorCode === ErrorCode.DATABASE_ERROR ||
+    errorCode === ErrorCode.EXTERNAL_SERVICE_ERROR ||
+    errorCode === ErrorCode.EMAIL_SERVICE_ERROR ||
+    errorCode === ErrorCode.PAYMENT_SERVICE_ERROR;
+
+  if (shouldCaptureInSentry) {
+    // Establecer contexto de usuario si está disponible
+    if (context.userId) {
+      setUser({
+        id: context.userId,
+        email: context.userEmail || undefined,
+      });
+    }
+
+    // Establecer contexto de la API
+    setContext("api_context", {
+      requestId: context.requestId,
+      operation,
+      endpoint: context.endpoint,
+      method: context.method,
+      tenantId: context.tenantId,
+      tenantSlug: context.tenantSlug,
+      ip: context.ip,
+      userAgent: context.userAgent,
+    });
+
+    // Establecer contexto del error
+    setContext("error_details", {
+      errorCode,
+      errorName: errorDetails.name,
+      errorType: errorDetails.type,
+      ...options.context,
+    });
+
+    // Capturar excepción con contexto adicional
+    const errorToCapture =
+      options.error instanceof Error
+        ? options.error
+        : new Error(String(options.error));
+
+    captureException(errorToCapture, {
+      operation,
+      errorCode,
+      ...options.context,
+    });
+  }
 }
 
 /**

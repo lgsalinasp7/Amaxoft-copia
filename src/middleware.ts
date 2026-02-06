@@ -12,7 +12,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { logger } from "@/lib/logger";
 import {
   detectTenantSlug,
-  applySecurityHeaders,
   extractToken,
   validateToken,
   isPublicPath,
@@ -23,6 +22,7 @@ import {
   extractTenantSlugFromPath,
   validateTenantSessionForRoute,
 } from "@/lib/middleware-modules";
+import { applySecurityHeaders } from "@/lib/middleware-modules/security-headers";
 
 /**
  * Genera un request ID único
@@ -65,7 +65,7 @@ export async function middleware(request: NextRequest) {
       const response = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
       response.headers.set("x-request-id", requestId);
       response.headers.set("x-tenant-slug", tenantSlug);
-      return applySecurityHeaders(response);
+      return applySecurityHeaders(response, request).response;
     }
   }
 
@@ -76,14 +76,14 @@ export async function middleware(request: NextRequest) {
     requestLogger.debug({}, "Public route access");
     const response = NextResponse.next({ request: { headers: requestHeaders } });
     response.headers.set("x-request-id", requestId);
-    return applySecurityHeaders(response);
+    return applySecurityHeaders(response, request).response;
   }
 
   // Si no es pública ni protegida, permitir acceso
   if (!isProtectedPath(pathname)) {
     const response = NextResponse.next({ request: { headers: requestHeaders } });
     response.headers.set("x-request-id", requestId);
-    return applySecurityHeaders(response);
+    return applySecurityHeaders(response, request).response;
   }
 
   // ============================================
@@ -128,7 +128,7 @@ export async function middleware(request: NextRequest) {
       landingUrl.searchParams.set("user", payload.email);
       const response = NextResponse.redirect(landingUrl);
       response.headers.set("x-request-id", requestId);
-      return applySecurityHeaders(response);
+      return applySecurityHeaders(response, request).response;
     }
 
     requestLogger.info(
@@ -167,7 +167,7 @@ export async function middleware(request: NextRequest) {
             { status: 401 }
           );
           response.headers.set("x-request-id", requestId);
-          return applySecurityHeaders(response);
+          return applySecurityHeaders(response, request).response;
         }
 
         // Para páginas web, redirigir a entrada de tenant
@@ -176,7 +176,7 @@ export async function middleware(request: NextRequest) {
         enterTenantUrl.searchParams.set("tenant", routeTenantSlug);
         const response = NextResponse.redirect(enterTenantUrl);
         response.headers.set("x-request-id", requestId);
-        return applySecurityHeaders(response);
+        return applySecurityHeaders(response, request).response;
       }
 
       // Agregar info de sesión de tenant a headers
@@ -206,7 +206,7 @@ export async function middleware(request: NextRequest) {
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("x-request-id", requestId);
-  return applySecurityHeaders(response);
+  return applySecurityHeaders(response, request).response;
 }
 
 /**
@@ -222,13 +222,13 @@ function handleUnauthorized(
     loginUrl.searchParams.set("redirect", pathname);
     const response = NextResponse.redirect(loginUrl);
     response.headers.set("x-request-id", requestId);
-    return applySecurityHeaders(response);
+    return applySecurityHeaders(response, request).response;
   }
 
   if (isApiRoute(pathname)) {
     const response = NextResponse.json({ success: false, error: "No autorizado" }, { status: 401 });
     response.headers.set("x-request-id", requestId);
-    return applySecurityHeaders(response);
+    return applySecurityHeaders(response, request).response;
   }
 
   const response = NextResponse.json(
@@ -236,7 +236,7 @@ function handleUnauthorized(
     { status: 401 }
   );
   response.headers.set("x-request-id", requestId);
-  return applySecurityHeaders(response);
+  return applySecurityHeaders(response, request).response;
 }
 
 // Aplicar middleware a rutas específicas

@@ -5,6 +5,7 @@ import { logger } from "@/lib/logger";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { AdvisorQuotationStatus, QuotationStatus } from "@prisma/client";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
 
 const advisorIdParamsSchema = z.object({
   id: z.string().min(1),
@@ -23,7 +24,7 @@ const advisorIdParamsSchema = z.object({
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const authResult = await withAuth(request, {
-      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+      requiredRoles: ROLE_GROUPS.STAFF,
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -64,8 +65,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     // Verificar permisos: asesores solo pueden ver sus propias métricas
-    const isAdmin = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"].includes(user.role);
-    const isAdvisor = ["ASIN", "ASEX"].includes(user.role);
+    const isAdmin = ROLE_GROUPS.MANAGEMENT.includes(user.role);
+    const isAdvisor = ROLE_GROUPS.ALL_ADVISORS.includes(user.role);
 
     if (isAdvisor) {
       if (advisor.userId !== user.id) {

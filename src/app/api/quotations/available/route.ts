@@ -4,11 +4,14 @@ import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { QuotationStatus, Prisma } from "@prisma/client";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
+import { listQuerySchema } from "@/lib/validations/common-schemas";
+import { createApiHandler } from "@/lib/api-handler";
+import { RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
 
-const getAvailableQuotationsSchema = z.object({
-  page: z.string().optional().default("1"),
-  limit: z.string().optional().default("10"),
+const getAvailableQuotationsSchema = listQuerySchema.extend({
   status: z.nativeEnum(QuotationStatus).optional(),
+  advisorId: z.string().optional(),
 });
 
 /**
@@ -124,49 +127,29 @@ const getAvailableQuotationsSchema = z.object({
  *       500:
  *         description: Error interno del servidor
  */
-export async function GET(request: NextRequest) {
-  try {
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
+export const GET = createApiHandler(
+  {
+    action: "listar_cotizaciones_disponibles",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.STAFF,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.GENERAL,
+    querySchema: getAvailableQuotationsSchema,
+  },
+  async ({ query: filters, user }) => {
+    if (!user) {
+      throw new Error("Usuario no autenticado");
     }
-
-    const user = authResult.context!.user;
 
     // Verificar que el usuario tenga permisos para ver cotizaciones disponibles
-    const allowedRoles = ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
-    if (!allowedRoles.includes(user.role)) {
-      return NextResponse.json(
-        { success: false, error: "No tienes permisos para ver cotizaciones disponibles" },
-        { status: 403 }
-      );
+    if (!ROLE_GROUPS.STAFF.includes(user.role)) {
+      throw new Error("No tienes permisos para ver cotizaciones disponibles");
     }
 
-    const { searchParams } = new URL(request.url);
-    const queryParams = {
-      page: searchParams.get("page") || "1",
-      limit: searchParams.get("limit") || "10",
-      status: searchParams.get("status") || undefined,
-    };
-
-    const validation = getAvailableQuotationsSchema.safeParse(queryParams);
-    if (!validation.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Parámetros inválidos",
-          details: validation.error.issues,
-        },
-        { status: 400 }
-      );
-    }
-
-    const { page, limit, status } = validation.data;
-    const pageNum = parseInt(page);
-    const limitNum = parseInt(limit);
+    const { page = 1, limit = 10, status } = filters;
+    const pageNum = typeof page === "string" ? parseInt(page) : page;
+    const limitNum = typeof limit === "string" ? parseInt(limit) : limit;
     const skip = (pageNum - 1) * limitNum;
 
     // Construir filtros
@@ -250,19 +233,14 @@ export async function GET(request: NextRequest) {
     // Contar total de cotizaciones
     const total = await prisma.quotation.count({ where: whereClause });
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        quotations: quotationsWithTime,
-        pagination: {
-          page: pageNum,
-          limit: limitNum,
-          total,
-          totalPages: Math.ceil(total / limitNum),
-        },
+    return {
+      quotations: quotationsWithTime,
+      pagination: {
+        page: pageNum,
+        limit: limitNum,
+        total,
+        totalPages: Math.ceil(total / limitNum),
       },
-    });
-  } catch (error) {
-    return handleApiError(error);
+    };
   }
-}
+);

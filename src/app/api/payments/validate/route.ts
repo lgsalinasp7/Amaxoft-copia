@@ -3,6 +3,7 @@ import { withAuth } from "@/lib/middleware-modules/auth";
 import { logger } from "@/lib/logger";
 import { handleApiError } from "@/lib/error-handler";
 import { prisma } from "@/lib/prisma";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
 import {
   trackPaymentValidated,
   trackMembershipActivated,
@@ -53,7 +54,7 @@ export async function POST(request: NextRequest) {
   try {
     // Autenticacion y autorizacion - solo asesores y admins
     const authResult = await withAuth(request, {
-      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+      requiredRoles: ROLE_GROUPS.STAFF,
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -387,7 +388,7 @@ export async function POST(request: NextRequest) {
       // 2. Notificar a admins y CEOs sobre el pago validado
       const adminUsers = await prisma.user.findMany({
         where: {
-          role: { in: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"] },
+          role: { in: ROLE_GROUPS.MANAGEMENT },
           isActive: true,
         },
         select: { id: true },

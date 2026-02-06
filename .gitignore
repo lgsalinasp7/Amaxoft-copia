@@ -205,3 +205,5 @@ id_github_amaxoftcolombia.pub
 id_rsa*
 *.pem
 *.key
+# Sentry Config File
+.env.sentry-build-plugin

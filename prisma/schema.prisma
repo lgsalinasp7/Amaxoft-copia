@@ -286,6 +286,8 @@ model Order {
   @@index([userId, status])
   @@index([paymentStatus])
   @@index([userId, createdAt])
+  // Índices compuestos adicionales para optimización
+  @@index([userId, status, createdAt])
   @@map("orders")
 }
 
@@ -325,6 +327,8 @@ model Payment {
   @@index([createdAt])
   @@index([transactionId])
   @@index([provider, status])
+  // Índice compuesto para queries por orderId y status (útil para filtrar pagos de una orden)
+  @@index([orderId, status, createdAt])
   @@map("payments")
 }
 
@@ -694,6 +698,8 @@ model Project {
   @@index([userId, createdAt])
   @@index([quotationId])
   @@index([orderId])
+  // Índice compuesto adicional para queries por usuario y estado
+  @@index([userId, status])
   @@map("projects")
 }
 
@@ -1056,6 +1062,8 @@ model Quotation {
   @@index([createdAt])
   @@index([membershipId, status])
   @@index([clientEmail, createdAt])
+  // Índices compuestos adicionales para optimización de queries comunes
+  @@index([userId, status, createdAt])
   @@map("quotations")
 }
 
@@ -1578,6 +1586,9 @@ model TenantUserAccess {
   @@index([userId, isActive])
   @@index([tenantId, isActive])
   @@index([appRoleId])
+  // Índices compuestos adicionales para optimización de queries comunes
+  @@index([userId, tenantId, isActive])
+  @@index([tenantId, appRoleId, isActive])
   @@map("tenant_user_access")
 }
 

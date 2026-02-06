@@ -6,6 +6,7 @@ import { PinService } from "@/services/pinService";
 import { EmailService } from "@/services/emailService";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
 
 const quotationIdParamsSchema = z.object({
   id: z.string().min(1),
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+      requiredRoles: ROLE_GROUPS.STAFF,
     });
     if (!authResult.success) {
       return authResult.response!;

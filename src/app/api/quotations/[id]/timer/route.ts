@@ -5,6 +5,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { TimerService } from "@/services/timerService";
 import { AdvisorQuotationStatus } from "@prisma/client";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
 
 const quotationIdParamsSchema = z.object({
   id: z.string().min(1),
@@ -91,7 +92,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   try {
     // Autenticación y autorización
     const authResult = await withAuth(request, {
-      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+      requiredRoles: ROLE_GROUPS.STAFF,
     });
     if (!authResult.success) {
       return authResult.response!;

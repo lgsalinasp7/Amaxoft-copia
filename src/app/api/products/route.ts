@@ -3,6 +3,18 @@ import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { handleApiError } from "@/lib/error-handler";
 import { createError, ErrorCode } from "@/lib/errors";
+import { listQuerySchema } from "@/lib/validations/common-schemas";
+import { createApiHandler } from "@/lib/api-handler";
+import { RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
+
+// Schema de validación para queries de productos
+const productsQuerySchema = listQuerySchema.extend({
+  categoryId: z.string().optional(),
+  minPrice: z.string().transform((val) => parseFloat(val)).optional(),
+  maxPrice: z.string().transform((val) => parseFloat(val)).optional(),
+  includeInactive: z.string().transform((val) => val === "true").optional(),
+});
 
 // Schema de validación para crear producto
 const productSchema = z.object({
@@ -121,43 +133,42 @@ const productSchema = z.object({
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function GET(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const categoryId = searchParams.get("categoryId");
-    const search = searchParams.get("search");
-    const minPrice = searchParams.get("minPrice");
-    const maxPrice = searchParams.get("maxPrice");
-    const includeInactive = searchParams.get("includeInactive") === "true";
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "12");
-
-    const skip = (page - 1) * limit;
+export const GET = createApiHandler(
+  {
+    action: "listar_productos",
+    auth: {
+      required: false, // Endpoint público para landing page
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.GENERAL,
+    querySchema: productsQuerySchema,
+  },
+  async ({ query: filters }) => {
+    const skip = ((filters.page || 1) - 1) * (filters.limit || 12);
 
     const where: Record<string, unknown> = {};
 
     // Solo filtrar por isActive si no se solicita incluir inactivos
-    if (!includeInactive) {
+    if (!filters.includeInactive) {
       where.isActive = true;
     }
 
     // Filtros
-    if (categoryId) {
-      where.categoryId = categoryId;
+    if (filters.categoryId) {
+      where.categoryId = filters.categoryId;
     }
 
-    if (search) {
+    if (filters.search) {
       where.OR = [
-        { name: { contains: search, mode: "insensitive" } },
-        { description: { contains: search, mode: "insensitive" } },
-        { sku: { contains: search, mode: "insensitive" } },
+        { name: { contains: filters.search, mode: "insensitive" } },
+        { description: { contains: filters.search, mode: "insensitive" } },
+        { sku: { contains: filters.search, mode: "insensitive" } },
       ];
     }
 
-    if (minPrice || maxPrice) {
+    if (filters.minPrice || filters.maxPrice) {
       where.price = {} as Record<string, unknown>;
-      if (minPrice) (where.price as Record<string, unknown>).gte = parseFloat(minPrice);
-      if (maxPrice) (where.price as Record<string, unknown>).lte = parseFloat(maxPrice);
+      if (filters.minPrice) (where.price as Record<string, unknown>).gte = filters.minPrice;
+      if (filters.maxPrice) (where.price as Record<string, unknown>).lte = filters.maxPrice;
     }
 
     // Obtener total para paginación
@@ -176,23 +187,18 @@ export async function GET(request: NextRequest) {
       },
       orderBy: [{ createdAt: "desc" }],
       skip,
-      take: limit,
+      take: filters.limit || 12,
     });
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        products,
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
-    });
-  } catch (error) {
-    return handleApiError(error);
+    return {
+      products,
+      total,
+      page: filters.page || 1,
+      limit: filters.limit || 12,
+      totalPages: Math.ceil(total / (filters.limit || 12)),
+    };
   }
-}
+);
 
 /**
  * @swagger
@@ -280,25 +286,21 @@ export async function GET(request: NextRequest) {
  *       500:
  *         description: Error interno del servidor
  */
-export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json();
-    const validation = productSchema.safeParse(body);
-
-    if (!validation.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Datos inválidos",
-          details: validation.error.issues,
-        },
-        { status: 400 }
-      );
-    }
-
+export const POST = createApiHandler(
+  {
+    action: "crear_producto",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.MANAGEMENT,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.CREATE,
+    bodySchema: productSchema,
+    csrf: true,
+  },
+  async ({ body: productData }) => {
     // Verificar que la categoría existe
     const category = await prisma.category.findUnique({
-      where: { id: validation.data.categoryId },
+      where: { id: productData.categoryId },
     });
 
     if (!category) {
@@ -306,16 +308,16 @@ export async function POST(request: NextRequest) {
     }
 
     // Preparar datos para crear el producto
-    const productData: z.infer<typeof productSchema> & { images?: string } = { ...validation.data };
+    const data: z.infer<typeof productSchema> & { images?: string } = { ...productData };
 
     // Sincronizar imageThumbnail con images (legacy) para compatibilidad
     // Si se proporciona imageThumbnail pero no images, copiar a images
-    if (productData.imageThumbnail && !productData.images) {
-      productData.images = productData.imageThumbnail;
+    if (data.imageThumbnail && !data.images) {
+      data.images = data.imageThumbnail;
     }
 
     const product = await prisma.product.create({
-      data: productData,
+      data,
       include: {
         category: {
           select: {
@@ -326,14 +328,12 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    return NextResponse.json(
-      {
-        success: true,
-        data: product,
+    return {
+      ...product,
+      _meta: {
+        status: 201,
+        message: "Producto creado exitosamente",
       },
-      { status: 201 }
-    );
-  } catch (error) {
-    return handleApiError(error);
+    };
   }
-}
+);

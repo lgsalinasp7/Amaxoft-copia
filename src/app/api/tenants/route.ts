@@ -7,9 +7,11 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { handleApiError } from "@/lib/error-handler";
-import { withAuth } from "@/lib/middleware-modules/auth";
 import { getTenantService } from "@/modules/tenants";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
+import { listQuerySchema } from "@/lib/validations/common-schemas";
+import { createApiHandler } from "@/lib/api-handler";
+import { RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
 
 // Schema de validación para crear tenant
 const createTenantSchema = z.object({
@@ -29,79 +31,59 @@ const createTenantSchema = z.object({
 });
 
 // Schema de validación para filtros
-const filtersSchema = z.object({
+const tenantsQuerySchema = listQuerySchema.extend({
   status: z.enum(["PENDING", "ACTIVE", "SUSPENDED", "CANCELLED"]).optional(),
   plan: z.enum(["BASIC", "PRO", "ENTERPRISE"]).optional(),
   appType: z.string().optional(),
-  search: z.string().optional(),
-  page: z.coerce.number().min(1).default(1),
-  limit: z.coerce.number().min(1).max(100).default(10),
 });
 
 /**
  * GET /api/tenants - Listar tenants
  */
-export async function GET(request: NextRequest) {
-  const auth = await withAuth(request, {
-    requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
-  });
-
-  if (!auth.success) {
-    return auth.response;
-  }
-
-  try {
-    const { searchParams } = new URL(request.url);
-
-    // Parsear filtros
-    const filters = filtersSchema.parse({
-      status: searchParams.get("status") || undefined,
-      plan: searchParams.get("plan") || undefined,
-      appType: searchParams.get("appType") || undefined,
-      search: searchParams.get("search") || undefined,
-      page: searchParams.get("page") || 1,
-      limit: searchParams.get("limit") || 10,
-    });
-
+export const GET = createApiHandler(
+  {
+    action: "listar_tenants",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.MANAGEMENT,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.GENERAL,
+    querySchema: tenantsQuerySchema,
+  },
+  async ({ query: filters }) => {
     const tenantService = getTenantService();
     const result = await tenantService.list(filters);
-
+    // Retornar NextResponse directamente para mantener el formato PaginatedResponse
+    // sin envolver en { success: true, data: ... }
+    // El frontend espera directamente { data: [...], pagination: {...} }
     return NextResponse.json(result);
-  } catch (error) {
-    return handleApiError(error);
   }
-}
+);
 
 /**
  * POST /api/tenants - Crear nuevo tenant
  */
-export async function POST(request: NextRequest) {
-  const auth = await withAuth(request, {
-    requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
-  });
-
-  if (!auth.success) {
-    return auth.response;
-  }
-
-  try {
-    const body = await request.json();
-
-    // Validar datos
-    const data = createTenantSchema.parse(body);
-
+export const POST = createApiHandler(
+  {
+    action: "crear_tenant",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.MANAGEMENT,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.CREATE,
+    bodySchema: createTenantSchema,
+    csrf: true,
+  },
+  async ({ body: data }) => {
     const tenantService = getTenantService();
     const tenant = await tenantService.create(data);
 
-    return NextResponse.json(
-      {
-        success: true,
+    return {
+      ...tenant,
+      _meta: {
+        status: 201,
         message: "Tenant creado exitosamente",
-        data: tenant,
       },
-      { status: 201 }
-    );
-  } catch (error) {
-    return handleApiError(error);
+    };
   }
-}
+);

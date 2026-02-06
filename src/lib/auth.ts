@@ -111,25 +111,6 @@ export class AuthService {
     }
 
     try {
-      // #region agent log (debug-session)
-      fetch("http://127.0.0.1:7242/ingest/27ec3928-aff3-4645-a1a6-ea6c2289c6f8", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          sessionId: "debug-session",
-          runId: "post-fix",
-          hypothesisId: "H4",
-          location: "src/lib/auth.ts:AuthService.getCurrentUser:entry",
-          message: "AuthService.getCurrentUser called",
-          data: {
-            isDatabaseConfigured,
-            isBrowser: typeof window !== "undefined",
-          },
-          timestamp: Date.now(),
-        }),
-      }).catch(() => {});
-      // #endregion
-
       // Verificar autenticación llamando al endpoint /api/auth/me
       // El token se lee automáticamente desde cookies HttpOnly por el servidor
       if (typeof window !== "undefined") {
@@ -138,24 +119,6 @@ export class AuthService {
         if (response.success && response.data && response.data.user) {
           // Transformar respuesta del API a AuthUser usando helper
           // El endpoint retorna { success: true, data: { user: {...} } }
-          // #region agent log (debug-session)
-          fetch("http://127.0.0.1:7242/ingest/27ec3928-aff3-4645-a1a6-ea6c2289c6f8", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              sessionId: "debug-session",
-              runId: "post-fix",
-              hypothesisId: "H4",
-              location: "src/lib/auth.ts:AuthService.getCurrentUser:success",
-              message: "AuthService.getCurrentUser got user response",
-              data: {
-                responseSuccess: !!response?.success,
-                hasUser: !!response?.data?.user,
-              },
-              timestamp: Date.now(),
-            }),
-          }).catch(() => {});
-          // #endregion
           return transformUserToAuthUser(response.data.user);
         }
       }

@@ -118,7 +118,27 @@ export class TenantRepository {
    * Listar tenants con filtros y paginación
    */
   async findMany(filters: TenantFilters): Promise<PaginatedResponse<Tenant>> {
-    const { status, plan, appType, search, page = 1, limit = 10 } = filters;
+    const {
+      status,
+      plan,
+      appType,
+      search,
+      page: rawPage = 1,
+      limit: rawLimit = 10,
+    } = filters;
+
+    // Asegurar que limit y page sean números (pueden venir como string desde query params)
+    const page =
+      typeof rawPage === "string" ? parseInt(rawPage, 10) || 1 : typeof rawPage === "number" ? rawPage : 1;
+    const limit =
+      typeof rawLimit === "string"
+        ? parseInt(rawLimit, 10) || 10
+        : typeof rawLimit === "number"
+          ? rawLimit
+          : 10;
+
+    // Validar que limit esté en un rango válido
+    const numericLimit = limit > 0 && limit <= 100 ? limit : 10;
 
     const where: Record<string, unknown> = {};
 
@@ -146,19 +166,19 @@ export class TenantRepository {
       prismaMain.tenant.findMany({
         where,
         orderBy: { createdAt: "desc" },
-        skip: (page - 1) * limit,
-        take: limit,
+        skip: (page - 1) * numericLimit,
+        take: numericLimit,
       }),
       prismaMain.tenant.count({ where }),
     ]);
 
-    const totalPages = Math.ceil(total / limit);
+    const totalPages = Math.ceil(total / numericLimit);
 
     return {
       data: tenants as unknown as Tenant[],
       pagination: {
         page,
-        limit,
+        limit: numericLimit,
         total,
         totalPages,
         hasNext: page < totalPages,

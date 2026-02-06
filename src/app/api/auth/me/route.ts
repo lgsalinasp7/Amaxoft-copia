@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { withAuth } from "@/lib/middleware-modules/auth";
-import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
-import { handleApiError } from "@/lib/error-handler";
+import { createApiHandler } from "@/lib/api-handler";
 import { prisma } from "@/lib/prisma";
 import { ALLOWED_AUTH_ROLES } from "@/lib/constants/roles";
 import { USER_BASIC_SELECT, createUserResponse } from "@/lib/user-transformers";
+import { RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
 
 /**
  * @swagger
@@ -78,70 +77,25 @@ import { USER_BASIC_SELECT, createUserResponse } from "@/lib/user-transformers";
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function GET(request: NextRequest) {
-  try {
-    // #region agent log (debug-session)
-    if (process.env.NODE_ENV === "development") {
-      fetch("http://127.0.0.1:7242/ingest/27ec3928-aff3-4645-a1a6-ea6c2289c6f8", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          sessionId: "debug-session",
-          runId: "post-fix",
-          hypothesisId: "H2",
-          location: "src/app/api/auth/me/route.ts:GET:entry",
-          message: "Entered /api/auth/me",
-          data: {
-            pathname: new URL(request.url).pathname,
-            hasAccessTokenCookie: !!request.cookies?.get?.("accessToken")?.value,
-            hasAuthorizationHeader: !!request.headers?.get?.("authorization"),
-          },
-          timestamp: Date.now(),
-        }),
-      }).catch(() => {});
+export const GET = createApiHandler(
+  {
+    action: "get_current_user",
+    auth: {
+      required: true,
+      roles: ALLOWED_AUTH_ROLES,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.GENERAL,
+    csrf: false, // GET no requiere CSRF
+  },
+  async ({ user, logger }) => {
+    if (!user) {
+      logger.warn({}, "User not authenticated");
+      throw new Error("Usuario no autenticado");
     }
-    // #endregion
-
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
-    }
-
-    // Autenticación usando constantes de roles
-    const authResult = await withAuth(request, {
-      requiredRoles: ALLOWED_AUTH_ROLES,
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
-
-    const authUser = authResult.context!.user;
-
-    // #region agent log (debug-session)
-    if (process.env.NODE_ENV === "development") {
-      fetch("http://127.0.0.1:7242/ingest/27ec3928-aff3-4645-a1a6-ea6c2289c6f8", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          sessionId: "debug-session",
-          runId: "post-fix",
-          hypothesisId: "H3",
-          location: "src/app/api/auth/me/route.ts:GET:after-withAuth",
-          message: "withAuth succeeded in /api/auth/me",
-          data: {
-            userIdPrefix: authUser?.id ? String(authUser.id).slice(0, 6) : null,
-            role: authUser?.role || null,
-          },
-          timestamp: Date.now(),
-        }),
-      }).catch(() => {});
-    }
-    // #endregion
 
     // Obtener datos completos del usuario desde la base de datos incluyendo profile
     const dbUser = await prisma.user.findUnique({
-      where: { id: authUser.id },
+      where: { id: user.id },
       select: {
         ...USER_BASIC_SELECT,
         profileCompleted: true,
@@ -155,26 +109,8 @@ export async function GET(request: NextRequest) {
     });
 
     if (!dbUser) {
-      // #region agent log (debug-session)
-      if (process.env.NODE_ENV === "development") {
-        fetch("http://127.0.0.1:7242/ingest/27ec3928-aff3-4645-a1a6-ea6c2289c6f8", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            sessionId: "debug-session",
-            runId: "post-fix",
-            hypothesisId: "H5",
-            location: "src/app/api/auth/me/route.ts:GET:user-not-found",
-            message: "User not found in DB for JWT userId",
-            data: {
-              userIdPrefix: authUser?.id ? String(authUser.id).slice(0, 6) : null,
-            },
-            timestamp: Date.now(),
-          }),
-        }).catch(() => {});
-      }
-      // #endregion
-      return NextResponse.json({ success: false, error: "Usuario no encontrado" }, { status: 404 });
+      logger.warn({ userId: user.id }, "User not found in database");
+      throw new Error("Usuario no encontrado");
     }
 
     // Crear respuesta base del usuario
@@ -194,44 +130,18 @@ export async function GET(request: NextRequest) {
       createdAt: dbUser.createdAt,
     });
 
-    // Agregar información del perfil de forma segura
-    // #region agent log (debug-session)
-    if (process.env.NODE_ENV === "development") {
-      fetch("http://127.0.0.1:7242/ingest/27ec3928-aff3-4645-a1a6-ea6c2289c6f8", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          sessionId: "debug-session",
-          runId: "post-fix",
-          hypothesisId: "H3",
-          location: "src/app/api/auth/me/route.ts:GET:success",
-          message: "/api/auth/me returning success",
-          data: {
-            userIdPrefix: dbUser?.id ? String(dbUser.id).slice(0, 6) : null,
-            role: dbUser?.role || null,
-            hasCompletedPurchase: !!dbUser?.hasCompletedPurchase,
-          },
-          timestamp: Date.now(),
-        }),
-      }).catch(() => {});
-    }
-    // #endregion
-    return NextResponse.json({
-      success: true,
-      data: {
-        user: {
-          ...userResponse,
-          profileCompleted: dbUser.profileCompleted ?? false,
-          profile: dbUser.profile
-            ? {
-                id: dbUser.profile.id,
-                profileValidated: dbUser.profile.profileValidated ?? false,
-              }
-            : null,
-        },
+    // Retornar objeto plano - createApiHandler lo envuelve en { success: true, data: ... }
+    return {
+      user: {
+        ...userResponse,
+        profileCompleted: dbUser.profileCompleted ?? false,
+        profile: dbUser.profile
+          ? {
+              id: dbUser.profile.id,
+              profileValidated: dbUser.profile.profileValidated ?? false,
+            }
+          : null,
       },
-    });
-  } catch (error) {
-    return handleApiError(error);
+    };
   }
-}
+);

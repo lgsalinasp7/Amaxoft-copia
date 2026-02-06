@@ -1,14 +1,13 @@
-import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withAuth } from "@/lib/middleware-modules/auth";
-import { validateQuery, validateBody } from "@/lib/middleware-modules/validation";
-import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
-import { handleApiError } from "@/lib/error-handler";
+import { createApiHandler } from "@/lib/api-handler";
+import { RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
 import { notificationService } from "@/services/notificationService";
 import { NotificationType, NotificationChannel } from "@prisma/client";
+import { listQuerySchema } from "@/lib/validations/common-schemas";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
 
 // Esquemas de validación
-const getNotificationsQuerySchema = z.object({
+const getNotificationsQuerySchema = listQuerySchema.extend({
   userId: z.string().optional(),
   type: z.nativeEnum(NotificationType).optional(),
   channel: z.nativeEnum(NotificationChannel).optional(),
@@ -19,22 +18,6 @@ const getNotificationsQuerySchema = z.object({
   read: z
     .string()
     .transform((val) => val === "true")
-    .optional(),
-  dateFrom: z
-    .string()
-    .transform((val) => new Date(val))
-    .optional(),
-  dateTo: z
-    .string()
-    .transform((val) => new Date(val))
-    .optional(),
-  page: z
-    .string()
-    .transform((val) => parseInt(val) || 1)
-    .optional(),
-  limit: z
-    .string()
-    .transform((val) => parseInt(val) || 10)
     .optional(),
 });
 
@@ -289,104 +272,46 @@ const createNotificationSchema = z.object({
  *               $ref: '#/components/schemas/Error'
  */
 // GET /api/notifications - Listar notificaciones
-export async function GET(request: NextRequest) {
-  try {
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
-    }
-
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: [
-        "USST",
-        "USPR",
-        "USPL",
-        "ASIN",
-        "ASEX",
-        "ADM1",
-        "ADM2",
-        "CEO1",
-        "CEO2",
-        "CEO3",
-        "CEOM",
-      ],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
-
-    // Validación de query parameters
-    const queryResult = await validateQuery(request, getNotificationsQuerySchema);
-    if (!queryResult.success) {
-      return queryResult.response!;
-    }
-
-    const filters = queryResult.data!;
+export const GET = createApiHandler(
+  {
+    action: "listar_notificaciones",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.AUTHENTICATED,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.GENERAL,
+    querySchema: getNotificationsQuerySchema,
+  },
+  async ({ query: filters }) => {
     const notifications = await notificationService.getNotifications(filters);
-
-    return NextResponse.json({
-      success: true,
-      data: notifications,
-    });
-  } catch (error) {
-    return handleApiError(error);
+    return notifications;
   }
-}
+);
 
 // POST /api/notifications - Crear notificación
-export async function POST(request: NextRequest) {
-  try {
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.CREATE);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
-    }
-
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
-
-    // Validación del body
-    const bodyResult = await validateBody(request, createNotificationSchema);
-    if (!bodyResult.success) {
-      return bodyResult.response!;
-    }
-
-    const notificationData = bodyResult.data!;
+export const POST = createApiHandler(
+  {
+    action: "crear_notificacion",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.SENIOR_MANAGEMENT,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.CREATE,
+    bodySchema: createNotificationSchema,
+  },
+  async ({ body, logger }) => {
+    logger.info({}, "Creating notification");
 
     // Crear notificación
-    const notification = await notificationService.createNotification(notificationData);
+    const notification = await notificationService.createNotification(body);
 
     // Enviar notificación
     const sendResult = await notificationService.sendNotification(notification.id);
 
-    return NextResponse.json(
-      {
-        success: true,
-        data: notification,
-        sent: sendResult.success,
-        message: "Notificación creada exitosamente",
-      },
-      { status: 201 }
-    );
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Datos de entrada inválidos",
-          details: error.issues,
-        },
-        { status: 400 }
-      );
-    }
-
-    return handleApiError(error);
+    return {
+      ...notification,
+      sent: sendResult.success,
+      _meta: { message: "Notificación creada exitosamente", status: 201 },
+    };
   }
-}
+);

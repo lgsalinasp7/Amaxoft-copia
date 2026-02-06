@@ -1,33 +1,17 @@
-import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withAuth } from "@/lib/middleware-modules/auth";
-import { validateQuery, validateBody } from "@/lib/middleware-modules/validation";
-import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
-import { handleApiError } from "@/lib/error-handler";
+import { createApiHandler } from "@/lib/api-handler";
+import { RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
 import { prisma } from "@/lib/prisma";
+import { listQuerySchema } from "@/lib/validations/common-schemas";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
 
 // Esquemas de validación
-const getAuditLogsQuerySchema = z.object({
+const getAuditLogsQuerySchema = listQuerySchema.extend({
   userId: z.string().optional(),
   entityType: z.string().optional(),
   entityId: z.string().optional(),
   action: z.string().optional(),
-  dateFrom: z
-    .string()
-    .transform((val) => new Date(val))
-    .optional(),
-  dateTo: z
-    .string()
-    .transform((val) => new Date(val))
-    .optional(),
-  page: z
-    .string()
-    .transform((val) => parseInt(val) || 1)
-    .optional(),
-  limit: z
-    .string()
-    .transform((val) => parseInt(val) || 10)
-    .optional(),
+  resourceType: z.string().optional(),
 });
 
 const createAuditLogSchema = z.object({
@@ -159,28 +143,17 @@ const createAuditLogSchema = z.object({
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function GET(request: NextRequest) {
-  try {
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
-    }
-
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
-
-    // Validación de query parameters
-    const queryResult = await validateQuery(request, getAuditLogsQuerySchema);
-    if (!queryResult.success) {
-      return queryResult.response!;
-    }
-
+export const GET = createApiHandler(
+  {
+    action: "listar_logs_auditoria",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.MANAGEMENT,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.GENERAL,
+    querySchema: getAuditLogsQuerySchema,
+  },
+  async ({ query: filters }) => {
     const {
       userId,
       entityType,
@@ -190,9 +163,9 @@ export async function GET(request: NextRequest) {
       dateTo,
       page = 1,
       limit = 10,
-    } = queryResult.data!;
+    } = filters;
 
-    const skip = (page - 1) * limit;
+    const skip = ((page || 1) - 1) * (limit || 10);
 
     const where: any = {};
 
@@ -220,26 +193,21 @@ export async function GET(request: NextRequest) {
           },
         },
         skip,
-        take: limit,
+        take: limit || 10,
         orderBy: { timestamp: "desc" },
       }),
       prisma.auditLog.count({ where }),
     ]);
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        auditLogs,
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
-    });
-  } catch (error) {
-    return handleApiError(error);
+    return {
+      auditLogs,
+      total,
+      page: page || 1,
+      limit: limit || 10,
+      totalPages: Math.ceil(total / (limit || 10)),
+    };
   }
-}
+);
 
 /**
  * @swagger
@@ -338,34 +306,23 @@ export async function GET(request: NextRequest) {
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function POST(request: NextRequest) {
-  try {
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.CREATE);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
-    }
-
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
-
-    // Validación del body
-    const bodyResult = await validateBody(request, createAuditLogSchema);
-    if (!bodyResult.success) {
-      return bodyResult.response!;
-    }
-
-    const auditLogData = bodyResult.data!;
+export const POST = createApiHandler(
+  {
+    action: "crear_audit_log",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.SENIOR_MANAGEMENT,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.CREATE,
+    bodySchema: createAuditLogSchema,
+  },
+  async ({ body, logger }) => {
+    logger.info({}, "Creating audit log");
 
     // Crear log de auditoría
     const auditLog = await prisma.auditLog.create({
       data: {
-        ...auditLogData,
+        ...body,
         timestamp: new Date(),
       },
       include: {
@@ -380,26 +337,9 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    return NextResponse.json(
-      {
-        success: true,
-        data: auditLog,
-        message: "Log de auditoría creado exitosamente",
-      },
-      { status: 201 }
-    );
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Datos de entrada inválidos",
-          details: error.issues,
-        },
-        { status: 400 }
-      );
-    }
-
-    return handleApiError(error);
+    return {
+      ...auditLog,
+      _meta: { message: "Log de auditoría creado exitosamente", status: 201 },
+    };
   }
-}
+);

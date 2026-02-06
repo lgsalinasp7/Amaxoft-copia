@@ -4,6 +4,7 @@ import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { UserDocumentType } from "@prisma/client";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
 
 const uploadDocumentSchema = z.object({
   documentType: z.nativeEnum(UserDocumentType),
@@ -145,18 +146,7 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   try {
     const authResult = await withAuth(request, {
-      requiredRoles: [
-        "USST",
-        "USPR",
-        "ASIN",
-        "ASEX",
-        "ADM1",
-        "ADM2",
-        "CEO1",
-        "CEO2",
-        "CEO3",
-        "CEOM",
-      ],
+      requiredRoles: ROLE_GROUPS.AUTHENTICATED,
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -168,8 +158,7 @@ export async function GET(request: NextRequest) {
 
     // Si se proporciona userId y el usuario es admin/asesor, puede ver documentos de otros usuarios
     // De lo contrario, solo puede ver sus propios documentos
-    const allowedRoles = ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
-    const canViewOtherUsers = allowedRoles.includes(user.role) && targetUserId;
+    const canViewOtherUsers = ROLE_GROUPS.STAFF.includes(user.role) && targetUserId;
 
     const userIdToQuery = canViewOtherUsers ? targetUserId : user.id;
 

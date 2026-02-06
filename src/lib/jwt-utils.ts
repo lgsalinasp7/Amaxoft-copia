@@ -3,9 +3,27 @@ import { UserRole } from "@prisma/client";
 
 /**
  * Obtiene el secret JWT desde las variables de entorno
+ * Valida que el secret sea seguro (mínimo 32 caracteres)
+ * @throws Error si JWT_SECRET no está configurado o es inseguro
  */
 function getJwtSecret(): string {
-  return process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET || "fallback-secret-key";
+  const secret = process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET;
+
+  if (!secret) {
+    throw new Error(
+      "JWT_SECRET must be defined in environment variables. " +
+        "Generate a secure secret with: openssl rand -base64 64"
+    );
+  }
+
+  if (secret.length < 32) {
+    throw new Error(
+      `JWT_SECRET must be at least 32 characters long (current: ${secret.length}). ` +
+        "Generate a secure secret with: openssl rand -base64 64"
+    );
+  }
+
+  return secret;
 }
 
 /**

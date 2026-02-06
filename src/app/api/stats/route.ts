@@ -1,7 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
-import { withAuth } from "@/lib/middleware-modules/auth";
-import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
-import { handleApiError } from "@/lib/error-handler";
+import { createApiHandler } from "@/lib/api-handler";
+import { RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
 import { userService } from "@/services/userService";
 import { quotationService } from "@/services/quotationService";
 import { paymentService } from "@/services/paymentService";
@@ -189,21 +188,17 @@ import { PinService } from "@/services/pinService";
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function GET(request: NextRequest) {
-  try {
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.REPORTS);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
-    }
-
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
+export const GET = createApiHandler(
+  {
+    action: "obtener_estadisticas_generales",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.STAFF,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.REPORTS,
+  },
+  async ({ logger }) => {
+    logger.info({}, "Fetching system stats");
 
     // Obtener todas las estadísticas en paralelo
     const [
@@ -228,7 +223,7 @@ export async function GET(request: NextRequest) {
       PinService.getPinStatus(""),
     ]);
 
-    const stats = {
+    return {
       users: userStats,
       quotations: quotationStats,
       payments: paymentStats,
@@ -252,12 +247,5 @@ export async function GET(request: NextRequest) {
         pendingCxCs: cxCStats.totalAmount - cxCStats.overdueAmount,
       },
     };
-
-    return NextResponse.json({
-      success: true,
-      data: stats,
-    });
-  } catch (error) {
-    return handleApiError(error);
   }
-}
+);

@@ -69,8 +69,8 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
   const [createdUser, setCreatedUser] = useState<{
     email: string;
     name: string;
-    password: string;
     customId: string;
+    passwordSentToEmail: boolean;
   } | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -184,16 +184,23 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
         throw new Error(result.error || result.message || "Error al crear usuario");
       }
 
-      // Guardar información del usuario creado con su contraseña
-      if (result.data?.generatedPassword) {
-        setCreatedUser({
-          email: result.data.email,
-          name: result.data.name || formData.name,
-          password: result.data.generatedPassword,
-          customId: result.data.customId,
-        });
+      // Guardar información del usuario creado
+      if (result.success && result.data) {
+        // Si la contraseña fue enviada por email, mostrar mensaje de confirmación
+        if (result.data.passwordSentToEmail) {
+          setCreatedUser({
+            email: result.data.email,
+            name: result.data.name || formData.name,
+            customId: result.data.customId,
+            passwordSentToEmail: true,
+          });
+        } else {
+          // Si no se envió email, cerrar normalmente
+          onSuccess();
+          handleClose();
+        }
       } else {
-        // Si no hay contraseña generada, cerrar normalmente
+        // Si hay error o no hay datos, cerrar normalmente
         onSuccess();
         handleClose();
       }
@@ -287,7 +294,7 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
               </div>
             )}
 
-            {/* Mostrar información del usuario creado con contraseña */}
+            {/* Mostrar información del usuario creado */}
             {createdUser && (
               <div className="mb-6 p-6 bg-green-50 border-2 border-green-200 rounded-xl">
                 <div className="flex items-start gap-3 mb-4">
@@ -299,8 +306,9 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
                       Usuario creado exitosamente
                     </h3>
                     <p className="text-sm text-green-700 mb-4">
-                      Se ha generado una contraseña temporal y se ha enviado un email al usuario con
-                      sus credenciales de acceso.
+                      {createdUser.passwordSentToEmail
+                        ? "Se ha generado una contraseña temporal y se ha enviado un email al usuario con sus credenciales de acceso."
+                        : "El usuario ha sido creado exitosamente."}
                     </p>
                   </div>
                 </div>
@@ -320,29 +328,22 @@ export default function CreateUserModal({ isOpen, onClose, onSuccess }: CreateUs
                       {createdUser.customId}
                     </span>
                   </div>
-                  <div className="pt-3 border-t border-gray-200">
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm font-medium text-gray-600">Contraseña:</span>
-                      <button
-                        type="button"
-                        onClick={() => copyToClipboard(createdUser.password)}
-                        className={`text-xs font-medium transition-colors ${
-                          copied ? "text-green-600" : "text-[#166099] hover:text-[#0d4a75]"
-                        }`}
-                      >
-                        {copied ? "✓ Copiada" : "Copiar"}
-                      </button>
+                  {createdUser.passwordSentToEmail && (
+                    <div className="pt-3 border-t border-gray-200">
+                      <div className="flex items-start gap-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                        <span className="text-blue-600 text-lg">📧</span>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium text-blue-900 mb-1">
+                            Contraseña enviada por email
+                          </p>
+                          <p className="text-xs text-blue-700">
+                            El usuario recibirá un email con su contraseña temporal. Por seguridad,
+                            la contraseña no se muestra en pantalla.
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                    <div className="bg-gray-50 rounded-lg p-3 border border-gray-300">
-                      <code className="text-lg font-mono font-bold text-gray-900 tracking-wider">
-                        {createdUser.password}
-                      </code>
-                    </div>
-                    <p className="text-xs text-gray-500 mt-2">
-                      ⚠️ Esta contraseña solo se mostrará una vez. El usuario también la recibirá
-                      por email.
-                    </p>
-                  </div>
+                  )}
                 </div>
               </div>
             )}

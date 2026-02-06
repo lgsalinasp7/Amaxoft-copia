@@ -7,6 +7,7 @@ import { PinService } from "@/services/pinService";
 import { validateRequiredDocuments } from "@/lib/profile-validation";
 import { UserType } from "@prisma/client";
 import { logger } from "@/lib/logger";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
 
 const validateProfileSchema = z.object({
   validated: z.boolean(),
@@ -61,7 +62,7 @@ const validateProfileSchema = z.object({
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const authResult = await withAuth(request, {
-      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
+      requiredRoles: ROLE_GROUPS.STAFF,
     });
     if (!authResult.success) {
       return authResult.response!;
@@ -116,8 +117,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     // Si es un asesor (no admin), verificar que tenga asignada alguna cotización de este usuario
-    const isAdvisorRole = ["ASIN", "ASEX"].includes(validator.role);
-    const isAdminRole = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"].includes(validator.role);
+    const isAdvisorRole = ROLE_GROUPS.ALL_ADVISORS.includes(validator.role);
+    const isAdminRole = ROLE_GROUPS.MANAGEMENT.includes(validator.role);
 
     if (isAdvisorRole && !isAdminRole) {
       // Obtener el advisor del usuario que está validando

@@ -1,11 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withAuth } from "@/lib/middleware-modules/auth";
-import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
+import { createApiHandlerWithParams } from "@/lib/api-handler";
+import { RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
 import { logDataChange } from "@/lib/middleware-modules/audit";
-import { handleApiError } from "@/lib/error-handler";
 import { quotationService } from "@/services/quotationService";
 import { QuotationStatus } from "@prisma/client";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
+import { createError, ErrorCode } from "@/lib/errors";
 
 // Esquemas de validación
 const quotationIdParamsSchema = z.object({
@@ -73,71 +73,30 @@ const updateQuotationSchema = z.object({
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
-    }
-
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: [
-        "USST",
-        "USPR",
-        "USPL",
-        "ASIN",
-        "ASEX",
-        "ADM1",
-        "ADM2",
-        "CEO1",
-        "CEO2",
-        "CEO3",
-        "CEOM",
-      ],
+export const GET = createApiHandlerWithParams(
+  {
+    action: "obtener_cotizacion_por_id",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.AUTHENTICATED,
       allowSelfAccess: true,
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.GENERAL,
+    paramsSchema: quotationIdParamsSchema,
+  },
+  async ({ params, logger }) => {
+    const { id } = params;
+    logger.info({ quotationId: id }, "Fetching quotation by ID");
 
-    // Obtener parámetros
-    const resolvedParams = await params;
-
-    // Validación de parámetros
-    const paramsValidation = quotationIdParamsSchema.safeParse(resolvedParams);
-    if (!paramsValidation.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Parámetros inválidos",
-          details: paramsValidation.error.issues,
-        },
-        { status: 400 }
-      );
-    }
-
-    const { id } = paramsValidation.data;
-
-    // Obtener cotización usando el servicio
     const quotation = await quotationService.getQuotationById(id);
 
     if (!quotation) {
-      return NextResponse.json(
-        { success: false, error: "Cotización no encontrada" },
-        { status: 404 }
-      );
+      throw createError.notFound("Cotización no encontrada", ErrorCode.NOT_FOUND);
     }
 
-    return NextResponse.json({
-      success: true,
-      data: quotation,
-    });
-  } catch (error) {
-    return handleApiError(error);
+    return quotation;
   }
-}
+);
 
 /**
  * @swagger
@@ -220,101 +179,49 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
-    }
-
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
-
-    // Obtener parámetros
-    const resolvedParams = await params;
-
-    // Validación de parámetros
-    const paramsValidation = quotationIdParamsSchema.safeParse(resolvedParams);
-    if (!paramsValidation.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Parámetros inválidos",
-          details: paramsValidation.error.issues,
-        },
-        { status: 400 }
-      );
-    }
-
-    // Validación del body
-    const body = await request.json();
-    const bodyValidation = updateQuotationSchema.safeParse(body);
-    if (!bodyValidation.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Datos de entrada inválidos",
-          details: bodyValidation.error.issues,
-        },
-        { status: 400 }
-      );
-    }
-
-    const { id } = paramsValidation.data;
-    const updateData = bodyValidation.data;
+export const PUT = createApiHandlerWithParams(
+  {
+    action: "actualizar_cotizacion",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.STAFF,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.GENERAL,
+    paramsSchema: quotationIdParamsSchema,
+    bodySchema: updateQuotationSchema,
+  },
+  async ({ params, body, user, authContext, request, logger }) => {
+    const { id } = params;
+    logger.info({ quotationId: id, userId: user?.id }, "Updating quotation");
 
     // Obtener cotización actual para auditoría
     const currentQuotation = await quotationService.getQuotationById(id);
     if (!currentQuotation) {
-      return NextResponse.json(
-        { success: false, error: "Cotización no encontrada" },
-        { status: 404 }
-      );
+      throw createError.notFound("Cotización no encontrada", ErrorCode.NOT_FOUND);
     }
 
-    // Actualizar cotización usando el servicio
-    const updatedQuotation = await quotationService.updateQuotation(
-      id,
-      updateData,
-      authResult.context!.user.id
-    );
+    // Actualizar cotización
+    const updatedQuotation = await quotationService.updateQuotation(id, body, user!.id);
 
     // Log de auditoría
-    await logDataChange(
-      request,
-      authResult.context!,
-      "Quotation",
-      id,
-      "UPDATE",
-      currentQuotation,
-      updatedQuotation
-    );
-
-    return NextResponse.json({
-      success: true,
-      data: updatedQuotation,
-      message: "Cotización actualizada exitosamente",
-    });
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Datos de entrada inválidos",
-          details: error.issues,
-        },
-        { status: 400 }
+    if (authContext) {
+      await logDataChange(
+        request,
+        authContext,
+        "Quotation",
+        id,
+        "UPDATE",
+        currentQuotation,
+        updatedQuotation
       );
     }
-    return handleApiError(error);
+
+    return {
+      ...updatedQuotation,
+      _meta: { message: "Cotización actualizada exitosamente" },
+    };
   }
-}
+);
 
 /**
  * @swagger
@@ -371,66 +278,39 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.CRITICAL);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
-    }
-
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: ["ADM1", "CEO1", "CEO2", "CEO3", "CEOM"],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
-
-    // Obtener parámetros
-    const resolvedParams = await params;
-
-    // Validación de parámetros
-    const paramsValidation = quotationIdParamsSchema.safeParse(resolvedParams);
-    if (!paramsValidation.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Parámetros inválidos",
-          details: paramsValidation.error.issues,
-        },
-        { status: 400 }
-      );
-    }
-
-    const { id } = paramsValidation.data;
+export const DELETE = createApiHandlerWithParams(
+  {
+    action: "eliminar_cotizacion",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.SENIOR_MANAGEMENT,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.CRITICAL,
+    paramsSchema: quotationIdParamsSchema,
+  },
+  async ({ params, user, authContext, request, logger }) => {
+    const { id } = params;
+    logger.info({ quotationId: id, userId: user?.id }, "Deleting quotation (soft delete)");
 
     // Obtener cotización actual para auditoría
     const currentQuotation = await quotationService.getQuotationById(id);
     if (!currentQuotation) {
-      return NextResponse.json(
-        { success: false, error: "Cotización no encontrada" },
-        { status: 404 }
-      );
+      throw createError.notFound("Cotización no encontrada", ErrorCode.NOT_FOUND);
     }
 
     // Eliminar cotización (soft delete)
-    await quotationService.deleteQuotation(id, authResult.context!.user.id);
+    await quotationService.deleteQuotation(id, user!.id);
 
     // Log de auditoría
-    await logDataChange(request, authResult.context!, "Quotation", id, "DELETE", currentQuotation, {
-      status: "DELETED",
-      deletedAt: new Date().toISOString(),
-    });
+    if (authContext) {
+      await logDataChange(request, authContext, "Quotation", id, "DELETE", currentQuotation, {
+        status: "DELETED",
+        deletedAt: new Date().toISOString(),
+      });
+    }
 
-    return NextResponse.json({
-      success: true,
-      message: "Cotización desactivada exitosamente",
-    });
-  } catch (error) {
-    return handleApiError(error);
+    return {
+      _meta: { message: "Cotización desactivada exitosamente" },
+    };
   }
-}
+);

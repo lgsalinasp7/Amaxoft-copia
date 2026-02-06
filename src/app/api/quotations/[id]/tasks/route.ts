@@ -1,10 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
-import { withAuth } from "@/lib/middleware-modules/auth";
-import { handleApiError } from "@/lib/error-handler";
-import { logger } from "@/lib/logger";
+import { NextResponse } from "next/server";
 import { z } from "zod";
+import { createApiHandlerWithParams } from "@/lib/api-handler";
+import { RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
 import { prisma } from "@/lib/prisma";
 import { TaskPriority, TaskStatus } from "@prisma/client";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
+import { createError, ErrorCode } from "@/lib/errors";
 
 const quotationIdParamsSchema = z.object({
   id: z.string().min(1),
@@ -31,32 +32,21 @@ const createTaskSchema = z.object({
  *     security:
  *       - bearerAuth: []
  */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const authResult = await withAuth(request, {
-      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
+export const GET = createApiHandlerWithParams(
+  {
+    action: "listar_tareas_cotizacion",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.STAFF,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.GENERAL,
+    paramsSchema: quotationIdParamsSchema,
+  },
+  async ({ params, user, logger }) => {
+    const { id: quotationId } = params;
+    logger.info({ quotationId }, "Fetching quotation tasks");
 
-    const user = authResult.context!.user;
-    const { id: quotationId } = await params;
-
-    // Validar parámetros
-    const paramsValidation = quotationIdParamsSchema.safeParse({ id: quotationId });
-    if (!paramsValidation.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Parámetros inválidos",
-          details: paramsValidation.error.issues,
-        },
-        { status: 400 }
-      );
-    }
-
-    // Verificar que la cotización existe y el usuario tiene acceso
+    // Verificar que la cotización existe
     const quotation = await prisma.quotation.findUnique({
       where: { id: quotationId },
       include: {
@@ -65,9 +55,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
             advisor: {
               include: {
                 user: {
-                  select: {
-                    id: true,
-                  },
+                  select: { id: true },
                 },
               },
             },
@@ -77,34 +65,27 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     });
 
     if (!quotation) {
-      return NextResponse.json(
-        { success: false, error: "Cotización no encontrada" },
-        { status: 404 }
-      );
+      throw createError.notFound("Cotización no encontrada", ErrorCode.NOT_FOUND);
     }
 
-    // Verificar permisos: asesores solo pueden ver tareas de sus cotizaciones
-    const isAdmin = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"].includes(user.role);
-    const isAdvisor = ["ASIN", "ASEX"].includes(user.role);
+    // Verificar permisos para asesores
+    const isAdvisor = ROLE_GROUPS.ALL_ADVISORS.includes(user!.role);
 
     if (isAdvisor) {
       const advisor = await prisma.advisor.findUnique({
-        where: { userId: user.id },
+        where: { userId: user!.id },
       });
 
       if (!advisor) {
-        return NextResponse.json(
-          { success: false, error: "No se encontró el asesor asociado" },
-          { status: 404 }
-        );
+        throw createError.notFound("No se encontró el asesor asociado", ErrorCode.NOT_FOUND);
       }
 
       const hasAssignment = quotation.advisorQuotations.some((aq) => aq.advisorId === advisor.id);
 
       if (!hasAssignment) {
-        return NextResponse.json(
-          { success: false, error: "No tienes permisos para ver esta cotización" },
-          { status: 403 }
+        throw createError.forbidden(
+          "No tienes permisos para ver esta cotización",
+          ErrorCode.FORBIDDEN
         );
       }
     }
@@ -116,11 +97,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         advisor: {
           include: {
             user: {
-              select: {
-                id: true,
-                name: true,
-                customId: true,
-              },
+              select: { id: true, name: true, customId: true },
             },
           },
         },
@@ -128,41 +105,24 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       orderBy: [{ status: "asc" }, { dueDate: "asc" }, { priority: "desc" }],
     });
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        tasks,
-      },
-    });
-  } catch (error) {
-    return handleApiError(error);
+    return { tasks };
   }
-}
+);
 
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const authResult = await withAuth(request, {
-      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
-
-    const user = authResult.context!.user;
-    const { id: quotationId } = await params;
-    const body = await request.json();
-    const validation = createTaskSchema.safeParse(body);
-
-    if (!validation.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Datos de entrada inválidos",
-          details: validation.error.issues,
-        },
-        { status: 400 }
-      );
-    }
+export const POST = createApiHandlerWithParams(
+  {
+    action: "crear_tarea_cotizacion",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.STAFF,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.CREATE,
+    paramsSchema: quotationIdParamsSchema,
+    bodySchema: createTaskSchema,
+  },
+  async ({ params, body, user, logger }) => {
+    const { id: quotationId } = params;
+    logger.info({ quotationId }, "Creating quotation task");
 
     // Verificar que la cotización existe
     const quotation = await prisma.quotation.findUnique({
@@ -173,9 +133,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
             advisor: {
               include: {
                 user: {
-                  select: {
-                    id: true,
-                  },
+                  select: { id: true },
                 },
               },
             },
@@ -185,48 +143,37 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     });
 
     if (!quotation) {
-      return NextResponse.json(
-        { success: false, error: "Cotización no encontrada" },
-        { status: 404 }
-      );
+      throw createError.notFound("Cotización no encontrada", ErrorCode.NOT_FOUND);
     }
 
-    // Verificar permisos: asesores solo pueden crear tareas en sus cotizaciones
-    const isAdmin = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"].includes(user.role);
-    const isAdvisor = ["ASIN", "ASEX"].includes(user.role);
-
+    // Verificar permisos
+    const isAdvisor = ROLE_GROUPS.ALL_ADVISORS.includes(user!.role);
     let advisorId: string;
 
     if (isAdvisor) {
       const advisor = await prisma.advisor.findUnique({
-        where: { userId: user.id },
+        where: { userId: user!.id },
       });
 
       if (!advisor) {
-        return NextResponse.json(
-          { success: false, error: "No se encontró el asesor asociado" },
-          { status: 404 }
-        );
+        throw createError.notFound("No se encontró el asesor asociado", ErrorCode.NOT_FOUND);
       }
 
       const hasAssignment = quotation.advisorQuotations.some((aq) => aq.advisorId === advisor.id);
 
       if (!hasAssignment) {
-        return NextResponse.json(
-          { success: false, error: "No tienes permisos para crear tareas en esta cotización" },
-          { status: 403 }
+        throw createError.forbidden(
+          "No tienes permisos para crear tareas en esta cotización",
+          ErrorCode.FORBIDDEN
         );
       }
 
       advisorId = advisor.id;
     } else {
-      // Para admins, usar el primer asesor asignado o crear una asignación temporal
+      // Para admins, usar el primer asesor asignado
       const firstAssignment = quotation.advisorQuotations[0];
       if (!firstAssignment) {
-        return NextResponse.json(
-          { success: false, error: "La cotización no tiene asesor asignado" },
-          { status: 400 }
-        );
+        throw createError.validation("La cotización no tiene asesor asignado");
       }
       advisorId = firstAssignment.advisorId;
     }
@@ -236,21 +183,17 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       data: {
         quotationId,
         advisorId,
-        title: validation.data.title,
-        description: validation.data.description,
-        dueDate: validation.data.dueDate ? new Date(validation.data.dueDate) : null,
-        priority: validation.data.priority || TaskPriority.MEDIUM,
+        title: body.title,
+        description: body.description,
+        dueDate: body.dueDate ? new Date(body.dueDate) : null,
+        priority: body.priority || TaskPriority.MEDIUM,
         status: TaskStatus.PENDING,
       },
       include: {
         advisor: {
           include: {
             user: {
-              select: {
-                id: true,
-                name: true,
-                customId: true,
-              },
+              select: { id: true, name: true, customId: true },
             },
           },
         },
@@ -258,23 +201,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     });
 
     logger.info(
-      {
-        taskId: task.id,
-        quotationId,
-        advisorId,
-        createdBy: user.customId,
-      },
+      { taskId: task.id, quotationId, advisorId, createdBy: user!.customId },
       "Quotation task created"
     );
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        task,
-      },
-      message: "Tarea creada exitosamente",
-    });
-  } catch (error) {
-    return handleApiError(error);
+    return {
+      task,
+      _meta: { message: "Tarea creada exitosamente", status: 201 },
+    };
   }
-}
+);

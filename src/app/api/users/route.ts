@@ -1,37 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
-import { withAuth } from "@/lib/middleware-modules/auth";
-import { validateQuery } from "@/lib/middleware-modules/validation";
 import { logDataChange } from "@/lib/middleware-modules/audit";
-import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
+import { RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
+import { createApiHandler } from "@/lib/api-handler";
 import { userService } from "@/services/userService";
 import { membershipService } from "@/services/membershipService";
 import { emailQueue } from "@/lib/email-queue";
 import { prisma } from "@/lib/prisma";
 import { UserRole } from "@prisma/client";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
+import { createError, ErrorCode } from "@/lib/errors";
+import { userListQuerySchema } from "@/lib/validations/common-schemas";
 
 // Esquemas de validación
-const getUsersQuerySchema = z.object({
-  role: z.nativeEnum(UserRole).optional(),
-  isActive: z
-    .string()
-    .transform((val) => val === "true")
-    .optional(),
-  city: z.string().optional(),
-  department: z.string().optional(),
-  search: z.string().optional(),
-  page: z
-    .string()
-    .transform((val) => parseInt(val) || 1)
-    .optional(),
-  limit: z
-    .string()
-    .transform((val) => parseInt(val) || 10)
-    .optional(),
-});
+// Usar userListQuerySchema que ya incluye paginación, búsqueda, filtros de fecha, isActive, role, city, department
 
 const createUserSchema = z.object({
   // Campos existentes
@@ -180,39 +165,26 @@ function generateRandomPassword(length: number = 12): string {
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function GET(request: NextRequest) {
-  try {
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
-    }
-
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
-
-    // Validación de query parameters
-    const queryResult = await validateQuery(request, getUsersQuerySchema);
-    if (!queryResult.success) {
-      return queryResult.response!;
-    }
-
-    const filters = queryResult.data!;
-    const users = await userService.getUsers(filters);
-
-    return NextResponse.json({
-      success: true,
-      data: users,
-    });
-  } catch (error) {
-    return handleApiError(error);
+export const GET = createApiHandler(
+  {
+    action: "listar_usuarios",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.MANAGEMENT,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.GENERAL,
+    querySchema: userListQuerySchema,
+  },
+  async ({ query: filters }) => {
+    // Convertir role de string a UserRole si existe
+    const userFilters = {
+      ...filters,
+      role: filters.role ? (filters.role as UserRole) : undefined,
+    };
+    const users = await userService.getUsers(userFilters);
+    return users;
   }
-}
+);
 
 /**
  * @swagger
@@ -335,33 +307,26 @@ export async function GET(request: NextRequest) {
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-export async function POST(request: NextRequest) {
-  try {
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.CREATE);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
+export const POST = createApiHandler(
+  {
+    action: "create_user",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.MANAGEMENT,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.CREATE,
+    bodySchema: createUserSchema,
+    csrf: true, // POST requiere CSRF
+  },
+  async ({ user: authUser, authContext, body: validatedData, request, logger }) => {
+    if (!authUser) {
+      throw createError.unauthorized("Usuario no autenticado", ErrorCode.UNAUTHORIZED);
     }
-
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
-
-    // Validación del body
-    const body = await request.json();
-    const validatedData = createUserSchema.parse(body);
 
     // Verificar que el email no exista
     const emailExists = await userService.emailExists(validatedData.email);
     if (emailExists) {
-      return NextResponse.json(
-        { success: false, error: "El email ya está registrado" },
-        { status: 400 }
-      );
+      throw createError.validation("El email ya está registrado", ErrorCode.EMAIL_EXISTS);
     }
 
     // Generar contraseña automáticamente si no se proporciona
@@ -385,11 +350,19 @@ export async function POST(request: NextRequest) {
     });
 
     // Log de auditoría
-    await logDataChange(request, authResult.context!, "User", user.id, "CREATE", null, {
-      email: user.email,
-      role: user.role,
-      customId: user.customId,
-    });
+    await logDataChange(
+      request,
+      authContext || null,
+      "User",
+      user.id,
+      "CREATE",
+      null,
+      {
+        email: user.email,
+        role: user.role,
+        customId: user.customId,
+      }
+    );
 
     // ========== NUEVAS FUNCIONALIDADES ==========
 
@@ -399,11 +372,15 @@ export async function POST(request: NextRequest) {
         await membershipService.acquireMembership({
           userId: user.id,
           membershipId: validatedData.membershipId,
-          authorizedBy: authResult.context!.user.id,
+          authorizedBy: authUser.id,
           changeReason: "Membresía asignada por administrador al crear usuario",
         });
+        logger.info({ userId: user.id, membershipId: validatedData.membershipId }, "Membership assigned");
       } catch (membershipError) {
-        console.error("Error al asignar membresía:", membershipError);
+        logger.error(
+          { error: membershipError, userId: user.id, membershipId: validatedData.membershipId },
+          "Error al asignar membresía"
+        );
         // No falla la creación del usuario, solo loguea el error
       }
     }
@@ -417,6 +394,7 @@ export async function POST(request: NextRequest) {
           purchaseDate: new Date(),
         },
       });
+      logger.info({ userId: user.id }, "Dashboard access granted");
     }
 
     // 3. Enviar email de credenciales si está habilitado y hay contraseña
@@ -432,43 +410,37 @@ export async function POST(request: NextRequest) {
           tempPassword: plainPassword,
           role: user.role,
           hasDashboardAccess: validatedData.grantDashboardAccess,
-          createdByAdmin: authResult.context!.user.email || "Administrador",
+          createdByAdmin: authUser.email || "Administrador",
         });
+        logger.info({ userId: user.id, email: user.email }, "Credentials email queued");
       } catch (emailError) {
-        console.error("Error al encolar email de credenciales:", emailError);
+        logger.error({ error: emailError, userId: user.id }, "Error al encolar email de credenciales");
         // No falla la creación del usuario, solo loguea el error
       }
     }
 
     // ========== FIN NUEVAS FUNCIONALIDADES ==========
 
-    return NextResponse.json(
-      {
-        success: true,
-        data: {
-          ...user,
-          // Incluir la contraseña en texto plano solo en la respuesta (esta vez)
-          // El admin debe compartirla con el usuario de forma segura
-          generatedPassword: plainPassword,
-        },
-        message: plainPassword
-          ? `Usuario creado exitosamente. Contraseña generada: ${plainPassword}`
-          : "Usuario creado exitosamente",
-      },
-      { status: 201 }
-    );
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Datos de entrada inválidos",
-          details: error.issues,
-        },
-        { status: 400 }
-      );
-    }
+    // Preparar respuesta sin contraseña (seguridad)
+    // La contraseña solo se envía por email si sendCredentialsEmail está habilitado
+    const responseData = {
+      ...user,
+      passwordSentToEmail: validatedData.sendCredentialsEmail && !!plainPassword,
+    };
 
-    return handleApiError(error);
+    // Eliminar password del objeto user si existe
+    delete (responseData as any).password;
+
+    // Retornar objeto con metadata para status 201 y mensaje personalizado
+    return {
+      ...responseData,
+      _meta: {
+        status: 201,
+        message:
+          validatedData.sendCredentialsEmail && plainPassword
+            ? "Usuario creado exitosamente. Contraseña enviada por email."
+            : "Usuario creado exitosamente",
+      },
+    };
   }
-}
+);

@@ -45,32 +45,41 @@ export function TenantCard({ tenant, onClick, onProvision, onSuspend }: TenantCa
 
   return (
     <div
-      className="rounded-lg border bg-white p-4 shadow-sm transition-shadow hover:shadow-md dark:border-gray-700 dark:bg-gray-800"
+      className="rounded-lg border bg-white p-4 shadow-sm transition-shadow hover:shadow-md dark:border-gray-700 dark:bg-gray-800 min-w-0"
       onClick={onClick}
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
     >
       {/* Header */}
-      <div className="mb-3 flex items-start justify-between">
-        <div className="flex items-center gap-3">
-          {tenant.logoUrl ? (
-            <img
-              src={tenant.logoUrl}
-              alt={tenant.name}
-              className="h-10 w-10 rounded-full object-cover"
-            />
-          ) : (
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-300">
-              {tenant.name.charAt(0).toUpperCase()}
-            </div>
-          )}
-          <div>
-            <h3 className="font-semibold text-gray-900 dark:text-white">{tenant.name}</h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">{tenant.slug}.amaxoft.com</p>
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3 min-w-0 flex-1">
+          {/* Avatar con flex-shrink-0 para mantener su tamaño */}
+          <div className="flex-shrink-0">
+            {tenant.logoUrl ? (
+              <img
+                src={tenant.logoUrl}
+                alt={tenant.name}
+                className="h-10 w-10 rounded-full object-cover"
+              />
+            ) : (
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-300">
+                {tenant.name.charAt(0).toUpperCase()}
+              </div>
+            )}
+          </div>
+          {/* Contenedor del nombre con min-w-0 para permitir wrap correcto */}
+          <div className="min-w-0 flex-1">
+            <h3 className="font-semibold text-gray-900 dark:text-white break-words leading-tight">
+              {tenant.name}
+            </h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400 break-words">
+              {tenant.slug}.amaxoft.com
+            </p>
           </div>
         </div>
+        {/* Label de estado con flex-shrink-0 para que no se comprima */}
         <span
-          className={`rounded-full px-2 py-1 text-xs font-medium ${statusStyle.bg} ${statusStyle.text}`}
+          className={`flex-shrink-0 rounded-full px-2 py-1 text-xs font-medium whitespace-nowrap ${statusStyle.bg} ${statusStyle.text}`}
         >
           {statusLabels[tenant.status]}
         </span>
@@ -80,17 +89,18 @@ export function TenantCard({ tenant, onClick, onProvision, onSuspend }: TenantCa
       <div className="mb-3 space-y-1 text-sm text-gray-600 dark:text-gray-300">
         {/* Producto */}
         <div className="flex items-center gap-1.5 text-[#166099] font-medium">
-          <Package className="h-3.5 w-3.5" />
-          <span>{productName}</span>
+          <Package className="h-3.5 w-3.5 flex-shrink-0" />
+          <span className="break-words">{productName}</span>
         </div>
-        <p>
+        <p className="break-words">
           <span className="font-medium">Plan:</span> {planLabels[tenant.plan]}
         </p>
-        <p>
-          <span className="font-medium">Email:</span> {tenant.email}
+        <p className="break-words min-w-0">
+          <span className="font-medium">Email:</span>{" "}
+          <span className="break-all">{tenant.email}</span>
         </p>
         {tenant.nit && (
-          <p>
+          <p className="break-words">
             <span className="font-medium">NIT:</span> {tenant.nit}
           </p>
         )}

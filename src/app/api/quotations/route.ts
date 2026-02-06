@@ -1,38 +1,22 @@
-import { NextRequest, NextResponse } from "next/server";
-import { handleApiError } from "@/lib/error-handler";
+import { NextRequest } from "next/server";
 import { z } from "zod";
-import { withAuth } from "@/lib/middleware-modules/auth";
-import { validateQuery, validateBody } from "@/lib/middleware-modules/validation";
 import { logDataChange } from "@/lib/middleware-modules/audit";
-import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
+import { RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
+import { createApiHandler } from "@/lib/api-handler";
 import { quotationService } from "@/services/quotationService";
 import { QuotationStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
+import { createError, ErrorCode } from "@/lib/errors";
+import { listQuerySchema } from "@/lib/validations/common-schemas";
 
 // Esquemas de validación
-const getQuotationsQuerySchema = z.object({
+const getQuotationsQuerySchema = listQuerySchema.extend({
   userId: z.string().optional(),
   status: z.nativeEnum(QuotationStatus).optional(),
   membershipId: z.string().optional(),
   contractPlanId: z.string().optional(),
   advisorId: z.string().optional(),
-  search: z.string().optional(),
-  dateFrom: z
-    .string()
-    .transform((val) => new Date(val))
-    .optional(),
-  dateTo: z
-    .string()
-    .transform((val) => new Date(val))
-    .optional(),
-  page: z
-    .string()
-    .transform((val) => parseInt(val) || 1)
-    .optional(),
-  limit: z
-    .string()
-    .transform((val) => parseInt(val) || 10)
-    .optional(),
 });
 
 const createQuotationSchema = z
@@ -287,42 +271,20 @@ const createQuotationSchema = z
  *               $ref: '#/components/schemas/Error'
  */
 // GET /api/quotations - Listar cotizaciones
-export async function GET(request: NextRequest) {
-  try {
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
+export const GET = createApiHandler(
+  {
+    action: "listar_cotizaciones",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.AUTHENTICATED,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.GENERAL,
+    querySchema: getQuotationsQuerySchema,
+  },
+  async ({ query: filters, user }) => {
+    if (!user) {
+      throw createError.unauthorized("Usuario no autenticado", ErrorCode.UNAUTHORIZED);
     }
-
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: [
-        "USST",
-        "USPR",
-        "USPL",
-        "ASIN",
-        "ASEX",
-        "ADM1",
-        "ADM2",
-        "CEO1",
-        "CEO2",
-        "CEO3",
-        "CEOM",
-      ],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
-
-    // Validación de query parameters
-    const queryResult = await validateQuery(request, getQuotationsQuerySchema);
-    if (!queryResult.success) {
-      return queryResult.response!;
-    }
-
-    const filters = queryResult.data!;
-    const user = authResult.context!.user;
 
     // Si es un asesor, filtrar automáticamente por sus cotizaciones asignadas + disponibles
     if (["ASIN", "ASEX"].includes(user.role)) {
@@ -337,83 +299,68 @@ export async function GET(request: NextRequest) {
         // 2. Cotizaciones disponibles (OPEN) para tomar
         filters.advisorId = advisor.id;
         // Si no hay filtro de estado, mostrar asignadas + disponibles
-        if (!filters.status) {
-          // Modificar el filtro para incluir OPEN y ASSIGNED
-          // Esto se manejará en el servicio
-        }
+        // Esto se manejará en el servicio
       }
     }
 
     const quotations = await quotationService.getQuotations(filters, user);
-
-    return NextResponse.json({
-      success: true,
-      data: quotations,
-    });
-  } catch (error) {
-    return handleApiError(error);
+    return quotations;
   }
-}
+);
 
 // POST /api/quotations - Crear cotización
-export async function POST(request: NextRequest) {
-  try {
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.CREATE);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
+export const POST = createApiHandler(
+  {
+    action: "create_quotation",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.AUTHENTICATED,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.CREATE,
+    bodySchema: createQuotationSchema,
+    csrf: true, // POST requiere CSRF
+  },
+  async ({ user: authUser, authContext, body: quotationData, request, logger }) => {
+    if (!authUser) {
+      throw createError.unauthorized("Usuario no autenticado", ErrorCode.UNAUTHORIZED);
     }
 
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: [
-        "USST",
-        "USPR",
-        "USPL",
-        "ASIN",
-        "ASEX",
-        "ADM1",
-        "ADM2",
-        "CEO1",
-        "CEO2",
-        "CEO3",
-        "CEOM",
-      ],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
-
-    // Validación del body
-    const bodyResult = await validateBody(request, createQuotationSchema);
-    if (!bodyResult.success) {
-      return bodyResult.response!;
-    }
-
-    const quotationData = {
-      ...bodyResult.data!,
-      clientCompany: bodyResult.data!.clientCompany || "",
+    // Preparar datos (clientCompany puede ser undefined)
+    const data = {
+      ...quotationData,
+      clientCompany: quotationData.clientCompany || "",
     };
 
     // Crear cotización
-    const quotation = await quotationService.createQuotation(quotationData);
+    const quotation = await quotationService.createQuotation(data);
 
     // Log de auditoría
-    await logDataChange(request, authResult.context!, "Quotation", quotation.id, "CREATE", null, {
-      consecutiveNumber: quotation.consecutiveNumber,
-      clientName: quotation.clientName,
-      finalTotal: quotation.finalTotal,
-    });
-
-    return NextResponse.json(
+    await logDataChange(
+      request,
+      authContext || null,
+      "Quotation",
+      quotation.id,
+      "CREATE",
+      null,
       {
-        success: true,
-        data: quotation,
+        consecutiveNumber: quotation.consecutiveNumber,
+        clientName: quotation.clientName,
+        finalTotal: quotation.finalTotal,
+      }
+    );
+
+    logger.info(
+      { quotationId: quotation.id, consecutiveNumber: quotation.consecutiveNumber },
+      "Quotation created successfully"
+    );
+
+    // Retornar objeto con metadata para status 201 y mensaje personalizado
+    return {
+      ...quotation,
+      _meta: {
+        status: 201,
         message: "Cotización creada exitosamente",
       },
-      { status: 201 }
-    );
-  } catch (error) {
-    return handleApiError(error);
+    };
   }
-}
+);

@@ -31,6 +31,35 @@ jest.mock("@/lib/middleware-modules/rate-limit", () => ({
   },
 }));
 
+jest.mock("@/lib/api-handler", () => ({
+  createApiHandler: jest.fn((config, handler) => {
+    return async (request: any) => {
+      // Simular el comportamiento del handler
+      const mockUser = {
+        id: "user-1",
+        email: "test@example.com",
+      };
+      try {
+        const result = await handler({ user: mockUser, query: {}, body: {}, request, logger: console });
+        return {
+          status: 200,
+          json: async () => ({ success: true, data: result }),
+          headers: new Headers(),
+        };
+      } catch (error: any) {
+        if (error.message === "Usuario no encontrado") {
+          return {
+            status: 404,
+            json: async () => ({ success: false, error: error.message }),
+            headers: new Headers(),
+          };
+        }
+        throw error;
+      }
+    };
+  }),
+}));
+
 jest.mock("@/lib/prisma", () => ({
   prisma: {
     user: {

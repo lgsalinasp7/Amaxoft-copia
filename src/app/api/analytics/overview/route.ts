@@ -1,7 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
-import { withAuth } from "@/lib/middleware-modules/auth";
-import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
-import { handleApiError } from "@/lib/error-handler";
+import { createApiHandler } from "@/lib/api-handler";
+import { RateLimitMiddleware } from "@/lib/middleware-modules/rate-limit";
+import { ROLE_GROUPS } from "@/lib/constants/roles";
 import { userService } from "@/services/userService";
 import { quotationService } from "@/services/quotationService";
 import { paymentService } from "@/services/paymentService";
@@ -11,21 +10,17 @@ import { projectService } from "@/services/projectService";
 import { accountReceivableService } from "@/services/accountReceivableService";
 
 // GET /api/analytics/overview - Resumen general
-export async function GET(request: NextRequest) {
-  try {
-    // Rate limiting
-    const rateLimitResult = await withRateLimit(request, RateLimitMiddleware.CONFIGS.GENERAL);
-    if (!rateLimitResult.success) {
-      return rateLimitResult.response!;
-    }
-
-    // Autenticación y autorización
-    const authResult = await withAuth(request, {
-      requiredRoles: ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"],
-    });
-    if (!authResult.success) {
-      return authResult.response!;
-    }
+export const GET = createApiHandler(
+  {
+    action: "obtener_analytics_overview",
+    auth: {
+      required: true,
+      roles: ROLE_GROUPS.STAFF,
+    },
+    rateLimit: RateLimitMiddleware.CONFIGS.GENERAL,
+  },
+  async ({ logger }) => {
+    logger.info({}, "Fetching analytics overview");
 
     // Obtener estadísticas de todos los módulos
     const [
@@ -46,7 +41,7 @@ export async function GET(request: NextRequest) {
       accountReceivableService.getCxCStats(),
     ]);
 
-    const overview = {
+    return {
       users: {
         total: userStats.totalUsers,
         active: userStats.activeUsers,
@@ -89,12 +84,5 @@ export async function GET(request: NextRequest) {
         byStatus: cxCStats.cxCsByStatus,
       },
     };
-
-    return NextResponse.json({
-      success: true,
-      data: overview,
-    });
-  } catch (error) {
-    return handleApiError(error);
   }
-}
+);
