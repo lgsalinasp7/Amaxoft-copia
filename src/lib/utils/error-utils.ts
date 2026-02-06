@@ -148,19 +148,3 @@ export function formatValidationError(error: {
     })),
   };
 }
-
-/**
- * Verifica si un error es un error de validación (ZodError)
- * @param error - Error a verificar
- * @returns true si es un error de validación
- */
-export function isValidationError(
-  error: unknown
-): error is { issues: Array<{ path: string[]; message: string }> } {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "issues" in error &&
-    Array.isArray((error as { issues: unknown }).issues)
-  );
-}

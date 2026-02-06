@@ -31,7 +31,7 @@ const productsQuerySchema = listQuerySchema.extend({
       return isNaN(parsed) ? undefined : parsed;
     })
     .pipe(z.number().min(1).max(1000))
-    .default("12"),
+    .default(12),
 });
 
 // Schema de validación para crear producto

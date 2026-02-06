@@ -224,7 +224,14 @@ export function handleApiError(
     });
 
     // Crear un Error para capturar en Sentry si no es ya un Error
-    const errorToCapture = appError instanceof Error ? appError : new Error(appError.message);
+    const errorToCapture =
+      appError instanceof Error
+        ? appError
+        : new Error(
+            (appError && typeof appError === "object" && "message" in appError && typeof appError.message === "string"
+              ? appError.message
+              : "Error desconocido") || "Error desconocido"
+          );
 
     captureException(errorToCapture, {
       errorCode: appError.errorCode,

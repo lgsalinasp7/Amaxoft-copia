@@ -143,14 +143,8 @@ export default function EmpresasPage() {
 
       await toast.promise(suspendPromise, {
         loading: "Suspendiendo empresa...",
-        success: {
-          title: "Empresa suspendida",
-          description: `${tenantName} ha sido suspendida`,
-        },
-        error: {
-          title: "Error al suspender",
-          description: (err) => (err instanceof Error ? err.message : "Error desconocido"),
-        },
+        success: `${tenantName} ha sido suspendida`,
+        error: (err: unknown) => (err instanceof Error ? err.message : "Error desconocido"),
       });
     } finally {
       // Resetear flag después de completar

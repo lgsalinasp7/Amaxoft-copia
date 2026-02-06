@@ -70,9 +70,7 @@ const envSchema = z.object({
   // ============================================
   NEXT_PUBLIC_APP_URL: z.url("NEXT_PUBLIC_APP_URL debe ser una URL válida").optional(),
   NODE_ENV: z.enum(["development", "production", "test"], {
-    errorMap: () => ({
-      message: "NODE_ENV debe ser 'development', 'production' o 'test'",
-    }),
+    message: "NODE_ENV debe ser 'development', 'production' o 'test'",
   }),
 
   // ============================================

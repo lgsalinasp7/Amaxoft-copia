@@ -39,8 +39,8 @@ export const transforms = {
  * Usado en la mayoría de endpoints de listado
  */
 export const paginationSchema = z.object({
-  page: z.string().transform(transforms.toInt).pipe(z.number().min(1)).default("1"),
-  limit: z.string().transform(transforms.toInt).pipe(z.number().min(1).max(100)).default("10"),
+  page: z.string().transform(transforms.toInt).pipe(z.number().min(1)).default(1),
+  limit: z.string().transform(transforms.toInt).pipe(z.number().min(1).max(100)).default(10),
 });
 
 /**
@@ -230,28 +230,28 @@ export const rutNumberSchema = z
  * Schema de validación para tipo de documento
  */
 export const documentTypeSchema = z.nativeEnum(DocumentType, {
-  errorMap: () => ({ message: "Tipo de documento inválido" }),
+  message: "Tipo de documento inválido",
 });
 
 /**
  * Schema de validación para régimen tributario (persona natural)
  */
 export const taxRegimeSchema = z.nativeEnum(TaxRegime, {
-  errorMap: () => ({ message: "Régimen tributario inválido" }),
+  message: "Régimen tributario inválido",
 });
 
 /**
  * Schema de validación para régimen tributario (persona jurídica)
  */
 export const companyTaxRegimeSchema = z.nativeEnum(CompanyTaxRegime, {
-  errorMap: () => ({ message: "Régimen tributario de empresa inválido" }),
+  message: "Régimen tributario de empresa inválido",
 });
 
 /**
  * Schema de validación para tipo de usuario
  */
 export const userTypeSchema = z.nativeEnum(UserType, {
-  errorMap: () => ({ message: "Tipo de usuario inválido" }),
+  message: "Tipo de usuario inválido",
 });
 
 /**
