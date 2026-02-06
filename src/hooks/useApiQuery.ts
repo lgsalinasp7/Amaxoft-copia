@@ -97,7 +97,7 @@ export function useApiQuery<T = unknown>(
   const [error, setError] = useState<Error | null>(null);
   const [isFromCache, setIsFromCache] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
-  
+
   // Usar refs para almacenar los valores actuales y evitar dependencias en useCallback
   const headersRef = useRef(headers);
   const bodyRef = useRef(body);
@@ -106,7 +106,7 @@ export function useApiQuery<T = unknown>(
   const cacheTimeRef = useRef(cacheTime);
   const enabledRef = useRef(enabled);
   const refetchOnMountRef = useRef(refetchOnMount);
-  
+
   // Actualizar refs en cada render para tener los valores más recientes
   headersRef.current = headers;
   bodyRef.current = body;
@@ -119,7 +119,7 @@ export function useApiQuery<T = unknown>(
   const fetchData = useCallback(async () => {
     const currentUrl = urlRef.current;
     const currentCacheTime = cacheTimeRef.current;
-    
+
     if (!currentUrl) {
       setData(null);
       setError(null);
@@ -156,7 +156,10 @@ export function useApiQuery<T = unknown>(
         signal: abortControllerRef.current.signal,
       };
 
-      if (bodyRef.current && (currentMethod === "POST" || currentMethod === "PUT" || currentMethod === "PATCH")) {
+      if (
+        bodyRef.current &&
+        (currentMethod === "POST" || currentMethod === "PUT" || currentMethod === "PATCH")
+      ) {
         requestOptions.body = JSON.stringify(bodyRef.current);
       }
 

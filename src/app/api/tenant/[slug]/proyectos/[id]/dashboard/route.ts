@@ -156,10 +156,8 @@ export async function GET(
         // Calcular velocidad promedio
         const velocidadPromedio =
           sprintsCompletados.length > 0
-            ? sprintsCompletados.reduce(
-                (sum: number, s: any) => sum + (s.velocidadReal || 0),
-                0
-              ) / sprintsCompletados.length
+            ? sprintsCompletados.reduce((sum: number, s: any) => sum + (s.velocidadReal || 0), 0) /
+              sprintsCompletados.length
             : null;
 
         datosEspecificos = {

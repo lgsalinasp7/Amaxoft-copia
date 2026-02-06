@@ -84,9 +84,7 @@ export class TenantRepository {
    *
    * @returns Tenant con campos mínimos necesarios o null si no existe/inactivo
    */
-  async findActiveBySlug(
-    slug: string
-  ): Promise<{
+  async findActiveBySlug(slug: string): Promise<{
     id: string;
     status: string;
     connectionUrl: string | null;

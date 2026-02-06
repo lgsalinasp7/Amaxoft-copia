@@ -132,9 +132,7 @@ export class TenantService {
 
         // Verificar y asignar appTypeConfigId si falta
         if (!updatedTenant.appTypeConfigId) {
-          const appTypeConfig = await roleManagementService.getAppTypeByCode(
-            updatedTenant.appType
-          );
+          const appTypeConfig = await roleManagementService.getAppTypeByCode(updatedTenant.appType);
           if (appTypeConfig) {
             // Actualizar directamente el campo appTypeConfigId via prisma
             const { prismaMain } = await import("@/infrastructure/database/prisma-main");

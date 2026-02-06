@@ -75,7 +75,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: "Parámetros inválidos. Se requieren fechaInicio y fechaFin.", details: error.issues },
+        {
+          error: "Parámetros inválidos. Se requieren fechaInicio y fechaFin.",
+          details: error.issues,
+        },
         { status: 400 }
       );
     }

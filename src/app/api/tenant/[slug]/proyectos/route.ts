@@ -112,9 +112,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const isScrum = tenant.appType === "adm-proyectos";
 
     // Construir include según appType - solo incluir sprints para tenants con Scrum
-    const includeOptions = isScrum
-      ? { _count: { select: { sprints: true } } }
-      : undefined;
+    const includeOptions = isScrum ? { _count: { select: { sprints: true } } } : undefined;
 
     // Consultar proyectos de la BD del tenant
     const [proyectos, total] = await Promise.all([
