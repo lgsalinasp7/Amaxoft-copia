@@ -6,7 +6,7 @@ import { UserRole } from "@prisma/client";
  * Valida que el secret sea seguro (mínimo 32 caracteres)
  * @throws Error si JWT_SECRET no está configurado o es inseguro
  */
-function getJwtSecret(): string {
+export function getJwtSecret(): string {
   const secret = process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET;
 
   if (!secret) {

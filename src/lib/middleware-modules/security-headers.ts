@@ -19,7 +19,7 @@ function generateCSP(nonce: string): string {
     `style-src 'self' 'nonce-${nonce}' https://fonts.googleapis.com`, // Estilos con nonce + Google Fonts
     "img-src 'self' data: https: blob:", // Imágenes desde self, data URIs, HTTPS y blob
     "font-src 'self' https://fonts.gstatic.com", // Fuentes desde self y Google Fonts
-    "connect-src 'self' https://api.mercadopago.com", // Conexiones a self y MercadoPago API
+    "connect-src 'self' https://api.mercadopago.com https://sentry.io https://events.pagerduty.com", // APIs externas con CSP allowed
     "frame-ancestors 'none'", // Prevenir clickjacking
     "base-uri 'self'", // Solo permitir base tags desde self
     "form-action 'self'", // Solo permitir forms a self

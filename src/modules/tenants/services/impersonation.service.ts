@@ -5,6 +5,7 @@
 import { logger } from "@/lib/logger";
 import { prismaMain } from "@/infrastructure/database";
 import jwt from "jsonwebtoken";
+import { getJwtSecret } from "@/lib/jwt-utils";
 
 export interface ImpersonationToken {
   token: string;
@@ -24,7 +25,7 @@ export interface ImpersonationSession {
   expiresAt: Date;
 }
 
-const JWT_SECRET = process.env.IMPERSONATION_SECRET || process.env.JWT_SECRET || "default-secret";
+// JWT secret enforced at runtime - no unsafe fallbacks
 const TOKEN_EXPIRATION = "2h"; // 2 horas
 
 export class ImpersonationService {
@@ -32,6 +33,7 @@ export class ImpersonationService {
    * Genera un token de impersonación para acceder a un tenant
    */
   async generarToken(adminId: string, tenantId: string): Promise<ImpersonationToken> {
+    const jwtSecret = getJwtSecret();
     // Verificar que el admin existe y tiene permisos
     const admin = await prismaMain.user.findUnique({
       where: { id: adminId },
@@ -70,7 +72,7 @@ export class ImpersonationService {
       iat: Math.floor(Date.now() / 1000),
     };
 
-    const token = jwt.sign(payload, JWT_SECRET, {
+    const token = jwt.sign(payload, jwtSecret, {
       expiresIn: TOKEN_EXPIRATION,
     });
 
@@ -92,7 +94,8 @@ export class ImpersonationService {
    */
   async validarToken(token: string): Promise<ImpersonationSession | null> {
     try {
-      const decoded = jwt.verify(token, JWT_SECRET) as {
+      const jwtSecret = getJwtSecret();
+      const decoded = jwt.verify(token, jwtSecret) as {
         type: string;
         adminId: string;
         adminEmail: string;

@@ -1,14 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logger } from "@/lib/logger";
+import { vercelConfig } from "@/lib/vercel-config";
 
 // GET /api/swagger-vercel - Especificación de Swagger optimizada para Vercel
 export async function GET(request: NextRequest) {
   try {
-    const baseUrl = process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : process.env.NODE_ENV === "production"
-        ? "https://amaxoft-admin-bzt1fxmdg-amaxofts-projects.vercel.app"
-        : "http://localhost:3000";
+    const baseUrl = vercelConfig.getBaseUrl();
+    const origin = request.headers.get("origin");
 
     const vercelOptimizedSpec = {
       openapi: "3.0.0",
@@ -1620,9 +1618,7 @@ export async function GET(request: NextRequest) {
       headers: {
         "Content-Type": "application/json",
         "Cache-Control": "no-cache, no-store, must-revalidate",
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type, Authorization",
+        ...vercelConfig.swagger.getCorsHeaders(origin),
       },
     });
   } catch (error) {

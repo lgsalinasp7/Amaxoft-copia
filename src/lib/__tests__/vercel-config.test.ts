@@ -39,8 +39,21 @@ describe("vercelConfig", () => {
       expect(vercelConfig.swagger.cache).toHaveProperty("Cache-Control");
     });
 
-    it("debe tener headers CORS", () => {
-      expect(vercelConfig.swagger.cors).toHaveProperty("Access-Control-Allow-Origin");
+    it("debe tener método getCorsHeaders", () => {
+      expect(typeof vercelConfig.swagger.getCorsHeaders).toBe("function");
+    });
+
+    it("debe retornar headers CORS restrictivos para origin desconocido", () => {
+      const headers = vercelConfig.swagger.getCorsHeaders("https://unknown.com");
+      expect(headers["Access-Control-Allow-Origin"]).toBe("null");
+    });
+
+    it("debe retornar headers CORS permitivos para localhost en desarrollo", () => {
+      const originalEnv = process.env.NODE_ENV;
+      process.env.NODE_ENV = "development";
+      const headers = vercelConfig.swagger.getCorsHeaders("http://localhost:3000");
+      expect(headers["Access-Control-Allow-Origin"]).toBe("http://localhost:3000");
+      process.env.NODE_ENV = originalEnv;
     });
   });
 

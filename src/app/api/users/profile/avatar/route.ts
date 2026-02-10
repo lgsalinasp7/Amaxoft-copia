@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { withAuth } from "@/lib/middleware-modules/auth";
 import { handleApiError } from "@/lib/error-handler";
 import { prisma } from "@/lib/prisma";
+import { logger } from "@/lib/logger";
 import { z } from "zod";
 
 export const runtime = "nodejs";
@@ -133,8 +134,20 @@ export async function POST(request: NextRequest) {
 
     let avatarUrl: string;
 
-    // Intentar usar Vercel Blob si está configurado; si no, fallback a Base64
-    if (process.env.BLOB_READ_WRITE_TOKEN) {
+    // SECURITY: Use Vercel Blob for storage; Base64 only as fallback in development
+    const useVzBlobStorage = !!process.env.BLOB_READ_WRITE_TOKEN;
+
+    if (!useVzBlobStorage && process.env.NODE_ENV === "production") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Almacenamiento de archivos no configurado en producción",
+        },
+        { status: 503 }
+      );
+    }
+
+    if (useVzBlobStorage) {
       try {
         const { put } = await import("@vercel/blob");
         const safeName = file.name.replace(/[^\w.\-]+/g, "_");
@@ -147,13 +160,25 @@ export async function POST(request: NextRequest) {
         });
 
         avatarUrl = blob.url;
-      } catch {
-        // Fallback a Base64 (p.ej. blob no disponible en entorno actual)
+      } catch (blobError) {
+        // In production, blob failure is critical
+        if (process.env.NODE_ENV === "production") {
+          logger.error({ error: blobError, userId: user.id }, "Blob storage failed in production");
+          return NextResponse.json(
+            { success: false, error: "Error al almacenar archivo" },
+            { status: 500 }
+          );
+        }
+
+        // In development, fallback to Base64 as a convenience
+        logger.warn({ error: blobError, userId: user.id }, "Blob storage failed, using Base64 fallback");
         const buffer = await file.arrayBuffer();
         const base64 = Buffer.from(buffer).toString("base64");
         avatarUrl = `data:${file.type};base64,${base64}`;
       }
     } else {
+      // Development mode: allow Base64 storage for convenience but with smaller limit
+      logger.warn({ userId: user.id }, "Using Base64 storage - not recommended for production");
       const buffer = await file.arrayBuffer();
       const base64 = Buffer.from(buffer).toString("base64");
       avatarUrl = `data:${file.type};base64,${base64}`;

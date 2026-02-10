@@ -5,6 +5,8 @@ import { logger } from "@/lib/logger";
 
 // GET /api/swagger.json - Obtener especificación de Swagger
 export async function GET(request: NextRequest) {
+  const origin = request.headers.get("origin");
+  
   try {
     const pathsCount = Object.keys((swaggerSpec as any).paths || {}).length;
     logger.debug(
@@ -33,7 +35,7 @@ export async function GET(request: NextRequest) {
         headers: {
           "Content-Type": "application/json",
           ...vercelConfig.swagger.cache,
-          ...vercelConfig.swagger.cors,
+          ...vercelConfig.swagger.getCorsHeaders(origin),
         },
       });
     }
@@ -42,7 +44,7 @@ export async function GET(request: NextRequest) {
       headers: {
         "Content-Type": "application/json",
         ...vercelConfig.swagger.cache,
-        ...vercelConfig.swagger.cors,
+        ...vercelConfig.swagger.getCorsHeaders(origin),
       },
     });
   } catch (error) {
@@ -64,7 +66,7 @@ export async function GET(request: NextRequest) {
         headers: {
           "Content-Type": "application/json",
           ...vercelConfig.swagger.cache,
-          ...vercelConfig.swagger.cors,
+          ...vercelConfig.swagger.getCorsHeaders(origin),
         },
       });
     } catch (fallbackError) {
@@ -81,7 +83,7 @@ export async function GET(request: NextRequest) {
           headers: {
             "Content-Type": "application/json",
             ...vercelConfig.swagger.cache,
-            ...vercelConfig.swagger.cors,
+            ...vercelConfig.swagger.getCorsHeaders(origin),
           },
         }
       );

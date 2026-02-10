@@ -7,9 +7,11 @@
 
 import { NextRequest } from "next/server";
 import jwt from "jsonwebtoken";
+import { getJwtSecret } from "@/lib/jwt-utils";
 import type { TenantSessionPayload } from "@/modules/tenant-auth/types";
 
-const JWT_SECRET = process.env.JWT_SECRET || "default-secret";
+// JWT secret is retrieved at runtime with validation
+// No fallback allowed - must be configured in environment
 
 /**
  * Resultado de validación de sesión de tenant
@@ -53,7 +55,8 @@ export function extractTenantToken(request: NextRequest): string | null {
  */
 export function validateTenantToken(token: string): TenantSessionValidationResult {
   try {
-    const payload = jwt.verify(token, JWT_SECRET) as TenantSessionPayload;
+    const jwtSecret = getJwtSecret();
+    const payload = jwt.verify(token, jwtSecret) as TenantSessionPayload;
 
     // Verificar que tiene los campos requeridos
     if (!payload.userId || !payload.tenantId || !payload.tenantSlug) {

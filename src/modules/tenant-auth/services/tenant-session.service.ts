@@ -8,6 +8,7 @@
 import jwt, { SignOptions } from "jsonwebtoken";
 import { logger } from "@/infrastructure/logging";
 import { prismaMain } from "@/infrastructure/database/prisma-main";
+import { getJwtSecret } from "@/lib/jwt-utils";
 import { tenantAccessRepository } from "../repository";
 import type {
   TenantSessionPayload,
@@ -16,7 +17,7 @@ import type {
   TenantAccessWithRelations,
 } from "../types";
 
-const JWT_SECRET = process.env.JWT_SECRET || "default-secret";
+// JWT secret enforced at runtime with validation
 const TENANT_SESSION_EXPIRATION = process.env.TENANT_SESSION_EXPIRATION || "8h";
 
 export class TenantSessionService {
@@ -26,6 +27,7 @@ export class TenantSessionService {
    */
   async createSession(data: CreateTenantSessionDTO): Promise<TenantSessionResult> {
     const { userId, tenantId, isImpersonation, impersonatorId } = data;
+    const jwtSecret = getJwtSecret();
 
     // Verificar que el usuario tiene acceso activo al tenant
     const access = await tenantAccessRepository.findActiveAccess(userId, tenantId);
@@ -73,7 +75,7 @@ export class TenantSessionService {
     };
 
     // Generar token
-    const token = jwt.sign(payload, JWT_SECRET, {
+    const token = jwt.sign(payload, jwtSecret, {
       expiresIn: TENANT_SESSION_EXPIRATION,
     } as SignOptions);
 
@@ -100,7 +102,8 @@ export class TenantSessionService {
     token: string
   ): Promise<{ valid: boolean; payload?: TenantSessionPayload; error?: string }> {
     try {
-      const decoded = jwt.verify(token, JWT_SECRET) as TenantSessionPayload;
+      const jwtSecret = getJwtSecret();
+      const decoded = jwt.verify(token, jwtSecret) as TenantSessionPayload;
 
       // Verificar tokenVersion (invalidación de tokens)
       const user = await prismaMain.user.findUnique({
