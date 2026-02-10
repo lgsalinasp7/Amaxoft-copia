@@ -6,7 +6,7 @@ import { logger } from "@/lib/logger";
 // GET /api/swagger.json - Obtener especificación de Swagger
 export async function GET(request: NextRequest) {
   const origin = request.headers.get("origin");
-  
+
   try {
     const pathsCount = Object.keys((swaggerSpec as any).paths || {}).length;
     logger.debug(

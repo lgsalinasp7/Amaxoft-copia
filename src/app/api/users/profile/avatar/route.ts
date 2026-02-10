@@ -171,7 +171,10 @@ export async function POST(request: NextRequest) {
         }
 
         // In development, fallback to Base64 as a convenience
-        logger.warn({ error: blobError, userId: user.id }, "Blob storage failed, using Base64 fallback");
+        logger.warn(
+          { error: blobError, userId: user.id },
+          "Blob storage failed, using Base64 fallback"
+        );
         const buffer = await file.arrayBuffer();
         const base64 = Buffer.from(buffer).toString("base64");
         avatarUrl = `data:${file.type};base64,${base64}`;

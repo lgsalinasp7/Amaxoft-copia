@@ -5,13 +5,9 @@ import * as Sentry from "@sentry/nextjs";
  */
 function validateCriticalSecrets() {
   const isProduction = process.env.NODE_ENV === "production";
-  
+
   if (isProduction) {
-    const requiredSecrets = [
-      "JWT_SECRET",
-      "NEXTAUTH_SECRET",
-      "DATABASE_URL",
-    ];
+    const requiredSecrets = ["JWT_SECRET", "NEXTAUTH_SECRET", "DATABASE_URL"];
 
     const missingSecrets = requiredSecrets.filter(
       (secret) => !process.env[secret] || process.env[secret]?.length === 0

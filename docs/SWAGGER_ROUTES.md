@@ -4,42 +4,48 @@
 
 ### **Desarrollo Local** (localhost:3000)
 
-| Endpoint | Descripción | URL |
-|----------|-------------|-----|
-| **Hub Central** | Centro de información de todos los endpoints | `http://localhost:3000/api/docs` |
-| **Swagger UI** | Interfaz interactiva (RECOMENDADO) | `http://localhost:3000/swagger-test` |
-| **JSON Specification** | Especificación OpenAPI en JSON | `http://localhost:3000/api/swagger.json` |
-| **Swagger Vercel** | Especificación optimizada para Vercel | `http://localhost:3000/api/swagger-vercel` |
+| Endpoint               | Descripción                                  | URL                                        |
+| ---------------------- | -------------------------------------------- | ------------------------------------------ |
+| **Hub Central**        | Centro de información de todos los endpoints | `http://localhost:3000/api/docs`           |
+| **Swagger UI**         | Interfaz interactiva (RECOMENDADO)           | `http://localhost:3000/swagger-test`       |
+| **JSON Specification** | Especificación OpenAPI en JSON               | `http://localhost:3000/api/swagger.json`   |
+| **Swagger Vercel**     | Especificación optimizada para Vercel        | `http://localhost:3000/api/swagger-vercel` |
 
 ---
 
 ### **Producción** (tu dominio en Vercel)
 
-| Endpoint | Descripción | URL |
-|----------|-------------|-----|
-| **Hub Central** | Centro de información de todos los endpoints | `https://tu-dominio.vercel.app/api/docs` |
-| **Swagger UI** | Interfaz interactiva (RECOMENDADO) | `https://tu-dominio.vercel.app/swagger-test` |
-| **JSON Specification** | Especificación OpenAPI en JSON | `https://tu-dominio.vercel.app/api/swagger.json` |
-| **Swagger Vercel** | Especificación optimizada para Vercel | `https://tu-dominio.vercel.app/api/swagger-vercel` |
+| Endpoint               | Descripción                                  | URL                                                |
+| ---------------------- | -------------------------------------------- | -------------------------------------------------- |
+| **Hub Central**        | Centro de información de todos los endpoints | `https://tu-dominio.vercel.app/api/docs`           |
+| **Swagger UI**         | Interfaz interactiva (RECOMENDADO)           | `https://tu-dominio.vercel.app/swagger-test`       |
+| **JSON Specification** | Especificación OpenAPI en JSON               | `https://tu-dominio.vercel.app/api/swagger.json`   |
+| **Swagger Vercel**     | Especificación optimizada para Vercel        | `https://tu-dominio.vercel.app/api/swagger-vercel` |
 
 ---
 
 ## 🎯 Recomendación: ¿Cuál usar?
 
 ### Para **Desarrollo Local**
-👉 **`http://localhost:3000/swagger-test`** 
+
+👉 **`http://localhost:3000/swagger-test`**
+
 - Interfaz interactiva y moderna
 - Permite probar endpoints en tiempo real
 - Mejor UX para exploración
 
 ### Para **Cliente Externo o Herramientas**
+
 👉 **`/api/swagger-vercel`** (o `/api/swagger.json`)
+
 - Especificación completa en JSON
 - Compatible con Postman, Insomnia, etc.
 - Endpoints desconocidos de tu API
 
 ### Para **Troubleshooting**
+
 👉 **`/api/docs`**
+
 - Hub central que lista TODOS los endpoints disponibles
 - Información sobre política CORS
 - Resumen de categorías de endpoints
@@ -49,12 +55,14 @@
 ## 🔐 Cambios de Seguridad Implementados
 
 ### **CORS Actualizado**
+
 - ❌ **Antes**: `Access-Control-Allow-Origin: *` (abierto a todos)
 - ✅ **Ahora**: Restringido a dominios permitidos:
   - **Desarrollo**: localhost + Vercel preview deployments
   - **Producción**: Solo tu dominio configurado
 
 ### **URL Base Corregida**
+
 - ❌ **Antes**: Hardcoded a `amaxoft-admin-bzt1fxmdg-amaxofts-projects.vercel.app` (URL VIEJA)
 - ✅ **Ahora**: Dinámico desde `NEXT_PUBLIC_APP_URL` o env vars de Vercel
 

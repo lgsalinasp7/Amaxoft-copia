@@ -14,7 +14,7 @@ export const vercelConfig = {
   // Dominios permitidos para CORS por entorno
   getAllowedOrigins: () => {
     const isProduction = process.env.NODE_ENV === "production";
-    
+
     if (isProduction) {
       // En producción: solo dominios específicos
       return [
@@ -23,7 +23,7 @@ export const vercelConfig = {
         process.env.NEXT_PUBLIC_ADMIN_URL,
       ].filter(Boolean) as string[];
     }
-    
+
     // En desarrollo: localhost + preview deployments
     return [
       "http://localhost:3000",

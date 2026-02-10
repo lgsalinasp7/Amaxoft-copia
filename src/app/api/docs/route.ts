@@ -34,7 +34,8 @@ export async function GET(request: NextRequest) {
         },
         swagger_json_compat: {
           title: "Swagger JSON - Legacy Compatibility",
-          description: "Especificación Swagger en formato OpenAPI 3.0 (compatible con herramientas antiguas)",
+          description:
+            "Especificación Swagger en formato OpenAPI 3.0 (compatible con herramientas antiguas)",
           url: `${baseUrl}/api/swagger.json`,
           format: "application/json",
           status: "⚠️ Deprecated - Use /api/swagger-vercel instead",
