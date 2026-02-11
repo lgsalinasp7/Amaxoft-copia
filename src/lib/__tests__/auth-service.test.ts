@@ -229,9 +229,7 @@ describe("AuthService", () => {
       const result = await AuthService.register(registerData);
 
       // En catch, el registro retorna un user placeholder con email del intento
-      expect(result.user).toEqual(
-        expect.objectContaining({ id: "", email: registerData.email })
-      );
+      expect(result.user).toEqual(expect.objectContaining({ id: "", email: registerData.email }));
       expect(result.error).toContain("email");
     });
 
@@ -244,9 +242,7 @@ describe("AuthService", () => {
       const result = await AuthService.register(registerData);
 
       // En catch, retorna user placeholder en vez de null
-      expect(result.user).toEqual(
-        expect.objectContaining({ id: "", email: registerData.email })
-      );
+      expect(result.user).toEqual(expect.objectContaining({ id: "", email: registerData.email }));
       expect(result.error).toBe("Error del servidor");
     });
 
@@ -257,9 +253,7 @@ describe("AuthService", () => {
 
       const result = await AuthService.register(registerData);
 
-      expect(result.user).toEqual(
-        expect.objectContaining({ id: "", email: registerData.email })
-      );
+      expect(result.user).toEqual(expect.objectContaining({ id: "", email: registerData.email }));
       expect(result.error).toBe("Mensaje de error");
     });
 
@@ -268,9 +262,7 @@ describe("AuthService", () => {
 
       const result = await AuthService.register(registerData);
 
-      expect(result.user).toEqual(
-        expect.objectContaining({ id: "", email: registerData.email })
-      );
+      expect(result.user).toEqual(expect.objectContaining({ id: "", email: registerData.email }));
       expect(result.error).toBe("Error nativo");
     });
 
@@ -279,9 +271,7 @@ describe("AuthService", () => {
 
       const result = await AuthService.register(registerData);
 
-      expect(result.user).toEqual(
-        expect.objectContaining({ id: "", email: registerData.email })
-      );
+      expect(result.user).toEqual(expect.objectContaining({ id: "", email: registerData.email }));
       expect(result.error).toBe("Error string");
     });
   });

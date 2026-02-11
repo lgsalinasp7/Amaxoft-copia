@@ -202,7 +202,13 @@ describe("Header Component - Usuario autenticado", () => {
       useAuthStore: (selector: (state: Record<string, unknown>) => unknown) => {
         const state = {
           isAuthenticated: true,
-          user: { id: "1", name: "Test User", email: "test@test.com", role: "ADM1", hasCompletedPurchase: true },
+          user: {
+            id: "1",
+            name: "Test User",
+            email: "test@test.com",
+            role: "ADM1",
+            hasCompletedPurchase: true,
+          },
           checkAuth: jest.fn(),
           logout: jest.fn(),
         };

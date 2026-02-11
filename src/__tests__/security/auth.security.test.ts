@@ -27,7 +27,8 @@ jest.mock("next/server", () => {
       headers: {
         get: jest.fn((name) => {
           const headers = init?.headers || {};
-          if (name === "authorization" || name === "Authorization") return headers.Authorization || headers.authorization || null;
+          if (name === "authorization" || name === "Authorization")
+            return headers.Authorization || headers.authorization || null;
           if (name === "x-request-id") return headers["x-request-id"] || null;
           if (name === "x-forwarded-for") return headers["x-forwarded-for"] || "127.0.0.1";
           return null;
@@ -80,7 +81,12 @@ jest.mock("@/lib/error-handler", () => ({
     const { NextResponse } = require("next/server");
     const message = error?.message || error?.error || "Error interno";
     let status = error?.statusCode || error?.status || 500;
-    if (message.includes("no registrado") || message.includes("incorrecta") || message.includes("inactiva") || message.includes("restablecer")) {
+    if (
+      message.includes("no registrado") ||
+      message.includes("incorrecta") ||
+      message.includes("inactiva") ||
+      message.includes("restablecer")
+    ) {
       status = 401;
     }
     return NextResponse.json({ success: false, error: message }, { status });
