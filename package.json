@@ -116,6 +116,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/swagger-jsdoc": "^6.0.4",
+    "@types/swagger-ui-react": "^5.18.0",
     "critters": "^0.0.23",
     "cross-env": "^7.0.3",
     "eslint": "^9",
