@@ -6,9 +6,9 @@ import { EmailService } from "@/services/emailService";
  * @swagger
  * /api/test-email:
  *   post:
- *     summary: Probar sistema de emails
- *     description: Envía un email de prueba para verificar la configuración de Resend
- *     tags: [Testing]
+ *     summary: Enviar email de prueba
+ *     description: Envía un correo electrónico de prueba a la dirección especificada en el body.
+ *     tags: [Test]
  *     requestBody:
  *       required: true
  *       content:
@@ -21,10 +21,10 @@ import { EmailService } from "@/services/emailService";
  *               email:
  *                 type: string
  *                 format: email
- *                 example: "test@example.com"
+ *                 description: Dirección de correo de destino
  *     responses:
  *       200:
- *         description: Email de prueba enviado exitosamente
+ *         description: Email enviado exitosamente
  *         content:
  *           application/json:
  *             schema:
@@ -35,11 +35,18 @@ import { EmailService } from "@/services/emailService";
  *                   example: true
  *                 message:
  *                   type: string
- *                   example: "Email de prueba enviado exitosamente"
  *       400:
- *         description: Email no proporcionado
+ *         description: Error de validación
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  *       500:
- *         description: Error enviando email
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function POST(request: NextRequest) {
   // Protección: Solo disponible en desarrollo

@@ -16,6 +16,179 @@ import { logger } from "@/infrastructure/logging";
 import type { UserRole } from "@/types/auth-extended";
 import type { InvitationStatus } from "@/modules/tenant-auth/types";
 
+/**
+ * @swagger
+ * /api/tenant-auth/invitations:
+ *   get:
+ *     summary: Listar invitaciones
+ *     description: |
+ *       Sin parámetros: lista invitaciones pendientes del usuario actual.
+ *       Con tenantId: lista todas las invitaciones del tenant (requiere permisos de admin).
+ *     tags:
+ *       - Auth Tenants
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: tenantId
+ *         schema:
+ *           type: string
+ *         description: ID del tenant para listar sus invitaciones (opcional)
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum: [PENDING, ACCEPTED, EXPIRED, REVOKED]
+ *         description: Filtrar por estado de invitación
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *         description: Número de página (solo con tenantId)
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 50
+ *         description: Cantidad de resultados por página (solo con tenantId)
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Término de búsqueda (solo con tenantId)
+ *     responses:
+ *       200:
+ *         description: Lista de invitaciones obtenida exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: string
+ *                       email:
+ *                         type: string
+ *                       tenantName:
+ *                         type: string
+ *                       tenantSlug:
+ *                         type: string
+ *                       rolTenant:
+ *                         type: string
+ *                       status:
+ *                         type: string
+ *                       invitedBy:
+ *                         type: string
+ *                       expiresAt:
+ *                         type: string
+ *                         format: date-time
+ *                       createdAt:
+ *                         type: string
+ *                         format: date-time
+ *                 pagination:
+ *                   type: object
+ *                   properties:
+ *                     page:
+ *                       type: integer
+ *                     limit:
+ *                       type: integer
+ *                     total:
+ *                       type: integer
+ *                     totalPages:
+ *                       type: integer
+ *       401:
+ *         description: No autenticado
+ *       403:
+ *         description: Sin permisos suficientes
+ *   post:
+ *     summary: Crear nueva invitación
+ *     description: |
+ *       Crea una nueva invitación para un usuario a un tenant.
+ *       Requiere ser admin del tenant o admin de la plataforma Amaxoft.
+ *       Si el usuario no existe, puede crearlo con createNewUser=true.
+ *     tags:
+ *       - Auth Tenants
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - tenantId
+ *               - email
+ *             properties:
+ *               tenantId:
+ *                 type: string
+ *                 description: ID del tenant
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 description: Email del usuario a invitar
+ *               rolTenant:
+ *                 type: string
+ *                 default: COLABORADOR
+ *                 description: Rol dentro del tenant
+ *               appRoleId:
+ *                 type: string
+ *                 nullable: true
+ *                 description: ID del rol de aplicación
+ *               createNewUser:
+ *                 type: boolean
+ *                 default: false
+ *                 description: Si se debe crear un usuario nuevo
+ *               userName:
+ *                 type: string
+ *                 description: Nombre del nuevo usuario (requiere createNewUser=true)
+ *               tempPassword:
+ *                 type: string
+ *                 description: Contraseña temporal del nuevo usuario (requiere createNewUser=true)
+ *     responses:
+ *       200:
+ *         description: Invitación creada exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                     email:
+ *                       type: string
+ *                     rolTenant:
+ *                       type: string
+ *                     appRoleId:
+ *                       type: string
+ *                       nullable: true
+ *                     expiresAt:
+ *                       type: string
+ *                       format: date-time
+ *                     userCreated:
+ *                       type: boolean
+ *       400:
+ *         description: Datos de entrada inválidos
+ *       401:
+ *         description: No autenticado
+ *       403:
+ *         description: Sin permisos suficientes
+ */
+
 // Roles de la plataforma Amaxoft que tienen acceso administrativo a todos los tenants
 const PLATFORM_ADMIN_ROLES: UserRole[] = ["ADM1", "ADM2", "CEO1", "CEOM", "CEO2", "CEO3"];
 

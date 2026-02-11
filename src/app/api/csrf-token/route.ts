@@ -9,8 +9,35 @@ import { NextRequest, NextResponse } from "next/server";
 import { generateAndSetCsrfToken } from "@/lib/middleware-modules/csrf";
 
 /**
- * GET /api/csrf-token
- * Obtiene un token CSRF para usar en requests POST/PUT/DELETE/PATCH
+ * @swagger
+ * /api/csrf-token:
+ *   get:
+ *     summary: Obtener token CSRF (alternativo)
+ *     description: Genera un token CSRF y lo establece en cookie HttpOnly. Incluir el token en header 'x-csrf-token' para requests modificadores (POST/PUT/DELETE/PATCH).
+ *     tags: [Seguridad]
+ *     security: []
+ *     responses:
+ *       200:
+ *         description: Token CSRF generado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 token:
+ *                   type: string
+ *                   description: Token CSRF para incluir en headers
+ *                 message:
+ *                   type: string
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function GET(request: NextRequest) {
   const response = NextResponse.json({

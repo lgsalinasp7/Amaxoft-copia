@@ -20,6 +20,24 @@ import { ReservaService } from "@/modules/reservas/services/reserva.service";
 import { TipoReserva, EstadoReserva } from "@/modules/reservas/types";
 import { AuthMiddleware } from "@/lib/middleware-modules/auth";
 
+/**
+ * @swagger
+ * /api/tenant/{slug}/reservas:
+ *   get:
+ *     summary: Listar reservas
+ *     tags: [Tenant - Reservas]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: slug
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Lista de reservas
+ */
 // GET - Listar reservas con filtros y paginación
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const startTime = Date.now();
@@ -95,6 +113,24 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
 }
 
+/**
+ * @swagger
+ * /api/tenant/{slug}/reservas:
+ *   post:
+ *     summary: Crear reserva
+ *     tags: [Tenant - Reservas]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: slug
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       201:
+ *         description: Reserva creada exitosamente
+ */
 // POST - Crear nueva reserva
 export async function POST(
   request: NextRequest,

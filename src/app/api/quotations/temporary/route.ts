@@ -7,6 +7,70 @@ import { quotationService } from "@/services/quotationService";
 import { getTemporaryQuotationExpiryDate } from "@/lib/quotation-temporary";
 import { logger } from "@/lib/logger";
 
+/**
+ * @swagger
+ * /api/quotations/temporary:
+ *   post:
+ *     summary: Crear cotización temporal
+ *     description: Crea una cotización temporal para usuarios anónimos. No requiere autenticación.
+ *     tags: [Cotizaciones]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [clientEmail, clientPhone]
+ *             properties:
+ *               membershipId:
+ *                 type: string
+ *                 nullable: true
+ *               contractPlanId:
+ *                 type: string
+ *                 nullable: true
+ *               products:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     productId:
+ *                       type: string
+ *                     quantity:
+ *                       type: integer
+ *                     unitPrice:
+ *                       type: number
+ *               services:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     serviceId:
+ *                       type: string
+ *                     quantity:
+ *                       type: integer
+ *                     unitPrice:
+ *                       type: number
+ *               clientName:
+ *                 type: string
+ *               clientEmail:
+ *                 type: string
+ *                 format: email
+ *               clientPhone:
+ *                 type: string
+ *               clientCompany:
+ *                 type: string
+ *               discountCodeId:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Cotización temporal creada exitosamente
+ *       400:
+ *         description: Datos de validación inválidos
+ *       429:
+ *         description: Demasiadas solicitudes
+ */
+
 // Schema de validación para cotización temporal
 const createTemporaryQuotationSchema = z
   .object({

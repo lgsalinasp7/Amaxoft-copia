@@ -11,8 +11,65 @@ try {
 }
 
 /**
- * Endpoint para subir documentos
- * Usa Vercel Blob si está configurado, sino guarda como Data URL (Base64)
+ * @swagger
+ * /api/upload/document:
+ *   post:
+ *     summary: Subir documento (PDF o imagen)
+ *     description: Sube un documento (PDF, JPG, PNG, WEBP) a Vercel Blob Storage o como Base64 si Blob no está disponible. El archivo se envía como FormData. Límite 5MB (Base64) o 10MB (Blob).
+ *     tags: [Subidas]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - file
+ *             properties:
+ *               file:
+ *                 type: string
+ *                 format: binary
+ *                 description: Archivo a subir (PDF, JPG, PNG, WEBP)
+ *               documentType:
+ *                 type: string
+ *                 description: Tipo de documento (opcional)
+ *     responses:
+ *       200:
+ *         description: Documento subido exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     url:
+ *                       type: string
+ *                       format: uri
+ *                     fileName:
+ *                       type: string
+ *                     fileSize:
+ *                       type: integer
+ *                     contentType:
+ *                       type: string
+ *       400:
+ *         description: Error de validación, archivo faltante o tipo no permitido
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function POST(request: NextRequest) {
   try {

@@ -13,7 +13,69 @@ const verifyPINSchema = z.object({
   purpose: z.string().min(1),
 });
 
-// POST /api/pins/verify - Verificar PIN
+/**
+ * @swagger
+ * /api/pins/verify:
+ *   post:
+ *     summary: Verificar PIN
+ *     description: Valida un PIN de verificación enviado previamente al usuario. Incluye rate limiting.
+ *     tags: [Pins]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - userId
+ *               - code
+ *               - purpose
+ *             properties:
+ *               userId:
+ *                 type: string
+ *                 description: ID del usuario
+ *               code:
+ *                 type: string
+ *                 minLength: 6
+ *                 maxLength: 6
+ *                 description: Código PIN de 6 dígitos
+ *               purpose:
+ *                 type: string
+ *                 description: Propósito del PIN a verificar
+ *     responses:
+ *       200:
+ *         description: PIN verificado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: PIN verificado exitosamente
+ *       400:
+ *         description: PIN inválido o datos de entrada incorrectos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       429:
+ *         description: Demasiadas solicitudes (rate limit)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 export async function POST(request: NextRequest) {
   try {
     // Rate limiting

@@ -19,7 +19,15 @@
       "Bash(rm:*)",
       "Bash(npx tsc:*)",
       "Bash(Select-String -Pattern \"Compiled|error|Error|warning|failed\")",
-      "Bash(Select-Object -First 20)"
+      "Bash(Select-Object -First 20)",
+      "Bash(xargs cat:*)",
+      "Bash(while read f)",
+      "Bash(do grep -qL \"@swagger\" \"$f\")",
+      "Bash(echo:*)",
+      "Bash(done)",
+      "Bash(do if ! grep -q \"@swagger\" \"$f\")",
+      "Bash(then echo \"$f\")",
+      "Bash(fi:*)"
     ],
     "deny": [],
     "ask": []

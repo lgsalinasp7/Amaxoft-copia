@@ -12,9 +12,10 @@ const querySchema = z.object({
  * @swagger
  * /api/ciiu/codes:
  *   get:
- *     summary: Obtener códigos CIIU
- *     description: Retorna códigos CIIU filtrados por sección o búsqueda
+ *     summary: Listar códigos CIIU
+ *     description: Retorna códigos CIIU filtrados por sección o búsqueda de texto. Si no se envían parámetros, retorna todos los códigos.
  *     tags: [CIIU]
+ *     security: []
  *     parameters:
  *       - in: query
  *         name: sectionId
@@ -28,7 +29,31 @@ const querySchema = z.object({
  *         description: Texto para buscar en código o nombre
  *     responses:
  *       200:
- *         description: Lista de códigos CIIU
+ *         description: Lista de códigos CIIU obtenida exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *       400:
+ *         description: Parámetros inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function GET(request: NextRequest) {
   try {

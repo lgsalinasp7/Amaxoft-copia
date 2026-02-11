@@ -13,6 +13,59 @@ import { logger } from "@/infrastructure/logging";
 import type { UserRole } from "@/types/auth-extended";
 import { prismaMain } from "@/infrastructure/database/prisma-main";
 
+/**
+ * @swagger
+ * /api/tenant-auth/invitations/{invitationId}/resend:
+ *   post:
+ *     summary: Reenviar invitación por email
+ *     description: |
+ *       Reenvía una invitación existente generando un nuevo token y extendiendo la fecha de expiración.
+ *       Requiere permisos de administrador del tenant o de la plataforma.
+ *     tags:
+ *       - Auth Tenants
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: invitationId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID de la invitación a reenviar
+ *     responses:
+ *       200:
+ *         description: Invitación reenviada exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Invitación reenviada exitosamente
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                     email:
+ *                       type: string
+ *                     expiresAt:
+ *                       type: string
+ *                       format: date-time
+ *       400:
+ *         description: Error al reenviar invitación
+ *       401:
+ *         description: No autenticado
+ *       403:
+ *         description: Sin permisos suficientes
+ *       404:
+ *         description: Invitación no encontrada
+ */
+
 // Roles de la plataforma Amaxoft que tienen acceso administrativo a todos los tenants
 const PLATFORM_ADMIN_ROLES: UserRole[] = ["ADM1", "ADM2", "CEO1", "CEOM", "CEO2", "CEO3"];
 

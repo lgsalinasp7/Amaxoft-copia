@@ -14,8 +14,89 @@ const createSubscriptionSchema = z.object({
 });
 
 /**
- * POST /api/subscriptions/create
- * Crear suscripción recurrente en Mercado Pago para una membresía
+ * @swagger
+ * /api/subscriptions/create:
+ *   post:
+ *     summary: Crear suscripción recurrente
+ *     description: Crea una suscripción recurrente en Mercado Pago para una membresía específica. Retorna el link de pago (init_point) para redirigir al usuario.
+ *     tags: [Suscripciones]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - membershipId
+ *             properties:
+ *               membershipId:
+ *                 type: string
+ *                 description: ID de la membresía a suscribir
+ *               userId:
+ *                 type: string
+ *                 description: ID del usuario (opcional, por defecto usa el usuario autenticado)
+ *     responses:
+ *       201:
+ *         description: Suscripción creada exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     subscriptionId:
+ *                       type: string
+ *                       description: ID de la suscripción en Mercado Pago
+ *                     status:
+ *                       type: string
+ *                       description: Estado de la suscripción
+ *                     initPoint:
+ *                       type: string
+ *                       format: uri
+ *                       description: URL de pago de Mercado Pago
+ *                     membership:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: string
+ *                         name:
+ *                           type: string
+ *                         price:
+ *                           type: number
+ *                 message:
+ *                   type: string
+ *                   example: Suscripción creada exitosamente
+ *       400:
+ *         description: Datos inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Membresía o usuario no encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function POST(request: NextRequest) {
   try {

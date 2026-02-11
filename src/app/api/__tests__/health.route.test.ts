@@ -84,8 +84,7 @@ describe("/api/health", () => {
     (fs.writeFileSync as jest.Mock).mockImplementation(() => {});
     (fs.unlinkSync as jest.Mock).mockImplementation(() => {});
 
-    const request = new NextRequest("http://localhost/api/health");
-    const response = await GET(request);
+    const response = await GET();
     const body = await response.json();
 
     expect(response.status).toBe(200);
@@ -99,8 +98,7 @@ describe("/api/health", () => {
     (prisma.$queryRaw as jest.Mock).mockRejectedValue(new Error("DB Error"));
     (notificationService.getNotificationStats as jest.Mock).mockResolvedValue({});
 
-    const request = new NextRequest("http://localhost/api/health");
-    const response = await GET(request);
+    const response = await GET();
     const body = await response.json();
 
     expect(response.status).toBe(503);
@@ -114,8 +112,7 @@ describe("/api/health", () => {
     (notificationService.getNotificationStats as jest.Mock).mockResolvedValue({});
     (fs.existsSync as jest.Mock).mockReturnValue(true);
 
-    const request = new NextRequest("http://localhost/api/health");
-    const response = await GET(request);
+    const response = await GET();
     const body = await response.json();
 
     expect(body.system).toBeDefined();
@@ -130,8 +127,7 @@ describe("/api/health", () => {
       throw new Error("Fatal error");
     });
 
-    const request = new NextRequest("http://localhost/api/health");
-    const response = await GET(request);
+    const response = await GET();
     const body = await response.json();
 
     // El health check retorna 500 solo en catch principal, 503 si servicios fallan

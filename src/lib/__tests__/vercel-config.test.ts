@@ -50,10 +50,10 @@ describe("vercelConfig", () => {
 
     it("debe retornar headers CORS permitivos para localhost en desarrollo", () => {
       const originalEnv = process.env.NODE_ENV;
-      process.env.NODE_ENV = "development";
+      Object.defineProperty(process.env, "NODE_ENV", { value: "development" });
       const headers = vercelConfig.swagger.getCorsHeaders("http://localhost:3000");
       expect(headers["Access-Control-Allow-Origin"]).toBe("http://localhost:3000");
-      process.env.NODE_ENV = originalEnv;
+      Object.defineProperty(process.env, "NODE_ENV", { value: originalEnv });
     });
   });
 

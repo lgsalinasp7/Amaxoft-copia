@@ -15,8 +15,89 @@ const createPreferenceSchema = z.object({
 });
 
 /**
- * POST /api/payments/create-preference
- * Crear preferencia de pago en Mercado Pago
+ * @swagger
+ * /api/payments/create-preference:
+ *   post:
+ *     summary: Crear preferencia de pago en Mercado Pago
+ *     description: Crea una preferencia de pago en Mercado Pago para una cotización específica. Retorna el ID de preferencia y los enlaces de inicialización del checkout.
+ *     tags: [Pagos]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - quotationId
+ *               - amount
+ *             properties:
+ *               quotationId:
+ *                 type: string
+ *                 description: ID de la cotización
+ *                 example: "cm123456789"
+ *               amount:
+ *                 type: number
+ *                 minimum: 0
+ *                 description: Monto del pago
+ *                 example: 250000.00
+ *               description:
+ *                 type: string
+ *                 description: Descripción opcional del pago
+ *                 example: "Pago cotización #001"
+ *     responses:
+ *       201:
+ *         description: Preferencia de pago creada exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     preferenceId:
+ *                       type: string
+ *                       example: "pref_abc123"
+ *                     initPoint:
+ *                       type: string
+ *                       format: uri
+ *                       example: "https://www.mercadopago.com.co/checkout/v1/redirect?pref_id=pref_abc123"
+ *                     sandboxInitPoint:
+ *                       type: string
+ *                       format: uri
+ *                       example: "https://sandbox.mercadopago.com.co/checkout/v1/redirect?pref_id=pref_abc123"
+ *                 message:
+ *                   type: string
+ *                   example: "Preferencia de pago creada exitosamente"
+ *       400:
+ *         description: Datos de entrada inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Usuario no encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function POST(request: NextRequest) {
   try {

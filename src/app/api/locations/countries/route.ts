@@ -4,8 +4,44 @@ import { handleApiError } from "@/lib/error-handler";
 import { logger } from "@/lib/logger";
 
 /**
- * GET /api/locations/countries
- * Obtener todos los países activos
+ * @swagger
+ * /api/locations/countries:
+ *   get:
+ *     summary: Listar países
+ *     description: Obtiene todos los países activos disponibles en el sistema
+ *     tags: [Ubicaciones]
+ *     security: []
+ *     responses:
+ *       200:
+ *         description: Lista de países obtenida exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: string
+ *                       name:
+ *                         type: string
+ *                       code:
+ *                         type: string
+ *                 warning:
+ *                   type: string
+ *                   description: Mensaje de advertencia si no hay países configurados
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function GET(request: NextRequest) {
   try {

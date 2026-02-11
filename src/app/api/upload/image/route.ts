@@ -11,6 +11,70 @@ import { handleApiError } from "@/lib/error-handler";
  * - El filename se pasa como query param
  * - Límite de servidor: 4.5 MB
  */
+
+/**
+ * @swagger
+ * /api/upload/image:
+ *   post:
+ *     summary: Subir imagen a Vercel Blob
+ *     description: Sube una imagen (JPG, PNG, WEBP, GIF) a Vercel Blob Storage. El archivo se envía como body directo, el nombre como query param.
+ *     tags: [Subidas]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: filename
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Nombre del archivo (incluye extensión)
+ *       - in: query
+ *         name: folder
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: Carpeta destino (por defecto 'images')
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/octet-stream:
+ *           schema:
+ *             type: string
+ *             format: binary
+ *     responses:
+ *       200:
+ *         description: Imagen subida exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     url:
+ *                       type: string
+ *                       format: uri
+ *                       example: "https://..."
+ *                     pathname:
+ *                       type: string
+ *       400:
+ *         description: Error de validación o tipo de archivo
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+
 export async function POST(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);

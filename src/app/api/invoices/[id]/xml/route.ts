@@ -11,7 +11,60 @@ const invoiceIdParamsSchema = z.object({
   id: z.string().min(1),
 });
 
-// GET /api/invoices/[id]/xml - Obtener XML de factura
+/**
+ * @swagger
+ * /api/invoices/{id}/xml:
+ *   get:
+ *     summary: Obtener XML de factura para DIAN
+ *     description: Descarga el archivo XML de una factura electrónica específica en formato compatible con la DIAN. Requiere autenticación.
+ *     tags: [Facturas]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID de la factura
+ *     responses:
+ *       200:
+ *         description: XML de la factura descargado exitosamente
+ *         content:
+ *           application/xml:
+ *             schema:
+ *               type: string
+ *               format: binary
+ *         headers:
+ *           Content-Disposition:
+ *             schema:
+ *               type: string
+ *               example: attachment; filename="factura-{id}.xml"
+ *       400:
+ *         description: Parámetros inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: XML no encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       429:
+ *         description: Demasiadas solicitudes (rate limit)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // Rate limiting

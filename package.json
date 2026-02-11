@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "npm run generate:swagger && next build",
+    "generate:swagger": "tsx scripts/generate-swagger-spec.ts",
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write .",
@@ -96,6 +97,7 @@
     "resend": "^6.2.2",
     "sonner": "^2.0.7",
     "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-react": "^5.31.0",
     "tailwind-merge": "^3.3.1",
     "twilio": "^5.10.2",
     "zod": "^4.1.12",

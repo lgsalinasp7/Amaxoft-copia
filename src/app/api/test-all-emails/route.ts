@@ -61,6 +61,53 @@ import { EmailService } from "@/services/emailService";
  *         description: Email no proporcionado
  *       500:
  *         description: Error enviando emails
+ *
+ * @swagger
+ * /api/test-all-emails:
+ *   post:
+ *     summary: Enviar emails de prueba a todos
+ *     description: Envía correos electrónicos de prueba a una lista de destinatarios especificada en el body.
+ *     tags: [Test]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - emails
+ *             properties:
+ *               emails:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                   format: email
+ *                 description: Lista de direcciones de correo de destino
+ *     responses:
+ *       200:
+ *         description: Emails enviados exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *       400:
+ *         description: Error de validación
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function POST(request: NextRequest) {
   // Protección: Solo disponible en desarrollo

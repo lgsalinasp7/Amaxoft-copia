@@ -4,7 +4,55 @@ import { withRateLimit, RateLimitMiddleware } from "@/lib/middleware-modules/rat
 import { handleApiError } from "@/lib/error-handler";
 import { invoiceService } from "@/services/invoiceService";
 
-// GET /api/invoices/consecutive/next - Obtener próximo número consecutivo
+/**
+ * @swagger
+ * /api/invoices/consecutive/next:
+ *   get:
+ *     summary: Obtener próximo número consecutivo de factura
+ *     description: Retorna el próximo número consecutivo disponible para facturación electrónica. Solo accesible por administradores y CEOs.
+ *     tags: [Facturas]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Número consecutivo obtenido exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     consecutiveNumber:
+ *                       type: integer
+ *                       description: Número consecutivo numérico
+ *                     invoiceNumber:
+ *                       type: string
+ *                       description: Número de factura formateado
+ *                       example: "FE-000001"
+ *       401:
+ *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       429:
+ *         description: Demasiadas solicitudes (rate limit)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 export async function GET(request: NextRequest) {
   try {
     // Rate limiting

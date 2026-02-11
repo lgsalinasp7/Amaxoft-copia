@@ -3,8 +3,16 @@ import { vercelConfig } from "@/lib/vercel-config";
 import { logger } from "@/lib/logger";
 
 /**
- * GET /api/docs
- * Hub central de documentación - lista todos los endpoints de swagger disponibles
+ * @swagger
+ * /api/docs:
+ *   get:
+ *     summary: Hub central de documentación
+ *     description: Lista todos los endpoints de documentación disponibles
+ *     tags: [Documentacion]
+ *     security: []
+ *     responses:
+ *       200:
+ *         description: Información del hub de documentación
  */
 export async function GET(request: NextRequest) {
   try {
@@ -14,59 +22,52 @@ export async function GET(request: NextRequest) {
     const docsHub = {
       title: "AMAXOFT API - Documentation Hub",
       version: "1.0.0",
-      description: "Centro de documentación para todos los endpoint de Swagger disponibles",
+      description: "Centro de documentación de la API AMAXOFT",
       baseUrl,
       timestamp: new Date().toISOString(),
       documentation: {
-        swagger_vercel: {
-          title: "Swagger - Optimizado para Vercel (RECOMENDADO)",
-          description: "Especificación OpenAPI optimizada para Vercel con todos los endpoints",
-          url: `${baseUrl}/api/swagger-vercel`,
-          format: "application/json",
-          status: "✓ Activo",
-        },
         swagger_ui: {
-          title: "Swagger UI - Interactive Documentation",
-          description: "Interfaz interactiva para explorar y probar los endpoints",
-          url: `${baseUrl}/swagger-test`,
+          title: "Swagger UI - Documentación Interactiva (RECOMENDADO)",
+          description: "Interfaz interactiva para explorar y probar todos los endpoints",
+          url: `${baseUrl}/swagger`,
           format: "text/html",
-          status: "✓ Activo",
+          status: "Activo",
         },
-        swagger_json_compat: {
-          title: "Swagger JSON - Legacy Compatibility",
-          description:
-            "Especificación Swagger en formato OpenAPI 3.0 (compatible con herramientas antiguas)",
+        swagger_json: {
+          title: "OpenAPI JSON Specification",
+          description: "Especificación OpenAPI 3.0 en formato JSON",
           url: `${baseUrl}/api/swagger.json`,
           format: "application/json",
-          status: "⚠️ Deprecated - Use /api/swagger-vercel instead",
+          status: "Activo",
         },
       },
       usage: {
-        development: "http://localhost:3000/api/docs",
-        production: `https://tu-dominio.vercel.app/api/docs`,
+        development: "http://localhost:3000/swagger",
+        production: `${baseUrl}/swagger`,
       },
       endpoints_summary: {
-        total: "50+",
+        total: "117+",
         categories: [
-          "Authentication (auth)",
-          "Users (users, profile)",
-          "Projects (projects)",
-          "Payments (payments, invoices)",
-          "Quotations (quotations)",
-          "Health Check (health)",
-          "Tenants (admin only)",
+          "Autenticacion",
+          "Usuarios",
+          "Cotizaciones",
+          "Pagos",
+          "Facturas Electronicas",
+          "Membresias",
+          "Productos",
+          "Servicios",
+          "Asesores",
+          "Cuentas por Cobrar",
+          "Codigos de Descuento",
+          "Notificaciones",
+          "Proyectos",
+          "Gestion de Tenants",
+          "Auth Tenants",
+          "Tenant - Reservas, Ordenes, Proyectos, Staff, Eventos, Operaciones",
+          "Admin - Roles, Metricas",
+          "Ubicaciones, CIIU, Subidas, Pins",
         ],
       },
-      cors_policy: {
-        production: "Restricted to configured origins only",
-        development: "Allow localhost and Vercel preview deployments",
-        wildcards: "NOT ALLOWED - each origin must be explicitly configured",
-      },
-      notes: [
-        "Recomendado usar /api/swagger-vercel para la documentación completa",
-        "La interfaz interactiva en /swagger-test permite probar los endpoints en tiempo real",
-        "Todos los endpoints requieren autenticación excepto /api/auth/login, /api/auth/register, /health",
-      ],
     };
 
     return NextResponse.json(docsHub, {

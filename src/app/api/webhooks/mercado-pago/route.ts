@@ -10,6 +10,48 @@ import { FEATURE_FLAGS } from "@/lib/config";
  *
  * Documentación: https://www.mercadopago.com.co/developers/es/docs/your-integrations/notifications/webhooks
  */
+
+/**
+ * @swagger
+ * /api/webhooks/mercado-pago:
+ *   post:
+ *     summary: Webhook de Mercado Pago
+ *     description: Recibe notificaciones de eventos de Mercado Pago (pagos, suscripciones, etc).
+ *     tags: [Webhooks]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             description: Payload enviado por Mercado Pago
+ *     responses:
+ *       200:
+ *         description: Notificación recibida correctamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *       400:
+ *         description: Error de validación
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 export async function POST(request: NextRequest) {
   const startTime = Date.now();
 

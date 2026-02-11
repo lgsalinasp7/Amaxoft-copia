@@ -7,12 +7,13 @@ import { logger } from "@/lib/logger";
  * @swagger
  * /api/ciiu/sections:
  *   get:
- *     summary: Obtener todas las secciones CIIU activas
- *     description: Retorna todas las secciones CIIU (A-U) que están activas
+ *     summary: Listar secciones CIIU
+ *     description: Retorna todas las secciones CIIU (A-U) que están activas en el sistema
  *     tags: [CIIU]
+ *     security: []
  *     responses:
  *       200:
- *         description: Lista de secciones CIIU
+ *         description: Lista de secciones CIIU obtenida exitosamente
  *         content:
  *           application/json:
  *             schema:
@@ -20,6 +21,7 @@ import { logger } from "@/lib/logger";
  *               properties:
  *                 success:
  *                   type: boolean
+ *                   example: true
  *                 data:
  *                   type: array
  *                   items:
@@ -35,6 +37,12 @@ import { logger } from "@/lib/logger";
  *                         type: string
  *                       isActive:
  *                         type: boolean
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function GET(request: NextRequest) {
   try {

@@ -22,8 +22,198 @@ const advertisementUpdateSchema = z.object({
 });
 
 /**
- * GET /api/advertisements/{id}
- * Obtener una publicidad por ID
+ * @swagger
+ * /api/advertisements/{id}:
+ *   get:
+ *     summary: Obtener anuncio por ID
+ *     description: Obtiene los detalles de una publicidad específica por su ID
+ *     tags: [Anuncios]
+ *     security: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID de la publicidad
+ *     responses:
+ *       200:
+ *         description: Publicidad obtenida exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                     title:
+ *                       type: string
+ *                     description:
+ *                       type: string
+ *                     image:
+ *                       type: string
+ *                     icon:
+ *                       type: string
+ *                     color:
+ *                       type: string
+ *                     bgColor:
+ *                       type: string
+ *                     features:
+ *                       type: array
+ *                       items:
+ *                         type: string
+ *                     displayOrder:
+ *                       type: integer
+ *                     isActive:
+ *                       type: boolean
+ *                     imagePosition:
+ *                       type: string
+ *                     objectFit:
+ *                       type: string
+ *       400:
+ *         description: ID de publicidad inválido
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Publicidad no encontrada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *   put:
+ *     summary: Actualizar anuncio/publicidad
+ *     description: Actualiza los datos de una publicidad existente. Requiere autenticación de administrador.
+ *     tags: [Anuncios]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID de la publicidad
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               title:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *               image:
+ *                 type: string
+ *               icon:
+ *                 type: string
+ *               color:
+ *                 type: string
+ *               bgColor:
+ *                 type: string
+ *               features:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *               displayOrder:
+ *                 type: integer
+ *               isActive:
+ *                 type: boolean
+ *               imagePosition:
+ *                 type: string
+ *               objectFit:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Publicidad actualizada exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *       400:
+ *         description: Datos inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Publicidad no encontrada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *   delete:
+ *     summary: Eliminar anuncio/publicidad
+ *     description: Elimina una publicidad (soft delete - la marca como inactiva). Requiere autenticación de administrador.
+ *     tags: [Anuncios]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID de la publicidad
+ *     responses:
+ *       200:
+ *         description: Publicidad eliminada exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Publicidad eliminada exitosamente
+ *       400:
+ *         description: ID de publicidad inválido
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Publicidad no encontrada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

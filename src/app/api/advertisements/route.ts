@@ -19,9 +19,148 @@ const advertisementSchema = z.object({
 });
 
 /**
- * GET /api/advertisements
- * Obtener todas las publicidades activas ordenadas por displayOrder
- * Soporta paginación opcional: ?page=1&limit=10
+ * @swagger
+ * /api/advertisements:
+ *   get:
+ *     summary: Listar anuncios/publicidades
+ *     description: Obtiene todas las publicidades activas ordenadas por displayOrder. Soporta paginación opcional.
+ *     tags: [Anuncios]
+ *     security: []
+ *     parameters:
+ *       - in: query
+ *         name: includeInactive
+ *         schema:
+ *           type: string
+ *           enum: ["true", "false"]
+ *         description: Incluir publicidades inactivas
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *         description: Número de página (0 o vacío para listar todo)
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *         description: Cantidad de registros por página
+ *     responses:
+ *       200:
+ *         description: Lista de publicidades obtenida exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: string
+ *                       title:
+ *                         type: string
+ *                       description:
+ *                         type: string
+ *                       image:
+ *                         type: string
+ *                       icon:
+ *                         type: string
+ *                       color:
+ *                         type: string
+ *                       bgColor:
+ *                         type: string
+ *                       features:
+ *                         type: array
+ *                         items:
+ *                           type: string
+ *                       displayOrder:
+ *                         type: integer
+ *                       isActive:
+ *                         type: boolean
+ *                       imagePosition:
+ *                         type: string
+ *                       objectFit:
+ *                         type: string
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *   post:
+ *     summary: Crear un nuevo anuncio/publicidad
+ *     description: Crea una nueva publicidad con imagen, colores y características. Requiere autenticación de administrador.
+ *     tags: [Anuncios]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - image
+ *             properties:
+ *               title:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *               image:
+ *                 type: string
+ *                 description: URL de la imagen
+ *               icon:
+ *                 type: string
+ *               color:
+ *                 type: string
+ *                 default: "#166099"
+ *               bgColor:
+ *                 type: string
+ *               features:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *               displayOrder:
+ *                 type: integer
+ *                 default: 0
+ *               isActive:
+ *                 type: boolean
+ *                 default: true
+ *               imagePosition:
+ *                 type: string
+ *                 default: center center
+ *               objectFit:
+ *                 type: string
+ *                 default: cover
+ *     responses:
+ *       201:
+ *         description: Publicidad creada exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *       400:
+ *         description: Datos inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function GET(request: NextRequest) {
   try {

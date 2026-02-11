@@ -12,8 +12,54 @@ const forgotPasswordSchema = z.object({
 });
 
 /**
- * POST /api/auth/forgot-password
- * Envía un email con link para recuperar contraseña
+ * @swagger
+ * /api/auth/forgot-password:
+ *   post:
+ *     summary: Solicitar recuperación de contraseña
+ *     description: Envía un email con un enlace para recuperar la contraseña. Por seguridad, siempre retorna éxito independientemente de si el email existe o no.
+ *     tags: [Autenticación]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: "usuario@empresa.com"
+ *     responses:
+ *       200:
+ *         description: Solicitud procesada exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: "Si el email está registrado y tiene contraseña, recibirás un enlace para recuperar tu contraseña."
+ *       400:
+ *         description: Email inválido
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       429:
+ *         description: Demasiadas solicitudes (rate limit)
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function POST(request: NextRequest) {
   const requestId = request.headers.get("x-request-id") || "unknown";

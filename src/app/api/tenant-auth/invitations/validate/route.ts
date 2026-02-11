@@ -10,6 +10,70 @@ import { createError, ErrorCode } from "@/lib/errors";
 import { invitationService } from "@/modules/tenant-auth";
 import { logger } from "@/infrastructure/logging";
 
+/**
+ * @swagger
+ * /api/tenant-auth/invitations/validate:
+ *   get:
+ *     summary: Validar token de invitación
+ *     description: |
+ *       Valida un token de invitación y retorna los datos de la invitación si es válido.
+ *       No requiere autenticación. Útil para mostrar información antes de aceptar.
+ *     tags:
+ *       - Auth Tenants
+ *     security: []
+ *     parameters:
+ *       - in: query
+ *         name: token
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Token de invitación a validar
+ *     responses:
+ *       200:
+ *         description: Token válido
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 valid:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     email:
+ *                       type: string
+ *                     tenantName:
+ *                       type: string
+ *                     tenantSlug:
+ *                       type: string
+ *                     rolTenant:
+ *                       type: string
+ *                     invitedBy:
+ *                       type: string
+ *                     expiresAt:
+ *                       type: string
+ *                       format: date-time
+ *       400:
+ *         description: Token inválido o expirado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 valid:
+ *                   type: boolean
+ *                   example: false
+ *                 reason:
+ *                   type: string
+ */
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);

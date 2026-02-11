@@ -5,6 +5,96 @@ import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 
 /**
+ * @swagger
+ * /api/admin/metrics/payments:
+ *   get:
+ *     tags: [Admin - Metricas]
+ *     summary: Obtener métricas del dashboard de pagos
+ *     description: Retorna métricas completas de pagos incluyendo totales, montos, tasas de conversión, desglose por estado y proveedor, estadísticas de Mercado Pago y pagos recientes.
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Métricas de pagos obtenidas exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     overview:
+ *                       type: object
+ *                       properties:
+ *                         totalPayments:
+ *                           type: integer
+ *                           description: Total de pagos registrados
+ *                         totalAmount:
+ *                           type: number
+ *                           description: Monto total de pagos completados
+ *                         conversionRate:
+ *                           type: number
+ *                           description: Tasa de conversión (porcentaje de pagos completados)
+ *                         failedPayments24h:
+ *                           type: integer
+ *                           description: Pagos fallidos en las últimas 24 horas
+ *                         pendingPayments:
+ *                           type: integer
+ *                           description: Pagos pendientes actualmente
+ *                     byStatus:
+ *                       type: object
+ *                       additionalProperties:
+ *                         type: integer
+ *                       description: Cantidad de pagos agrupados por estado (COMPLETED, PENDING, FAILED, etc.)
+ *                     byProvider:
+ *                       type: object
+ *                       additionalProperties:
+ *                         type: integer
+ *                       description: Cantidad de pagos agrupados por proveedor
+ *                     mercadoPago:
+ *                       type: object
+ *                       properties:
+ *                         total:
+ *                           type: integer
+ *                           description: Total de pagos vía Mercado Pago
+ *                         percentage:
+ *                           type: number
+ *                           description: Porcentaje de pagos vía Mercado Pago
+ *                     recentPayments:
+ *                       type: array
+ *                       description: Últimos 10 pagos registrados
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           id:
+ *                             type: string
+ *                           amount:
+ *                             type: number
+ *                           status:
+ *                             type: string
+ *                           provider:
+ *                             type: string
+ *                           createdAt:
+ *                             type: string
+ *                             format: date-time
+ *                           user:
+ *                             type: object
+ *                             properties:
+ *                               name:
+ *                                 type: string
+ *                               email:
+ *                                 type: string
+ *       401:
+ *         description: No autorizado
+ *       500:
+ *         description: Error interno del servidor
+ */
+
+/**
  * GET /api/admin/metrics/payments
  * Obtener métricas de pagos y Mercado Pago
  */

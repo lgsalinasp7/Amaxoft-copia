@@ -10,6 +10,51 @@ import { createError, ErrorCode } from "@/lib/errors";
 import { withAuth } from "@/lib/middleware-modules/auth";
 import { getTenantService } from "@/modules/tenants";
 
+/**
+ * @swagger
+ * /api/tenants/{id}/provision:
+ *   post:
+ *     summary: Aprovisionar infraestructura del tenant
+ *     description: Crea el branch en Neon y activa el tenant. El tenant debe estar en estado PENDING. Requiere roles de administración.
+ *     tags: [Gestion de Tenants]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del tenant a aprovisionar
+ *     responses:
+ *       200:
+ *         description: Tenant aprovisionado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 message:
+ *                   type: string
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     tenant:
+ *                       type: object
+ *                     branchName:
+ *                       type: string
+ *       401:
+ *         description: No autenticado
+ *       403:
+ *         description: No autorizado - Rol insuficiente
+ *       404:
+ *         description: Tenant no encontrado
+ *       409:
+ *         description: El tenant ya fue aprovisionado (no está en estado PENDING)
+ */
+
 interface RouteParams {
   params: Promise<{ id: string }>;
 }

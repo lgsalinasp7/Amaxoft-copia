@@ -15,6 +15,62 @@ import { withAuth } from "@/lib/middleware-modules/auth";
 import { getTenantService } from "@/modules/tenants";
 import { logger } from "@/lib/logger";
 
+/**
+ * @swagger
+ * /api/tenants/{id}/delete:
+ *   post:
+ *     summary: Eliminar tenant permanentemente
+ *     description: |
+ *       Elimina un tenant de forma permanente e irreversible.
+ *       Solo administradores (ADM1, ADM2) y CEOs pueden ejecutar esta acción.
+ *       El tenant debe estar en estado SUSPENDED previamente.
+ *     tags: [Gestion de Tenants]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del tenant a eliminar
+ *     responses:
+ *       200:
+ *         description: Tenant eliminado permanentemente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 message:
+ *                   type: string
+ *                 deletedName:
+ *                   type: string
+ *                   description: Nombre del tenant eliminado
+ *       400:
+ *         description: El tenant debe estar suspendido antes de poder eliminarlo
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 error:
+ *                   type: string
+ *                 currentStatus:
+ *                   type: string
+ *       401:
+ *         description: No autenticado
+ *       403:
+ *         description: No autorizado - Solo roles ADM y CEO
+ *       404:
+ *         description: Tenant no encontrado
+ */
+
 interface RouteParams {
   params: Promise<{ id: string }>;
 }

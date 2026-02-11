@@ -16,15 +16,119 @@ const processBrickSchema = z.object({
 });
 
 /**
- * POST /api/payments/process-brick
- * Procesar pago después de que el Payment Brick lo haya procesado
- *
- * Flujo:
- * 1. Payment Brick procesa el pago en Mercado Pago
- * 2. Brick retorna payment_id al frontend
- * 3. Frontend envía payment_id a este endpoint
- * 4. Este endpoint verifica el pago con Mercado Pago
- * 5. Actualiza el estado en la base de datos
+ * @swagger
+ * /api/payments/process-brick:
+ *   post:
+ *     summary: Procesar pago desde Payment Brick de Mercado Pago
+ *     description: |
+ *       Procesa y verifica un pago después de que el Payment Brick lo haya procesado en el frontend.
+ *       Flujo:
+ *       1. Payment Brick procesa el pago en Mercado Pago
+ *       2. Brick retorna payment_id al frontend
+ *       3. Frontend envía payment_id a este endpoint
+ *       4. Este endpoint verifica el pago con Mercado Pago
+ *       5. Actualiza el estado en la base de datos
+ *     tags: [Pagos]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - quotationId
+ *               - paymentId
+ *             properties:
+ *               quotationId:
+ *                 type: string
+ *                 description: ID de la cotización asociada al pago
+ *                 example: "cm123456789"
+ *               paymentId:
+ *                 type: string
+ *                 description: ID del pago retornado por Mercado Pago
+ *                 example: "mp_pay_987654321"
+ *               formData:
+ *                 type: object
+ *                 description: Datos adicionales del Brick (opcional)
+ *     responses:
+ *       200:
+ *         description: Pago procesado exitosamente (aprobado o pendiente)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     payment_id:
+ *                       type: string
+ *                       example: "mp_pay_987654321"
+ *                     status:
+ *                       type: string
+ *                       enum: [PAYMENT_VALIDATING, PENDING]
+ *                       example: "PAYMENT_VALIDATING"
+ *                     quotationId:
+ *                       type: string
+ *                       example: "cm123456789"
+ *                     dashboardAccess:
+ *                       type: boolean
+ *                       example: false
+ *                 message:
+ *                   type: string
+ *                   example: "Pago recibido exitosamente. Pendiente de validacion por nuestro equipo."
+ *       400:
+ *         description: Pago rechazado o fallido
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 error:
+ *                   type: string
+ *                   example: "Pago rechazado: cc_rejected_other_reason"
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     payment_id:
+ *                       type: string
+ *                     status:
+ *                       type: string
+ *                       enum: [FAILED]
+ *                     status_detail:
+ *                       type: string
+ *       401:
+ *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: No tienes permiso para acceder a esta cotización
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Cotización no encontrada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function POST(request: NextRequest) {
   try {

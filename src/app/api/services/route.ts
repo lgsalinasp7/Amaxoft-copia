@@ -15,8 +15,155 @@ const serviceSchema = z.object({
 });
 
 /**
- * GET /api/services
- * Obtener todos los servicios activos agrupados por categoría
+ * @swagger
+ * /api/services:
+ *   get:
+ *     summary: Listar servicios por categoría
+ *     description: Obtiene todos los servicios activos agrupados por categoría. Opcionalmente incluye servicios inactivos.
+ *     tags: [Servicios]
+ *     security: []
+ *     parameters:
+ *       - in: query
+ *         name: includeInactive
+ *         schema:
+ *           type: string
+ *           enum: ["true", "false"]
+ *         description: Incluir servicios y categorías inactivas
+ *     responses:
+ *       200:
+ *         description: Lista de categorías con sus servicios
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: string
+ *                       name:
+ *                         type: string
+ *                       description:
+ *                         type: string
+ *                       image:
+ *                         type: string
+ *                       color:
+ *                         type: string
+ *                       icon:
+ *                         type: string
+ *                       isActive:
+ *                         type: boolean
+ *                       items:
+ *                         type: array
+ *                         items:
+ *                           type: object
+ *                           properties:
+ *                             id:
+ *                               type: string
+ *                             name:
+ *                               type: string
+ *                             description:
+ *                               type: string
+ *                             price:
+ *                               type: number
+ *                             pricingType:
+ *                               type: string
+ *                               enum: [FIXED, PER_HOUR, PER_MONTH, PER_MODULE]
+ *                             minQuantity:
+ *                               type: integer
+ *                             maxQuantity:
+ *                               type: integer
+ *                             quantity:
+ *                               type: integer
+ *                             isActive:
+ *                               type: boolean
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *   post:
+ *     summary: Crear un nuevo servicio
+ *     description: Crea un nuevo servicio asociado a una categoría existente. Requiere autenticación de administrador.
+ *     tags: [Servicios]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *               - price
+ *               - pricingType
+ *               - categoryId
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 description: Nombre del servicio
+ *               description:
+ *                 type: string
+ *                 description: Descripción del servicio
+ *               price:
+ *                 type: number
+ *                 minimum: 0
+ *                 description: Precio del servicio
+ *               pricingType:
+ *                 type: string
+ *                 enum: [FIXED, PER_HOUR, PER_MONTH, PER_MODULE]
+ *                 description: Tipo de cobro
+ *               minQuantity:
+ *                 type: integer
+ *                 minimum: 1
+ *               maxQuantity:
+ *                 type: integer
+ *                 minimum: 1
+ *               categoryId:
+ *                 type: string
+ *                 description: ID de la categoría
+ *               isActive:
+ *                 type: boolean
+ *                 default: true
+ *     responses:
+ *       201:
+ *         description: Servicio creado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *       400:
+ *         description: Datos inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Categoría no encontrada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function GET(request: NextRequest) {
   try {

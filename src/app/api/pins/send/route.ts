@@ -14,7 +14,68 @@ const sendPINSchema = z.object({
   channel: z.nativeEnum(NotificationChannel),
 });
 
-// POST /api/pins/send - Enviar PIN
+/**
+ * @swagger
+ * /api/pins/send:
+ *   post:
+ *     summary: Enviar PIN de verificación
+ *     description: Genera y envía un PIN de verificación al usuario por el canal especificado (SMS o EMAIL). Incluye rate limiting.
+ *     tags: [Pins]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - userId
+ *               - purpose
+ *               - channel
+ *             properties:
+ *               userId:
+ *                 type: string
+ *                 description: ID del usuario destinatario
+ *               purpose:
+ *                 type: string
+ *                 description: Propósito del PIN (ej. verificación de cuenta)
+ *               channel:
+ *                 type: string
+ *                 enum: [EMAIL, SMS, WHATSAPP, PUSH]
+ *                 description: Canal de envío del PIN
+ *     responses:
+ *       200:
+ *         description: PIN enviado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: PIN enviado exitosamente
+ *       400:
+ *         description: Datos inválidos o canal no soportado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       429:
+ *         description: Demasiadas solicitudes (rate limit)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 export async function POST(request: NextRequest) {
   try {
     // Rate limiting

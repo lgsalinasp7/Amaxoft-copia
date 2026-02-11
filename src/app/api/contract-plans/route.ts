@@ -6,9 +6,10 @@ import { handleApiError } from "@/lib/error-handler";
  * @swagger
  * /api/contract-plans:
  *   get:
- *     summary: Obtener planes de contrato disponibles
- *     description: Lista todos los planes de contrato activos del sistema (endpoint público para landing page)
+ *     summary: Listar planes de contrato
+ *     description: Lista todos los planes de contrato activos del sistema. Endpoint público para landing page.
  *     tags: [Planes de Contrato]
+ *     security: []
  *     responses:
  *       200:
  *         description: Lista de planes de contrato obtenida exitosamente
@@ -31,14 +32,20 @@ import { handleApiError } from "@/lib/error-handler";
  *                         type: string
  *                       duration:
  *                         type: integer
+ *                         description: Duración en meses
  *                       discount:
  *                         type: integer
+ *                         description: Porcentaje de descuento
  *                       description:
  *                         type: string
  *                       isActive:
  *                         type: boolean
  *       500:
  *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function GET() {
   try {

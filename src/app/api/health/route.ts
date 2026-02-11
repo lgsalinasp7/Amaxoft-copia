@@ -18,8 +18,31 @@ interface HealthCheck {
 }
 
 /**
- * GET /api/health
- * Health check endpoint para verificar el estado de la aplicación
+ * @swagger
+ * /api/health:
+ *   get:
+ *     summary: Health check
+ *     description: Verifica el estado de salud de la aplicación y sus dependencias (base de datos, Redis)
+ *     tags: [Salud]
+ *     security: []
+ *     responses:
+ *       200:
+ *         description: Aplicación saludable
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   enum: [healthy, degraded, unhealthy]
+ *                 timestamp:
+ *                   type: string
+ *                   format: date-time
+ *                 checks:
+ *                   type: object
+ *       503:
+ *         description: Aplicación no saludable
  */
 export async function GET(): Promise<NextResponse<HealthCheck>> {
   const checks: HealthCheck["checks"] = {};

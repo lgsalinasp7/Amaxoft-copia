@@ -14,7 +14,7 @@ import { GET as meHandler } from "@/app/api/auth/me/route";
 import { withRateLimit } from "@/lib/middleware-modules/rate-limit";
 import { withAuth } from "@/lib/middleware-modules/auth";
 import { withCsrf } from "@/lib/middleware-modules/csrf";
-import { verifyToken } from "@/lib/jwt-utils";
+import { verifyAuthToken } from "@/lib/jwt-utils";
 import jwt from "jsonwebtoken";
 
 // Mock de dependencias
@@ -89,7 +89,7 @@ describe("Auth Security Tests", () => {
       // Simular token con secret débil
       const weakToken = jwt.sign({ userId: "123" }, "weak-secret");
 
-      (verifyToken as jest.Mock).mockResolvedValue(null);
+      (verifyAuthToken as jest.Mock).mockResolvedValue(null);
 
       const request = new NextRequest("http://localhost/api/auth/me", {
         headers: {
@@ -115,7 +115,7 @@ describe("Auth Security Tests", () => {
         process.env.JWT_SECRET || "test-secret"
       );
 
-      (verifyToken as jest.Mock).mockResolvedValue(null);
+      (verifyAuthToken as jest.Mock).mockResolvedValue(null);
 
       const request = new NextRequest("http://localhost/api/auth/me", {
         headers: {
@@ -265,8 +265,8 @@ describe("Auth Security Tests", () => {
       };
 
       const body = await response.json();
-      expect(body.data.generatedPassword).toBeUndefined();
-      expect(body.data.password).toBeUndefined();
+      expect("generatedPassword" in body.data).toBe(false);
+      expect("password" in body.data).toBe(false);
       expect(body.data.passwordSentToEmail).toBe(true);
     });
   });

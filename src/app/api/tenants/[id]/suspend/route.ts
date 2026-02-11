@@ -11,6 +11,56 @@ import { createError, ErrorCode } from "@/lib/errors";
 import { withAuth } from "@/lib/middleware-modules/auth";
 import { getTenantService } from "@/modules/tenants";
 
+/**
+ * @swagger
+ * /api/tenants/{id}/suspend:
+ *   post:
+ *     summary: Suspender tenant
+ *     description: Suspende un tenant activo bloqueando su acceso. El tenant debe estar en estado ACTIVE. Opcionalmente se puede indicar una razón. Requiere roles de administración.
+ *     tags: [Gestion de Tenants]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del tenant a suspender
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               reason:
+ *                 type: string
+ *                 description: Razón de la suspensión
+ *     responses:
+ *       200:
+ *         description: Tenant suspendido exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 message:
+ *                   type: string
+ *                 data:
+ *                   type: object
+ *       401:
+ *         description: No autenticado
+ *       403:
+ *         description: No autorizado - Rol insuficiente
+ *       404:
+ *         description: Tenant no encontrado
+ *       409:
+ *         description: El tenant no está activo
+ */
+
 interface RouteParams {
   params: Promise<{ id: string }>;
 }

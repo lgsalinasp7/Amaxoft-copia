@@ -3,8 +3,54 @@ import { LocationService } from "@/services/locationService";
 import { handleApiError } from "@/lib/error-handler";
 
 /**
- * GET /api/locations/states?countryId=xxx
- * Obtener estados/departamentos por país
+ * @swagger
+ * /api/locations/states:
+ *   get:
+ *     summary: Listar estados/departamentos por país
+ *     description: Obtiene los estados o departamentos filtrados por el ID del país
+ *     tags: [Ubicaciones]
+ *     security: []
+ *     parameters:
+ *       - in: query
+ *         name: countryId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del país para filtrar estados
+ *     responses:
+ *       200:
+ *         description: Lista de estados obtenida exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: string
+ *                       name:
+ *                         type: string
+ *                       countryId:
+ *                         type: string
+ *       400:
+ *         description: Falta el parámetro countryId
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function GET(request: NextRequest) {
   try {

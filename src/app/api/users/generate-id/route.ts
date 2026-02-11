@@ -12,7 +12,76 @@ const generateIdSchema = z.object({
   role: z.nativeEnum(UserRole),
 });
 
-// POST /api/users/generate-id - Generar nuevo ID alfanumérico
+/**
+ * @swagger
+ * /api/users/generate-id:
+ *   post:
+ *     summary: Generar ID de usuario
+ *     description: Genera un nuevo ID alfanumérico personalizado para un usuario según su rol
+ *     tags: [Usuarios]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - role
+ *             properties:
+ *               role:
+ *                 type: string
+ *                 enum: [USST, USPR, USPL, ASIN, ASEX, ADM1, ADM2, CEO1, CEO2, CEO3, CEOM]
+ *                 description: Rol del usuario para el cual se genera el ID
+ *                 example: "USST"
+ *     responses:
+ *       200:
+ *         description: ID generado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     customId:
+ *                       type: string
+ *                       description: ID alfanumérico generado
+ *                       example: "USST-A1B2C3"
+ *                     role:
+ *                       type: string
+ *                       description: Rol asociado al ID generado
+ *                       example: "USST"
+ *       400:
+ *         description: Datos de entrada inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       429:
+ *         description: Demasiadas solicitudes
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 export async function POST(request: NextRequest) {
   try {
     // Rate limiting

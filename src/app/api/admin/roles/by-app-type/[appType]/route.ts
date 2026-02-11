@@ -11,6 +11,70 @@ import { handleApiError } from "@/lib/error-handler";
 import { roleManagementService } from "@/modules/role-management";
 import { logger } from "@/infrastructure/logging";
 
+/**
+ * @swagger
+ * /api/admin/roles/by-app-type/{appType}:
+ *   get:
+ *     tags: [Admin - Roles]
+ *     summary: Obtener roles disponibles por código de tipo de app
+ *     description: Retorna los roles disponibles para un tipo de aplicación usando su código (appType). Excluye el rol PROPIETARIO que se asigna automáticamente al comprar. No requiere ser admin de Amaxoft, es usado por propietarios de tenant para invitaciones.
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: appType
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Código del tipo de aplicación (ej. "restaurant", "ecommerce")
+ *     responses:
+ *       200:
+ *         description: Roles disponibles obtenidos exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     appType:
+ *                       type: string
+ *                       description: Código del tipo de aplicación
+ *                     appTypeName:
+ *                       type: string
+ *                       description: Nombre del tipo de aplicación
+ *                     roles:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           id:
+ *                             type: string
+ *                           name:
+ *                             type: string
+ *                           displayName:
+ *                             type: string
+ *                           description:
+ *                             type: string
+ *                           level:
+ *                             type: integer
+ *                           isDefault:
+ *                             type: boolean
+ *                     defaultRoleId:
+ *                       type: string
+ *                       description: ID del rol por defecto
+ *       401:
+ *         description: No autorizado
+ *       404:
+ *         description: Tipo de app no encontrado
+ *       500:
+ *         description: Error interno del servidor
+ */
+
 interface RouteParams {
   params: Promise<{ appType: string }>;
 }

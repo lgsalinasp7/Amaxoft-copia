@@ -19,8 +19,71 @@ const resetPasswordSchema = z
   });
 
 /**
- * POST /api/auth/reset-password
- * Restablece la contraseña usando un token de recuperación
+ * @swagger
+ * /api/auth/reset-password:
+ *   post:
+ *     summary: Restablecer contraseña
+ *     description: Restablece la contraseña del usuario utilizando un token de recuperación enviado por email. El token expira en 1 hora.
+ *     tags: [Autenticación]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - token
+ *               - password
+ *               - confirmPassword
+ *             properties:
+ *               token:
+ *                 type: string
+ *                 description: Token de recuperación recibido por email
+ *                 example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+ *               password:
+ *                 type: string
+ *                 minLength: 8
+ *                 description: Nueva contraseña (mínimo 8 caracteres)
+ *                 example: "nuevaPassword123"
+ *               confirmPassword:
+ *                 type: string
+ *                 description: Confirmación de la nueva contraseña (debe coincidir)
+ *                 example: "nuevaPassword123"
+ *     responses:
+ *       200:
+ *         description: Contraseña restablecida exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: "Contraseña restablecida exitosamente. Ya puedes iniciar sesión con tu nueva contraseña."
+ *       400:
+ *         description: Token inválido/expirado o datos de entrada inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Usuario no encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       429:
+ *         description: Demasiadas solicitudes (rate limit)
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function POST(request: NextRequest) {
   const requestId = request.headers.get("x-request-id") || "unknown";

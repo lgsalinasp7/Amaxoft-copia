@@ -12,6 +12,61 @@ import { getTenantService } from "@/modules/tenants";
 import { ImpersonationService } from "@/modules/tenants/services/impersonation.service";
 import { logger } from "@/lib/logger";
 
+/**
+ * @swagger
+ * /api/tenants/{id}/impersonate:
+ *   post:
+ *     summary: Impersonar usuario de un tenant
+ *     description: |
+ *       Genera un token de impersonación para que un administrador pueda acceder
+ *       al sistema como si fuera un usuario del tenant. El tenant debe estar activo.
+ *       Se registra el acceso para auditoría.
+ *     tags: [Gestion de Tenants]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del tenant a impersonar
+ *     responses:
+ *       200:
+ *         description: Token de impersonación generado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     token:
+ *                       type: string
+ *                       description: Token JWT de impersonación
+ *                     redirectUrl:
+ *                       type: string
+ *                       description: URL de redirección al tenant
+ *                     tenantSlug:
+ *                       type: string
+ *                       description: Slug del tenant
+ *                     expiresAt:
+ *                       type: string
+ *                       format: date-time
+ *                       description: Fecha de expiración del token
+ *       401:
+ *         description: No autenticado
+ *       403:
+ *         description: No autorizado - Rol insuficiente
+ *       404:
+ *         description: Tenant no encontrado
+ *       409:
+ *         description: El tenant no está activo
+ */
+
 interface RouteParams {
   params: Promise<{ id: string }>;
 }

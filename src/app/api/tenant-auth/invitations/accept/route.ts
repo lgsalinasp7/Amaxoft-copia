@@ -11,6 +11,74 @@ import { withAuth } from "@/lib/middleware-modules/auth";
 import { acceptInvitationUseCase } from "@/modules/tenant-auth";
 import { logger } from "@/infrastructure/logging";
 
+/**
+ * @swagger
+ * /api/tenant-auth/invitations/accept:
+ *   post:
+ *     summary: Aceptar una invitación
+ *     description: |
+ *       Acepta una invitación a un tenant usando el token proporcionado.
+ *       Si el usuario no está registrado, retorna requiresRegistration=true.
+ *       Al aceptar, se otorga acceso al tenant y se genera un token de sesión.
+ *     tags:
+ *       - Auth Tenants
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - token
+ *             properties:
+ *               token:
+ *                 type: string
+ *                 description: Token de invitación recibido por email
+ *     responses:
+ *       200:
+ *         description: Invitación aceptada exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     tenantSlug:
+ *                       type: string
+ *                     tenantName:
+ *                       type: string
+ *                     accessToken:
+ *                       type: string
+ *         headers:
+ *           Set-Cookie:
+ *             description: Cookie httpOnly con el refresh token del tenant
+ *             schema:
+ *               type: string
+ *       400:
+ *         description: Token inválido o requiere registro previo
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 requiresRegistration:
+ *                   type: boolean
+ *                 email:
+ *                   type: string
+ *                 tenantName:
+ *                   type: string
+ *                 error:
+ *                   type: string
+ */
 export async function POST(request: NextRequest) {
   const auth = await withAuth(request);
 

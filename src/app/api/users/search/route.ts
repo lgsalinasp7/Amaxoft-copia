@@ -43,7 +43,80 @@ function transformToSearchResult(user: UserWithRelations): UserSearchResult {
 }
 
 /**
- * GET /api/users/search - Buscar usuarios
+ * @swagger
+ * /api/users/search:
+ *   get:
+ *     summary: Buscar usuarios
+ *     description: Busca usuarios por nombre, email, código o nombre de empresa. Devuelve resultados simplificados para selección en formularios (máximo 10 resultados).
+ *     tags: [Usuarios]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: q
+ *         required: true
+ *         schema:
+ *           type: string
+ *           minLength: 1
+ *         description: Término de búsqueda (nombre, email, código o empresa)
+ *     responses:
+ *       200:
+ *         description: Resultados de búsqueda obtenidos exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: string
+ *                         example: "clxyz123"
+ *                       customId:
+ *                         type: string
+ *                         example: "USR-001"
+ *                       name:
+ *                         type: string
+ *                         nullable: true
+ *                         example: "Juan Pérez"
+ *                       email:
+ *                         type: string
+ *                         format: email
+ *                         example: "juan@empresa.com"
+ *                       companyName:
+ *                         type: string
+ *                         nullable: true
+ *                         example: "Empresa S.A.S"
+ *       400:
+ *         description: Parámetros de búsqueda inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       429:
+ *         description: Demasiadas solicitudes
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function GET(request: NextRequest) {
   try {
