@@ -45,7 +45,7 @@ describe("AuthMiddleware", () => {
     (AuthMiddleware as any).instance = undefined;
     middleware = AuthMiddleware.getInstance();
     jest.clearAllMocks();
-    process.env.JWT_SECRET = "test-secret";
+    process.env.JWT_SECRET = "test-jwt-secret-that-is-at-least-32-characters-long-for-testing";
   });
 
   describe("authenticate", () => {

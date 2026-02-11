@@ -4,19 +4,32 @@
  */
 
 // Mock NextRequest ANTES de importar
-jest.mock("next/server", () => ({
-  NextRequest: jest.fn((url, init) => ({
-    url: typeof url === "string" ? url : url.toString(),
-    json: async () => (init?.body ? JSON.parse(init.body) : {}),
-  })),
-  NextResponse: {
-    json: jest.fn((data, init) => ({
-      status: init?.status || 200,
-      json: async () => data,
-      headers: new Headers(),
+jest.mock("next/server", () => {
+  // NextResponse debe ser un constructor para que instanceof funcione en createApiHandler
+  function MockNextResponse() {}
+  MockNextResponse.json = jest.fn((data, init) => {
+    const response = Object.create(MockNextResponse.prototype);
+    response.status = init?.status || 200;
+    response.json = async () => data;
+    response.headers = new Headers();
+    return response;
+  });
+
+  return {
+    NextRequest: jest.fn((url, init) => ({
+      url: typeof url === "string" ? url : url.toString(),
+      method: init?.method || "GET",
+      headers: {
+        get: jest.fn((name) => {
+          if (name === "x-request-id") return init?.headers?.["x-request-id"] || null;
+          return null;
+        }),
+      },
+      json: async () => (init?.body ? JSON.parse(init.body) : {}),
     })),
-  },
-}));
+    NextResponse: MockNextResponse,
+  };
+});
 
 jest.mock("@/lib/middleware-modules/auth", () => ({
   withAuth: jest.fn(),
@@ -31,39 +44,62 @@ jest.mock("@/lib/middleware-modules/rate-limit", () => ({
   },
 }));
 
-jest.mock("@/lib/api-handler", () => ({
-  createApiHandler: jest.fn((config, handler) => {
-    return async (request: any) => {
-      // Simular el comportamiento del handler
-      const mockUser = {
-        id: "user-1",
-        email: "test@example.com",
-      };
-      try {
-        const result = await handler({
-          user: mockUser,
-          query: {},
-          body: {},
-          request,
-          logger: console,
-        });
-        return {
-          status: 200,
-          json: async () => ({ success: true, data: result }),
-          headers: new Headers(),
-        };
-      } catch (error: any) {
-        if (error.message === "Usuario no encontrado") {
-          return {
-            status: 404,
-            json: async () => ({ success: false, error: error.message }),
-            headers: new Headers(),
-          };
-        }
-        throw error;
-      }
-    };
-  }),
+jest.mock("@/lib/middleware-modules/csrf", () => ({
+  withCsrf: jest.fn().mockResolvedValue({ success: true }),
+}));
+
+jest.mock("@/infrastructure/logging", () => ({
+  logger: {
+    info: jest.fn(),
+    warn: jest.fn(),
+    error: jest.fn(),
+    debug: jest.fn(),
+    child: jest.fn(() => ({
+      info: jest.fn(),
+      warn: jest.fn(),
+      error: jest.fn(),
+      debug: jest.fn(),
+    })),
+  },
+}));
+
+jest.mock("@/lib/api-logger", () => ({
+  logApiStart: jest.fn(() => ({ requestId: "test-id" })),
+  logApiSuccess: jest.fn(),
+  logApiError: jest.fn(),
+}));
+
+jest.mock("@/lib/user-transformers", () => ({
+  USER_BASIC_SELECT: {
+    id: true,
+    email: true,
+    name: true,
+    role: true,
+    customId: true,
+    currentMembershipId: true,
+    companyName: true,
+    profilePhoto: true,
+    hasCompletedPurchase: true,
+    purchaseDate: true,
+    membershipId: true,
+    isActive: true,
+    createdAt: true,
+  },
+  createUserResponse: jest.fn((user) => ({
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    customId: user.customId,
+    currentMembershipId: user.currentMembershipId,
+    companyName: user.companyName,
+    profilePhoto: user.profilePhoto,
+    hasCompletedPurchase: user.hasCompletedPurchase,
+    purchaseDate: user.purchaseDate,
+    membershipId: user.membershipId,
+    isActive: user.isActive,
+    createdAt: user.createdAt,
+  })),
 }));
 
 jest.mock("@/lib/prisma", () => ({
@@ -75,10 +111,20 @@ jest.mock("@/lib/prisma", () => ({
 }));
 
 jest.mock("@/lib/error-handler", () => ({
-  handleApiError: jest.fn((error) => ({
-    status: 500,
-    json: async () => ({ success: false, error: "Error interno" }),
-  })),
+  handleApiError: jest.fn((error) => {
+    const { NextResponse } = require("next/server");
+    const message = error?.message || error?.error || "Error interno";
+    let status = error?.statusCode || error?.status || 500;
+
+    // Replicar deteccion de tipo de error del handleApiError real
+    if (message.includes("no encontrado") || message.includes("Not found")) {
+      status = 404;
+    } else if (message.includes("no autenticado") || message.includes("Unauthorized")) {
+      status = 401;
+    }
+
+    return NextResponse.json({ success: false, error: message }, { status });
+  }),
 }));
 
 jest.mock("@/lib/constants/roles", () => ({

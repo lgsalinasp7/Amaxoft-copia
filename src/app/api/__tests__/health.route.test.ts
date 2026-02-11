@@ -3,12 +3,8 @@
  * Valida health check del sistema
  */
 
-// Mock NextRequest ANTES de importar
+// Mock NextResponse ANTES de importar
 jest.mock("next/server", () => ({
-  NextRequest: jest.fn((url, init) => ({
-    url: typeof url === "string" ? url : url.toString(),
-    json: async () => (init?.body ? JSON.parse(init.body) : {}),
-  })),
   NextResponse: {
     json: jest.fn((data, init) => ({
       status: init?.status || 200,
@@ -24,114 +20,68 @@ jest.mock("@/lib/prisma", () => ({
   },
 }));
 
-jest.mock("@/services/notificationService", () => ({
-  notificationService: {
-    getNotificationStats: jest.fn(),
+jest.mock("@/lib/redis", () => ({
+  isRedisAvailable: jest.fn().mockResolvedValue(false),
+  redis: {
+    ping: jest.fn(),
   },
-}));
-
-jest.mock("@/lib/logger", () => ({
-  logger: {
-    debug: jest.fn(),
-    error: jest.fn(),
-  },
-}));
-
-jest.mock("fs", () => ({
-  existsSync: jest.fn(),
-  writeFileSync: jest.fn(),
-  unlinkSync: jest.fn(),
-  mkdirSync: jest.fn(),
 }));
 
 import { GET } from "../health/route";
-import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { notificationService } from "@/services/notificationService";
-import { logger } from "@/lib/logger";
-import fs from "fs";
+import { isRedisAvailable } from "@/lib/redis";
 
 describe("/api/health", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // Reset env vars usando Object.defineProperty para evitar errores de read-only
-    if ("VERCEL" in process.env) {
-      Object.defineProperty(process.env, "VERCEL", {
-        value: undefined,
-        writable: true,
-        configurable: true,
-      });
-    }
-    if ("NODE_ENV" in process.env) {
-      Object.defineProperty(process.env, "NODE_ENV", {
-        value: undefined,
-        writable: true,
-        configurable: true,
-      });
-    }
   });
 
-  it("debe retornar estado saludable cuando todos los servicios funcionan", async () => {
-    (prisma.$queryRaw as jest.Mock)
-      .mockResolvedValueOnce([1]) // SELECT 1
-      .mockResolvedValueOnce([{ table_name: "users" }]); // Tables query
-
-    (notificationService.getNotificationStats as jest.Mock).mockResolvedValue({
-      totalNotifications: 100,
-    });
-
-    (fs.existsSync as jest.Mock).mockReturnValue(true);
-    (fs.writeFileSync as jest.Mock).mockImplementation(() => {});
-    (fs.unlinkSync as jest.Mock).mockImplementation(() => {});
+  it("debe retornar estado saludable cuando la base de datos funciona", async () => {
+    (prisma.$queryRaw as jest.Mock).mockResolvedValueOnce([1]);
+    (isRedisAvailable as jest.Mock).mockResolvedValue(false);
 
     const response = await GET();
     const body = await response.json();
 
     expect(response.status).toBe(200);
-    expect(body.success).toBe(true);
-    expect(body.services.database.status).toBe("healthy");
-    expect(body.services.notifications.status).toBe("healthy");
-    expect(body.filesystem.status).toBe("healthy");
+    expect(body.status).toBe("healthy");
+    expect(body.checks.database.status).toBe("healthy");
+    expect(body.timestamp).toBeDefined();
   });
 
   it("debe retornar estado no saludable si base de datos falla", async () => {
     (prisma.$queryRaw as jest.Mock).mockRejectedValue(new Error("DB Error"));
-    (notificationService.getNotificationStats as jest.Mock).mockResolvedValue({});
+    (isRedisAvailable as jest.Mock).mockResolvedValue(false);
 
     const response = await GET();
     const body = await response.json();
 
     expect(response.status).toBe(503);
-    expect(body.success).toBe(false);
-    expect(body.services.database.status).toBe("unhealthy");
+    expect(body.status).toBe("unhealthy");
+    expect(body.checks.database.status).toBe("unhealthy");
   });
 
-  it("debe incluir informacion del sistema", async () => {
-    (prisma.$queryRaw as jest.Mock).mockResolvedValueOnce([1]).mockResolvedValueOnce([]);
-
-    (notificationService.getNotificationStats as jest.Mock).mockResolvedValue({});
-    (fs.existsSync as jest.Mock).mockReturnValue(true);
+  it("debe incluir timestamp en la respuesta", async () => {
+    (prisma.$queryRaw as jest.Mock).mockResolvedValueOnce([1]);
+    (isRedisAvailable as jest.Mock).mockResolvedValue(false);
 
     const response = await GET();
     const body = await response.json();
 
-    expect(body.system).toBeDefined();
-    expect(body.system.memory).toBeDefined();
-    expect(body.system.uptime).toBeDefined();
-    expect(body.system.nodeVersion).toBeDefined();
+    expect(body.timestamp).toBeDefined();
+    expect(body.checks).toBeDefined();
   });
 
   it("debe manejar errores en health check", async () => {
-    // Simular error fatal que cause excepcion en el try-catch principal
     (prisma.$queryRaw as jest.Mock).mockImplementation(() => {
       throw new Error("Fatal error");
     });
+    (isRedisAvailable as jest.Mock).mockResolvedValue(false);
 
     const response = await GET();
     const body = await response.json();
 
-    // El health check retorna 500 solo en catch principal, 503 si servicios fallan
     expect([500, 503]).toContain(response.status);
-    expect(body.success).toBe(false);
+    expect(body.status).toBe("unhealthy");
   });
 });

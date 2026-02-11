@@ -27,7 +27,8 @@
       "Bash(done)",
       "Bash(do if ! grep -q \"@swagger\" \"$f\")",
       "Bash(then echo \"$f\")",
-      "Bash(fi:*)"
+      "Bash(fi:*)",
+      "Bash(npx jest:*)"
     ],
     "deny": [],
     "ask": []

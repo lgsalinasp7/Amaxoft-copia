@@ -17,11 +17,22 @@ import {
 jest.mock("@prisma/client", () => ({
   UserRole: {
     USST: "USST",
-    ADMN: "ADMN",
-    ASSR: "ASSR",
-    SADM: "SADM",
+    USPR: "USPR",
+    USPL: "USPL",
+    ASIN: "ASIN",
+    ASEX: "ASEX",
+    ADM1: "ADM1",
+    ADM2: "ADM2",
+    CEO1: "CEO1",
+    CEO2: "CEO2",
+    CEO3: "CEO3",
+    CEOM: "CEOM",
+    USSS: "USSS",
   },
 }));
+
+// Set JWT_SECRET before importing (requires 32+ chars)
+process.env.JWT_SECRET = "test-jwt-secret-that-is-at-least-32-characters-long-for-testing";
 
 // Importar despues del mock
 import { UserRole } from "@prisma/client";

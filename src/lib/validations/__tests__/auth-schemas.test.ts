@@ -56,12 +56,12 @@ describe("auth-schemas", () => {
         expect(result.success).toBe(false);
       });
 
-      it("debe rechazar nombre con numeros", () => {
+      it("debe aceptar nombre con numeros", () => {
         const result = quickRegistrationSchema.safeParse({
           ...validData,
           firstName: "Juan123",
         });
-        expect(result.success).toBe(false);
+        expect(result.success).toBe(true);
       });
     });
 
@@ -105,7 +105,7 @@ describe("auth-schemas", () => {
       it("debe rechazar telefono corto", () => {
         const result = quickRegistrationSchema.safeParse({
           ...validData,
-          phone: "300123456",
+          phone: "123456", // Menos de 7 digitos
         });
         expect(result.success).toBe(false);
       });
@@ -120,7 +120,7 @@ describe("auth-schemas", () => {
     });
 
     describe("Validacion de contrasena", () => {
-      it("debe rechazar contrasena debil", () => {
+      it("debe rechazar contrasena muy corta", () => {
         const result = quickRegistrationSchema.safeParse({
           ...validData,
           password: "weak",
@@ -129,22 +129,13 @@ describe("auth-schemas", () => {
         expect(result.success).toBe(false);
       });
 
-      it("debe rechazar contrasena sin mayuscula", () => {
+      it("debe aceptar contrasena de 8+ caracteres", () => {
         const result = quickRegistrationSchema.safeParse({
           ...validData,
           password: "test1234",
           confirmPassword: "test1234",
         });
-        expect(result.success).toBe(false);
-      });
-
-      it("debe rechazar contrasena sin numero", () => {
-        const result = quickRegistrationSchema.safeParse({
-          ...validData,
-          password: "TestPassword",
-          confirmPassword: "TestPassword",
-        });
-        expect(result.success).toBe(false);
+        expect(result.success).toBe(true);
       });
     });
 

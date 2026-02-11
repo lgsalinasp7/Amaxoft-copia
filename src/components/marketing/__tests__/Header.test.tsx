@@ -13,12 +13,15 @@ import Header from "../Header";
 
 // Mock de los stores y hooks
 jest.mock("@/stores/auth-store", () => ({
-  useAuthStore: () => ({
-    isAuthenticated: false,
-    user: null,
-    checkAuth: jest.fn(),
-    logout: jest.fn(),
-  }),
+  useAuthStore: (selector: (state: Record<string, unknown>) => unknown) => {
+    const state = {
+      isAuthenticated: false,
+      user: null,
+      checkAuth: jest.fn(),
+      logout: jest.fn(),
+    };
+    return selector(state);
+  },
 }));
 
 jest.mock("@/hooks/useI18n", () => ({
@@ -196,12 +199,15 @@ describe("Header Component - Usuario autenticado", () => {
   it("debe renderizar el header cuando el usuario esta autenticado", () => {
     // Mock para usuario autenticado
     jest.doMock("@/stores/auth-store", () => ({
-      useAuthStore: () => ({
-        isAuthenticated: true,
-        user: { id: "1", name: "Test User", email: "test@test.com" },
-        checkAuth: jest.fn(),
-        logout: jest.fn(),
-      }),
+      useAuthStore: (selector: (state: Record<string, unknown>) => unknown) => {
+        const state = {
+          isAuthenticated: true,
+          user: { id: "1", name: "Test User", email: "test@test.com", role: "ADM1", hasCompletedPurchase: true },
+          checkAuth: jest.fn(),
+          logout: jest.fn(),
+        };
+        return selector(state);
+      },
     }));
 
     render(<Header onLoginClick={jest.fn()} onNavigate={jest.fn()} activeSection="inicio" />);

@@ -57,7 +57,7 @@ describe("SecurityHeaders", () => {
       );
       expect(mockResponse.headers.set).toHaveBeenCalledWith(
         "Permissions-Policy",
-        "geolocation=(), microphone=(), camera=()"
+        "camera=(), microphone=(), geolocation=()"
       );
     });
 
@@ -127,7 +127,7 @@ describe("SecurityHeaders", () => {
 
       const result = applySecurityHeaders(mockResponse);
 
-      expect(result).toBe(mockResponse);
+      expect(result).toEqual({ response: mockResponse, nonce: expect.any(String) });
     });
   });
 });

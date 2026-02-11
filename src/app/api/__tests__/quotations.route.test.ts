@@ -4,37 +4,40 @@
  */
 
 // Mock NextRequest ANTES de importar
-jest.mock("next/server", () => ({
-  NextRequest: jest.fn((url, init) => ({
-    url: typeof url === "string" ? url : url.toString(),
-    method: init?.method || "GET",
-    headers: {
-      get: jest.fn((name) => {
-        if (name === "x-request-id") return init?.headers?.["x-request-id"] || null;
-        return null;
-      }),
-    },
-    json: async () => (init?.body ? JSON.parse(init.body) : {}),
-    nextUrl: {
-      searchParams: {
-        get: jest.fn((key) => {
-          const urlObj = new URL(typeof url === "string" ? url : url.toString());
-          return urlObj.searchParams.get(key);
+jest.mock("next/server", () => {
+  // NextResponse debe ser un constructor para que instanceof funcione en createApiHandler
+  function MockNextResponse() {}
+  MockNextResponse.json = jest.fn((data, init) => {
+    const response = Object.create(MockNextResponse.prototype);
+    response.status = init?.status || 200;
+    response.json = async () => data;
+    response.headers = new Headers();
+    return response;
+  });
+
+  return {
+    NextRequest: jest.fn((url, init) => ({
+      url: typeof url === "string" ? url : url.toString(),
+      method: init?.method || "GET",
+      headers: {
+        get: jest.fn((name) => {
+          if (name === "x-request-id") return init?.headers?.["x-request-id"] || null;
+          return null;
         }),
       },
-    },
-  })),
-  NextResponse: {
-    json: jest.fn((data, init) => {
-      const response = {
-        status: init?.status || 200,
-        json: async () => data,
-        headers: new Headers(),
-      };
-      return response;
-    }),
-  },
-}));
+      json: async () => (init?.body ? JSON.parse(init.body) : {}),
+      nextUrl: {
+        searchParams: {
+          get: jest.fn((key) => {
+            const urlObj = new URL(typeof url === "string" ? url : url.toString());
+            return urlObj.searchParams.get(key);
+          }),
+        },
+      },
+    })),
+    NextResponse: MockNextResponse,
+  };
+});
 
 import { GET, POST } from "../quotations/route";
 import { NextRequest } from "next/server";
@@ -185,8 +188,37 @@ jest.mock("@/lib/middleware-modules/audit", () => ({
   logDataChange: jest.fn().mockResolvedValue(undefined),
 }));
 
+jest.mock("@/lib/middleware-modules/csrf", () => ({
+  withCsrf: jest.fn().mockResolvedValue({ success: true }),
+}));
+
+jest.mock("@/infrastructure/logging", () => ({
+  logger: {
+    info: jest.fn(),
+    warn: jest.fn(),
+    error: jest.fn(),
+    debug: jest.fn(),
+    child: jest.fn(() => ({
+      info: jest.fn(),
+      warn: jest.fn(),
+      error: jest.fn(),
+      debug: jest.fn(),
+    })),
+  },
+}));
+
+jest.mock("@/lib/api-logger", () => ({
+  logApiStart: jest.fn(() => ({ requestId: "test-id" })),
+  logApiSuccess: jest.fn(),
+  logApiError: jest.fn(),
+}));
+
 jest.mock("@/lib/logger", () => ({
   logger: {
+    info: jest.fn(),
+    warn: jest.fn(),
+    error: jest.fn(),
+    debug: jest.fn(),
     child: jest.fn(() => ({
       info: jest.fn(),
       warn: jest.fn(),

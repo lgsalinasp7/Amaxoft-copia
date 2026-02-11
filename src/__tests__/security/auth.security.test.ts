@@ -8,17 +8,105 @@
  * - Input Validation
  */
 
+// Mock NextRequest ANTES de importar
+jest.mock("next/server", () => {
+  // NextResponse debe ser un constructor para que instanceof funcione en createApiHandler
+  function MockNextResponse() {}
+  MockNextResponse.json = jest.fn((data, init) => {
+    const response = Object.create(MockNextResponse.prototype);
+    response.status = init?.status || 200;
+    response.json = async () => data;
+    response.headers = new Headers();
+    return response;
+  });
+
+  return {
+    NextRequest: jest.fn((url, init) => ({
+      url: typeof url === "string" ? url : url.toString(),
+      method: init?.method || "GET",
+      headers: {
+        get: jest.fn((name) => {
+          const headers = init?.headers || {};
+          if (name === "authorization" || name === "Authorization") return headers.Authorization || headers.authorization || null;
+          if (name === "x-request-id") return headers["x-request-id"] || null;
+          if (name === "x-forwarded-for") return headers["x-forwarded-for"] || "127.0.0.1";
+          return null;
+        }),
+      },
+      json: async () => (init?.body ? JSON.parse(init.body) : {}),
+    })),
+    NextResponse: MockNextResponse,
+  };
+});
+
+jest.mock("@/infrastructure/logging", () => ({
+  logger: {
+    info: jest.fn(),
+    warn: jest.fn(),
+    error: jest.fn(),
+    debug: jest.fn(),
+    child: jest.fn(() => ({
+      info: jest.fn(),
+      warn: jest.fn(),
+      error: jest.fn(),
+      debug: jest.fn(),
+    })),
+  },
+}));
+
+jest.mock("@/lib/api-logger", () => ({
+  logApiStart: jest.fn(() => ({ requestId: "test-id" })),
+  logApiSuccess: jest.fn(),
+  logApiError: jest.fn(),
+}));
+
+jest.mock("@/lib/logger", () => ({
+  logger: {
+    info: jest.fn(),
+    warn: jest.fn(),
+    error: jest.fn(),
+    debug: jest.fn(),
+    child: jest.fn(() => ({
+      info: jest.fn(),
+      warn: jest.fn(),
+      error: jest.fn(),
+      debug: jest.fn(),
+    })),
+  },
+}));
+
+jest.mock("@/lib/error-handler", () => ({
+  handleApiError: jest.fn((error) => {
+    const { NextResponse } = require("next/server");
+    const message = error?.message || error?.error || "Error interno";
+    let status = error?.statusCode || error?.status || 500;
+    if (message.includes("no registrado") || message.includes("incorrecta") || message.includes("inactiva") || message.includes("restablecer")) {
+      status = 401;
+    }
+    return NextResponse.json({ success: false, error: message }, { status });
+  }),
+}));
+
 import { NextRequest } from "next/server";
 import { POST as loginHandler } from "@/app/api/auth/login/route";
 import { GET as meHandler } from "@/app/api/auth/me/route";
-import { withRateLimit } from "@/lib/middleware-modules/rate-limit";
+import { withRateLimit, withDevFriendlyRateLimit } from "@/lib/middleware-modules/rate-limit";
 import { withAuth } from "@/lib/middleware-modules/auth";
 import { withCsrf } from "@/lib/middleware-modules/csrf";
 import { verifyAuthToken } from "@/lib/jwt-utils";
 import jwt from "jsonwebtoken";
 
 // Mock de dependencias
-jest.mock("@/lib/middleware-modules/rate-limit");
+jest.mock("@/lib/middleware-modules/rate-limit", () => ({
+  withRateLimit: jest.fn(),
+  withDevFriendlyRateLimit: jest.fn(),
+  RateLimitMiddleware: {
+    CONFIGS: {
+      AUTH: {},
+      GENERAL: {},
+    },
+  },
+}));
 jest.mock("@/lib/middleware-modules/auth");
 jest.mock("@/lib/middleware-modules/csrf");
 jest.mock("@/lib/jwt-utils");
@@ -36,6 +124,7 @@ describe("Auth Security Tests", () => {
     jest.clearAllMocks();
     // Configurar mocks por defecto
     (withRateLimit as jest.Mock).mockResolvedValue({ success: true });
+    (withDevFriendlyRateLimit as jest.Mock).mockResolvedValue({ success: true });
     (withAuth as jest.Mock).mockResolvedValue({
       success: true,
       context: { user: { id: "user-1", email: "test@example.com" } },
@@ -45,9 +134,9 @@ describe("Auth Security Tests", () => {
 
   describe("Rate Limiting", () => {
     it("debe bloquear después de 5 intentos fallidos", async () => {
-      // Simular rate limit después de 5 intentos
+      // Simular rate limit después de 5 intentos (login usa withDevFriendlyRateLimit)
       let attemptCount = 0;
-      (withRateLimit as jest.Mock).mockImplementation(async () => {
+      (withDevFriendlyRateLimit as jest.Mock).mockImplementation(async () => {
         attemptCount++;
         if (attemptCount > 5) {
           return {

@@ -102,8 +102,33 @@ jest.mock("@/lib/error-handler", () => ({
   }),
 }));
 
+jest.mock("@/infrastructure/logging", () => ({
+  logger: {
+    info: jest.fn(),
+    warn: jest.fn(),
+    error: jest.fn(),
+    debug: jest.fn(),
+    child: jest.fn(() => ({
+      info: jest.fn(),
+      warn: jest.fn(),
+      error: jest.fn(),
+      debug: jest.fn(),
+    })),
+  },
+}));
+
+jest.mock("@/lib/api-logger", () => ({
+  logApiStart: jest.fn(() => ({ requestId: "test-id" })),
+  logApiSuccess: jest.fn(),
+  logApiError: jest.fn(),
+}));
+
 jest.mock("@/lib/logger", () => ({
   logger: {
+    info: jest.fn(),
+    warn: jest.fn(),
+    error: jest.fn(),
+    debug: jest.fn(),
     child: jest.fn(() => ({
       info: jest.fn(),
       warn: jest.fn(),
@@ -252,7 +277,7 @@ describe("/api/auth/login", () => {
     expect(body.error).toContain("Cuenta inactiva");
   });
 
-  it("debe manejar usuario sin password (migracion)", async () => {
+  it("debe rechazar usuario sin password (requiere restablecimiento)", async () => {
     const mockUser = {
       id: "user-1",
       email: "test@example.com",
@@ -273,23 +298,23 @@ describe("/api/auth/login", () => {
     };
 
     (prisma.user.findUnique as jest.Mock).mockResolvedValue(mockUser);
-    (generateAuthToken as jest.Mock).mockReturnValue("mock-token");
-    (createLoginAuditLog as jest.Mock).mockResolvedValue(undefined);
 
     const request = new NextRequest("http://localhost/api/auth/login", {
       method: "POST",
       body: JSON.stringify({
         email: "test@example.com",
-        password: "password123", // Password temporal para migración
+        password: "password123",
       }),
-    });
+      headers: {},
+    }) as any;
 
     const response = await POST(request);
     const body = await response.json();
 
-    expect(response.status).toBe(200);
-    expect(body.success).toBe(true);
-    expect(generateAuthToken).toHaveBeenCalled();
+    expect(response.status).toBe(401);
+    expect(body.success).toBe(false);
+    expect(body.error).toContain("restablecer");
+    expect(generateAuthToken).not.toHaveBeenCalled();
   });
 
   it("debe rechazar rate limit excedido", async () => {

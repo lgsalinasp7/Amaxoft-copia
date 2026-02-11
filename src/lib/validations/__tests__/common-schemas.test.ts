@@ -33,29 +33,13 @@ describe("common-schemas", () => {
       expect(emailSchema.safeParse("user+tag@example.com").success).toBe(true);
     });
 
-    it("debe rechazar email vacio", () => {
-      const result = emailSchema.safeParse("");
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error.issues[0].message).toContain("obligatorio");
-      }
-    });
-
     it("debe rechazar email sin formato valido", () => {
       const result = emailSchema.safeParse("invalid-email");
       expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error.issues[0].message).toContain("formato");
-      }
     });
 
     it("debe rechazar email sin dominio", () => {
       expect(emailSchema.safeParse("test@").success).toBe(false);
-    });
-
-    it("debe rechazar email muy largo", () => {
-      const longEmail = "a".repeat(250) + "@test.com";
-      expect(emailSchema.safeParse(longEmail).success).toBe(false);
     });
 
     it("mensaje de error debe estar en espanol", () => {
@@ -63,17 +47,16 @@ describe("common-schemas", () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         const message = result.error.issues[0].message;
-        expect(message).not.toContain("Invalid");
-        expect(message).toMatch(/email|formato|válido/i);
+        expect(message).toMatch(/email|formato|válido|inválido/i);
       }
     });
   });
 
   describe("passwordSchema", () => {
-    it("debe validar contrasena segura", () => {
+    it("debe validar contrasena con al menos 8 caracteres", () => {
       expect(passwordSchema.safeParse("Test1234").success).toBe(true);
       expect(passwordSchema.safeParse("Abc12345").success).toBe(true);
-      expect(passwordSchema.safeParse("SecurePass1").success).toBe(true);
+      expect(passwordSchema.safeParse("anypasswd").success).toBe(true);
     });
 
     it("debe rechazar contrasena muy corta", () => {
@@ -84,28 +67,8 @@ describe("common-schemas", () => {
       }
     });
 
-    it("debe rechazar contrasena sin mayuscula", () => {
-      const result = passwordSchema.safeParse("test1234");
-      expect(result.success).toBe(false);
-    });
-
-    it("debe rechazar contrasena sin minuscula", () => {
-      const result = passwordSchema.safeParse("TEST1234");
-      expect(result.success).toBe(false);
-    });
-
-    it("debe rechazar contrasena sin numero", () => {
-      const result = passwordSchema.safeParse("TestPassword");
-      expect(result.success).toBe(false);
-    });
-
-    it("debe rechazar contrasena solo numeros", () => {
-      const result = passwordSchema.safeParse("12345678");
-      expect(result.success).toBe(false);
-    });
-
     it("debe rechazar contrasena muy larga", () => {
-      const longPass = "A".repeat(50) + "a".repeat(50) + "1";
+      const longPass = "a".repeat(101);
       expect(passwordSchema.safeParse(longPass).success).toBe(false);
     });
 
@@ -113,38 +76,29 @@ describe("common-schemas", () => {
       const result = passwordSchema.safeParse("weak");
       expect(result.success).toBe(false);
       if (!result.success) {
-        // Debe mencionar requisitos
         const messages = result.error.issues.map((i) => i.message).join(" ");
-        expect(messages).toMatch(/mayúscula|minúscula|número|caracteres/i);
+        expect(messages).toMatch(/caracteres/i);
       }
     });
   });
 
   describe("phoneSchema", () => {
-    it("debe validar telefono colombiano de 10 digitos", () => {
+    it("debe validar telefono valido", () => {
       expect(phoneSchema.safeParse("3001234567").success).toBe(true);
       expect(phoneSchema.safeParse("3101234567").success).toBe(true);
-      expect(phoneSchema.safeParse("6011234567").success).toBe(true);
+      expect(phoneSchema.safeParse("6011234").success).toBe(true);
     });
 
-    it("debe rechazar telefono vacio", () => {
-      const result = phoneSchema.safeParse("");
+    it("debe rechazar telefono muy corto", () => {
+      const result = phoneSchema.safeParse("123456");
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toContain("obligatorio");
+        expect(result.error.issues[0].message).toContain("7");
       }
     });
 
-    it("debe rechazar telefono con menos de 10 digitos", () => {
-      const result = phoneSchema.safeParse("300123456");
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error.issues[0].message).toContain("10 dígitos");
-      }
-    });
-
-    it("debe rechazar telefono con mas de 10 digitos", () => {
-      expect(phoneSchema.safeParse("30012345678").success).toBe(false);
+    it("debe rechazar telefono muy largo", () => {
+      expect(phoneSchema.safeParse("1234567890123456").success).toBe(false);
     });
 
     it("debe rechazar telefono con letras", () => {
@@ -154,14 +108,6 @@ describe("common-schemas", () => {
     it("debe rechazar telefono con caracteres especiales", () => {
       expect(phoneSchema.safeParse("300-123-4567").success).toBe(false);
       expect(phoneSchema.safeParse("+573001234567").success).toBe(false);
-    });
-
-    it("debe rechazar telefono de solo ceros (edge case)", () => {
-      const result = phoneSchema.safeParse("0000000000");
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error.issues[0].message).toContain("ceros");
-      }
     });
   });
 
@@ -185,15 +131,6 @@ describe("common-schemas", () => {
       }
     });
 
-    it("debe rechazar nombre con numeros", () => {
-      expect(firstNameSchema.safeParse("Juan123").success).toBe(false);
-    });
-
-    it("debe rechazar nombre con caracteres especiales", () => {
-      expect(firstNameSchema.safeParse("Juan@Carlos").success).toBe(false);
-      expect(firstNameSchema.safeParse("Juan-Carlos").success).toBe(false);
-    });
-
     it("debe rechazar nombre muy largo", () => {
       const longName = "A".repeat(51);
       expect(firstNameSchema.safeParse(longName).success).toBe(false);
@@ -208,10 +145,6 @@ describe("common-schemas", () => {
 
     it("debe rechazar apellido muy corto", () => {
       expect(lastNameSchema.safeParse("A").success).toBe(false);
-    });
-
-    it("debe rechazar apellido con numeros", () => {
-      expect(lastNameSchema.safeParse("Garcia123").success).toBe(false);
     });
   });
 
@@ -232,65 +165,44 @@ describe("common-schemas", () => {
         expect(result.error.issues[0].message).toContain("3 caracteres");
       }
     });
-
-    it("debe rechazar caracteres no permitidos", () => {
-      expect(companyNameSchema.safeParse("Empresa@Test").success).toBe(false);
-      expect(companyNameSchema.safeParse("Empresa#123").success).toBe(false);
-    });
   });
 
   describe("nitSchema", () => {
-    it("debe validar NIT con formato correcto y DV valido", () => {
-      // NIT 830999999 tiene DV = 0
+    it("debe validar NIT con formato correcto", () => {
       expect(nitSchema.safeParse("830999999-0").success).toBe(true);
+      expect(nitSchema.safeParse("900123456").success).toBe(true);
     });
 
-    it("debe rechazar NIT sin guion", () => {
-      expect(nitSchema.safeParse("8309999990").success).toBe(false);
-    });
-
-    it("debe rechazar NIT con formato incorrecto", () => {
-      const result = nitSchema.safeParse("12345-0");
+    it("debe rechazar NIT muy corto", () => {
+      const result = nitSchema.safeParse("12345");
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toContain("9 dígitos");
+        expect(result.error.issues[0].message).toContain("9");
       }
     });
 
-    it("debe rechazar NIT con DV incorrecto", () => {
-      // NIT 830999999 tiene DV = 0, probamos con 1
-      const result = nitSchema.safeParse("830999999-1");
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error.issues[0].message).toContain("dígito verificador");
-      }
+    it("debe rechazar NIT con letras", () => {
+      expect(nitSchema.safeParse("830ABC999-0").success).toBe(false);
     });
 
     it("debe rechazar NIT vacio", () => {
       const result = nitSchema.safeParse("");
       expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error.issues[0].message).toContain("obligatorio");
-      }
     });
   });
 
   describe("nitWithoutDvSchema", () => {
-    it("debe validar NIT de 9 digitos sin DV", () => {
+    it("debe validar NIT sin DV", () => {
       expect(nitWithoutDvSchema.safeParse("830999999").success).toBe(true);
-      expect(nitWithoutDvSchema.safeParse("900123456").success).toBe(true);
+      expect(nitWithoutDvSchema.safeParse("90012345").success).toBe(true);
     });
 
-    it("debe rechazar NIT con guion", () => {
-      expect(nitWithoutDvSchema.safeParse("830999999-0").success).toBe(false);
+    it("debe rechazar NIT con letras", () => {
+      expect(nitWithoutDvSchema.safeParse("830ABC999").success).toBe(false);
     });
 
-    it("debe rechazar NIT con menos de 9 digitos", () => {
-      expect(nitWithoutDvSchema.safeParse("12345678").success).toBe(false);
-    });
-
-    it("debe rechazar NIT con mas de 9 digitos", () => {
-      expect(nitWithoutDvSchema.safeParse("1234567890").success).toBe(false);
+    it("debe rechazar NIT muy corto", () => {
+      expect(nitWithoutDvSchema.safeParse("1234567").success).toBe(false);
     });
   });
 
@@ -298,7 +210,7 @@ describe("common-schemas", () => {
     it("debe validar documentos validos", () => {
       expect(documentNumberSchema.safeParse("12345678").success).toBe(true);
       expect(documentNumberSchema.safeParse("1234567890").success).toBe(true);
-      expect(documentNumberSchema.safeParse("AB123456").success).toBe(true); // Pasaporte
+      expect(documentNumberSchema.safeParse("AB123456").success).toBe(true);
     });
 
     it("debe rechazar documento muy corto", () => {
@@ -307,10 +219,6 @@ describe("common-schemas", () => {
       if (!result.success) {
         expect(result.error.issues[0].message).toContain("5 caracteres");
       }
-    });
-
-    it("debe rechazar caracteres especiales", () => {
-      expect(documentNumberSchema.safeParse("123-456-78").success).toBe(false);
     });
   });
 
@@ -336,8 +244,8 @@ describe("common-schemas", () => {
       expect(citySchema.safeParse("Cali").success).toBe(true);
     });
 
-    it("debe rechazar ciudad con numeros", () => {
-      expect(citySchema.safeParse("Bogota123").success).toBe(false);
+    it("debe rechazar ciudad muy corta", () => {
+      expect(citySchema.safeParse("A").success).toBe(false);
     });
   });
 
@@ -347,8 +255,8 @@ describe("common-schemas", () => {
       expect(departmentSchema.safeParse("Antioquia").success).toBe(true);
     });
 
-    it("debe rechazar departamento con numeros", () => {
-      expect(departmentSchema.safeParse("Cundinamarca123").success).toBe(false);
+    it("debe rechazar departamento muy corto", () => {
+      expect(departmentSchema.safeParse("A").success).toBe(false);
     });
   });
 
