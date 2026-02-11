@@ -13,14 +13,14 @@ import Header from "../Header";
 
 // Mock de los stores y hooks
 jest.mock("@/stores/auth-store", () => ({
-  useAuthStore: (selector: (state: Record<string, unknown>) => unknown) => {
+  useAuthStore: (selector?: (state: Record<string, unknown>) => unknown) => {
     const state = {
       isAuthenticated: false,
       user: null,
       checkAuth: jest.fn(),
       logout: jest.fn(),
     };
-    return selector(state);
+    return selector ? selector(state) : state;
   },
 }));
 
