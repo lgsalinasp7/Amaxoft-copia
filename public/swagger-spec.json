@@ -208,21 +208,12 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "PENDING",
-              "COMPLETED",
-              "FAILED",
-              "REFUNDED"
-            ],
+            "enum": ["PENDING", "COMPLETED", "FAILED", "REFUNDED"],
             "description": "Estado del pago"
           },
           "provider": {
             "type": "string",
-            "enum": [
-              "MERCADOPAGO",
-              "BANK_TRANSFER",
-              "CASH"
-            ],
+            "enum": ["MERCADOPAGO", "BANK_TRANSFER", "CASH"],
             "description": "Proveedor de pago"
           },
           "transactionId": {
@@ -258,10 +249,7 @@
           },
           "discountType": {
             "type": "string",
-            "enum": [
-              "PERCENTAGE",
-              "FIXED_AMOUNT"
-            ],
+            "enum": ["PERCENTAGE", "FIXED_AMOUNT"],
             "description": "Tipo de descuento"
           },
           "discountValue": {
@@ -327,12 +315,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "PENDING",
-              "PAID",
-              "VERIFIED",
-              "CANCELLED"
-            ],
+            "enum": ["PENDING", "PAID", "VERIFIED", "CANCELLED"],
             "description": "Estado de la CxC"
           },
           "generatedDate": {
@@ -403,13 +386,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "DRAFT",
-              "APPROVED",
-              "REJECTED",
-              "PENDING_DIAN",
-              "CANCELLED"
-            ],
+            "enum": ["DRAFT", "APPROVED", "REJECTED", "PENDING_DIAN", "CANCELLED"],
             "description": "Estado de la factura"
           },
           "dianStatus": {
@@ -436,10 +413,7 @@
           },
           "advisorType": {
             "type": "string",
-            "enum": [
-              "INTERNAL",
-              "EXTERNAL"
-            ],
+            "enum": ["INTERNAL", "EXTERNAL"],
             "description": "Tipo de asesor"
           },
           "specialization": {
@@ -508,12 +482,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "PLANNING",
-              "IN_PROGRESS",
-              "COMPLETED",
-              "CANCELLED"
-            ],
+            "enum": ["PLANNING", "IN_PROGRESS", "COMPLETED", "CANCELLED"],
             "description": "Estado del proyecto"
           },
           "startDate": {
@@ -566,12 +535,7 @@
           },
           "channel": {
             "type": "string",
-            "enum": [
-              "EMAIL",
-              "SMS",
-              "WHATSAPP",
-              "IN_APP"
-            ],
+            "enum": ["EMAIL", "SMS", "WHATSAPP", "IN_APP"],
             "description": "Canal de notificación"
           },
           "sent": {
@@ -668,12 +632,7 @@
           },
           "period": {
             "type": "string",
-            "enum": [
-              "MONTHLY",
-              "QUARTERLY",
-              "SEMI_ANNUAL",
-              "ANNUAL"
-            ],
+            "enum": ["MONTHLY", "QUARTERLY", "SEMI_ANNUAL", "ANNUAL"],
             "description": "Periodo de facturación"
           },
           "discount": {
@@ -792,12 +751,7 @@
           },
           "pricingType": {
             "type": "string",
-            "enum": [
-              "FIXED",
-              "PER_HOUR",
-              "PER_MONTH",
-              "PER_MODULE"
-            ],
+            "enum": ["FIXED", "PER_HOUR", "PER_MONTH", "PER_MODULE"],
             "description": "Tipo de cobro"
           },
           "categoryId": {
@@ -866,12 +820,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "PENDING",
-              "ACTIVE",
-              "SUSPENDED",
-              "DELETED"
-            ],
+            "enum": ["PENDING", "ACTIVE", "SUSPENDED", "DELETED"],
             "description": "Estado del tenant"
           },
           "appType": {
@@ -911,12 +860,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "PENDING",
-              "ACCEPTED",
-              "EXPIRED",
-              "CANCELLED"
-            ],
+            "enum": ["PENDING", "ACCEPTED", "EXPIRED", "CANCELLED"],
             "description": "Estado"
           },
           "expiresAt": {
@@ -940,10 +884,7 @@
           },
           "tipoReserva": {
             "type": "string",
-            "enum": [
-              "MESA",
-              "EVENTO"
-            ],
+            "enum": ["MESA", "EVENTO"],
             "description": "Tipo de reserva"
           },
           "estado": {
@@ -1006,12 +947,7 @@
           },
           "prioridad": {
             "type": "string",
-            "enum": [
-              "BAJA",
-              "MEDIA",
-              "ALTA",
-              "URGENTE"
-            ],
+            "enum": ["BAJA", "MEDIA", "ALTA", "URGENTE"],
             "description": "Prioridad"
           },
           "fechaInicio": {
@@ -1083,9 +1019,7 @@
       "get": {
         "summary": "Obtener cuenta por cobrar por ID",
         "description": "Obtiene una cuenta por cobrar específica por su ID",
-        "tags": [
-          "Cuentas por Cobrar"
-        ],
+        "tags": ["Cuentas por Cobrar"],
         "security": [
           {
             "bearerAuth": []
@@ -1167,9 +1101,7 @@
       "put": {
         "summary": "Actualizar cuenta por cobrar",
         "description": "Actualiza una cuenta por cobrar existente por su ID",
-        "tags": [
-          "Cuentas por Cobrar"
-        ],
+        "tags": ["Cuentas por Cobrar"],
         "security": [
           {
             "bearerAuth": []
@@ -1195,12 +1127,7 @@
                 "properties": {
                   "status": {
                     "type": "string",
-                    "enum": [
-                      "PENDING",
-                      "PAID",
-                      "VERIFIED",
-                      "CANCELLED"
-                    ],
+                    "enum": ["PENDING", "PAID", "VERIFIED", "CANCELLED"],
                     "description": "Estado de la cuenta por cobrar"
                   },
                   "amount": {
@@ -1291,9 +1218,7 @@
       "delete": {
         "summary": "Eliminar cuenta por cobrar (soft delete)",
         "description": "Desactiva una cuenta por cobrar existente por su ID (soft delete)",
-        "tags": [
-          "Cuentas por Cobrar"
-        ],
+        "tags": ["Cuentas por Cobrar"],
         "security": [
           {
             "bearerAuth": []
@@ -1378,9 +1303,7 @@
       "post": {
         "summary": "Generar cuentas por cobrar mensuales",
         "description": "Genera automáticamente las cuentas por cobrar (CxC) mensuales para todas las suscripciones activas. Solo accesible por administradores y CEOs.",
-        "tags": [
-          "CxC"
-        ],
+        "tags": ["CxC"],
         "security": [
           {
             "bearerAuth": []
@@ -1460,9 +1383,7 @@
       "get": {
         "summary": "Listar Cuentas por Cobrar",
         "description": "Obtiene una lista paginada de cuentas por cobrar con filtros opcionales",
-        "tags": [
-          "Cuentas por Cobrar"
-        ],
+        "tags": ["Cuentas por Cobrar"],
         "security": [
           {
             "bearerAuth": []
@@ -1482,12 +1403,7 @@
             "name": "status",
             "schema": {
               "type": "string",
-              "enum": [
-                "PENDING",
-                "PAID",
-                "VERIFIED",
-                "CANCELLED"
-              ]
+              "enum": ["PENDING", "PAID", "VERIFIED", "CANCELLED"]
             },
             "description": "Filtrar por estado de la CxC"
           },
@@ -1624,9 +1540,7 @@
       "post": {
         "summary": "Crear Cuenta por Cobrar",
         "description": "Crea una nueva cuenta por cobrar en el sistema",
-        "tags": [
-          "Cuentas por Cobrar"
-        ],
+        "tags": ["Cuentas por Cobrar"],
         "security": [
           {
             "bearerAuth": []
@@ -1638,12 +1552,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "userId",
-                  "membershipId",
-                  "amount",
-                  "dueDate"
-                ],
+                "required": ["userId", "membershipId", "amount", "dueDate"],
                 "properties": {
                   "userId": {
                     "type": "string",
@@ -1735,9 +1644,7 @@
     },
     "/api/admin/metrics/payments": {
       "get": {
-        "tags": [
-          "[Admin - Metricas]"
-        ],
+        "tags": ["[Admin - Metricas]"],
         "summary": "Obtener métricas del dashboard de pagos",
         "description": "Retorna métricas completas de pagos incluyendo totales, montos, tasas de conversión, desglose por estado y proveedor, estadísticas de Mercado Pago y pagos recientes.",
         "security": [
@@ -1866,9 +1773,7 @@
     },
     "/api/admin/roles/{appTypeId}/permissions": {
       "get": {
-        "tags": [
-          "[Admin - Roles]"
-        ],
+        "tags": ["[Admin - Roles]"],
         "summary": "Listar permisos disponibles por tipo de aplicación",
         "description": "Obtiene todos los permisos disponibles para un tipo de aplicación, agrupados por módulo.",
         "security": [
@@ -1925,9 +1830,7 @@
     },
     "/api/admin/roles/{appTypeId}/roles/{roleId}/permissions": {
       "get": {
-        "tags": [
-          "[Admin - Roles]"
-        ],
+        "tags": ["[Admin - Roles]"],
         "summary": "Obtener permisos asignados a un rol",
         "description": "Retorna la lista de IDs de permisos asignados a un rol específico.",
         "security": [
@@ -1995,9 +1898,7 @@
         }
       },
       "put": {
-        "tags": [
-          "[Admin - Roles]"
-        ],
+        "tags": ["[Admin - Roles]"],
         "summary": "Actualizar permisos de un rol",
         "description": "Reemplaza todos los permisos asignados a un rol con la nueva lista de IDs de permisos proporcionada.",
         "security": [
@@ -2031,9 +1932,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "permissionIds"
-                ],
+                "required": ["permissionIds"],
                 "properties": {
                   "permissionIds": {
                     "type": "array",
@@ -2082,9 +1981,7 @@
     },
     "/api/admin/roles/{appTypeId}/roles/{roleId}": {
       "get": {
-        "tags": [
-          "[Admin - Roles]"
-        ],
+        "tags": ["[Admin - Roles]"],
         "summary": "Obtener detalle de un rol específico",
         "description": "Retorna la información detallada de un rol por su ID dentro de un tipo de aplicación.",
         "security": [
@@ -2167,9 +2064,7 @@
         }
       },
       "put": {
-        "tags": [
-          "[Admin - Roles]"
-        ],
+        "tags": ["[Admin - Roles]"],
         "summary": "Actualizar un rol específico",
         "description": "Actualiza los datos de un rol existente (nombre, displayName, descripción, nivel, estado, etc.).",
         "security": [
@@ -2265,9 +2160,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "[Admin - Roles]"
-        ],
+        "tags": ["[Admin - Roles]"],
         "summary": "Eliminar un rol (soft delete)",
         "description": "Realiza una eliminación lógica (soft delete) de un rol específico.",
         "security": [
@@ -2330,9 +2223,7 @@
     },
     "/api/admin/roles/{appTypeId}/roles": {
       "get": {
-        "tags": [
-          "[Admin - Roles]"
-        ],
+        "tags": ["[Admin - Roles]"],
         "summary": "Listar roles de un tipo de aplicación",
         "description": "Obtiene todos los roles asociados a un tipo de aplicación. Por defecto solo retorna roles activos.",
         "security": [
@@ -2355,10 +2246,7 @@
             "name": "activeOnly",
             "schema": {
               "type": "string",
-              "enum": [
-                "true",
-                "false"
-              ],
+              "enum": ["true", "false"],
               "default": "true"
             },
             "description": "Si es \"false\", incluye roles inactivos. Por defecto solo activos."
@@ -2416,9 +2304,7 @@
         }
       },
       "post": {
-        "tags": [
-          "[Admin - Roles]"
-        ],
+        "tags": ["[Admin - Roles]"],
         "summary": "Crear nuevo rol para un tipo de aplicación",
         "description": "Crea un nuevo rol asociado al tipo de aplicación indicado.",
         "security": [
@@ -2443,10 +2329,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "name",
-                  "displayName"
-                ],
+                "required": ["name", "displayName"],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -2507,9 +2390,7 @@
     },
     "/api/admin/roles/{appTypeId}": {
       "get": {
-        "tags": [
-          "[Admin - Roles]"
-        ],
+        "tags": ["[Admin - Roles]"],
         "summary": "Obtener detalle de un tipo de aplicación",
         "description": "Retorna la información detallada de un tipo de aplicación específico por su ID.",
         "security": [
@@ -2577,9 +2458,7 @@
         }
       },
       "put": {
-        "tags": [
-          "[Admin - Roles]"
-        ],
+        "tags": ["[Admin - Roles]"],
         "summary": "Actualizar un tipo de aplicación",
         "description": "Actualiza los datos de un tipo de aplicación existente (nombre, descripción, estado activo).",
         "security": [
@@ -2656,9 +2535,7 @@
     },
     "/api/admin/roles/by-app-type/{appType}": {
       "get": {
-        "tags": [
-          "[Admin - Roles]"
-        ],
+        "tags": ["[Admin - Roles]"],
         "summary": "Obtener roles disponibles por código de tipo de app",
         "description": "Retorna los roles disponibles para un tipo de aplicación usando su código (appType). Excluye el rol PROPIETARIO que se asigna automáticamente al comprar. No requiere ser admin de Amaxoft, es usado por propietarios de tenant para invitaciones.",
         "security": [
@@ -2751,9 +2628,7 @@
     },
     "/api/admin/roles/initialize": {
       "post": {
-        "tags": [
-          "[Admin - Roles]"
-        ],
+        "tags": ["[Admin - Roles]"],
         "summary": "Inicializar roles y permisos predefinidos",
         "description": "Inicializa todos los tipos de aplicación con sus roles y permisos predefinidos. Opcionalmente se puede inicializar un tipo de app específico mediante query param.",
         "security": [
@@ -2810,9 +2685,7 @@
     },
     "/api/admin/roles": {
       "get": {
-        "tags": [
-          "[Admin - Roles]"
-        ],
+        "tags": ["[Admin - Roles]"],
         "summary": "Listar todos los tipos de aplicación",
         "description": "Obtiene todos los tipos de app registrados, filtrados por los habilitados en el productRegistry. Permite filtrar solo activos.",
         "security": [
@@ -2826,10 +2699,7 @@
             "name": "activeOnly",
             "schema": {
               "type": "string",
-              "enum": [
-                "true",
-                "false"
-              ]
+              "enum": ["true", "false"]
             },
             "description": "Si es \"true\", solo retorna tipos de app activos"
           }
@@ -2880,9 +2750,7 @@
         }
       },
       "post": {
-        "tags": [
-          "[Admin - Roles]"
-        ],
+        "tags": ["[Admin - Roles]"],
         "summary": "Crear nuevo tipo de aplicación",
         "description": "Crea un nuevo tipo de aplicación con los datos proporcionados.",
         "security": [
@@ -2896,10 +2764,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "appType",
-                  "name"
-                ],
+                "required": ["appType", "name"],
                 "properties": {
                   "appType": {
                     "type": "string",
@@ -2954,9 +2819,7 @@
       "get": {
         "summary": "Obtener anuncio por ID",
         "description": "Obtiene los detalles de una publicidad específica por su ID",
-        "tags": [
-          "Anuncios"
-        ],
+        "tags": ["Anuncios"],
         "security": [],
         "parameters": [
           {
@@ -3065,9 +2928,7 @@
       "put": {
         "summary": "Actualizar anuncio/publicidad",
         "description": "Actualiza los datos de una publicidad existente. Requiere autenticación de administrador.",
-        "tags": [
-          "Anuncios"
-        ],
+        "tags": ["Anuncios"],
         "security": [
           {
             "bearerAuth": []
@@ -3187,9 +3048,7 @@
       "delete": {
         "summary": "Eliminar anuncio/publicidad",
         "description": "Elimina una publicidad (soft delete - la marca como inactiva). Requiere autenticación de administrador.",
-        "tags": [
-          "Anuncios"
-        ],
+        "tags": ["Anuncios"],
         "security": [
           {
             "bearerAuth": []
@@ -3264,9 +3123,7 @@
       "get": {
         "summary": "Listar anuncios/publicidades",
         "description": "Obtiene todas las publicidades activas ordenadas por displayOrder. Soporta paginación opcional.",
-        "tags": [
-          "Anuncios"
-        ],
+        "tags": ["Anuncios"],
         "security": [],
         "parameters": [
           {
@@ -3274,10 +3131,7 @@
             "name": "includeInactive",
             "schema": {
               "type": "string",
-              "enum": [
-                "true",
-                "false"
-              ]
+              "enum": ["true", "false"]
             },
             "description": "Incluir publicidades inactivas"
           },
@@ -3377,9 +3231,7 @@
       "post": {
         "summary": "Crear un nuevo anuncio/publicidad",
         "description": "Crea una nueva publicidad con imagen, colores y características. Requiere autenticación de administrador.",
-        "tags": [
-          "Anuncios"
-        ],
+        "tags": ["Anuncios"],
         "security": [
           {
             "bearerAuth": []
@@ -3391,9 +3243,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "image"
-                ],
+                "required": ["image"],
                 "properties": {
                   "title": {
                     "type": "string"
@@ -3489,9 +3339,7 @@
       "post": {
         "summary": "Asignar cotización a asesor",
         "description": "Asigna una cotización específica a un asesor",
-        "tags": [
-          "Asesores"
-        ],
+        "tags": ["Asesores"],
         "security": [
           {
             "bearerAuth": []
@@ -3514,9 +3362,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "quotationId"
-                ],
+                "required": ["quotationId"],
                 "properties": {
                   "quotationId": {
                     "type": "string",
@@ -3606,9 +3452,7 @@
       "get": {
         "summary": "Obtener métricas del asesor",
         "description": "Calcula métricas de rendimiento del asesor incluyendo conversión, tiempo promedio, interacciones y tareas",
-        "tags": [
-          "Asesores"
-        ],
+        "tags": ["Asesores"],
         "security": [
           {
             "bearerAuth": []
@@ -3620,9 +3464,7 @@
       "get": {
         "summary": "Obtener asesor por ID",
         "description": "Obtiene un asesor específico por su ID",
-        "tags": [
-          "Asesores"
-        ],
+        "tags": ["Asesores"],
         "security": [
           {
             "bearerAuth": []
@@ -3704,9 +3546,7 @@
       "put": {
         "summary": "Actualizar asesor",
         "description": "Actualiza un asesor existente por su ID",
-        "tags": [
-          "Asesores"
-        ],
+        "tags": ["Asesores"],
         "security": [
           {
             "bearerAuth": []
@@ -3732,10 +3572,7 @@
                 "properties": {
                   "advisorType": {
                     "type": "string",
-                    "enum": [
-                      "INTERNAL",
-                      "EXTERNAL"
-                    ],
+                    "enum": ["INTERNAL", "EXTERNAL"],
                     "description": "Tipo de asesor"
                   },
                   "specialization": {
@@ -3844,9 +3681,7 @@
       "delete": {
         "summary": "Eliminar asesor (soft delete)",
         "description": "Desactiva un asesor existente por su ID (soft delete)",
-        "tags": [
-          "Asesores"
-        ],
+        "tags": ["Asesores"],
         "security": [
           {
             "bearerAuth": []
@@ -3931,9 +3766,7 @@
       "get": {
         "summary": "Listar Asesores",
         "description": "Obtiene una lista paginada de asesores con filtros opcionales",
-        "tags": [
-          "Asesores"
-        ],
+        "tags": ["Asesores"],
         "security": [
           {
             "bearerAuth": []
@@ -3945,10 +3778,7 @@
             "name": "advisorType",
             "schema": {
               "type": "string",
-              "enum": [
-                "INTERNAL",
-                "EXTERNAL"
-              ]
+              "enum": ["INTERNAL", "EXTERNAL"]
             },
             "description": "Filtrar por tipo de asesor"
           },
@@ -4073,9 +3903,7 @@
       "post": {
         "summary": "Crear Asesor",
         "description": "Crea un nuevo asesor en el sistema",
-        "tags": [
-          "Asesores"
-        ],
+        "tags": ["Asesores"],
         "security": [
           {
             "bearerAuth": []
@@ -4087,13 +3915,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "userId",
-                  "advisorType",
-                  "specialization",
-                  "territory",
-                  "hireDate"
-                ],
+                "required": ["userId", "advisorType", "specialization", "territory", "hireDate"],
                 "properties": {
                   "userId": {
                     "type": "string",
@@ -4101,10 +3923,7 @@
                   },
                   "advisorType": {
                     "type": "string",
-                    "enum": [
-                      "INTERNAL",
-                      "EXTERNAL"
-                    ],
+                    "enum": ["INTERNAL", "EXTERNAL"],
                     "example": "INTERNAL"
                   },
                   "specialization": {
@@ -4112,10 +3931,7 @@
                     "items": {
                       "type": "string"
                     },
-                    "example": [
-                      "Software",
-                      "Consultoría"
-                    ]
+                    "example": ["Software", "Consultoría"]
                   },
                   "region": {
                     "type": "string",
@@ -4126,10 +3942,7 @@
                     "items": {
                       "type": "string"
                     },
-                    "example": [
-                      "Cartagena",
-                      "Barranquilla"
-                    ]
+                    "example": ["Cartagena", "Barranquilla"]
                   },
                   "commissionRate": {
                     "type": "number",
@@ -4212,9 +4025,7 @@
       "get": {
         "summary": "Obtener log de auditoría por ID",
         "description": "Obtiene un log de auditoría específico por su ID",
-        "tags": [
-          "Auditoría"
-        ],
+        "tags": ["Auditoría"],
         "security": [
           {
             "bearerAuth": []
@@ -4351,9 +4162,7 @@
       "get": {
         "summary": "Listar logs de auditoría",
         "description": "Obtiene una lista paginada de logs de auditoría con filtros opcionales",
-        "tags": [
-          "Auditoría"
-        ],
+        "tags": ["Auditoría"],
         "security": [
           {
             "bearerAuth": []
@@ -4531,9 +4340,7 @@
       "post": {
         "summary": "Crear log de auditoría",
         "description": "Crea un nuevo log de auditoría en el sistema",
-        "tags": [
-          "Auditoría"
-        ],
+        "tags": ["Auditoría"],
         "security": [
           {
             "bearerAuth": []
@@ -4545,12 +4352,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "userId",
-                  "action",
-                  "entityType",
-                  "entityId"
-                ],
+                "required": ["userId", "action", "entityType", "entityId"],
                 "properties": {
                   "userId": {
                     "type": "string",
@@ -4675,9 +4477,7 @@
       "get": {
         "summary": "Confirmar cuenta de usuario",
         "description": "Confirma la cuenta de un usuario usando el token de confirmación",
-        "tags": [
-          "Autenticación"
-        ],
+        "tags": ["Autenticación"],
         "parameters": [
           {
             "in": "query",
@@ -4726,9 +4526,7 @@
       "post": {
         "summary": "Solicitar recuperación de contraseña",
         "description": "Envía un email con un enlace para recuperar la contraseña. Por seguridad, siempre retorna éxito independientemente de si el email existe o no.",
-        "tags": [
-          "Autenticación"
-        ],
+        "tags": ["Autenticación"],
         "security": [],
         "requestBody": {
           "required": true,
@@ -4736,9 +4534,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "email"
-                ],
+                "required": ["email"],
                 "properties": {
                   "email": {
                     "type": "string",
@@ -4801,9 +4597,7 @@
       "get": {
         "summary": "Callback de Google OAuth",
         "description": "Procesa el callback de autenticación con Google OAuth. Establece la cookie de autenticación JWT y redirige al usuario al dashboard o a una página de error.",
-        "tags": [
-          "Autenticación"
-        ],
+        "tags": ["Autenticación"],
         "security": [],
         "responses": {
           "302": {
@@ -4831,9 +4625,7 @@
       "post": {
         "summary": "Iniciar sesión",
         "description": "Autentica un usuario y retorna un token JWT",
-        "tags": [
-          "Autenticación"
-        ],
+        "tags": ["Autenticación"],
         "security": [],
         "requestBody": {
           "required": true,
@@ -4841,10 +4633,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "email",
-                  "password"
-                ],
+                "required": ["email", "password"],
                 "properties": {
                   "email": {
                     "type": "string",
@@ -4966,9 +4755,7 @@
       "post": {
         "summary": "Cerrar sesión",
         "description": "Cierra la sesión del usuario actual",
-        "tags": [
-          "Autenticación"
-        ],
+        "tags": ["Autenticación"],
         "security": [
           {
             "bearerAuth": []
@@ -5022,9 +4809,7 @@
       "get": {
         "summary": "Obtener información del usuario actual",
         "description": "Retorna la información de la sesión del usuario autenticado",
-        "tags": [
-          "Autenticación"
-        ],
+        "tags": ["Autenticación"],
         "security": [
           {
             "bearerAuth": []
@@ -5139,9 +4924,7 @@
       "post": {
         "summary": "Registrar nuevo usuario",
         "description": "Crea una nueva cuenta de usuario en el sistema",
-        "tags": [
-          "Autenticación"
-        ],
+        "tags": ["Autenticación"],
         "security": [],
         "requestBody": {
           "required": true,
@@ -5176,10 +4959,7 @@
                   },
                   "userType": {
                     "type": "string",
-                    "enum": [
-                      "NATURAL",
-                      "JURIDICA"
-                    ]
+                    "enum": ["NATURAL", "JURIDICA"]
                   },
                   "phone": {
                     "type": "string",
@@ -5203,12 +4983,7 @@
                   },
                   "documentType": {
                     "type": "string",
-                    "enum": [
-                      "CEDULA_CIUDADANIA",
-                      "CEDULA_EXTRANJERIA",
-                      "PASAPORTE",
-                      "NIT"
-                    ]
+                    "enum": ["CEDULA_CIUDADANIA", "CEDULA_EXTRANJERIA", "PASAPORTE", "NIT"]
                   },
                   "documentNumber": {
                     "type": "string",
@@ -5291,9 +5066,7 @@
       "post": {
         "summary": "Restablecer contraseña",
         "description": "Restablece la contraseña del usuario utilizando un token de recuperación enviado por email. El token expira en 1 hora.",
-        "tags": [
-          "Autenticación"
-        ],
+        "tags": ["Autenticación"],
         "security": [],
         "requestBody": {
           "required": true,
@@ -5301,11 +5074,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "token",
-                  "password",
-                  "confirmPassword"
-                ],
+                "required": ["token", "password", "confirmPassword"],
                 "properties": {
                   "token": {
                     "type": "string",
@@ -5389,9 +5158,7 @@
       "get": {
         "summary": "Obtener categorías de productos",
         "description": "Lista todas las categorías activas (endpoint público para filtros en landing page)",
-        "tags": [
-          "Productos"
-        ],
+        "tags": ["Productos"],
         "responses": {
           "200": {
             "description": "Lista de categorías obtenida exitosamente",
@@ -5442,9 +5209,7 @@
       "get": {
         "summary": "Listar códigos CIIU",
         "description": "Retorna códigos CIIU filtrados por sección o búsqueda de texto. Si no se envían parámetros, retorna todos los códigos.",
-        "tags": [
-          "CIIU"
-        ],
+        "tags": ["CIIU"],
         "security": [],
         "parameters": [
           {
@@ -5514,9 +5279,7 @@
       "get": {
         "summary": "Listar secciones CIIU",
         "description": "Retorna todas las secciones CIIU (A-U) que están activas en el sistema",
-        "tags": [
-          "CIIU"
-        ],
+        "tags": ["CIIU"],
         "security": [],
         "responses": {
           "200": {
@@ -5575,9 +5338,7 @@
       "get": {
         "summary": "Listar planes de contrato",
         "description": "Lista todos los planes de contrato activos del sistema. Endpoint público para landing page.",
-        "tags": [
-          "Planes de Contrato"
-        ],
+        "tags": ["Planes de Contrato"],
         "security": [],
         "responses": {
           "200": {
@@ -5641,9 +5402,7 @@
       "get": {
         "summary": "Obtener token CSRF (alternativo)",
         "description": "Genera un token CSRF y lo establece en cookie HttpOnly. Incluir el token en header 'x-csrf-token' para requests modificadores (POST/PUT/DELETE/PATCH).",
-        "tags": [
-          "Seguridad"
-        ],
+        "tags": ["Seguridad"],
         "security": [],
         "responses": {
           "200": {
@@ -5686,9 +5445,7 @@
       "get": {
         "summary": "Obtener token CSRF",
         "description": "Genera un nuevo token CSRF y lo devuelve al cliente. También establece el token en una cookie HttpOnly. Incluir el token en el header 'x-csrf-token' para requests POST/PUT/DELETE.",
-        "tags": [
-          "Seguridad"
-        ],
+        "tags": ["Seguridad"],
         "security": [],
         "responses": {
           "200": {
@@ -5736,9 +5493,7 @@
       "get": {
         "summary": "Validar código de descuento",
         "description": "Valida un código de descuento específico",
-        "tags": [
-          "Códigos de Descuento"
-        ],
+        "tags": ["Códigos de Descuento"],
         "security": [
           {
             "bearerAuth": []
@@ -5814,9 +5569,7 @@
       "post": {
         "summary": "Aplicar código de descuento",
         "description": "Aplica un código de descuento a un subtotal",
-        "tags": [
-          "Códigos de Descuento"
-        ],
+        "tags": ["Códigos de Descuento"],
         "security": [
           {
             "bearerAuth": []
@@ -5839,9 +5592,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "subtotal"
-                ],
+                "required": ["subtotal"],
                 "properties": {
                   "subtotal": {
                     "type": "number",
@@ -5913,9 +5664,7 @@
       "get": {
         "summary": "Listar Códigos de Descuento",
         "description": "Obtiene una lista paginada de códigos de descuento con filtros opcionales",
-        "tags": [
-          "Códigos de Descuento"
-        ],
+        "tags": ["Códigos de Descuento"],
         "security": [
           {
             "bearerAuth": []
@@ -6053,9 +5802,7 @@
       "post": {
         "summary": "Crear Código de Descuento",
         "description": "Crea un nuevo código de descuento en el sistema",
-        "tags": [
-          "Códigos de Descuento"
-        ],
+        "tags": ["Códigos de Descuento"],
         "security": [
           {
             "bearerAuth": []
@@ -6067,13 +5814,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "code",
-                  "discountType",
-                  "discountValue",
-                  "validFrom",
-                  "validUntil"
-                ],
+                "required": ["code", "discountType", "discountValue", "validFrom", "validUntil"],
                 "properties": {
                   "code": {
                     "type": "string",
@@ -6087,10 +5828,7 @@
                   },
                   "discountType": {
                     "type": "string",
-                    "enum": [
-                      "PERCENTAGE",
-                      "FIXED_AMOUNT"
-                    ],
+                    "enum": ["PERCENTAGE", "FIXED_AMOUNT"],
                     "example": "PERCENTAGE"
                   },
                   "discountValue": {
@@ -6183,9 +5921,7 @@
       "post": {
         "summary": "Validar código de descuento",
         "description": "Valida un código de descuento y calcula el descuento aplicable",
-        "tags": [
-          "Códigos de Descuento"
-        ],
+        "tags": ["Códigos de Descuento"],
         "security": [
           {
             "bearerAuth": []
@@ -6197,10 +5933,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "code",
-                  "subtotal"
-                ],
+                "required": ["code", "subtotal"],
                 "properties": {
                   "code": {
                     "type": "string",
@@ -6291,9 +6024,7 @@
       "get": {
         "summary": "Hub central de documentación",
         "description": "Lista todos los endpoints de documentación disponibles",
-        "tags": [
-          "Documentacion"
-        ],
+        "tags": ["Documentacion"],
         "security": [],
         "responses": {
           "200": {
@@ -6306,9 +6037,7 @@
       "get": {
         "summary": "Health check",
         "description": "Verifica el estado de salud de la aplicación y sus dependencias (base de datos, Redis)",
-        "tags": [
-          "Salud"
-        ],
+        "tags": ["Salud"],
         "security": [],
         "responses": {
           "200": {
@@ -6320,11 +6049,7 @@
                   "properties": {
                     "status": {
                       "type": "string",
-                      "enum": [
-                        "healthy",
-                        "degraded",
-                        "unhealthy"
-                      ]
+                      "enum": ["healthy", "degraded", "unhealthy"]
                     },
                     "timestamp": {
                       "type": "string",
@@ -6348,9 +6073,7 @@
       "get": {
         "summary": "Obtener factura por ID",
         "description": "Obtiene una factura electrónica específica por su ID",
-        "tags": [
-          "Facturas Electrónicas"
-        ],
+        "tags": ["Facturas Electrónicas"],
         "security": [
           {
             "bearerAuth": []
@@ -6432,9 +6155,7 @@
       "put": {
         "summary": "Actualizar factura",
         "description": "Actualiza una factura electrónica existente por su ID",
-        "tags": [
-          "Facturas Electrónicas"
-        ],
+        "tags": ["Facturas Electrónicas"],
         "security": [
           {
             "bearerAuth": []
@@ -6460,13 +6181,7 @@
                 "properties": {
                   "status": {
                     "type": "string",
-                    "enum": [
-                      "DRAFT",
-                      "APPROVED",
-                      "REJECTED",
-                      "PENDING_DIAN",
-                      "CANCELLED"
-                    ],
+                    "enum": ["DRAFT", "APPROVED", "REJECTED", "PENDING_DIAN", "CANCELLED"],
                     "description": "Estado de la factura"
                   },
                   "notes": {
@@ -6585,9 +6300,7 @@
       "delete": {
         "summary": "Eliminar factura (soft delete)",
         "description": "Desactiva una factura electrónica existente por su ID (soft delete)",
-        "tags": [
-          "Facturas Electrónicas"
-        ],
+        "tags": ["Facturas Electrónicas"],
         "security": [
           {
             "bearerAuth": []
@@ -6672,9 +6385,7 @@
       "get": {
         "summary": "Obtener XML de factura para DIAN",
         "description": "Descarga el archivo XML de una factura electrónica específica en formato compatible con la DIAN. Requiere autenticación.",
-        "tags": [
-          "Facturas"
-        ],
+        "tags": ["Facturas"],
         "security": [
           {
             "bearerAuth": []
@@ -6758,9 +6469,7 @@
       "get": {
         "summary": "Obtener próximo número consecutivo de factura",
         "description": "Retorna el próximo número consecutivo disponible para facturación electrónica. Solo accesible por administradores y CEOs.",
-        "tags": [
-          "Facturas"
-        ],
+        "tags": ["Facturas"],
         "security": [
           {
             "bearerAuth": []
@@ -6834,9 +6543,7 @@
       "get": {
         "summary": "Listar Facturas Electrónicas",
         "description": "Obtiene una lista paginada de facturas electrónicas con filtros opcionales",
-        "tags": [
-          "Facturas Electrónicas"
-        ],
+        "tags": ["Facturas Electrónicas"],
         "security": [
           {
             "bearerAuth": []
@@ -6856,13 +6563,7 @@
             "name": "status",
             "schema": {
               "type": "string",
-              "enum": [
-                "DRAFT",
-                "APPROVED",
-                "REJECTED",
-                "PENDING_DIAN",
-                "CANCELLED"
-              ]
+              "enum": ["DRAFT", "APPROVED", "REJECTED", "PENDING_DIAN", "CANCELLED"]
             },
             "description": "Filtrar por estado de la factura"
           },
@@ -6981,9 +6682,7 @@
       "post": {
         "summary": "Crear Factura Electrónica",
         "description": "Crea una nueva factura electrónica en el sistema",
-        "tags": [
-          "Facturas Electrónicas"
-        ],
+        "tags": ["Facturas Electrónicas"],
         "security": [
           {
             "bearerAuth": []
@@ -6995,14 +6694,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "userId",
-                  "customer",
-                  "items",
-                  "subtotal",
-                  "taxAmount",
-                  "total"
-                ],
+                "required": ["userId", "customer", "items", "subtotal", "taxAmount", "total"],
                 "properties": {
                   "orderId": {
                     "type": "string",
@@ -7067,12 +6759,7 @@
                     "type": "array",
                     "items": {
                       "type": "object",
-                      "required": [
-                        "description",
-                        "quantity",
-                        "unitPrice",
-                        "taxPercentage"
-                      ],
+                      "required": ["description", "quantity", "unitPrice", "taxPercentage"],
                       "properties": {
                         "productId": {
                           "type": "string",
@@ -7186,9 +6873,7 @@
       "get": {
         "summary": "Listar ciudades por estado/departamento",
         "description": "Obtiene las ciudades filtradas por el ID del estado o departamento",
-        "tags": [
-          "Ubicaciones"
-        ],
+        "tags": ["Ubicaciones"],
         "security": [],
         "parameters": [
           {
@@ -7262,9 +6947,7 @@
       "get": {
         "summary": "Listar países",
         "description": "Obtiene todos los países activos disponibles en el sistema",
-        "tags": [
-          "Ubicaciones"
-        ],
+        "tags": ["Ubicaciones"],
         "security": [],
         "responses": {
           "200": {
@@ -7321,9 +7004,7 @@
       "get": {
         "summary": "Listar estados/departamentos por país",
         "description": "Obtiene los estados o departamentos filtrados por el ID del país",
-        "tags": [
-          "Ubicaciones"
-        ],
+        "tags": ["Ubicaciones"],
         "security": [],
         "parameters": [
           {
@@ -7397,9 +7078,7 @@
       "get": {
         "summary": "Obtener membresía por ID",
         "description": "Obtiene los detalles completos de una membresía específica",
-        "tags": [
-          "Membresías"
-        ],
+        "tags": ["Membresías"],
         "parameters": [
           {
             "in": "path",
@@ -7426,9 +7105,7 @@
       "put": {
         "summary": "Actualizar membresía",
         "description": "Actualiza los datos de una membresía existente (requiere autenticación)",
-        "tags": [
-          "Membresías"
-        ],
+        "tags": ["Membresías"],
         "security": [
           {
             "bearerAuth": []
@@ -7499,9 +7176,7 @@
       "delete": {
         "summary": "Eliminar membresía",
         "description": "Elimina una membresía del sistema (requiere autenticación de administrador)",
-        "tags": [
-          "Membresías"
-        ],
+        "tags": ["Membresías"],
         "security": [
           {
             "bearerAuth": []
@@ -7535,9 +7210,7 @@
       "post": {
         "summary": "Adquirir membresía",
         "description": "Permite a un usuario adquirir su primera membresía o cambiar a una nueva",
-        "tags": [
-          "Membresías"
-        ],
+        "tags": ["Membresías"],
         "security": [
           {
             "bearerAuth": []
@@ -7549,10 +7222,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "userId",
-                  "membershipId"
-                ],
+                "required": ["userId", "membershipId"],
                 "properties": {
                   "userId": {
                     "type": "string",
@@ -7602,9 +7272,7 @@
       "get": {
         "summary": "Obtener membresías disponibles",
         "description": "Lista todas las membresías activas del sistema (endpoint público para landing page)",
-        "tags": [
-          "Membresías"
-        ],
+        "tags": ["Membresías"],
         "parameters": [
           {
             "in": "query",
@@ -7685,9 +7353,7 @@
       "post": {
         "summary": "Crear nueva membresía",
         "description": "Crea una nueva membresía en el sistema (requiere autenticación de administrador)",
-        "tags": [
-          "Membresías"
-        ],
+        "tags": ["Membresías"],
         "security": [
           {
             "bearerAuth": []
@@ -7699,12 +7365,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "name",
-                  "price",
-                  "period",
-                  "features"
-                ],
+                "required": ["name", "price", "period", "features"],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -7727,10 +7388,7 @@
                     "items": {
                       "type": "string"
                     },
-                    "example": [
-                      "Servidor dedicado",
-                      "Soporte 24/7"
-                    ]
+                    "example": ["Servidor dedicado", "Soporte 24/7"]
                   },
                   "color": {
                     "type": "string",
@@ -7793,9 +7451,7 @@
       "post": {
         "summary": "Marcar notificación como leída",
         "description": "Marca una notificación específica como leída",
-        "tags": [
-          "Notificaciones"
-        ],
+        "tags": ["Notificaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -7860,9 +7516,7 @@
       "get": {
         "summary": "Obtener notificación por ID",
         "description": "Obtiene una notificación específica por su ID",
-        "tags": [
-          "Notificaciones"
-        ],
+        "tags": ["Notificaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -7944,9 +7598,7 @@
       "put": {
         "summary": "Actualizar notificación",
         "description": "Actualiza una notificación existente por su ID",
-        "tags": [
-          "Notificaciones"
-        ],
+        "tags": ["Notificaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -8052,9 +7704,7 @@
       "delete": {
         "summary": "Eliminar notificación",
         "description": "Elimina una notificación existente por su ID",
-        "tags": [
-          "Notificaciones"
-        ],
+        "tags": ["Notificaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -8139,9 +7789,7 @@
       "get": {
         "summary": "Listar notificaciones",
         "description": "Obtiene una lista paginada de notificaciones con filtros opcionales",
-        "tags": [
-          "Notificaciones"
-        ],
+        "tags": ["Notificaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -8178,12 +7826,7 @@
             "name": "channel",
             "schema": {
               "type": "string",
-              "enum": [
-                "EMAIL",
-                "SMS",
-                "PUSH",
-                "IN_APP"
-              ]
+              "enum": ["EMAIL", "SMS", "PUSH", "IN_APP"]
             },
             "description": "Filtrar por canal de notificación"
           },
@@ -8291,12 +7934,7 @@
                               },
                               "channel": {
                                 "type": "string",
-                                "enum": [
-                                  "EMAIL",
-                                  "SMS",
-                                  "PUSH",
-                                  "IN_APP"
-                                ],
+                                "enum": ["EMAIL", "SMS", "PUSH", "IN_APP"],
                                 "example": "EMAIL"
                               },
                               "sent": {
@@ -8374,9 +8012,7 @@
       "post": {
         "summary": "Crear notificación",
         "description": "Crea una nueva notificación en el sistema",
-        "tags": [
-          "Notificaciones"
-        ],
+        "tags": ["Notificaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -8388,13 +8024,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "userId",
-                  "type",
-                  "title",
-                  "message",
-                  "channel"
-                ],
+                "required": ["userId", "type", "title", "message", "channel"],
                 "properties": {
                   "userId": {
                     "type": "string",
@@ -8423,12 +8053,7 @@
                   },
                   "channel": {
                     "type": "string",
-                    "enum": [
-                      "EMAIL",
-                      "SMS",
-                      "PUSH",
-                      "IN_APP"
-                    ],
+                    "enum": ["EMAIL", "SMS", "PUSH", "IN_APP"],
                     "example": "EMAIL"
                   },
                   "metadata": {
@@ -8539,9 +8164,7 @@
       "post": {
         "summary": "Procesar pago",
         "description": "Procesa un pago específico",
-        "tags": [
-          "Pagos"
-        ],
+        "tags": ["Pagos"],
         "security": [
           {
             "bearerAuth": []
@@ -8606,9 +8229,7 @@
       "get": {
         "summary": "Obtener pago por ID",
         "description": "Obtiene un pago específico por su ID",
-        "tags": [
-          "Pagos"
-        ],
+        "tags": ["Pagos"],
         "security": [
           {
             "bearerAuth": []
@@ -8704,9 +8325,7 @@
       "put": {
         "summary": "Actualizar pago",
         "description": "Actualiza un pago existente por su ID",
-        "tags": [
-          "Pagos"
-        ],
+        "tags": ["Pagos"],
         "security": [
           {
             "bearerAuth": []
@@ -8732,12 +8351,7 @@
                 "properties": {
                   "status": {
                     "type": "string",
-                    "enum": [
-                      "PENDING",
-                      "COMPLETED",
-                      "FAILED",
-                      "REFUNDED"
-                    ],
+                    "enum": ["PENDING", "COMPLETED", "FAILED", "REFUNDED"],
                     "description": "Estado del pago"
                   },
                   "amount": {
@@ -8849,9 +8463,7 @@
       "delete": {
         "summary": "Eliminar pago (soft delete)",
         "description": "Desactiva un pago existente por su ID (soft delete)",
-        "tags": [
-          "Pagos"
-        ],
+        "tags": ["Pagos"],
         "security": [
           {
             "bearerAuth": []
@@ -8936,9 +8548,7 @@
       "get": {
         "summary": "Listar cuentas bancarias institucionales",
         "description": "Obtiene la lista de cuentas bancarias institucionales disponibles para pagos manuales (transferencias bancarias). Requiere autenticación.",
-        "tags": [
-          "Pagos"
-        ],
+        "tags": ["Pagos"],
         "security": [
           {
             "bearerAuth": []
@@ -9034,18 +8644,14 @@
       "post": {
         "summary": "Registrar pago recibido (pendiente de validacion)",
         "description": "Actualiza el estado de la cotizacion a PAYMENT_VALIDATING. El asesor validara el pago posteriormente.",
-        "tags": [
-          "Pagos"
-        ],
+        "tags": ["Pagos"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "quotationId"
-                ],
+                "required": ["quotationId"],
                 "properties": {
                   "quotationId": {
                     "type": "string",
@@ -9080,9 +8686,7 @@
       "post": {
         "summary": "Crear preferencia de pago en Mercado Pago",
         "description": "Crea una preferencia de pago en Mercado Pago para una cotización específica. Retorna el ID de preferencia y los enlaces de inicialización del checkout.",
-        "tags": [
-          "Pagos"
-        ],
+        "tags": ["Pagos"],
         "security": [
           {
             "bearerAuth": []
@@ -9094,10 +8698,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "quotationId",
-                  "amount"
-                ],
+                "required": ["quotationId", "amount"],
                 "properties": {
                   "quotationId": {
                     "type": "string",
@@ -9207,9 +8808,7 @@
       "get": {
         "summary": "Listar métodos de pago disponibles",
         "description": "Obtiene la lista de métodos de pago disponibles en el sistema. Requiere autenticación con cualquier rol de usuario.",
-        "tags": [
-          "Pagos"
-        ],
+        "tags": ["Pagos"],
         "security": [
           {
             "bearerAuth": []
@@ -9293,9 +8892,7 @@
       "post": {
         "summary": "Procesar pago desde Payment Brick de Mercado Pago",
         "description": "Procesa y verifica un pago después de que el Payment Brick lo haya procesado en el frontend.\nFlujo:\n1. Payment Brick procesa el pago en Mercado Pago\n2. Brick retorna payment_id al frontend\n3. Frontend envía payment_id a este endpoint\n4. Este endpoint verifica el pago con Mercado Pago\n5. Actualiza el estado en la base de datos\n",
-        "tags": [
-          "Pagos"
-        ],
+        "tags": ["Pagos"],
         "security": [
           {
             "bearerAuth": []
@@ -9307,10 +8904,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "quotationId",
-                  "paymentId"
-                ],
+                "required": ["quotationId", "paymentId"],
                 "properties": {
                   "quotationId": {
                     "type": "string",
@@ -9352,10 +8946,7 @@
                         },
                         "status": {
                           "type": "string",
-                          "enum": [
-                            "PAYMENT_VALIDATING",
-                            "PENDING"
-                          ],
+                          "enum": ["PAYMENT_VALIDATING", "PENDING"],
                           "example": "PAYMENT_VALIDATING"
                         },
                         "quotationId": {
@@ -9400,9 +8991,7 @@
                         },
                         "status": {
                           "type": "string",
-                          "enum": [
-                            "FAILED"
-                          ]
+                          "enum": ["FAILED"]
                         },
                         "status_detail": {
                           "type": "string"
@@ -9461,9 +9050,7 @@
       "get": {
         "summary": "Listar pagos",
         "description": "Obtiene una lista paginada de pagos con filtros opcionales",
-        "tags": [
-          "Pagos"
-        ],
+        "tags": ["Pagos"],
         "security": [
           {
             "bearerAuth": []
@@ -9483,13 +9070,7 @@
             "name": "status",
             "schema": {
               "type": "string",
-              "enum": [
-                "PENDING",
-                "COMPLETED",
-                "FAILED",
-                "CANCELLED",
-                "REFUNDED"
-              ]
+              "enum": ["PENDING", "COMPLETED", "FAILED", "CANCELLED", "REFUNDED"]
             },
             "description": "Filtrar por estado del pago"
           },
@@ -9498,12 +9079,7 @@
             "name": "provider",
             "schema": {
               "type": "string",
-              "enum": [
-                "MERCADO_PAGO",
-                "PAYU",
-                "STRIPE",
-                "MANUAL"
-              ]
+              "enum": ["MERCADO_PAGO", "PAYU", "STRIPE", "MANUAL"]
             },
             "description": "Filtrar por proveedor de pago"
           },
@@ -9582,23 +9158,12 @@
                               },
                               "status": {
                                 "type": "string",
-                                "enum": [
-                                  "PENDING",
-                                  "COMPLETED",
-                                  "FAILED",
-                                  "CANCELLED",
-                                  "REFUNDED"
-                                ],
+                                "enum": ["PENDING", "COMPLETED", "FAILED", "CANCELLED", "REFUNDED"],
                                 "example": "COMPLETED"
                               },
                               "provider": {
                                 "type": "string",
-                                "enum": [
-                                  "MERCADO_PAGO",
-                                  "PAYU",
-                                  "STRIPE",
-                                  "MANUAL"
-                                ],
+                                "enum": ["MERCADO_PAGO", "PAYU", "STRIPE", "MANUAL"],
                                 "example": "MERCADO_PAGO"
                               },
                               "paymentMethod": {
@@ -9674,9 +9239,7 @@
       "post": {
         "summary": "Crear pago",
         "description": "Crea un nuevo pago en el sistema",
-        "tags": [
-          "Pagos"
-        ],
+        "tags": ["Pagos"],
         "security": [
           {
             "bearerAuth": []
@@ -9714,23 +9277,12 @@
                   },
                   "provider": {
                     "type": "string",
-                    "enum": [
-                      "MERCADO_PAGO",
-                      "PAYU",
-                      "STRIPE",
-                      "MANUAL"
-                    ],
+                    "enum": ["MERCADO_PAGO", "PAYU", "STRIPE", "MANUAL"],
                     "example": "MERCADO_PAGO"
                   },
                   "paymentMethod": {
                     "type": "string",
-                    "enum": [
-                      "CREDIT_CARD",
-                      "DEBIT_CARD",
-                      "BANK_TRANSFER",
-                      "PSE",
-                      "CASH"
-                    ],
+                    "enum": ["CREDIT_CARD", "DEBIT_CARD", "BANK_TRANSFER", "PSE", "CASH"],
                     "example": "CREDIT_CARD"
                   },
                   "description": {
@@ -9851,18 +9403,14 @@
       "post": {
         "summary": "Validar pago y habilitar acceso al dashboard (solo asesores/admins)",
         "description": "Valida un pago recibido, actualiza el estado de la cotizacion a PAID y habilita el acceso al dashboard del cliente",
-        "tags": [
-          "Pagos"
-        ],
+        "tags": ["Pagos"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "quotationId"
-                ],
+                "required": ["quotationId"],
                 "properties": {
                   "quotationId": {
                     "type": "string",
@@ -9899,9 +9447,7 @@
       "post": {
         "summary": "Enviar PIN de verificación",
         "description": "Genera y envía un PIN de verificación al usuario por el canal especificado (SMS o EMAIL). Incluye rate limiting.",
-        "tags": [
-          "Pins"
-        ],
+        "tags": ["Pins"],
         "security": [],
         "requestBody": {
           "required": true,
@@ -9909,11 +9455,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "userId",
-                  "purpose",
-                  "channel"
-                ],
+                "required": ["userId", "purpose", "channel"],
                 "properties": {
                   "userId": {
                     "type": "string",
@@ -9925,12 +9467,7 @@
                   },
                   "channel": {
                     "type": "string",
-                    "enum": [
-                      "EMAIL",
-                      "SMS",
-                      "WHATSAPP",
-                      "PUSH"
-                    ],
+                    "enum": ["EMAIL", "SMS", "WHATSAPP", "PUSH"],
                     "description": "Canal de envío del PIN"
                   }
                 }
@@ -9996,9 +9533,7 @@
       "post": {
         "summary": "Verificar PIN",
         "description": "Valida un PIN de verificación enviado previamente al usuario. Incluye rate limiting.",
-        "tags": [
-          "Pins"
-        ],
+        "tags": ["Pins"],
         "security": [],
         "requestBody": {
           "required": true,
@@ -10006,11 +9541,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "userId",
-                  "code",
-                  "purpose"
-                ],
+                "required": ["userId", "code", "purpose"],
                 "properties": {
                   "userId": {
                     "type": "string",
@@ -10089,9 +9620,7 @@
       "get": {
         "summary": "Obtener producto por ID",
         "description": "Obtiene los detalles completos de un producto específico (endpoint público)",
-        "tags": [
-          "Productos"
-        ],
+        "tags": ["Productos"],
         "parameters": [
           {
             "in": "path",
@@ -10133,9 +9662,7 @@
       "put": {
         "summary": "Actualizar producto",
         "description": "Actualiza los datos de un producto existente (requiere autenticación)",
-        "tags": [
-          "Productos"
-        ],
+        "tags": ["Productos"],
         "security": [
           {
             "bearerAuth": []
@@ -10197,9 +9724,7 @@
       "delete": {
         "summary": "Eliminar producto",
         "description": "Elimina un producto del sistema (requiere autenticación de administrador)",
-        "tags": [
-          "Productos"
-        ],
+        "tags": ["Productos"],
         "security": [
           {
             "bearerAuth": []
@@ -10233,9 +9758,7 @@
       "get": {
         "summary": "Obtener productos disponibles",
         "description": "Lista todos los productos activos del sistema (endpoint público para landing page y catálogo)",
-        "tags": [
-          "Productos"
-        ],
+        "tags": ["Productos"],
         "parameters": [
           {
             "in": "query",
@@ -10369,9 +9892,7 @@
       "post": {
         "summary": "Crear nuevo producto",
         "description": "Crea un nuevo producto en el sistema (requiere autenticación de administrador)",
-        "tags": [
-          "Productos"
-        ],
+        "tags": ["Productos"],
         "security": [
           {
             "bearerAuth": []
@@ -10383,13 +9904,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "name",
-                  "sku",
-                  "description",
-                  "categoryId",
-                  "basePrice"
-                ],
+                "required": ["name", "sku", "description", "categoryId", "basePrice"],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -10490,9 +10005,7 @@
       "get": {
         "summary": "Obtener proyecto por ID",
         "description": "Obtiene un proyecto específico por su ID",
-        "tags": [
-          "Proyectos"
-        ],
+        "tags": ["Proyectos"],
         "security": [
           {
             "bearerAuth": []
@@ -10574,9 +10087,7 @@
       "put": {
         "summary": "Actualizar proyecto",
         "description": "Actualiza un proyecto existente por su ID",
-        "tags": [
-          "Proyectos"
-        ],
+        "tags": ["Proyectos"],
         "security": [
           {
             "bearerAuth": []
@@ -10610,12 +10121,7 @@
                   },
                   "status": {
                     "type": "string",
-                    "enum": [
-                      "PLANNING",
-                      "IN_PROGRESS",
-                      "COMPLETED",
-                      "CANCELLED"
-                    ],
+                    "enum": ["PLANNING", "IN_PROGRESS", "COMPLETED", "CANCELLED"],
                     "description": "Estado del proyecto"
                   },
                   "startDate": {
@@ -10702,9 +10208,7 @@
       "delete": {
         "summary": "Eliminar proyecto (soft delete)",
         "description": "Desactiva un proyecto existente por su ID (soft delete)",
-        "tags": [
-          "Proyectos"
-        ],
+        "tags": ["Proyectos"],
         "security": [
           {
             "bearerAuth": []
@@ -10789,9 +10293,7 @@
       "get": {
         "summary": "Listar Proyectos",
         "description": "Obtiene una lista paginada de proyectos con filtros opcionales",
-        "tags": [
-          "Proyectos"
-        ],
+        "tags": ["Proyectos"],
         "security": [
           {
             "bearerAuth": []
@@ -10811,12 +10313,7 @@
             "name": "status",
             "schema": {
               "type": "string",
-              "enum": [
-                "PLANNING",
-                "IN_PROGRESS",
-                "COMPLETED",
-                "CANCELLED"
-              ]
+              "enum": ["PLANNING", "IN_PROGRESS", "COMPLETED", "CANCELLED"]
             },
             "description": "Filtrar por estado del proyecto"
           },
@@ -10951,9 +10448,7 @@
       "post": {
         "summary": "Crear Proyecto",
         "description": "Crea un nuevo proyecto en el sistema",
-        "tags": [
-          "Proyectos"
-        ],
+        "tags": ["Proyectos"],
         "security": [
           {
             "bearerAuth": []
@@ -10965,10 +10460,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "userId",
-                  "name"
-                ],
+                "required": ["userId", "name"],
                 "properties": {
                   "userId": {
                     "type": "string",
@@ -11066,9 +10558,7 @@
       "post": {
         "summary": "Autorizar cotización",
         "description": "Autoriza una cotización específica",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -11133,9 +10623,7 @@
       "post": {
         "summary": "Extender timer de una cotización",
         "description": "Extiende el timer de 24 horas de una cotización asignada por 24 horas adicionales",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -11158,9 +10646,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "reason"
-                ],
+                "required": ["reason"],
                 "properties": {
                   "reason": {
                     "type": "string",
@@ -11247,9 +10733,7 @@
     "/api/quotations/{id}/interactions/{interactionId}": {
       "patch": {
         "summary": "Actualizar interacción",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -11258,9 +10742,7 @@
       },
       "delete": {
         "summary": "Eliminar interacción",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -11271,9 +10753,7 @@
     "/api/quotations/{id}/interactions": {
       "get": {
         "summary": "Listar interacciones de una cotización",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -11282,9 +10762,7 @@
       },
       "post": {
         "summary": "Crear nueva interacción",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -11296,9 +10774,7 @@
       "get": {
         "summary": "Generar PDF de cotización",
         "description": "Genera un PDF de la cotización especificada",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -11354,9 +10830,7 @@
       "post": {
         "summary": "Generar PIN de autorización",
         "description": "Genera un PIN de 6 dígitos para autorizar una cotización",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -11444,9 +10918,7 @@
       "get": {
         "summary": "Obtener PIN activo de una cotización (solo asesores y administradores)",
         "description": "Obtiene el PIN activo de una cotización para que el asesor pueda verlo y enviarlo manualmente",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -11486,9 +10958,7 @@
       "post": {
         "summary": "Reenviar PIN de autorización por email",
         "description": "Reenvía el PIN de autorización de una cotización al cliente por email",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -11531,9 +11001,7 @@
       "get": {
         "summary": "Obtener estado del PIN de una cotización",
         "description": "Obtiene el estado actual del PIN de autorización de una cotización",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -11618,9 +11086,7 @@
       "post": {
         "summary": "Validar PIN de autorización",
         "description": "Valida un PIN de 6 dígitos para autorizar una cotización",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -11643,9 +11109,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "pin"
-                ],
+                "required": ["pin"],
                 "properties": {
                   "pin": {
                     "type": "string",
@@ -11720,9 +11184,7 @@
       "get": {
         "summary": "Obtener cotización por ID",
         "description": "Obtiene una cotización específica por su ID",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -11804,9 +11266,7 @@
       "put": {
         "summary": "Actualizar cotización",
         "description": "Actualiza una cotización existente por su ID",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -11832,14 +11292,7 @@
                 "properties": {
                   "status": {
                     "type": "string",
-                    "enum": [
-                      "OPEN",
-                      "PENDING",
-                      "APPROVED",
-                      "REJECTED",
-                      "EXPIRED",
-                      "CANCELLED"
-                    ],
+                    "enum": ["OPEN", "PENDING", "APPROVED", "REJECTED", "EXPIRED", "CANCELLED"],
                     "description": "Estado de la cotización"
                   },
                   "dismissalReason": {
@@ -11934,9 +11387,7 @@
       "delete": {
         "summary": "Eliminar cotización (soft delete)",
         "description": "Desactiva una cotización existente por su ID (soft delete)",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -12020,9 +11471,7 @@
     "/api/quotations/{id}/tasks/{taskId}": {
       "patch": {
         "summary": "Actualizar tarea",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -12031,9 +11480,7 @@
       },
       "delete": {
         "summary": "Eliminar tarea",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -12044,9 +11491,7 @@
     "/api/quotations/{id}/tasks": {
       "get": {
         "summary": "Listar tareas de una cotización",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -12055,9 +11500,7 @@
       },
       "post": {
         "summary": "Crear nueva tarea",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -12069,9 +11512,7 @@
       "get": {
         "summary": "Obtener estado del timer de una cotización",
         "description": "Obtiene el estado actual del timer de 24 horas de una cotización asignada",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -12113,12 +11554,7 @@
                         },
                         "status": {
                           "type": "string",
-                          "enum": [
-                            "GREEN",
-                            "YELLOW",
-                            "RED",
-                            "EXPIRED"
-                          ],
+                          "enum": ["GREEN", "YELLOW", "RED", "EXPIRED"],
                           "example": "GREEN"
                         },
                         "timeRemaining": {
@@ -12185,9 +11621,7 @@
       "post": {
         "summary": "Asignar cotización manualmente",
         "description": "Permite a un administrador asignar una cotización a un asesor específico",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -12199,10 +11633,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "quotationId",
-                  "advisorId"
-                ],
+                "required": ["quotationId", "advisorId"],
                 "properties": {
                   "quotationId": {
                     "type": "string",
@@ -12309,9 +11740,7 @@
       "get": {
         "summary": "Obtener cotizaciones disponibles para asignación",
         "description": "Lista las cotizaciones que están disponibles para que los asesores las tomen o para asignación manual",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -12341,11 +11770,7 @@
             "name": "status",
             "schema": {
               "type": "string",
-              "enum": [
-                "OPEN",
-                "ASSIGNED",
-                "PENDING_APPROVAL"
-              ]
+              "enum": ["OPEN", "ASSIGNED", "PENDING_APPROVAL"]
             },
             "description": "Filtrar por estado"
           }
@@ -12430,11 +11855,7 @@
                               },
                               "alertLevel": {
                                 "type": "string",
-                                "enum": [
-                                  "GREEN",
-                                  "YELLOW",
-                                  "RED"
-                                ],
+                                "enum": ["GREEN", "YELLOW", "RED"],
                                 "example": "GREEN"
                               }
                             }
@@ -12481,9 +11902,7 @@
       "get": {
         "summary": "Listar cotizaciones",
         "description": "Obtiene una lista paginada de cotizaciones con filtros opcionales",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -12503,12 +11922,7 @@
             "name": "status",
             "schema": {
               "type": "string",
-              "enum": [
-                "PENDING",
-                "APPROVED",
-                "REJECTED",
-                "EXPIRED"
-              ]
+              "enum": ["PENDING", "APPROVED", "REJECTED", "EXPIRED"]
             },
             "description": "Filtrar por estado de cotización"
           },
@@ -12651,9 +12065,7 @@
       "post": {
         "summary": "Crear cotización",
         "description": "Crea una nueva cotización en el sistema",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -12799,9 +12211,7 @@
       "post": {
         "summary": "Tomar una cotización disponible",
         "description": "Permite a un asesor tomar una cotización disponible (self-service)",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -12813,9 +12223,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "quotationId"
-                ],
+                "required": ["quotationId"],
                 "properties": {
                   "quotationId": {
                     "type": "string",
@@ -12902,9 +12310,7 @@
       "post": {
         "summary": "Crear cotización temporal",
         "description": "Crea una cotización temporal para usuarios anónimos. No requiere autenticación.",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [],
         "requestBody": {
           "required": true,
@@ -12912,10 +12318,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "clientEmail",
-                  "clientPhone"
-                ],
+                "required": ["clientEmail", "clientPhone"],
                 "properties": {
                   "membershipId": {
                     "type": "string",
@@ -12997,9 +12400,7 @@
       "get": {
         "summary": "Obtener cotizaciones del usuario actual",
         "description": "Obtiene todas las cotizaciones asociadas al usuario autenticado",
-        "tags": [
-          "Cotizaciones"
-        ],
+        "tags": ["Cotizaciones"],
         "security": [
           {
             "bearerAuth": []
@@ -13022,9 +12423,7 @@
       "get": {
         "summary": "Obtener servicio por ID",
         "description": "Obtiene los detalles de un servicio específico incluyendo su categoría",
-        "tags": [
-          "Servicios"
-        ],
+        "tags": ["Servicios"],
         "security": [],
         "parameters": [
           {
@@ -13066,12 +12465,7 @@
                         },
                         "pricingType": {
                           "type": "string",
-                          "enum": [
-                            "FIXED",
-                            "PER_HOUR",
-                            "PER_MONTH",
-                            "PER_MODULE"
-                          ]
+                          "enum": ["FIXED", "PER_HOUR", "PER_MONTH", "PER_MODULE"]
                         },
                         "minQuantity": {
                           "type": "integer"
@@ -13147,9 +12541,7 @@
       "put": {
         "summary": "Actualizar servicio",
         "description": "Actualiza los datos de un servicio existente. Requiere autenticación de administrador.",
-        "tags": [
-          "Servicios"
-        ],
+        "tags": ["Servicios"],
         "security": [
           {
             "bearerAuth": []
@@ -13185,12 +12577,7 @@
                   },
                   "pricingType": {
                     "type": "string",
-                    "enum": [
-                      "FIXED",
-                      "PER_HOUR",
-                      "PER_MONTH",
-                      "PER_MODULE"
-                    ]
+                    "enum": ["FIXED", "PER_HOUR", "PER_MONTH", "PER_MODULE"]
                   },
                   "minQuantity": {
                     "type": "integer",
@@ -13266,9 +12653,7 @@
       "delete": {
         "summary": "Eliminar servicio",
         "description": "Elimina un servicio (soft delete - lo marca como inactivo). Requiere autenticación de administrador.",
-        "tags": [
-          "Servicios"
-        ],
+        "tags": ["Servicios"],
         "security": [
           {
             "bearerAuth": []
@@ -13343,9 +12728,7 @@
       "get": {
         "summary": "Listar servicios por categoría",
         "description": "Obtiene todos los servicios activos agrupados por categoría. Opcionalmente incluye servicios inactivos.",
-        "tags": [
-          "Servicios"
-        ],
+        "tags": ["Servicios"],
         "security": [],
         "parameters": [
           {
@@ -13353,10 +12736,7 @@
             "name": "includeInactive",
             "schema": {
               "type": "string",
-              "enum": [
-                "true",
-                "false"
-              ]
+              "enum": ["true", "false"]
             },
             "description": "Incluir servicios y categorías inactivas"
           }
@@ -13418,12 +12798,7 @@
                                 },
                                 "pricingType": {
                                   "type": "string",
-                                  "enum": [
-                                    "FIXED",
-                                    "PER_HOUR",
-                                    "PER_MONTH",
-                                    "PER_MODULE"
-                                  ]
+                                  "enum": ["FIXED", "PER_HOUR", "PER_MONTH", "PER_MODULE"]
                                 },
                                 "minQuantity": {
                                   "type": "integer"
@@ -13463,9 +12838,7 @@
       "post": {
         "summary": "Crear un nuevo servicio",
         "description": "Crea un nuevo servicio asociado a una categoría existente. Requiere autenticación de administrador.",
-        "tags": [
-          "Servicios"
-        ],
+        "tags": ["Servicios"],
         "security": [
           {
             "bearerAuth": []
@@ -13477,12 +12850,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "name",
-                  "price",
-                  "pricingType",
-                  "categoryId"
-                ],
+                "required": ["name", "price", "pricingType", "categoryId"],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -13499,12 +12867,7 @@
                   },
                   "pricingType": {
                     "type": "string",
-                    "enum": [
-                      "FIXED",
-                      "PER_HOUR",
-                      "PER_MONTH",
-                      "PER_MODULE"
-                    ],
+                    "enum": ["FIXED", "PER_HOUR", "PER_MONTH", "PER_MODULE"],
                     "description": "Tipo de cobro"
                   },
                   "minQuantity": {
@@ -13585,9 +12948,7 @@
       "get": {
         "summary": "Obtener estadísticas generales del sistema",
         "description": "Retorna estadísticas completas del sistema incluyendo usuarios, cotizaciones, pagos, facturas, cuentas por cobrar, asesores, proyectos, notificaciones y PINs",
-        "tags": [
-          "Estadísticas"
-        ],
+        "tags": ["Estadísticas"],
         "security": [
           {
             "bearerAuth": []
@@ -13844,9 +13205,7 @@
       "post": {
         "summary": "Crear suscripción recurrente",
         "description": "Crea una suscripción recurrente en Mercado Pago para una membresía específica. Retorna el link de pago (init_point) para redirigir al usuario.",
-        "tags": [
-          "Suscripciones"
-        ],
+        "tags": ["Suscripciones"],
         "security": [
           {
             "bearerAuth": []
@@ -13858,9 +13217,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "membershipId"
-                ],
+                "required": ["membershipId"],
                 "properties": {
                   "membershipId": {
                     "type": "string",
@@ -13975,9 +13332,7 @@
       "get": {
         "summary": "Obtener códigos de obligaciones tributarias",
         "description": "Retorna todos los códigos de obligaciones tributarias activos, opcionalmente filtrados por búsqueda",
-        "tags": [
-          "Obligaciones Tributarias"
-        ],
+        "tags": ["Obligaciones Tributarias"],
         "parameters": [
           {
             "in": "query",
@@ -13999,9 +13354,7 @@
       "post": {
         "summary": "Reenviar invitación por email",
         "description": "Reenvía una invitación existente generando un nuevo token y extendiendo la fecha de expiración.\nRequiere permisos de administrador del tenant o de la plataforma.\n",
-        "tags": [
-          "Auth Tenants"
-        ],
+        "tags": ["Auth Tenants"],
         "security": [
           {
             "bearerAuth": []
@@ -14073,9 +13426,7 @@
       "delete": {
         "summary": "Cancelar o eliminar una invitación",
         "description": "Si la invitación está pendiente (PENDING), la cancela marcándola como REVOKED.\nSi está REVOKED o EXPIRED, la elimina físicamente.\nNo se permite eliminar invitaciones aceptadas (ACCEPTED).\n",
-        "tags": [
-          "Auth Tenants"
-        ],
+        "tags": ["Auth Tenants"],
         "security": [
           {
             "bearerAuth": []
@@ -14132,9 +13483,7 @@
       "post": {
         "summary": "Aceptar una invitación",
         "description": "Acepta una invitación a un tenant usando el token proporcionado.\nSi el usuario no está registrado, retorna requiresRegistration=true.\nAl aceptar, se otorga acceso al tenant y se genera un token de sesión.\n",
-        "tags": [
-          "Auth Tenants"
-        ],
+        "tags": ["Auth Tenants"],
         "security": [],
         "requestBody": {
           "required": true,
@@ -14142,9 +13491,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "token"
-                ],
+                "required": ["token"],
                 "properties": {
                   "token": {
                     "type": "string",
@@ -14229,9 +13576,7 @@
       "get": {
         "summary": "Listar invitaciones",
         "description": "Sin parámetros: lista invitaciones pendientes del usuario actual.\nCon tenantId: lista todas las invitaciones del tenant (requiere permisos de admin).\n",
-        "tags": [
-          "Auth Tenants"
-        ],
+        "tags": ["Auth Tenants"],
         "security": [
           {
             "bearerAuth": []
@@ -14251,12 +13596,7 @@
             "name": "status",
             "schema": {
               "type": "string",
-              "enum": [
-                "PENDING",
-                "ACCEPTED",
-                "EXPIRED",
-                "REVOKED"
-              ]
+              "enum": ["PENDING", "ACCEPTED", "EXPIRED", "REVOKED"]
             },
             "description": "Filtrar por estado de invitación"
           },
@@ -14369,9 +13709,7 @@
       "post": {
         "summary": "Crear nueva invitación",
         "description": "Crea una nueva invitación para un usuario a un tenant.\nRequiere ser admin del tenant o admin de la plataforma Amaxoft.\nSi el usuario no existe, puede crearlo con createNewUser=true.\n",
-        "tags": [
-          "Auth Tenants"
-        ],
+        "tags": ["Auth Tenants"],
         "security": [
           {
             "bearerAuth": []
@@ -14383,10 +13721,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "tenantId",
-                  "email"
-                ],
+                "required": ["tenantId", "email"],
                 "properties": {
                   "tenantId": {
                     "type": "string",
@@ -14483,9 +13818,7 @@
       "get": {
         "summary": "Validar token de invitación",
         "description": "Valida un token de invitación y retorna los datos de la invitación si es válido.\nNo requiere autenticación. Útil para mostrar información antes de aceptar.\n",
-        "tags": [
-          "Auth Tenants"
-        ],
+        "tags": ["Auth Tenants"],
         "security": [],
         "parameters": [
           {
@@ -14573,9 +13906,7 @@
       "post": {
         "summary": "Eliminar tenant permanentemente",
         "description": "Elimina un tenant de forma permanente e irreversible.\nSolo administradores (ADM1, ADM2) y CEOs pueden ejecutar esta acción.\nEl tenant debe estar en estado SUSPENDED previamente.\n",
-        "tags": [
-          "Gestion de Tenants"
-        ],
+        "tags": ["Gestion de Tenants"],
         "security": [
           {
             "bearerAuth": []
@@ -14653,9 +13984,7 @@
       "post": {
         "summary": "Impersonar usuario de un tenant",
         "description": "Genera un token de impersonación para que un administrador pueda acceder\nal sistema como si fuera un usuario del tenant. El tenant debe estar activo.\nSe registra el acceso para auditoría.\n",
-        "tags": [
-          "Gestion de Tenants"
-        ],
+        "tags": ["Gestion de Tenants"],
         "security": [
           {
             "bearerAuth": []
@@ -14729,9 +14058,7 @@
       "post": {
         "summary": "Aprovisionar infraestructura del tenant",
         "description": "Crea el branch en Neon y activa el tenant. El tenant debe estar en estado PENDING. Requiere roles de administración.",
-        "tags": [
-          "Gestion de Tenants"
-        ],
+        "tags": ["Gestion de Tenants"],
         "security": [
           {
             "bearerAuth": []
@@ -14797,9 +14124,7 @@
       "post": {
         "summary": "Reactivar tenant suspendido",
         "description": "Reactiva un tenant que se encuentra en estado SUSPENDED, restaurando su acceso. Requiere roles de administración.",
-        "tags": [
-          "Gestion de Tenants"
-        ],
+        "tags": ["Gestion de Tenants"],
         "security": [
           {
             "bearerAuth": []
@@ -14857,9 +14182,7 @@
       "get": {
         "summary": "Obtener tenant por ID",
         "description": "Retorna los datos de un tenant específico incluyendo métricas si está activo. Requiere roles de administración.",
-        "tags": [
-          "Gestion de Tenants"
-        ],
+        "tags": ["Gestion de Tenants"],
         "security": [
           {
             "bearerAuth": []
@@ -14895,12 +14218,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "enum": [
-                        "PENDING",
-                        "ACTIVE",
-                        "SUSPENDED",
-                        "CANCELLED"
-                      ]
+                      "enum": ["PENDING", "ACTIVE", "SUSPENDED", "CANCELLED"]
                     },
                     "metrics": {
                       "type": "object",
@@ -14925,9 +14243,7 @@
       "patch": {
         "summary": "Actualizar tenant",
         "description": "Actualiza los datos de un tenant específico. Todos los campos son opcionales. Requiere roles de administración.",
-        "tags": [
-          "Gestion de Tenants"
-        ],
+        "tags": ["Gestion de Tenants"],
         "security": [
           {
             "bearerAuth": []
@@ -14984,11 +14300,7 @@
                   },
                   "plan": {
                     "type": "string",
-                    "enum": [
-                      "BASIC",
-                      "PRO",
-                      "ENTERPRISE"
-                    ],
+                    "enum": ["BASIC", "PRO", "ENTERPRISE"],
                     "description": "Plan del tenant"
                   },
                   "maxUsers": {
@@ -15003,12 +14315,7 @@
                   },
                   "status": {
                     "type": "string",
-                    "enum": [
-                      "PENDING",
-                      "ACTIVE",
-                      "SUSPENDED",
-                      "CANCELLED"
-                    ],
+                    "enum": ["PENDING", "ACTIVE", "SUSPENDED", "CANCELLED"],
                     "description": "Estado del tenant"
                   },
                   "expiresAt": {
@@ -15049,9 +14356,7 @@
       "delete": {
         "summary": "Cancelar tenant",
         "description": "Cancela un tenant específico. Solo CEOs pueden ejecutar esta acción.",
-        "tags": [
-          "Gestion de Tenants"
-        ],
+        "tags": ["Gestion de Tenants"],
         "security": [
           {
             "bearerAuth": []
@@ -15103,9 +14408,7 @@
       "post": {
         "summary": "Suspender tenant",
         "description": "Suspende un tenant activo bloqueando su acceso. El tenant debe estar en estado ACTIVE. Opcionalmente se puede indicar una razón. Requiere roles de administración.",
-        "tags": [
-          "Gestion de Tenants"
-        ],
+        "tags": ["Gestion de Tenants"],
         "security": [
           {
             "bearerAuth": []
@@ -15179,9 +14482,7 @@
       "get": {
         "summary": "Listar tenants con filtros",
         "description": "Retorna una lista paginada de tenants con filtros opcionales por estado, plan y tipo de aplicación. Requiere roles de administración.",
-        "tags": [
-          "Gestion de Tenants"
-        ],
+        "tags": ["Gestion de Tenants"],
         "security": [
           {
             "bearerAuth": []
@@ -15193,12 +14494,7 @@
             "name": "status",
             "schema": {
               "type": "string",
-              "enum": [
-                "PENDING",
-                "ACTIVE",
-                "SUSPENDED",
-                "CANCELLED"
-              ]
+              "enum": ["PENDING", "ACTIVE", "SUSPENDED", "CANCELLED"]
             },
             "description": "Filtrar por estado del tenant"
           },
@@ -15207,11 +14503,7 @@
             "name": "plan",
             "schema": {
               "type": "string",
-              "enum": [
-                "BASIC",
-                "PRO",
-                "ENTERPRISE"
-              ]
+              "enum": ["BASIC", "PRO", "ENTERPRISE"]
             },
             "description": "Filtrar por plan del tenant"
           },
@@ -15281,9 +14573,7 @@
       "post": {
         "summary": "Crear nuevo tenant",
         "description": "Crea un nuevo tenant (empresa) en el sistema. Requiere roles de administración. Protegido con CSRF.",
-        "tags": [
-          "Gestion de Tenants"
-        ],
+        "tags": ["Gestion de Tenants"],
         "security": [
           {
             "bearerAuth": []
@@ -15295,11 +14585,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "userId",
-                  "name",
-                  "email"
-                ],
+                "required": ["userId", "name", "email"],
                 "properties": {
                   "userId": {
                     "type": "string",
@@ -15354,11 +14640,7 @@
                   },
                   "plan": {
                     "type": "string",
-                    "enum": [
-                      "BASIC",
-                      "PRO",
-                      "ENTERPRISE"
-                    ],
+                    "enum": ["BASIC", "PRO", "ENTERPRISE"],
                     "description": "Plan del tenant"
                   }
                 }
@@ -15404,9 +14686,7 @@
       "get": {
         "summary": "Obtener resumen de gestión de tenants",
         "description": "Retorna estadísticas y resumen general del estado de todos los tenants para el dashboard de administración. Requiere roles de administración.",
-        "tags": [
-          "Gestion de Tenants"
-        ],
+        "tags": ["Gestion de Tenants"],
         "security": [
           {
             "bearerAuth": []
@@ -15437,18 +14717,14 @@
       "post": {
         "summary": "Enviar emails de prueba a todos",
         "description": "Envía correos electrónicos de prueba a una lista de destinatarios especificada en el body.",
-        "tags": [
-          "Test"
-        ],
+        "tags": ["Test"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "emails"
-                ],
+                "required": ["emails"],
                 "properties": {
                   "email": {
                     "type": "string",
@@ -15459,17 +14735,9 @@
                     "type": "array",
                     "items": {
                       "type": "string",
-                      "enum": [
-                        "confirmation",
-                        "quotation",
-                        "pin",
-                        "escalation",
-                        "all"
-                      ]
+                      "enum": ["confirmation", "quotation", "pin", "escalation", "all"]
                     },
-                    "example": [
-                      "all"
-                    ]
+                    "example": ["all"]
                   },
                   "emails": {
                     "type": "array",
@@ -15553,18 +14821,14 @@
       "post": {
         "summary": "Enviar email de prueba",
         "description": "Envía un correo electrónico de prueba a la dirección especificada en el body.",
-        "tags": [
-          "Test"
-        ],
+        "tags": ["Test"],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "email"
-                ],
+                "required": ["email"],
                 "properties": {
                   "email": {
                     "type": "string",
@@ -15623,9 +14887,7 @@
       "post": {
         "summary": "Subir documento (PDF o imagen)",
         "description": "Sube un documento (PDF, JPG, PNG, WEBP) a Vercel Blob Storage o como Base64 si Blob no está disponible. El archivo se envía como FormData. Límite 5MB (Base64) o 10MB (Blob).",
-        "tags": [
-          "Subidas"
-        ],
+        "tags": ["Subidas"],
         "security": [
           {
             "bearerAuth": []
@@ -15637,9 +14899,7 @@
             "multipart/form-data": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "file"
-                ],
+                "required": ["file"],
                 "properties": {
                   "file": {
                     "type": "string",
@@ -15717,9 +14977,7 @@
       "post": {
         "summary": "Subir imagen a Vercel Blob",
         "description": "Sube una imagen (JPG, PNG, WEBP, GIF) a Vercel Blob Storage. El archivo se envía como body directo, el nombre como query param.",
-        "tags": [
-          "Subidas"
-        ],
+        "tags": ["Subidas"],
         "security": [
           {
             "bearerAuth": []
@@ -15813,9 +15071,7 @@
       "post": {
         "summary": "Cambiar membresía de usuario",
         "description": "Cambia la membresía de un usuario específico",
-        "tags": [
-          "Usuarios"
-        ],
+        "tags": ["Usuarios"],
         "security": [
           {
             "bearerAuth": []
@@ -15838,9 +15094,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "membershipId"
-                ],
+                "required": ["membershipId"],
                 "properties": {
                   "membershipId": {
                     "type": "string",
@@ -15899,9 +15153,7 @@
       "get": {
         "summary": "Obtener historial de membresías de usuario",
         "description": "Obtiene el historial de membresías de un usuario específico",
-        "tags": [
-          "Usuarios"
-        ],
+        "tags": ["Usuarios"],
         "security": [
           {
             "bearerAuth": []
@@ -15978,9 +15230,7 @@
       "get": {
         "summary": "Obtener usuario por ID",
         "description": "Obtiene un usuario específico por su ID",
-        "tags": [
-          "Usuarios"
-        ],
+        "tags": ["Usuarios"],
         "security": [
           {
             "bearerAuth": []
@@ -16062,9 +15312,7 @@
       "put": {
         "summary": "Actualizar usuario",
         "description": "Actualiza un usuario existente por su ID",
-        "tags": [
-          "Usuarios"
-        ],
+        "tags": ["Usuarios"],
         "security": [
           {
             "bearerAuth": []
@@ -16203,9 +15451,7 @@
       "delete": {
         "summary": "Eliminar usuario (soft delete)",
         "description": "Desactiva un usuario existente por su ID (soft delete)",
-        "tags": [
-          "Usuarios"
-        ],
+        "tags": ["Usuarios"],
         "security": [
           {
             "bearerAuth": []
@@ -16290,9 +15536,7 @@
       "post": {
         "summary": "Validar o rechazar perfil de usuario",
         "description": "Permite a un administrador o asesor validar o rechazar el perfil de facturación de un usuario.",
-        "tags": [
-          "Usuarios"
-        ],
+        "tags": ["Usuarios"],
         "security": [
           {
             "bearerAuth": []
@@ -16315,9 +15559,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "validated"
-                ],
+                "required": ["validated"],
                 "properties": {
                   "validated": {
                     "type": "boolean",
@@ -16358,9 +15600,7 @@
       "get": {
         "summary": "Verificar disponibilidad de email",
         "description": "Verifica si un email ya está registrado en el sistema",
-        "tags": [
-          "Usuarios"
-        ],
+        "tags": ["Usuarios"],
         "security": [],
         "parameters": [
           {
@@ -16423,9 +15663,7 @@
       "post": {
         "summary": "Completar perfil de usuario",
         "description": "Guarda o actualiza los datos completos del perfil del usuario para facturación",
-        "tags": [
-          "Usuarios"
-        ],
+        "tags": ["Usuarios"],
         "security": [
           {
             "bearerAuth": []
@@ -16440,10 +15678,7 @@
                 "properties": {
                   "userType": {
                     "type": "string",
-                    "enum": [
-                      "NATURAL",
-                      "JURIDICAL"
-                    ]
+                    "enum": ["NATURAL", "JURIDICAL"]
                   },
                   "email": {
                     "type": "string"
@@ -16489,9 +15724,7 @@
       "post": {
         "summary": "Subir documento del usuario",
         "description": "Guarda la información de un documento subido a Vercel Blob Storage",
-        "tags": [
-          "Usuarios"
-        ],
+        "tags": ["Usuarios"],
         "security": [
           {
             "bearerAuth": []
@@ -16549,9 +15782,7 @@
       "get": {
         "summary": "Obtener documentos del usuario",
         "description": "Retorna todos los documentos subidos por el usuario autenticado",
-        "tags": [
-          "Usuarios"
-        ],
+        "tags": ["Usuarios"],
         "security": [
           {
             "bearerAuth": []
@@ -16574,9 +15805,7 @@
       "post": {
         "summary": "Obtener URL de subida para documento",
         "description": "Genera una URL firmada para subir un documento directamente a Vercel Blob Storage desde el cliente",
-        "tags": [
-          "Usuarios"
-        ],
+        "tags": ["Usuarios"],
         "security": [
           {
             "bearerAuth": []
@@ -16620,9 +15849,7 @@
       "post": {
         "summary": "Generar ID de usuario",
         "description": "Genera un nuevo ID alfanumérico personalizado para un usuario según su rol",
-        "tags": [
-          "Usuarios"
-        ],
+        "tags": ["Usuarios"],
         "security": [
           {
             "bearerAuth": []
@@ -16634,9 +15861,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "role"
-                ],
+                "required": ["role"],
                 "properties": {
                   "role": {
                     "type": "string",
@@ -16740,9 +15965,7 @@
       "post": {
         "summary": "Subir y actualizar avatar del usuario",
         "description": "Sube una imagen de avatar a Vercel Blob Storage y actualiza el perfil del usuario autenticado",
-        "tags": [
-          "Usuarios"
-        ],
+        "tags": ["Usuarios"],
         "security": [
           {
             "bearerAuth": []
@@ -16792,9 +16015,7 @@
       "get": {
         "summary": "Listar usuarios",
         "description": "Obtiene una lista paginada de usuarios con filtros opcionales",
-        "tags": [
-          "Usuarios"
-        ],
+        "tags": ["Usuarios"],
         "security": [
           {
             "bearerAuth": []
@@ -16943,9 +16164,7 @@
       "post": {
         "summary": "Crear usuario",
         "description": "Crea un nuevo usuario en el sistema",
-        "tags": [
-          "Usuarios"
-        ],
+        "tags": ["Usuarios"],
         "security": [
           {
             "bearerAuth": []
@@ -16996,10 +16215,7 @@
                   },
                   "userType": {
                     "type": "string",
-                    "enum": [
-                      "NATURAL",
-                      "JURIDICA"
-                    ],
+                    "enum": ["NATURAL", "JURIDICA"],
                     "example": "NATURAL"
                   },
                   "fullName": {
@@ -17008,12 +16224,7 @@
                   },
                   "documentType": {
                     "type": "string",
-                    "enum": [
-                      "CEDULA_CIUDADANIA",
-                      "CEDULA_EXTRANJERIA",
-                      "PASAPORTE",
-                      "NIT"
-                    ],
+                    "enum": ["CEDULA_CIUDADANIA", "CEDULA_EXTRANJERIA", "PASAPORTE", "NIT"],
                     "example": "CEDULA_CIUDADANIA"
                   },
                   "documentNumber": {
@@ -17022,10 +16233,7 @@
                   },
                   "taxRegime": {
                     "type": "string",
-                    "enum": [
-                      "SIMPLIFICADO",
-                      "COMUN"
-                    ],
+                    "enum": ["SIMPLIFICADO", "COMUN"],
                     "example": "SIMPLIFICADO"
                   },
                   "rutNumber": {
@@ -17042,11 +16250,7 @@
                   },
                   "companyTaxRegime": {
                     "type": "string",
-                    "enum": [
-                      "RESPONSABLE_IVA",
-                      "NO_RESPONSABLE_IVA",
-                      "GRAN_CONTRIBUYENTE"
-                    ],
+                    "enum": ["RESPONSABLE_IVA", "NO_RESPONSABLE_IVA", "GRAN_CONTRIBUYENTE"],
                     "example": "COMUN"
                   },
                   "legalRepresentativeName": {
@@ -17140,9 +16344,7 @@
       "get": {
         "summary": "Buscar usuarios",
         "description": "Busca usuarios por nombre, email, código o nombre de empresa. Devuelve resultados simplificados para selección en formularios (máximo 10 resultados).",
-        "tags": [
-          "Usuarios"
-        ],
+        "tags": ["Usuarios"],
         "security": [
           {
             "bearerAuth": []
@@ -17255,9 +16457,7 @@
       "post": {
         "summary": "Webhook de Mercado Pago",
         "description": "Recibe notificaciones de eventos de Mercado Pago (pagos, suscripciones, etc).",
-        "tags": [
-          "Webhooks"
-        ],
+        "tags": ["Webhooks"],
         "security": [],
         "requestBody": {
           "required": true,

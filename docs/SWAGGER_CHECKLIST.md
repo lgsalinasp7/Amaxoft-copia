@@ -8,6 +8,7 @@ Este documento lista todos los endpoints del backend agrupados por módulo y su 
 ## Endpoints por Módulo
 
 ### Usuarios
+
 - [x] /api/users/search (GET)
 - [x] /api/users/generate-id (POST)
 - [x] /api/users/check-email (GET)
@@ -21,6 +22,7 @@ Este documento lista todos los endpoints del backend agrupados por módulo y su 
 - [x] /api/users/profile/avatar (GET, POST)
 
 ### Tenants
+
 - [x] /api/tenants (GET, POST)
 - [x] /api/tenants/summary (GET)
 - [x] /api/tenants/[id] (GET, PATCH, DELETE)
@@ -31,6 +33,7 @@ Este documento lista todos los endpoints del backend agrupados por módulo y su 
 - [x] /api/tenants/[id]/delete (POST)
 
 ### Auth
+
 - [x] /api/auth/login (POST)
 - [x] /api/auth/logout (POST)
 - [x] /api/auth/me (GET)
@@ -41,6 +44,7 @@ Este documento lista todos los endpoints del backend agrupados por módulo y su 
 - [x] /api/auth/confirm (POST)
 
 ### Pagos
+
 - [x] /api/payments (GET, POST)
 - [x] /api/payments/[id] (GET, PUT, DELETE)
 - [x] /api/payments/bank-accounts (GET)
@@ -52,11 +56,13 @@ Este documento lista todos los endpoints del backend agrupados por módulo y su 
 - [x] /api/payments/[id]/process (POST)
 
 ### Membresías
+
 - [x] /api/memberships (GET, POST)
 - [x] /api/memberships/[id] (GET, PUT, DELETE)
 - [x] /api/memberships/acquire (POST)
 
 ### Invitaciones y Tenant-Auth
+
 - [x] /api/tenant-auth/invitations (GET, POST)
 - [x] /api/tenant-auth/invitations/accept (POST)
 - [x] /api/tenant-auth/invitations/validate (GET)
@@ -69,6 +75,7 @@ Este documento lista todos los endpoints del backend agrupados por módulo y su 
 - [x] /api/tenant-auth/my-tenants (GET)
 
 ### Otros módulos principales
+
 - [x] /api/products (GET, POST)
 - [x] /api/products/[id] (GET, PUT, DELETE)
 - [x] /api/categories (GET)
@@ -89,6 +96,7 @@ Este documento lista todos los endpoints del backend agrupados por módulo y su 
 - [x] /api/invoices/consecutive/next (GET)
 
 ### Endpoints utilitarios y carga de archivos
+
 - [x] /api/upload/image (POST)
 - [x] /api/upload/document (POST)
 - [x] /api/test-email (POST)
@@ -96,6 +104,7 @@ Este documento lista todos los endpoints del backend agrupados por módulo y su 
 - [x] /api/webhooks/mercado-pago (POST)
 
 ### Otros (agregar según se detecten)
+
 - [ ] ...
 
 ---
