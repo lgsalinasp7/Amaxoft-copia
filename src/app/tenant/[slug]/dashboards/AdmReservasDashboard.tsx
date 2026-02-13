@@ -117,7 +117,8 @@ const KPICard = ({ title, value, change, icon: Icon, color, index }: any) => (
 );
 
 export default function AdmReservasDashboard() {
-  const { tenantSlug, tenantName } = useTenant();
+  const { tenantSlug, tenant } = useTenant();
+  const tenantName = tenant?.name;
   const [periodo, setPeriodo] = useState("mensual");
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -197,7 +198,9 @@ export default function AdmReservasDashboard() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] gap-4">
-        <LoadingSpinner size="lg" className="text-violet-600" />
+      <div className="text-violet-600">
+        <LoadingSpinner size="lg" />
+      </div>
         <p className="text-sm text-muted-foreground animate-pulse">
           Preparando tu dashboard premium...
         </p>
