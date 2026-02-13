@@ -198,9 +198,9 @@ export default function AdmReservasDashboard() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] gap-4">
-      <div className="text-violet-600">
-        <LoadingSpinner size="lg" />
-      </div>
+        <div className="text-violet-600">
+          <LoadingSpinner size="lg" />
+        </div>
         <p className="text-sm text-muted-foreground animate-pulse">
           Preparando tu dashboard premium...
         </p>
