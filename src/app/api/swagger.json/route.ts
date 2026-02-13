@@ -14,10 +14,7 @@ export async function GET(request: NextRequest) {
   const isAdmin = session?.user && adminRoles.includes((session.user as any).role || "");
 
   if (!isAdmin) {
-    return NextResponse.json(
-      { success: false, error: "No autorizado" },
-      { status: 401 }
-    );
+    return NextResponse.json({ success: false, error: "No autorizado" }, { status: 401 });
   }
 
   const origin = request.headers.get("origin");

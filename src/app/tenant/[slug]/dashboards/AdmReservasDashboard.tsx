@@ -2,7 +2,7 @@
 
 /**
  * Dashboard de ADM Restaurante - Versión Premium
- * 
+ *
  * KPIs dinámicos, gráficos de Recharts y animaciones con Framer Motion.
  */
 
@@ -91,11 +91,17 @@ const KPICard = ({ title, value, change, icon: Icon, color, index }: any) => (
             <div className="flex items-baseline gap-2">
               <h3 className="text-3xl font-bold tracking-tight">{value}</h3>
               {change !== undefined && (
-                <span className={cn(
-                  "flex items-center text-xs font-bold px-1.5 py-0.5 rounded-full",
-                  change >= 0 ? "text-emerald-600 bg-emerald-50" : "text-rose-600 bg-rose-50"
-                )}>
-                  {change >= 0 ? <ArrowUpRight className="h-3 w-3 mr-0.5" /> : <ArrowDownRight className="h-3 w-3 mr-0.5" />}
+                <span
+                  className={cn(
+                    "flex items-center text-xs font-bold px-1.5 py-0.5 rounded-full",
+                    change >= 0 ? "text-emerald-600 bg-emerald-50" : "text-rose-600 bg-rose-50"
+                  )}
+                >
+                  {change >= 0 ? (
+                    <ArrowUpRight className="h-3 w-3 mr-0.5" />
+                  ) : (
+                    <ArrowDownRight className="h-3 w-3 mr-0.5" />
+                  )}
                   {Math.abs(change)}%
                 </span>
               )}
@@ -135,10 +141,38 @@ export default function AdmReservasDashboard() {
   ];
 
   const upcomingReservations: Reservation[] = [
-    { id: "1", clientName: "Familia Rodríguez", time: "19:30", people: 6, status: "confirmed", type: "mesa" },
-    { id: "2", clientName: "Cena Corporativa Tech", time: "20:00", people: 15, status: "pending", type: "evento" },
-    { id: "3", clientName: "Juan Pérez", time: "20:30", people: 2, status: "confirmed", type: "mesa" },
-    { id: "4", clientName: "Boda Civil - M&A", time: "21:00", people: 40, status: "confirmed", type: "evento" },
+    {
+      id: "1",
+      clientName: "Familia Rodríguez",
+      time: "19:30",
+      people: 6,
+      status: "confirmed",
+      type: "mesa",
+    },
+    {
+      id: "2",
+      clientName: "Cena Corporativa Tech",
+      time: "20:00",
+      people: 15,
+      status: "pending",
+      type: "evento",
+    },
+    {
+      id: "3",
+      clientName: "Juan Pérez",
+      time: "20:30",
+      people: 2,
+      status: "confirmed",
+      type: "mesa",
+    },
+    {
+      id: "4",
+      clientName: "Boda Civil - M&A",
+      time: "21:00",
+      people: 40,
+      status: "confirmed",
+      type: "evento",
+    },
   ];
 
   useEffect(() => {
@@ -164,7 +198,9 @@ export default function AdmReservasDashboard() {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] gap-4">
         <LoadingSpinner size="lg" className="text-violet-600" />
-        <p className="text-sm text-muted-foreground animate-pulse">Preparando tu dashboard premium...</p>
+        <p className="text-sm text-muted-foreground animate-pulse">
+          Preparando tu dashboard premium...
+        </p>
       </div>
     );
   }
@@ -205,14 +241,14 @@ export default function AdmReservasDashboard() {
       {/* --- Encabezado Premium --- */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <motion.h1 
+          <motion.h1
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             className="text-3xl font-bold tracking-tight"
           >
             Panel de Control
           </motion.h1>
-          <motion.p 
+          <motion.p
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.1 }}
@@ -273,41 +309,45 @@ export default function AdmReservasDashboard() {
                 <AreaChart data={chartData}>
                   <defs>
                     <linearGradient id="colorReservas" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#7c3aed" stopOpacity={0.1}/>
-                      <stop offset="95%" stopColor="#7c3aed" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="#7c3aed" stopOpacity={0.1} />
+                      <stop offset="95%" stopColor="#7c3aed" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                  <XAxis 
-                    dataKey="name" 
-                    axisLine={false} 
-                    tickLine={false} 
-                    tick={{ fontSize: 12, fill: '#94a3b8' }}
+                  <XAxis
+                    dataKey="name"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 12, fill: "#94a3b8" }}
                     dy={10}
                   />
-                  <YAxis 
-                    axisLine={false} 
-                    tickLine={false} 
-                    tick={{ fontSize: 12, fill: '#94a3b8' }}
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 12, fill: "#94a3b8" }}
                   />
-                  <Tooltip 
-                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: "12px",
+                      border: "none",
+                      boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
+                    }}
                   />
-                  <Area 
-                    type="monotone" 
-                    dataKey="reservas" 
-                    stroke="#7c3aed" 
+                  <Area
+                    type="monotone"
+                    dataKey="reservas"
+                    stroke="#7c3aed"
                     strokeWidth={3}
-                    fillOpacity={1} 
-                    fill="url(#colorReservas)" 
+                    fillOpacity={1}
+                    fill="url(#colorReservas)"
                   />
-                  <Area 
-                    type="monotone" 
-                    dataKey="eventos" 
-                    stroke="#ddd6fe" 
+                  <Area
+                    type="monotone"
+                    dataKey="eventos"
+                    stroke="#ddd6fe"
                     strokeWidth={2}
                     strokeDasharray="5 5"
-                    fill="transparent" 
+                    fill="transparent"
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -338,8 +378,12 @@ export default function AdmReservasDashboard() {
                       <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
                   </Pie>
-                  <Tooltip 
-                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: "12px",
+                      border: "none",
+                      boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
+                    }}
                   />
                 </PieChart>
               </ResponsiveContainer>
@@ -375,12 +419,19 @@ export default function AdmReservasDashboard() {
           <CardContent className="p-0">
             <div className="divide-y divide-muted/40">
               {upcomingReservations.map((res) => (
-                <div key={res.id} className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors group">
+                <div
+                  key={res.id}
+                  className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors group"
+                >
                   <div className="flex items-center gap-4">
-                    <div className={cn(
-                      "h-10 w-10 rounded-full flex items-center justify-center font-bold text-sm",
-                      res.type === "evento" ? "bg-amber-100 text-amber-600" : "bg-blue-100 text-blue-600"
-                    )}>
+                    <div
+                      className={cn(
+                        "h-10 w-10 rounded-full flex items-center justify-center font-bold text-sm",
+                        res.type === "evento"
+                          ? "bg-amber-100 text-amber-600"
+                          : "bg-blue-100 text-blue-600"
+                      )}
+                    >
                       {res.people}
                     </div>
                     <div>
@@ -389,10 +440,14 @@ export default function AdmReservasDashboard() {
                         <span className="flex items-center text-xs text-muted-foreground">
                           <Clock className="h-3.5 w-3.5 mr-1" /> {res.time}
                         </span>
-                        <span className={cn(
-                          "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded",
-                          res.type === "evento" ? "bg-amber-100 text-amber-700" : "bg-blue-100 text-blue-700"
-                        )}>
+                        <span
+                          className={cn(
+                            "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded",
+                            res.type === "evento"
+                              ? "bg-amber-100 text-amber-700"
+                              : "bg-blue-100 text-blue-700"
+                          )}
+                        >
                           {res.type}
                         </span>
                       </div>
@@ -410,7 +465,11 @@ export default function AdmReservasDashboard() {
                     )}
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
                           <MoreVertical className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -436,9 +495,13 @@ export default function AdmReservasDashboard() {
               </div>
               <h3 className="text-lg font-bold mb-2">Optimiza tu Gestión</h3>
               <p className="text-violet-100 text-sm mb-4">
-                Has tenido un incremento del 15% en reservas de eventos este mes. ¿Quieres crear un menú especial para grupos?
+                Has tenido un incremento del 15% en reservas de eventos este mes. ¿Quieres crear un
+                menú especial para grupos?
               </p>
-              <Button variant="secondary" className="w-full bg-white text-violet-600 hover:bg-violet-50">
+              <Button
+                variant="secondary"
+                className="w-full bg-white text-violet-600 hover:bg-violet-50"
+              >
                 Configurar Menú
               </Button>
             </CardContent>

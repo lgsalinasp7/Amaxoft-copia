@@ -74,8 +74,10 @@ export class NeonAPI {
     branchName: string;
     connectionUrl: string;
   }> {
-    console.log(`[NeonAPI] Creando branch "${branchName}" en proyecto "${this.projectId}" con padre "${this.mainBranchId || "main"}"`);
-    
+    console.log(
+      `[NeonAPI] Creando branch "${branchName}" en proyecto "${this.projectId}" con padre "${this.mainBranchId || "main"}"`
+    );
+
     const response = await fetch(`${this.baseUrl}/projects/${this.projectId}/branches`, {
       method: "POST",
       headers: this.headers,
