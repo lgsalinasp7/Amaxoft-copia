@@ -4,7 +4,12 @@ import { handleApiError } from "@/lib/error-handler";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { PinService } from "@/services/pinService";
-import { validateRequiredDocuments } from "@/lib/profile-validation";
+import {
+  validateRequiredDocuments,
+  validateNaturalPersonProfile,
+  validateJuridicalPersonProfile,
+  ProfileData,
+} from "@/lib/profile-validation";
 import { UserType } from "@prisma/client";
 import { logger } from "@/lib/logger";
 import { ROLE_GROUPS } from "@/lib/constants/roles";
@@ -155,7 +160,59 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     // Si se está validando, verificar que todos los documentos requeridos estén presentes
+    // E TAMBIÉN que todos los campos obligatorios del perfil estén completos
     if (validated) {
+      // 1. Validar Campos del Perfil
+      const profileData: ProfileData = {
+        userType: user.profile.userType as UserType,
+        email: user.profile.email,
+        phone: user.profile.phone,
+        address: user.profile.address,
+        city: user.profile.cityLegacy,
+        department: user.profile.departmentLegacy,
+        country: user.profile.countryLegacy,
+        cityId: user.profile.cityId,
+        stateId: user.profile.stateId,
+        countryId: user.profile.countryId,
+        firstName: user.profile.firstName,
+        lastName: user.profile.lastName,
+        fullName: user.profile.fullName,
+        documentType: user.profile.documentType,
+        documentNumber: user.profile.documentNumber,
+        taxRegime: user.profile.taxRegime,
+        rutNumber: user.profile.rutNumber,
+        companyName: user.profile.companyName,
+        nit: user.profile.nit,
+        nitDv: user.profile.nitDv,
+        companyTaxRegime: user.profile.companyTaxRegime,
+        legalRepresentativeName: user.profile.legalRepresentativeName,
+        legalRepresentativeDocument: user.profile.legalRepresentativeDocument,
+        legalRepresentativeSuplenteName: user.profile.legalRepresentativeSuplenteName,
+        legalRepresentativeSuplenteDocument: user.profile.legalRepresentativeSuplenteDocument,
+        photoLogo: user.profile.photoLogo,
+      };
+
+      let profileFieldsValidation;
+      if (profileData.userType === UserType.NATURAL) {
+        profileFieldsValidation = validateNaturalPersonProfile(profileData);
+      } else {
+        profileFieldsValidation = validateJuridicalPersonProfile(profileData);
+      }
+
+      if (!profileFieldsValidation.isValid) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "El perfil tiene campos obligatorios incompletos",
+            details: {
+              missingFields: profileFieldsValidation.missingFields,
+            },
+          },
+          { status: 400 }
+        );
+      }
+
+      // 2. Validar Documentos
       const userDocuments = await prisma.userDocument.findMany({
         where: { userId: userId },
         select: {

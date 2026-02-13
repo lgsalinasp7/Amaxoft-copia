@@ -1,10 +1,26 @@
-"use client";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuthStore } from "@/stores/auth-store";
 import dynamic from "next/dynamic";
 import "swagger-ui-react/swagger-ui.css";
 
 const SwaggerUI = dynamic(() => import("swagger-ui-react"), { ssr: false });
 
 export default function SwaggerUIPage() {
+  const { user, isAuthenticated } = useAuthStore();
+  const router = useRouter();
+
+  useEffect(() => {
+    // Solo permitir a administradores
+    const adminRoles = ["ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
+    const isAdmin = user && adminRoles.includes(user.role || "");
+
+    if (!isAuthenticated || !isAdmin) {
+      router.push("/");
+    }
+  }, [isAuthenticated, user, router]);
+
+  if (!isAuthenticated) return null;
   return (
     <div style={{ minHeight: "100vh", background: "#fff" }}>
       <div

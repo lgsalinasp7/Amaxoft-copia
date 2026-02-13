@@ -284,6 +284,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     if (!profileValidation.isValid) {
+      const errorMsg = `El perfil tiene campos incompletos: ${profileValidation.missingFields.join(", ")}`;
       logger.warn(
         {
           quotationId,
@@ -299,15 +300,17 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
             countryId: profileData.countryId,
           },
         },
-        "Perfil incompleto al intentar generar PIN"
+        errorMsg
       );
 
       return NextResponse.json(
         {
           success: false,
-          error: `El perfil tiene campos incompletos: ${profileValidation.missingFields.join(", ")}`,
+          error: errorMsg,
           code: "PROFILE_FIELDS_INCOMPLETE",
-          missingFields: profileValidation.missingFields,
+          details: {
+            missingFields: profileValidation.missingFields,
+          },
         },
         { status: 400 }
       );
@@ -323,6 +326,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const documentsValidation = validateRequiredDocuments(documents, profile.userType);
 
     if (!documentsValidation.isValid) {
+      const errorMsg = `Faltan documentos requeridos: ${documentsValidation.missingDocuments.join(", ")}`;
       logger.warn(
         {
           quotationId,
@@ -331,15 +335,17 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
           missingDocuments: documentsValidation.missingDocuments,
           uploadedDocuments: documents.map((d) => d.documentType),
         },
-        "Documentos incompletos al intentar generar PIN"
+        errorMsg
       );
 
       return NextResponse.json(
         {
           success: false,
-          error: `Faltan documentos requeridos: ${documentsValidation.missingDocuments.join(", ")}`,
+          error: errorMsg,
           code: "DOCUMENTS_INCOMPLETE",
-          missingDocuments: documentsValidation.missingDocuments,
+          details: {
+            missingDocuments: documentsValidation.missingDocuments,
+          },
         },
         { status: 400 }
       );

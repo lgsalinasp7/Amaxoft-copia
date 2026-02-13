@@ -37,17 +37,22 @@ interface NeonApiError {
 export class NeonAPI {
   private apiKey: string;
   private projectId: string;
+  private mainBranchId: string;
   private baseUrl = "https://console.neon.tech/api/v2";
 
   constructor() {
     this.apiKey = process.env.NEON_API_KEY || "";
     this.projectId = process.env.NEON_PROJECT_ID || "";
+    this.mainBranchId = process.env.NEON_MAIN_BRANCH_ID || "";
 
     if (!this.apiKey) {
       console.warn("NEON_API_KEY no configurada");
     }
     if (!this.projectId) {
       console.warn("NEON_PROJECT_ID no configurado");
+    }
+    if (!this.mainBranchId) {
+      console.warn("NEON_MAIN_BRANCH_ID no configurada");
     }
   }
 
@@ -69,13 +74,15 @@ export class NeonAPI {
     branchName: string;
     connectionUrl: string;
   }> {
+    console.log(`[NeonAPI] Creando branch "${branchName}" en proyecto "${this.projectId}" con padre "${this.mainBranchId || "main"}"`);
+    
     const response = await fetch(`${this.baseUrl}/projects/${this.projectId}/branches`, {
       method: "POST",
       headers: this.headers,
       body: JSON.stringify({
         branch: {
           name: branchName,
-          parent_id: "main",
+          parent_id: this.mainBranchId || "main",
         },
         endpoints: [
           {

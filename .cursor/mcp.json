@@ -1,3 +1,10 @@
 {
-  "mcpServers": {}
+  "mcpServers": {
+    "neon": {
+      "url": "https://mcp.neon.tech"
+    },
+    "context7": {
+      "url": "https://mcp.context7.com/mcp"
+    }
+  }
 }

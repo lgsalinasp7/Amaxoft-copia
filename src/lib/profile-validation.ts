@@ -75,33 +75,34 @@ export function validateNaturalPersonProfile(profile: ProfileData): {
     missingFields.push("Dirección");
   }
   // Validar ciudad: puede ser campo legacy o relación
-  // Excluir valores inválidos como "Por definir", "null", strings vacíos
   const hasValidCity =
-    (profile.city &&
+    (typeof profile.city === "string" &&
       profile.city.trim() !== "" &&
       profile.city.toLowerCase() !== "por definir" &&
       profile.city.toLowerCase() !== "null") ||
-    profile.cityId;
+    !!profile.cityId;
   if (!hasValidCity) {
     missingFields.push("Ciudad");
   }
+
   // Validar departamento: puede ser campo legacy o relación
   const hasValidDepartment =
-    (profile.department &&
+    (typeof profile.department === "string" &&
       profile.department.trim() !== "" &&
       profile.department.toLowerCase() !== "por definir" &&
       profile.department.toLowerCase() !== "null") ||
-    profile.stateId;
+    !!profile.stateId;
   if (!hasValidDepartment) {
     missingFields.push("Departamento");
   }
+
   // Validar país: puede ser campo legacy o relación
   const hasValidCountry =
-    (profile.country &&
+    (typeof profile.country === "string" &&
       profile.country.trim() !== "" &&
       profile.country.toLowerCase() !== "por definir" &&
       profile.country.toLowerCase() !== "null") ||
-    profile.countryId;
+    !!profile.countryId;
   if (!hasValidCountry) {
     missingFields.push("País");
   }
@@ -144,33 +145,34 @@ export function validateJuridicalPersonProfile(profile: ProfileData): {
     missingFields.push("Dirección");
   }
   // Validar ciudad: puede ser campo legacy o relación
-  // Excluir valores inválidos como "Por definir", "null", strings vacíos
   const hasValidCity =
-    (profile.city &&
+    (typeof profile.city === "string" &&
       profile.city.trim() !== "" &&
       profile.city.toLowerCase() !== "por definir" &&
       profile.city.toLowerCase() !== "null") ||
-    profile.cityId;
+    !!profile.cityId;
   if (!hasValidCity) {
     missingFields.push("Ciudad");
   }
+
   // Validar departamento: puede ser campo legacy o relación
   const hasValidDepartment =
-    (profile.department &&
+    (typeof profile.department === "string" &&
       profile.department.trim() !== "" &&
       profile.department.toLowerCase() !== "por definir" &&
       profile.department.toLowerCase() !== "null") ||
-    profile.stateId;
+    !!profile.stateId;
   if (!hasValidDepartment) {
     missingFields.push("Departamento");
   }
+
   // Validar país: puede ser campo legacy o relación
   const hasValidCountry =
-    (profile.country &&
+    (typeof profile.country === "string" &&
       profile.country.trim() !== "" &&
       profile.country.toLowerCase() !== "por definir" &&
       profile.country.toLowerCase() !== "null") ||
-    profile.countryId;
+    !!profile.countryId;
   if (!hasValidCountry) {
     missingFields.push("País");
   }

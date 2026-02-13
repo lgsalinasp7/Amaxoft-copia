@@ -27,10 +27,9 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
     checkAuth();
   }, [checkAuth]);
 
-  // Determinar si el usuario es solo un invitado a tenant (no debe ver UserAvatar)
+  // Determinar si el usuario tiene roles de administrador
   const adminRoles = ["ASIN", "ASEX", "ADM1", "ADM2", "CEO1", "CEO2", "CEO3", "CEOM"];
   const isAdminRole = adminRoles.includes(user?.role || "");
-  const isInvitedTenantUser = isAuthenticated && !user?.hasCompletedPurchase && !isAdminRole;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -287,8 +286,8 @@ const Header: React.FC<HeaderProps> = ({ onLoginClick, onNavigate, activeSection
 
           {/* Premium Actions */}
           <div className="hidden lg:flex items-center space-x-6">
-            {/* User Avatar - Ocultar para usuarios invitados a tenants */}
-            {!isInvitedTenantUser && <UserAvatar onLoginClick={onLoginClick} />}
+            {/* User Avatar - Visible para todos los usuarios autenticados */}
+            <UserAvatar onLoginClick={onLoginClick} />
           </div>
 
           {/* Enhanced Mobile Menu Button */}
