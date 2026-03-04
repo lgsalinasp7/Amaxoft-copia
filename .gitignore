@@ -200,6 +200,7 @@ LPT9
 .mcp.json
 
 # SSH Keys - NEVER commit these
+.ssh-keys/
 id_github_amaxoftcolombia
 id_github_amaxoftcolombia.pub
 id_rsa*
