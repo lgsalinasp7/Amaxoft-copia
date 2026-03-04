@@ -15,7 +15,11 @@ import type {
   OrdenEstadisticas,
 } from "../types";
 import type { PaginatedResponse } from "@/shared/types";
-import { applyTenantScope, buildTenantScopedWhere, type TenantScopedData } from "@/lib/tenant-access";
+import {
+  applyTenantScope,
+  buildTenantScopedWhere,
+  type TenantScopedData,
+} from "@/lib/tenant-access";
 
 export class OrdenRepository {
   private prisma: PrismaClient;

@@ -37,19 +37,24 @@ Para el estado actual de aislamiento en este repo, tomar como referencia princip
 ## 1. RESUMEN EJECUTIVO
 
 ### ¿Qué es Multi-Tenancy?
+
 Permite que múltiples instituciones educativas usen la misma aplicación, cada una con su propio subdominio:
+
 - `edutec.kaledsoft.tech`
 - `instituto-abc.kaledsoft.tech`
 - `colegio-xyz.kaledsoft.tech`
 
 ### Arquitectura
+
 **Base de datos compartida con aislamiento lógico por `tenantId`**
+
 - Una sola base de datos PostgreSQL (Neon)
 - Cada registro tiene un campo `tenantId`
 - El subdominio determina qué tenant está activo
 - Todas las queries se filtran automáticamente por tenant
 
 ### Beneficios
+
 - ✅ Costo reducido (una sola BD)
 - ✅ Mantenimiento simple (un solo deployment)
 - ✅ Escalabilidad (fácil agregar tenants)
@@ -101,12 +106,14 @@ Permite que múltiples instituciones educativas usen la misma aplicación, cada 
 ### 3.1 Acceder al Panel de Super-Admin
 
 **Requisitos:**
+
 - Usuario con rol `SUPERADMIN`
 - Acceso desde el dominio principal (sin subdominio)
 
 **Pasos:**
 
 1. **Acceder al sistema:**
+
    ```
    # Desarrollo local
    http://localhost:3000/auth/login
@@ -139,6 +146,7 @@ El usuario SUPERADMIN ya está creado con las siguientes credenciales:
 ```
 
 **URLs de acceso:**
+
 - **Local:** http://localhost:3000/auth/login
 - **Producción:** https://kaledsoft.tech/auth/login
 - **Panel Empresas:** /admin/empresas
@@ -152,6 +160,7 @@ npx tsx prisma/create-superadmin.ts
 ```
 
 El script está en `prisma/create-superadmin.ts` y:
+
 1. Crea un tenant "Sistema" global
 2. Crea el rol SUPERADMIN con todos los permisos
 3. Crea el usuario superadmin conectado al tenant sistema
@@ -214,6 +223,7 @@ npx tsx prisma/migrate-to-tenants.ts
 ```
 
 Este script:
+
 1. Crea un tenant "Default" con slug `default`
 2. Asigna todos los registros huérfanos al tenant default
 
@@ -227,16 +237,17 @@ Este script:
 
 **Características:**
 
-| Elemento | Descripción |
-|----------|-------------|
-| **Stats Cards** | Total, Activas, Pendientes, Suspendidas, Canceladas |
-| **Buscador** | Busca por nombre, slug o email |
-| **Filtro Estado** | ACTIVO, PENDIENTE, SUSPENDIDO, CANCELADO |
-| **Grid de Cards** | Muestra cada tenant con info resumida |
-| **Paginación** | 12 tenants por página |
-| **Botón Crear** | Abre modal para nuevo tenant |
+| Elemento          | Descripción                                         |
+| ----------------- | --------------------------------------------------- |
+| **Stats Cards**   | Total, Activas, Pendientes, Suspendidas, Canceladas |
+| **Buscador**      | Busca por nombre, slug o email                      |
+| **Filtro Estado** | ACTIVO, PENDIENTE, SUSPENDIDO, CANCELADO            |
+| **Grid de Cards** | Muestra cada tenant con info resumida               |
+| **Paginación**    | 12 tenants por página                               |
+| **Botón Crear**   | Abre modal para nuevo tenant                        |
 
 **Cada Card muestra:**
+
 - Nombre del tenant
 - URL del subdominio
 - Badge de estado (color según estado)
@@ -252,40 +263,46 @@ Este script:
 **Secciones:**
 
 #### Header
+
 - Nombre con badge de estado
 - URL completa
 - Botones: Suspender/Activar, Editar
 
 #### Quick Stats (3 cards)
+
 - Estado actual
 - Plan contratado
 - Usuarios (usado/límite)
 
 #### Información General
-| Campo | Ejemplo |
-|-------|---------|
-| Nombre | Instituto Edutec |
-| Slug | edutec |
-| Email | admin@edutec.com |
-| Plan | BASICO |
+
+| Campo          | Ejemplo             |
+| -------------- | ------------------- |
+| Nombre         | Instituto Edutec    |
+| Slug           | edutec              |
+| Email          | admin@edutec.com    |
+| Plan           | BASICO              |
 | Fecha creación | 30 de enero de 2026 |
 
 #### Información Técnica
-| Campo | Ejemplo |
-|-------|---------|
-| ID | clxx1234... (copiable) |
-| Dominio personalizado | No configurado |
-| Estudiantes | 45 |
-| Pagos | 128 |
+
+| Campo                 | Ejemplo                |
+| --------------------- | ---------------------- |
+| ID                    | clxx1234... (copiable) |
+| Dominio personalizado | No configurado         |
+| Estudiantes           | 45                     |
+| Pagos                 | 128                    |
 
 #### Credenciales de Acceso
-| Campo | Valor | Acciones |
-|-------|-------|----------|
-| URL | https://edutec.kaledsoft.tech | Copiar, Abrir |
-| Usuario Principal | admin@edutec.com | Copiar |
-| Password Temporal | •••••••• | Ver, Resetear |
+
+| Campo             | Valor                         | Acciones      |
+| ----------------- | ----------------------------- | ------------- |
+| URL               | https://edutec.kaledsoft.tech | Copiar, Abrir |
+| Usuario Principal | admin@edutec.com              | Copiar        |
+| Password Temporal | ••••••••                      | Ver, Resetear |
 
 #### Tabs
+
 - **Usuarios:** Tabla con todos los usuarios del tenant
 - **Órdenes:** Historial de suscripciones (futuro)
 - **Logs:** Registro de actividad (futuro)
@@ -301,18 +318,19 @@ Este script:
 2. Click **"+ Nuevo Tenant"**
 3. Completar formulario:
 
-| Campo | Requerido | Descripción |
-|-------|-----------|-------------|
-| Nombre | ✅ | Nombre de la institución |
-| Slug | ✅ | Subdominio (auto-generado desde nombre) |
-| Email | ✅ | Email del administrador |
-| Nombre Admin | ❌ | Nombre del usuario admin |
-| Password | ❌ | Contraseña temporal |
-| Plan | ✅ | BASICO, PROFESIONAL, EMPRESARIAL |
+| Campo        | Requerido | Descripción                             |
+| ------------ | --------- | --------------------------------------- |
+| Nombre       | ✅        | Nombre de la institución                |
+| Slug         | ✅        | Subdominio (auto-generado desde nombre) |
+| Email        | ✅        | Email del administrador                 |
+| Nombre Admin | ❌        | Nombre del usuario admin                |
+| Password     | ❌        | Contraseña temporal                     |
+| Plan         | ✅        | BASICO, PROFESIONAL, EMPRESARIAL        |
 
 4. Click **"Crear Tenant"**
 
 **Lo que sucede:**
+
 - Se crea registro en tabla `Tenant`
 - Se crea rol "Administrador" para el tenant
 - Si hay password, se crea usuario admin
@@ -328,6 +346,7 @@ npx tsx prisma/create-tenant.ts "Colegio San José" "sanjose"
 ```
 
 **Output:**
+
 ```
 Creating tenant: Colegio San José (sanjose)...
 Tenant created successfully!
@@ -339,11 +358,13 @@ URL: https://sanjose.kaledsoft.tech (Production)
 ### 6.3 Suspender Tenant
 
 **Desde UI:**
+
 1. Ir a `/admin/empresas`
 2. En la card del tenant, click **"Suspender"**
 3. Confirmar acción
 
 **Desde detalle:**
+
 1. Ir a `/admin/empresas/[id]`
 2. Click botón **"Suspender"** en header
 3. Confirmar acción
@@ -364,12 +385,12 @@ Mismo proceso que suspender, pero el botón dice **"Activar"**.
 
 ### 6.6 Estados de un Tenant
 
-| Estado | Badge | Descripción |
-|--------|-------|-------------|
-| `ACTIVO` | 🟢 Verde | Funcionando normalmente |
-| `PENDIENTE` | 🟡 Amarillo | Esperando activación |
-| `SUSPENDIDO` | 🔴 Rojo | Acceso bloqueado temporalmente |
-| `CANCELADO` | ⚫ Gris | Dado de baja (soft delete) |
+| Estado       | Badge       | Descripción                    |
+| ------------ | ----------- | ------------------------------ |
+| `ACTIVO`     | 🟢 Verde    | Funcionando normalmente        |
+| `PENDIENTE`  | 🟡 Amarillo | Esperando activación           |
+| `SUSPENDIDO` | 🔴 Rojo     | Acceso bloqueado temporalmente |
+| `CANCELADO`  | ⚫ Gris     | Dado de baja (soft delete)     |
 
 ---
 
@@ -406,28 +427,28 @@ model Tenant {
 
 ### 7.2 Modelos con tenantId
 
-| Modelo | Relación |
-|--------|----------|
-| `User` | `tenantId: String?` → `tenant Tenant?` |
-| `Role` | `tenantId: String?` → `tenant Tenant?` |
-| `Program` | `tenantId: String` → `tenant Tenant` |
-| `Student` | `tenantId: String` → `tenant Tenant` |
-| `Payment` | `tenantId: String` → `tenant Tenant` |
-| `Prospect` | `tenantId: String` → `tenant Tenant` |
-| `Invitation` | `tenantId: String` → `tenant Tenant` |
-| `PaymentCommitment` | `tenantId: String` → `tenant Tenant` |
-| `SystemConfig` | `tenantId: String` + `@@unique([key, tenantId])` |
+| Modelo              | Relación                                         |
+| ------------------- | ------------------------------------------------ |
+| `User`              | `tenantId: String?` → `tenant Tenant?`           |
+| `Role`              | `tenantId: String?` → `tenant Tenant?`           |
+| `Program`           | `tenantId: String` → `tenant Tenant`             |
+| `Student`           | `tenantId: String` → `tenant Tenant`             |
+| `Payment`           | `tenantId: String` → `tenant Tenant`             |
+| `Prospect`          | `tenantId: String` → `tenant Tenant`             |
+| `Invitation`        | `tenantId: String` → `tenant Tenant`             |
+| `PaymentCommitment` | `tenantId: String` → `tenant Tenant`             |
+| `SystemConfig`      | `tenantId: String` + `@@unique([key, tenantId])` |
 
 ### 7.3 Modelos sin tenantId (heredan del padre)
 
-| Modelo | Razón |
-|--------|-------|
-| `Session` | Vinculado a User |
-| `Profile` | Vinculado a User |
-| `AuditLog` | Registro global |
+| Modelo            | Razón               |
+| ----------------- | ------------------- |
+| `Session`         | Vinculado a User    |
+| `Profile`         | Vinculado a User    |
+| `AuditLog`        | Registro global     |
 | `AcademicContent` | Vinculado a Program |
 | `ContentDelivery` | Vinculado a Student |
-| `Receipt` | Vinculado a Payment |
+| `Receipt`         | Vinculado a Payment |
 
 ---
 
@@ -436,82 +457,82 @@ model Tenant {
 ### 8.1 Middleware (`src/middleware.ts`)
 
 ```typescript
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 
 export function middleware(req: NextRequest) {
-    const hostname = req.headers.get('host') || '';
-    const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'kaledsoft.tech';
-    const isDevelopment = process.env.NODE_ENV === 'development';
+  const hostname = req.headers.get("host") || "";
+  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "kaledsoft.tech";
+  const isDevelopment = process.env.NODE_ENV === "development";
 
-    let subdomain = '';
+  let subdomain = "";
 
-    // Desarrollo: edutec.localhost:3000
-    if (isDevelopment) {
-        if (hostname.includes('.localhost:')) {
-            subdomain = hostname.split('.localhost:')[0];
-        }
+  // Desarrollo: edutec.localhost:3000
+  if (isDevelopment) {
+    if (hostname.includes(".localhost:")) {
+      subdomain = hostname.split(".localhost:")[0];
     }
-    // Producción: edutec.kaledsoft.tech
-    else {
-        if (hostname.endsWith(`.${rootDomain}`)) {
-            subdomain = hostname.replace(`.${rootDomain}`, '');
-        }
+  }
+  // Producción: edutec.kaledsoft.tech
+  else {
+    if (hostname.endsWith(`.${rootDomain}`)) {
+      subdomain = hostname.replace(`.${rootDomain}`, "");
     }
+  }
 
-    // Agregar header si hay subdominio válido
-    if (subdomain && subdomain !== 'www') {
-        const requestHeaders = new Headers(req.headers);
-        requestHeaders.set('x-tenant-slug', subdomain);
+  // Agregar header si hay subdominio válido
+  if (subdomain && subdomain !== "www") {
+    const requestHeaders = new Headers(req.headers);
+    requestHeaders.set("x-tenant-slug", subdomain);
 
-        return NextResponse.next({
-            request: { headers: requestHeaders },
-        });
-    }
+    return NextResponse.next({
+      request: { headers: requestHeaders },
+    });
+  }
 
-    return NextResponse.next();
+  return NextResponse.next();
 }
 ```
 
 ### 8.2 Utilidades de Tenant (`src/lib/tenant.ts`)
 
 ```typescript
-import { headers } from 'next/headers';
-import { prisma } from './prisma';
+import { headers } from "next/headers";
+import { prisma } from "./prisma";
 
 // Obtener slug del header
 export async function getTenantSlug(): Promise<string | null> {
-    const headerList = await headers();
-    return headerList.get('x-tenant-slug');
+  const headerList = await headers();
+  return headerList.get("x-tenant-slug");
 }
 
 // Obtener tenant completo
 export async function getCurrentTenant() {
-    const slug = await getTenantSlug();
-    if (!slug) return null;
-    return prisma.tenant.findUnique({ where: { slug } });
+  const slug = await getTenantSlug();
+  if (!slug) return null;
+  return prisma.tenant.findUnique({ where: { slug } });
 }
 
 // Obtener solo el ID (más eficiente)
 export async function getCurrentTenantId(): Promise<string | null> {
-    const tenant = await getCurrentTenant();
-    return tenant?.id || null;
+  const tenant = await getCurrentTenant();
+  return tenant?.id || null;
 }
 ```
 
 ### 8.3 Uso en Servicios
 
 ```typescript
-import { getCurrentTenantId } from '@/lib/tenant';
+import { getCurrentTenantId } from "@/lib/tenant";
 
 // En cualquier query:
 const tenantId = await getCurrentTenantId();
 
 const payments = await prisma.payment.findMany({
-    where: {
-        tenantId,  // ← Filtro automático
-        status: 'COMPLETADO'
-    }
+  where: {
+    tenantId, // ← Filtro automático
+    status: "COMPLETADO",
+  },
 });
 ```
 
@@ -521,21 +542,21 @@ const payments = await prisma.payment.findMany({
 
 Todos estos servicios ya incluyen filtro por `tenantId`:
 
-| Servicio | Archivo | Estado |
-|----------|---------|--------|
-| `PaymentService` | `src/modules/payments/services/payment.service.ts` | ✅ |
-| `StudentService` | `src/modules/students/services/student.service.ts` | ✅ |
-| `ProgramService` | `src/modules/programs/services/program.service.ts` | ✅ |
-| `ProspectService` | `src/modules/prospects/services/prospect.service.ts` | ✅ |
-| `UserService` | `src/modules/users/services/users.service.ts` | ✅ |
-| `CommitmentService` | `src/modules/commitments/services/commitment.service.ts` | ✅ |
-| `CarteraService` | `src/modules/cartera/services/cartera.service.ts` | ✅ |
-| `ReportsService` | `src/modules/reports/services/reports.service.ts` | ✅ |
-| `DashboardService` | `src/modules/dashboard/services/dashboard.service.ts` | ✅ |
-| `AdminService` | `src/modules/admin/services/admin.service.ts` | ✅ |
-| `AuthService` | `src/modules/auth/services/auth.service.ts` | ✅ |
-| `ContentService` | `src/modules/content/services/content.service.ts` | ✅ |
-| `TenantsService` | `src/modules/tenants/services/tenants.service.ts` | ✅ |
+| Servicio            | Archivo                                                  | Estado |
+| ------------------- | -------------------------------------------------------- | ------ |
+| `PaymentService`    | `src/modules/payments/services/payment.service.ts`       | ✅     |
+| `StudentService`    | `src/modules/students/services/student.service.ts`       | ✅     |
+| `ProgramService`    | `src/modules/programs/services/program.service.ts`       | ✅     |
+| `ProspectService`   | `src/modules/prospects/services/prospect.service.ts`     | ✅     |
+| `UserService`       | `src/modules/users/services/users.service.ts`            | ✅     |
+| `CommitmentService` | `src/modules/commitments/services/commitment.service.ts` | ✅     |
+| `CarteraService`    | `src/modules/cartera/services/cartera.service.ts`        | ✅     |
+| `ReportsService`    | `src/modules/reports/services/reports.service.ts`        | ✅     |
+| `DashboardService`  | `src/modules/dashboard/services/dashboard.service.ts`    | ✅     |
+| `AdminService`      | `src/modules/admin/services/admin.service.ts`            | ✅     |
+| `AuthService`       | `src/modules/auth/services/auth.service.ts`              | ✅     |
+| `ContentService`    | `src/modules/content/services/content.service.ts`        | ✅     |
+| `TenantsService`    | `src/modules/tenants/services/tenants.service.ts`        | ✅     |
 
 ---
 
@@ -552,17 +573,17 @@ Todos estos servicios ya incluyen filtro por `tenantId`:
 
 En tu proveedor de dominio:
 
-| Tipo | Nombre | Valor |
-|------|--------|-------|
-| A | `@` | `76.76.21.21` |
-| CNAME | `*` | `cname.vercel-dns.com` |
+| Tipo  | Nombre | Valor                  |
+| ----- | ------ | ---------------------- |
+| A     | `@`    | `76.76.21.21`          |
+| CNAME | `*`    | `cname.vercel-dns.com` |
 
 ### 10.3 Variables de Entorno en Vercel
 
-| Variable | Valor |
-|----------|-------|
-| `NEXT_PUBLIC_ROOT_DOMAIN` | `kaledsoft.tech` |
-| `DATABASE_URL` | `postgresql://...` |
+| Variable                  | Valor              |
+| ------------------------- | ------------------ |
+| `NEXT_PUBLIC_ROOT_DOMAIN` | `kaledsoft.tech`   |
+| `DATABASE_URL`            | `postgresql://...` |
 
 ---
 
@@ -607,10 +628,10 @@ const payment = await prisma.payment.findUnique({ where: { id } });
 
 // ✅ BIEN: Valida propiedad del tenant
 const payment = await prisma.payment.findFirst({
-    where: {
-        id,
-        tenantId: await getCurrentTenantId()
-    }
+  where: {
+    id,
+    tenantId: await getCurrentTenantId(),
+  },
 });
 ```
 
@@ -618,17 +639,17 @@ const payment = await prisma.payment.findFirst({
 
 ```typescript
 const student = await prisma.student.findFirst({
-    where: {
-        id: requestBody.studentId,
-        tenantId  // ← Siempre incluir
-    }
+  where: {
+    id: requestBody.studentId,
+    tenantId, // ← Siempre incluir
+  },
 });
 
 if (!student) {
-    return NextResponse.json(
-        { error: 'Student not found' },  // No revelar si existe en otro tenant
-        { status: 404 }
-    );
+  return NextResponse.json(
+    { error: "Student not found" }, // No revelar si existe en otro tenant
+    { status: 404 }
+  );
 }
 ```
 
@@ -643,27 +664,33 @@ if (!student) {
 ## 13. TROUBLESHOOTING
 
 ### "Tenant not found"
+
 - ✅ Verificar que el slug existe en tabla `Tenant`
 - ✅ Verificar header `x-tenant-slug`
 - ✅ Crear tenant con script o UI
 
 ### Datos de otro tenant aparecen
+
 - ✅ Verificar que TODAS las queries tienen `tenantId`
 - ✅ Buscar servicios no actualizados
 
 ### Subdominio no funciona en local
+
 - ✅ Usar `nombre.localhost:3000` (no solo `localhost:3000`)
 - ✅ Verificar que middleware está corriendo
 
 ### Usuario no puede loguearse
+
 - ✅ Verificar que usuario tiene `tenantId` correcto
 - ✅ El email puede existir en otro tenant
 
 ### No veo "Empresas" en el sidebar
+
 - ✅ Verificar que tu rol es `SUPERADMIN`
 - ✅ El rol debe llamarse exactamente "SUPERADMIN"
 
 ### Error "getCurrentTenantId returned null"
+
 - ✅ Usar subdominio, no dominio principal
 - ✅ El subdominio debe existir en BD
 
@@ -674,11 +701,13 @@ if (!student) {
 ### 14.1 Tenants API
 
 #### Listar Tenants
+
 ```http
 GET /api/admin/tenants?search=edu&status=ACTIVO&page=1&limit=10
 ```
 
 #### Crear Tenant
+
 ```http
 POST /api/admin/tenants
 Content-Type: application/json
@@ -694,11 +723,13 @@ Content-Type: application/json
 ```
 
 #### Obtener Tenant
+
 ```http
 GET /api/admin/tenants/{id}
 ```
 
 #### Actualizar Tenant
+
 ```http
 PUT /api/admin/tenants/{id}
 Content-Type: application/json
@@ -710,16 +741,19 @@ Content-Type: application/json
 ```
 
 #### Suspender Tenant
+
 ```http
 POST /api/admin/tenants/{id}/suspend
 ```
 
 #### Activar Tenant
+
 ```http
 POST /api/admin/tenants/{id}/activate
 ```
 
 #### Resetear Password
+
 ```http
 POST /api/admin/tenants/{id}/reset-password
 Content-Type: application/json
@@ -730,6 +764,7 @@ Content-Type: application/json
 ```
 
 #### Estadísticas
+
 ```http
 GET /api/admin/tenants/stats
 
@@ -748,22 +783,26 @@ Response:
 ## 15. CHECKLIST DE IMPLEMENTACIÓN
 
 ### Base de Datos
+
 - [x] Modelo `Tenant` creado
 - [x] Campo `tenantId` en modelos principales
 - [x] Índices para performance
 - [x] Script de migración
 
 ### Middleware
+
 - [x] Detección de subdominio
 - [x] Header `x-tenant-slug`
 - [x] Soporte desarrollo y producción
 
 ### Utilidades
+
 - [x] `getTenantSlug()`
 - [x] `getCurrentTenant()`
 - [x] `getCurrentTenantId()`
 
 ### Servicios (12/12)
+
 - [x] PaymentService
 - [x] StudentService
 - [x] ProgramService
@@ -778,6 +817,7 @@ Response:
 - [x] ContentService
 
 ### Super-Admin Dashboard
+
 - [x] Módulo `src/modules/tenants`
 - [x] TenantsService con CRUD
 - [x] API Routes completas
@@ -790,16 +830,19 @@ Response:
 - [x] Filtro por rol SUPERADMIN
 
 ### Scripts
+
 - [x] `create-tenant.ts`
 - [x] `migrate-to-tenants.ts`
 - [x] `create-superadmin.ts` ✅
 
 ### Vercel
+
 - [ ] Dominio wildcard configurado
 - [ ] DNS CNAME configurado
 - [ ] Variables de entorno
 
 ### Testing
+
 - [ ] Prueba de aislamiento
 - [ ] Prueba de creación de datos
 - [ ] Prueba de subdominios locales
@@ -809,6 +852,7 @@ Response:
 ## RESUMEN DE ARCHIVOS
 
 ### Módulo de Tenants
+
 ```
 src/modules/tenants/
 ├── index.ts
@@ -823,6 +867,7 @@ src/modules/tenants/
 ```
 
 ### API Routes
+
 ```
 src/app/api/admin/tenants/
 ├── route.ts                    # GET, POST
@@ -835,6 +880,7 @@ src/app/api/admin/tenants/
 ```
 
 ### Páginas
+
 ```
 src/app/admin/empresas/
 ├── page.tsx                    # Lista
@@ -843,6 +889,7 @@ src/app/admin/empresas/
 ```
 
 ### Core
+
 ```
 src/
 ├── middleware.ts               # Detección de subdominio
@@ -852,4 +899,4 @@ src/
 
 ---
 
-*Documentación generada: 2026-01-30*
+_Documentación generada: 2026-01-30_

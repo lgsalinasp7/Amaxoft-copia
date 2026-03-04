@@ -1,4 +1,4 @@
-# Aislamiento de Datos por Tenant (Kaled* Models)
+# Aislamiento de Datos por Tenant (Kaled\* Models)
 
 ## Estado actual en Amaxoft (2026-03)
 
@@ -34,19 +34,19 @@ Al crear un producto ADM (p. ej. validar pago en `/api/payments/validate`) o un 
 
 ## Regla de Oro
 
-> Todo dato de los modelos Kaled* DEBE tener `tenantId`. Las queries SIEMPRE filtran por `tenantId`.
+> Todo dato de los modelos Kaled\* DEBE tener `tenantId`. Las queries SIEMPRE filtran por `tenantId`.
 
 ## Modelos Aislados
 
-| Modelo | tenantId | Unique Constraint |
-|--------|----------|-------------------|
-| KaledLead | `String?` | `@@unique([email, tenantId])` |
-| KaledCampaign | `String?` | `@@unique([name, tenantId])` |
-| KaledEmailTemplate | `String?` | `@@unique([name, tenantId])` |
-| KaledEmailSequence | `String?` | `@@unique([name, tenantId])` |
-| KaledEmailLog | `String?` | Solo `@@index([tenantId])` |
-| KaledLeadInteraction | `String?` | Solo `@@index([tenantId])` |
-| KaledEmailSequenceStep | `String?` | Solo `@@index([tenantId])` |
+| Modelo                 | tenantId  | Unique Constraint             |
+| ---------------------- | --------- | ----------------------------- |
+| KaledLead              | `String?` | `@@unique([email, tenantId])` |
+| KaledCampaign          | `String?` | `@@unique([name, tenantId])`  |
+| KaledEmailTemplate     | `String?` | `@@unique([name, tenantId])`  |
+| KaledEmailSequence     | `String?` | `@@unique([name, tenantId])`  |
+| KaledEmailLog          | `String?` | Solo `@@index([tenantId])`    |
+| KaledLeadInteraction   | `String?` | Solo `@@index([tenantId])`    |
+| KaledEmailSequenceStep | `String?` | Solo `@@index([tenantId])`    |
 
 **Nota:** `tenantId` es nullable (`String?`) para proteger la captura de leads publicos. Si la resolucion del tenant falla, el lead se guarda con `tenantId=null`. En PostgreSQL, `NULL != NULL` en unique constraints, asi que no hay conflictos.
 
@@ -91,12 +91,10 @@ Ubicacion: `src/lib/tenant-guard.ts`
 ## Patron de Uso en Rutas Admin
 
 ```typescript
-import { resolveKaledTenantId } from '@/lib/kaled-tenant';
+import { resolveKaledTenantId } from "@/lib/kaled-tenant";
 
-export const GET = withPlatformAdmin(['SUPER_ADMIN'], async (request) => {
-  const tenantId = await resolveKaledTenantId(
-    request.nextUrl.searchParams.get('tenantId')
-  );
+export const GET = withPlatformAdmin(["SUPER_ADMIN"], async (request) => {
+  const tenantId = await resolveKaledTenantId(request.nextUrl.searchParams.get("tenantId"));
   const data = await SomeService.getAll(tenantId);
   return NextResponse.json({ success: true, data });
 });
@@ -110,7 +108,7 @@ let tenantId: string | undefined;
 try {
   tenantId = await resolveKaledTenantId();
 } catch (e) {
-  console.error('Error resolviendo tenant, capturando sin tenantId:', e);
+  console.error("Error resolviendo tenant, capturando sin tenantId:", e);
 }
 const result = await KaledLeadService.captureLead(data, tenantId);
 ```
@@ -121,21 +119,21 @@ Los modelos con `@@unique([field, tenantId])` requieren un cambio en los queries
 
 ```typescript
 // ANTES (ya no compila)
-prisma.kaledLead.findUnique({ where: { email } })
+prisma.kaledLead.findUnique({ where: { email } });
 
 // DESPUES
 prisma.kaledLead.findUnique({
-  where: { email_tenantId: { email, tenantId } }
-})
+  where: { email_tenantId: { email, tenantId } },
+});
 ```
 
 ## Guards de Seguridad
 
-| Wrapper | Uso |
-|---------|-----|
-| `withPlatformAdmin(['SUPER_ADMIN'])` | Rutas admin de CRM/plataforma |
-| `withTenantAuth` | Rutas de tenant (estudiantes, pagos, etc.) |
-| `withTenantAuthAndCSRF` | Rutas de tenant con proteccion CSRF |
+| Wrapper                              | Uso                                        |
+| ------------------------------------ | ------------------------------------------ |
+| `withPlatformAdmin(['SUPER_ADMIN'])` | Rutas admin de CRM/plataforma              |
+| `withTenantAuth`                     | Rutas de tenant (estudiantes, pagos, etc.) |
+| `withTenantAuthAndCSRF`              | Rutas de tenant con proteccion CSRF        |
 
 **PROHIBIDO:** Usar `withAuth` (sin rol) en rutas admin que acceden a datos sensibles.
 
@@ -158,12 +156,12 @@ Mapeo por `slug` del tenant. Para agregar un nuevo tenant con logo custom:
 1. Colocar el archivo en `public/` (ej: `logo-{slug}.png`)
 2. Agregar entrada en `getTenantLogo()` dentro de TenantsListView:
 
-| Slug        | Logo                       | Notas                          |
-|-------------|----------------------------|--------------------------------|
-| kaledacademy| `/logo%20kalebAcademy.png` | Kaleb Academy                  |
-| kaledsoft   | `/kaledsoft-logo-transparent.png` | KaledSoft (plataforma)  |
-| edutec      | `/logo-edutec2.png`        | Fondo blanco (`whiteBg: true`) |
-| *otros*     | Emoji fallback             | Por defecto                    |
+| Slug         | Logo                              | Notas                          |
+| ------------ | --------------------------------- | ------------------------------ |
+| kaledacademy | `/logo%20kalebAcademy.png`        | Kaleb Academy                  |
+| kaledsoft    | `/kaledsoft-logo-transparent.png` | KaledSoft (plataforma)         |
+| edutec       | `/logo-edutec2.png`               | Fondo blanco (`whiteBg: true`) |
+| _otros_      | Emoji fallback                    | Por defecto                    |
 
 ### Orden de Listado
 

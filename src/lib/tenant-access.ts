@@ -40,7 +40,10 @@ export async function withTenantAccess(
   if (!tenantSlug) {
     return {
       success: false,
-      response: NextResponse.json({ success: false, error: "Tenant slug requerido" }, { status: 400 }),
+      response: NextResponse.json(
+        { success: false, error: "Tenant slug requerido" },
+        { status: 400 }
+      ),
     };
   }
 
@@ -55,7 +58,10 @@ export async function withTenantAccess(
     };
   }
 
-  const access = await accessValidationService.validateAccess(authResult.context.user.id, tenant.id);
+  const access = await accessValidationService.validateAccess(
+    authResult.context.user.id,
+    tenant.id
+  );
   if (!access.hasAccess || !access.access) {
     return {
       success: false,

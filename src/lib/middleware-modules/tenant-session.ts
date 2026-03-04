@@ -101,8 +101,7 @@ export function tokenMatchesTenantSlug(payload: TenantSessionPayload, routeSlug:
  * Extrae el slug del tenant de una ruta /tenant/[slug]/...
  */
 export function extractTenantSlugFromPath(pathname: string): string | null {
-  const match =
-    pathname.match(/^\/tenant\/([^/]+)/) || pathname.match(/^\/api\/tenant\/([^/]+)/);
+  const match = pathname.match(/^\/tenant\/([^/]+)/) || pathname.match(/^\/api\/tenant\/([^/]+)/);
   return match ? match[1] : null;
 }
 
