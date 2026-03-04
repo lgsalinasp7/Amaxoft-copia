@@ -8,11 +8,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logger } from "@/lib/logger";
 import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
+import { withTenantAccess } from "@/lib/tenant-access";
 
 // GET - Lista clientes
 export async function GET(request: NextRequest, { params }: { params: { slug: string } }) {
   try {
     const { slug } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
@@ -40,6 +46,11 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
 export async function POST(request: NextRequest, { params }: { params: { slug: string } }) {
   try {
     const { slug } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {

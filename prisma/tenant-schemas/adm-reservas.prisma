@@ -67,8 +67,10 @@ model Configuracion {
 
 model UsuarioTenant {
   id                    String   @id @default(cuid())
+  tenantId              String?
+  productId             String?
   userIdPrincipal       String?  @unique
-  email                 String   @unique
+  email                 String
   nombre                String
   password              String?
   rol                   RolTenant @default(COLABORADOR)
@@ -89,6 +91,9 @@ model UsuarioTenant {
   importacionesExcel    ImportacionHistorica[]
 
   @@index([email])
+  @@index([tenantId])
+  @@index([tenantId, productId])
+  @@unique([email, tenantId])
   @@index([rol, activo])
   @@index([cargo])
   @@map("usuarios_tenant")
@@ -122,7 +127,9 @@ model MotivoReserva {
 
 model Reserva {
   id                    String   @id @default(cuid())
-  numero                String   @unique  // "RES-000001"
+  tenantId              String?
+  productId             String?
+  numero                String   // "RES-000001"
   
   // Tipo de reserva
   tipoReserva           TipoReserva @default(MESA)
@@ -197,6 +204,9 @@ model Reserva {
   platoCalculado        PlatoCalculado?
 
   @@index([fecha, estado])
+  @@index([tenantId])
+  @@index([tenantId, productId])
+  @@unique([numero, tenantId])
   @@index([tipoReserva, fecha])
   @@index([estado])
   @@index([telefonoResponsable])

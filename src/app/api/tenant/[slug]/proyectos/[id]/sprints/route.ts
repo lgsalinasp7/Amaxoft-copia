@@ -10,6 +10,7 @@ import { z } from "zod";
 import { logger } from "@/lib/logger";
 import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
 import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
+import { withTenantAccess } from "@/lib/tenant-access";
 
 // Schema de validación para crear sprint
 const createSprintSchema = z.object({
@@ -28,6 +29,11 @@ export async function GET(
 ) {
   try {
     const { slug, id: proyectoId } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
@@ -109,6 +115,11 @@ export async function POST(
 ) {
   try {
     const { slug, id: proyectoId } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {

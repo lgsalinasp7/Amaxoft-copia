@@ -11,11 +11,17 @@ import { filterAnaliticaSchema } from "@/lib/validations/reservas.schemas";
 import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
 import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
 import { TipoReserva } from "@/modules/reservas/types";
+import { withTenantAccess } from "@/lib/tenant-access";
 
 // GET - Obtener datos analíticos
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {

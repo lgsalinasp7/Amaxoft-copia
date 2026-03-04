@@ -70,12 +70,14 @@ model Configuracion {
 
 model UsuarioTenant {
   id                 String   @id @default(cuid())
+  tenantId           String?
+  productId          String?
   
   // Referencia al usuario principal (opcional)
   userIdPrincipal    String?  @unique
   
   // Información básica
-  email              String   @unique
+  email              String
   nombre             String
   password           String?  // Hash, puede ser null si usa auth principal
   
@@ -109,6 +111,9 @@ model UsuarioTenant {
   proyectosResponsable Proyecto[]
 
   @@index([email])
+  @@index([tenantId])
+  @@index([tenantId, productId])
+  @@unique([email, tenantId])
   @@index([rol, activo])
   @@map("usuarios_tenant")
 }
@@ -119,9 +124,11 @@ model UsuarioTenant {
 
 model OrdenTrabajo {
   id                 String   @id @default(cuid())
+  tenantId           String?
+  productId          String?
   
   // Numeración
-  numero             String   @unique  // "OT-000001"
+  numero             String   // "OT-000001"
   
   // Información básica
   nombre             String
@@ -166,6 +173,9 @@ model OrdenTrabajo {
   proyectos          ProyectoOrdenTrabajo[]
 
   @@index([numero])
+  @@index([tenantId])
+  @@index([tenantId, productId])
+  @@unique([numero, tenantId])
   @@index([estado, fechaInicio])
   @@index([responsableId])
   @@index([estado, prioridad])

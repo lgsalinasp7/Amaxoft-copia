@@ -20,6 +20,7 @@ import {
 import { ReservaService } from "@/modules/reservas/services/reserva.service";
 import { TipoReserva } from "@/modules/reservas/types";
 import { AuthMiddleware } from "@/lib/middleware-modules/auth";
+import { withTenantAccess } from "@/lib/tenant-access";
 
 /**
  * Helper para crear instancias de servicios de reserva
@@ -52,6 +53,11 @@ export async function GET(
 ) {
   const startTime = Date.now();
   const { slug, id } = await params;
+
+  const tenantAccess = await withTenantAccess(request, { slug });
+  if (!tenantAccess.success) {
+    return tenantAccess.response!;
+  }
 
   const context = logApiStart(request, "obtener_reserva", {
     params: { slug, id },
@@ -101,6 +107,11 @@ export async function PATCH(
 ) {
   const startTime = Date.now();
   const { slug, id } = await params;
+  const tenantAccess = await withTenantAccess(request, { slug });
+  if (!tenantAccess.success) {
+    return tenantAccess.response!;
+  }
+
   const body = await request.json();
 
   const context = logApiStart(request, "actualizar_reserva", {
@@ -159,6 +170,10 @@ export async function DELETE(
 ) {
   const startTime = Date.now();
   const { slug, id } = await params;
+  const tenantAccess = await withTenantAccess(request, { slug });
+  if (!tenantAccess.success) {
+    return tenantAccess.response!;
+  }
 
   const context = logApiStart(request, "eliminar_reserva", {
     params: { slug, id },

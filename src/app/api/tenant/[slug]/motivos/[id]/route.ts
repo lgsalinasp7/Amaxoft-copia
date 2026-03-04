@@ -14,6 +14,7 @@ import { tenantRepository } from "@/modules/tenants/repository/tenant.repository
 import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
 import { MotivoReservaRepository } from "@/modules/reservas/repository";
 import { MotivoReservaService } from "@/modules/reservas/services/reserva.service";
+import { withTenantAccess } from "@/lib/tenant-access";
 
 // GET - Obtener motivo por ID
 export async function GET(
@@ -22,6 +23,11 @@ export async function GET(
 ) {
   try {
     const { slug, id } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
@@ -66,6 +72,11 @@ export async function PUT(
 ) {
   try {
     const { slug, id } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
@@ -115,6 +126,11 @@ export async function DELETE(
 ) {
   try {
     const { slug, id } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {

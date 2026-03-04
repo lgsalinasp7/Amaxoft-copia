@@ -18,6 +18,7 @@ import {
 } from "@/modules/reservas/repository";
 import { ReservaService } from "@/modules/reservas/services/reserva.service";
 import { TipoEvidencia, OrigenEvidencia } from "@/modules/reservas/types";
+import { withTenantAccess } from "@/lib/tenant-access";
 
 // GET - Listar evidencias de una reserva
 export async function GET(
@@ -26,6 +27,11 @@ export async function GET(
 ) {
   try {
     const { slug, id } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
@@ -68,6 +74,11 @@ export async function POST(
 ) {
   try {
     const { slug, id } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {

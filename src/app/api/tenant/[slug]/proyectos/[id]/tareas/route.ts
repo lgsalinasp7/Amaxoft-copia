@@ -9,6 +9,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
 import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
+import { withTenantAccess } from "@/lib/tenant-access";
 
 // Schema de validación para crear tarea
 const createTareaSchema = z.object({
@@ -27,6 +28,11 @@ export async function GET(
 ) {
   try {
     const { slug, id } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
@@ -123,6 +129,11 @@ export async function POST(
 ) {
   try {
     const { slug, id: proyectoId } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {

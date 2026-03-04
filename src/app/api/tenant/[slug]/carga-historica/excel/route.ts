@@ -14,6 +14,7 @@ import { ReservaHistoricaRepository } from "@/modules/reservas/repository";
 import { ReservaHistoricaService } from "@/modules/reservas/services/reserva.service";
 import { EstadoFinalHistorico, TipoReserva, OrigenCargaHistorica } from "@/modules/reservas/types";
 import { randomUUID } from "crypto";
+import { withTenantAccess } from "@/lib/tenant-access";
 
 // POST - Importar reservas históricas desde Excel
 export async function POST(
@@ -22,6 +23,11 @@ export async function POST(
 ) {
   try {
     const { slug } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {

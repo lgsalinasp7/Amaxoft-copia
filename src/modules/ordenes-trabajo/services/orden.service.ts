@@ -17,14 +17,15 @@ import type {
   OrdenEstadisticas,
 } from "../types";
 import type { PaginatedResponse } from "@/shared/types";
+import type { TenantScopedData } from "@/lib/tenant-access";
 
 export class OrdenService {
   private repository: OrdenRepository;
   private consecutivoService: ConsecutivoService;
   private progresoService: ProgresoService;
 
-  constructor(prismaClient: PrismaClient) {
-    this.repository = new OrdenRepository(prismaClient);
+  constructor(prismaClient: PrismaClient, tenantScope?: TenantScopedData) {
+    this.repository = new OrdenRepository(prismaClient, tenantScope);
     this.consecutivoService = new ConsecutivoService(prismaClient);
     this.progresoService = new ProgresoService(prismaClient);
   }

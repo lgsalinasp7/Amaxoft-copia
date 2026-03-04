@@ -16,6 +16,7 @@
  */
 
 import { NextRequest } from "next/server";
+import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
 
 export interface ApiContext {
   /**
@@ -54,6 +55,11 @@ export interface ApiContext {
    * User-Agent del cliente
    */
   userAgent: string | null;
+}
+
+export interface TenantApiContext extends ApiContext {
+  productId: string | null;
+  appType: string | null;
 }
 
 /**
@@ -104,5 +110,43 @@ export function extractApiContext(
     endpoint,
     ip,
     userAgent,
+  };
+}
+
+/**
+ * Resuelve el contexto de tenant/producto desde headers y slug.
+ * Si faltan datos en headers, consulta el tenant por slug.
+ */
+export async function resolveTenantApiContext(
+  request: NextRequest,
+  params?: Record<string, string>
+): Promise<TenantApiContext> {
+  const baseContext = extractApiContext(request, params);
+
+  // Prioridad: header x-tenant-id > lookup por slug
+  let tenantId = baseContext.tenantId;
+  let tenantSlug = baseContext.tenantSlug;
+  let productId = request.headers.get("x-product-id");
+  let appType = request.headers.get("x-tenant-app-type");
+
+  if (!tenantSlug && params?.slug) {
+    tenantSlug = params.slug;
+  }
+
+  if ((!tenantId || !productId || !appType) && tenantSlug) {
+    const tenant = await tenantRepository.findTenantIsolationBySlug(tenantSlug);
+    if (tenant) {
+      tenantId = tenantId || tenant.id;
+      productId = productId || tenant.productId || null;
+      appType = appType || tenant.appType || null;
+    }
+  }
+
+  return {
+    ...baseContext,
+    tenantId,
+    tenantSlug,
+    productId: productId || null,
+    appType: appType || null,
   };
 }

@@ -10,6 +10,7 @@ import { handleApiError } from "@/lib/error-handler";
 import { logger } from "@/infrastructure/logging";
 import { calcularPlatoSchema } from "@/lib/validations/reservas.schemas";
 import { CalculadoraService } from "@/modules/reservas/services/calculadora.service";
+import { withTenantAccess } from "@/lib/tenant-access";
 
 // POST - Calcular plato (sin guardar)
 export async function POST(
@@ -18,6 +19,11 @@ export async function POST(
 ) {
   try {
     const { slug } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const body = await request.json();
 
     // Validar datos

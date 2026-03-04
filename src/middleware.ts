@@ -10,6 +10,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { logger } from "@/lib/logger";
+import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
+import { accessValidationService } from "@/modules/tenant-auth/services/access-validation.service";
 import {
   detectTenantSlug,
   extractToken,
@@ -148,13 +150,36 @@ export async function middleware(request: NextRequest) {
   // ============================================
   // VALIDACIÓN DE SESIÓN DE TENANT (para rutas /tenant/[slug]/*)
   // ============================================
-  if (pathname.startsWith("/tenant/")) {
+  const isTenantScopedRoute =
+    pathname.startsWith("/tenant/") || pathname.startsWith("/api/tenant/");
+  if (isTenantScopedRoute) {
     const routeTenantSlug = extractTenantSlugFromPath(pathname);
+    const tenantApiEnforcementMode = process.env.TENANT_API_ENFORCEMENT_MODE || "observe";
+    const shouldEnforceTenantSession = tenantApiEnforcementMode === "enforce";
+    const tenantAccessEnforcementMode = process.env.TENANT_ACCESS_ENFORCEMENT_MODE || "observe";
+    const shouldEnforceTenantAccess = tenantAccessEnforcementMode === "enforce";
 
     if (routeTenantSlug) {
       const tenantSessionResult = validateTenantSessionForRoute(request, routeTenantSlug);
 
       if (tenantSessionResult.requiresSession && !tenantSessionResult.isValid) {
+        requestLogger.warn(
+          {
+            tenantSlug: routeTenantSlug,
+            error: tenantSessionResult.error,
+            mode: tenantApiEnforcementMode,
+          },
+          "Tenant session validation failed"
+        );
+
+        // Modo observación: registra problema sin bloquear para rollout seguro
+        if (!shouldEnforceTenantSession) {
+          const response = NextResponse.next({ request: { headers: requestHeaders } });
+          response.headers.set("x-request-id", requestId);
+          response.headers.set("x-tenant-session-warning", tenantSessionResult.error || "invalid");
+          return applySecurityHeaders(response, request).response;
+        }
+
         requestLogger.warn(
           { tenantSlug: routeTenantSlug, error: tenantSessionResult.error },
           "Tenant session validation failed"
@@ -200,6 +225,47 @@ export async function middleware(request: NextRequest) {
           },
           "Tenant session validated"
         );
+      }
+
+      // Validar que el usuario autenticado tenga acceso al tenant del request.
+      const tenantForAccess = await tenantRepository.findTenantIsolationBySlug(routeTenantSlug);
+      if (!tenantForAccess) {
+        const response = NextResponse.json(
+          { success: false, error: "Tenant no encontrado" },
+          { status: 404 }
+        );
+        response.headers.set("x-request-id", requestId);
+        return applySecurityHeaders(response, request).response;
+      }
+
+      const tenantAccessResult = await accessValidationService.validateAccess(
+        payload.userId,
+        tenantForAccess.id
+      );
+      if (!tenantAccessResult.hasAccess) {
+        requestLogger.warn(
+          {
+            tenantSlug: routeTenantSlug,
+            userId: payload.userId,
+            reason: tenantAccessResult.reason,
+            mode: tenantAccessEnforcementMode,
+          },
+          "Tenant access denied"
+        );
+
+        if (shouldEnforceTenantAccess) {
+          const response = NextResponse.json(
+            { success: false, error: "No tienes acceso a este tenant" },
+            { status: 403 }
+          );
+          response.headers.set("x-request-id", requestId);
+          return applySecurityHeaders(response, request).response;
+        }
+      } else {
+        requestHeaders.set("x-tenant-id", tenantForAccess.id);
+        requestHeaders.set("x-product-id", tenantForAccess.productId || "");
+        requestHeaders.set("x-tenant-app-type", tenantForAccess.appType);
+        requestHeaders.set("x-tenant-role", tenantAccessResult.access?.rolTenant || "");
       }
     }
   }

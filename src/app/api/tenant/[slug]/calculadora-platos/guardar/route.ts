@@ -9,6 +9,7 @@ import { handleApiError } from "@/lib/error-handler";
 import { logger } from "@/infrastructure/logging";
 import { calcularPlatoSchema, guardarPlatoMenuSchema } from "@/lib/validations/reservas.schemas";
 import { z } from "zod";
+import { withTenantAccess } from "@/lib/tenant-access";
 
 const guardarPlatoSchema = calcularPlatoSchema.extend({
   guardarEnMenu: z.boolean().default(false),
@@ -23,6 +24,11 @@ export async function POST(
 ) {
   try {
     const { slug } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const body = await request.json();
 
     // Validar datos

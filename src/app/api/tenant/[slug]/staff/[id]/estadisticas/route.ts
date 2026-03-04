@@ -9,6 +9,7 @@ import { handleApiError } from "@/lib/error-handler";
 import { logger } from "@/infrastructure/logging";
 import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
 import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
+import { withTenantAccess } from "@/lib/tenant-access";
 
 // GET - Obtener estadísticas de un miembro del staff
 export async function GET(
@@ -17,6 +18,11 @@ export async function GET(
 ) {
   try {
     const { slug, id } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {

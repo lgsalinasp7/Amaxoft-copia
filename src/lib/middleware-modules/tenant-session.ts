@@ -101,7 +101,8 @@ export function tokenMatchesTenantSlug(payload: TenantSessionPayload, routeSlug:
  * Extrae el slug del tenant de una ruta /tenant/[slug]/...
  */
 export function extractTenantSlugFromPath(pathname: string): string | null {
-  const match = pathname.match(/^\/tenant\/([^/]+)/);
+  const match =
+    pathname.match(/^\/tenant\/([^/]+)/) || pathname.match(/^\/api\/tenant\/([^/]+)/);
   return match ? match[1] : null;
 }
 
@@ -110,6 +111,11 @@ export function extractTenantSlugFromPath(pathname: string): string | null {
  * Algunas rutas dentro de /tenant/ pueden ser públicas
  */
 export function requiresTenantSession(pathname: string): boolean {
+  if (pathname.startsWith("/api/tenant/")) {
+    // Todas las rutas API tenant requieren sesión válida
+    return true;
+  }
+
   // Rutas públicas dentro de tenant
   const publicTenantPaths = [
     /^\/tenant\/[^/]+\/login$/,

@@ -5,21 +5,20 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { withAuth } from "@/lib/middleware-modules/auth";
+import { withTenantAccess } from "@/lib/tenant-access";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { handleApiError } from "@/lib/error-handler";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
-    // Autenticación requerida
-    const authResult = await withAuth(request);
-    if (!authResult.success) {
-      return authResult.response!;
+    const { slug } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
     }
 
-    const { slug } = await params;
-    const userId = authResult.context!.user.id;
+    const userId = tenantAccess.context!.userId;
 
     // Obtener tenant por slug
     const tenant = await prisma.tenant.findUnique({

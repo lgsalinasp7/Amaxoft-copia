@@ -19,6 +19,7 @@ import {
 import { ReservaService } from "@/modules/reservas/services/reserva.service";
 import { TipoReserva, EstadoReserva } from "@/modules/reservas/types";
 import { AuthMiddleware } from "@/lib/middleware-modules/auth";
+import { withTenantAccess } from "@/lib/tenant-access";
 
 /**
  * @swagger
@@ -42,6 +43,11 @@ import { AuthMiddleware } from "@/lib/middleware-modules/auth";
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const startTime = Date.now();
   const { slug } = await params;
+
+  const tenantAccess = await withTenantAccess(request, { slug });
+  if (!tenantAccess.success) {
+    return tenantAccess.response!;
+  }
 
   const context = logApiStart(request, "listar_reservas", {
     params: { slug },
@@ -138,6 +144,12 @@ export async function POST(
 ) {
   const startTime = Date.now();
   const { slug } = await params;
+
+  const tenantAccess = await withTenantAccess(request, { slug });
+  if (!tenantAccess.success) {
+    return tenantAccess.response!;
+  }
+
   const body = await request.json();
 
   const context = logApiStart(request, "crear_reserva", {

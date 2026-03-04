@@ -12,6 +12,7 @@ import { z } from "zod";
 import { logger } from "@/lib/logger";
 import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
 import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
+import { withTenantAccess, applyTenantScope, buildTenantScopedWhere } from "@/lib/tenant-access";
 
 // Helper para transformar strings vacíos a undefined
 const emptyStringToUndefined = (val: string | undefined) =>
@@ -55,6 +56,11 @@ const filtersSchema = z.object({
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
@@ -83,7 +89,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
 
     // Construir filtros para Prisma
-    const where: any = {};
+    let where: any = {};
     if (filters.metodoGestion) {
       where.metodoGestion = filters.metodoGestion;
     }
@@ -100,6 +106,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         { codigo: { contains: filters.search, mode: "insensitive" } },
       ];
     }
+    where = buildTenantScopedWhere(where, {
+      tenantId: tenantAccess.context!.tenantId,
+      productId: tenantAccess.context!.productId,
+    });
 
     // Asegurar que limit y page sean números (z.coerce debería hacerlo, pero por seguridad)
     const page =
@@ -181,6 +191,11 @@ export async function POST(
 ) {
   try {
     const { slug } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
@@ -239,6 +254,10 @@ export async function POST(
       visionProducto: validatedData.visionProducto,
       porcentajeAvance: 0,
     };
+    const scopedProjectData = applyTenantScope(projectData, {
+      tenantId: tenantAccess.context!.tenantId,
+      productId: tenantAccess.context!.productId,
+    });
 
     // Solo incluir metodoGestion si el schema lo soporta (adm-proyectos y gestion-adm legacy)
     if (isScrum || tenant.appType === "gestion-adm") {
@@ -247,7 +266,7 @@ export async function POST(
 
     // Crear proyecto en la BD
     const nuevoProyecto = await (tenantPrisma as any).proyecto.create({
-      data: projectData,
+      data: scopedProjectData,
     });
 
     // Si es Scrum (adm-proyectos), crear equipo inicial y Sprint 0

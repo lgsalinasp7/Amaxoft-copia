@@ -19,6 +19,7 @@ import {
 import { ReservaService } from "@/modules/reservas/services/reserva.service";
 import { TipoNovedad } from "@/modules/reservas/types";
 import { AuthMiddleware } from "@/lib/middleware-modules/auth";
+import { withTenantAccess } from "@/lib/tenant-access";
 
 // GET - Listar novedades de una reserva
 export async function GET(
@@ -27,6 +28,11 @@ export async function GET(
 ) {
   try {
     const { slug, id } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
@@ -69,6 +75,11 @@ export async function POST(
 ) {
   try {
     const { slug, id } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {

@@ -13,11 +13,17 @@ import { tenantRepository } from "@/modules/tenants/repository/tenant.repository
 import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
 import { MotivoReservaRepository } from "@/modules/reservas/repository";
 import { MotivoReservaService } from "@/modules/reservas/services/reserva.service";
+import { withTenantAccess } from "@/lib/tenant-access";
 
 // GET - Listar motivos de reserva
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
@@ -63,6 +69,11 @@ export async function POST(
 ) {
   try {
     const { slug } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {

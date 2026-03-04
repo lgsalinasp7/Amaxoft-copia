@@ -43,6 +43,8 @@ export const PROTECTED_PATHS = [
   "/api/users",
   "/api/payments",
   "/api/projects",
+  "/api/tenant",
+  "/api/tenant-auth",
 ];
 
 /**

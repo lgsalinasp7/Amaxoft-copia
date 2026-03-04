@@ -69,12 +69,14 @@ model Configuracion {
 
 model UsuarioTenant {
   id                 String   @id @default(cuid())
+  tenantId           String?
+  productId          String?
   
   // Referencia al usuario principal (opcional)
   userIdPrincipal    String?  @unique
   
   // Información básica
-  email              String   @unique
+  email              String
   nombre             String
   password           String?  // Hash, puede ser null si usa auth principal
   
@@ -112,6 +114,9 @@ model UsuarioTenant {
   proyectosResponsable Proyecto[]
 
   @@index([email])
+  @@index([tenantId])
+  @@index([tenantId, productId])
+  @@unique([email, tenantId])
   @@index([rol, activo])
   @@index([rolScrumPreferido])
   @@map("usuarios_tenant")
@@ -123,11 +128,13 @@ model UsuarioTenant {
 
 model Proyecto {
   id                 String   @id @default(cuid())
+  tenantId           String?
+  productId          String?
   
   // Información básica
   nombre             String
   descripcion        String?
-  codigo             String?  @unique  // "PRY-000001"
+  codigo             String?  // "PRY-000001"
   
   // Fechas
   fechaInicio        DateTime?
@@ -174,6 +181,9 @@ model Proyecto {
   documentos         DocumentoProyecto[]
 
   @@index([estado])
+  @@index([tenantId])
+  @@index([tenantId, productId])
+  @@unique([codigo, tenantId])
   @@index([codigo])
   @@index([fechaInicio])
   @@index([responsableId])

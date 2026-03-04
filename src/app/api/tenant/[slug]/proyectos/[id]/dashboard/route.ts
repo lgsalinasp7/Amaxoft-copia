@@ -11,6 +11,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { logger } from "@/lib/logger";
 import { tenantRepository } from "@/modules/tenants/repository/tenant.repository";
 import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
+import { withTenantAccess } from "@/lib/tenant-access";
 
 // GET - Obtener datos del dashboard
 export async function GET(
@@ -19,6 +20,11 @@ export async function GET(
 ) {
   try {
     const { slug, id: proyectoId } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {

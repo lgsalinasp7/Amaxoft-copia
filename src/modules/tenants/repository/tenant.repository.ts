@@ -89,6 +89,7 @@ export class TenantRepository {
     status: string;
     connectionUrl: string | null;
     appType: string;
+    productId: string | null;
   } | null> {
     const tenant = await prismaMain.tenant.findUnique({
       where: { slug },
@@ -97,12 +98,37 @@ export class TenantRepository {
         status: true,
         connectionUrl: true,
         appType: true,
+        productId: true,
       },
     });
 
     if (!tenant || tenant.status !== "ACTIVE") {
       return null;
     }
+
+    return tenant;
+  }
+
+  /**
+   * Obtener tenant para aislamiento lógico (tenant/product context)
+   */
+  async findTenantIsolationBySlug(slug: string): Promise<{
+    id: string;
+    slug: string;
+    status: string;
+    appType: string;
+    productId: string | null;
+  } | null> {
+    const tenant = await prismaMain.tenant.findUnique({
+      where: { slug },
+      select: {
+        id: true,
+        slug: true,
+        status: true,
+        appType: true,
+        productId: true,
+      },
+    });
 
     return tenant;
   }

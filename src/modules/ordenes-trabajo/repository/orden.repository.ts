@@ -15,12 +15,15 @@ import type {
   OrdenEstadisticas,
 } from "../types";
 import type { PaginatedResponse } from "@/shared/types";
+import { applyTenantScope, buildTenantScopedWhere, type TenantScopedData } from "@/lib/tenant-access";
 
 export class OrdenRepository {
   private prisma: PrismaClient;
+  private tenantScope?: TenantScopedData;
 
-  constructor(prismaClient: PrismaClient) {
+  constructor(prismaClient: PrismaClient, tenantScope?: TenantScopedData) {
     this.prisma = prismaClient;
+    this.tenantScope = tenantScope;
   }
 
   /**
@@ -28,7 +31,7 @@ export class OrdenRepository {
    */
   async create(data: CreateOrdenDTO & { numero: string }): Promise<OrdenTrabajo> {
     const orden = await (this.prisma as any).ordenTrabajo.create({
-      data: {
+      data: this.withScopeData({
         numero: data.numero,
         nombre: data.nombre,
         descripcion: data.descripcion,
@@ -43,7 +46,7 @@ export class OrdenRepository {
         plantillaId: data.plantillaId,
         clienteNombre: data.clienteNombre,
         proyectoNombre: data.proyectoNombre,
-      },
+      }),
       include: {
         responsable: true,
         actividades: true,
@@ -103,7 +106,7 @@ export class OrdenRepository {
       limit = 10,
     } = filters;
 
-    const where: Record<string, unknown> = {};
+    let where: Record<string, unknown> = {};
 
     if (estado) {
       where.estado = estado;
@@ -134,6 +137,7 @@ export class OrdenRepository {
         { clienteNombre: { contains: search, mode: "insensitive" } },
       ];
     }
+    where = this.withScopeWhere(where);
 
     const [ordenes, total] = await Promise.all([
       (this.prisma as any).ordenTrabajo.findMany({
@@ -238,6 +242,7 @@ export class OrdenRepository {
    */
   async getEstadisticas(): Promise<OrdenEstadisticas> {
     const counts = await (this.prisma as any).ordenTrabajo.groupBy({
+      where: this.withScopeWhere({}),
       by: ["estado"],
       _count: { id: true },
     });
@@ -282,11 +287,26 @@ export class OrdenRepository {
    */
   async getUltimoNumero(): Promise<string | null> {
     const ultima = await (this.prisma as any).ordenTrabajo.findFirst({
+      where: this.withScopeWhere({}),
       orderBy: { numero: "desc" },
       select: { numero: true },
     });
 
     return ultima?.numero || null;
+  }
+
+  private withScopeData<T extends Record<string, unknown>>(data: T): T | (T & TenantScopedData) {
+    if (!this.tenantScope) {
+      return data;
+    }
+    return applyTenantScope(data, this.tenantScope);
+  }
+
+  private withScopeWhere(where: Record<string, unknown>): Record<string, unknown> {
+    if (!this.tenantScope) {
+      return where;
+    }
+    return buildTenantScopedWhere(where, this.tenantScope);
   }
 }
 

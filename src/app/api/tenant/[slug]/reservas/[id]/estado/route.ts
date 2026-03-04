@@ -18,6 +18,7 @@ import {
 import { ReservaService } from "@/modules/reservas/services/reserva.service";
 import { EstadoReserva } from "@/modules/reservas/types";
 import { AuthMiddleware } from "@/lib/middleware-modules/auth";
+import { withTenantAccess } from "@/lib/tenant-access";
 
 // PUT - Cambiar estado de reserva
 export async function PUT(
@@ -26,6 +27,11 @@ export async function PUT(
 ) {
   try {
     const { slug, id } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {

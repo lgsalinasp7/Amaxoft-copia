@@ -62,6 +62,8 @@ model Configuracion {
 
 model UsuarioTenant {
   id                 String   @id @default(cuid())
+  tenantId           String?
+  productId          String?
   
   userIdPrincipal    String?  @unique
   
@@ -85,6 +87,9 @@ model UsuarioTenant {
   movimientosCaja    MovimientoCaja[]
 
   @@index([email])
+  @@index([tenantId])
+  @@index([tenantId, productId])
+  @@unique([email, tenantId])
   @@index([pin])
   @@index([rol, activo])
   @@map("usuarios_tenant")
@@ -96,8 +101,10 @@ model UsuarioTenant {
 
 model Categoria {
   id                 String   @id @default(cuid())
+  tenantId           String?
+  productId          String?
   
-  nombre             String   @unique
+  nombre             String
   descripcion        String?
   color              String?  // Color para mostrar en POS
   icono              String?
@@ -110,6 +117,9 @@ model Categoria {
   productos          Producto[]
 
   @@index([orden])
+  @@index([tenantId])
+  @@index([tenantId, productId])
+  @@unique([nombre, tenantId])
   @@index([activa])
   @@map("categorias")
 }
@@ -120,8 +130,10 @@ model Categoria {
 
 model Producto {
   id                 String   @id @default(cuid())
+  tenantId           String?
+  productId          String?
   
-  codigo             String   @unique
+  codigo             String
   nombre             String
   descripcion        String?
   
@@ -156,6 +168,9 @@ model Producto {
   modificadores      ProductoModificador[]
 
   @@index([categoriaId, activo])
+  @@index([tenantId])
+  @@index([tenantId, productId])
+  @@unique([codigo, tenantId])
   @@index([codigo])
   @@index([nombre])
   @@map("productos")
@@ -222,9 +237,11 @@ model Mesa {
 
 model Venta {
   id                 String   @id @default(cuid())
+  tenantId           String?
+  productId          String?
   
   // Numeración
-  numero             String   @unique  // "POS-000001"
+  numero             String   // "POS-000001"
   
   // Tipo de venta
   tipo               TipoVenta @default(MOSTRADOR)
@@ -273,6 +290,9 @@ model Venta {
   detalles           DetalleVenta[]
 
   @@index([estado, createdAt])
+  @@index([tenantId])
+  @@index([tenantId, productId])
+  @@unique([numero, tenantId])
   @@index([vendedorId])
   @@index([mesaId])
   @@index([numero])

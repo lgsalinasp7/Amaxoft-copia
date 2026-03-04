@@ -16,6 +16,7 @@ import {
   EvidenciaRepository,
 } from "@/modules/reservas/repository";
 import { ReservaService } from "@/modules/reservas/services/reserva.service";
+import { withTenantAccess } from "@/lib/tenant-access";
 
 const calendarioQuerySchema = z.object({
   fechaInicio: z.coerce.date(),
@@ -26,6 +27,11 @@ const calendarioQuerySchema = z.object({
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const { searchParams } = new URL(request.url);
 
     // Parsear fechas del rango

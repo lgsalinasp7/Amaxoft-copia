@@ -13,11 +13,17 @@ import { tenantRepository } from "@/modules/tenants/repository/tenant.repository
 import { getOrCreateConnection } from "@/infrastructure/database/tenant-connection";
 import { hash } from "bcryptjs";
 import { RolTenant, CargoStaff } from "@/modules/reservas/types";
+import { withTenantAccess, applyTenantScope, buildTenantScopedWhere } from "@/lib/tenant-access";
 
 // GET - Listar miembros del staff
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
@@ -52,7 +58,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
 
     // Construir where clause
-    const where: Record<string, unknown> = {};
+    let where: Record<string, unknown> = {};
     if (filters.cargo) where.cargo = filters.cargo;
     if (filters.rol) where.rol = filters.rol;
     if (filters.activo !== undefined) where.activo = filters.activo;
@@ -63,6 +69,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         { email: { contains: filters.search, mode: "insensitive" } },
       ];
     }
+    where = buildTenantScopedWhere(where, {
+      tenantId: tenantAccess.context!.tenantId,
+      productId: tenantAccess.context!.productId,
+    });
 
     // Listar staff
     const staff = await (tenantPrisma as any).usuarioTenant.findMany({
@@ -87,6 +97,11 @@ export async function POST(
 ) {
   try {
     const { slug } = await params;
+    const tenantAccess = await withTenantAccess(request, { slug });
+    if (!tenantAccess.success) {
+      return tenantAccess.response!;
+    }
+
     const tenant = await tenantRepository.findActiveBySlug(slug);
 
     if (!tenant) {
@@ -108,7 +123,13 @@ export async function POST(
     // Verificar que el email no exista
     const tenantPrisma = await getOrCreateConnection(slug, tenant.connectionUrl);
     const existeEmail = await (tenantPrisma as any).usuarioTenant.findUnique({
-      where: { email: parsed.email },
+      where: applyTenantScope(
+        { email: parsed.email },
+        {
+          tenantId: tenantAccess.context!.tenantId,
+          productId: tenantAccess.context!.productId,
+        }
+      ),
     });
 
     if (existeEmail) {
@@ -123,15 +144,21 @@ export async function POST(
 
     // Crear miembro del staff
     const nuevoStaff = await (tenantPrisma as any).usuarioTenant.create({
-      data: {
-        email: parsed.email,
-        nombre: parsed.nombre,
-        password: passwordHash,
-        rol: parsed.rol as RolTenant,
-        telefono: parsed.telefono || null,
-        cargo: parsed.cargo ? (parsed.cargo as CargoStaff) : null,
-        activo: true,
-      },
+      data: applyTenantScope(
+        {
+          email: parsed.email,
+          nombre: parsed.nombre,
+          password: passwordHash,
+          rol: parsed.rol as RolTenant,
+          telefono: parsed.telefono || null,
+          cargo: parsed.cargo ? (parsed.cargo as CargoStaff) : null,
+          activo: true,
+        },
+        {
+          tenantId: tenantAccess.context!.tenantId,
+          productId: tenantAccess.context!.productId,
+        }
+      ),
     });
 
     logger.info({ slug, staffId: nuevoStaff.id }, "Miembro del staff creado");
