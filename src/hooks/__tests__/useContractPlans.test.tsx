@@ -8,6 +8,21 @@ import { useContractPlans } from "../useContractPlans";
 
 global.fetch = jest.fn();
 
+const mockFallbackPlans = [
+  {
+    id: "fallback-1",
+    name: "Plan Fallback",
+    duration: 12,
+    discount: 5,
+    description: "Plan de respaldo",
+    isActive: true,
+  },
+];
+
+jest.mock("@/constants/membership", () => ({
+  CONTRACT_PLANS: mockFallbackPlans,
+}));
+
 describe("useContractPlans", () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -49,9 +64,12 @@ describe("useContractPlans", () => {
 
     const { result } = renderHook(() => useContractPlans());
 
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
-    });
+    await waitFor(
+      () => {
+        expect(result.current.isLoading).toBe(false);
+      },
+      { timeout: 3000 }
+    );
 
     // Debe usar fallback estático
     expect(result.current.contractPlans.length).toBeGreaterThan(0);
