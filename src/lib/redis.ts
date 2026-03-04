@@ -64,18 +64,15 @@ function initRedis(): UpstashRedis {
     console.warn("Vercel KV no disponible", error);
   }
 
-  // Si no hay Redis disponible, lanzar error solo en producción
-  if (process.env.NODE_ENV === "production") {
-    throw new Error(
-      "Redis no configurado. Se requiere UPSTASH_REDIS_REST_URL y UPSTASH_REDIS_REST_TOKEN, o KV_REST_API_URL y KV_REST_API_TOKEN"
-    );
-  }
+  // Si no hay Redis disponible: no lanzar (permite build y runtime sin Redis).
+  // En producción sin Redis, rate limiting y cache usan fallback en memoria.
+  console.warn(
+    "⚠️ Redis no configurado. Rate limiting y cache usarán memoria local. " +
+      "Configure UPSTASH_REDIS_REST_URL/REST_TOKEN o KV_REST_API_URL/KV_REST_API_TOKEN para uso distribuido."
+  );
 
-  // En desarrollo, crear un cliente mock que falla silenciosamente
-  console.warn("⚠️ Redis no configurado. Rate limiting y cache usarán memoria local.");
-
-  // Retornar un cliente que falla silenciosamente en desarrollo
-  // Esto permite que el código funcione sin Redis en desarrollo
+  // Retornar un cliente mock (conexión local inexistente) para que el código no falle al importar.
+  // Las funciones que requieran Redis deben usar isRedisAvailable() y hacer fallback.
   return new UpstashRedis({
     url: "http://localhost:6379",
     token: "dev-token",
